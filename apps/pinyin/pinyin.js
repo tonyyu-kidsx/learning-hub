@@ -69,7 +69,9 @@ const BANK = window.WORDS.map(([hanzi, py, picture, english]) => {
   return { hanzi, chars: [...hanzi], syls, picture, english, tags, display: syls.map(s => s.display).join(' ') };
 });
 const BY = Object.fromEntries(BANK.map(w => [w.hanzi, w]));
-const COUNT = 30;
+// Parent settings (parent page → Apps & Settings)
+const PSET = KX.appSettings('pinyin');
+const COUNT = Math.max(5, Math.min(30, Number(PSET.count) || 30));
 
 /* ================= 每天 30 题 ================= */
 function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -89,7 +91,7 @@ function planDay(key, recent, wrong) {
     if (w) add(w);
   }
   for (const w of pool) {
-    if (chosen.length >= COUNT || chosen.filter(x => x.syls.length === 3).length >= 5) break;
+    if (chosen.length >= COUNT || chosen.filter(x => x.syls.length === 3).length >= Math.ceil(COUNT / 6)) break;
     if (w.syls.length === 3 && !used.has(w.hanzi)) add(w);
   }
   for (const w of pool) { if (chosen.length >= COUNT) break; if (!used.has(w.hanzi)) add(w); }
@@ -392,7 +394,7 @@ async function finish() {
     m.appendChild(el('div', 'wr-py', `${w.display} · ${w.english}`));
     m.appendChild(el('div', 'wr-you', `你写:${typed}`));
     r.appendChild(m);
-    const b = el('button', 'btn gold small', '🔊'); b.type = 'button'; b.onclick = () => say(w); r.appendChild(b);
+    if (PSET.sound) { const b = el('button', 'btn gold small', '🔊'); b.type = 'button'; b.onclick = () => say(w); r.appendChild(b); }
     wl.appendChild(r);
   });
 
@@ -421,6 +423,8 @@ if (session) {
   if (window.KXNav) KXNav.guard = () => $('#practice').hidden || !st || confirm('现在离开,这一轮不会记分哦。确定离开吗?');
   $('#startBtn').onclick = startRound;
   $('#quitBtn').onclick = () => { if (confirm('现在退出,这一轮不会记分哦。确定退出吗?')) renderHome(); };
+  if (!PSET.picture) document.querySelector('.piccol').hidden = true;
+  if (!PSET.sound) document.querySelector('.speak').hidden = true;
   $('#sayBtn').onclick = () => say(st.words[st.i]);
   $('#slowBtn').onclick = () => say(st.words[st.i], true);
   $('#actBtn').onclick = () => (st.grades ? next() : check());

@@ -2,7 +2,7 @@
 /* 孔明右脑开发 — right-brain training for kids. Plain HTML/CSS/JS, no external deps.
  * Testing: add ?fast=30 to the URL to make every module 30x shorter.
  */
-const HUB = KX.requireApp('rightbrain');   // must be logged in to the Learning Hub
+const HUB = KX.requireApp('rightbrain');   // must be logged in to J&J Learning Space
 const APP_NAME = HUB ? `${HUB.kid.chinese_name || HUB.kid.display_name}右脑开发` : '右脑开发';
 const qs = new URLSearchParams(location.search);
 const SPEED = qs.has('fast') ? (Number(qs.get('fast')) > 1 ? Number(qs.get('fast')) : 20) : 1;
@@ -476,6 +476,15 @@ const MODULES = [
     },
   },
 ];
+// Parent settings (parent page → Apps & Settings): which games are in the session, voice on/off
+const RBSET = KX.appSettings('rightbrain');
+{
+  const keep = new Set(RBSET.games || []);
+  if (MODULES.some(m => keep.has(m.id))) for (let i = MODULES.length - 1; i >= 0; i--) if (!keep.has(MODULES[i].id)) MODULES.splice(i, 1);
+}
+const VOICE_ALLOWED = RBSET.voice !== false;
+if (!VOICE_ALLOWED) Store.data.settings.voice = false;
+const PTS_PER_GAME = 3;   // every finished game = 3 points
 const TOTAL_MIN = MODULES.reduce((s, m) => s + m.minutes, 0);
 
 /* ---------------- Session runner ---------------- */
@@ -483,7 +492,8 @@ function showScreen(name) { ['home', 'run', 'results'].forEach(n => { $('#' + n)
 
 const Runner = {
   i: 0, inst: {}, real: 0, last: 0, paused: false, ended: true, timers: [], tid: 0, gen: 0, loop: null, introIv: null, score: null,
-  start(from = 0) { this.i = from; showScreen('run'); this.intro(); },
+  sessionPts: 0,
+  start(from = 0) { this.i = from; this.sessionPts = 0; showScreen('run'); this.intro(); },
   intro() {
     clearInterval(this.introIv);
     const m = MODULES[this.i];
@@ -582,16 +592,17 @@ const Runner = {
     this.ended = true; clearInterval(this.loop); this.timers = []; hush();
     try { this.inst.stop && this.inst.stop(); } catch (e) { console.error(e); }
     this.record(status, Math.round(this.real * SPEED / 1000), this.score);
-    if (status === 'done') { sfx.win(); toast(`${MODULES[this.i].emoji} ${MODULES[this.i].name} done!`); }
-    if (quit) this.finishDay(); else this.next();
+    const go = () => { if (quit) this.finishDay(); else this.next(); };
+    if (status === 'done') { this.sessionPts += PTS_PER_GAME; reward(MODULES[this.i], this.sessionPts).then(go); }
+    else go();
   },
   record(status, sec, score) {
     const m = MODULES[this.i], day = Store.today();
     day.modules[m.id] = { status, sec, score: score || null, at: Date.now() };
     Store.save();
-    // Learning Hub: every finished game = 1 point (playing again counts again)
+    // J&J Learning Space: every finished game = 3 points (playing again counts again)
     if (status === 'done') {
-      KX.submit('rightbrain', { points: 1, correct: 1, total: 1,
+      KX.submit('rightbrain', { points: PTS_PER_GAME, correct: 1, total: 1,
         detail: { game: m.name, minutes: Math.round(sec / 60), summary: score && score.summary ? score.summary : '' } });
     }
   },
@@ -606,6 +617,56 @@ const Runner = {
     showResults(true);
   },
 };
+
+/* ---------------- Reward: +3 stars that fly into the points in the top bar ---------------- */
+function reward(m, sessionPts) {
+  return new Promise(resolve => {
+    window.scrollTo({ top: 0 });
+    sfx.win();
+    const ov = document.createElement('div'); ov.className = 'reward-ov';
+    ov.innerHTML = `<div class="reward-card" style="--c:${m.color}">
+      <div class="rw-emoji">${m.emoji}</div>
+      <h2>${m.name} done!</h2><div class="rw-zh">完成啦!太棒了!</div>
+      <div class="rw-stars">${'<span class="rw-star">⭐</span>'.repeat(PTS_PER_GAME)}</div>
+      <div class="rw-plus">+<b id="rwN">0</b> 分 points</div>
+      <div class="rw-sess">This session 这次一共 <b id="rwSess">${sessionPts - PTS_PER_GAME}</b> 分</div>
+      <button class="big-btn" id="rwNext">Next ▶</button></div>`;
+    document.body.appendChild(ov);
+    let closed = false;
+    const close = () => { if (closed) return; closed = true; ov.classList.add('out'); setTimeout(() => { ov.remove(); resolve(); }, 250); };
+    $('#rwNext', ov).onclick = close;
+    const stars = $$('.rw-star', ov);
+    stars.forEach((st, k) => setTimeout(() => {
+      st.classList.add('on'); sfx.tick(); beep(700 + k * 180, 0.12);
+      $('#rwN', ov).textContent = k + 1;
+    }, 350 + k * 300));
+    // then each star flies up to the ⭐ points in the top bar
+    const flyAt = 350 + PTS_PER_GAME * 300 + 350;
+    setTimeout(() => {
+      const target = document.querySelector('.kxn-pts');
+      const tr = target ? target.getBoundingClientRect() : { left: innerWidth - 120, top: 10, width: 60, height: 40 };
+      const tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
+      stars.forEach((st, k) => setTimeout(() => {
+        const r = st.getBoundingClientRect();
+        const f = document.createElement('div'); f.className = 'rw-fly'; f.textContent = '⭐';
+        f.style.left = `${r.left + r.width / 2}px`; f.style.top = `${r.top + r.height / 2}px`;
+        document.body.appendChild(f);
+        st.classList.add('gone');
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          f.style.transform = `translate(${tx - (r.left + r.width / 2)}px, ${ty - (r.top + r.height / 2)}px) scale(.45)`;
+          f.style.opacity = '.9';
+        }));
+        setTimeout(() => {
+          f.remove(); beep(1300, 0.05);
+          const sEl = $('#rwSess', ov); if (sEl) sEl.textContent = sessionPts - PTS_PER_GAME + k + 1;
+          if (target) { target.classList.remove('bump'); void target.offsetWidth; target.classList.add('bump'); }
+          if (k === stars.length - 1 && window.KXNav) KXNav.refreshPoints();
+        }, 720);
+      }, k * 160));
+    }, flyAt);
+    setTimeout(close, flyAt + PTS_PER_GAME * 160 + 1500);
+  });
+}
 
 /* ---------------- Screens ---------------- */
 function weekStrip() {
@@ -635,11 +696,11 @@ function showHome() {
     const r = recs[m.id];
     const st = !r ? '' : r.status === 'done' ? '✅' : '⏭';
     return `<div class="plan-item" style="--c:${m.color}"><div class="pi-num">${i + 1}</div><div class="pi-e">${m.emoji}</div>
-      <div class="pi-body"><div class="pi-name">${m.name}</div><div class="pi-desc">${m.desc}</div></div><div class="pi-min">${m.minutes} min</div><div class="pi-st">${st}</div></div>`;
+      <div class="pi-body"><div class="pi-name">${m.name}</div><div class="pi-desc">${m.desc}</div></div><div class="pi-min">${m.minutes} min<br><span class="pi-pts">⭐ +${PTS_PER_GAME}</span></div><div class="pi-st">${st}</div></div>`;
   }).join('');
   $('#home').innerHTML = `<div class="home">
     <h1 class="title">🧠 ${APP_NAME}</h1>
-    <div class="subtitle">Right-brain training · ${TOTAL_MIN} minutes a day · look, remember, draw, imagine ✨</div>
+    <div class="subtitle">Right-brain training · ${TOTAL_MIN} minutes a day · look, remember, draw, imagine ✨<br><b>Every finished game = ⭐ ${PTS_PER_GAME} points</b></div>
     ${SPEED > 1 ? `<div class="fastnote">⚡ Fast test mode: every game is ${SPEED}× shorter</div>` : ''}
     <div class="stats">
       <div class="stat fire"><div class="stat-n">🔥 ${streak}</div><div class="stat-l">Day streak</div></div>
@@ -649,13 +710,13 @@ function showHome() {
     <div class="main-act">${main}</div>
     <h3 class="sec">Today's plan</h3>
     <div class="plan">${plan}</div>
-    <div class="settings"><label class="toggle"><input type="checkbox" id="voiceT" ${Store.data.settings.voice ? 'checked' : ''}> 🔊 Voice instructions</label></div>
+    ${VOICE_ALLOWED ? `<div class="settings"><label class="toggle"><input type="checkbox" id="voiceT" ${Store.data.settings.voice ? 'checked' : ''}> 🔊 Voice instructions</label></div>` : ''}
     <details class="parent"><summary>👨‍👩‍👧 Notes for parents</summary>
       <ul>
         <li>Each day has ${MODULES.length} games, ${TOTAL_MIN} minutes in total. Before every game a voice explains what to do. Each game has a timer and moves on by itself when time is up.</li>
         <li>Use “⏸ Pause” at the top to stop the timer and “⏭ Skip” to skip a game. The pause menu can also end today's session early.</li>
         <li>Today counts as done when every game is either finished or skipped (at least one finished). The streak counts days in a row. If you leave halfway, “Continue” picks up where you stopped.</li>
-        <li>Each finished game earns 1 point in the Learning Hub, and playing again earns more. Parents see the points on the parent page.</li>
+        <li>Each finished game earns ${PTS_PER_GAME} points in J&amp;J Learning Space, and playing again earns more. The total shows in the top bar, and parents see it on the parent page.</li>
         <li>For the breathing and imagination games, sit with your child and ask, “What did you see?”</li>
       </ul>
       <button class="ghost" id="resetAll">🗑 Delete all records</button>
@@ -664,7 +725,7 @@ function showHome() {
   $('#startBtn').onclick = () => { const d = Store.today(); d.modules = {}; Store.save(); Runner.start(0); };
   const cb = $('#contBtn'); if (cb) cb.onclick = () => Runner.start(nextIdx);
   const vr = $('#viewRes'); if (vr) vr.onclick = () => showResults(false);
-  $('#voiceT').onchange = ev => { Store.data.settings.voice = ev.target.checked; Store.save(); if (!ev.target.checked) hush(); };
+  if ($('#voiceT')) $('#voiceT').onchange = ev => { Store.data.settings.voice = ev.target.checked; Store.save(); if (!ev.target.checked) hush(); };
   $('#resetAll').onclick = () => { if (confirm('Delete all streaks and scores? This cannot be undone.')) { localStorage.removeItem(KEY); Store.load(); showHome(); } };
 }
 
@@ -675,14 +736,19 @@ function showResults(fresh) {
   const mins = Math.round(Object.values(day.modules).reduce((s, r) => s + (r.sec || 0), 0) / 60);
   const rows = MODULES.map(m => {
     const r = day.modules[m.id];
-    const s = !r ? '⬜ Not played' : r.status === 'done' ? '✅ Done' : '⏭ Skipped';
+    const s = !r ? '⬜ Not played' : r.status === 'done' ? `✅ Done · ⭐ +${PTS_PER_GAME}` : '⏭ Skipped';
     return `<div class="res-row ${r ? r.status : 'none'}" style="--c:${m.color}"><span class="res-e">${m.emoji}</span><span class="res-n">${m.name}</span>
       <span class="res-s">${s}</span><span class="res-sc">${r && r.score && r.score.summary ? r.score.summary : ''}</span></div>`;
   }).join('');
   $('#results').innerHTML = `<div class="results">
     <div class="res-head">${day.finished ? '🎉' : '🌱'}</div>
     <h1>${day.finished ? 'You did it! Training complete!' : 'That\'s all for now'}</h1>
-    <div class="stars">${MODULES.map((m, i) => `<span class="${i < done.length ? 'on' : ''}">⭐</span>`).join('')}</div>
+    <div class="pts-card">
+      <div class="pts-title">${fresh ? 'Points this session · 这次得分' : 'Points today · 今天得分'}</div>
+      <div class="pts-big">+<span id="ptsN">0</span> <small>分</small></div>
+      <div class="pts-stars" id="ptsStars"></div>
+      <div class="pts-today" id="ptsToday"></div>
+    </div>
     <div class="stats">
       <div class="stat"><div class="stat-n">${done.length}/${MODULES.length}</div><div class="stat-l">Games done</div></div>
       <div class="stat"><div class="stat-n">${mins} min</div><div class="stat-l">Time trained</div></div>
@@ -691,7 +757,27 @@ function showResults(fresh) {
     <div class="res-list">${rows}</div>
     <button class="big-btn alt" id="homeBtn">🏠 Back home</button></div>`;
   $('#homeBtn').onclick = showHome;
+  animatePoints(fresh ? Runner.sessionPts : null);
   if (fresh && day.finished) { speak('Hooray! You finished all of today\'s games. Great job!'); sfx.win(); confetti(); }
+}
+
+/* Points on the results screen: count up with stars popping in one by one (like the pinyin app). */
+async function animatePoints(sessionPts) {
+  const today = KX.history ? await KX.history() : null;
+  const todayPts = today ? today.rows.filter(r => r.app === 'rightbrain').reduce((s, r) => s + r.points, 0) : 0;
+  const n = sessionPts == null ? todayPts : sessionPts;
+  const box = $('#ptsStars'), num = $('#ptsN'); if (!box || !num) return;
+  const shown = Math.min(n, 30);
+  for (let k = 1; k <= shown; k++) {
+    await new Promise(r => setTimeout(r, 90));
+    if (!$('#ptsStars')) return;
+    const st = document.createElement('span'); st.className = 'pts-star'; st.textContent = '⭐'; box.appendChild(st);
+    num.textContent = Math.round(n * k / shown);
+    if (k % 3 === 0) sfx.tick();
+  }
+  num.textContent = n;
+  const t = $('#ptsToday');
+  if (t) t.textContent = today ? `Right-brain today 今天右脑一共: ${todayPts} 分 · All apps today 今天全部: ${today.total} 分` : '';
 }
 
 function confetti() {

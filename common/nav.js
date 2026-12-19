@@ -1,5 +1,5 @@
 'use strict';
-/* 学习乐园 shared top bar — the same on the hub and inside every app.
+/* J&J Learning Space shared top bar — the same on the hub and inside every app.
  * Shows: Home · child's name · today's date · today's points (tap → points history) · Logout.
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
@@ -17,7 +17,7 @@
   .kxn a,.kxn button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border-radius:12px;min-height:42px;padding:0 12px;white-space:nowrap;font-weight:700}
   .kxn a:focus-visible,.kxn button:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
   .kxn-brand{font-weight:800!important;font-size:17px;padding-left:4px!important;letter-spacing:.5px}
-  .kxn-brand b{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#7c5cff,#ff7ab6);color:#fff;font-size:17px}
+  .kxn-brand b{display:grid;place-items:center;width:38px;height:32px;border-radius:10px;background:linear-gradient(135deg,#7c5cff,#ff7ab6);color:#fff;font-size:12.5px;font-weight:900;letter-spacing:-.3px}
   .kxn-home{background:#f2f0fb}
   .kxn-home:hover,.kxn-out:hover{background:#e7e3fa}
   .kxn-sp{flex:1}
@@ -93,7 +93,7 @@
 
   function build() {
     const st = mk('style'); st.textContent = css; document.head.appendChild(st);
-    bar = mk('nav', 'kxn'); bar.setAttribute('aria-label', '学习乐园');
+    bar = mk('nav', 'kxn'); bar.setAttribute('aria-label', 'J&J Learning Space');
     document.body.prepend(bar);
     render();
     window.addEventListener('kx:changed', () => refreshPoints());
@@ -105,7 +105,7 @@
     const s = KX.session();
     const inner = mk('div', 'kxn-in');
     const brand = mk('a', 'kxn-brand'); brand.href = HOME;
-    brand.innerHTML = '<b>学</b><span>学习乐园</span>';
+    brand.innerHTML = '<b>J&amp;J</b><span>J&amp;J Learning Space</span>';
     brand.onclick = e => { e.preventDefault(); leave(() => { location.href = HOME; }); };
     inner.appendChild(brand);
     if (s) {
@@ -176,7 +176,7 @@
     const sum = mk('div', 'kxp-sum'); hd.appendChild(sum);
     card.appendChild(hd);
     const list = mk('div', 'kxp-list'); card.appendChild(list);
-    card.appendChild(mk('div', 'kxp-note', '拼音:每做对 1 题 = 1 分 · 右脑:每完成 1 个游戏 = 1 分 · 同样的练习做多次,每次都算分'));
+    card.appendChild(mk('div', 'kxp-note', '拼音:每做对 1 题 = 1 分 · 右脑:每完成 1 个游戏 = 3 分 · 同样的练习做多次,每次都算分'));
     document.body.appendChild(wrap);
     const lastFocus = document.activeElement;
     close.focus();

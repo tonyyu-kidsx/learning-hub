@@ -8,10 +8,27 @@
 
   const APPS = [
     { id: 'pinyin', name: '拼音练习', en: 'Pinyin Practice', emoji: '🔤', path: 'apps/pinyin/index.html',
-      desc: '每天 30 个拼音,自己标声调', color: '#4E9A2E' },
+      desc: '每天练拼音,自己标声调', color: '#4E9A2E' },
     { id: 'rightbrain', name: '右脑开发', en: 'Right-Brain Training', emoji: '🧠', path: 'apps/rightbrain/index.html',
-      desc: '7 个小游戏:看、记、画、想象', color: '#3F6FB5' },
+      desc: '小游戏:看、记、画、想象 · 每个游戏 3 分', color: '#3F6FB5' },
   ];
+
+  /* Per-child app settings (parents change them on the parent page). */
+  const RB_GAMES = [
+    { id: 'breathe', name: 'Magic Breathing', emoji: '🫧' }, { id: 'flash', name: 'Flash Cards', emoji: '⚡' },
+    { id: 'photo', name: 'Photo Memory', emoji: '📸' }, { id: 'schulte', name: 'Number Hunt', emoji: '🔢' },
+    { id: 'match', name: 'Match & Spot', emoji: '🃏' }, { id: 'mandala', name: 'Mandala', emoji: '🌸' },
+    { id: 'imagine', name: 'Imagination Trip', emoji: '🌈' },
+  ];
+  const DEFAULTS = {
+    pinyin: { count: 30, picture: true, sound: true },
+    rightbrain: { games: RB_GAMES.map(g => g.id), voice: true },
+  };
+  /** Settings for one app, with defaults filled in. */
+  function settingsFor(all, app) {
+    const mine = (all && all[app]) || {};
+    return Object.assign({}, DEFAULTS[app] || {}, mine);
+  }
 
   const pad = n => String(n).padStart(2, '0');
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -51,7 +68,7 @@
     ls.set(DEMO, seed);
     return seed;
   }
-  const pub = k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name, apps: k.apps });
+  const pub = k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name, apps: k.apps, settings: k.settings || {} });
   const demo = {
     kid_login({ p_username, p_password }) {
       const db = demoDb();
@@ -93,6 +110,10 @@
       const db = demoDb(); const k = db.kids.find(x => x.username === p_username);
       if (!k) return null; k.apps = p_apps; ls.set(DEMO, db); return true;
     },
+    parent_set_settings({ p_username, p_settings }) {
+      const db = demoDb(); const k = db.kids.find(x => x.username === p_username);
+      if (!k) return null; k.settings = p_settings || {}; ls.set(DEMO, db); return true;
+    },
   };
 
   const call = (fn, args) => LIVE ? rpc(fn, args) : Promise.resolve().then(() => demo[fn](args));
@@ -102,7 +123,9 @@
   const OUTBOX = 'kx-outbox-v1';
 
   const KX = {
-    APPS, LIVE, dayKey, ls,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor,
+    /** The logged-in child's settings for one app (defaults filled in). */
+    appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => APPS.find(a => a.id === id),
     session: () => ls.get(SESSION, null),
 
@@ -176,12 +199,15 @@
     requireApp(appId, home = '../../index.html') {
       const s = KX.session();
       if (!s || !s.kid.apps.includes(appId)) { location.replace(home); return null; }
+      // pick up changes the parent made (settings apply from the next time the app opens)
+      KX.refreshMe().then(f => { if (!f || !f.kid.apps.includes(appId)) location.replace(home); });
       return s;
     },
 
     // Parent page
     parentOverview: (from, to) => call('parent_overview', { p_from: from, p_to: to }),
     parentSetApps: (username, apps) => call('parent_set_apps', { p_username: username, p_apps: apps }),
+    parentSetSettings: (username, settings) => call('parent_set_settings', { p_username: username, p_settings: settings }),
   };
   function changed() { try { window.dispatchEvent(new Event('kx:changed')); } catch (e) { /* old browser */ } }
   window.KX = KX;

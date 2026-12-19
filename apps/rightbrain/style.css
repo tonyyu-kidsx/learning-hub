@@ -215,7 +215,40 @@ button { font-family: inherit; cursor: pointer; border: none; touch-action: mani
 .res-s { font-size: 17px; font-weight: 700; }
 .res-sc { font-size: 16px; color: #6b5b95; }
 
+/* ---------- 得分奖励 ---------- */
+.reward-ov { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(60,40,90,.35); animation: fadein .2s; padding: 16px; }
+.reward-ov.out { opacity: 0; transition: opacity .25s; }
+@keyframes fadein { from { opacity: 0; } }
+.reward-card { background: #fff; border-radius: 32px; padding: 26px 34px; text-align: center; width: min(460px, 100%); box-shadow: 0 10px 0 var(--c), 0 24px 60px rgba(0,0,0,.25); animation: popin .45s cubic-bezier(.3,1.6,.6,1); }
+@keyframes popin { from { transform: scale(.6); opacity: 0; } }
+.rw-emoji { font-size: 70px; line-height: 1.1; }
+.reward-card h2 { margin: 4px 0 0; font-size: 32px; color: var(--c); }
+.rw-zh { font-size: 20px; font-weight: 800; color: #6b5b95; }
+.rw-stars { display: flex; justify-content: center; gap: 14px; margin: 14px 0 6px; min-height: 76px; }
+.rw-star { font-size: 64px; opacity: 0; transform: scale(2.4); transition: transform .35s cubic-bezier(.3,1.6,.6,1), opacity .2s; filter: drop-shadow(0 4px 0 #f59e0b); }
+.rw-star.on { opacity: 1; transform: scale(1); }
+.rw-star.gone { opacity: 0; transform: scale(.4); transition: opacity .15s, transform .15s; }
+.rw-plus { font-size: 30px; font-weight: 900; color: #b45309; }
+.rw-plus b { font-size: 44px; font-variant-numeric: tabular-nums; }
+.rw-sess { font-size: 17px; font-weight: 700; color: #6b5b95; margin: 4px 0 14px; }
+.rw-sess b { font-size: 22px; color: #3b2f5c; }
+.rw-fly { position: fixed; z-index: 90; font-size: 60px; margin: -36px 0 0 -30px; pointer-events: none; transition: transform .7s cubic-bezier(.5,-0.3,.7,1), opacity .7s; filter: drop-shadow(0 4px 0 #f59e0b); }
+.pi-pts { font-size: 14px; color: #d97706; }
+.pts-card { background: #fff; border-radius: 26px; padding: 16px 18px; margin: 10px auto 16px; max-width: 620px; box-shadow: 0 6px 0 #fde68a; }
+.pts-title { font-size: 18px; font-weight: 800; color: #6b5b95; }
+.pts-big { font-size: 56px; font-weight: 900; color: #d97706; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pts-big small { font-size: 24px; }
+.pts-stars { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; min-height: 34px; margin: 6px 0; }
+.pts-star { font-size: 28px; animation: popin .35s cubic-bezier(.3,1.6,.6,1); }
+.pts-today { font-size: 15px; font-weight: 700; color: #6b5b95; }
+
 @media (max-width: 640px) {
+  .reward-card { padding: 20px 16px; border-radius: 26px; }
+  .rw-emoji { font-size: 52px; }
+  .reward-card h2 { font-size: 24px; }
+  .rw-star { font-size: 48px; }
+  .rw-fly { font-size: 44px; }
+  .pts-big { font-size: 44px; }
   .title { font-size: 32px; }
   .pi-desc { display: none; }
   .res-row { grid-template-columns: 40px 1fr 80px; }

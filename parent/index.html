@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Learning Hub — Parents</title>
+<title>J&J Learning Space — Parents</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light;--bg:#f6f3ea;--ink:#1d1d1b;--muted:#6b675f;--line:#e2dccd;--card:#fff;--green:#3e8e2e;--blue:#3f6fb5;--gold:#c98a00;--red:#b23a3a}
@@ -58,6 +58,23 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .note{font-size:13px;color:var(--muted)}
 .demo{background:#7a4bb0;color:#fff;text-align:center;font-size:13px;padding:4px}
 .status{font-size:14px;color:#cfe3c8;margin-top:10px;min-height:20px}
+.tabs{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.tabs button{height:46px;border-radius:12px;border:0;padding:0 16px;font:800 15px Inter,sans-serif;cursor:pointer;background:#3d6b47;color:#fff}
+.tabs button.on{background:#fff;color:#24452c}
+.tabs button:focus-visible{outline:3px solid #f0b400;outline-offset:2px}
+.set{display:grid;gap:14px}
+.blk{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.blk.off{opacity:.5}
+.blk-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.blk-h b{font-size:17px}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:#eef6ea;color:#24452c}
+.tag.no{background:#f3efe6;color:var(--muted)}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;flex-wrap:wrap}
+.opt select{height:42px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font:700 15px Inter,sans-serif;background:#fff}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}
+.games .sw{min-height:42px}
+.saved{font-size:13px;color:var(--green);font-weight:700;min-height:18px}
+.saved.err{color:var(--red)}
 @media (prefers-reduced-motion:no-preference){.bars i{transition:height .4s}}
 @media (max-width:640px){header{padding:20px 14px 16px}main{padding:16px 12px 40px;gap:16px}.kid,.week{padding:16px}.big b{font-size:28px}.big{gap:12px}.res{grid-template-columns:64px minmax(0,1fr) auto}}
 </style>
@@ -66,9 +83,13 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 <div class="demo" id="demo" hidden>Demo mode — showing data saved in this browser only. Add the Supabase settings in common/config.js to go live.</div>
 <header>
   <div class="in">
-    <h1>Learning Hub · Parents</h1>
-    <p>See what Joshua and Jacob practised each day, choose their apps, and send the score to WhatsApp.</p>
-    <div class="bar">
+    <h1>J&J Learning Space · Parents</h1>
+    <p>See what Joshua and Jacob practised each day, choose their apps and settings, and send the score to WhatsApp.</p>
+    <nav class="tabs" aria-label="Sections">
+      <button id="tResults" class="on" aria-pressed="true">📊 Results</button>
+      <button id="tSettings" aria-pressed="false">⚙️ Apps &amp; Settings</button>
+    </nav>
+    <div class="bar" id="dayBar">
       <button id="bToday" class="on">Today</button>
       <button id="bYest">Yesterday</button>
       <input type="date" id="day" aria-label="Pick a day">
@@ -78,12 +99,13 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
   </div>
 </header>
 <main>
+  <section class="kids" id="settings" hidden></section>
   <section class="kids" id="kids"></section>
-  <section class="week">
+  <section class="week" id="weekSec">
     <h2>Points in the last 7 days</h2>
     <div class="legend" id="legend"></div>
     <div class="wk" id="wk"></div>
-    <p class="note">1 point for every correct pinyin word and every finished right-brain game. Repeating a practice earns points again.</p>
+    <p class="note">Pinyin: 1 point for every correct word. Right-brain: 3 points for every finished game. Repeating a practice earns points again.</p>
   </section>
 </main>
 
@@ -108,7 +130,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
     const py = rows.filter(r => r.app === 'pinyin');
     if (py.length) lines.push(`🔤 Pinyin: ${py.length} round${py.length > 1 ? 's' : ''} (${py.map(r => `${r.correct}/${r.total}`).join(', ')}) → ${py.reduce((s, r) => s + r.points, 0)} pts`);
     const rb = rows.filter(r => r.app === 'rightbrain');
-    if (rb.length) lines.push(`🧠 Right-brain: ${rb.length} game${rb.length > 1 ? 's' : ''} finished → ${rb.length} pts`);
+    if (rb.length) lines.push(`🧠 Right-brain: ${rb.length} game${rb.length > 1 ? 's' : ''} finished → ${rb.reduce((s, r) => s + r.points, 0)} pts`);
     if (!rows.length) lines.push('No practice yet today — let’s go! 💪');
     else lines.push(pts >= 50 ? 'Amazing work! 🎉' : 'Great job, keep going! 👍');
     return lines.join('\n');
@@ -135,22 +157,6 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
       const a = mk('div'); const ab = mk('b', '', String(pts)); ab.style.color = COLORS[ki % 4]; a.appendChild(ab); a.appendChild(mk('small', '', pretty(day)));
       const t = mk('div'); t.appendChild(mk('b', '', String(data.totals[kid.username] || 0))); t.appendChild(mk('small', '', 'All time'));
       big.append(a, t); h.append(nm, big); c.appendChild(h);
-
-      // apps on/off
-      const ap = mk('div'); ap.appendChild(mk('h3', '', 'Apps this child can use'));
-      const apps = mk('div', 'apps');
-      KX.APPS.forEach(app => {
-        const lab = mk('label', 'sw'); const cb = mk('input'); cb.type = 'checkbox'; cb.checked = kid.apps.includes(app.id);
-        cb.onchange = async () => {
-          const next = KX.APPS.map(x => x.id).filter(id => (id === app.id ? cb.checked : kid.apps.includes(id)));
-          cb.disabled = true;
-          try { await KX.parentSetApps(kid.username, next); kid.apps = next; status(`Saved: ${kid.display_name.split(' ')[0]} now has ${next.length ? next.map(x => APPN[x]).join(' + ') : 'no apps'}.`); }
-          catch (e) { cb.checked = !cb.checked; status('Could not save — check the connection.'); }
-          cb.disabled = false;
-        };
-        lab.append(cb, document.createTextNode(`${app.emoji} ${app.en}`)); apps.appendChild(lab);
-      });
-      ap.appendChild(apps); c.appendChild(ap);
 
       // results
       const rl = mk('div'); rl.appendChild(mk('h3', '', `Practice on ${pretty(day)}`));
@@ -193,6 +199,113 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
       wk.appendChild(col);
     });
   }
+
+  /* ---------- Apps & Settings ---------- */
+  function renderSettings() {
+    const box = $('#settings'); box.innerHTML = '';
+    data.kids.forEach(kid => {
+      const first = kid.display_name.split(' ')[0];
+      kid.settings = kid.settings || {};
+      const c = mk('article', 'kid');
+      const h = mk('div', 'kid-h');
+      const nm = mk('div'); nm.appendChild(mk('h2', '', kid.display_name)); nm.appendChild(mk('div', 'cn', kid.chinese_name + ' · @' + kid.username));
+      h.appendChild(nm); c.appendChild(h);
+      const msg = mk('div', 'saved'); msg.setAttribute('role', 'status');
+      const say = (t, bad) => { msg.textContent = t; msg.className = 'saved' + (bad ? ' err' : ''); };
+
+      async function saveSettings(app, patch) {
+        const all = JSON.parse(JSON.stringify(kid.settings || {}));
+        all[app] = Object.assign({}, all[app] || {}, patch);
+        try { await KX.parentSetSettings(kid.username, all); kid.settings = all; say(`Saved ✓ — ${first} gets this the next time the app opens.`); return true; }
+        catch (e) {
+          console.error(e);
+          say(/parent_set_settings|404|PGRST/.test(String(e)) ? 'Not saved: the database needs “update_2_settings.sql” (see SETUP.md).' : 'Not saved — check the connection.', true);
+          return false;
+        }
+      }
+
+      // assigned apps
+      const ap = mk('div'); ap.appendChild(mk('h3', '', 'Assigned apps'));
+      const apps = mk('div', 'apps');
+      const blocks = {};
+      KX.APPS.forEach(app => {
+        const lab = mk('label', 'sw'); const cb = mk('input'); cb.type = 'checkbox'; cb.checked = kid.apps.includes(app.id);
+        cb.onchange = async () => {
+          const next = KX.APPS.map(x => x.id).filter(id => (id === app.id ? cb.checked : kid.apps.includes(id)));
+          cb.disabled = true;
+          try {
+            await KX.parentSetApps(kid.username, next); kid.apps = next;
+            say(`Saved ✓ — ${first} now has ${next.length ? next.map(x => APPN[x]).join(' + ') : 'no apps'}.`);
+            Object.keys(blocks).forEach(id => markBlock(id));
+          } catch (e) { cb.checked = !cb.checked; say('Not saved — check the connection.', true); }
+          cb.disabled = false;
+        };
+        lab.append(cb, document.createTextNode(`${app.emoji} ${app.en}`)); apps.appendChild(lab);
+      });
+      ap.appendChild(apps); c.appendChild(ap);
+
+      const set = mk('div', 'set');
+      function block(appId, title) {
+        const b = mk('div', 'blk'); const hd = mk('div', 'blk-h');
+        hd.append(mk('b', '', title), mk('span', 'tag'));
+        b.appendChild(hd); blocks[appId] = b; set.appendChild(b); markBlock(appId); return b;
+      }
+      function markBlock(appId) {
+        const b = blocks[appId]; if (!b) return;
+        const on = kid.apps.includes(appId);
+        b.classList.toggle('off', !on);
+        const t = b.querySelector('.tag'); t.textContent = on ? 'Assigned' : 'Not assigned'; t.className = 'tag' + (on ? '' : ' no');
+      }
+      const toggle = (label, checked, onChange) => {
+        const lab = mk('label', 'sw'); const cb = mk('input'); cb.type = 'checkbox'; cb.checked = checked;
+        cb.onchange = async () => { cb.disabled = true; const ok = await onChange(cb.checked, cb); if (!ok) cb.checked = !cb.checked; cb.disabled = false; };
+        lab.append(cb, document.createTextNode(label)); return lab;
+      };
+
+      // pinyin
+      const py = KX.settingsFor(kid.settings, 'pinyin');
+      const pb = block('pinyin', '🔤 Pinyin Practice');
+      const o1 = mk('div', 'opt'); o1.appendChild(mk('span', '', 'Words per round'));
+      const sel = mk('select'); sel.setAttribute('aria-label', `Pinyin words per round for ${first}`);
+      [10, 15, 20, 25, 30].forEach(n => { const o = mk('option', '', `${n} words`); o.value = n; if (n === py.count) o.selected = true; sel.appendChild(o); });
+      let prevCount = py.count;
+      sel.onchange = async () => { sel.disabled = true; const n = +sel.value; if (await saveSettings('pinyin', { count: n })) prevCount = n; else sel.value = prevCount; sel.disabled = false; };
+      o1.appendChild(sel); pb.appendChild(o1);
+      pb.appendChild(toggle('Show picture + English meaning', py.picture, v => saveSettings('pinyin', { picture: v })));
+      pb.appendChild(toggle('Allow 🔊 sound hints', py.sound, v => saveSettings('pinyin', { sound: v })));
+
+      // right-brain
+      const rb = KX.settingsFor(kid.settings, 'rightbrain');
+      const rbb = block('rightbrain', '🧠 Right-Brain Training');
+      rbb.appendChild(mk('div', 'd', 'Games in the daily session (3 points for each finished game):'));
+      const games = mk('div', 'games');
+      let chosen = [...rb.games];
+      KX.RB_GAMES.forEach(g => {
+        games.appendChild(toggle(`${g.emoji} ${g.name}`, chosen.includes(g.id), async v => {
+          const next = KX.RB_GAMES.map(x => x.id).filter(id => (id === g.id ? v : chosen.includes(id)));
+          if (!next.length) { say('Keep at least one game turned on.', true); return false; }
+          const ok = await saveSettings('rightbrain', { games: next }); if (ok) chosen = next; return ok;
+        }));
+      });
+      rbb.appendChild(games);
+      rbb.appendChild(toggle('🔊 Voice instructions before each game', rb.voice, v => saveSettings('rightbrain', { voice: v })));
+
+      c.appendChild(set); c.appendChild(msg);
+      box.appendChild(c);
+    });
+  }
+
+  let tab = 'results';
+  function showTab(t) {
+    tab = t;
+    $('#tResults').classList.toggle('on', t === 'results'); $('#tResults').setAttribute('aria-pressed', t === 'results');
+    $('#tSettings').classList.toggle('on', t === 'settings'); $('#tSettings').setAttribute('aria-pressed', t === 'settings');
+    $('#kids').hidden = $('#weekSec').hidden = $('#dayBar').hidden = t !== 'results';
+    $('#settings').hidden = t !== 'settings';
+    if (t === 'settings' && data) renderSettings();
+  }
+  $('#tResults').onclick = () => showTab('results');
+  $('#tSettings').onclick = () => showTab('settings');
 
   function status(t) { $('#status').textContent = t; }
   async function load() {
