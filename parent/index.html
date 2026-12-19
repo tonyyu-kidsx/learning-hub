@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Hub — Parents</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f6f3ea;--ink:#1d1d1b;--muted:#6b675f;--line:#e2dccd;--card:#fff;--green:#3e8e2e;--blue:#3f6fb5;--gold:#c98a00;--red:#b23a3a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+header{background:#24452c;color:#fff;padding:28px 18px 22px}
+.in{max-width:1100px;margin:0 auto}
+h1{font:800 clamp(28px,4vw,40px)/1.05 "Inter Tight",Inter,sans-serif;margin:0}
+header p{margin:8px 0 0;color:#cfe3c8}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.bar button,.bar input{height:44px;border-radius:10px;border:0;font:700 15px Inter,sans-serif;padding:0 14px}
+.bar button{background:#3d6b47;color:#fff;cursor:pointer}
+.bar button.on{background:#fff;color:#24452c}
+.bar input{background:#fff;color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:22px 18px 60px;display:grid;gap:22px}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px}
+.kid{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:16px}
+.kid-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.kid-h h2{margin:0;font:800 26px/1.1 "Inter Tight",sans-serif}
+.kid-h .cn{color:var(--muted);font-weight:600}
+.big{display:flex;gap:18px}
+.big div{text-align:right}
+.big b{display:block;font:800 34px/1 "Inter Tight",sans-serif;color:var(--green)}
+.big small{color:var(--muted);font-weight:600}
+h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
+.apps{display:flex;flex-wrap:wrap;gap:10px}
+.sw{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer;font-weight:600}
+.sw input{width:20px;height:20px;accent-color:var(--green)}
+.list{display:grid;gap:8px}
+.res{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+.res .t{color:var(--muted);font-size:14px}
+.res .d{font-size:14px;color:var(--muted)}
+.res .p{font:800 18px "Inter Tight",sans-serif;color:var(--green);white-space:nowrap}
+.empty{color:var(--muted);font-style:italic}
+.wa{display:grid;gap:8px}
+.wa textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px;font:15px/1.45 Inter,sans-serif;resize:vertical}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:44px;border-radius:10px;border:0;padding:0 16px;font:700 15px Inter,sans-serif;cursor:pointer;background:#ece7da;color:var(--ink);display:inline-flex;align-items:center;text-decoration:none}
+.btn.wa-go{background:#25d366;color:#08361a}
+.btn:focus-visible,.sw:focus-within,.bar button:focus-visible{outline:3px solid #f0b400;outline-offset:2px}
+.week{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.week h2{margin:0 0 4px;font:800 22px "Inter Tight",sans-serif}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:180px;margin-top:14px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bars{display:flex;gap:3px;align-items:flex-end;height:130px;width:100%;justify-content:center}
+.bars i{width:min(22px,40%);border-radius:5px 5px 0 0;min-height:2px}
+.wd small{color:var(--muted);font-weight:600;font-size:13px}
+.wd b{font-size:13px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-weight:600;font-size:14px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
+.note{font-size:13px;color:var(--muted)}
+.demo{background:#7a4bb0;color:#fff;text-align:center;font-size:13px;padding:4px}
+.status{font-size:14px;color:#cfe3c8;margin-top:10px;min-height:20px}
+@media (prefers-reduced-motion:no-preference){.bars i{transition:height .4s}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>Demo mode — showing data saved in this browser only. Add the Supabase settings in common/config.js to go live.</div>
+<header>
+  <div class="in">
+    <h1>Learning Hub · Parents</h1>
+    <p>See what Joshua and Jacob practised each day, choose their apps, and send the score to WhatsApp.</p>
+    <div class="bar">
+      <button id="bToday" class="on">Today</button>
+      <button id="bYest">Yesterday</button>
+      <input type="date" id="day" aria-label="Pick a day">
+      <button id="bRefresh">↻ Refresh</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+</header>
+<main>
+  <section class="kids" id="kids"></section>
+  <section class="week">
+    <h2>Points in the last 7 days</h2>
+    <div class="legend" id="legend"></div>
+    <div class="wk" id="wk"></div>
+    <p class="note">1 point for every correct pinyin word and every finished right-brain game. Repeating a practice earns points again.</p>
+  </section>
+</main>
+
+<script src="../common/config.js"></script>
+<script src="../common/api.js"></script>
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const COLORS = ['#3e8e2e', '#3f6fb5', '#c98a00', '#b23a3a'];
+  const APPN = { pinyin: 'Pinyin Practice', rightbrain: 'Right-Brain Training' };
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const back = n => { const d = new Date(); d.setDate(d.getDate() - n); return KX.dayKey(d); };
+  const pretty = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
+  let day = KX.dayKey(); let data = null;
+  $('#demo').hidden = KX.LIVE;
+  $('#day').value = day;
+
+  function summary(kid, rows) {
+    const first = kid.display_name.split(' ')[0];
+    const pts = rows.reduce((s, r) => s + r.points, 0);
+    const lines = [`⭐ ${first} (${kid.chinese_name}) — ${pretty(day)}: ${pts} point${pts === 1 ? '' : 's'}`];
+    const py = rows.filter(r => r.app === 'pinyin');
+    if (py.length) lines.push(`🔤 Pinyin: ${py.length} round${py.length > 1 ? 's' : ''} (${py.map(r => `${r.correct}/${r.total}`).join(', ')}) → ${py.reduce((s, r) => s + r.points, 0)} pts`);
+    const rb = rows.filter(r => r.app === 'rightbrain');
+    if (rb.length) lines.push(`🧠 Right-brain: ${rb.length} game${rb.length > 1 ? 's' : ''} finished → ${rb.length} pts`);
+    if (!rows.length) lines.push('No practice yet today — let’s go! 💪');
+    else lines.push(pts >= 50 ? 'Amazing work! 🎉' : 'Great job, keep going! 👍');
+    return lines.join('\n');
+  }
+
+  function detailText(r) {
+    if (r.app === 'pinyin') {
+      const w = (r.detail && r.detail.wrong) || [];
+      return `${r.correct}/${r.total} correct` + (w.length ? ` · to review: ${w.slice(0, 8).join(' ')}` : ' · all correct!');
+    }
+    if (r.app === 'rightbrain') return [r.detail && r.detail.game, r.detail && r.detail.summary].filter(Boolean).join(' · ');
+    return '';
+  }
+
+  function render() {
+    const box = $('#kids'); box.innerHTML = '';
+    data.kids.forEach((kid, ki) => {
+      const rows = data.results.filter(r => r.username === kid.username && r.day === day);
+      const pts = rows.reduce((s, r) => s + r.points, 0);
+      const c = mk('article', 'kid');
+      const h = mk('div', 'kid-h');
+      const nm = mk('div'); nm.appendChild(mk('h2', '', kid.display_name)); nm.appendChild(mk('div', 'cn', kid.chinese_name + ' · @' + kid.username));
+      const big = mk('div', 'big');
+      const a = mk('div'); const ab = mk('b', '', String(pts)); ab.style.color = COLORS[ki % 4]; a.appendChild(ab); a.appendChild(mk('small', '', pretty(day)));
+      const t = mk('div'); t.appendChild(mk('b', '', String(data.totals[kid.username] || 0))); t.appendChild(mk('small', '', 'All time'));
+      big.append(a, t); h.append(nm, big); c.appendChild(h);
+
+      // apps on/off
+      const ap = mk('div'); ap.appendChild(mk('h3', '', 'Apps this child can use'));
+      const apps = mk('div', 'apps');
+      KX.APPS.forEach(app => {
+        const lab = mk('label', 'sw'); const cb = mk('input'); cb.type = 'checkbox'; cb.checked = kid.apps.includes(app.id);
+        cb.onchange = async () => {
+          const next = KX.APPS.map(x => x.id).filter(id => (id === app.id ? cb.checked : kid.apps.includes(id)));
+          cb.disabled = true;
+          try { await KX.parentSetApps(kid.username, next); kid.apps = next; status(`Saved: ${kid.display_name.split(' ')[0]} now has ${next.length ? next.map(x => APPN[x]).join(' + ') : 'no apps'}.`); }
+          catch (e) { cb.checked = !cb.checked; status('Could not save — check the connection.'); }
+          cb.disabled = false;
+        };
+        lab.append(cb, document.createTextNode(`${app.emoji} ${app.en}`)); apps.appendChild(lab);
+      });
+      ap.appendChild(apps); c.appendChild(ap);
+
+      // results
+      const rl = mk('div'); rl.appendChild(mk('h3', '', `Practice on ${pretty(day)}`));
+      const list = mk('div', 'list');
+      if (!rows.length) list.appendChild(mk('div', 'empty', 'Nothing yet on this day.'));
+      rows.slice().reverse().forEach(r => {
+        const row = mk('div', 'res');
+        row.appendChild(mk('div', 't', new Date(r.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
+        const mid = mk('div'); mid.appendChild(mk('div', '', APPN[r.app] || r.app)); mid.appendChild(mk('div', 'd', detailText(r)));
+        row.append(mid, mk('div', 'p', `+${r.points}`));
+        list.appendChild(row);
+      });
+      rl.appendChild(list); c.appendChild(rl);
+
+      // WhatsApp
+      const wa = mk('div', 'wa'); wa.appendChild(mk('h3', '', 'WhatsApp message'));
+      const ta = mk('textarea'); ta.value = summary(kid, rows); ta.setAttribute('aria-label', `WhatsApp message for ${kid.display_name}`);
+      const btns = mk('div', 'btns');
+      const copy = mk('button', 'btn', 'Copy');
+      copy.onclick = async () => { try { await navigator.clipboard.writeText(ta.value); copy.textContent = 'Copied ✓'; } catch (e) { ta.select(); copy.textContent = 'Press ⌘C'; } setTimeout(() => { copy.textContent = 'Copy'; }, 2000); };
+      const go = mk('a', 'btn wa-go', 'Open WhatsApp'); go.target = '_blank'; go.rel = 'noopener';
+      const setHref = () => { go.href = 'https://wa.me/?text=' + encodeURIComponent(ta.value); };
+      ta.oninput = setHref; setHref();
+      btns.append(go, copy); wa.append(ta, btns); c.appendChild(wa);
+      box.appendChild(c);
+    });
+
+    // 7-day chart
+    const days = [...Array(7)].map((_, n) => back(6 - n));
+    const per = days.map(d => data.kids.map(k => data.results.filter(r => r.username === k.username && r.day === d).reduce((s, r) => s + r.points, 0)));
+    const max = Math.max(10, ...per.flat());
+    $('#legend').innerHTML = '';
+    data.kids.forEach((k, i) => { const s = mk('span', '', `${k.display_name.split(' ')[0]} ${k.chinese_name}`); s.style.setProperty('--c', COLORS[i % 4]); $('#legend').appendChild(s); });
+    const wk = $('#wk'); wk.innerHTML = '';
+    days.forEach((d, di) => {
+      const col = mk('div', 'wd'); const bars = mk('div', 'bars');
+      per[di].forEach((v, i) => { const b = mk('i'); b.style.height = `${v / max * 100}%`; b.style.background = COLORS[i % 4]; b.title = `${data.kids[i].display_name}: ${v}`; bars.appendChild(b); });
+      col.appendChild(bars); col.appendChild(mk('b', '', per[di].join(' · ')));
+      col.appendChild(mk('small', '', di === 6 ? 'Today' : pretty(d).split(' ')[0]));
+      wk.appendChild(col);
+    });
+  }
+
+  function status(t) { $('#status').textContent = t; }
+  async function load() {
+    status('Loading…');
+    const from = [back(6), day].sort()[0];
+    try {
+      data = await KX.parentOverview(from, [KX.dayKey(), day].sort()[1]);
+      render();
+      status(`Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
+    } catch (e) { console.error(e); status('Could not load — check the internet connection and the Supabase settings.'); }
+  }
+  function setDay(k, btn) {
+    day = k; $('#day').value = k;
+    document.querySelectorAll('.bar button').forEach(b => b.classList.toggle('on', b === btn));
+    load();
+  }
+  $('#bToday').onclick = e => setDay(KX.dayKey(), e.currentTarget);
+  $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
+  $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
+  $('#bRefresh').onclick = load;
+  setInterval(() => { if (!document.hidden) load(); }, 60000);
+  load();
+}
+</script>
+</body>
+</html>

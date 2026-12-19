@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习乐园 Learning Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="common/kx.css">
+<style>
+  .login{max-width:440px;margin:6vh auto 0}
+  .login label{display:block;font-weight:800;margin:14px 0 6px}
+  .login input{width:100%;height:52px;padding:0 14px;font:700 20px var(--mono);color:#fff;border:0;outline:0}
+  .login input:focus{box-shadow:inset 3px 3px 0 #373737,inset -3px -3px 0 #fff,0 0 0 3px #ffe066}
+  .err{color:#a33030;font-weight:800;min-height:24px;margin-top:10px}
+  .who{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .hello{font-size:28px;font-weight:900}
+  .pts{display:flex;gap:12px;flex-wrap:wrap}
+  .pt{display:flex;align-items:center;gap:10px;padding:10px 16px}
+  .pt b{font:700 26px var(--pixel);color:#ffe066;text-shadow:2px 2px 0 #3a2a00}
+  .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:22px}
+  .tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:20px;min-height:190px;
+        border:3px solid #000;background:var(--c);box-shadow:inset 4px 4px 0 rgba(255,255,255,.35),inset -4px -4px 0 rgba(0,0,0,.35);color:#fff}
+  .tile:hover{outline:3px solid #fff;outline-offset:-7px}
+  .tile:focus-visible{outline:3px solid #ffe066;outline-offset:3px}
+  .tile .e{font-size:58px;line-height:1}
+  .tile .n{font-size:28px;font-weight:900;text-shadow:2px 2px 0 rgba(0,0,0,.45)}
+  .tile .en{font:700 15px var(--pixel);opacity:.9}
+  .tile .d{font-weight:700;opacity:.95}
+  .none{margin-top:22px;text-align:center}
+  .sync{font-size:13px;color:#ddd;margin-top:14px;text-align:center}
+</style>
+</head>
+<body>
+<div id="demo" class="demo-note" hidden>Demo mode — data is saved only in this browser. Add the Supabase settings in common/config.js to go live.</div>
+<header class="grass">
+  <h1 class="title">学习乐园</h1>
+  <div class="subtitle px">Learning Hub</div>
+</header>
+
+<main class="wrap">
+  <form id="loginView" class="login panel" hidden autocomplete="on">
+    <div style="font-size:24px;font-weight:900">登录 Log in</div>
+    <label for="u">名字 Username</label>
+    <input id="u" class="slot" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+    <label for="p">密码 Password</label>
+    <input id="p" class="slot" type="password" autocomplete="current-password" required>
+    <div id="err" class="err" role="alert"></div>
+    <button class="btn green big" style="width:100%" id="go">▶ 进入 Start</button>
+  </form>
+
+  <section id="homeView" hidden>
+    <div class="who">
+      <div class="hello ts" id="hello"></div>
+      <div class="pts">
+        <div class="pt panel dark"><span id="starToday"></span><div><b id="today">0</b><div style="font-size:13px">今天积分 Today</div></div></div>
+        <div class="pt panel dark"><span id="starTotal"></span><div><b id="total">0</b><div style="font-size:13px">总积分 Total</div></div></div>
+        <button class="btn small" id="logout">换人 Switch</button>
+      </div>
+    </div>
+    <div class="apps" id="apps"></div>
+    <div class="none panel" id="none" hidden>爸爸妈妈还没有给你分配练习哦。<br>No apps yet — ask Mom or Dad to turn some on.</div>
+    <div class="sync" id="sync"></div>
+  </section>
+</main>
+
+<script src="common/config.js"></script>
+<script src="common/blocks.js"></script>
+<script src="common/api.js"></script>
+<script>
+{
+  const $ = s => document.querySelector(s);
+  $('#demo').hidden = KX.LIVE;
+
+  function showLogin(msg) {
+    $('#homeView').hidden = true; $('#loginView').hidden = false;
+    $('#err').textContent = msg || '';
+    setTimeout(() => $('#u').focus(), 50);
+  }
+
+  function renderApps(kid) {
+    const list = KX.APPS.filter(a => kid.apps.includes(a.id));
+    const box = $('#apps'); box.innerHTML = '';
+    for (const a of list) {
+      const b = document.createElement('button');
+      b.className = 'tile'; b.style.setProperty('--c', a.color);
+      b.innerHTML = '<span class="e"></span><span class="n"></span><span class="en"></span><span class="d"></span>';
+      b.querySelector('.e').textContent = a.emoji;
+      b.querySelector('.n').textContent = a.name;
+      b.querySelector('.en').textContent = a.en;
+      b.querySelector('.d').textContent = a.desc;
+      b.onclick = () => { location.href = a.path; };
+      box.appendChild(b);
+    }
+    $('#none').hidden = list.length > 0;
+  }
+
+  async function showHome(s) {
+    $('#loginView').hidden = true; $('#homeView').hidden = false;
+    const k = s.kid;
+    $('#hello').textContent = `你好,${k.chinese_name || k.display_name}! Hi ${k.display_name.split(' ')[0]}!`;
+    $('#starToday').innerHTML = Blocks.starImg(30); $('#starTotal').innerHTML = Blocks.starImg(30, 'diamond');
+    renderApps(k);
+    const fresh = await KX.refreshMe();
+    if (!fresh) { showLogin('请重新登录 Please log in again.'); return; }
+    renderApps(fresh.kid);
+    await KX.flush();
+    const p = await KX.points();
+    if (p) { $('#today').textContent = p.today; $('#total').textContent = p.total; }
+    const n = KX.pending();
+    $('#sync').textContent = p ? (n ? `${n} 个成绩等待上传 · ${n} result(s) waiting to upload` : '') : '离线中,成绩会在联网后上传 · Offline: results upload when back online';
+  }
+
+  $('#loginView').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('#go').disabled = true; $('#err').textContent = '';
+    try {
+      const s = await KX.login($('#u').value, $('#p').value);
+      if (!s) { $('#err').textContent = '名字或密码不对 · Wrong username or password'; return; }
+      $('#p').value = '';
+      showHome(s);
+    } catch (err) {
+      console.error(err);
+      $('#err').textContent = '连不上网络,请稍后再试 · Can’t connect, try again';
+    } finally { $('#go').disabled = false; }
+  });
+  $('#logout').onclick = () => { KX.logout(); showLogin(); };
+
+  const s = KX.session();
+  if (s) showHome(s); else showLogin();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拼音练习</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="../../common/kx.css">
+<style>
+  .top{display:flex;align-items:center;gap:12px;padding:14px 18px 0;max-width:1180px;margin:0 auto}
+  .grow{flex:1}
+  /* home */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+  .stat{display:flex;align-items:center;gap:12px;padding:14px}
+  .stat b{display:block;font:700 26px var(--pixel)}
+  .stat small{color:#ddd;font-weight:700}
+  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin:8px 0 16px}
+  .chip{text-align:center;font:800 17px var(--mono);padding:6px 0;background:#7e7e7e;color:#ccc;border:2px solid #000;box-shadow:inset 2px 2px 0 #a5a5a5,inset -2px -2px 0 #4f4f4f}
+  .chip.on{background:#4e9a2e;color:#fff;box-shadow:inset 2px 2px 0 #86d35a,inset -2px -2px 0 #2b5e17;text-shadow:2px 2px 0 #1f4d16}
+  .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+  .day{text-align:center;padding:10px 4px}
+  .dn{font-weight:800}.dp{font:700 16px var(--pixel);color:#ffe066;text-shadow:2px 2px 0 #3f3f3f}
+  /* practice */
+  .prac{max-width:1180px;margin:0 auto;padding:12px 18px 120px}
+  .xpbar{flex:1;height:18px;background:#1e1e1e;border:3px solid #000;position:relative}
+  .xpbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#9cf15b,#58b82c);transition:width .35s}
+  .main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;margin-top:14px}
+  @media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+  .card{padding:16px}
+  .cols{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .col{display:flex;flex-direction:column;align-items:center;gap:8px;width:130px}
+  .hz{width:112px;height:108px;display:grid;place-items:center;font-size:72px;font-weight:800;padding:0}
+  .picbox{width:112px;height:108px;display:grid;place-items:center;font-size:64px;padding:0}
+  .en{font:900 16px/1.2 system-ui, sans-serif;text-align:center;text-shadow:2px 2px 0 #3f3f3f;max-width:124px}
+  .py{width:130px;height:52px;border:0;outline:0;text-align:center;font:800 30px var(--mono);color:#fff}
+  .py:focus{box-shadow:inset 3px 3px 0 #373737,inset -3px -3px 0 #fff,0 0 0 3px #ffe066}
+  .py.good{background:#3e8e2e;box-shadow:inset 3px 3px 0 #1f4d16,inset -3px -3px 0 #9be07f}
+  .py.bad{background:#a33030;box-shadow:inset 3px 3px 0 #5a1414,inset -3px -3px 0 #f08080}
+  .tiles{display:flex;gap:2px;min-height:44px;align-items:center}
+  .tip-s{font-weight:800;font-size:13px;color:#e8d6b0;text-shadow:1px 1px 0 #3f2a10}
+  .tile{width:22px;height:38px;padding:0;border:2px solid #000;font:800 23px var(--mono);color:#d8cbb3;background:#5a4630;
+        box-shadow:inset 2px 2px 0 #7a6448,inset -2px -2px 0 #3a2c1c;text-shadow:1px 1px 0 #222;cursor:default}
+  .tile.v{background:#3f6fb5;color:#fff;box-shadow:inset 2px 2px 0 #7aa6e8,inset -2px -2px 0 #22467d;cursor:pointer}
+  .tile.v:hover:not(:disabled){outline:2px solid #fff}
+  .tile.m{color:#ffe066}
+  .tile.sel{background:#d9a01c;box-shadow:inset 2px 2px 0 #ffdd66,inset -2px -2px 0 #8e6206;outline:2px solid #fff3a0;transform:translateY(-4px)}
+  .tile:disabled{opacity:1}
+  .hint{height:30px;font:800 24px var(--mono);color:#9cf15b}
+  .speak{display:flex;gap:12px;justify-content:center;margin-top:12px}
+  .rule h3{margin:0 0 2px;color:#ffe066;font-size:22px;display:flex;gap:8px;align-items:center;text-shadow:2px 2px 0 #3f3f3f}
+  .rule .sub{font:700 14px var(--mono);color:#ccc;margin-bottom:8px}
+  .rule .r{margin:8px 0}
+  .rule .r b{font-size:20px;text-shadow:2px 2px 0 #3f3f3f}
+  .rule .r em{float:right;font:800 16px var(--mono);color:#9cf15b;font-style:normal}
+  .rule .r p{margin:2px 0 0;font-size:14px;color:#ddd}
+  .fb{text-align:center;font-weight:800;font-size:17px;min-height:28px;margin:14px 0 2px}
+  .fb.tip{color:#ddd}.fb.good{color:#9cf15b}.fb.bad{color:#ff8080}.fb.warn{color:#ffe066}
+  .tags{text-align:center;color:#bbb;font-size:13px;font-weight:700;min-height:18px}
+  .bottom{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;margin-top:12px;align-items:start}
+  @media (max-width:900px){.bottom{grid-template-columns:minmax(0,1fr)}}
+  .picker .hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .picker .hd b{font-size:20px}
+  .sel-ok{margin-left:auto;color:#8e6206;font-weight:800}.sel-no{margin-left:auto;color:#a33030;font-weight:800}
+  .tones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0 8px}
+  .tones .btn{flex-direction:column;gap:0;padding:8px 4px}
+  .tones .tc{font:800 34px var(--mono)}
+  .tones small{font-size:13px}
+  .gemc{position:fixed;right:24px;bottom:20px;display:flex;align-items:center;gap:10px;padding:12px 16px;z-index:5}
+  .gemc b{font:700 30px var(--pixel);color:#7ff5ff;text-shadow:3px 3px 0 #0b3b44;display:block;min-width:60px}
+  #gemIcon.bump{animation:bump .18s}
+  @keyframes bump{50%{transform:scale(1.3)}}
+  #fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:20}
+  /* result */
+  .res{max-width:880px;margin:0 auto;padding:30px 18px 50px;display:grid;gap:18px}
+  .res h1{text-align:center;font-size:40px;margin:0;text-shadow:3px 3px 0 #222}
+  .score{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .pct{font:700 72px var(--pixel);text-shadow:4px 4px 0 #222}
+  .stars{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:40px;margin:10px 0}
+  .pop{animation:pop .35s cubic-bezier(.3,1.6,.6,1)}
+  @keyframes pop{from{transform:scale(3);opacity:0}}
+  .big-n{font:700 40px var(--pixel);color:#ffe066;text-shadow:3px 3px 0 #3a2a00}
+  .dbl{display:flex;justify-content:center;align-items:center;gap:10px;animation:pop .5s}
+  .wrongs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+  .wr{display:flex;align-items:center;gap:10px;padding:10px}
+  .wr-pic{font-size:28px}.wr-hz{font-size:26px;font-weight:800}
+  .wr-mid{flex:1}.wr-py{font:800 15px var(--mono);color:#2e6b1a}.wr-you{font-size:13px;font-weight:700;color:#a33030}
+</style>
+</head>
+<body>
+<div id="demo" class="demo-note" hidden>Demo mode — data is saved only in this browser.</div>
+
+<!-- 主页 -->
+<section id="home" hidden>
+  <header class="grass">
+    <h1 class="title">拼音练习</h1>
+    <div class="subtitle" id="hiName"></div>
+  </header>
+  <div class="wrap grid">
+    <div class="row"><button class="btn small" data-hub>⌂ 回到学习乐园</button></div>
+    <div class="stats">
+      <div class="stat panel dark"><span id="homeStarImg"></span><div><b id="homeStars">0</b><small>我的星星</small></div></div>
+      <div class="stat panel dark"><span style="font-size:34px">🔁</span><div><b id="homeRounds">0</b><small>今天练了几轮</small></div></div>
+      <div class="stat panel dark"><span style="font-size:34px">🏅</span><div><b id="homeBest">–</b><small>今天最好成绩</small></div></div>
+    </div>
+    <div class="panel">
+      <div style="font-size:24px;font-weight:900">今日任务</div>
+      <div style="font-weight:700;color:#555;margin-top:8px">今天要练的音</div>
+      <div class="chips" id="chips"></div>
+      <button class="btn green big" style="width:100%" id="startBtn">▶ 开始</button>
+      <p style="margin:12px 0 0;font-weight:700">⭐ 每做对 1 题 = 1 个积分;同一天可以练很多次,每次都算!正确率 95% 以上,星星翻倍。</p>
+    </div>
+    <div>
+      <div class="ts" style="font-weight:800;margin-bottom:8px">最近 7 天(做对的题数)</div>
+      <div class="week" id="week"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 练习 -->
+<section id="practice" hidden>
+  <div class="prac">
+    <div class="top" style="padding:0">
+      <button class="btn small" id="quitBtn" aria-label="退出">✕</button>
+      <b class="ts" id="qNo" style="font-size:20px;white-space:nowrap"></b>
+      <div class="xpbar"><i id="xp"></i></div>
+      <span id="ruleStar2"></span><b class="ts" style="color:#ffe066;font-size:22px" id="starN">0</b>
+    </div>
+    <div class="main">
+      <div class="card panel planks" id="card">
+        <div class="cols">
+          <div class="col">
+            <div class="picbox panel paper" id="pic"></div>
+            <div class="en" id="en"></div>
+          </div>
+          <div class="cols" id="cols"></div>
+        </div>
+        <div class="speak">
+          <button class="btn gold" id="sayBtn">🔊 听一听</button>
+          <button class="btn gold" id="slowBtn">🐢 慢慢读</button>
+        </div>
+      </div>
+      <div class="rule panel dark">
+        <h3><span id="ruleStar"></span>标调小口诀</h3>
+        <div class="sub">Where does the tone mark go?</div>
+        <div class="r"><b>1. 有 a 不放过</b><em>hǎo guāng</em><p>If there is an "a", the mark goes on a.</p></div>
+        <div class="r"><b>2. 没 a 找 o、e</b><em>duō xué</em><p>No "a"? Put it on o or e.</p></div>
+        <div class="r"><b>3. i、u 并列标在后</b><em>liù guì</em><p>i and u together: mark the second one.</p></div>
+        <div class="r"><b>4. 轻声不标调</b><em>mā ma</em><p>Neutral tone: no mark needed.</p></div>
+      </div>
+    </div>
+    <div class="fb" id="fb"></div>
+    <div class="tags" id="tags"></div>
+    <div class="bottom">
+      <div class="picker panel">
+        <div class="hd"><b>选声调</b><span class="mono" style="color:#666;font-weight:700">Choose the tone</span><span id="selNote"></span></div>
+        <div class="tones" id="tones">
+          <button class="btn blue" data-t="1" type="button"><span class="tc">ā</span><small>1 一声</small></button>
+          <button class="btn blue" data-t="2" type="button"><span class="tc">á</span><small>2 二声</small></button>
+          <button class="btn blue" data-t="3" type="button"><span class="tc">ǎ</span><small>3 三声</small></button>
+          <button class="btn blue" data-t="4" type="button"><span class="tc">à</span><small>4 四声</small></button>
+          <button class="btn" data-t="0" type="button"><span class="tc">a</span><small>去掉</small></button>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:#555">一个音节只能标一个声调,选新的会换掉旧的。轻声可以不标。</div>
+      </div>
+      <button class="btn green big" id="actBtn">✔ 检查</button>
+    </div>
+  </div>
+  <div class="gemc panel dark"><span id="gemIcon"><span id="gemIconImg"></span></span><div><b id="gemN">0</b><small style="color:#ccc;font-weight:700">宝石 gems</small></div></div>
+  <canvas id="fx"></canvas>
+</section>
+
+<!-- 成绩 -->
+<section id="result" hidden>
+  <div class="res">
+    <h1 id="rTitle"></h1>
+    <div class="panel score">
+      <div style="text-align:center"><div class="pct" id="rPct">0%</div><b>正确率</b></div>
+      <div style="display:grid;gap:8px;min-width:280px">
+        <b style="font-size:26px" id="rCorrect"></b>
+        <div class="xpbar" style="flex:none"><i id="rXp" style="width:0"></i></div>
+        <div style="display:flex;gap:8px;align-items:center;color:#1f7a8c;font-weight:800;font-size:18px"><span id="rGemImg"></span><span id="rGems"></span></div>
+        <b style="color:#555" id="rDouble"></b>
+      </div>
+    </div>
+    <div class="panel planks" style="text-align:center">
+      <div class="row" style="justify-content:center"><span id="rStarImg"></span><span class="big-n" id="rStarN">+0</span><b class="ts" style="font-size:22px">颗星星</b></div>
+      <div class="stars" id="stars"></div>
+      <div class="dbl" id="doubleBanner" hidden><span id="rDoubleImg1"></span><span class="title" style="font-size:40px">星星翻倍 ×2!</span><span id="rDoubleImg2"></span></div>
+      <div class="ts" style="font-weight:800;font-size:18px" id="rTotal"></div>
+    </div>
+    <div class="panel dark" style="text-align:center">
+      <div style="font-size:20px;font-weight:900">积分 Points <span class="big-n" id="rPoints">+0</span></div>
+      <div id="rUpload" style="font-weight:700;color:#ddd"></div>
+    </div>
+    <div class="panel" id="wrongBox">
+      <div style="font-size:18px;font-weight:900;margin-bottom:10px">要再练练的词(明天会再出现)</div>
+      <div class="wrongs" id="wrongList"></div>
+    </div>
+    <div class="row" style="justify-content:center">
+      <button class="btn green" id="againBtn">↻ 再练一次</button>
+      <button class="btn" id="homeBtn">拼音主页</button>
+      <button class="btn" data-hub>⌂ 回到学习乐园</button>
+    </div>
+  </div>
+</section>
+
+<script src="../../common/config.js"></script>
+<script src="../../common/blocks.js"></script>
+<script src="../../common/api.js"></script>
+<script src="../../common/voice.js"></script>
+<script src="words.js"></script>
+<script src="pinyin.js"></script>
+<script>document.getElementById('ruleStar2').innerHTML = Blocks.starImg(26);</script>
+</body>
+</html>

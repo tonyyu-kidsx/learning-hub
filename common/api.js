@@ -1,0 +1,168 @@
+'use strict';
+/* Shared data layer for the kids' hub, the sub-apps and the parent page.
+ * Talks to Supabase (RPC functions in supabase/schema.sql), or — with no config — a local demo store.
+ */
+(function () {
+  const cfg = window.KX_CONFIG || {};
+  const LIVE = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
+
+  const APPS = [
+    { id: 'pinyin', name: '拼音练习', en: 'Pinyin Practice', emoji: '🔤', path: 'apps/pinyin/index.html',
+      desc: '每天 30 个拼音,自己标声调', color: '#4E9A2E' },
+    { id: 'rightbrain', name: '右脑开发', en: 'Right-Brain Training', emoji: '🧠', path: 'apps/rightbrain/index.html',
+      desc: '7 个小游戏:看、记、画、想象', color: '#3F6FB5' },
+  ];
+
+  const pad = n => String(n).padStart(2, '0');
+  const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  const ls = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
+  };
+
+  /* ---------- Supabase RPC ---------- */
+  async function rpc(fn, args) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 12000);
+    try {
+      const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/${fn}`, {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey,
+                   Authorization: `Bearer ${cfg.supabaseAnonKey}` },
+        body: JSON.stringify(args || {}),
+      });
+      const text = await r.text();
+      if (!r.ok) throw new Error(`${fn}: ${r.status} ${text.slice(0, 200)}`);
+      return text ? JSON.parse(text) : null;
+    } finally { clearTimeout(timer); }
+  }
+
+  /* ---------- Demo store (this browser only) ---------- */
+  const DEMO = 'kx-demo-db-v1';
+  function demoDb() {
+    const db = ls.get(DEMO, null);
+    if (db) return db;
+    const seed = { kids: [
+      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain'] },
+      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['pinyin', 'rightbrain'] },
+    ], sessions: {}, results: [] };
+    ls.set(DEMO, seed);
+    return seed;
+  }
+  const pub = k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name, apps: k.apps });
+  const demo = {
+    kid_login({ p_username, p_password }) {
+      const db = demoDb();
+      const k = db.kids.find(x => x.username === String(p_username).trim().toLowerCase());
+      if (!k || !p_password) return null;
+      // Demo only: no passwords live in this code. The first password used on this device becomes the password.
+      if (k.pw == null) k.pw = String(p_password);
+      if (k.pw !== String(p_password)) return null;
+      const token = uid(); db.sessions[token] = k.username; ls.set(DEMO, db);
+      return { token, kid: pub(k) };
+    },
+    kid_me({ p_token }) {
+      const db = demoDb(); const u = db.sessions[p_token];
+      const k = db.kids.find(x => x.username === u); return k ? pub(k) : null;
+    },
+    kid_submit(a) {
+      const db = demoDb(); const u = db.sessions[a.p_token];
+      if (!u) throw new Error('not logged in');
+      if (!db.results.some(r => r.client_id === a.p_client_id)) {
+        db.results.push({ username: u, app: a.p_app, day: a.p_day, points: a.p_points, correct: a.p_correct,
+          total: a.p_total, detail: a.p_detail || {}, client_id: a.p_client_id, created_at: new Date().toISOString() });
+        ls.set(DEMO, db);
+      }
+      return 1;
+    },
+    kid_points({ p_token, p_day }) {
+      const db = demoDb(); const u = db.sessions[p_token];
+      const mine = db.results.filter(r => r.username === u);
+      return { today: mine.filter(r => r.day === p_day).reduce((s, r) => s + r.points, 0),
+               total: mine.reduce((s, r) => s + r.points, 0) };
+    },
+    parent_overview({ p_from, p_to }) {
+      const db = demoDb();
+      const totals = {};
+      db.kids.forEach(k => { totals[k.username] = db.results.filter(r => r.username === k.username).reduce((s, r) => s + r.points, 0); });
+      return { kids: db.kids.map(pub), results: db.results.filter(r => r.day >= p_from && r.day <= p_to), totals };
+    },
+    parent_set_apps({ p_username, p_apps }) {
+      const db = demoDb(); const k = db.kids.find(x => x.username === p_username);
+      if (!k) return null; k.apps = p_apps; ls.set(DEMO, db); return true;
+    },
+  };
+
+  const call = (fn, args) => LIVE ? rpc(fn, args) : Promise.resolve().then(() => demo[fn](args));
+
+  /* ---------- Kid session ---------- */
+  const SESSION = 'kx-session-v1';
+  const OUTBOX = 'kx-outbox-v1';
+
+  const KX = {
+    APPS, LIVE, dayKey, ls,
+    appById: id => APPS.find(a => a.id === id),
+    session: () => ls.get(SESSION, null),
+
+    async login(username, password) {
+      const res = await call('kid_login', { p_username: username, p_password: password });
+      if (!res || !res.token) return null;
+      ls.set(SESSION, res);
+      return res;
+    },
+    logout() { ls.del(SESSION); },
+
+    /** Refresh the child's assigned apps from the server (falls back to what we have). */
+    async refreshMe() {
+      const s = KX.session(); if (!s) return null;
+      try {
+        const me = await call('kid_me', { p_token: s.token });
+        if (!me) { KX.logout(); return null; }       // token no longer valid
+        s.kid = me; ls.set(SESSION, s);
+      } catch (e) { console.warn('offline, using saved profile', e); }
+      return s;
+    },
+
+    /** Record a result. Saved to an outbox first, so nothing is lost when offline. */
+    async submit(app, { points, correct = 0, total = 0, detail = {} }) {
+      const s = KX.session(); if (!s) return false;
+      const item = { p_token: s.token, p_app: app, p_day: dayKey(), p_points: Math.max(0, Math.round(points)),
+                     p_correct: correct, p_total: total, p_detail: detail, p_client_id: uid() };
+      const box = ls.get(OUTBOX, []); box.push(item); ls.set(OUTBOX, box);
+      return KX.flush();
+    },
+    async flush() {
+      let box = ls.get(OUTBOX, []);
+      while (box.length) {
+        try { await call('kid_submit', box[0]); } catch (e) { console.warn('upload later', e); return false; }
+        box = ls.get(OUTBOX, []).slice(1); ls.set(OUTBOX, box);
+      }
+      return true;
+    },
+    pending: () => ls.get(OUTBOX, []).length,
+
+    async points() {
+      const s = KX.session(); if (!s) return { today: 0, total: 0 };
+      try { return await call('kid_points', { p_token: s.token, p_day: dayKey() }) || { today: 0, total: 0 }; }
+      catch (e) { return null; }
+    },
+
+    /** Per-child local storage key for app state (so two children can share one Mac). */
+    key: name => `${name}:${(KX.session() && KX.session().kid.username) || 'guest'}`,
+
+    /** Kids pages: make sure someone is logged in and allowed to use this app. */
+    requireApp(appId, home = '../../index.html') {
+      const s = KX.session();
+      if (!s || !s.kid.apps.includes(appId)) { location.replace(home); return null; }
+      return s;
+    },
+
+    // Parent page
+    parentOverview: (from, to) => call('parent_overview', { p_from: from, p_to: to }),
+    parentSetApps: (username, apps) => call('parent_set_apps', { p_username: username, p_apps: apps }),
+  };
+  window.KX = KX;
+  window.addEventListener('online', () => KX.flush());
+})();

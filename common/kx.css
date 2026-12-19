@@ -1,0 +1,63 @@
+/* 学习乐园 — shared block-game look (pixel textures come from blocks.js) */
+:root{
+  --ink:#fff; --shadow:#3f3f3f;
+  --gui:#c6c6c6; --gui-hi:#fff; --gui-lo:#555;
+  --stone:#7e7e7e; --stone-hi:#b5b5b5; --stone-lo:#4f4f4f;
+  --green:#4e9a2e; --green-hi:#86d35a; --green-lo:#2b5e17;
+  --gold:#d9a01c; --gold-hi:#ffdd66; --gold-lo:#8e6206;
+  --blue:#3f6fb5; --blue-hi:#7aa6e8; --blue-lo:#22467d;
+  --red:#b23a3a; --red-hi:#e77272; --red-lo:#6e1d1d;
+  --pixel:"Pixelify Sans", ui-monospace, "SF Mono", Menlo, monospace;
+  --mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --cn:"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.45 var(--cn);color:var(--ink);background:#3b2a1d var(--tex-dirt);background-size:64px;image-rendering:pixelated;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.42);pointer-events:none;z-index:-1}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit}
+.ts{text-shadow:2px 2px 0 var(--shadow)}
+.px{font-family:var(--pixel)}
+.mono{font-family:var(--mono)}
+
+/* bevelled panels */
+.panel{background:var(--gui);color:#3f3f3f;border:3px solid #000;box-shadow:inset 3px 3px 0 var(--gui-hi),inset -3px -3px 0 var(--gui-lo);padding:18px}
+.panel.dark{background:#2b2b2b;color:#fff;box-shadow:inset 3px 3px 0 #111,inset -3px -3px 0 #6a6a6a}
+.panel.planks{background:#a4834f var(--tex-planks);background-size:64px;color:#fff;box-shadow:inset 3px 3px 0 #d9b77e,inset -3px -3px 0 #4a361c}
+.panel.paper{background:#f3ebd5;color:#2b2b2b;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #a89a78}
+.slot{background:#8b8b8b;box-shadow:inset 3px 3px 0 #373737,inset -3px -3px 0 #fff}
+
+/* block buttons */
+.btn{--b:var(--stone);--h:var(--stone-hi);--l:var(--stone-lo);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:10px 18px;border:3px solid #000;background:var(--b);
+  box-shadow:inset 3px 3px 0 var(--h),inset -3px -3px 0 var(--l);
+  color:#fff;font-weight:800;font-size:18px;text-shadow:2px 2px 0 var(--shadow);user-select:none}
+.btn:hover{outline:2px solid #fff;outline-offset:-5px}
+.btn:active{box-shadow:inset 3px 3px 0 var(--l),inset -3px -3px 0 var(--h);transform:translateY(2px)}
+.btn:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+.btn:disabled{--b:#5a5a5a;--h:#6e6e6e;--l:#3e3e3e;color:#b0b0b0;cursor:default;outline:none;transform:none}
+.btn.green{--b:var(--green);--h:var(--green-hi);--l:var(--green-lo)}
+.btn.gold{--b:var(--gold);--h:var(--gold-hi);--l:var(--gold-lo)}
+.btn.blue{--b:var(--blue);--h:var(--blue-hi);--l:var(--blue-lo)}
+.btn.red{--b:var(--red);--h:var(--red-hi);--l:var(--red-lo)}
+.btn.big{font-size:26px;padding:16px 26px}
+.btn.small{font-size:15px;min-height:36px;padding:6px 12px}
+
+/* grass header */
+.grass{background:#5e9d34 var(--tex-grass);background-size:64px;padding:26px 16px 18px;text-align:center;position:relative;border-bottom:8px solid #4f8a2b}
+.title{font:900 clamp(34px,6vw,56px)/1.05 var(--cn);margin:0;color:#ffd83d;
+  background:var(--tex-gold) 0 0/32px;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(4px 4px 0 #3a2a00) drop-shadow(2px 2px 0 rgba(0,0,0,.5))}
+.subtitle{margin-top:6px;font-weight:700;text-shadow:2px 2px 0 #2b4a14}
+
+.wrap{max-width:980px;margin:0 auto;padding:22px 18px 40px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.grid{display:grid;gap:16px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:50;max-width:90vw;text-align:center}
+.demo-note{background:#7a4bb0;color:#fff;text-align:center;font-size:13px;padding:4px 8px}
+canvas.pixel{image-rendering:pixelated}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
