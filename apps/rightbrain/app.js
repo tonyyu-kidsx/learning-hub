@@ -638,7 +638,6 @@ function showHome() {
       <div class="pi-body"><div class="pi-name">${m.name}</div><div class="pi-desc">${m.desc}</div></div><div class="pi-min">${m.minutes} min</div><div class="pi-st">${st}</div></div>`;
   }).join('');
   $('#home').innerHTML = `<div class="home">
-    <div class="row" style="justify-content:flex-start"><button class="ghost" id="hubBtn">⌂ Learning Hub</button></div>
     <h1 class="title">🧠 ${APP_NAME}</h1>
     <div class="subtitle">Right-brain training · ${TOTAL_MIN} minutes a day · look, remember, draw, imagine ✨</div>
     ${SPEED > 1 ? `<div class="fastnote">⚡ Fast test mode: every game is ${SPEED}× shorter</div>` : ''}
@@ -662,7 +661,6 @@ function showHome() {
       <button class="ghost" id="resetAll">🗑 Delete all records</button>
     </details>
   </div>`;
-  $('#hubBtn').onclick = () => { hush(); location.href = '../../index.html'; };
   $('#startBtn').onclick = () => { const d = Store.today(); d.modules = {}; Store.save(); Runner.start(0); };
   const cb = $('#contBtn'); if (cb) cb.onclick = () => Runner.start(nextIdx);
   const vr = $('#viewRes'); if (vr) vr.onclick = () => showResults(false);
@@ -705,4 +703,6 @@ function confetti() {
   }
 }
 
+// shared top bar: confirm before leaving in the middle of a game
+if (window.KXNav) KXNav.guard = () => $('#run').hidden || confirm('Leave now? This game will not count.\n现在离开,这个游戏不算分哦。');
 if (HUB) showHome();

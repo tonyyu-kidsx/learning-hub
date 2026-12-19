@@ -131,6 +131,7 @@
       const item = { p_token: s.token, p_app: app, p_day: dayKey(), p_points: Math.max(0, Math.round(points)),
                      p_correct: correct, p_total: total, p_detail: detail, p_client_id: uid() };
       const box = ls.get(OUTBOX, []); box.push(item); ls.set(OUTBOX, box);
+      changed();
       return KX.flush();
     },
     async flush() {
@@ -138,6 +139,7 @@
       while (box.length) {
         try { await call('kid_submit', box[0]); } catch (e) { console.warn('upload later', e); return false; }
         box = ls.get(OUTBOX, []).slice(1); ls.set(OUTBOX, box);
+        changed();
       }
       return true;
     },
@@ -147,6 +149,24 @@
       const s = KX.session(); if (!s) return { today: 0, total: 0 };
       try { return await call('kid_points', { p_token: s.token, p_day: dayKey() }) || { today: 0, total: 0 }; }
       catch (e) { return null; }
+    },
+
+    /** Every points record of the logged-in child for one day (newest first), incl. ones still waiting to upload. */
+    async history(day = dayKey()) {
+      const s = KX.session(); if (!s) return null;
+      const me = s.kid.username;
+      const waiting = ls.get(OUTBOX, []).filter(o => o.p_token === s.token && o.p_day === day).map(o => ({
+        username: me, app: o.p_app, day: o.p_day, points: o.p_points, correct: o.p_correct, total: o.p_total,
+        detail: o.p_detail || {}, client_id: o.p_client_id, created_at: null, pending: true }));
+      let rows = [], offline = false;
+      try {
+        const o = await call('parent_overview', { p_from: day, p_to: day });
+        rows = ((o && o.results) || []).filter(r => r.username === me && r.day === day);
+      } catch (e) { offline = true; }
+      const seen = new Set(rows.map(r => r.client_id));
+      const all = rows.concat(waiting.filter(w => !seen.has(w.client_id)))
+        .sort((a, b) => (b.created_at || '9') .localeCompare(a.created_at || '9'));
+      return { kid: s.kid, day, rows: all, total: all.reduce((t, r) => t + (r.points || 0), 0), offline };
     },
 
     /** Per-child local storage key for app state (so two children can share one Mac). */
@@ -163,6 +183,7 @@
     parentOverview: (from, to) => call('parent_overview', { p_from: from, p_to: to }),
     parentSetApps: (username, apps) => call('parent_set_apps', { p_username: username, p_apps: apps }),
   };
+  function changed() { try { window.dispatchEvent(new Event('kx:changed')); } catch (e) { /* old browser */ } }
   window.KX = KX;
   window.addEventListener('online', () => KX.flush());
 })();

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>拼音练习</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
 <link rel="stylesheet" href="../../common/kx.css">
@@ -84,6 +84,52 @@
   .wr{display:flex;align-items:center;gap:10px;padding:10px}
   .wr-pic{font-size:28px}.wr-hz{font-size:26px;font-weight:800}
   .wr-mid{flex:1}.wr-py{font:800 15px var(--mono);color:#2e6b1a}.wr-you{font-size:13px;font-weight:700;color:#a33030}
+  /* tablets + phones: characters, then the tone picker, then the tone rule */
+  @media (max-width:900px){
+    .prac{display:flex;flex-direction:column}
+    .main{display:contents}
+    .card{margin-top:12px}
+    .rule{order:10;margin-top:16px}
+  }
+  /* phones */
+  @media (max-width:640px){
+    .prac{display:flex;flex-direction:column;padding:10px 10px 110px}
+    .main{display:contents}
+    .card{margin-top:10px;padding:12px 8px}
+    .rule{order:10;margin-top:16px}
+    .top b#qNo{font-size:16px!important}
+    .cols{gap:8px}
+    .piccol{flex-direction:row;width:100%;justify-content:center;gap:12px}
+    .piccol .picbox{width:64px;height:60px;font-size:38px}
+    .piccol .en{max-width:none;font-size:15px}
+    .col{width:88px;gap:6px}
+    .hz{width:80px;height:76px;font-size:50px}
+    .py{width:88px;height:46px;font-size:21px}
+    .tiles{flex-wrap:wrap;justify-content:center;min-height:36px;max-width:88px}
+    .tile{width:17px;height:30px;font-size:17px}
+    .hint{height:24px;font-size:17px}
+    .speak .btn{font-size:15px;padding:8px 12px}
+    .fb{font-size:15px}
+    .bottom{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:8px}
+    .picker{padding:12px}
+    .sel-ok,.sel-no{margin-left:0;width:100%;font-size:14px}
+    .tones{gap:6px}
+    .tones .btn{padding:6px 2px;min-height:58px}
+    .tones .tc{font-size:26px}
+    .tones small{font-size:11px}
+    #actBtn{width:100%}
+    .gemc{right:8px;bottom:8px;padding:6px 10px;gap:6px;pointer-events:none;opacity:.95}
+    .gemc b{font-size:20px;min-width:34px}
+    .gemc small{display:none}
+    .grass{padding:18px 12px 14px}
+    .stat{padding:10px}
+    .day{padding:8px 2px}
+    .res{padding:20px 12px 40px}
+    .res h1{font-size:28px}
+    .pct{font-size:54px}
+    .score{gap:14px}
+    .score>div:last-child{min-width:0!important;width:100%}
+  }
 </style>
 </head>
 <body>
@@ -96,7 +142,6 @@
     <div class="subtitle" id="hiName"></div>
   </header>
   <div class="wrap grid">
-    <div class="row"><button class="btn small" data-hub>⌂ 回到学习乐园</button></div>
     <div class="stats">
       <div class="stat panel dark"><span id="homeStarImg"></span><div><b id="homeStars">0</b><small>我的星星</small></div></div>
       <div class="stat panel dark"><span style="font-size:34px">🔁</span><div><b id="homeRounds">0</b><small>今天练了几轮</small></div></div>
@@ -128,7 +173,7 @@
     <div class="main">
       <div class="card panel planks" id="card">
         <div class="cols">
-          <div class="col">
+          <div class="col piccol">
             <div class="picbox panel paper" id="pic"></div>
             <div class="en" id="en"></div>
           </div>
@@ -199,7 +244,6 @@
     <div class="row" style="justify-content:center">
       <button class="btn green" id="againBtn">↻ 再练一次</button>
       <button class="btn" id="homeBtn">拼音主页</button>
-      <button class="btn" data-hub>⌂ 回到学习乐园</button>
     </div>
   </div>
 </section>
@@ -208,6 +252,7 @@
 <script src="../../common/blocks.js"></script>
 <script src="../../common/api.js"></script>
 <script src="../../common/voice.js"></script>
+<script src="../../common/nav.js"></script>
 <script src="words.js"></script>
 <script src="pinyin.js"></script>
 <script>document.getElementById('ruleStar2').innerHTML = Blocks.starImg(26);</script>

@@ -2,116 +2,162 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <title>学习乐园 Learning Hub</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
-<link rel="stylesheet" href="common/kx.css">
 <style>
-  .login{max-width:440px;margin:6vh auto 0}
+  :root{--ink:#24214a;--muted:#6d6896;--line:#e7e4f3;--bg:#f7f5ff;--violet:#7c5cff;--pink:#ff7ab6}
+  *{box-sizing:border-box;min-width:0}
+  [hidden]{display:none!important}
+  html,body{margin:0}
+  body{min-height:100vh;color:var(--ink);background:var(--bg);
+       font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+       background:radial-gradient(600px 400px at 10% 0%,#ffe3f1 0,transparent 70%),radial-gradient(700px 500px at 100% 20%,#e4ddff 0,transparent 70%),radial-gradient(600px 400px at 50% 110%,#d9f4ff 0,transparent 70%)}
+  button,input{font:inherit;color:inherit}
+  .demo{background:#7c5cff;color:#fff;text-align:center;font-size:13px;padding:4px 10px}
+
+  /* login */
+  .login-wrap{min-height:calc(100vh - 60px);display:grid;place-items:center;padding:24px 16px 48px}
+  .login{width:min(420px,100%);background:#fff;border-radius:28px;padding:30px 26px 26px;box-shadow:0 20px 60px rgba(60,40,140,.12);border:1px solid var(--line)}
+  .logo{width:68px;height:68px;border-radius:22px;margin:0 auto 12px;display:grid;place-items:center;font-size:34px;font-weight:900;color:#fff;
+        background:linear-gradient(135deg,var(--violet),var(--pink));box-shadow:0 10px 24px rgba(124,92,255,.35)}
+  .login h1{margin:0;text-align:center;font-size:28px;font-weight:900;letter-spacing:1px}
+  .login .sub{margin:2px 0 18px;text-align:center;color:var(--muted);font-weight:600}
   .login label{display:block;font-weight:800;margin:14px 0 6px}
-  .login input{width:100%;height:52px;padding:0 14px;font:700 20px var(--mono);color:#fff;border:0;outline:0}
-  .login input:focus{box-shadow:inset 3px 3px 0 #373737,inset -3px -3px 0 #fff,0 0 0 3px #ffe066}
-  .err{color:#a33030;font-weight:800;min-height:24px;margin-top:10px}
-  .who{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-  .hello{font-size:28px;font-weight:900}
-  .pts{display:flex;gap:12px;flex-wrap:wrap}
-  .pt{display:flex;align-items:center;gap:10px;padding:10px 16px}
-  .pt b{font:700 26px var(--pixel);color:#ffe066;text-shadow:2px 2px 0 #3a2a00}
-  .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:22px}
-  .tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:20px;min-height:190px;
-        border:3px solid #000;background:var(--c);box-shadow:inset 4px 4px 0 rgba(255,255,255,.35),inset -4px -4px 0 rgba(0,0,0,.35);color:#fff}
-  .tile:hover{outline:3px solid #fff;outline-offset:-7px}
-  .tile:focus-visible{outline:3px solid #ffe066;outline-offset:3px}
-  .tile .e{font-size:58px;line-height:1}
-  .tile .n{font-size:28px;font-weight:900;text-shadow:2px 2px 0 rgba(0,0,0,.45)}
-  .tile .en{font:700 15px var(--pixel);opacity:.9}
-  .tile .d{font-weight:700;opacity:.95}
-  .none{margin-top:22px;text-align:center}
-  .sync{font-size:13px;color:#ddd;margin-top:14px;text-align:center}
+  .login input{width:100%;height:54px;border-radius:16px;border:2px solid var(--line);padding:0 16px;font-size:18px;font-weight:700;background:#fbfaff;outline:none}
+  .login input:focus{border-color:var(--violet);background:#fff;box-shadow:0 0 0 4px rgba(124,92,255,.15)}
+  .err{color:#d1314f;font-weight:800;min-height:24px;margin-top:10px;text-align:center}
+  .go{width:100%;height:58px;margin-top:6px;border:0;border-radius:18px;cursor:pointer;font-size:20px;font-weight:900;color:#fff;
+      background:linear-gradient(135deg,var(--violet),var(--pink));box-shadow:0 6px 0 #5a3fd6;transition:transform .08s}
+  .go:active{transform:translateY(3px);box-shadow:0 3px 0 #5a3fd6}
+  .go:disabled{opacity:.6;cursor:default}
+  .go:focus-visible,.login input:focus-visible,.tile:focus-visible,.tchip:focus-visible{outline:3px solid #ffb703;outline-offset:3px}
+
+  /* home */
+  .home{max-width:1080px;margin:0 auto;padding:26px 18px 50px}
+  .hello{font-size:clamp(26px,5vw,38px);font-weight:900;margin:0}
+  .hello-sub{color:var(--muted);font-weight:600;margin:4px 0 0}
+  .today{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 6px}
+  .tchip{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:48px}
+  .tchip b{font-size:22px;font-variant-numeric:tabular-nums}
+  .tchip:hover{border-color:#cfc6f7}
+  .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-top:22px}
+  .tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;border:0;cursor:pointer;
+        border-radius:26px;padding:22px 22px 20px;min-height:200px;color:#fff;background:var(--g);overflow:hidden;
+        box-shadow:0 14px 30px -12px var(--s);transition:transform .15s,box-shadow .15s}
+  .tile:hover{transform:translateY(-3px);box-shadow:0 20px 36px -12px var(--s)}
+  .tile::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.14);pointer-events:none}
+  .tile .e{font-size:54px;line-height:1;margin-bottom:6px}
+  .tile .n{font-size:28px;font-weight:900}
+  .tile .en{font-size:14px;font-weight:700;opacity:.9;letter-spacing:.3px}
+  .tile .d{font-weight:600;opacity:.95;margin-top:4px}
+  .tile .go-pill{margin-top:auto;align-self:flex-end;background:rgba(255,255,255,.95);color:var(--c);font-weight:900;border-radius:999px;padding:8px 16px}
+  .tile .pts{position:absolute;right:16px;top:16px;z-index:1;background:rgba(0,0,0,.18);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}
+  .none{margin-top:22px;background:#fff;border-radius:20px;padding:22px;text-align:center;border:1px dashed #cfc6f7;font-weight:600}
+  .sync{font-size:13px;color:var(--muted);margin-top:16px;text-align:center}
+  @media (max-width:640px){
+    .home{padding:18px 14px 40px}
+    .tile{min-height:160px;padding:18px}
+    .tile .e{font-size:44px}.tile .n{font-size:24px}
+  }
 </style>
 </head>
 <body>
-<div id="demo" class="demo-note" hidden>Demo mode — data is saved only in this browser. Add the Supabase settings in common/config.js to go live.</div>
-<header class="grass">
-  <h1 class="title">学习乐园</h1>
-  <div class="subtitle px">Learning Hub</div>
-</header>
+<div id="demo" class="demo" hidden>Demo mode — data is saved only in this browser.</div>
 
-<main class="wrap">
-  <form id="loginView" class="login panel" hidden autocomplete="on">
-    <div style="font-size:24px;font-weight:900">登录 Log in</div>
-    <label for="u">名字 Username</label>
-    <input id="u" class="slot" autocomplete="username" autocapitalize="off" spellcheck="false" required>
-    <label for="p">密码 Password</label>
-    <input id="p" class="slot" type="password" autocomplete="current-password" required>
-    <div id="err" class="err" role="alert"></div>
-    <button class="btn green big" style="width:100%" id="go">▶ 进入 Start</button>
-  </form>
+<main>
+  <div id="loginView" class="login-wrap" hidden>
+    <form class="login" id="loginForm" autocomplete="on">
+      <div class="logo" aria-hidden="true">学</div>
+      <h1>学习乐园</h1>
+      <p class="sub">Learning Hub · 每天进步一点点</p>
+      <label for="u">名字 Username</label>
+      <input id="u" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+      <label for="p">密码 Password</label>
+      <input id="p" type="password" autocomplete="current-password" required>
+      <div id="err" class="err" role="alert"></div>
+      <button class="go" id="go">登录 Log in</button>
+    </form>
+  </div>
 
-  <section id="homeView" hidden>
-    <div class="who">
-      <div class="hello ts" id="hello"></div>
-      <div class="pts">
-        <div class="pt panel dark"><span id="starToday"></span><div><b id="today">0</b><div style="font-size:13px">今天积分 Today</div></div></div>
-        <div class="pt panel dark"><span id="starTotal"></span><div><b id="total">0</b><div style="font-size:13px">总积分 Total</div></div></div>
-        <button class="btn small" id="logout">换人 Switch</button>
-      </div>
-    </div>
+  <section id="homeView" class="home" hidden>
+    <h1 class="hello" id="hello"></h1>
+    <p class="hello-sub" id="helloSub"></p>
+    <div class="today" id="today"></div>
     <div class="apps" id="apps"></div>
-    <div class="none panel" id="none" hidden>爸爸妈妈还没有给你分配练习哦。<br>No apps yet — ask Mom or Dad to turn some on.</div>
+    <div class="none" id="none" hidden>爸爸妈妈还没有给你打开练习哦。<br>No apps yet — ask Mom or Dad to turn some on.</div>
     <div class="sync" id="sync"></div>
   </section>
 </main>
 
 <script src="common/config.js"></script>
-<script src="common/blocks.js"></script>
 <script src="common/api.js"></script>
+<script src="common/nav.js"></script>
 <script>
 {
   const $ = s => document.querySelector(s);
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const LOOK = {
+    pinyin: { g: 'linear-gradient(135deg,#43c46b,#1f9d8b)', s: 'rgba(31,157,139,.6)', c: '#1f8a5b' },
+    rightbrain: { g: 'linear-gradient(135deg,#ff8a5b,#ff5e9a)', s: 'rgba(255,94,154,.6)', c: '#e0457f' },
+  };
   $('#demo').hidden = KX.LIVE;
 
   function showLogin(msg) {
     $('#homeView').hidden = true; $('#loginView').hidden = false;
     $('#err').textContent = msg || '';
+    KXNav.render();
     setTimeout(() => $('#u').focus(), 50);
   }
 
-  function renderApps(kid) {
+  function renderApps(kid, perApp) {
     const list = KX.APPS.filter(a => kid.apps.includes(a.id));
-    const box = $('#apps'); box.innerHTML = '';
+    const box = $('#apps'); box.replaceChildren();
     for (const a of list) {
-      const b = document.createElement('button');
-      b.className = 'tile'; b.style.setProperty('--c', a.color);
-      b.innerHTML = '<span class="e"></span><span class="n"></span><span class="en"></span><span class="d"></span>';
-      b.querySelector('.e').textContent = a.emoji;
-      b.querySelector('.n').textContent = a.name;
-      b.querySelector('.en').textContent = a.en;
-      b.querySelector('.d').textContent = a.desc;
+      const L = LOOK[a.id] || { g: a.color, s: 'rgba(0,0,0,.3)', c: a.color };
+      const b = mk('button', 'tile'); b.type = 'button';
+      b.style.setProperty('--g', L.g); b.style.setProperty('--s', L.s); b.style.setProperty('--c', L.c);
+      b.append(mk('span', 'e', a.emoji), mk('span', 'n', a.name), mk('span', 'en', a.en), mk('span', 'd', a.desc), mk('span', 'go-pill', '开始 ▶'));
+      if (perApp && perApp[a.id]) b.appendChild(mk('span', 'pts', `今天 ⭐ ${perApp[a.id]}`));
       b.onclick = () => { location.href = a.path; };
       box.appendChild(b);
     }
     $('#none').hidden = list.length > 0;
   }
 
+  let loading = false;
   async function showHome(s) {
     $('#loginView').hidden = true; $('#homeView').hidden = false;
-    const k = s.kid;
-    $('#hello').textContent = `你好,${k.chinese_name || k.display_name}! Hi ${k.display_name.split(' ')[0]}!`;
-    $('#starToday').innerHTML = Blocks.starImg(30); $('#starTotal').innerHTML = Blocks.starImg(30, 'diamond');
-    renderApps(k);
-    const fresh = await KX.refreshMe();
-    if (!fresh) { showLogin('请重新登录 Please log in again.'); return; }
-    renderApps(fresh.kid);
-    await KX.flush();
-    const p = await KX.points();
-    if (p) { $('#today').textContent = p.today; $('#total').textContent = p.total; }
-    const n = KX.pending();
-    $('#sync').textContent = p ? (n ? `${n} 个成绩等待上传 · ${n} result(s) waiting to upload` : '') : '离线中,成绩会在联网后上传 · Offline: results upload when back online';
+    if (loading) return; loading = true;
+    try {
+      KXNav.render();
+      const k = s.kid;
+      const h = new Date().getHours();
+      $('#hello').textContent = `${h < 12 ? '早上好' : h < 18 ? '下午好' : '晚上好'},${k.chinese_name || k.display_name}!`;
+      $('#helloSub').textContent = `Hi ${k.display_name.split(' ')[0]}! 今天想先练哪个?`;
+      renderApps(k);
+      const fresh = await KX.refreshMe();
+      if (!fresh) { showLogin('请重新登录 Please log in again.'); return; }
+      await KX.flush();
+      const hist = await KX.history();
+      const per = {};
+      if (hist) hist.rows.forEach(r => { per[r.app] = (per[r.app] || 0) + r.points; });
+      renderApps(fresh.kid, per);
+      const t = $('#today'); t.replaceChildren();
+      if (hist) {
+        const c = mk('button', 'tchip'); c.type = 'button';
+        c.append('⭐ 今天一共', mk('b', '', String(hist.total)), '分 · 看明细 ›');
+        c.onclick = () => KXNav.openHistory();
+        t.appendChild(c);
+      }
+      const n = KX.pending();
+      $('#sync').textContent = hist && hist.offline ? '离线中,成绩会在联网后上传 · Offline: results upload when back online'
+        : n ? `${n} 个成绩等待上传 · ${n} result(s) waiting to upload` : '';
+    } finally { loading = false; }
   }
 
-  $('#loginView').addEventListener('submit', async e => {
+  $('#loginForm').addEventListener('submit', async e => {
     e.preventDefault();
     $('#go').disabled = true; $('#err').textContent = '';
     try {
@@ -124,7 +170,6 @@
       $('#err').textContent = '连不上网络,请稍后再试 · Can’t connect, try again';
     } finally { $('#go').disabled = false; }
   });
-  $('#logout').onclick = () => { KX.logout(); showLogin(); };
 
   const s = KX.session();
   if (s) showHome(s); else showLogin();

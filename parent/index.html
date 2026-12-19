@@ -34,8 +34,8 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .sw{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer;font-weight:600}
 .sw input{width:20px;height:20px;accent-color:var(--green)}
 .list{display:grid;gap:8px}
-.res{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
-.res .t{color:var(--muted);font-size:14px}
+.res{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+.res .t{color:var(--muted);font-size:14px;white-space:nowrap}
 .res .d{font-size:14px;color:var(--muted)}
 .res .p{font:800 18px "Inter Tight",sans-serif;color:var(--green);white-space:nowrap}
 .empty{color:var(--muted);font-style:italic}
@@ -59,6 +59,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .demo{background:#7a4bb0;color:#fff;text-align:center;font-size:13px;padding:4px}
 .status{font-size:14px;color:#cfe3c8;margin-top:10px;min-height:20px}
 @media (prefers-reduced-motion:no-preference){.bars i{transition:height .4s}}
+@media (max-width:640px){header{padding:20px 14px 16px}main{padding:16px 12px 40px;gap:16px}.kid,.week{padding:16px}.big b{font-size:28px}.big{gap:12px}.res{grid-template-columns:64px minmax(0,1fr) auto}}
 </style>
 </head>
 <body>

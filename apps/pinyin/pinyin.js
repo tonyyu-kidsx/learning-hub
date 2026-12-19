@@ -417,7 +417,8 @@ async function finish() {
 /* ================= 绑定 ================= */
 if (session) {
   $('#demo').hidden = KX.LIVE;
-  document.querySelectorAll('[data-hub]').forEach(b => { b.onclick = () => { location.href = '../../index.html'; }; });
+  // shared top bar: confirm before leaving in the middle of a round
+  if (window.KXNav) KXNav.guard = () => $('#practice').hidden || !st || confirm('现在离开,这一轮不会记分哦。确定离开吗?');
   $('#startBtn').onclick = startRound;
   $('#quitBtn').onclick = () => { if (confirm('现在退出,这一轮不会记分哦。确定退出吗?')) renderHome(); };
   $('#sayBtn').onclick = () => say(st.words[st.i]);
