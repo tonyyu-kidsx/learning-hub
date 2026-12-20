@@ -1,0 +1,13 @@
+{
+  "app": "J&J Learning Space",
+  "version": "1.1.0",
+  "released": "2026-12-20T08:39:33+08:00",
+  "notes": "自动更新 + 下载页 + 网页 App · Self-updating Mac app, download page, installable web app",
+  "mac": {
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.1.0/JJ-Learning-Space.dmg",
+    "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
+    "sha256": "45d513c46ab8ef350a49b42f63e1c7d64c264bd499ed8191c265906d37084213",
+    "size": 518080,
+    "minimumSystemVersion": "13.0"
+  }
+}

@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7c5cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="J&amp;J">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>J&J Learning Space</title>
 <style>
   :root{--ink:#24214a;--muted:#6d6896;--line:#e7e4f3;--bg:#f7f5ff;--violet:#7c5cff;--pink:#ff7ab6}
@@ -18,7 +24,7 @@
   .demo{background:#7c5cff;color:#fff;text-align:center;font-size:13px;padding:4px 10px}
 
   /* login */
-  .login-wrap{min-height:calc(100vh - 60px);display:grid;place-items:center;padding:24px 16px 48px}
+  .login-wrap{display:grid;place-items:center;padding:clamp(24px,6vh,64px) 16px 18px}
   .login{width:min(420px,100%);background:#fff;border-radius:28px;padding:30px 26px 26px;box-shadow:0 20px 60px rgba(60,40,140,.12);border:1px solid var(--line)}
   .logo{width:68px;height:68px;border-radius:22px;margin:0 auto 12px;display:grid;place-items:center;font-size:22px;letter-spacing:-.5px;font-weight:900;color:#fff;
         background:linear-gradient(135deg,var(--violet),var(--pink));box-shadow:0 10px 24px rgba(124,92,255,.35)}
@@ -56,6 +62,27 @@
   .tile .pts{position:absolute;right:16px;top:16px;z-index:1;background:rgba(0,0,0,.18);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}
   .none{margin-top:22px;background:#fff;border-radius:20px;padding:22px;text-align:center;border:1px dashed #cfc6f7;font-weight:600}
   .sync{font-size:13px;color:var(--muted);margin-top:16px;text-align:center}
+  /* get the app */
+  .get{max-width:1080px;margin:0 auto;padding:10px 18px 56px}
+  .get h2{font-size:18px;margin:0 0 12px;font-weight:900;text-align:center}
+  .get-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+  .gcard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(60,40,140,.06)}
+  .gcard .gt{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px}
+  .gcard .gt span{font-size:28px}
+  .gcard .ver{display:flex;flex-wrap:wrap;gap:6px}
+  .gcard .ver b{background:#f1edff;color:#5a3fd6;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+  .gcard p{margin:0;color:var(--muted);font-size:14px;font-weight:600}
+  .gcard .notes{color:var(--ink)}
+  .gbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:flex-start;min-height:48px;padding:0 20px;border-radius:14px;border:0;cursor:pointer;
+        font-weight:900;font-size:16px;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--violet),var(--pink));box-shadow:0 4px 0 #5a3fd6}
+  .gbtn.alt{background:#24214a;box-shadow:0 4px 0 #0f0d29}
+  .gbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #5a3fd6}
+  .gbtn:focus-visible{outline:3px solid #ffb703;outline-offset:3px}
+  .gbtn[aria-disabled=true]{opacity:.55;pointer-events:none}
+  .how{font-size:13px!important;line-height:1.55}
+  .ok{color:#1f8a5b!important;font-weight:800!important}
+  .native-line{text-align:center;color:var(--muted);font-size:13px;font-weight:600;padding:8px 16px 40px}
+  .native-line button{all:unset;cursor:pointer;color:var(--violet);font-weight:800;margin-left:8px}
   @media (max-width:640px){
     .home{padding:18px 14px 40px}
     .tile{min-height:160px;padding:18px}
@@ -90,6 +117,29 @@
     <div class="sync" id="sync"></div>
   </section>
 </main>
+
+<section class="get" id="download" aria-labelledby="getH">
+  <h2 id="getH">📲 安装 J&J Learning Space · Get the app</h2>
+  <div class="get-grid">
+    <div class="gcard" id="macCard">
+      <div class="gt"><span aria-hidden="true">💻</span>Mac App</div>
+      <div class="ver" id="macVer"><b>读取版本中… Loading…</b></div>
+      <p class="notes" id="macNotes" hidden></p>
+      <a class="gbtn" id="macDl" href="https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg">⬇︎ 下载 Download (.dmg)</a>
+      <p class="how">Intel 和 Apple 芯片都能用 · macOS 13+ · Works on Intel and Apple-chip Macs.<br>
+        打开 .dmg,把 app 拖到“应用程序”。第一次打开:右键点 app → 打开。之后会<b>自动更新</b>。<br>
+        Open the .dmg and drag the app to Applications. First time: right-click the app → Open. After that it <b>updates itself</b>.</p>
+    </div>
+    <div class="gcard" id="webCard">
+      <div class="gt"><span aria-hidden="true">🌐</span>网页 App · Web app</div>
+      <p>在 Chrome 里安装,就像普通 app 一样从程序坞或桌面打开,总是最新版本。<br>Install it from Chrome and open it like a normal app. Always the newest version.</p>
+      <button class="gbtn alt" id="pwaBtn" type="button" hidden>＋ 安装 Install app</button>
+      <p class="ok" id="pwaOk" hidden>✓ 已经安装好了 · Installed</p>
+      <p class="how" id="pwaHow"></p>
+    </div>
+  </div>
+</section>
+<div class="native-line" id="nativeLine" hidden></div>
 
 <script src="common/config.js"></script>
 <script src="common/api.js"></script>
@@ -173,6 +223,53 @@
 
   const s = KX.session();
   if (s) showHome(s); else showLogin();
+
+  // ---- Get the app: Mac download (version + date from version.json) and install-as-web-app ----
+  const N = window.KX_NATIVE;
+  const UA = navigator.userAgent;
+  const isPhone = /iPhone|iPad|iPod|Android/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (N) {
+    // Inside the Mac app: no download card, just the version and a "check for updates" link.
+    $('#download').hidden = true;
+    const line = $('#nativeLine'); line.hidden = false;
+    line.append(`J&J Learning Space for Mac · 版本 Version ${N.version}`);
+    const b = mk('button', '', '检查更新 Check for updates'); b.type = 'button';
+    b.onclick = () => window.webkit.messageHandlers.native.postMessage({ action: 'checkUpdate' });
+    line.appendChild(b);
+  } else {
+    if (isPhone) $('#macCard').hidden = true;
+    const fmt = iso => { const d = new Date(iso); const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
+      const box = $('#macVer'); box.replaceChildren();
+      if (!v) { box.appendChild(mk('b', '', '最新版本 Latest version')); return; }
+      box.append(mk('b', '', `版本 Version ${v.version}`), mk('b', '', `更新于 Updated ${fmt(v.released)}`));
+      if (v.mac && v.mac.size) box.appendChild(mk('b', '', `${(v.mac.size / 1048576).toFixed(1)} MB`));
+      if (v.mac && v.mac.url) $('#macDl').href = v.mac.url;
+      if (v.notes) { const n = $('#macNotes'); n.hidden = false; n.textContent = '更新内容 What’s new: ' + v.notes; }
+    }).catch(() => { $('#macVer').replaceChildren(mk('b', '', '最新版本 Latest version')); });
+
+    const how = $('#pwaHow');
+    const isChrome = /Chrome\//.test(UA) && !/Edg\//.test(UA), isEdge = /Edg\//.test(UA);
+    const isSafari = /Safari\//.test(UA) && !/Chrome|Chromium|CriOS|Edg/.test(UA);
+    if (standalone) { $('#pwaOk').hidden = false; }
+    else if (/iPhone|iPad|iPod/.test(UA) || (isSafari && isPhone)) how.textContent = 'iPhone / iPad:Safari 里点 分享 ⬆︎ → 添加到主屏幕 · Share → Add to Home Screen';
+    else if (/Android/.test(UA)) how.textContent = 'Android:Chrome 菜单 ⋮ → 安装应用 · Menu ⋮ → Install app';
+    else if (isSafari) how.textContent = 'Safari(Mac):菜单 文件 → 添加到程序坞 · File → Add to Dock。用 Chrome 也可以。';
+    else if (isChrome || isEdge) how.textContent = '也可以:地址栏右边的 安装图标 ⊕,或 菜单 ⋮ → 投放、保存和分享 → 将网页安装为应用 · Or: the install icon ⊕ in the address bar, or menu ⋮ → Cast, save, and share → Install page as app.';
+    else how.textContent = '请用 Chrome 打开这个网页来安装 · Open this page in Chrome to install it.';
+    let prompt = null;
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; $('#pwaBtn').hidden = false; });
+    $('#pwaBtn').onclick = async () => {
+      if (!prompt) return;
+      prompt.prompt();
+      const r = await prompt.userChoice.catch(() => null);
+      prompt = null; $('#pwaBtn').hidden = true;
+      if (r && r.outcome === 'accepted') { $('#pwaOk').hidden = false; how.textContent = ''; }
+    };
+    addEventListener('appinstalled', () => { $('#pwaBtn').hidden = true; $('#pwaOk').hidden = false; how.textContent = ''; });
+  }
 }
 </script>
 </body>

@@ -13,6 +13,11 @@
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
        background:#ffffff;color:#24214a;border-bottom:1px solid #e7e4f3;box-shadow:0 2px 10px rgba(40,30,90,.06);-webkit-font-smoothing:antialiased;image-rendering:auto}
   .kxn *{box-sizing:border-box;font:inherit;color:inherit;min-width:0}
+  .kxu{all:initial;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;padding:8px 14px;background:#fff6d6;border-bottom:1px solid #f1dc94;
+       font:700 14px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",system-ui,sans-serif;color:#5a4300;position:relative;z-index:39}
+  .kxu-go{all:unset;cursor:pointer;background:#7c5cff;color:#fff;border-radius:999px;padding:6px 14px;font-weight:800}
+  .kxu-x{all:unset;cursor:pointer;padding:4px 8px;border-radius:8px;opacity:.6}
+  .kxu-go:focus-visible,.kxu-x:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
   .kxn-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 14px;min-height:58px}
   .kxn a,.kxn button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border-radius:12px;min-height:42px;padding:0 12px;white-space:nowrap;font-weight:700}
   .kxn a:focus-visible,.kxn button:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
@@ -99,6 +104,31 @@
     window.addEventListener('kx:changed', () => refreshPoints());
     window.addEventListener('focus', () => refreshPoints());
     window.addEventListener('pageshow', e => { if (e.persisted) render(); });
+    window.addEventListener('kx:native', updateBanner);
+    updateBanner();
+  }
+
+  // Mac app: a new version was found (window.KX_NATIVE is set by the app).
+  function updateBanner() {
+    const N = window.KX_NATIVE, old = document.querySelector('.kxu');
+    if (old) old.remove();
+    if (!N || !N.update || !bar) return;
+    const u = mk('div', 'kxu');
+    const t = mk('span', 'kxu-t');
+    if (N.mode === 'ready') {
+      t.textContent = `🎉 新版本 ${N.update} 已准备好 · Version ${N.update} is ready`;
+      const go = mk('button', 'kxu-go', '重启更新 Restart'); go.type = 'button';
+      go.onclick = () => leave(() => window.webkit.messageHandlers.native.postMessage({ action: 'installUpdate' }));
+      u.append(t, go);
+    } else {
+      t.textContent = `有新版本 ${N.update} · New version ${N.update}`;
+      const a = mk('a', 'kxu-go', '下载 Download'); a.href = N.url || 'https://tonyyu-kidsx.github.io/learning-hub/#download';
+      u.append(t, a);
+    }
+    const x = mk('button', 'kxu-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', '稍后 Later');
+    x.onclick = () => u.remove();
+    u.appendChild(x);
+    bar.after(u);
   }
 
   function render() {
@@ -220,6 +250,11 @@
     tbtn.onclick = () => { day = KX.dayKey(); load(); };
     inp.onchange = () => { if (inp.value) { day = inp.value > KX.dayKey() ? KX.dayKey() : inp.value; load(); } };
     load();
+  }
+
+  // Installable web app: register the service worker (https or localhost only; not inside the Mac app).
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register(ROOT + 'sw.js', { scope: ROOT }).catch(() => {}));
   }
 
   const KXNav = { render, refreshPoints, openHistory, guard: null, HOME };

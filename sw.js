@@ -1,0 +1,42 @@
+/* J&J Learning Space service worker — makes the site installable and usable offline.
+ * Network first (so updates show up right away), falling back to the last saved copy when offline.
+ * Only this site's own files are cached; the database (supabase.co) is never cached. */
+const CACHE = 'jj-shell-1.1.0';
+const CORE = [
+  './', 'index.html', 'manifest.webmanifest',
+  'common/config.js', 'common/api.js', 'common/nav.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
+  'apps/pinyin/', 'apps/pinyin/pinyin.js', 'apps/pinyin/words.js',
+  'apps/rightbrain/', 'apps/rightbrain/app.js', 'apps/rightbrain/style.css',
+  'icons/icon-192.png', 'icons/icon-512.png',
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('jj-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;           // database, fonts, downloads: straight to the network
+  if (url.pathname.endsWith('/version.json')) return;        // always fresh
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      const res = await fetch(req, { cache: 'no-cache' });
+      if (res.ok && res.type === 'basic') cache.put(req, res.clone());
+      return res;
+    } catch (err) {
+      const hit = await cache.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      if (req.mode === 'navigate') return (await cache.match('./')) || Response.error();
+      throw err;
+    }
+  })());
+});
