@@ -151,6 +151,7 @@
   const LOOK = {
     pinyin: { g: 'linear-gradient(135deg,#43c46b,#1f9d8b)', s: 'rgba(31,157,139,.6)', c: '#1f8a5b' },
     rightbrain: { g: 'linear-gradient(135deg,#ff8a5b,#ff5e9a)', s: 'rgba(255,94,154,.6)', c: '#e0457f' },
+    reading: { g: 'linear-gradient(135deg,#f0a43a,#c0582b)', s: 'rgba(192,88,43,.6)', c: '#b14d22' },
   };
   $('#demo').hidden = KX.LIVE;
 
@@ -162,7 +163,7 @@
   }
 
   function renderApps(kid, perApp) {
-    const list = KX.APPS.filter(a => kid.apps.includes(a.id));
+    const list = KX.appsFor(kid.username).filter(a => kid.apps.includes(a.id));
     const box = $('#apps'); box.replaceChildren();
     for (const a of list) {
       const L = LOOK[a.id] || { g: a.color, s: 'rgba(0,0,0,.3)', c: a.color };

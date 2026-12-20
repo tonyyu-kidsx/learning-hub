@@ -71,9 +71,12 @@ const BANK = window.WORDS.map(([hanzi, py, picture, english]) => {
 const BY = Object.fromEntries(BANK.map(w => [w.hanzi, w]));
 // Parent settings (parent page → Apps & Settings)
 const PSET = KX.appSettings('pinyin');
-const COUNT = Math.max(5, Math.min(30, Number(PSET.count) || 30));
+// 每轮题数:默认 20,孩子可以在主页选 25 或 30(只算今天);家长页可以改默认值
+const COUNT_OPTIONS = [20, 25, 30];
+const DEFAULT_COUNT = COUNT_OPTIONS.includes(Number(PSET.count)) ? Number(PSET.count) : 20;
+let COUNT = DEFAULT_COUNT;
 
-/* ================= 每天 30 题 ================= */
+/* ================= 每天 20 / 25 / 30 题 ================= */
 function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 function shuffled(arr, r) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function planDay(key, recent, wrong) {
@@ -105,6 +108,8 @@ const SKEY = KX.key('pinyin-v1');
 const S = Object.assign({ stars: 0, daySets: {}, wrongQueue: [], days: {} }, KX.ls.get(SKEY, {}));
 const save = () => KX.ls.set(SKEY, S);
 const today = () => KX.dayKey();
+if (S.countPick && S.countPick.day === today() && COUNT_OPTIONS.includes(S.countPick.n)) COUNT = S.countPick.n;
+function pickCount(n) { COUNT = n; S.countPick = { day: today(), n }; save(); renderHome(); }
 function dateBack(n) { const d = new Date(); d.setDate(d.getDate() - n); return KX.dayKey(d); }
 function todaySet() {
   const k = today();
@@ -137,6 +142,11 @@ function renderHome() {
   const tags = new Set(); todaySet().forEach(w => w.tags.forEach(t => tags.add(t)));
   $('#chips').innerHTML = '';
   FOCUS.forEach(t => $('#chips').appendChild(el('span', 'chip' + (tags.has(t) ? ' on' : ''), t)));
+  const cp = $('#countPick'); cp.innerHTML = '';
+  COUNT_OPTIONS.forEach(n => {
+    const b = el('button', 'btn small' + (n === COUNT ? ' green' : ''), `${n} 题`); b.type = 'button';
+    b.setAttribute('aria-pressed', String(n === COUNT)); b.onclick = () => pickCount(n); cp.appendChild(b);
+  });
   $('#startBtn').textContent = rounds.length ? '▶ 再练一次(还能得积分!)' : `▶ 开始今天的 ${COUNT} 题`;
   const wk = $('#week'); wk.innerHTML = '';
   for (let n = 6; n >= 0; n--) {

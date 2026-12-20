@@ -7,7 +7,7 @@
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
-  const APP_EN = { pinyin: 'Pinyin', rightbrain: 'Right-brain' };
+  const APP_EN = { pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading' };
 
   const css = `
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
@@ -184,6 +184,7 @@
       return `做对 ${r.correct}/${r.total} 题 (${pct}%)` + (d.wrong && d.wrong.length ? ` · 要再练:${d.wrong.slice(0, 6).join(' ')}` : '');
     }
     if (r.app === 'rightbrain') return ['完成游戏', d.game, d.summary].filter(Boolean).join(' · ');
+    if (r.app === 'reading') return [d.stepName, d.title && `“${d.title}”`, d.date].filter(Boolean).join(' · ');
     return '';
   }
 

@@ -11,7 +11,17 @@
       desc: '每天练拼音,自己标声调', color: '#4E9A2E' },
     { id: 'rightbrain', name: '右脑开发', en: 'Right-Brain Training', emoji: '🧠', path: 'apps/rightbrain/index.html',
       desc: '小游戏:看、记、画、想象 · 每个游戏 3 分', color: '#3F6FB5' },
+    { id: 'reading', name: 'Joshua Daily Reading', en: 'Read aloud · Words · Spelling · Questions', emoji: '📖',
+      path: 'apps/reading/index.html', desc: 'One story a day: read it aloud, then 3 quizzes', color: '#B5651D',
+      only: ['joshuagao'] },
   ];
+  /** Steps of a Daily Reading lesson and the points each earns (once per lesson). */
+  const READING_STEPS = [
+    { id: 'read', en: 'Read aloud', points: 5 }, { id: 'vocab', en: 'Word meanings', points: 6 },
+    { id: 'spell', en: 'Spelling', points: 6 }, { id: 'comp', en: 'Comprehension', points: 8 },
+  ];
+  /** Apps a parent may give this child (some apps are for one child only). */
+  const appsFor = username => APPS.filter(a => !a.only || a.only.includes(username));
 
   /* Per-child app settings (parents change them on the parent page). */
   const RB_GAMES = [
@@ -21,7 +31,7 @@
     { id: 'imagine', name: 'Imagination Trip', emoji: '🌈' },
   ];
   const DEFAULTS = {
-    pinyin: { count: 30, picture: true, sound: true },
+    pinyin: { count: 20, picture: true, sound: true },
     rightbrain: { games: RB_GAMES.map(g => g.id), voice: true },
   };
   /** Settings for one app, with defaults filled in. */
@@ -62,7 +72,7 @@
     const db = ls.get(DEMO, null);
     if (db) return db;
     const seed = { kids: [
-      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain'] },
+      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading'] },
       { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['pinyin', 'rightbrain'] },
     ], sessions: {}, results: [] };
     ls.set(DEMO, seed);
@@ -123,7 +133,7 @@
   const OUTBOX = 'kx-outbox-v1';
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, appsFor,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => APPS.find(a => a.id === id),

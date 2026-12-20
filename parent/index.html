@@ -126,7 +126,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 {
   const $ = s => document.querySelector(s);
   const COLORS = ['#3e8e2e', '#3f6fb5', '#c98a00', '#b23a3a'];
-  const APPN = { pinyin: 'Pinyin Practice', rightbrain: 'Right-Brain Training' };
+  const APPN = { pinyin: 'Pinyin Practice', rightbrain: 'Right-Brain Training', reading: 'Joshua Daily Reading' };
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const back = n => { const d = new Date(); d.setDate(d.getDate() - n); return KX.dayKey(d); };
   const pretty = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
@@ -142,6 +142,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (py.length) lines.push(`🔤 Pinyin: ${py.length} round${py.length > 1 ? 's' : ''} (${py.map(r => `${r.correct}/${r.total}`).join(', ')}) → ${py.reduce((s, r) => s + r.points, 0)} pts`);
     const rb = rows.filter(r => r.app === 'rightbrain');
     if (rb.length) lines.push(`🧠 Right-brain: ${rb.length} game${rb.length > 1 ? 's' : ''} finished → ${rb.reduce((s, r) => s + r.points, 0)} pts`);
+    const rd = rows.filter(r => r.app === 'reading');
+    if (rd.length) {
+      const titles = [...new Set(rd.map(r => r.detail && r.detail.title).filter(Boolean))];
+      lines.push(`📖 Daily Reading${titles.length ? ` “${titles.join('”, “')}”` : ''}: ${rd.map(r => (r.detail && r.detail.stepName) || 'step').join(', ')} → ${rd.reduce((s, r) => s + r.points, 0)} pts`);
+    }
     if (!rows.length) lines.push('No practice yet today — let’s go! 💪');
     else lines.push(pts >= 50 ? 'Amazing work! 🎉' : 'Great job, keep going! 👍');
     return lines.join('\n');
@@ -153,6 +158,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       return `${r.correct}/${r.total} correct` + (w.length ? ` · to review: ${w.slice(0, 8).join(' ')}` : ' · all correct!');
     }
     if (r.app === 'rightbrain') return [r.detail && r.detail.game, r.detail && r.detail.summary].filter(Boolean).join(' · ');
+    if (r.app === 'reading') {
+      const d = r.detail || {};
+      return [d.stepName, d.title && `“${d.title}” (${d.date}, GE ${d.level})`, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : ''),
+              d.minutes ? `${d.minutes} min video` : ''].filter(Boolean).join(' · ');
+    }
     return '';
   }
 
@@ -239,7 +249,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const ap = mk('div'); ap.appendChild(mk('h3', '', 'Assigned apps'));
       const apps = mk('div', 'apps');
       const blocks = {};
-      KX.APPS.forEach(app => {
+      KX.appsFor(kid.username).forEach(app => {
         const lab = mk('label', 'sw'); const cb = mk('input'); cb.type = 'checkbox'; cb.checked = kid.apps.includes(app.id);
         cb.onchange = async () => {
           const next = KX.APPS.map(x => x.id).filter(id => (id === app.id ? cb.checked : kid.apps.includes(id)));
@@ -251,7 +261,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
           } catch (e) { cb.checked = !cb.checked; say('Not saved — check the connection.', true); }
           cb.disabled = false;
         };
-        lab.append(cb, document.createTextNode(`${app.emoji} ${app.en}`)); apps.appendChild(lab);
+        lab.append(cb, document.createTextNode(`${app.emoji} ${APPN[app.id] || app.en}`)); apps.appendChild(lab);
       });
       ap.appendChild(apps); c.appendChild(ap);
 
@@ -278,8 +288,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const pb = block('pinyin', '🔤 Pinyin Practice');
       const o1 = mk('div', 'opt'); o1.appendChild(mk('span', '', 'Words per round'));
       const sel = mk('select'); sel.setAttribute('aria-label', `Pinyin words per round for ${first}`);
-      [10, 15, 20, 25, 30].forEach(n => { const o = mk('option', '', `${n} words`); o.value = n; if (n === py.count) o.selected = true; sel.appendChild(o); });
-      let prevCount = py.count;
+      const pyCount = [20, 25, 30].includes(+py.count) ? +py.count : 20;
+      [20, 25, 30].forEach(n => { const o = mk('option', '', `${n} words${n === 20 ? ' (default)' : ''}`); o.value = n; if (n === pyCount) o.selected = true; sel.appendChild(o); });
+      let prevCount = pyCount;
       sel.onchange = async () => { sel.disabled = true; const n = +sel.value; if (await saveSettings('pinyin', { count: n })) prevCount = n; else sel.value = prevCount; sel.disabled = false; };
       o1.appendChild(sel); pb.appendChild(o1);
       pb.appendChild(toggle('Show picture + English meaning', py.picture, v => saveSettings('pinyin', { picture: v })));
