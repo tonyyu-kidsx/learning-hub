@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.3.0",
-  "released": "2026-12-21T14:45:06+08:00",
-  "notes": "孔明英文阅读：阅读理解全部改成选择题；Mac app 改为只需安装一次（内容总是最新，有新版本时打开会询问升级）",
+  "version": "1.4.0",
+  "released": "2026-12-21T16:04:56+08:00",
+  "notes": "New: Jacob Daily Bible, Gravity Grid, Rainbow Block Drop, Update button, picture fixes",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.3.0/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.4.0/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "fb68baa42d3821fa3cba75ddd4b4ae6ee4280d277330a92f6c8f76bcde35b230",
-    "size": 504512,
-    "notes": "孔明英文阅读：阅读理解全部改成选择题；Mac app 改为只需安装一次（内容总是最新，有新版本时打开会询问升级）",
+    "sha256": "427bed8feebb4dc59e8657c787f880799034fff26d84587eafcea7524996100a",
+    "size": 506468,
+    "notes": "New: Jacob Daily Bible, Gravity Grid, Rainbow Block Drop, Update button, picture fixes",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261221.155201",
-    "released": "2026-12-21T15:52:01+08:00",
-    "notes": "新增 Speed Math Mine（孔明的加减乘除速算游戏）"
+    "version": "20261221.160456",
+    "released": "2026-12-21T16:04:56+08:00",
+    "notes": "New: Jacob Daily Bible, Gravity Grid, Rainbow Block Drop, Update button, picture fixes"
   }
 }

@@ -4,10 +4,11 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
+  const WEB_VER = '20261221.160456';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
-  const APP_EN = { pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math' };
+  const APP_EN = { pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks' };
 
   const css = `
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
@@ -36,6 +37,10 @@
   .kxn-pts .n{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
   .kxn-pts .l{font-size:12px;font-weight:700;opacity:.85}
   .kxn-out{background:#f2f0fb}
+  .kxn-upd{background:#f2f0fb;font-size:14px!important}
+  .kxn-upd.new{background:#ffe08a;animation:kxpulse 1.6s infinite}
+  @keyframes kxpulse{50%{box-shadow:0 0 0 5px rgba(255,183,3,.35)}}
+  .kxn-toast{all:initial;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:80;background:#24214a;color:#fff;padding:10px 18px;border-radius:12px;font:700 15px -apple-system,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)}
   .kxn-out i{font-style:normal}
   .kxn-pts.bump{animation:kxnb .5s}
   @keyframes kxnb{40%{transform:scale(1.15)}}
@@ -106,6 +111,9 @@
     window.addEventListener('pageshow', e => { if (e.persisted) render(); });
     window.addEventListener('kx:native', updateBanner);
     updateBanner();
+    checkWeb();
+    const was = sessionStorage.getItem('kx-updated');
+    if (was) { sessionStorage.removeItem('kx-updated'); setTimeout(() => toast(WEB_VER >= was ? '🎉 Updated to the newest version!' : 'Almost there — the new files are still arriving. Tap Update again in a minute.', 3500), 300); }
   }
 
   // Mac app: a new version was found (window.KX_NATIVE is set by the app).
@@ -157,15 +165,57 @@
       ptsBtn.append('⭐', ptsN, mk('span', 'l', '今日积分'));
       ptsBtn.onclick = () => openHistory();
       inner.appendChild(ptsBtn);
+      inner.appendChild(updBtn());
       const out = mk('button', 'kxn-out'); out.type = 'button'; out.innerHTML = '🚪<i>退出</i><span>Logout</span>';
       out.setAttribute('aria-label', '退出 Logout');
       out.onclick = () => leave(() => { KX.logout(); location.href = HOME; });
       inner.appendChild(out);
     } else {
       inner.appendChild(mk('div', 'kxn-sp'));
+      inner.appendChild(updBtn());
     }
     bar.replaceChildren(inner);
     if (s) refreshPoints();
+  }
+
+  /* ---------- Update button: get the newest website without reinstalling the Mac app ---------- */
+  let newest = null, upd = null;
+  function toast(text, ms = 2600) { const d = mk('div', 'kxn-toast'); d.textContent = text; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
+  async function latest() {
+    try { const r = await fetch(ROOT + 'version.json?t=' + Date.now(), { cache: 'no-store' }); const j = await r.json(); return (j.web && j.web.version) || null; }
+    catch (e) { return null; }
+  }
+  const isNewer = v => !!v && WEB_VER !== 'dev' && v > WEB_VER;
+  function updBtn() {
+    upd = mk('button', 'kxn-upd' + (isNewer(newest) ? ' new' : '')); upd.type = 'button';
+    upd.innerHTML = isNewer(newest) ? '⟳<span>Update ●</span>' : '⟳<span>Update</span>';
+    upd.title = isNewer(newest) ? 'A new version is ready — tap to update' : `Check for a newer version (this is ${WEB_VER})`;
+    upd.setAttribute('aria-label', upd.title);
+    upd.onclick = () => leave(doUpdate);
+    return upd;
+  }
+  async function checkWeb() {
+    newest = await latest();
+    if (upd && isNewer(newest)) { upd.classList.add('new'); upd.innerHTML = '⟳<span>Update ●</span>'; upd.title = 'A new version is ready — tap to update'; upd.setAttribute('aria-label', upd.title); }
+  }
+  async function doUpdate() {
+    if (upd) { upd.disabled = true; upd.innerHTML = '⟳<span>Checking…</span>'; }
+    const v = await latest();
+    if (!v) { toast('No internet — try again later.'); render(); return; }
+    if (!isNewer(v)) { toast('✓ You already have the newest version.'); render(); return; }
+    toast('Updating…', 8000);
+    // re-download this page's files and the site's core files so the browser cache holds the new ones
+    const urls = new Set([location.href.split('#')[0], ROOT, ROOT + 'index.html']);
+    performance.getEntriesByType('resource').forEach(e => { if (e.name.startsWith(ROOT) && !/version\.json/.test(e.name)) urls.add(e.name.split('#')[0]); });
+    try {
+      const sw = await (await fetch(ROOT + 'sw.js', { cache: 'reload' })).text();
+      ((sw.match(/const CORE = \[([\s\S]*?)\];/) || [])[1] || '').replace(/'([^']+)'/g, (_, u) => { urls.add(new URL(u, ROOT).href); return _; });
+    } catch (e) { /* keep going */ }
+    await Promise.all([...urls].map(u => fetch(u, { cache: 'reload' }).catch(() => null)));
+    try { for (const k of await caches.keys()) if (k.startsWith('jj-')) await caches.delete(k); } catch (e) { /* no cache API */ }
+    try { const r = await navigator.serviceWorker.getRegistration(ROOT); if (r) await r.update(); } catch (e) { /* none */ }
+    sessionStorage.setItem('kx-updated', v);
+    location.reload();
   }
 
   async function refreshPoints() {
@@ -185,6 +235,8 @@
     }
     if (r.app === 'rightbrain') return ['完成游戏', d.game, d.summary].filter(Boolean).join(' · ');
     if (r.app === 'reading') return [d.stepName, d.title && `“${d.title}”`, d.date].filter(Boolean).join(' · ');
+    if (r.app === 'gridteen' || r.app === 'dropkid') return d.summary || '';
+    if (r.app === 'bible') return [d.stepName, d.ref].filter(Boolean).join(' · ');
     if (r.app === 'mathmine') return [d.mission, d.skill, d.avg ? `avg ${d.avg} s` : ''].filter(Boolean).join(' · ');
     if (r.app === 'rbteen') return [d.game, d.level ? `Level ${d.level}` : '', d.summary].filter(Boolean).join(' · ');
     if (r.app === 'jcomp') return [d.stepName, d.title && `“${d.title}”`, d.tries > 1 ? `${d.tries} tries` : '', d.date].filter(Boolean).join(' · ');

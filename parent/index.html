@@ -126,7 +126,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 {
   const $ = s => document.querySelector(s);
   const COLORS = ['#3e8e2e', '#3f6fb5', '#c98a00', '#b23a3a'];
-  const APPN = { pinyin: 'Pinyin Practice', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', jcomp: 'Jacob Daily Comprehension', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读', mathmine: 'Speed Math Mine' };
+  const APPN = { pinyin: 'Pinyin Practice', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', jcomp: 'Jacob Daily Comprehension', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读', mathmine: 'Speed Math Mine', bible: 'Jacob Daily Bible', gridteen: 'Gravity Grid', dropkid: 'Rainbow Block Drop' };
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const back = n => { const d = new Date(); d.setDate(d.getDate() - n); return KX.dayKey(d); };
   const pretty = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
@@ -159,6 +159,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const titles = [...new Set(cn.map(r => r.detail && r.detail.title).filter(Boolean))];
       lines.push(`📗 每日一读${titles.length ? ` 《${titles.join('》《')}》` : ''}: ${cn.map(r => (r.detail && r.detail.stepName) || 'step').join(', ')} → ${cn.reduce((s, r) => s + r.points, 0)} pts`);
     }
+    const gb = rows.filter(r => r.app === 'gridteen' || r.app === 'dropkid');
+    if (gb.length) lines.push(`🧱 Block game: all 3 levels beaten (score ${gb.map(r => (r.detail && r.detail.score) || 0).join(', ')}) → ${gb.reduce((s, r) => s + r.points, 0)} pts`);
+    const bb = rows.filter(r => r.app === 'bible');
+    if (bb.length) {
+      const refs = [...new Set(bb.map(r => r.detail && r.detail.ref).filter(Boolean))];
+      lines.push(`✝️ Daily Bible${refs.length ? ` (${refs.join(', ')})` : ''}: ${bb.map(r => (r.detail && r.detail.stepName) || 'step').join(', ')} → ${bb.reduce((s, r) => s + r.points, 0)} pts`);
+    }
     const mm = rows.filter(r => r.app === 'mathmine');
     if (mm.length) lines.push(`⛏️ Speed Math: ${mm.map(r => { const d = r.detail || {}; return `${d.mission || 'tunnel'} (${r.correct}/${r.total}, ${d.avg || '?'} s)`; }).join(', ')} → ${mm.reduce((s, r) => s + r.points, 0)} pts`);
     if (!rows.length) lines.push('No practice yet today — let’s go! 💪');
@@ -181,6 +188,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (r.app === 'jcomp') {
       const d = r.detail || {};
       return [d.stepName, d.title && `“${d.title}” (${d.date})`, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : ''), r.total ? `${r.correct}/${r.total}` : ''].filter(Boolean).join(' · ');
+    }
+    if (r.app === 'gridteen' || r.app === 'dropkid') return (r.detail && r.detail.summary) || '';
+    if (r.app === 'bible') {
+      const d = r.detail || {};
+      return [d.stepName, d.ref && `${d.ref} (${d.date})`, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : ''),
+              d.minutes ? `${d.minutes} min` : '', r.total ? `${r.correct}/${r.total}` : ''].filter(Boolean).join(' · ');
     }
     if (r.app === 'mathmine') {
       const d = r.detail || {};

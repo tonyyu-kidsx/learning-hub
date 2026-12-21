@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#7a4e1d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="J&amp;J">
+<link rel="icon" type="image/png" href="../../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<title>Jacob Daily Bible</title>
+<link rel="stylesheet" href="bible.css">
+</head>
+<body>
+<div id="demo" class="demo" hidden>Demo mode — data is saved only in this browser.</div>
+
+<!-- Home: today's lesson + calendar -->
+<main id="home" class="wrap" hidden>
+  <header class="hero">
+    <div>
+      <h1>✝️ Jacob Daily Bible</h1>
+      <p class="muted" id="heroSub"></p>
+    </div>
+    <div class="levelbox" id="levelBox"></div>
+  </header>
+  <section id="todayCard"></section>
+  <section class="card">
+    <h2>All chapters</h2>
+    <p class="muted small">One chapter a day, from Genesis to Revelation. Finished days are green. You can catch up on any day you missed.</p>
+    <div class="legend small"><span class="dot on"></span> step done <span class="dot"></span> not yet</div>
+    <div id="months"></div>
+  </section>
+</main>
+
+<!-- One lesson -->
+<main id="lesson" class="wrap" hidden>
+  <div class="lesson-top">
+    <button class="btn ghost" id="backBtn" type="button">‹ All chapters</button>
+    <div class="lesson-title">
+      <div class="small muted" id="lMeta"></div>
+      <h1 id="lTitle"></h1>
+    </div>
+  </div>
+  <nav class="steps" id="steps" aria-label="Lesson steps"></nav>
+  <section id="stepBody"></section>
+</main>
+
+<!-- word pop-up (hover a dotted word) -->
+<div id="pop" class="pop" role="dialog" aria-live="polite" hidden></div>
+
+<script src="../../common/config.js"></script>
+<script src="../../common/api.js"></script>
+<script src="../../common/nav.js"></script>
+<script src="../../common/voice.js"></script>
+<script>
+  window.__bChapters = {};
+  window.BIBLE_CHAPTER = L => { window.__bChapters[L.date] = L; };
+</script>
+<script src="chapters/index.js"></script>
+<script src="bible.js"></script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+  addEventListener('load', () => navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(() => {}));
+</script>
+</body>
+</html>
