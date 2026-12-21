@@ -1,7 +1,7 @@
 /* J&J Learning Space service worker — makes the site installable and usable offline.
  * Network first (so updates show up right away), falling back to the last saved copy when offline.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-1.2.1';
+const CACHE = 'jj-shell-1.2.2';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/config.js', 'common/api.js', 'common/nav.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
@@ -9,6 +9,8 @@ const CORE = [
   'apps/rightbrain/', 'apps/rightbrain/app.js', 'apps/rightbrain/style.css',
   'apps/reading/', 'apps/reading/reading.js', 'apps/reading/reading.css', 'apps/reading/lessons/index.js',
   'apps/cnreading/', 'apps/cnreading/cnreading.js', 'apps/cnreading/cnreading.css', 'apps/cnreading/lessons/index.js',
+  'apps/jcomp/', 'apps/jcomp/jcomp.js', 'apps/jcomp/jcomp.css', 'apps/jcomp/lessons/index.js',
+  'apps/rbteen/', 'apps/rbteen/rbteen.js', 'apps/rbteen/rbteen.css',
   'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

@@ -264,6 +264,28 @@
     renderSteps();
   }
 
+  /* ================= pictures: spread through the story ================= */
+  function picAfter(L) {   // paragraph index → pictures shown after it
+    const n = L.paras.length, pics = L.pics || [], at = {};
+    pics.forEach((p, k) => { const i = Math.max(0, Math.round((k + 1) * n / (pics.length + 1)) - 1); (at[i] = at[i] || []).push(p); });
+    return at;
+  }
+  function figure(list) {
+    const row = mk('div', 'pics');
+    list.forEach(p => {
+      const f = mk('figure', 'pic'); const im = new Image(); im.loading = 'lazy'; im.alt = p.cap; im.src = p.src;
+      im.onerror = () => f.remove();
+      const cap = mk('figcaption'); cap.appendChild(document.createTextNode(p.cap + ' '));
+      const a = mk('a', '', '图片来源'); a.href = p.page; a.target = '_blank'; a.rel = 'noopener'; cap.appendChild(a);
+      f.append(im, cap); row.appendChild(f);
+    });
+    return row;
+  }
+  function addParas(art, L, render) {
+    const at = picAfter(L);
+    L.paras.forEach((p, i) => { art.appendChild(render(p, i)); if (at[i]) art.appendChild(figure(at[i])); });
+  }
+
   /* ================= step 1: listen ================= */
   let player = null;   // { audio, raf }
   function tokensInto(el, tok, timed) {
@@ -280,7 +302,7 @@
     const art = mk('article', 'article zh story');
     const h = mk('h2', 'story-title'); tokensInto(h, L.title_tok, timed); art.appendChild(h);
     if (L.source) art.appendChild(mk('div', 'src small muted', L.source));
-    L.paras.forEach(p => { const el = mk('p'); tokensInto(el, p.tok, timed); art.appendChild(el); });
+    addParas(art, L, p => { const el = mk('p'); tokensInto(el, p.tok, timed); return el; });
 
     const bar = mk('div', 'player');
     const play = btn('▶ 播放', 'big', () => { if (audio.paused) audio.play().catch(() => note.replaceChildren(mk('div', 'note bad', '声音放不出来，请再点一次 ▶。'))); else audio.pause(); });
@@ -479,7 +501,7 @@
     const grid = mk('div', 'readgrid');
     const art = mk('article', 'article zh story');
     art.appendChild(mk('h2', 'story-title', L.title));
-    L.paras.forEach(p => { const el = mk('p'); el.appendChild(wrapText(p.tok.map(t => t[0]).join(''), entries)); art.appendChild(el); });
+    addParas(art, L, p => { const el = mk('p'); el.appendChild(wrapText(p.tok.map(t => t[0]).join(''), entries)); return el; });
     attachPopups(art, entries);
     const cam = mk('aside', 'cam');
     grid.append(art, cam);
@@ -801,7 +823,7 @@
     box.appendChild(mk('p', 'muted', '回答 6 个问题。全部答对才能得分；有一个不对，就会换一些新的问题再做一遍。'));
     const rd = btn('📖 再看看故事', 'ghost small', () => toggleStory()); box.appendChild(rd);
     const story = mk('div', 'article zh story'); story.hidden = true; story.style.margin = '12px 0';
-    L.paras.forEach(t => story.appendChild(mk('p', '', t.tok.map(x => x[0]).join('')))); box.appendChild(story);
+    addParas(story, L, t => mk('p', '', t.tok.map(x => x[0]).join(''))); box.appendChild(story);
     const toggleStory = () => { story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 再看看故事' : '把故事收起来'; };
     const list = mk('div'); list.style.marginTop = '12px'; box.appendChild(list);
     const bar = mk('div', 'bar'); box.appendChild(bar);

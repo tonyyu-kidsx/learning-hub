@@ -8,15 +8,19 @@
 
   const APPS = [
     { id: 'pinyin', name: '拼音练习', en: 'Pinyin Practice', emoji: '🔤', path: 'apps/pinyin/index.html',
-      desc: '每天练拼音,自己标声调', color: '#4E9A2E' },
-    { id: 'rightbrain', name: '右脑开发', en: 'Right-Brain Training', emoji: '🧠', path: 'apps/rightbrain/index.html',
-      desc: '小游戏:看、记、画、想象 · 每个游戏 3 分', color: '#3F6FB5' },
+      desc: '每天练拼音,自己标声调', color: '#4E9A2E', only: ['joshuagao'] },
+    { id: 'rightbrain', name: '孔明右脑开发', en: 'Right-Brain Training', emoji: '🧠', path: 'apps/rightbrain/index.html',
+      desc: '小游戏:看、记、画、想象 · 每个游戏 3 分', color: '#3F6FB5', only: ['joshuagao'] },
     { id: 'reading', name: 'Joshua Daily Reading', en: 'Read aloud · Words · Spelling · Questions', emoji: '📖',
       path: 'apps/reading/index.html', desc: 'One story a day: read it aloud, then 3 quizzes', color: '#B5651D',
       only: ['joshuagao'] },
     { id: 'cnreading', name: '孔明一二年级每日一读', en: '听故事 · 朗读 · 词语 · 拼音 · 阅读理解', emoji: '📗',
       path: 'apps/cnreading/index.html', desc: '每天一个中文故事:先听,再读,再做 3 个练习', color: '#9b3d6b',
       only: ['joshuagao'] },
+    { id: 'rbteen', name: '雅格右脑开发', en: 'Right-Brain Training · Level up', emoji: '🧠', path: 'apps/rbteen/index.html',
+      desc: '7 brain games that get harder as you improve · 3 points per game', color: '#2F5FA8', only: ['jacobgao'] },
+    { id: 'jcomp', name: 'Jacob Daily Comprehension', en: 'Read · 8 questions', emoji: '📰', path: 'apps/jcomp/index.html',
+      desc: 'One article a day: read it, then answer 8 questions', color: '#0F6E8C', only: ['jacobgao'] },
   ];
   /** Steps of a Daily Reading lesson and the points each earns (once per lesson). */
   const READING_STEPS = [
@@ -29,6 +33,8 @@
     { id: 'vocab', zh: '词语', emoji: '🔤', points: 6 }, { id: 'pinyin', zh: '拼音', emoji: '✏️', points: 6 },
     { id: 'comp', zh: '阅读理解', emoji: '🤔', points: 6 },
   ];
+  /** Steps of a Jacob Daily Comprehension lesson and the points each earns (once per lesson). */
+  const JCOMP_STEPS = [{ id: 'read', en: 'Read', points: 2 }, { id: 'comp', en: 'Comprehension', points: 8 }];
   /** Apps a parent may give this child (some apps are for one child only). */
   const appsFor = username => APPS.filter(a => !a.only || a.only.includes(username));
 
@@ -82,7 +88,7 @@
     if (db) return db;
     const seed = { kids: [
       { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading'] },
-      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['pinyin', 'rightbrain'] },
+      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp'] },
     ], sessions: {}, results: [] };
     ls.set(DEMO, seed);
     return seed;
@@ -146,7 +152,7 @@
   const OUTBOX = 'kx-outbox-v1';
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, appsFor,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, appsFor,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => APPS.find(a => a.id === id),

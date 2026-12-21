@@ -1,13 +1,13 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.2.1",
-  "released": "2026-12-21T09:56:43+08:00",
-  "notes": "新增 孔明一二年级每日一读（35 篇中文故事）",
+  "version": "1.2.2",
+  "released": "2026-12-21T12:12:04+08:00",
+  "notes": "新增 雅格右脑开发、Jacob Daily Comprehension（每日一篇到2027年底）；孔明中文故事配图；拼音和右脑开发只给孔明",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.2.1/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.2.2/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "30533ede1d53830f6805393ac8389c1ce2c1a8ecdd5059a42f499612c6d3a689",
-    "size": 24103932,
+    "sha256": "00f0254397988833c4f1d7a4df70e21626cd8af78e37aad4a312ee8e8f0ac9a8",
+    "size": 26833994,
     "minimumSystemVersion": "13.0"
   }
 }

@@ -7,7 +7,7 @@
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
-  const APP_EN = { pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读' };
+  const APP_EN = { pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension' };
 
   const css = `
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
@@ -185,6 +185,8 @@
     }
     if (r.app === 'rightbrain') return ['完成游戏', d.game, d.summary].filter(Boolean).join(' · ');
     if (r.app === 'reading') return [d.stepName, d.title && `“${d.title}”`, d.date].filter(Boolean).join(' · ');
+    if (r.app === 'rbteen') return [d.game, d.level ? `Level ${d.level}` : '', d.summary].filter(Boolean).join(' · ');
+    if (r.app === 'jcomp') return [d.stepName, d.title && `“${d.title}”`, d.tries > 1 ? `${d.tries} tries` : '', d.date].filter(Boolean).join(' · ');
     if (r.app === 'cnreading') return [d.stepName, d.title && `《${d.title}》`, d.tries > 1 ? `做了 ${d.tries} 次` : '', d.date].filter(Boolean).join(' · ');
     return '';
   }
@@ -208,7 +210,7 @@
     const sum = mk('div', 'kxp-sum'); hd.appendChild(sum);
     card.appendChild(hd);
     const list = mk('div', 'kxp-list'); card.appendChild(list);
-    card.appendChild(mk('div', 'kxp-note', '拼音:每做对 1 题 = 1 分 · 右脑:每完成 1 个游戏 = 3 分 · 同样的练习做多次,每次都算分'));
+    card.appendChild(mk('div', 'kxp-note', '拼音:每做对 1 题 = 1 分 · 右脑:每完成 1 个游戏 = 3 分 · 每日阅读:每一步第一次完成时得分'));
     document.body.appendChild(wrap);
     const lastFocus = document.activeElement;
     close.focus();

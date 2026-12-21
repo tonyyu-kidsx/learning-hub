@@ -112,7 +112,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
     <h2>Points in the last 7 days</h2>
     <div class="legend" id="legend"></div>
     <div class="wk" id="wk"></div>
-    <p class="note">Pinyin: 1 point for every correct word. Right-brain: 3 points for every finished game. Repeating a practice earns points again.</p>
+    <p class="note">Pinyin: 1 point for every correct word. Right-brain: 3 points for every finished game. Daily reading apps: points for each step the first time. Repeating a practice earns points again.</p>
   </section>
 </main>
 
@@ -126,7 +126,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 {
   const $ = s => document.querySelector(s);
   const COLORS = ['#3e8e2e', '#3f6fb5', '#c98a00', '#b23a3a'];
-  const APPN = { pinyin: 'Pinyin Practice', rightbrain: 'Right-Brain Training', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读' };
+  const APPN = { pinyin: 'Pinyin Practice', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', jcomp: 'Jacob Daily Comprehension', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读' };
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const back = n => { const d = new Date(); d.setDate(d.getDate() - n); return KX.dayKey(d); };
   const pretty = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
@@ -146,6 +146,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (rd.length) {
       const titles = [...new Set(rd.map(r => r.detail && r.detail.title).filter(Boolean))];
       lines.push(`📖 Daily Reading${titles.length ? ` “${titles.join('”, “')}”` : ''}: ${rd.map(r => (r.detail && r.detail.stepName) || 'step').join(', ')} → ${rd.reduce((s, r) => s + r.points, 0)} pts`);
+    }
+    const tb = rows.filter(r => r.app === 'rbteen');
+    if (tb.length) lines.push(`🧠 Right-brain: ${tb.length} game${tb.length > 1 ? 's' : ''} finished → ${tb.reduce((s, r) => s + r.points, 0)} pts`);
+    const jc = rows.filter(r => r.app === 'jcomp');
+    if (jc.length) {
+      const titles = [...new Set(jc.map(r => r.detail && r.detail.title).filter(Boolean))];
+      lines.push(`📰 Daily Comprehension${titles.length ? ` “${titles.join('”, “')}”` : ''}: ${jc.map(r => (r.detail && r.detail.stepName) || 'step').join(', ')} → ${jc.reduce((s, r) => s + r.points, 0)} pts`);
     }
     const cn = rows.filter(r => r.app === 'cnreading');
     if (cn.length) {
@@ -167,6 +174,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const d = r.detail || {};
       return [d.stepName, d.title && `“${d.title}” (${d.date}, GE ${d.level})`, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : ''),
               d.minutes ? `${d.minutes} min video` : ''].filter(Boolean).join(' · ');
+    }
+    if (r.app === 'rbteen') return [r.detail && r.detail.game, r.detail && r.detail.level ? `Level ${r.detail.level}` : '', r.detail && r.detail.summary].filter(Boolean).join(' · ');
+    if (r.app === 'jcomp') {
+      const d = r.detail || {};
+      return [d.stepName, d.title && `“${d.title}” (${d.date})`, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : ''), r.total ? `${r.correct}/${r.total}` : ''].filter(Boolean).join(' · ');
     }
     if (r.app === 'cnreading') {
       const d = r.detail || {};
@@ -308,7 +320,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
       // right-brain
       const rb = KX.settingsFor(kid.settings, 'rightbrain');
-      const rbb = block('rightbrain', '🧠 Right-Brain Training');
+      const rbb = block('rightbrain', '🧠 孔明右脑开发');
       rbb.appendChild(mk('div', 'd', 'Games in the daily session (3 points for each finished game):'));
       const games = mk('div', 'games');
       let chosen = [...rb.games];
@@ -322,6 +334,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       rbb.appendChild(games);
       rbb.appendChild(toggle('🔊 Voice instructions before each game', rb.voice, v => saveSettings('rightbrain', { voice: v })));
 
+      // settings only for apps this child can have (pinyin and 孔明右脑开发 are 孔明's)
+      Object.keys(blocks).forEach(id => { if (!KX.appsFor(kid.username).some(a => a.id === id)) blocks[id].remove(); });
       c.appendChild(set); c.appendChild(msg);
       box.appendChild(c);
     });
