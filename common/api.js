@@ -247,6 +247,11 @@
       const db = demoDb(); const k = db.kids.find(x => x.username === db.sessions[p_token]);
       return k ? demoStatus(db, k, p_day) : null;
     },
+    kid_home({ p_token, p_day }) {
+      const db = demoDb(); const k = db.kids.find(x => x.username === db.sessions[p_token]);
+      if (!k) return null;
+      return { me: pub(k), status: demoStatus(db, k, p_day), rows: db.results.filter(r => r.username === k.username && r.day === p_day) };
+    },
     kid_transactions({ p_token, p_from, p_to }) {
       const db = demoDb(); const k = db.kids.find(x => x.username === db.sessions[p_token]);
       if (!k) return null; const rows = demoTx(db, k, p_from, p_to); return { rows, status: demoStatus(db, k, dayKey()) };
@@ -324,11 +329,36 @@
     async refreshMe() {
       const s = KX.session(); if (!s) return null;
       try {
-        const me = await call('kid_me', { p_token: s.token });
-        if (!me) { KX.logout(); return null; }       // token no longer valid
-        s.kid = me; ls.set(SESSION, s);
+        const h = await KX.home();
+        if (h === null) { KX.logout(); return null; }  // token no longer valid
       } catch (e) { console.warn('offline, using saved profile', e); }
-      return s;
+      return KX.session();
+    },
+
+    /** One request for everything a page needs at start: profile, points status and today's records.
+     *  Shared: calls within 5 s (or while one is on its way) reuse the same answer. null = not logged in. */
+    home(force = false) {
+      const s = KX.session(); if (!s) return Promise.resolve(null);
+      const day = dayKey();
+      if (!force && homeP && homeDay === day && (homeAt === -1 || Date.now() - homeAt < 5000)) return homeP;
+      homeDay = day; homeAt = -1;
+      const p = call('kid_home', { p_token: s.token, p_day: day }).then(h => {
+        if (p !== homeP) return h;
+        homeAt = Date.now();
+        if (!h) return null;
+        const cur = KX.session(); if (cur && cur.token === s.token) { cur.kid = h.me; ls.set(SESSION, cur); }
+        if (h.status) ls.set('kx-status:' + h.me.username, Object.assign({ day }, h.status));
+        return h;
+      }, e => { if (p === homeP) { homeP = null; homeAt = 0; } throw e; });
+      homeP = p;
+      return p;
+    },
+    /** Last points status saved on this computer (shown at once while the fresh one loads). */
+    cachedStatus() {
+      const s = KX.session(); if (!s) return null;
+      const st = ls.get('kx-status:' + s.kid.username, null);
+      if (!st) return null;
+      return st.day === dayKey() ? st : Object.assign({}, st, { today: 0, today_star: false, apps: (st.apps || []).map(a => ({ app: a.app, points: 0 })) });
     },
 
     /** Record a result. Saved to an outbox first, so nothing is lost when offline. */
@@ -368,7 +398,8 @@
       let rows = [], offline = false;
       try {
         let mine = null;
-        try { mine = await call('kid_history', { p_token: s.token, p_day: day }); } catch (e) { mine = null; }
+        if (day === dayKey()) { const h = await KX.home(); mine = h ? h.rows : null; }
+        else { try { mine = await call('kid_history', { p_token: s.token, p_day: day }); } catch (e) { mine = null; } }
         if (!Array.isArray(mine)) {   // older database without kid_history
           const o = await call('parent_overview', { p_from: day, p_to: day });
           mine = (o && o.results) || [];
@@ -438,7 +469,7 @@
       const s = KX.session(); if (!s) return null;
       const wait = ls.get(OUTBOX, []).filter(o => o.p_token === s.token);
       let st;
-      try { st = await call('kid_points', { p_token: s.token, p_day: dayKey() }); } catch (e) { return null; }
+      try { const h = await KX.home(); st = h && h.status ? JSON.parse(JSON.stringify(h.status)) : null; } catch (e) { return null; }
       if (!st || typeof st.total !== 'number') return st ? { today: st.today || 0, total: st.total || 0, streak: 0, apps: [] } : null;
       wait.forEach(o => { st.total += o.p_points; if (o.p_day === dayKey()) { st.today += o.p_points; const a = (st.apps || []).find(x => x.app === o.p_app); if (a) a.points += o.p_points; } });
       return st;
@@ -470,7 +501,9 @@
   };
   /** A star flies to the top bar (common/nav.js listens). */
   function earned(points) { try { window.dispatchEvent(new CustomEvent('kx:earned', { detail: { points } })); } catch (e) { /* old browser */ } }
-  function changed() { try { window.dispatchEvent(new Event('kx:changed')); } catch (e) { /* old browser */ } }
+  let homeP = null, homeAt = 0, homeDay = '';
+  function changed() {
+    homeAt = 0; try { window.dispatchEvent(new Event('kx:changed')); } catch (e) { /* old browser */ } }
   window.KX = KX;
   window.addEventListener('online', () => KX.flush());
 })();

@@ -1,7 +1,9 @@
-/* J&J Learning Space service worker — makes the site installable and usable offline.
- * Network first (so updates show up right away), falling back to the last saved copy when offline.
+/* J&J Learning Space service worker — makes the site installable, fast and usable offline.
+ * Pages and files open straight from the saved copy (no waiting on the network), and the saved copy is
+ * refreshed in the background for next time. Every release has its own cache name (CACHE below is stamped
+ * by mac/release.sh), so a new release starts a clean cache; the Update button also re-downloads everything.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20261221.205846';
+const CACHE = 'jj-shell-20261221.210702';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/config.js', 'common/api.js', 'common/nav.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
@@ -41,13 +43,16 @@ self.addEventListener('fetch', e => {
   if (url.pathname.endsWith('.m4a')) return;                 // story audio: the browser streams it (range requests)
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    try {
-      const res = await fetch(req, { cache: 'no-cache' });
+    // the Update button asks for a real download (cache: 'reload'): skip the saved copy then
+    const hit = req.cache === 'reload' || req.cache === 'no-store' ? null : await cache.match(req, { ignoreSearch: req.mode === 'navigate' });
+    const fresh = fetch(req, { cache: 'no-cache' }).then(res => {
       if (res.ok && res.type === 'basic') cache.put(req, res.clone());
       return res;
-    } catch (err) {
-      const hit = await cache.match(req, { ignoreSearch: true });
-      if (hit) return hit;
+    });
+    if (hit) { e.waitUntil(fresh.catch(() => null)); return hit; }   // saved copy now, refresh quietly
+    try { return await fresh; } catch (err) {
+      const any = await cache.match(req, { ignoreSearch: true });
+      if (any) return any;
       if (req.mode === 'navigate') return (await cache.match('./')) || Response.error();
       throw err;
     }

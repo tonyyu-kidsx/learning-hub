@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261221.205846';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261221.210702';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -136,6 +136,8 @@
   }
 
   let bar, ptsBtn, ptsN, totBtn, totN, stkBtn, stkN, phone, lastPts = null, lastTot = null, lastStreak = null, flying = 0;
+  // show the last saved numbers at once; the fresh ones replace them when they arrive
+  try { const c = KX.cachedStatus && KX.cachedStatus(); if (c) { lastPts = c.today; lastTot = c.total; lastStreak = c.streak || 0; } } catch (e) { /* none */ }
 
   function build() {
     const st = mk('style'); st.textContent = css; document.head.appendChild(st);
@@ -145,7 +147,8 @@
     window.addEventListener('kx:changed', () => { if (!flying) refreshPoints(); });
     window.addEventListener('kx:earned', e => flyStar((e.detail && e.detail.points) || 0));
     setInterval(paintPhone, 30000);
-    window.addEventListener('focus', () => refreshPoints());
+    let lastFocus = 0;   // coming back to the window refreshes the points at most every 30 s
+    window.addEventListener('focus', () => { if (Date.now() - lastFocus > 30000) { lastFocus = Date.now(); refreshPoints(); } });
     window.addEventListener('pageshow', e => { if (e.persisted) render(); });
     window.addEventListener('kx:native', updateBanner);
     updateBanner();

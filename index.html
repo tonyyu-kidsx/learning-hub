@@ -199,10 +199,11 @@
       const h = new Date().getHours();
       $('#hello').textContent = `${h < 12 ? '早上好' : h < 18 ? '下午好' : '晚上好'},${k.chinese_name || k.display_name}!`;
       $('#helloSub').textContent = `Hi ${k.display_name.split(' ')[0]}! 今天想先练哪个?`;
-      renderApps(k);
+      const cached = KX.cachedStatus();
+      if (cached && cached.apps) { const per0 = {}; cached.apps.forEach(a => { per0[a.app] = a.points; }); renderApps(k, per0); } else renderApps(k);
+      if (KX.pending()) await KX.flush();     // upload waiting results first so today's numbers include them
       const fresh = await KX.refreshMe();
       if (!fresh) { showLogin('请重新登录 Please log in again.'); return; }
-      await KX.flush();
       const hist = await KX.history();
       const per = {};
       if (hist) hist.rows.forEach(r => { per[r.app] = (per[r.app] || 0) + r.points; });

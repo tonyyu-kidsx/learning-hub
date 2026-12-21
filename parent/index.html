@@ -11,7 +11,9 @@
 <link rel="icon" type="image/png" href="../icons/favicon-64.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <title>J&J Learning Space — Parents</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light;--bg:#f6f3ea;--ink:#1d1d1b;--muted:#6b675f;--line:#e2dccd;--card:#fff;--green:#3e8e2e;--blue:#3f6fb5;--gold:#c98a00;--red:#b23a3a}
 *{box-sizing:border-box;min-width:0}
@@ -520,15 +522,28 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#tPoints').onclick = () => showTab('points');
 
   function status(t) { $('#status').textContent = t; }
+  const OVC = 'kx-parent-overview';   // last overview, shown at once while the fresh one loads
+  let loadN = 0;
   async function load() {
-    status('Loading…');
-    const from = [back(6), day].sort()[0];
+    const n = ++loadN;
+    const from = [back(6), day].sort()[0], to = [KX.dayKey(), day].sort()[1];
+    if (!data) {
+      try { const c = JSON.parse(localStorage.getItem(OVC) || 'null'); if (c && c.from === from && c.to === to && c.data) { data = c.data; render(); } } catch (e) { /* bad cache */ }
+    }
+    status(data ? 'Updating…' : 'Loading…');
     try {
-      data = await KX.parentOverview(from, [KX.dayKey(), day].sort()[1]);
+      const fresh = await KX.parentOverview(from, to);
+      if (n !== loadN) return;                 // a newer request (another day picked) is on its way
+      data = fresh;
+      try { localStorage.setItem(OVC, JSON.stringify({ from, to, data })); } catch (e) { /* storage full */ }
       render();
       if (tab === 'points' && !$('#points').children.length) renderPoints();
       status(`Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
-    } catch (e) { console.error(e); status('Could not load — check the internet connection and the Supabase settings.'); }
+    } catch (e) {
+      if (n !== loadN) return;
+      console.error(e);
+      status(data ? 'Showing saved data — could not refresh. Check the internet connection.' : 'Could not load — check the internet connection and the Supabase settings.');
+    }
   }
   function setDay(k, btn) {
     day = k; $('#day').value = k;
