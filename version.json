@@ -1,13 +1,13 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.2.0",
-  "released": "2026-12-20T13:06:01+08:00",
-  "notes": "Joshua Daily Reading (孔明) + 拼音 20/25/30 题 · Daily reading app, pinyin round size",
+  "version": "1.2.1",
+  "released": "2026-12-21T09:56:43+08:00",
+  "notes": "新增 孔明一二年级每日一读（35 篇中文故事）",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.2.0/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.2.1/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "6b07097f1074f0a47415c53b71932589f1242d391c766e70130121d7dc93a5a5",
-    "size": 957377,
+    "sha256": "30533ede1d53830f6805393ac8389c1ce2c1a8ecdd5059a42f499612c6d3a689",
+    "size": 24103932,
     "minimumSystemVersion": "13.0"
   }
 }

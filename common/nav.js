@@ -7,7 +7,7 @@
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
-  const APP_EN = { pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading' };
+  const APP_EN = { pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读' };
 
   const css = `
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
@@ -185,6 +185,7 @@
     }
     if (r.app === 'rightbrain') return ['完成游戏', d.game, d.summary].filter(Boolean).join(' · ');
     if (r.app === 'reading') return [d.stepName, d.title && `“${d.title}”`, d.date].filter(Boolean).join(' · ');
+    if (r.app === 'cnreading') return [d.stepName, d.title && `《${d.title}》`, d.tries > 1 ? `做了 ${d.tries} 次` : '', d.date].filter(Boolean).join(' · ');
     return '';
   }
 

@@ -1,13 +1,14 @@
 /* J&J Learning Space service worker — makes the site installable and usable offline.
  * Network first (so updates show up right away), falling back to the last saved copy when offline.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-1.2.0';
+const CACHE = 'jj-shell-1.2.1';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/config.js', 'common/api.js', 'common/nav.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
   'apps/pinyin/', 'apps/pinyin/pinyin.js', 'apps/pinyin/words.js',
   'apps/rightbrain/', 'apps/rightbrain/app.js', 'apps/rightbrain/style.css',
   'apps/reading/', 'apps/reading/reading.js', 'apps/reading/reading.css', 'apps/reading/lessons/index.js',
+  'apps/cnreading/', 'apps/cnreading/cnreading.js', 'apps/cnreading/cnreading.css', 'apps/cnreading/lessons/index.js',
   'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
@@ -27,6 +28,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;           // database, fonts, downloads: straight to the network
   if (url.pathname.endsWith('/version.json')) return;        // always fresh
+  if (url.pathname.endsWith('.m4a')) return;                 // story audio: the browser streams it (range requests)
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {

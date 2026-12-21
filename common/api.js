@@ -14,11 +14,20 @@
     { id: 'reading', name: 'Joshua Daily Reading', en: 'Read aloud · Words · Spelling · Questions', emoji: '📖',
       path: 'apps/reading/index.html', desc: 'One story a day: read it aloud, then 3 quizzes', color: '#B5651D',
       only: ['joshuagao'] },
+    { id: 'cnreading', name: '孔明一二年级每日一读', en: '听故事 · 朗读 · 词语 · 拼音 · 阅读理解', emoji: '📗',
+      path: 'apps/cnreading/index.html', desc: '每天一个中文故事:先听,再读,再做 3 个练习', color: '#9b3d6b',
+      only: ['joshuagao'] },
   ];
   /** Steps of a Daily Reading lesson and the points each earns (once per lesson). */
   const READING_STEPS = [
     { id: 'read', en: 'Read aloud', points: 5 }, { id: 'vocab', en: 'Word meanings', points: 6 },
     { id: 'spell', en: 'Spelling', points: 6 }, { id: 'comp', en: 'Comprehension', points: 8 },
+  ];
+  /** Steps of a 孔明一二年级每日一读 lesson and the points each earns (once per lesson). */
+  const CN_READING_STEPS = [
+    { id: 'listen', zh: '听故事', emoji: '🎧', points: 2 }, { id: 'read', zh: '朗读', emoji: '🎥', points: 5 },
+    { id: 'vocab', zh: '词语', emoji: '🔤', points: 6 }, { id: 'pinyin', zh: '拼音', emoji: '✏️', points: 6 },
+    { id: 'comp', zh: '阅读理解', emoji: '🤔', points: 6 },
   ];
   /** Apps a parent may give this child (some apps are for one child only). */
   const appsFor = username => APPS.filter(a => !a.only || a.only.includes(username));
@@ -72,7 +81,7 @@
     const db = ls.get(DEMO, null);
     if (db) return db;
     const seed = { kids: [
-      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading'] },
+      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading'] },
       { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['pinyin', 'rightbrain'] },
     ], sessions: {}, results: [] };
     ls.set(DEMO, seed);
@@ -110,6 +119,10 @@
       return { today: mine.filter(r => r.day === p_day).reduce((s, r) => s + r.points, 0),
                total: mine.reduce((s, r) => s + r.points, 0) };
     },
+    kid_history({ p_token, p_day }) {
+      const db = demoDb(); const u = db.sessions[p_token];
+      return db.results.filter(r => r.username === u && r.day === p_day);
+    },
     parent_overview({ p_from, p_to }) {
       const db = demoDb();
       const totals = {};
@@ -133,7 +146,7 @@
   const OUTBOX = 'kx-outbox-v1';
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, appsFor,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, appsFor,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => APPS.find(a => a.id === id),
@@ -193,8 +206,13 @@
         detail: o.p_detail || {}, client_id: o.p_client_id, created_at: null, pending: true }));
       let rows = [], offline = false;
       try {
-        const o = await call('parent_overview', { p_from: day, p_to: day });
-        rows = ((o && o.results) || []).filter(r => r.username === me && r.day === day);
+        let mine = null;
+        try { mine = await call('kid_history', { p_token: s.token, p_day: day }); } catch (e) { mine = null; }
+        if (!Array.isArray(mine)) {   // older database without kid_history
+          const o = await call('parent_overview', { p_from: day, p_to: day });
+          mine = (o && o.results) || [];
+        }
+        rows = mine.filter(r => r.username === me && r.day === day);
       } catch (e) { offline = true; }
       const seen = new Set(rows.map(r => r.client_id));
       const all = rows.concat(waiting.filter(w => !seen.has(w.client_id)))

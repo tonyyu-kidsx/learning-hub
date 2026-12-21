@@ -126,7 +126,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 {
   const $ = s => document.querySelector(s);
   const COLORS = ['#3e8e2e', '#3f6fb5', '#c98a00', '#b23a3a'];
-  const APPN = { pinyin: 'Pinyin Practice', rightbrain: 'Right-Brain Training', reading: 'Joshua Daily Reading' };
+  const APPN = { pinyin: 'Pinyin Practice', rightbrain: 'Right-Brain Training', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读' };
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const back = n => { const d = new Date(); d.setDate(d.getDate() - n); return KX.dayKey(d); };
   const pretty = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
@@ -147,6 +147,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const titles = [...new Set(rd.map(r => r.detail && r.detail.title).filter(Boolean))];
       lines.push(`📖 Daily Reading${titles.length ? ` “${titles.join('”, “')}”` : ''}: ${rd.map(r => (r.detail && r.detail.stepName) || 'step').join(', ')} → ${rd.reduce((s, r) => s + r.points, 0)} pts`);
     }
+    const cn = rows.filter(r => r.app === 'cnreading');
+    if (cn.length) {
+      const titles = [...new Set(cn.map(r => r.detail && r.detail.title).filter(Boolean))];
+      lines.push(`📗 每日一读${titles.length ? ` 《${titles.join('》《')}》` : ''}: ${cn.map(r => (r.detail && r.detail.stepName) || 'step').join(', ')} → ${cn.reduce((s, r) => s + r.points, 0)} pts`);
+    }
     if (!rows.length) lines.push('No practice yet today — let’s go! 💪');
     else lines.push(pts >= 50 ? 'Amazing work! 🎉' : 'Great job, keep going! 👍');
     return lines.join('\n');
@@ -162,6 +167,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const d = r.detail || {};
       return [d.stepName, d.title && `“${d.title}” (${d.date}, GE ${d.level})`, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : ''),
               d.minutes ? `${d.minutes} min video` : ''].filter(Boolean).join(' · ');
+    }
+    if (r.app === 'cnreading') {
+      const d = r.detail || {};
+      return [d.stepName, d.title && `《${d.title}》 (${d.date})`, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : ''),
+              d.minutes ? `${d.minutes} min` : '', r.total ? `${r.correct}/${r.total}` : ''].filter(Boolean).join(' · ');
     }
     return '';
   }

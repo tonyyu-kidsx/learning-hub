@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#c0582b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="J&amp;J">
+<link rel="icon" type="image/png" href="../../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<title>孔明一二年级每日一读</title>
+<link rel="stylesheet" href="cnreading.css">
+</head>
+<body>
+<div id="demo" class="demo" hidden>演示模式 — 数据只保存在这个浏览器里。</div>
+
+<!-- Home: today's lesson + calendar -->
+<main id="home" class="wrap" hidden>
+  <header class="hero">
+    <div>
+      <h1>孔明一、二年级每日一读</h1>
+      <p class="muted" id="heroSub"></p>
+    </div>
+    <div class="levelbox" id="levelBox"></div>
+  </header>
+  <section id="todayCard"></section>
+  <section class="card">
+    <h2>所有故事</h2>
+    <p class="muted small">做完的故事是绿色的。错过的故事也可以补做。以后的故事到那天才打开。</p>
+    <div class="legend small"><span class="dot on"></span> 完成的步骤 <span class="dot"></span> 还没做</div>
+    <div id="months"></div>
+  </section>
+</main>
+
+<!-- One lesson -->
+<main id="lesson" class="wrap" hidden>
+  <div class="lesson-top">
+    <button class="btn ghost" id="backBtn" type="button">‹ 所有故事</button>
+    <div class="lesson-title">
+      <div class="small muted" id="lMeta"></div>
+      <h1 id="lTitle"></h1>
+    </div>
+  </div>
+  <nav class="steps" id="steps" aria-label="步骤"></nav>
+  <section id="stepBody"></section>
+</main>
+
+<!-- word pop-up (hover a dotted word) -->
+<div id="pop" class="pop" role="dialog" aria-live="polite" hidden></div>
+
+<script src="../../common/config.js"></script>
+<script src="../../common/api.js"></script>
+<script src="../../common/nav.js"></script>
+<script src="../../common/voice.js"></script>
+<script>
+  window.__cnLessons = {};
+  window.CNREADING_LESSON = L => { window.__cnLessons[L.date] = L; };
+</script>
+<script src="lessons/index.js"></script>
+<script src="cnreading.js"></script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+  addEventListener('load', () => navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(() => {}));
+</script>
+</body>
+</html>
