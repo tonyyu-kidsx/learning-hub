@@ -18,20 +18,27 @@
 
   const pretty = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
   const IDEAS = user === 'jacobgao' ? [
-    'What was the best part of today?', 'Something I learned today', 'A challenge I faced and how I handled it',
-    'Training or sport today', 'Something I am grateful for', 'A goal for tomorrow', 'Someone who helped me', 'What I would do differently',
+    'What happened at school today?', 'Something with a classmate or teacher', 'My class or training outside school today',
+    'What I talked about at home with Dad, Mum or the helper', 'Something I saw outside today', 'My mood today',
+    'What I gained or learned today', 'A goal for tomorrow',
   ] : [
-    'What did I do today?', 'The best part of my day', 'Something new I learned', 'What made me happy (今天开心的事)',
-    'Who did I play with?', 'What I ate today', 'Something I want to do tomorrow', '我今天学了什么',
+    'What happened at school today? (学校里发生了什么)', 'My classmates and teachers (同学和老师)', 'My class or training outside (课外班 / 训练)',
+    'What I said at home with Dad, Mum or the helper (在家里说了什么)', 'Something I saw outside (在外面看到的事)',
+    'My mood today (今天的心情)', 'What I learned today (今天的收获)',
   ];
   $('#sub').innerHTML = '';
   $('#sub').append('Write about your day — at least ', mk('b', '', `${min} words`), user === 'joshuagao' ? ' (Chinese characters and English words both count). ' : '. ', 'Your first entry each day earns ', mk('b', '', '10 points'), '.');
 
+  const tip = document.createElement('p'); tip.className = 'tipline';
+  tip.textContent = user === 'jacobgao'
+    ? 'Not sure what to write? Anything from your day works: school, classmates and teachers, your classes or training outside, what you talked about at home with Dad, Mum or the helper, something you saw outside, your mood, or what you gained today. Tap an idea to start.'
+    : 'Not sure what to write? 写今天发生的任何事: school, classmates and teachers, your class or training outside, what you said at home with Dad, Mum or the helper, something you saw outside, your mood, or what you learned today. Tap an idea to start.';
+  document.querySelector('#ideas').before(tip);
   const body = $('#body'), save = $('#save');
   function paintIdeas() {
     const box = $('#ideas'); box.replaceChildren();
     if (day !== today) return;
-    IDEAS.forEach(t => { const b = mk('button', '', '💡 ' + t); b.type = 'button'; b.onclick = () => { const sep = body.value && !/\s$/.test(body.value) ? '\n\n' : ''; body.value += sep + t.replace(/\?$/, '') + ': '; body.focus(); body.selectionStart = body.selectionEnd = body.value.length; paintCount(); }; box.appendChild(b); });
+    IDEAS.forEach(t => { const b = mk('button', '', '💡 ' + t); b.type = 'button'; b.onclick = () => { const sep = body.value && !/\s$/.test(body.value) ? '\n\n' : ''; body.value += sep + t.replace(/ \(.*\)$/, '').replace(/\?$/, '') + ': '; body.focus(); body.selectionStart = body.selectionEnd = body.value.length; paintCount(); }; box.appendChild(b); });
   }
   function paintCount() {
     const w = KX.countWords(body.value);

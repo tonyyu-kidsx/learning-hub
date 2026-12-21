@@ -57,3 +57,4 @@ button.save:focus-visible,button.ghost:focus-visible{outline:3px solid #ffb703;o
 .empty{color:var(--muted);font-size:14px;padding:10px 0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+.tipline{margin:0 0 8px;font-size:14px;color:var(--muted);line-height:1.45}

@@ -65,7 +65,7 @@
     text: [
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
       '🌟 Star Day: every one of your apps gets 4 or more points in a day → +20 bonus.',
-      '⚠️ Missed app: an app with 0 points in a day → −2 for that app (no points at all → −2 × number of apps).',
+      '✅ Any app you do and get points in is safe — no deduction. ⚠️ Only an app you did not do (0 points that day) → −2 (no app done at all → −2 × number of apps).',
       '🔥 Star Day streak (Star Days in a row): day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
       '🎁 Mum and Dad can add reward points or take points away.',
