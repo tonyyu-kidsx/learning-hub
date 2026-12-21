@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261222.070329",
-    "released": "2026-12-22T07:03:29+08:00",
-    "notes": "Yesterday's lost total (apps not done + parent deductions); clear transaction line for each app not done"
+    "version": "20261222.070344",
+    "released": "2026-12-22T07:03:44+08:00",
+    "notes": "Transactions: correct app name for 每日一读; no repeated −2"
   }
 }
