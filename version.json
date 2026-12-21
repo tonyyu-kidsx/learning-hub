@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261221.222701",
-    "released": "2026-12-21T22:27:01+08:00",
-    "notes": "Summary strip: today's points from parents and yesterday's progress, points, missed apps and deductions (kids and parents)"
+    "version": "20261221.223652",
+    "released": "2026-12-21T22:36:52+08:00",
+    "notes": "Summary strip: 'Today from Parent'; today and yesterday in separate coloured boxes"
   }
 }

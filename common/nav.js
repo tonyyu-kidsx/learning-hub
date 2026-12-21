@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261221.222701';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261221.223652';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -73,10 +73,12 @@
   @media (prefers-reduced-motion:reduce){.kx-donut-fill{transition:none}}
   .kxn-sum{all:initial;display:block;background:#faf9ff;border-bottom:1px solid #ebe8f7;position:relative;z-index:38;
             font:600 13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#4b4770}
-  .kxn-sum-in{max-width:1180px;margin:0 auto;padding:6px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
-  .kxn-sum .grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .kxn-sum-in{max-width:1180px;margin:0 auto;padding:7px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px}
+  .kxn-sum .grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 10px;border-radius:14px}
+  .kxn-sum .grp.today{background:#fff4d6;border:1px solid #f3dc9a}
+  .kxn-sum .grp.yest{background:#e9eefc;border:1px solid #cfd8f5}
   .kxn-sum .t{font-weight:800;color:#24214a;margin-right:2px}
-  .kxn-sum .c{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid #ebe8f7;white-space:nowrap}
+  .kxn-sum .c{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.06);white-space:nowrap}
   .kxn-sum .c b{font-weight:900;font-variant-numeric:tabular-nums}
   .kxn-sum .pos b{color:#2f8a3a}.kxn-sum .neg b{color:#c23b3b}
   .kxn-sum .sep{width:1px;height:20px;background:#e1ddf2}
@@ -335,18 +337,18 @@
     const chip = (icon, label, n, show0) => { if (!n && !show0) return null; const c = mk('span', 'c ' + (n > 0 ? 'pos' : n < 0 ? 'neg' : '')); c.append(icon + ' ' + label + ' ', mk('b', '', sg(n))); return c; };
     const pt = st.parent_today || {}, y = st.yesterday;
     const inner = mk('div', 'kxn-sum-in');
-    const today = mk('div', 'grp'); today.appendChild(mk('span', 't', 'Today from Mum & Dad:'));
+    const today = mk('div', 'grp today'); today.appendChild(mk('span', 't', 'Today from Parent:'));
     const tc = [chip('🎁', 'added', pt.reward || 0), chip('➖', 'deducted', pt.deduct || 0), chip('💵', 'spent', pt.redeem || 0)].filter(Boolean);
     if (tc.length) tc.forEach(c => today.appendChild(c)); else today.appendChild(mk('span', 'c', 'nothing yet'));
-    const yd = mk('div', 'grp'); yd.appendChild(mk('span', 't', 'Yesterday:'));
+    const yd = mk('div', 'grp yest'); yd.appendChild(mk('span', 't', 'Yesterday:'));
     const ring = mk('span', 'c'); ring.append(KX.donut(y.pct || 0, { size: 18, stroke: 3.5, label: `Yesterday ${y.pct}% of apps done` }), ' ', mk('b', '', `${y.pct || 0}%`), ` (${y.done}/${y.total} apps)`);
     yd.appendChild(ring);
-    [chip('⭐', 'apps', y.app_points || 0, true), chip('🌟', 'bonus', y.bonus || 0), chip('🎁', 'Mum & Dad', y.reward || 0),
+    [chip('⭐', 'apps', y.app_points || 0, true), chip('🌟', 'bonus', y.bonus || 0), chip('🎁', 'from Parent', y.reward || 0),
      chip('⚠️', 'apps not done', y.missed || 0), chip('➖', 'deducted', y.deduct || 0), chip('💵', 'spent', y.redeem || 0)]
       .filter(Boolean).forEach(c => yd.appendChild(c));
     const net = mk('span', 'c ' + (y.net >= 0 ? 'pos' : 'neg')); net.append('= ', mk('b', '', sg(y.net || 0))); yd.appendChild(net);
     const more = mk('button', '', 'Details ›'); more.type = 'button'; more.onclick = () => openHistory({ mode: 'day' });
-    inner.append(today, mk('span', 'sep'), yd, more);
+    inner.append(today, yd, more);
     sumEl.replaceChildren(inner);
   }
 
