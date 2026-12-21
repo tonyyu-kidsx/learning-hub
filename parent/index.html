@@ -85,6 +85,23 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .saved{font-size:13px;color:var(--green);font-weight:700;min-height:18px}
 .saved.err{color:var(--red)}
 .res .p.neg{color:var(--red)}
+.auth{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;width:min(420px,100%);display:grid;gap:8px;box-shadow:0 18px 50px rgba(0,0,0,.1)}
+.auth-card h2{margin:0 0 4px;font:800 24px "Inter Tight",sans-serif}
+.auth-card label{font-weight:700;font-size:14px;margin-top:6px}
+.auth-card input{height:46px;border-radius:10px;border:1px solid var(--line);padding:0 12px;font:600 16px Inter,sans-serif}
+.auth-card .btn{margin-top:12px;height:48px;font-size:16px}
+.aerr{color:var(--red);font-weight:700;font-size:14px;min-height:18px}
+.tabs .out{margin-left:auto}
+.jr{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:6px}
+.jr h4{margin:0;display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.jr h4 small{color:var(--muted);font-weight:600}
+.jr .txt{white-space:pre-wrap;font-size:15px;line-height:1.55}
+.jr audio{width:100%;max-width:420px}
+.jr .play{justify-self:start;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 14px;font:700 14px Inter,sans-serif;cursor:pointer}
+.jrange{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.jrange button{min-height:36px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:0 12px;font:700 13px Inter,sans-serif;cursor:pointer}
+.jrange button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .alerts{display:grid;gap:10px;margin-bottom:16px}
 .alerts:empty{display:none}
 .alert{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff7e0;border:1px solid #f0d58a;border-radius:14px;padding:12px 16px;font-size:15px}
@@ -121,6 +138,20 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 </style>
 </head>
 <body>
+<div class="auth" id="auth" hidden>
+  <form class="auth-card" id="authForm" autocomplete="on">
+    <h2 id="authTitle">🔒 Parent login</h2>
+    <p id="authText" class="note"></p>
+    <label for="aUser">Username</label>
+    <input id="aUser" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+    <label for="aPass">Password</label>
+    <input id="aPass" name="password" type="password" autocomplete="current-password" required>
+    <div id="aConfirmRow" hidden><label for="aPass2">Type the password again</label>
+    <input id="aPass2" type="password" autocomplete="new-password"></div>
+    <div id="aErr" class="aerr" role="alert"></div>
+    <button class="btn go" id="aGo" type="submit">Log in</button>
+  </form>
+</div>
 <div class="demo" id="demo" hidden>Demo mode — showing data saved in this browser only. Add the Supabase settings in common/config.js to go live.</div>
 <header>
   <div class="in">
@@ -129,7 +160,9 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
     <nav class="tabs" aria-label="Sections">
       <button id="tResults" class="on" aria-pressed="true">📊 Results</button>
       <button id="tPoints" aria-pressed="false">💰 Points &amp; Transactions</button>
+      <button id="tJournal" aria-pressed="false">📔 Journals</button>
       <button id="tSettings" aria-pressed="false">⚙️ Apps &amp; Settings</button>
+      <button id="bLogout" class="out" hidden>🔒 Log out</button>
     </nav>
     <div class="bar" id="dayBar">
       <button id="bToday" class="on">Today</button>
@@ -144,6 +177,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
   <div id="alerts" class="alerts" aria-live="polite"></div>
   <section class="kids" id="settings" hidden></section>
   <section class="pts-grid" id="points" hidden></section>
+  <section class="kids" id="journals" hidden></section>
   <section class="kids" id="kids"></section>
   <section class="week" id="weekSec">
     <h2>Points in the last 7 days</h2>
@@ -549,12 +583,65 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     $('#kids').hidden = $('#weekSec').hidden = $('#dayBar').hidden = t !== 'results';
     $('#settings').hidden = t !== 'settings';
     $('#points').hidden = t !== 'points';
+    $('#tJournal').classList.toggle('on', t === 'journal'); $('#tJournal').setAttribute('aria-pressed', t === 'journal');
+    $('#journals').hidden = t !== 'journal';
     if (t === 'settings' && data) renderSettings();
     if (t === 'points' && data) renderPoints();
+    if (t === 'journal' && data) renderJournals();
   }
   $('#tResults').onclick = () => showTab('results');
   $('#tSettings').onclick = () => showTab('settings');
   $('#tPoints').onclick = () => showTab('points');
+  $('#tJournal').onclick = () => showTab('journal');
+
+  /* ---------- Journals: read every entry and listen to voice journals ---------- */
+  function renderJournals() {
+    const box = $('#journals'); box.innerHTML = '';
+    data.kids.filter(k => (k.apps || []).includes('journal')).forEach(kid => {
+      const first = kid.display_name.split(' ')[0];
+      const c = mk('article', 'kid');
+      const h = mk('div', 'kid-h'); const nm = mk('div'); nm.appendChild(mk('h2', '', `${first}'s journal`)); nm.appendChild(mk('div', 'cn', kid.chinese_name + ' · @' + kid.username));
+      h.appendChild(nm); c.appendChild(h);
+      const rg = mk('div', 'jrange'); const list = mk('div'); c.append(rg, list);
+      const ranges = [['7 days', 6], ['30 days', 29], ['90 days', 89], ['All', 3650]];
+      let cur = 1;
+      const draw = async () => {
+        rg.replaceChildren();
+        ranges.forEach(([l, n], i) => { const b = mk('button', i === cur ? 'on' : '', l); b.type = 'button'; b.onclick = () => { cur = i; draw(); }; rg.appendChild(b); });
+        list.replaceChildren(mk('div', 'empty', 'Loading…'));
+        let rows;
+        try { rows = await KX.parentJournal(kid.username, back(ranges[cur][1]), KX.dayKey()); }
+        catch (e) { list.replaceChildren(mk('div', 'empty', e.parentLogin ? 'Please log in again.' : 'Could not load — check the internet connection.')); return; }
+        list.replaceChildren();
+        if (!rows || !rows.length) { list.appendChild(mk('div', 'empty', 'No journal entries in this period.')); return; }
+        rows.forEach(j => {
+          const r = mk('div', 'jr');
+          const hd = mk('h4'); hd.append(mk('span', '', new Date(j.day + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })),
+            mk('small', '', [j.words ? `${j.words} words` : '', j.has_audio ? `🎙️ ${j.seconds || ''} s` : ''].filter(Boolean).join(' · ')));
+          r.appendChild(hd);
+          if (j.body) r.appendChild(mk('div', 'txt', j.body));
+          if (j.has_audio) {
+            const pb = mk('button', 'play', '▶ Listen'); pb.type = 'button';
+            pb.onclick = async () => {
+              pb.disabled = true; pb.textContent = 'Loading…';
+              try {
+                const a = await KX.parentJournalAudio(kid.username, j.day);
+                if (!a || !a.data) { pb.textContent = 'Recording not found'; return; }
+                const bin = atob(a.data); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+                const au = mk('audio'); au.controls = true; au.src = URL.createObjectURL(new Blob([u8], { type: a.mime }));
+                pb.replaceWith(au); au.play().catch(() => {});
+              } catch (e) { pb.disabled = false; pb.textContent = '▶ Listen (try again)'; }
+            };
+            r.appendChild(pb);
+          }
+          list.appendChild(r);
+        });
+      };
+      draw();
+      box.appendChild(c);
+    });
+    if (!box.children.length) box.appendChild(mk('div', 'empty', 'Daily Journal is not assigned to anyone.'));
+  }
 
   function status(t) { $('#status').textContent = t; }
   const OVC = 'kx-parent-overview';   // last overview, shown at once while the fresh one loads
@@ -562,6 +649,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   async function load() {
     const n = ++loadN;
     const from = [back(6), day].sort()[0], to = [KX.dayKey(), day].sort()[1];
+    if (KX.LIVE && !KX.parentLoggedIn()) return;
     if (!data) {
       try { const c = JSON.parse(localStorage.getItem(OVC) || 'null'); if (c && c.from === from && c.to === to && c.data) { data = c.data; render(); } } catch (e) { /* bad cache */ }
     }
@@ -576,6 +664,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       status(`Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
     } catch (e) {
       if (n !== loadN) return;
+      if (e && e.parentLogin) return;      // the login screen is showing
       console.error(e);
       status(data ? 'Showing saved data — could not refresh. Check the internet connection.' : 'Could not load — check the internet connection and the Supabase settings.');
     }
@@ -590,7 +679,55 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   $('#bRefresh').onclick = load;
   setInterval(() => { if (!document.hidden && tab === 'results') load(); }, 60000);
-  load();
+  /* ---------- Parent login ---------- */
+  let authMode = 'login';
+  async function showAuth(msg) {
+    $('#auth').hidden = false; $('#bLogout').hidden = true;
+    $('#aErr').textContent = msg || '';
+    let st = { set: true, setup_open: false };
+    try { st = await KX.parentAuthState() || st; } catch (e) { $('#aErr').textContent = 'Could not reach the database — check the internet connection.'; }
+    authMode = !st.set && st.setup_open ? 'setup' : st.set ? 'login' : 'closed';
+    $('#aConfirmRow').hidden = authMode !== 'setup';
+    $('#aPass').autocomplete = authMode === 'setup' ? 'new-password' : 'current-password';
+    $('#authTitle').textContent = authMode === 'setup' ? '🔑 Set up the parent login' : '🔒 Parent login';
+    $('#authText').textContent = authMode === 'setup'
+      ? 'Choose a username and a password (at least 8 characters) for this page. Only you will know it — it is saved as a secure hash. This set-up screen works once.'
+      : authMode === 'closed'
+        ? 'No parent login is set yet and the set-up time has ended. Set one in Supabase → SQL Editor: select parent_set_password(\'username\', \'password\');'
+        : 'Log in to see results, points, journals and settings. This browser stays logged in.';
+    $('#aGo').textContent = authMode === 'setup' ? 'Save and log in' : 'Log in';
+    $('#aGo').disabled = authMode === 'closed';
+    $('#aUser').focus();
+  }
+  $('#authForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const u = $('#aUser').value.trim(), p = $('#aPass').value;
+    if (authMode === 'setup') {
+      if (p.length < 8) { $('#aErr').textContent = 'Use at least 8 characters.'; return; }
+      if (p !== $('#aPass2').value) { $('#aErr').textContent = 'The two passwords are not the same.'; return; }
+    }
+    $('#aGo').disabled = true; $('#aErr').textContent = '';
+    try {
+      const r = authMode === 'setup' ? await KX.parentSetup(u, p) : await KX.parentLogin(u, p);
+      if (r && r.ok) { $('#aPass').value = $('#aPass2').value = ''; $('#auth').hidden = true; $('#bLogout').hidden = false; data = null; load(); return; }
+      const why = r && r.error;
+      $('#aErr').textContent = why === 'locked' ? 'Too many wrong tries — wait 10 minutes and try again.'
+        : why === 'already set' ? 'A parent login already exists — please log in.' : why === 'setup closed' ? 'The set-up time has ended.'
+        : why === 'password too short' ? 'Use at least 8 characters.' : why === 'username too short' ? 'Username: at least 3 characters.' : 'Wrong username or password.';
+      if (why === 'already set') showAuth($('#aErr').textContent);
+    } catch (er) { $('#aErr').textContent = 'Could not reach the database — check the internet connection.'; }
+    finally { $('#aGo').disabled = authMode === 'closed'; }
+  });
+  $('#bLogout').onclick = async () => {
+    await KX.parentLogout();
+    try { localStorage.removeItem(OVC); } catch (e) { /* none */ }
+    data = null; $('#kids').innerHTML = $('#points').innerHTML = $('#journals').innerHTML = $('#settings').innerHTML = ''; $('#alerts').innerHTML = '';
+    showAuth();
+  };
+  window.addEventListener('kx:parent-login', () => { if ($('#auth').hidden) showAuth('Please log in again.'); });
+
+  if (KX.LIVE && !KX.parentLoggedIn()) showAuth();
+  else { $('#bLogout').hidden = !KX.LIVE; load(); }
 }
 </script>
 </body>

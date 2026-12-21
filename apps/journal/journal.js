@@ -1,5 +1,6 @@
 'use strict';
 /* Daily Journal — 孔明 (30 words) and 雅格 (80 words). English UI.
+ * Or a voice journal instead of typing: 孔明 up to 1 minute, 雅格 up to 3 minutes (at least 75% of that). Typing is the default.
  * Words: every Chinese character counts as one word, and every English word counts as one (KX.countWords, same as the database).
  * First save of the day: +10 points (given by the database). Old entries can be read and edited any time.
  * Journal streak rewards (database, after each day): every 7th day in a row +15, every 30th day +50 more. */
@@ -15,6 +16,9 @@
   const today = KX.dayKey();
   let min = (KX.JOURNAL_MIN || {})[user] || 30;
   let entries = [], day = today, saved = '', busy = false;
+  let voiceMax = user === 'jacobgao' ? 180 : 60;
+  const voiceMin = () => Math.floor(voiceMax * 0.75);
+  const mmss = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
 
   const pretty = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
   const IDEAS = user === 'jacobgao' ? [
@@ -48,7 +52,8 @@
     c.append(mk('b', '', String(w)), ` / ${min} words `);
     c.appendChild(w >= min ? mk('span', 'ok', '✓ enough to save') : mk('span', '', `— ${min - w} more to go`));
     const changed = body.value !== saved;
-    save.disabled = busy || w < min || !changed;
+    const cur = entries.find(e => e.day === day);
+    save.disabled = busy || (w < min && !(cur && cur.has_audio && w > 0)) || !changed;
     save.textContent = !entries.some(e => e.day === day) ? (day === today ? 'Save (+10 points)' : 'Save') : changed ? 'Save changes' : 'Saved ✓';
     if (day === today) try { localStorage.setItem(DRAFT, JSON.stringify({ day, body: body.value })); } catch (e) { /* storage full */ }
   }
@@ -63,7 +68,10 @@
     if (!e && d === today) { try { const dr = JSON.parse(localStorage.getItem(DRAFT) || 'null'); if (dr && dr.day === today) text = dr.body; } catch (er) { /* bad draft */ } }
     body.value = text;
     $('#pgDate').textContent = d === today ? `Today · ${pretty(d)}` : pretty(d);
-    const b = $('#pgBadge'); b.className = 'badge' + (e ? ' done' : ''); b.textContent = e ? (d === today ? '✓ Written today · +10 points earned' : `✓ ${e.words} words`) : '✏️ Not written yet';
+    const b = $('#pgBadge'); b.className = 'badge' + (e ? ' done' : '');
+    b.textContent = e ? (d === today ? '✓ Done today · +10 points earned' : `✓ ${[e.words ? `${e.words} words` : '', e.has_audio ? `🎙️ ${mmss(e.seconds || 0)}` : ''].filter(Boolean).join(' · ')}`) : '✏️ Not written yet';
+    resetVoice();
+    setMode(e && e.has_audio && !e.body ? 'voice' : 'write');
     $('#back').hidden = d === today;
     $('#msg').textContent = ''; $('#msg').className = 'msg';
     paintIdeas(); paintCount(); paintList();
@@ -80,8 +88,8 @@
       const mn = dt.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
       if (mn !== mon) { mon = mn; box.appendChild(mk('div', 'mon', mn)); }
       const b = mk('button', 'ent' + (e.day === day ? ' on' : '')); b.type = 'button';
-      const h = mk('div', 'd'); h.append(mk('span', '', e.day === today ? 'Today' : dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })), mk('small', '', `${e.words} words`));
-      b.append(h, mk('div', 'x', e.body.slice(0, 160)));
+      const h = mk('div', 'd'); h.append(mk('span', '', e.day === today ? 'Today' : dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })), mk('small', '', [e.words ? `${e.words} words` : '', e.has_audio ? `🎙️ ${mmss(e.seconds || 0)}` : ''].filter(Boolean).join(' · ')));
+      b.append(h, mk('div', 'x', e.body ? e.body.slice(0, 160) : '🎙️ Voice journal'));
       b.onclick = () => open(e.day);
       box.appendChild(b);
     });
@@ -123,13 +131,116 @@
       msg.textContent = /too short/.test(m) ? `Please write at least ${min} words.` : /only for today/.test(m) ? 'You can only start a new entry for today.' : 'Not saved — check the internet connection and try again. Your writing is kept on this computer.';
     }
   };
-  window.addEventListener('beforeunload', e => { if (body.value !== saved && day !== today) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', e => { if ((body.value !== saved && day !== today) || rec) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------- Write / Record ---------- */
+  function setMode(m) {
+    $('#write').hidden = m !== 'write'; $('#voice').hidden = m !== 'voice';
+    [['#mWrite', 'write'], ['#mVoice', 'voice']].forEach(([id, k]) => { $(id).classList.toggle('on', m === k); $(id).setAttribute('aria-selected', String(m === k)); });
+    $('#mVoice').textContent = `🎙️ Record (${voiceMax >= 120 ? voiceMax / 60 + ' min' : voiceMax === 60 ? '1 min' : voiceMax + ' s'})`;
+    if (m === 'voice') paintVoice();
+  }
+  $('#mWrite').onclick = () => { if (!rec) setMode('write'); };
+  $('#mVoice').onclick = () => setMode('voice');
+
+  let rec = null, chunks = [], stream = null, startAt = 0, tick = null, secs = 0, blob = null;
+  function pickMime() {
+    if (!window.MediaRecorder) return null;
+    return ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus']
+      .find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || '';
+  }
+  function resetVoice() {
+    if (rec) stopRec(true);
+    blob = null; secs = 0; $('#vPlay').replaceChildren();
+    const e = entries.find(x => x.day === day);
+    if (e && e.has_audio) {
+      const lb = mk('button', 'ghost', '▶ Listen to your recording'); lb.type = 'button';
+      lb.onclick = async () => {
+        lb.disabled = true; lb.textContent = 'Loading…';
+        try {
+          const a = await KX.journalAudio(e.day); if (!a || !a.data) { lb.textContent = 'Recording not found'; return; }
+          const bin = atob(a.data); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+          const au = mk('audio'); au.controls = true; au.src = URL.createObjectURL(new Blob([u8], { type: a.mime })); lb.replaceWith(au); au.play().catch(() => {});
+        } catch (er) { lb.disabled = false; lb.textContent = '▶ Listen (try again)'; }
+      };
+      $('#vPlay').appendChild(lb);
+    }
+    paintVoice();
+  }
+  function paintVoice() {
+    const e = entries.find(x => x.day === day);
+    const canRecord = day === today || !!e;
+    $('#vTip').textContent = `Tell the story of your day in your own voice — school, classmates and teachers, your class or training, home with Dad, Mum and Carina, something you saw, your mood, what you learned. Record up to ${mmss(voiceMax)} (at least ${mmss(voiceMin())}).` + (e && e.has_audio ? ' Recording again replaces your saved recording.' : '');
+    $('#vMax').textContent = mmss(voiceMax);
+    $('#vTime').textContent = mmss(secs);
+    const bar = $('#vBar'); bar.style.width = Math.min(100, secs / voiceMax * 100) + '%'; bar.classList.toggle('full', secs >= voiceMin());
+    $('#vRec').classList.toggle('on', !!rec); $('#vRec').disabled = !canRecord || busy;
+    $('#vRecL').textContent = rec ? 'Stop' : blob ? 'Record again' : 'Start recording';
+    $('#vRec').setAttribute('aria-label', $('#vRecL').textContent);
+    const c = $('#vCount');
+    c.textContent = rec ? (secs < voiceMin() ? `Keep going — ${mmss(voiceMin() - secs)} more to reach ${mmss(voiceMin())}` : '✓ Long enough — keep talking or press Stop')
+      : blob ? (secs >= voiceMin() ? '✓ Ready to save' : `Too short — record at least ${mmss(voiceMin())}`) : '';
+    const vs = $('#vSave'); vs.disabled = busy || !blob || rec || secs < voiceMin();
+    vs.textContent = !e && day === today ? 'Save recording (+10 points)' : 'Save recording';
+  }
+  async function startRec() {
+    const mime = pickMime();
+    if (mime === null || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msgErr('Recording is not supported here. Please use the J&J Mac app or Chrome.'); return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { msgErr('Please allow the microphone to record your journal (System Settings → Privacy & Security → Microphone).'); return; }
+    chunks = []; blob = null; $('#vPlay').replaceChildren();
+    try { rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 }); }
+    catch (e) { rec = new MediaRecorder(stream); }
+    rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+    rec.onstop = () => {
+      const type = (rec && rec.mimeType) || (chunks[0] && chunks[0].type) || 'audio/mp4';
+      blob = new Blob(chunks, { type: type.split(';')[0] });
+      const au = mk('audio'); au.controls = true; au.src = URL.createObjectURL(blob);
+      $('#vPlay').replaceChildren(mk('div', 'vtip', 'Listen before you save:'), au);
+      rec = null; paintVoice();
+    };
+    rec.start(1000); startAt = Date.now(); secs = 0;
+    $('#msg').textContent = '';
+    tick = setInterval(() => { secs = Math.min(voiceMax, (Date.now() - startAt) / 1000); if (secs >= voiceMax) stopRec(); else paintVoice(); }, 250);
+    paintVoice();
+  }
+  function stopRec(discard) {
+    clearInterval(tick); tick = null;
+    secs = Math.min(voiceMax, (Date.now() - startAt) / 1000);
+    if (discard && rec) { rec.onstop = null; rec = null; }
+    try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) { /* already stopped */ }
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    paintVoice();
+  }
+  function msgErr(t) { const m = $('#msg'); m.className = 'msg err'; m.textContent = t; }
+  $('#vRec').onclick = () => { if (rec) stopRec(); else startRec(); };
+  $('#vSave').onclick = async () => {
+    if (!blob || secs < voiceMin()) return;
+    if (blob.size < 2000) { msgErr('The recording is empty — check the microphone and record again.'); return; }
+    busy = true; paintVoice();
+    const msg = $('#msg'); msg.className = 'msg'; msg.textContent = 'Saving your recording…';
+    try {
+      const r = await KX.journalSaveVoice(day, blob, Math.floor(secs));
+      const now = new Date().toISOString();
+      const e = entries.find(x => x.day === day);
+      if (e) Object.assign(e, { has_audio: true, seconds: r.seconds, updated_at: now });
+      else entries.unshift({ day, body: '', words: 0, has_audio: true, seconds: r.seconds, created_at: now, updated_at: now });
+      entries.sort((a, b) => b.day.localeCompare(a.day));
+      busy = false; open(day); setMode('voice');
+      msg.className = 'msg ok'; msg.textContent = r && r.points ? `Saved! ⭐ +${r.points} points. Great job telling your day!` : 'Recording saved ✓';
+      KX.status().then(paintStreak);
+    } catch (e) {
+      console.warn(e); busy = false; paintVoice();
+      const m = String(e && e.message || e);
+      msgErr(/too short/.test(m) ? `Please record at least ${mmss(voiceMin())}.` : /too big/.test(m) ? 'The recording is too big — please record again.' : /empty/.test(m) ? 'The recording is empty — check the microphone and record again.' : 'Not saved — check the internet connection and try again.');
+    }
+  };
 
   (async () => {
     open(today);
     try {
       const res = await KX.journalList();
-      if (res) { min = res.min || min; entries = res.entries || []; }
+      if (res) { min = res.min || min; entries = res.entries || []; if (res.voice_secs) voiceMax = res.voice_secs; }
     } catch (e) { $('#msg').className = 'msg err'; $('#msg').textContent = 'Could not load your journal — check the internet connection.'; }
     open(today);
     KX.status().then(paintStreak);

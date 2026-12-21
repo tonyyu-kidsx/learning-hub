@@ -58,3 +58,23 @@ button.save:focus-visible,button.ghost:focus-visible{outline:3px solid #ffb703;o
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){.meter i{transition:none}}
 .tipline{margin:0 0 8px;font-size:14px;color:var(--muted);line-height:1.45}
+
+.modes{display:inline-flex;gap:4px;background:#efe9f7;border-radius:14px;padding:4px;margin-bottom:12px}
+.modes button{all:unset;cursor:pointer;padding:9px 16px;border-radius:10px;font-weight:800;font-size:15px;color:var(--brand2)}
+.modes button.on{background:#fff;box-shadow:0 2px 8px rgba(60,30,110,.12)}
+.modes button:focus-visible{outline:3px solid #ffb703}
+.voice{display:grid;gap:12px;padding:6px 0}
+.vtip{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
+.vrow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+button.rec{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 24px;border-radius:999px;background:#e5484d;color:#fff;font-weight:800;font-size:17px;box-shadow:0 6px 16px rgba(229,72,77,.35)}
+button.rec .dot{width:14px;height:14px;border-radius:50%;background:#fff}
+button.rec.on{background:#2a2140}
+button.rec.on .dot{border-radius:3px;animation:vpulse 1s infinite}
+button.rec:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+button.rec:disabled{opacity:.5;cursor:default}
+@keyframes vpulse{50%{opacity:.4}}
+.vtime{font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums}
+.vtime b{font-size:30px;color:var(--ink)}
+#vPlay audio{width:100%;max-width:460px}
+.ent .mic{margin-left:4px}
+@media (prefers-reduced-motion:reduce){button.rec.on .dot{animation:none}}

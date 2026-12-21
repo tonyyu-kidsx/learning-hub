@@ -279,14 +279,14 @@
     },
     kid_journal_list({ p_token }) {
       const db = demoDb(); const u = db.sessions[p_token]; if (!u) return null; db.journal = db.journal || [];
-      return { min: JOURNAL_MIN[u] || 30, today: dayKey(),
+      return { min: JOURNAL_MIN[u] || 30, voice_secs: u === 'jacobgao' ? 180 : 60, today: dayKey(),
                entries: db.journal.filter(j => j.username === u).sort((a, b) => b.day.localeCompare(a.day)) };
     },
     kid_journal_save({ p_token, p_day, p_body }) {
       const db = demoDb(); const u = db.sessions[p_token]; if (!u) throw new Error('not logged in'); db.journal = db.journal || [];
       const w = countWords(p_body), m = JOURNAL_MIN[u] || 30;
-      if (w < m) throw new Error(`too short: ${w} of ${m} words`);
       const old = db.journal.find(j => j.username === u && j.day === p_day);
+      if (w < m && !(old && old.has_audio)) throw new Error(`too short: ${w} of ${m} words`);
       if (!old && p_day !== dayKey()) throw new Error('new entries only for today');
       const now = new Date().toISOString();
       if (old) Object.assign(old, { body: p_body, words: w, updated_at: now });
@@ -311,6 +311,41 @@
       db.ledger.push({ id, username: p_username, day: p_day || dayKey(), kind: p_kind, category: p_category, points: pts, note: p_note || '', detail: p_detail || {}, sys_key: null, created_at: new Date().toISOString() });
       ls.set(DEMO, db); return id;
     },
+    parent_auth_state() { return { set: true, setup_open: false }; },
+    parent_login({ p_username, p_password }) { return p_username && p_password ? { ok: true, token: 'demo-parent' } : { ok: false, error: 'wrong' }; },
+    parent_setup() { return { ok: false, error: 'already set' }; },
+    parent_logout() { return null; },
+    parent_journal({ p_username, p_from, p_to }) {
+      const db = demoDb();
+      return (db.journal || []).filter(j => j.username === p_username && j.day >= p_from && j.day <= p_to).sort((a, b) => b.day.localeCompare(a.day))
+        .map(j => ({ day: j.day, body: j.body || '', words: j.words || 0, has_audio: !!j.has_audio, seconds: j.seconds || null, created_at: j.created_at, updated_at: j.updated_at }));
+    },
+    parent_journal_audio({ p_username, p_day }) {
+      const a = ls.get('kx-demo-audio', {})[`${p_username}:${p_day}`]; return a || null;
+    },
+    kid_journal_save_voice({ p_token, p_day, p_audio, p_mime, p_seconds }) {
+      const db = demoDb(); const u = db.sessions[p_token]; if (!u) throw new Error('not logged in'); db.journal = db.journal || [];
+      const mx = u === 'jacobgao' ? 180 : 60;
+      if (p_seconds < Math.floor(mx * 0.75)) throw new Error(`too short: ${p_seconds} of ${Math.floor(mx * 0.75)} seconds`);
+      if (!p_audio || p_audio.length < 2000) throw new Error('recording empty');
+      const old = db.journal.find(j => j.username === u && j.day === p_day);
+      if (!old && p_day !== dayKey()) throw new Error('new entries only for today');
+      const now = new Date().toISOString(), sec = Math.min(p_seconds, mx);
+      const store = ls.get('kx-demo-audio', {}); store[`${u}:${p_day}`] = { mime: p_mime.split(';')[0], seconds: sec, data: p_audio };
+      try { ls.set('kx-demo-audio', store); } catch (e) { /* too big for demo storage */ }
+      if (old) Object.assign(old, { has_audio: true, seconds: sec, updated_at: now });
+      else db.journal.push({ username: u, day: p_day, body: '', words: 0, has_audio: true, seconds: sec, created_at: now, updated_at: now });
+      let points = 0;
+      if (!old && !db.results.some(r => r.client_id === `journal:${u}:${p_day}`)) {
+        db.results.push({ username: u, app: 'journal', day: p_day, points: 10, correct: 0, total: 0, detail: { summary: `Voice journal · ${sec} s` }, client_id: `journal:${u}:${p_day}`, created_at: now });
+        points = 10;
+      }
+      ls.set(DEMO, db);
+      return { seconds: sec, new: !old, points };
+    },
+    kid_journal_audio({ p_token, p_day }) {
+      const db = demoDb(); const u = db.sessions[p_token]; return (ls.get('kx-demo-audio', {})[`${u}:${p_day}`]) || null;
+    },
     parent_delete_adjust({ p_id }) {
       const db = demoDb(); const i = (db.ledger || []).findIndex(x => x.id === p_id && !x.sys_key);
       if (i < 0) return null; db.ledger.splice(i, 1); ls.set(DEMO, db); return true;
@@ -326,6 +361,19 @@
   };
 
   const call = (fn, args) => LIVE ? rpc(fn, args) : Promise.resolve().then(() => demo[fn](args));
+  /** Parent functions: send the parent login; when it is missing or expired, ask the page to show the login screen. */
+  const PTOKEN = 'kx-parent-token';
+  async function pcall(fn, args) {
+    try { return await call(fn, Object.assign({ p_ptoken: ls.get(PTOKEN, null) }, args)); }
+    catch (e) {
+      if (/parent login needed|28000/.test(String(e && e.message || e))) {
+        ls.del(PTOKEN);
+        try { window.dispatchEvent(new Event('kx:parent-login')); } catch (er) { /* old browser */ }
+        const err = new Error('parent login needed'); err.parentLogin = true; throw err;
+      }
+      throw e;
+    }
+  }
 
   /* ---------- Kid session ---------- */
   const SESSION = 'kx-session-v1';
@@ -421,10 +469,7 @@
         let mine = null;
         if (day === dayKey()) { const h = await KX.home(); mine = h ? h.rows : null; }
         else { try { mine = await call('kid_history', { p_token: s.token, p_day: day }); } catch (e) { mine = null; } }
-        if (!Array.isArray(mine)) {   // older database without kid_history
-          const o = await call('parent_overview', { p_from: day, p_to: day });
-          mine = (o && o.results) || [];
-        }
+        if (!Array.isArray(mine)) mine = [];
         rows = mine.filter(r => r.username === me && r.day === day);
       } catch (e) { offline = true; }
       const seen = new Set(rows.map(r => r.client_id));
@@ -446,7 +491,7 @@
     },
 
     // Parent page
-    parentOverview: (from, to) => call('parent_overview', { p_from: from, p_to: to }),
+    parentOverview: (from, to) => pcall('parent_overview', { p_from: from, p_to: to }),
 
     /** Is the AI helper set up (function deployed + Claude key present)? Checked once per page, 6 s max. */
     aiReady() {
@@ -513,12 +558,43 @@
       changed();
       return r;
     },
-    parentTransactions: (username, from, to) => call('parent_transactions', { p_username: username, p_from: from, p_to: to }),
+    parentTransactions: (username, from, to) => pcall('parent_transactions', { p_username: username, p_from: from, p_to: to }),
     parentAdjust: (username, kind, category, points, note, day, detail) =>
-      call('parent_adjust', { p_username: username, p_kind: kind, p_category: category, p_points: points, p_note: note, p_day: day, p_detail: detail || {} }),
-    parentDeleteAdjust: id => call('parent_delete_adjust', { p_id: id }),
-    parentSetApps: (username, apps) => call('parent_set_apps', { p_username: username, p_apps: apps }),
-    parentSetSettings: (username, settings) => call('parent_set_settings', { p_username: username, p_settings: settings }),
+      pcall('parent_adjust', { p_username: username, p_kind: kind, p_category: category, p_points: points, p_note: note, p_day: day, p_detail: detail || {} }),
+    parentDeleteAdjust: id => pcall('parent_delete_adjust', { p_id: id }),
+    parentSetApps: (username, apps) => pcall('parent_set_apps', { p_username: username, p_apps: apps }),
+    parentSetSettings: (username, settings) => pcall('parent_set_settings', { p_username: username, p_settings: settings }),
+    parentJournal: (username, from, to) => pcall('parent_journal', { p_username: username, p_from: from, p_to: to }),
+    parentJournalAudio: (username, day) => pcall('parent_journal_audio', { p_username: username, p_day: day }),
+
+    /* Parent login (username + password, chosen by the parent; the database keeps only a hash). */
+    parentLoggedIn: () => !!ls.get(PTOKEN, null),
+    parentAuthState: () => call('parent_auth_state', {}),
+    async parentLogin(username, password) {
+      const r = await call('parent_login', { p_username: username, p_password: password });
+      if (r && r.ok) ls.set(PTOKEN, r.token);
+      return r;
+    },
+    async parentSetup(username, password) {
+      const r = await call('parent_setup', { p_username: username, p_password: password });
+      if (r && r.ok) ls.set(PTOKEN, r.token);
+      return r;
+    },
+    async parentLogout() {
+      const t = ls.get(PTOKEN, null); ls.del(PTOKEN);
+      if (t) { try { await call('parent_logout', { p_ptoken: t }); } catch (e) { /* offline */ } }
+    },
+
+    /** Voice journal: save a recording (Blob) for a day; play one back. */
+    async journalSaveVoice(day, blob, seconds) {
+      const s = KX.session(); if (!s) throw new Error('not logged in');
+      const b64 = await new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = bad; fr.readAsDataURL(blob); });
+      const r = await call('kid_journal_save_voice', { p_token: s.token, p_day: day, p_audio: b64, p_mime: blob.type || 'audio/mp4', p_seconds: Math.round(seconds) });
+      if (r && r.points > 0) earned(r.points);
+      changed();
+      return r;
+    },
+    journalAudio: day => { const s = KX.session(); return s ? call('kid_journal_audio', { p_token: s.token, p_day: day }) : Promise.resolve(null); },
   };
   /** A star flies to the top bar (common/nav.js listens). */
   function earned(points) { try { window.dispatchEvent(new CustomEvent('kx:earned', { detail: { points } })); } catch (e) { /* old browser */ } }

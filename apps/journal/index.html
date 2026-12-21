@@ -31,6 +31,22 @@
         <h2 id="pgDate"></h2>
         <span class="badge" id="pgBadge"></span>
       </div>
+      <div class="modes" role="tablist" aria-label="How to make today's journal">
+        <button type="button" role="tab" id="mWrite" class="on" aria-selected="true">✏️ Write</button>
+        <button type="button" role="tab" id="mVoice" aria-selected="false">🎙️ Record</button>
+      </div>
+      <div class="voice" id="voice" hidden>
+        <p class="vtip" id="vTip"></p>
+        <div class="vrow">
+          <button type="button" class="rec" id="vRec" aria-label="Start recording"><span class="dot"></span><span id="vRecL">Start recording</span></button>
+          <div class="vtime"><b id="vTime">0:00</b> / <span id="vMax">1:00</span></div>
+        </div>
+        <div class="meter"><i id="vBar"></i></div>
+        <div id="vPlay"></div>
+        <div class="foot"><div class="count" id="vCount"></div>
+          <div class="btns"><button type="button" class="save" id="vSave" disabled>Save recording</button></div></div>
+      </div>
+      <div class="write" id="write">
       <div class="ideas" id="ideas"></div>
       <label class="sr" for="body">Journal entry</label>
       <textarea id="body" spellcheck="true" placeholder="Today I…"></textarea>
@@ -41,6 +57,7 @@
           <button type="button" class="ghost" id="back" hidden>← Back to today</button>
           <button type="button" class="save" id="save" disabled>Save</button>
         </div>
+      </div>
       </div>
       <div id="msg" class="msg" role="status"></div>
     </section>
