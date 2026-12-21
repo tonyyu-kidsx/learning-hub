@@ -24,6 +24,7 @@
   .kxt .pos{color:#2f8a3a}.kxt .neg{color:#c23b3b}
   .kxt-day{position:sticky;top:0;background:#fff;padding:10px 0 4px;font-weight:800;font-size:13px;color:#6d6896;display:flex;justify-content:space-between;border-bottom:1px solid #eeeaf8;z-index:1}
   .kxt-row{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f4f2fa}
+  @media (max-width:480px){.kxt-row{grid-template-columns:40px 1fr auto;gap:8px}.kxt-range b{min-width:0;flex-basis:100%;order:-1}.kxt select{flex:1}.kxt-seg button{padding:0 10px}}
   .kxt-t{font-size:12.5px;color:#6d6896;font-weight:700;font-variant-numeric:tabular-nums}
   .kxt-n{font-weight:800}
   .kxt-d{font-size:13px;color:#6d6896}
@@ -37,17 +38,58 @@
   const parse = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
   const key = d => KX.dayKey(d);
   const add = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return key(d); };
-  const pretty = (k, o) => parse(k).toLocaleDateString('en-GB', o || { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  let lang = 'en';   // 'en' (default) or 'zh' — set by mount({ lang }) or KXTx.setLang()
+  const Z = lang2 => lang2 === 'zh';
+  const W = {
+    en: { recent: 'Recent', day: 'Day', week: 'Week', month: 'Month', custom: 'Custom', earlier: 'Earlier', later: 'Later', from: 'From', to: 'to',
+          type: 'Type', last30: 'Last 30 days', today: 'Today', loading: 'Loading…', fail: 'Could not load — check the internet connection.',
+          none: 'No points in this period.', earned: 'Earned', lost: 'Lost / spent', net: 'Net', screen: '📱 Screen time used', wait: 'waiting to upload',
+          types: ['All types', 'App points', 'Bonuses & streaks', 'Missed apps', 'Rewards from parents', 'Deductions', 'Redeemed (cash / screen)'] },
+    zh: { recent: '最近', day: '日', week: '周', month: '月', custom: '自定义', earlier: '更早', later: '更晚', from: '从', to: '到',
+          type: '类型', last30: '最近 30 天', today: '今天', loading: '加载中…', fail: '加载失败，请检查网络。',
+          none: '这段时间没有积分记录。', earned: '得到', lost: '扣掉 / 花掉', net: '净得', screen: '📱 已用屏幕时间', wait: '等待上传',
+          types: ['全部类型', 'App 得分', '奖励分和连续奖励', '未完成的 app', '家长奖励', '扣分', '兑换（现金 / 屏幕时间）'] },
+  };
+  const w = () => W[lang] || W.en;
+  const loc = () => (Z(lang) ? 'zh-CN' : 'en-GB');
+  const pretty = (k, o) => parse(k).toLocaleDateString(loc(), o || { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
   /** 75 → "1 h 15 min" */
-  const mins = m => { m = Math.round(Number(m) || 0); const h = Math.floor(m / 60), left = m % 60; return h ? `${h} h${left ? ` ${left} min` : ''}` : `${left} min`; };
+  const mins = m => { m = Math.round(Number(m) || 0); const h = Math.floor(m / 60), left = m % 60;
+    if (Z(lang)) return h ? `${h} 小时${left ? ` ${left} 分钟` : ''}` : `${left} 分钟`;
+    return h ? `${h} h${left ? ` ${left} min` : ''}` : `${left} min`; };
   const screenMin = x => x.kind === 'redeem' && x.category === 'screen' ? Number((x.detail || {}).amount) || Math.abs(x.points) * 2 : 0;
 
-  const catLabel = (kind, id) => { const c = ((KX.ADJUST || {})[kind] || []).find(x => x.id === id); return c ? c.label.replace(/ \(.*\)$/, '') : id; };
-  const appName = id => { const a = KX.APPS.find(x => x.id === id); return a ? `${a.emoji} ${a.en && /[一-鿿]/.test(a.name) && !/[一-鿿]/.test(a.en) ? a.en : a.name}` : id; };
+  const CAT_ZH = { exam: '考试成绩好', mustdo: '每日必做清单', competition: '比赛成绩好', selflearn: '主动学习新东西', chores: '做家务',
+    piano: '练琴', reading: '读书', rubik: '魔方', mumclass: '跟妈妈上课', cycling: '骑自行车', other: '其他',
+    rude: '对爸爸妈妈大声说话或没礼貌', phone: '没按时交手机', absent: '上课或训练缺勤' };
+  const APP_ZH = { pinyin: '拼音练习', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', reading: '英文阅读', cnreading: '孔明一二年级每日一读',
+    jcomp: '英文阅读理解', joshcomp: '英文阅读理解', mathmine: '速算', bible: '每日圣经', gridteen: '方块游戏', dropkid: '方块游戏',
+    kmexam: '考卷练习', kmgeo: '世界地理', jg2: 'SSP 学习', journal: '每日日记' };
+  const catLabel = (kind, id) => { if (Z(lang) && CAT_ZH[id]) return CAT_ZH[id]; const c = ((KX.ADJUST || {})[kind] || []).find(x => x.id === id); return c ? c.label.replace(/ \(.*\)$/, '') : id; };
+  const appName = id => { const a = KX.APPS.find(x => x.id === id); if (!a) return id;
+    if (Z(lang)) return `${a.emoji} ${APP_ZH[id] || a.name}`;
+    return `${a.emoji} ${a.en && /[一-鿿]/.test(a.name) && !/[一-鿿]/.test(a.en) ? a.en : a.name}`; };
   /** Title and one-line description of a transaction, in English. */
   function describe(r) {
     const d = r.detail || {};
+    if (Z(lang)) switch (r.kind) {
+      case 'app': {
+        const bits = [d.stepName, d.title && `“${d.title}”`, d.ref, d.game, d.mission, d.skill, d.summary,
+          r.app === 'pinyin' || r.category === 'pinyin' ? `${r.correct}/${r.total} 正确` : '', d.tries > 1 ? `做了 ${d.tries} 次` : ''].filter(Boolean);
+        return [appName(r.category), [...new Set(bits)].join(' · ')];
+      }
+      case 'bonus': return ['🌟 Star Day 奖励', d.need ? `${d.have}/${d.apps} 个 app 得到 4 分以上（需要 ${d.need} 个）` : 'app 得到 4 分以上'];
+      case 'penalty': return [`⚠️ 未完成：${appName(r.category)}`, `当天 ${d.points != null ? d.points : 0} 分 — 需要 ${d.need || 4} 分才算完成`];
+      case 'streak': return r.category === 'journal' ? ['📔 日记连续奖励', `连续 ${d.days || ''} 天`] : ['🔥 Star Day 连续奖励', `连续 ${d.days || ''} 个 Star Day`];
+      case 'reward': return [`🎁 奖励：${catLabel('reward', r.category)}`, [r.note, d.amount && d.unit ? `${d.amount} ${d.unit === 'km' ? '公里' : d.unit}` : ''].filter(Boolean).join(' · ')];
+      case 'deduct': return [`➖ 扣分：${catLabel('deduct', r.category)}`, r.note || ''];
+      case 'redeem':
+        if (r.category === 'screen') return [`📱 屏幕时间：${mins(d.amount || Math.abs(r.points) * 2)}`, ['2 分钟 = 1 分', r.note].filter(Boolean).join(' · ')];
+        if (r.category === 'cash') return [`💵 现金：${d.amount ? '$' + d.amount : `$${Math.abs(r.points) / 10}`}`, ['10 分 = $1', r.note].filter(Boolean).join(' · ')];
+        return [`💵 兑换：${catLabel('redeem', r.category)}`, r.note || ''];
+      default: return [r.kind, r.note || ''];
+    }
     switch (r.kind) {
       case 'app': {
         const bits = [d.stepName, d.title && `“${d.title}”`, d.ref, d.game, d.mission, d.skill, d.summary,
@@ -68,29 +110,27 @@
       default: return [r.kind, r.note || ''];
     }
   }
-  const TYPES = [
-    ['all', 'All types'], ['app', 'App points'], ['bonus', 'Bonuses & streaks'], ['penalty', 'Missed apps'],
-    ['reward', 'Rewards from parents'], ['deduct', 'Deductions'], ['redeem', 'Redeemed (cash / screen)'],
-  ];
+  const TYPE_IDS = ['all', 'app', 'bonus', 'penalty', 'reward', 'deduct', 'redeem'];
   const typeOk = (t, r) => t === 'all' || r.kind === t || (t === 'bonus' && r.kind === 'streak');
 
   function mount(box, opt) {
     if (!styled) { const st = mk('style'); st.textContent = css; document.head.appendChild(st); styled = true; }
     const today = key(new Date());
+    if (opt.lang) lang = opt.lang;
     const st = { mode: opt.mode || 'recent', anchor: today, from: add(today, -6), to: today, type: 'all' };
     const root = mk('div', 'kxt'); box.replaceChildren(root);
     const seg = mk('div', 'kxt-seg');
-    const modes = [['recent', 'Recent'], ['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['custom', 'Custom']];
+    const modes = ['recent', 'day', 'week', 'month', 'custom'].map(id => [id, w()[id]]);
     const mb = {};
     modes.forEach(([id, label]) => { const b = mk('button', '', label); b.type = 'button'; b.onclick = () => { st.mode = id; st.anchor = today; draw(); }; mb[id] = b; seg.appendChild(b); });
     const range = mk('div', 'kxt-range');
-    const prev = mk('button', '', '‹'); prev.type = 'button'; prev.setAttribute('aria-label', 'Earlier');
+    const prev = mk('button', '', '‹'); prev.type = 'button'; prev.setAttribute('aria-label', w().earlier);
     const lab = mk('b');
-    const next = mk('button', '', '›'); next.type = 'button'; next.setAttribute('aria-label', 'Later');
-    const f = mk('input'); f.type = 'date'; f.setAttribute('aria-label', 'From');
-    const t = mk('input'); t.type = 'date'; t.setAttribute('aria-label', 'To');
-    const ty = mk('select'); ty.setAttribute('aria-label', 'Type');
-    TYPES.forEach(([v, l]) => { const o = mk('option', '', l); o.value = v; ty.appendChild(o); });
+    const next = mk('button', '', '›'); next.type = 'button'; next.setAttribute('aria-label', w().later);
+    const f = mk('input'); f.type = 'date'; f.setAttribute('aria-label', w().from);
+    const t = mk('input'); t.type = 'date'; t.setAttribute('aria-label', w().to);
+    const ty = mk('select'); ty.setAttribute('aria-label', w().type);
+    TYPE_IDS.forEach((v, i) => { const o = mk('option', '', w().types[i]); o.value = v; ty.appendChild(o); });
     ty.onchange = () => { st.type = ty.value; paint(); };
     const sum = mk('div', 'kxt-sum');
     const list = mk('div');
@@ -99,15 +139,15 @@
 
     function span() {
       const a = st.anchor;
-      if (st.mode === 'recent') return [add(today, -29), today, 'Last 30 days'];
-      if (st.mode === 'day') return [a, a, a === today ? `Today · ${pretty(a)}` : pretty(a)];
+      if (st.mode === 'recent') return [add(today, -29), today, w().last30];
+      if (st.mode === 'day') return [a, a, a === today ? `${w().today} · ${pretty(a)}` : pretty(a)];
       if (st.mode === 'week') {
         const d = parse(a); const mon = add(a, -((d.getDay() + 6) % 7)); const sun = add(mon, 6);
         return [mon, sun, `${pretty(mon, { day: 'numeric', month: 'short' })} – ${pretty(sun, { day: 'numeric', month: 'short', year: 'numeric' })}`];
       }
       if (st.mode === 'month') {
         const d = parse(a); const first = key(new Date(d.getFullYear(), d.getMonth(), 1)); const last = key(new Date(d.getFullYear(), d.getMonth() + 1, 0));
-        return [first, last, d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })];
+        return [first, last, d.toLocaleDateString(loc(), { month: 'long', year: 'numeric' })];
       }
       return [st.from, st.to, ''];
     }
@@ -125,13 +165,13 @@
       Object.entries(mb).forEach(([id, b]) => { b.classList.toggle('on', id === st.mode); b.setAttribute('aria-pressed', String(id === st.mode)); });
       const [from, to, text] = span();
       range.replaceChildren();
-      if (st.mode === 'custom') { f.value = st.from; t.value = st.to; f.max = t.max = today; range.append(mk('span', 'kxt-d', 'From'), f, mk('span', 'kxt-d', 'to'), t); }
+      if (st.mode === 'custom') { f.value = st.from; t.value = st.to; f.max = t.max = today; range.append(mk('span', 'kxt-d', w().from), f, mk('span', 'kxt-d', w().to), t); }
       else if (st.mode === 'recent') range.append(mk('b', '', text));
       else { lab.textContent = text; next.disabled = to >= today; range.append(prev, lab, next); }
       range.appendChild(ty);
-      sum.replaceChildren(); list.replaceChildren(mk('div', 'kxt-empty', 'Loading…'));
+      sum.replaceChildren(); list.replaceChildren(mk('div', 'kxt-empty', w().loading));
       let res;
-      try { res = await opt.load(from, to); } catch (e) { console.warn(e); list.replaceChildren(mk('div', 'kxt-empty', 'Could not load — check the internet connection.')); return; }
+      try { res = await opt.load(from, to); } catch (e) { console.warn(e); list.replaceChildren(mk('div', 'kxt-empty', w().fail)); return; }
       if (span()[0] !== from || span()[1] !== to) return;    // a newer request is on its way
       data = res || { rows: [] };
       if (opt.onLoaded) opt.onLoaded(data);
@@ -143,17 +183,17 @@
       const plus = rows.filter(r => r.points > 0).reduce((s, r) => s + r.points, 0);
       const minus = rows.filter(r => r.points < 0).reduce((s, r) => s + r.points, 0);
       const cell = (l, v, cls) => { const d = mk('div'); d.append(mk('small', '', l), mk('b', cls, v)); return d; };
-      sum.replaceChildren(cell('Earned', signed(plus), 'pos'), cell('Lost / spent', signed(minus), minus ? 'neg' : ''), cell('Net', signed(plus + minus), plus + minus < 0 ? 'neg' : 'pos'));
+      sum.replaceChildren(cell(w().earned, signed(plus), 'pos'), cell(w().lost, signed(minus), minus ? 'neg' : ''), cell(w().net, signed(plus + minus), plus + minus < 0 ? 'neg' : 'pos'));
       const scr = rows.reduce((t, x) => t + screenMin(x), 0);
-      if (scr) sum.appendChild(cell('📱 Screen time used', mins(scr), ''));
+      if (scr) sum.appendChild(cell(w().screen, mins(scr), ''));
       list.replaceChildren();
-      if (!rows.length) { list.appendChild(mk('div', 'kxt-empty', 'No points in this period.')); return; }
+      if (!rows.length) { list.appendChild(mk('div', 'kxt-empty', w().none)); return; }
       let lastDay = null, dayBox = null;
       rows.forEach(r => {
         if (r.day !== lastDay) {
           lastDay = r.day;
           const net = rows.filter(x => x.day === r.day).reduce((s, x) => s + x.points, 0);
-          const h = mk('div', 'kxt-day'); h.append(mk('span', '', r.day === today ? `Today · ${pretty(r.day)}` : pretty(r.day)), mk('span', net < 0 ? 'neg' : 'pos', signed(net)));
+          const h = mk('div', 'kxt-day'); h.append(mk('span', '', r.day === today ? `${w().today} · ${pretty(r.day)}` : pretty(r.day)), mk('span', net < 0 ? 'neg' : 'pos', signed(net)));
           list.appendChild(h);
         }
         const [title, desc] = describe(r);
@@ -161,7 +201,7 @@
         const tm = r.created_at && r.kind !== 'bonus' && r.kind !== 'penalty' && r.kind !== 'streak' ? new Date(r.created_at) : null;
         row.appendChild(mk('div', 'kxt-t', tm ? `${pad(tm.getHours())}:${pad(tm.getMinutes())}` : '23:59:59'));
         const mid = mk('div'); const n = mk('div', 'kxt-n', title);
-        if (r.pending) n.appendChild(mk('span', 'kxt-wait', 'waiting to upload'));
+        if (r.pending) n.appendChild(mk('span', 'kxt-wait', w().wait));
         mid.append(n); if (desc) mid.appendChild(mk('div', 'kxt-d', desc));
         const p = mk('div', 'kxt-p ' + (r.points < 0 ? 'neg' : 'pos'), signed(r.points));
         if (opt.onDelete && r.id && ['reward', 'deduct', 'redeem'].includes(r.kind)) {
@@ -175,5 +215,5 @@
     draw();
     return { reload: draw };
   }
-  window.KXTx = { mount, describe, signed, mins };
+  window.KXTx = { mount, describe, signed, mins, setLang: l => { lang = l === 'zh' ? 'zh' : 'en'; } };
 })();

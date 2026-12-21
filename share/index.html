@@ -9,20 +9,25 @@
 <link rel="icon" type="image/png" href="../icons/favicon-64.png">
 <title>Points · J&amp;J Learning Space</title>
 <style>
-:root{--ink:#24214a;--muted:#6d6896;--line:#e7e3f3;--green:#2f8a3a;--red:#c23b3b;--gold:#b77900}
+:root{--ink:#24214a;--muted:#6d6896;--line:#e7e3f3;--green:#2f8a3a;--red:#c23b3b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#f6f4fb;color:var(--ink);font:500 16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",system-ui,sans-serif}
-.wrap{max-width:860px;margin:0 auto;padding:20px 16px 50px;display:grid;gap:16px}
-h1{margin:0;font-size:24px}
-.sub{color:var(--muted);font-size:14px;margin-top:2px}
-.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.tot{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.tot.me{border:2px solid #7c5cff;box-shadow:0 8px 24px rgba(124,92,255,.15)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#f6f4fb;color:var(--ink);font:500 16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 50px max(16px,env(safe-area-inset-left));display:grid;gap:16px}
+#app{display:grid;gap:16px}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lang{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+.lang button{all:unset;cursor:pointer;min-height:36px;min-width:44px;padding:0 14px;border-radius:999px;font-weight:800;font-size:14px;color:var(--muted);display:inline-flex;align-items:center;justify-content:center}
+.lang button.on{background:var(--ink);color:#fff}
+.lang button:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.updated{color:var(--muted);font-size:13px;margin-left:auto}
+h1{margin:0;font-size:clamp(20px,5.5vw,26px);line-height:1.25}
+.tot{background:#fff;border:2px solid #7c5cff;box-shadow:0 8px 24px rgba(124,92,255,.15);border-radius:18px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .tot .n{font-weight:800}.tot .cn{color:var(--muted);font-size:14px}
-.tot b{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
+.tot b{font-size:clamp(32px,9vw,40px);font-weight:900;font-variant-numeric:tabular-nums}
 .neg{color:var(--red)}.pos{color:var(--green)}
 section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px}
-section h2{margin:0 0 12px;font-size:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+section h2{margin:0 0 12px;font-size:18px;display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
 section h2 small{color:var(--muted);font-weight:600;font-size:13px}
 .today{background:#fff8e6;border-color:#f3dc9a}
 .yest{background:#eef2fd;border-color:#cfd8f5}
@@ -31,12 +36,29 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
 .cell small{display:block;color:var(--muted);font-weight:700;font-size:13px}
 .cell b{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums}
 .cell .x{color:var(--muted);font-size:12.5px;margin-top:2px}
-.note{color:var(--muted);font-size:13px;margin-top:10px}
+.note{color:var(--muted);font-size:13px;margin:10px 0 0}
 .err{background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;text-align:center;color:var(--muted)}
+@media (max-width:480px){
+  .wrap,#app{gap:12px}
+  section{padding:14px 12px;border-radius:16px}
+  .cells{grid-template-columns:1fr 1fr;gap:8px}
+  .cell{padding:10px 11px}.cell b{font-size:24px}
+  .updated{margin-left:0;flex-basis:100%;order:3}
+}
+@media (max-width:340px){.cells{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<main class="wrap" id="app" aria-live="polite"><div class="err">Loading…</div></main>
+<main class="wrap">
+  <div class="topbar">
+    <div class="lang" role="group" aria-label="Language / 语言">
+      <button type="button" id="lEn" lang="en">English</button>
+      <button type="button" id="lZh" lang="zh">中文</button>
+    </div>
+    <span class="updated" id="updated"></span>
+  </div>
+  <div id="app" aria-live="polite"><div class="err">Loading…</div></div>
+</main>
 <script src="../common/config.js"></script>
 <script src="../common/api.js"></script>
 <script src="../common/tx.js"></script>
@@ -45,59 +67,89 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
   const $ = s => document.querySelector(s);
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
-  const day = k => new Date(k + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   const token = new URLSearchParams(location.search).get('k') || (KX.LIVE ? '' : 'demo');
   const app = $('#app');
+  const T = {
+    en: { loading: 'Loading…', fail: 'Could not load — check the internet connection and try again.', bad: 'This link is not valid (or was replaced). Ask Mum or Dad for the new link.',
+      title: (f, c) => `⭐ ${f} · ${c} — Points`, updated: s => `Updated ${s} · Singapore time`, total: 'total points',
+      today: '☀️ Today', earned: 'Points earned', deducted: 'Points deducted', spent: 'Spent (screen time / cash)', noneYet: 'none so far', none: 'none',
+      apps: 'apps', parent: 'from Parent', bonus: 'bonus', byParent: 'by Parent', notDone: 'apps not done',
+      tonight: 'Apps under 4 points lose 2 points each at 23:59:59 tonight.',
+      yest: '🌙 Yesterday', done: (p, d, n) => `${p}% of apps done (${d}/${n})`, dedParent: 'Deducted by Parent', lost: 'Lost (apps not done)',
+      lostX: n => `${n} app(s) under 4 points × −2`, net: 'Net for the day', hist: '📜 Transactions — last 30 days' },
+    zh: { loading: '加载中…', fail: '加载失败，请检查网络后再试。', bad: '这个链接无效（或已更换）。请向爸爸妈妈要新的链接。',
+      title: (f, c) => `⭐ ${c}（${f}）的积分`, updated: s => `更新于 ${s}（新加坡时间）`, total: '总积分',
+      today: '☀️ 今天', earned: '得到的分数', deducted: '扣掉的分数', spent: '花掉的分数（屏幕时间 / 现金）', noneYet: '暂时没有', none: '没有',
+      apps: 'app', parent: '家长奖励', bonus: '额外奖励', byParent: '家长扣分', notDone: '未完成的 app',
+      tonight: '今晚 23:59:59，不到 4 分的 app 每个扣 2 分。',
+      yest: '🌙 昨天', done: (p, d, n) => `完成了 ${p}% 的 app（${d}/${n}）`, dedParent: '家长扣的分数', lost: '未完成 app 扣的分数',
+      lostX: n => `${n} 个 app 不到 4 分 × −2`, net: '当天净得分', hist: '📜 最近 30 天积分记录' },
+  };
+  let lang = localStorage.getItem('kx-share-lang') === 'zh' ? 'zh' : 'en';   // English by default
+  let data = null;
+  const t = () => T[lang];
+  const day = k => new Date(k + 'T12:00').toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   const cell = (label, n, cls, extra) => { const c = mk('div', 'cell'); c.append(mk('small', '', label), mk('b', cls, sg(n))); if (extra) c.appendChild(mk('div', 'x', extra)); return c; };
 
-  async function load() {
-    let d;
-    try { d = token ? await KX.publicSummary(token) : null; }
-    catch (e) { app.replaceChildren(mk('div', 'err', 'Could not load — check the internet connection and try again.')); return; }
-    if (!d) { app.replaceChildren(mk('div', 'err', 'This link is not valid (or was replaced). Ask Mum or Dad for the new link.')); return; }
-    const first = d.kid.display_name.split(' ')[0];
-    document.title = `${first} (${d.kid.chinese_name}) · Points`;
-    app.replaceChildren();
-    const hd = mk('header'); hd.append(mk('h1', '', `⭐ ${first} · ${d.kid.chinese_name} — Points`), mk('div', 'sub', `Updated ${new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · Singapore time`));
-    app.appendChild(hd);
+  function setLang(l) {
+    lang = l; localStorage.setItem('kx-share-lang', l);
+    document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+    [['#lEn', 'en'], ['#lZh', 'zh']].forEach(([id, k]) => { $(id).classList.toggle('on', k === l); $(id).setAttribute('aria-pressed', String(k === l)); });
+    KXTx.setLang(l);
+    if (data) paint(); else app.replaceChildren(mk('div', 'err', t().loading));
+  }
+  $('#lEn').onclick = () => setLang('en');
+  $('#lZh').onclick = () => setLang('zh');
+
+  function paint() {
+    const d = data, x = t(), first = d.kid.display_name.split(' ')[0];
+    document.title = lang === 'zh' ? `${d.kid.chinese_name} · 积分` : `${first} (${d.kid.chinese_name}) · Points`;
+    $('#updated').textContent = x.updated(new Date().toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
+    app.replaceChildren(mk('h1', '', x.title(first, d.kid.chinese_name)));
 
     // 1. this child's total
-    const tots = mk('div', 'totals');
-    const c0 = mk('div', 'tot me');
-    const nm0 = mk('div'); nm0.append(mk('div', 'n', first), mk('div', 'cn', `${d.kid.chinese_name} · total points`));
-    c0.append(nm0, mk('b', d.total < 0 ? 'neg' : '', String(d.total))); tots.appendChild(c0);
-    app.appendChild(tots);
+    const c0 = mk('div', 'tot');
+    const nm0 = mk('div'); nm0.append(mk('div', 'n', lang === 'zh' ? d.kid.chinese_name : first), mk('div', 'cn', x.total));
+    c0.append(nm0, mk('b', d.total < 0 ? 'neg' : '', String(d.total)));
+    app.appendChild(c0);
 
     // 2. today
-    const T = d.today, Y = d.yesterday;
-    const earnedT = (T.app_points || 0) + (T.reward || 0) + (T.bonus || 0);
-    const deductT = (T.deduct || 0) + (T.missed || 0);
-    const st = mk('section', 'today'); const h2 = mk('h2'); h2.append(mk('span', '', '☀️ Today'), mk('small', '', day(T.day))); st.appendChild(h2);
+    const Td = d.today, Y = d.yesterday;
+    const earnedT = (Td.app_points || 0) + (Td.reward || 0) + (Td.bonus || 0), deductT = (Td.deduct || 0) + (Td.missed || 0);
+    const st = mk('section', 'today'); const h2 = mk('h2'); h2.append(mk('span', '', x.today), mk('small', '', day(Td.day))); st.appendChild(h2);
     const ct = mk('div', 'cells');
-    ct.append(cell('Points earned', earnedT, 'pos', [`apps ${sg(T.app_points || 0)}`, T.reward ? `from Parent ${sg(T.reward)}` : '', T.bonus ? `bonus ${sg(T.bonus)}` : ''].filter(Boolean).join(' · ')),
-              cell('Points deducted', deductT, deductT ? 'neg' : '', [T.deduct ? `by Parent ${sg(T.deduct)}` : '', T.missed ? `apps not done ${sg(T.missed)}` : ''].filter(Boolean).join(' · ') || 'none so far'));
-    if (T.redeem) ct.appendChild(cell('Spent (screen time / cash)', T.redeem, 'neg'));
-    st.appendChild(ct);
-    st.appendChild(mk('p', 'note', 'Apps under 4 points lose 2 points each at 23:59:59 tonight.'));
+    ct.append(cell(x.earned, earnedT, 'pos', [`${x.apps} ${sg(Td.app_points || 0)}`, Td.reward ? `${x.parent} ${sg(Td.reward)}` : '', Td.bonus ? `${x.bonus} ${sg(Td.bonus)}` : ''].filter(Boolean).join(' · ')),
+              cell(x.deducted, deductT, deductT ? 'neg' : '', [Td.deduct ? `${x.byParent} ${sg(Td.deduct)}` : '', Td.missed ? `${x.notDone} ${sg(Td.missed)}` : ''].filter(Boolean).join(' · ') || x.noneYet));
+    if (Td.redeem) ct.appendChild(cell(x.spent, Td.redeem, 'neg'));
+    st.append(ct, mk('p', 'note', x.tonight));
     app.appendChild(st);
 
     // 3. yesterday
     const earnedY = (Y.app_points || 0) + (Y.reward || 0) + (Y.bonus || 0);
-    const sy = mk('section', 'yest'); const h3 = mk('h2'); h3.append(mk('span', '', '🌙 Yesterday'), mk('small', '', `${day(Y.day)} · ${Y.pct || 0}% of apps done (${Y.done}/${Y.total})`)); sy.appendChild(h3);
+    const sy = mk('section', 'yest'); const h3 = mk('h2'); h3.append(mk('span', '', x.yest), mk('small', '', `${day(Y.day)} · ${x.done(Y.pct || 0, Y.done, Y.total)}`)); sy.appendChild(h3);
     const cy = mk('div', 'cells');
-    cy.append(cell('Points earned', earnedY, 'pos', [`apps ${sg(Y.app_points || 0)}`, Y.reward ? `from Parent ${sg(Y.reward)}` : '', Y.bonus ? `bonus ${sg(Y.bonus)}` : ''].filter(Boolean).join(' · ')),
-              cell('Deducted by Parent', Y.deduct || 0, Y.deduct ? 'neg' : ''),
-              cell('Lost (apps not done)', Y.missed || 0, Y.missed ? 'neg' : '', Y.missed ? `${Math.abs(Y.missed) / 2} app(s) under 4 points × −2` : 'none'));
-    if (Y.redeem) cy.appendChild(cell('Spent (screen time / cash)', Y.redeem, 'neg'));
-    cy.appendChild(cell('Net for the day', Y.net || 0, (Y.net || 0) < 0 ? 'neg' : 'pos'));
+    cy.append(cell(x.earned, earnedY, 'pos', [`${x.apps} ${sg(Y.app_points || 0)}`, Y.reward ? `${x.parent} ${sg(Y.reward)}` : '', Y.bonus ? `${x.bonus} ${sg(Y.bonus)}` : ''].filter(Boolean).join(' · ')),
+              cell(x.dedParent, Y.deduct || 0, Y.deduct ? 'neg' : ''),
+              cell(x.lost, Y.missed || 0, Y.missed ? 'neg' : '', Y.missed ? x.lostX(Math.abs(Y.missed) / 2) : x.none));
+    if (Y.redeem) cy.appendChild(cell(x.spent, Y.redeem, 'neg'));
+    cy.appendChild(cell(x.net, Y.net || 0, (Y.net || 0) < 0 ? 'neg' : 'pos'));
     sy.appendChild(cy);
     app.appendChild(sy);
 
     // 4. last 30 days of transactions
-    const sh = mk('section'); const h4 = mk('h2'); h4.append(mk('span', '', '📜 Transactions — last 30 days'), mk('small', '', `${day(d.from)} – ${day(d.to)}`)); sh.appendChild(h4);
+    const sh = mk('section'); const h4 = mk('h2'); h4.append(mk('span', '', x.hist), mk('small', '', `${day(d.from)} – ${day(d.to)}`)); sh.appendChild(h4);
     const box = mk('div'); sh.appendChild(box); app.appendChild(sh);
-    KXTx.mount(box, { mode: 'recent', load: (from, to) => Promise.resolve({ rows: (d.rows || []).filter(r => r.day >= from && r.day <= to) }) });
+    KXTx.mount(box, { lang, mode: 'recent', load: (from, to) => Promise.resolve({ rows: (d.rows || []).filter(r => r.day >= from && r.day <= to) }) });
   }
+
+  async function load() {
+    let d;
+    try { d = token ? await KX.publicSummary(token) : null; }
+    catch (e) { if (!data) app.replaceChildren(mk('div', 'err', t().fail)); return; }
+    if (!d) { app.replaceChildren(mk('div', 'err', t().bad)); return; }
+    data = d; paint();
+  }
+  setLang(lang);
   load();
   setInterval(() => { if (!document.hidden) load(); }, 5 * 60 * 1000);
 })();
