@@ -73,7 +73,7 @@
     const done = INDEX.filter(t => doneTopic(t.id)).length;
     const due = dueWrong().length;
     const allAcc = Object.values(St.stats).reduce((a, s) => [a[0] + s.a, a[1] + s.r], [0, 0]);
-    root.innerHTML = `<header class="hero"><div><h1>Jacob G2 Revision</h1><p class="muted">Secondary 3 & 4 G2 · 2027 SEAB syllabus · Sec 4 in 2027</p></div>
+    root.innerHTML = `<header class="hero"><div><h1>Jacob SSP S3-S4 Studies</h1><p class="muted">Secondary 3 & 4 G2 · 2027 SEAB syllabus · Sec 4 in 2027</p></div>
       <div class="kpis"><div class="kpi"><b>${done}/${INDEX.length}</b><span>topics mastered</span></div>
       <div class="kpi"><b>${allAcc[0] ? Math.round(allAcc[1] / allAcc[0] * 100) + '%' : '–'}</b><span>accuracy</span></div>
       <div class="kpi"><b>${due}</b><span>to review</span></div></div></header>

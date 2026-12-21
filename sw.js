@@ -1,7 +1,7 @@
 /* J&J Learning Space service worker — makes the site installable and usable offline.
  * Network first (so updates show up right away), falling back to the last saved copy when offline.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20261221.171843';
+const CACHE = 'jj-shell-20261221.204726';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/config.js', 'common/api.js', 'common/nav.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
@@ -12,6 +12,8 @@ const CORE = [
   'apps/jcomp/', 'apps/jcomp/jcomp.js', 'apps/jcomp/jcomp.css', 'apps/jcomp/lessons/index.js',
   'apps/rbteen/', 'apps/rbteen/rbteen.js', 'apps/rbteen/rbteen.css',
   'apps/jg2/', 'apps/jg2/jg2.js', 'apps/jg2/jg2.css', 'apps/jg2/topics/index.js',
+  'apps/joshcomp/', 'apps/joshcomp/joshcomp.js', 'apps/joshcomp/joshcomp.css', 'apps/joshcomp/lessons/index.js',
+  'common/tx.js', 'apps/journal/', 'apps/journal/journal.js', 'apps/journal/journal.css',
   'apps/kmgeo/', 'apps/kmgeo/kmgeo.js', 'apps/kmgeo/kmgeo.css', 'apps/kmgeo/lessons/index.js',
   'apps/kmexam/', 'apps/kmexam/kmexam.js', 'apps/kmexam/kmexam.css', 'apps/kmexam/papers/index.js',
   'apps/blockdrop/', 'apps/blockdrop/blockdrop.js', 'apps/blockdrop/blockdrop.css',

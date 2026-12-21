@@ -1,14 +1,16 @@
 'use strict';
 /* J&J Learning Space shared top bar — the same on the hub and inside every app.
- * Shows: Home · child's name · today's date · today's points (tap → points history) · Logout.
+ * Shows: Home · child's name · today's date · today's points · total points · streak (tap → points & transactions) · Logout.
+ * Every time points are earned a star flies to today's points and the numbers count up.
+ * 雅格 also sees his daily no-phone times (KX.NO_PHONE).
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261221.171843';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261221.204726';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
-  const APP_EN = { pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', jg2: 'G2 Revision' };
+  const APP_EN = { pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal' };
 
   const css = `
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
@@ -57,6 +59,33 @@
     .kxn a,.kxn button{padding:0 10px}
     .kxn-name{font-size:15px}
   }
+  .kxn-tot{background:#eef7ee;color:#1f5f2a!important}
+  .kxn-tot.neg{background:#fde8e8;color:#a12f2f!important}
+  .kxn-tot .n,.kxn-stk .n{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
+  .kxn-tot .l,.kxn-stk .l{font-size:11.5px;font-weight:700;opacity:.8}
+  .kxn-stk{background:#fff1e6;color:#9a4300!important}
+  .kxn-stk.on{background:linear-gradient(135deg,#ffb36b,#ff7a3d);color:#fff!important}
+  @media (max-width:1050px){.kxn-tot .l,.kxn-stk .l{display:none}}
+  .kxn-who{flex-shrink:0}
+  @media (max-width:1120px){.kxn-home span,.kxn-brand span{display:none}.kxn-in{gap:7px}.kxn a,.kxn button{padding:0 10px}}
+  @media (max-width:640px){.kxn-stk{display:none!important}}
+  .kxn-phone{all:initial;display:block;text-align:center;padding:5px 12px;background:#eef1ff;color:#2b2f6b;border-bottom:1px solid #d9def7;
+             font:700 13.5px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;position:relative;z-index:39}
+  .kxn-phone.now{background:#c62828;color:#fff;border-color:#a11f1f;font-size:15px;padding:7px 12px}
+  .kxn-star{all:initial;position:fixed;top:0;left:0;display:block;z-index:2000;pointer-events:none;font:900 30px/1 -apple-system,system-ui,sans-serif;color:#b77900;text-shadow:0 2px 8px rgba(255,183,3,.7);white-space:nowrap}
+  .kxn-star small{font-size:20px;margin-left:2px}
+  .kxp-st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .kxp-st div{background:#f8f7fd;border-radius:12px;padding:8px;text-align:center}
+  .kxp-st small{display:block;font-size:11.5px;color:#6d6896;font-weight:700}
+  .kxp-st b{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums}
+  .kxp-st .neg{color:#c23b3b}
+  .kxp-apps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .kxp-apps span{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:#f3f1fa;color:#6d6896}
+  .kxp-apps span.ok{background:#e3f4e8;color:#1f6b33}
+  .kxp-apps span.zero{background:#fde8e8;color:#a12f2f}
+  .kxp-rules{margin-top:10px;font-size:13px;color:#4b4770}
+  .kxp-rules summary{cursor:pointer;font-weight:800;color:#24214a}
+  .kxp-rules ul{margin:6px 0 0;padding-left:18px}.kxp-rules li{margin:3px 0}
   /* points history panel */
   .kxp{all:initial;position:fixed;inset:0;z-index:1000;display:flex;justify-content:flex-end;background:rgba(30,20,60,.42);
        font:500 15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",system-ui,sans-serif;color:#24214a;image-rendering:auto}
@@ -106,14 +135,16 @@
     stopVoice(); go();
   }
 
-  let bar, ptsBtn, ptsN, lastPts = null;
+  let bar, ptsBtn, ptsN, totBtn, totN, stkBtn, stkN, phone, lastPts = null, lastTot = null, lastStreak = null, flying = 0;
 
   function build() {
     const st = mk('style'); st.textContent = css; document.head.appendChild(st);
     bar = mk('nav', 'kxn'); bar.setAttribute('aria-label', 'J&J Learning Space');
     document.body.prepend(bar);
     render();
-    window.addEventListener('kx:changed', () => refreshPoints());
+    window.addEventListener('kx:changed', () => { if (!flying) refreshPoints(); });
+    window.addEventListener('kx:earned', e => flyStar((e.detail && e.detail.points) || 0));
+    setInterval(paintPhone, 30000);
     window.addEventListener('focus', () => refreshPoints());
     window.addEventListener('pageshow', e => { if (e.persisted) render(); });
     window.addEventListener('kx:native', updateBanner);
@@ -147,11 +178,21 @@
       who.appendChild(dt);
       inner.appendChild(who);
       ptsBtn = mk('button', 'kxn-pts'); ptsBtn.type = 'button';
-      ptsBtn.setAttribute('aria-label', '今天的积分,点击看明细');
+      ptsBtn.setAttribute('aria-label', "Today's points — open points and transactions");
       ptsN = mk('span', 'n', lastPts == null ? '–' : String(lastPts));
-      ptsBtn.append('⭐', ptsN, mk('span', 'l', '今日积分'));
+      ptsBtn.append('⭐', ptsN, mk('span', 'l', 'Today'));
       ptsBtn.onclick = () => openHistory();
-      inner.appendChild(ptsBtn);
+      totBtn = mk('button', 'kxn-tot' + (lastTot < 0 ? ' neg' : '')); totBtn.type = 'button';
+      totBtn.setAttribute('aria-label', 'Total points — open points and transactions');
+      totN = mk('span', 'n', lastTot == null ? '–' : String(lastTot));
+      totBtn.append('💰', totN, mk('span', 'l', 'Total'));
+      totBtn.onclick = () => openHistory();
+      stkBtn = mk('button', 'kxn-stk' + (lastStreak ? ' on' : '')); stkBtn.type = 'button';
+      stkBtn.setAttribute('aria-label', 'Star Day streak and points rules');
+      stkN = mk('span', 'n', lastStreak == null ? '–' : String(lastStreak));
+      stkBtn.append('🔥', stkN, mk('span', 'l', 'day streak'));
+      stkBtn.onclick = () => openHistory({ rules: true });
+      inner.append(ptsBtn, totBtn, stkBtn);
       inner.appendChild(updBtn());
       const out = mk('button', 'kxn-out'); out.type = 'button'; out.innerHTML = '🚪<i>退出</i><span>Logout</span>';
       out.setAttribute('aria-label', '退出 Logout');
@@ -162,6 +203,7 @@
       inner.appendChild(updBtn());
     }
     bar.replaceChildren(inner);
+    paintPhone();
     if (s) refreshPoints();
   }
 
@@ -233,10 +275,65 @@
 
   async function refreshPoints() {
     if (!KX.session() || !ptsN) return;
-    const h = await KX.history(KX.dayKey());
-    if (!h) return;
-    if (lastPts != null && h.total > lastPts) { ptsBtn.classList.remove('bump'); void ptsBtn.offsetWidth; ptsBtn.classList.add('bump'); }
-    lastPts = h.total; ptsN.textContent = String(h.total);
+    const st = await KX.status();
+    if (!st) return;
+    countTo(ptsN, lastPts, st.today); countTo(totN, lastTot, st.total);
+    if (lastPts != null && st.today > lastPts && !flying) bump(ptsBtn);
+    lastPts = st.today; lastTot = st.total; lastStreak = st.streak || 0;
+    totBtn.classList.toggle('neg', st.total < 0);
+    stkN.textContent = String(lastStreak); stkBtn.classList.toggle('on', lastStreak > 0);
+    stkBtn.title = `Star Day streak: ${lastStreak} day${lastStreak === 1 ? '' : 's'}` + (st.today_star ? ' (today is a Star Day!)' : ' — get 4+ points in every app today');
+  }
+  function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** Animate a number from its old value to the new one. */
+  function countTo(el, from, to) {
+    if (!el) return;
+    if (from == null || from === to || reduced()) { el.textContent = String(to); return; }
+    const t0 = performance.now(), dur = Math.min(1200, 300 + Math.abs(to - from) * 40);
+    const tick = now => { const f = Math.min(1, (now - t0) / dur); const e = 1 - Math.pow(1 - f, 3); el.textContent = String(Math.round(from + (to - from) * e)); if (f < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+  /** A star (+points) flies from the middle of the screen to today's points; then today and total count up. */
+  function flyStar(points) {
+    if (!ptsBtn || !points) return;
+    const go = () => {
+      const to = ptsBtn.getBoundingClientRect();
+      const star = mk('div', 'kxn-star'); star.textContent = '⭐'; star.appendChild(mk('small', '', `+${points}`));
+      document.body.appendChild(star);
+      const sx = innerWidth / 2 - 30, sy = innerHeight / 2 - 20, ex = to.left + 8, ey = to.top + 6;
+      flying++;
+      const done = () => {
+        star.remove(); flying = Math.max(0, flying - 1);
+        const t = (lastPts || 0) + points, tt = (lastTot || 0) + points;
+        countTo(ptsN, lastPts, t); countTo(totN, lastTot, tt); lastPts = t; lastTot = tt; bump(ptsBtn); bump(totBtn);
+        totBtn.classList.toggle('neg', tt < 0);
+        setTimeout(refreshPoints, 1500);
+      };
+      if (reduced() || !star.animate) { done(); return; }
+      const a = star.animate([
+        { transform: `translate(${sx}px,${sy}px) scale(.4)`, opacity: 0 },
+        { transform: `translate(${sx}px,${sy - 40}px) scale(1.6)`, opacity: 1, offset: .25 },
+        { transform: `translate(${(sx + ex) / 2}px,${Math.min(sy, ey) - 60}px) scale(1.2) rotate(180deg)`, opacity: 1, offset: .65 },
+        { transform: `translate(${ex}px,${ey}px) scale(.5) rotate(360deg)`, opacity: .9 },
+      ], { duration: 1300, easing: 'cubic-bezier(.45,.05,.4,1)' });
+      a.onfinish = done;
+    };
+    if (lastPts == null) refreshPoints().then(go); else go();
+  }
+
+  /* ---------- no-phone reminder (雅格) ---------- */
+  const mins = hm => { const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
+  const ampm = hm => { const [h, m] = hm.split(':').map(Number); return `${(h % 12) || 12}:${pad(m)} ${h < 12 ? 'am' : 'pm'}`; };
+  function paintPhone() {
+    const s = KX.session(); const slots = s && KX.NO_PHONE && KX.NO_PHONE[s.kid.username];
+    if (!slots) { if (phone) { phone.remove(); phone = null; } return; }
+    if (!phone) { phone = mk('div', 'kxn-phone'); phone.setAttribute('role', 'note'); bar.after(phone); }
+    const d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+    const cur = slots.find(([a, b]) => mins(a) <= mins(b) ? now >= mins(a) && now < mins(b) : now >= mins(a) || now < mins(b));
+    phone.classList.toggle('now', !!cur);
+    phone.textContent = cur ? `📵 NO PHONE TIME now — until ${ampm(cur[1])}. Please hand in your phone.`
+      : `📵 Daily NO PHONE time: ${slots.map(([a, b]) => `${ampm(a)} – ${ampm(b)}`).join(' and ')}`;
   }
 
   /* ---------- points history ---------- */
@@ -250,6 +347,7 @@
     if (r.app === 'reading') return [d.stepName, d.title && `“${d.title}”`, d.date].filter(Boolean).join(' · ');
     if (r.app === 'jg2') return d.summary || '';
     if (r.app === 'kmgeo') return d.summary || '';
+    if (r.app === 'joshcomp') return [d.stepName, d.title && `“${d.title}”`, d.tries > 1 ? `${d.tries} tries` : '', d.date].filter(Boolean).join(' · ');
     if (r.app === 'kmexam') return d.summary || '';
     if (r.app === 'gridteen' || r.app === 'dropkid') return d.summary || '';
     if (r.app === 'bible') return [d.stepName, d.ref].filter(Boolean).join(' · ');
@@ -260,69 +358,50 @@
     return '';
   }
 
-  async function openHistory(startDay) {
+  function loadTx() {
+    if (window.KXTx) return Promise.resolve();
+    return new Promise((ok, bad) => { const sc = mk('script'); sc.src = ROOT + 'common/tx.js?v=' + WEB_VER; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); });
+  }
+  async function openHistory(opts = {}) {
     const s = KX.session(); if (!s) return;
-    let day = startDay || KX.dayKey();
-    const wrap = mk('div', 'kxp'); wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', '积分明细');
+    const wrap = mk('div', 'kxp'); wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Points and transactions');
     const card = mk('div', 'kxp-card'); wrap.appendChild(card);
     const hd = mk('div', 'kxp-hd');
-    const top = mk('div', 'kxp-top'); top.appendChild(mk('h2', '', '⭐ 积分明细 Points'));
-    const close = mk('button', '', '✕'); close.type = 'button'; close.setAttribute('aria-label', '关闭 Close'); top.appendChild(close);
+    const top = mk('div', 'kxp-top'); top.appendChild(mk('h2', '', '⭐ Points & Transactions'));
+    const close = mk('button', '', '✕'); close.type = 'button'; close.setAttribute('aria-label', 'Close'); top.appendChild(close);
     hd.appendChild(top);
-    hd.appendChild(mk('div', 'kxp-who', `得分人:${kidName(s.kid)} · ${s.kid.display_name} (@${s.kid.username})`));
-    const dayRow = mk('div', 'kxp-day');
-    const prev = mk('button', '', '‹'); prev.type = 'button'; prev.setAttribute('aria-label', '前一天');
-    const inp = mk('input'); inp.type = 'date'; inp.setAttribute('aria-label', '选择日期'); inp.max = KX.dayKey();
-    const next = mk('button', '', '›'); next.type = 'button'; next.setAttribute('aria-label', '后一天');
-    const tbtn = mk('button', '', '今天'); tbtn.type = 'button';
-    dayRow.append(prev, inp, next, tbtn); hd.appendChild(dayRow);
-    const sum = mk('div', 'kxp-sum'); hd.appendChild(sum);
+    hd.appendChild(mk('div', 'kxp-who', `${s.kid.display_name} · ${kidName(s.kid)}`));
+    const stats = mk('div', 'kxp-st'); hd.appendChild(stats);
+    const apps = mk('div', 'kxp-apps'); hd.appendChild(apps);
+    const rules = mk('details', 'kxp-rules'); rules.open = !!opts.rules;
+    rules.appendChild(mk('summary', '', '📜 How points, Star Days and streaks work'));
+    const ul = mk('ul'); KX.RULES.text.forEach(t => ul.appendChild(mk('li', '', t))); rules.appendChild(ul);
+    hd.appendChild(rules);
     card.appendChild(hd);
     const list = mk('div', 'kxp-list'); card.appendChild(list);
-    card.appendChild(mk('div', 'kxp-note', '拼音:每做对 1 题 = 1 分 · 右脑:每完成 1 个游戏 = 3 分 · 每日阅读:每一步第一次完成时得分'));
     document.body.appendChild(wrap);
     const lastFocus = document.activeElement;
     close.focus();
-
     const shut = () => { wrap.remove(); document.removeEventListener('keydown', onKey); lastFocus && lastFocus.focus && lastFocus.focus(); };
     const onKey = e => { if (e.key === 'Escape') shut(); };
     document.addEventListener('keydown', onKey);
     close.onclick = shut;
     wrap.addEventListener('click', e => { if (e.target === wrap) shut(); });
 
-    async function load() {
-      inp.value = day;
-      next.disabled = day >= KX.dayKey();
-      sum.replaceChildren(mk('span', 'kxp-d', '加载中… Loading…'));
-      list.replaceChildren();
-      const h = await KX.history(day);
-      if (!h || inp.value !== day) return;
-      sum.replaceChildren();
-      const tot = mk('span', 'kxp-total', String(h.total)); sum.append(tot, mk('span', '', ` 分 · ${fmtDay(day)}`));
-      const per = {};
-      h.rows.forEach(r => { per[r.app] = (per[r.app] || 0) + r.points; });
-      Object.keys(per).forEach(a => { const app = KX.appById(a); sum.appendChild(mk('span', 'kxp-chip', `${app ? app.emoji + ' ' + app.name : a} ${per[a]} 分`)); });
-      if (h.offline) list.appendChild(mk('div', 'kxp-empty', '现在连不上网络,只显示这台设备上还没上传的成绩。'));
-      if (!h.rows.length) { list.appendChild(mk('div', 'kxp-empty', day === KX.dayKey() ? '今天还没有得分,快去练习吧!💪' : '这一天没有得分记录。')); return; }
-      h.rows.forEach(r => {
-        const app = KX.appById(r.app);
-        const row = mk('div', 'kxp-row');
-        const t = r.created_at ? new Date(r.created_at) : null;
-        row.appendChild(mk('div', 'kxp-t', t ? `${pad(t.getHours())}:${pad(t.getMinutes())}` : '--:--'));
-        const mid = mk('div');
-        const an = mk('div', 'kxp-app', `${app ? app.emoji + ' ' + app.name : r.app} `);
-        an.appendChild(mk('span', 'kxp-d', APP_EN[r.app] || ''));
-        if (r.pending) an.appendChild(mk('span', 'kxp-wait', '等待上传'));
-        mid.append(an, mk('div', 'kxp-d', describe(r)));
-        row.append(mid, mk('div', 'kxp-p', `+${r.points}`));
-        list.appendChild(row);
+    function paintStatus(st) {
+      if (!st) return;
+      const cell = (l, v, neg) => { const d = mk('div'); d.append(mk('small', '', l), mk('b', neg ? 'neg' : '', v)); return d; };
+      stats.replaceChildren(cell('Today', String(st.today), st.today < 0), cell('Total', String(st.total), st.total < 0),
+        cell('🔥 Star Days', `${st.streak || 0}`), cell('📔 Journal', `${st.journal_streak || 0}`));
+      apps.replaceChildren();
+      (st.apps || []).forEach(a => {
+        const app = KX.appById(a.app); const nm = app ? `${app.emoji} ${APP_EN[a.app] || app.name}` : a.app;
+        apps.appendChild(mk('span', a.points >= KX.RULES.starMin ? 'ok' : a.points === 0 ? 'zero' : '', `${nm} ${a.points >= KX.RULES.starMin ? '✓' : a.points + '/' + KX.RULES.starMin}`));
       });
+      apps.appendChild(mk('span', st.today_star ? 'ok' : '', st.today_star ? '🌟 Today is a Star Day!' : '🌟 4+ points in every app = Star Day (+20)'));
     }
-    prev.onclick = () => { day = shift(day, -1); load(); };
-    next.onclick = () => { if (day < KX.dayKey()) { day = shift(day, 1); load(); } };
-    tbtn.onclick = () => { day = KX.dayKey(); load(); };
-    inp.onchange = () => { if (inp.value) { day = inp.value > KX.dayKey() ? KX.dayKey() : inp.value; load(); } };
-    load();
+    try { await loadTx(); } catch (e) { list.appendChild(mk('div', 'kxp-empty', 'Could not load — check the internet connection.')); return; }
+    KXTx.mount(list, { mode: opts.mode || 'day', load: (from, to) => KX.transactions(from, to), onLoaded: res => paintStatus(res && res.status) });
   }
 
   // Installable web app: register the service worker (https or localhost only; not inside the Mac app).
@@ -330,7 +409,7 @@
     window.addEventListener('load', () => navigator.serviceWorker.register(ROOT + 'sw.js', { scope: ROOT }).catch(() => {}));
   }
 
-  const KXNav = { render, refreshPoints, openHistory, guard: null, HOME };
+  const KXNav = { render, refreshPoints, openHistory, flyStar, guard: null, HOME };
   window.KXNav = KXNav;
   if (document.body) build(); else document.addEventListener('DOMContentLoaded', build);
 })();

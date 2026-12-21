@@ -82,6 +82,31 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .games .sw{min-height:42px}
 .saved{font-size:13px;color:var(--green);font-weight:700;min-height:18px}
 .saved.err{color:var(--red)}
+.res .p.neg{color:var(--red)}
+.pts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:22px}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat div{background:#f8f6ef;border-radius:12px;padding:10px;text-align:center}
+.stat small{display:block;color:var(--muted);font-weight:700;font-size:12px}
+.stat b{font:800 24px "Inter Tight",sans-serif}
+.stat .neg{color:var(--red)}
+.adj{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;background:#fcfbf7}
+.adj-kinds{display:flex;gap:6px;flex-wrap:wrap}
+.adj-kinds button{min-height:42px;border-radius:10px;border:1px solid var(--line);padding:0 14px;font:800 15px Inter,sans-serif;cursor:pointer;background:#fff}
+.adj-kinds button.on.reward{background:#2f7d32;color:#fff;border-color:#2f7d32}
+.adj-kinds button.on.deduct{background:var(--red);color:#fff;border-color:var(--red)}
+.adj-kinds button.on.redeem{background:#3f6fb5;color:#fff;border-color:#3f6fb5}
+.adj-cats{display:flex;flex-wrap:wrap;gap:6px}
+.adj-cats button{min-height:38px;border-radius:999px;border:1px solid var(--line);padding:0 12px;font:700 14px Inter,sans-serif;cursor:pointer;background:#fff}
+.adj-cats button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.adj-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.adj-row label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+.adj-row input{height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font:700 16px Inter,sans-serif;background:#fff;width:140px}
+.adj-row input.note{width:min(320px,100%)}
+.adj-prev{font:800 22px "Inter Tight",sans-serif}
+.adj-prev.neg{color:var(--red)}.adj-prev.pos{color:var(--green)}
+.btn.go{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.rules{font-size:14px;color:var(--muted)}.rules ul{margin:6px 0 0;padding-left:18px}
 @media (prefers-reduced-motion:no-preference){.bars i{transition:height .4s}}
 @media (max-width:640px){header{padding:20px 14px 16px}main{padding:16px 12px 40px;gap:16px}.kid,.week{padding:16px}.big b{font-size:28px}.big{gap:12px}.res{grid-template-columns:64px minmax(0,1fr) auto}}
 </style>
@@ -94,6 +119,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
     <p>See what Joshua and Jacob practised each day, choose their apps and settings, and send the score to WhatsApp.</p>
     <nav class="tabs" aria-label="Sections">
       <button id="tResults" class="on" aria-pressed="true">📊 Results</button>
+      <button id="tPoints" aria-pressed="false">💰 Points &amp; Transactions</button>
       <button id="tSettings" aria-pressed="false">⚙️ Apps &amp; Settings</button>
     </nav>
     <div class="bar" id="dayBar">
@@ -107,6 +133,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 </header>
 <main>
   <section class="kids" id="settings" hidden></section>
+  <section class="pts-grid" id="points" hidden></section>
   <section class="kids" id="kids"></section>
   <section class="week" id="weekSec">
     <h2>Points in the last 7 days</h2>
@@ -118,6 +145,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 
 <script src="../common/config.js"></script>
 <script src="../common/api.js"></script>
+<script src="../common/tx.js"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -126,7 +154,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 {
   const $ = s => document.querySelector(s);
   const COLORS = ['#3e8e2e', '#3f6fb5', '#c98a00', '#b23a3a'];
-  const APPN = { pinyin: 'Pinyin Practice', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', jcomp: 'Jacob Daily Comprehension', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读', mathmine: 'Speed Math Mine', bible: 'Jacob Daily Bible', gridteen: 'Gravity Grid', dropkid: 'Rainbow Block Drop', kmexam: 'Kongming Exam Papers', kmgeo: 'World Explorer', jg2: 'Jacob G2 Revision' };
+  const APPN = { pinyin: 'Pinyin Practice', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', jcomp: 'Jacob Daily Comprehension', joshcomp: 'Joshua Comprehension', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读', mathmine: 'Speed Math Mine', bible: 'Jacob Daily Bible', gridteen: 'Gravity Grid', dropkid: 'Rainbow Block Drop', kmexam: 'Kongming Exam Papers', kmgeo: 'World Explorer', jg2: 'Jacob SSP S3-S4 Studies', journal: 'Daily Journal' };
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const back = n => { const d = new Date(); d.setDate(d.getDate() - n); return KX.dayKey(d); };
   const pretty = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
@@ -134,9 +162,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#demo').hidden = KX.LIVE;
   $('#day').value = day;
 
-  function summary(kid, rows) {
+  function summary(kid, rows, led = [], total = 0, st = null) {
     const first = kid.display_name.split(' ')[0];
-    const pts = rows.reduce((s, r) => s + r.points, 0);
+    const pts = rows.reduce((s, r) => s + r.points, 0) + led.reduce((s, r) => s + r.points, 0);
     const lines = [`⭐ ${first} (${kid.chinese_name}) — ${pretty(day)}: ${pts} point${pts === 1 ? '' : 's'}`];
     const py = rows.filter(r => r.app === 'pinyin');
     if (py.length) lines.push(`🔤 Pinyin: ${py.length} round${py.length > 1 ? 's' : ''} (${py.map(r => `${r.correct}/${r.total}`).join(', ')}) → ${py.reduce((s, r) => s + r.points, 0)} pts`);
@@ -161,6 +189,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     }
     const g2 = rows.filter(r => r.app === 'jg2');
     if (g2.length) lines.push(`🎓 G2 Revision: ${g2.map(r => (r.detail && r.detail.summary) || '').join(', ')} → ${g2.reduce((s, r) => s + r.points, 0)} pts`);
+    const jo = rows.filter(r => r.app === 'joshcomp');
+    if (jo.length) {
+      const titles = [...new Set(jo.map(r => r.detail && r.detail.title).filter(Boolean))];
+      lines.push(`📖 Joshua Comprehension${titles.length ? ` “${titles.join('”, “')}”` : ''}: ${jo.map(r => (r.detail && r.detail.stepName) || 'step').join(', ')} → ${jo.reduce((s, r) => s + r.points, 0)} pts`);
+    }
     const ge = rows.filter(r => r.app === 'kmgeo');
     if (ge.length) lines.push(`🌍 World Explorer: ${ge.map(r => (r.detail && r.detail.summary) || '').join(', ')} → ${ge.reduce((s, r) => s + r.points, 0)} pts`);
     const ex = rows.filter(r => r.app === 'kmexam');
@@ -174,6 +207,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     }
     const mm = rows.filter(r => r.app === 'mathmine');
     if (mm.length) lines.push(`⛏️ Speed Math: ${mm.map(r => { const d = r.detail || {}; return `${d.mission || 'tunnel'} (${r.correct}/${r.total}, ${d.avg || '?'} s)`; }).join(', ')} → ${mm.reduce((s, r) => s + r.points, 0)} pts`);
+    const jn = rows.filter(r => r.app === 'journal');
+    if (jn.length) lines.push(`📔 Journal: ${(jn[0].detail && jn[0].detail.words) || jn[0].correct} words → ${jn.reduce((s, r) => s + r.points, 0)} pts`);
+    led.forEach(r => { const [t, d] = KXTx.describe(r); lines.push(`${t}${d ? ` (${d})` : ''}: ${KXTx.signed(r.points)}`); });
+    lines.push(`💰 Total points: ${total}` + (st && st.streak ? ` · 🔥 ${st.streak}-day Star Day streak` : ''));
     if (!rows.length) lines.push('No practice yet today — let’s go! 💪');
     else lines.push(pts >= 50 ? 'Amazing work! 🎉' : 'Great job, keep going! 👍');
     return lines.join('\n');
@@ -196,6 +233,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       return [d.stepName, d.title && `“${d.title}” (${d.date})`, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : ''), r.total ? `${r.correct}/${r.total}` : ''].filter(Boolean).join(' · ');
     }
     if (r.app === 'jg2') { const d = r.detail || {}; return [d.summary, d.minutes ? `${d.minutes} min` : ''].filter(Boolean).join(' · '); }
+    if (r.app === 'joshcomp') {
+      const d = r.detail || {};
+      return [d.stepName, d.title && `“${d.title}” (${d.date}, GE ${d.level})`, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : ''), r.total ? `${r.correct}/${r.total}` : '', d.checkedBy === 'ai' ? 'written answers checked by AI' : d.checkedBy === 'offline' ? 'written answers checked offline' : ''].filter(Boolean).join(' · ');
+    }
     if (r.app === 'kmgeo') { const d = r.detail || {}; return [d.summary, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : '')].filter(Boolean).join(' · '); }
     if (r.app === 'kmexam') { const d = r.detail || {}; return [d.summary, d.minutes ? `${d.minutes} min` : '', d.retake ? 'retake' : ''].filter(Boolean).join(' · '); }
     if (r.app === 'gridteen' || r.app === 'dropkid') return (r.detail && r.detail.summary) || '';
@@ -221,7 +262,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const box = $('#kids'); box.innerHTML = '';
     data.kids.forEach((kid, ki) => {
       const rows = data.results.filter(r => r.username === kid.username && r.day === day);
-      const pts = rows.reduce((s, r) => s + r.points, 0);
+      const led = (data.ledger || []).filter(r => r.username === kid.username && r.day === day);
+      const pts = rows.reduce((s, r) => s + r.points, 0) + led.reduce((s, r) => s + r.points, 0);
       const c = mk('article', 'kid');
       const h = mk('div', 'kid-h');
       const nm = mk('div'); nm.appendChild(mk('h2', '', kid.display_name)); nm.appendChild(mk('div', 'cn', kid.chinese_name + ' · @' + kid.username));
@@ -233,7 +275,14 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       // results
       const rl = mk('div'); rl.appendChild(mk('h3', '', `Practice on ${pretty(day)}`));
       const list = mk('div', 'list');
-      if (!rows.length) list.appendChild(mk('div', 'empty', 'Nothing yet on this day.'));
+      if (!rows.length && !led.length) list.appendChild(mk('div', 'empty', 'Nothing yet on this day.'));
+      led.slice().reverse().forEach(r => {
+        const row = mk('div', 'res'); const [title, desc] = KXTx.describe(r);
+        row.appendChild(mk('div', 't', ['bonus', 'penalty', 'streak'].includes(r.kind) ? 'day end' : new Date(r.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
+        const mid = mk('div'); mid.appendChild(mk('div', '', title)); if (desc) mid.appendChild(mk('div', 'd', desc));
+        row.append(mid, mk('div', 'p' + (r.points < 0 ? ' neg' : ''), KXTx.signed(r.points)));
+        list.appendChild(row);
+      });
       rows.slice().reverse().forEach(r => {
         const row = mk('div', 'res');
         row.appendChild(mk('div', 't', new Date(r.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
@@ -245,7 +294,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
       // WhatsApp
       const wa = mk('div', 'wa'); wa.appendChild(mk('h3', '', 'WhatsApp message'));
-      const ta = mk('textarea'); ta.value = summary(kid, rows); ta.setAttribute('aria-label', `WhatsApp message for ${kid.display_name}`);
+      const ta = mk('textarea'); ta.value = summary(kid, rows, led, data.totals[kid.username] || 0, (data.status || {})[kid.username]); ta.setAttribute('aria-label', `WhatsApp message for ${kid.display_name}`);
       const btns = mk('div', 'btns');
       const copy = mk('button', 'btn', 'Copy');
       copy.onclick = async () => { try { await navigator.clipboard.writeText(ta.value); copy.textContent = 'Copied ✓'; } catch (e) { ta.select(); copy.textContent = 'Press ⌘C'; } setTimeout(() => { copy.textContent = 'Copy'; }, 2000); };
@@ -258,14 +307,15 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
     // 7-day chart
     const days = [...Array(7)].map((_, n) => back(6 - n));
-    const per = days.map(d => data.kids.map(k => data.results.filter(r => r.username === k.username && r.day === d).reduce((s, r) => s + r.points, 0)));
+    const per = days.map(d => data.kids.map(k => data.results.filter(r => r.username === k.username && r.day === d).reduce((s, r) => s + r.points, 0)
+      + (data.ledger || []).filter(r => r.username === k.username && r.day === d).reduce((s, r) => s + r.points, 0)));
     const max = Math.max(10, ...per.flat());
     $('#legend').innerHTML = '';
     data.kids.forEach((k, i) => { const s = mk('span', '', `${k.display_name.split(' ')[0]} ${k.chinese_name}`); s.style.setProperty('--c', COLORS[i % 4]); $('#legend').appendChild(s); });
     const wk = $('#wk'); wk.innerHTML = '';
     days.forEach((d, di) => {
       const col = mk('div', 'wd'); const bars = mk('div', 'bars');
-      per[di].forEach((v, i) => { const b = mk('i'); b.style.height = `${v / max * 100}%`; b.style.background = COLORS[i % 4]; b.title = `${data.kids[i].display_name}: ${v}`; bars.appendChild(b); });
+      per[di].forEach((v, i) => { const b = mk('i'); b.style.height = `${Math.max(0, v) / max * 100}%`; b.style.background = COLORS[i % 4]; b.title = `${data.kids[i].display_name}: ${v}`; bars.appendChild(b); });
       col.appendChild(bars); col.appendChild(mk('b', '', per[di].join(' · ')));
       col.appendChild(mk('small', '', di === 6 ? 'Today' : pretty(d).split(' ')[0]));
       wk.appendChild(col);
@@ -370,17 +420,104 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     });
   }
 
+  /* ---------- Points & Transactions ---------- */
+  function renderPoints() {
+    const box = $('#points'); box.innerHTML = '';
+    data.kids.forEach(kid => {
+      const first = kid.display_name.split(' ')[0];
+      const c = mk('article', 'kid');
+      const h = mk('div', 'kid-h'); const nm = mk('div'); nm.appendChild(mk('h2', '', kid.display_name)); nm.appendChild(mk('div', 'cn', kid.chinese_name + ' · @' + kid.username));
+      h.appendChild(nm); c.appendChild(h);
+      const stat = mk('div', 'stat'); c.appendChild(stat);
+      const paintStat = st => {
+        if (!st) return;
+        const cell = (l, v) => { const d = mk('div'); d.append(mk('small', '', l), mk('b', v < 0 ? 'neg' : '', String(v))); return d; };
+        stat.replaceChildren(cell('Total', st.total), cell('Today', st.today), cell('🔥 Star Day streak', st.streak || 0), cell('📔 Journal streak', st.journal_streak || 0));
+      };
+      paintStat((data.status || {})[kid.username]);
+
+      // add / deduct / redeem
+      const adj = mk('div', 'adj'); adj.appendChild(mk('h3', '', `Add or take away points for ${first}`));
+      const kinds = mk('div', 'adj-kinds'); const cats = mk('div', 'adj-cats');
+      const row = mk('div', 'adj-row');
+      const amtL = mk('label'); const amtT = mk('span'); const amt = mk('input'); amt.type = 'number'; amt.min = '0'; amt.step = 'any'; amt.inputMode = 'decimal'; amtL.append(amtT, amt);
+      const noteL = mk('label'); const note = mk('input'); note.className = 'note'; note.maxLength = 300; note.placeholder = 'Note (optional), e.g. “Maths test 95”'; noteL.append(mk('span', '', 'Note'), note);
+      const dayL = mk('label'); const dIn = mk('input'); dIn.type = 'date'; dIn.value = KX.dayKey(); dIn.max = KX.dayKey(); dayL.append(mk('span', '', 'Date'), dIn);
+      row.append(amtL, noteL, dayL);
+      const foot = mk('div', 'adj-row'); const prev = mk('div', 'adj-prev'); const save = mk('button', 'btn go', 'Save'); save.type = 'button';
+      const msg = mk('div', 'saved'); msg.setAttribute('role', 'status');
+      foot.append(prev, save);
+      adj.append(kinds, cats, row, foot, msg);
+      c.appendChild(adj);
+      const KL = { reward: '🎁 Reward (+)', deduct: '➖ Deduct (−)', redeem: '💵 Redeem (cash / screen time)' };
+      let kind = 'reward', cat = KX.ADJUST.reward[0];
+      const pointsOf = () => { const v = parseFloat(amt.value); if (!(v > 0)) return 0; return cat.per ? Math.ceil(v * cat.per) : Math.round(v); };
+      function paintForm() {
+        kinds.replaceChildren(); cats.replaceChildren();
+        Object.keys(KL).forEach(k => { const b = mk('button', k + (k === kind ? ' on' : ''), KL[k]); b.type = 'button'; b.setAttribute('aria-pressed', String(k === kind)); b.onclick = () => { kind = k; cat = KX.ADJUST[k][0]; amt.value = ''; paintForm(); }; kinds.appendChild(b); });
+        KX.ADJUST[kind].forEach(x => { const b = mk('button', x === cat ? 'on' : '', x.label); b.type = 'button'; b.setAttribute('aria-pressed', String(x === cat)); b.onclick = () => { cat = x; amt.value = ''; paintForm(); }; cats.appendChild(b); });
+        amtT.textContent = cat.unit === '$' ? 'Dollars ($)' : cat.unit === 'km' ? 'Kilometres' : cat.unit === 'minutes' ? 'Minutes' : 'Points';
+        amt.placeholder = cat.unit === '$' ? 'e.g. 5' : cat.unit === 'km' ? 'e.g. 3' : cat.unit === 'minutes' ? 'e.g. 30' : 'e.g. 20';
+        paintPrev();
+      }
+      function paintPrev() {
+        const p = pointsOf(); const sign = kind === 'reward' ? 1 : -1;
+        prev.className = 'adj-prev ' + (p ? (sign > 0 ? 'pos' : 'neg') : '');
+        prev.textContent = p ? `${sign > 0 ? '+' : '−'}${p} points` + (cat.unit === '$' ? ` for $${amt.value}` : cat.unit === 'km' ? ` for ${amt.value} km` : cat.unit === 'minutes' ? ` for ${amt.value} min` : '') : 'Enter an amount';
+        save.disabled = !p;
+      }
+      amt.oninput = paintPrev;
+      save.onclick = async () => {
+        const p = pointsOf(); if (!p) return;
+        const st = (data.status || {})[kid.username];
+        if (kind === 'redeem' && st && st.total - p < 0 && !confirm(`${first} has ${st.total} points. Redeeming ${p} points makes the total ${st.total - p}. Continue?`)) return;
+        save.disabled = true; msg.className = 'saved'; msg.textContent = 'Saving…';
+        const detail = cat.unit ? { amount: parseFloat(amt.value), unit: cat.unit } : {};
+        try {
+          await KX.parentAdjust(kid.username, kind, cat.id, p, note.value.trim(), dIn.value || KX.dayKey(), detail);
+          msg.textContent = `Saved ✓ ${kind === 'reward' ? '+' : '−'}${p} points for ${first} (${cat.label.replace(/ \(.*\)$/, '')}).`;
+          amt.value = ''; note.value = ''; paintPrev();
+          txc.reload();
+        } catch (e) {
+          console.error(e); msg.className = 'saved err';
+          msg.textContent = /parent_adjust|404|PGRST/.test(String(e)) ? 'Not saved: the database needs “update_4_points.sql”.' : 'Not saved — check the connection.';
+          save.disabled = false;
+        }
+      };
+      paintForm();
+
+      const tx = mk('div'); tx.appendChild(mk('h3', '', `${first}'s transactions`));
+      const txBox = mk('div'); tx.appendChild(txBox); c.appendChild(tx);
+      const txc = KXTx.mount(txBox, {
+        mode: 'recent',
+        load: (from, to) => KX.parentTransactions(kid.username, from, to),
+        onLoaded: res => { if (res && res.status) { (data.status = data.status || {})[kid.username] = res.status; paintStat(res.status); } },
+        onDelete: r => KX.parentDeleteAdjust(r.id),
+      });
+      box.appendChild(c);
+    });
+    const rl = mk('article', 'kid');
+    rl.appendChild(mk('h3', '', 'How points work (the children see the same rules)'));
+    const ul = mk('ul'); ul.className = 'rules'; KX.RULES.text.forEach(t => ul.appendChild(mk('li', '', t))); rl.appendChild(ul);
+    rl.appendChild(mk('p', 'note', 'Bonuses, missed-app points and streaks are worked out automatically after each day ends (from 22 Dec 2026). Every assigned app counts, so unassign an app the child has finished (for example all World Explorer lessons) to avoid daily missed-app points.'));
+    box.appendChild(rl);
+  }
+
   let tab = 'results';
   function showTab(t) {
     tab = t;
     $('#tResults').classList.toggle('on', t === 'results'); $('#tResults').setAttribute('aria-pressed', t === 'results');
     $('#tSettings').classList.toggle('on', t === 'settings'); $('#tSettings').setAttribute('aria-pressed', t === 'settings');
+    $('#tPoints').classList.toggle('on', t === 'points'); $('#tPoints').setAttribute('aria-pressed', t === 'points');
     $('#kids').hidden = $('#weekSec').hidden = $('#dayBar').hidden = t !== 'results';
     $('#settings').hidden = t !== 'settings';
+    $('#points').hidden = t !== 'points';
     if (t === 'settings' && data) renderSettings();
+    if (t === 'points' && data) renderPoints();
   }
   $('#tResults').onclick = () => showTab('results');
   $('#tSettings').onclick = () => showTab('settings');
+  $('#tPoints').onclick = () => showTab('points');
 
   function status(t) { $('#status').textContent = t; }
   async function load() {
@@ -389,6 +526,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     try {
       data = await KX.parentOverview(from, [KX.dayKey(), day].sort()[1]);
       render();
+      if (tab === 'points' && !$('#points').children.length) renderPoints();
       status(`Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
     } catch (e) { console.error(e); status('Could not load — check the internet connection and the Supabase settings.'); }
   }
@@ -401,7 +539,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   $('#bRefresh').onclick = load;
-  setInterval(() => { if (!document.hidden) load(); }, 60000);
+  setInterval(() => { if (!document.hidden && tab === 'results') load(); }, 60000);
   load();
 }
 </script>

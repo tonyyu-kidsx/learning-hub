@@ -18,6 +18,8 @@
     { id: 'cnreading', name: '孔明一二年级每日一读', en: '听故事 · 朗读 · 词语 · 拼音 · 阅读理解', emoji: '📗',
       path: 'apps/cnreading/index.html', desc: '每天一个中文故事:先听,再读,再做 3 个练习', color: '#9b3d6b',
       only: ['joshuagao'] },
+    { id: 'joshcomp', name: 'Joshua Comprehension', en: 'Read · 6 choose + 2 write', emoji: '📖', path: 'apps/joshcomp/index.html',
+      desc: 'One story a day: read it, then answer 8 questions (2 in your own words)', color: '#d9682b', only: ['joshuagao'] },
     { id: 'rbteen', name: '雅格右脑开发', en: 'Right-Brain Training · Level up', emoji: '🧠', path: 'apps/rbteen/index.html',
       desc: '7 brain games that get harder as you improve · 3 points per game', color: '#2F5FA8', only: ['jacobgao'] },
     { id: 'jcomp', name: 'Jacob Daily Comprehension', en: 'Read · 8 questions', emoji: '📰', path: 'apps/jcomp/index.html',
@@ -28,8 +30,10 @@
       desc: '3 levels × 3 minutes, faster each time · beat all 3 for 10 points', color: '#3b2f8f', only: ['jacobgao'] },
     { id: 'dropkid', name: 'Rainbow Block Drop', en: 'Falling blocks · 3 levels', emoji: '🌈', path: 'apps/blockdrop/index.html?g=kid',
       desc: '3 levels × 3 minutes · beat all 3 for 10 points', color: '#e0457f', only: ['joshuagao'] },
-    { id: 'jg2', name: 'Jacob G2 Revision', en: 'Sec 3 & 4 G2 · 5 subjects', emoji: '🎓', path: 'apps/jg2/index.html',
+    { id: 'jg2', name: 'Jacob SSP S3-S4 Studies', en: 'Sec 3 & 4 · 5 subjects', emoji: '🎓', path: 'apps/jg2/index.html',
       desc: 'Syllabus-aligned notes and MCQs: English, Maths, Science, Humanities, NFS · review and mock tests', color: '#3b3f9e', only: ['jacobgao'] },
+    { id: 'journal', name: 'Daily Journal', en: 'Write every day · 10 points', emoji: '📔', path: 'apps/journal/index.html',
+      desc: 'Write about your day · read and edit old entries', color: '#8a5cc2', only: ['joshuagao', 'jacobgao'] },
     { id: 'kmgeo', name: 'World Explorer', en: 'Geography · 12 lessons', emoji: '🌍', path: 'apps/kmgeo/index.html',
       desc: 'Learn about our world, lesson by lesson · listen, read, then 8 quiz questions', color: '#0b7a75', only: ['joshuagao'] },
     { id: 'kmexam', name: 'Kongming Exam Papers', en: 'P2 Maths · English · 高级华文', emoji: '📝', path: 'apps/kmexam/index.html',
@@ -50,8 +54,47 @@
   ];
   /** Steps of a Jacob Daily Comprehension lesson and the points each earns (once per lesson). */
   const JCOMP_STEPS = [{ id: 'read', en: 'Read', points: 2 }, { id: 'comp', en: 'Comprehension', points: 8 }];
+  const JOSHCOMP_STEPS = [{ id: 'read', en: 'Read', points: 2 }, { id: 'comp', en: 'Questions', points: 8 }];
   /** Steps of a Jacob Daily Bible chapter and the points each earns (once per chapter). */
   const BIBLE_STEPS = [{ id: 'pray', en: 'Prayer', points: 2 }, { id: 'read', en: 'Read', points: 3 }, { id: 'comp', en: 'Questions', points: 8 }];
+  /** Points rules (the database applies them: supabase/update_4_points.sql). */
+  const RULES = {
+    start: '2026-12-22', starMin: 4, starBonus: 20, missed: -2,
+    streak: [[3, 10], [7, 30], [14, 50], [30, 100]], streakEvery: [30, 100],      // Star Day streak rewards
+    journalEvery: [[7, 15], [30, 50]],                                             // journal streak: every 7th day +15, every 30th +50
+    text: [
+      '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
+      '🌟 Star Day: every one of your apps gets 4 or more points in a day → +20 bonus.',
+      '⚠️ Missed app: an app with 0 points in a day → −2 for that app (no points at all → −2 × number of apps).',
+      '🔥 Star Day streak (Star Days in a row): day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
+      '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
+      '🎁 Mum and Dad can add reward points or take points away.',
+      '💵 Spend points: 10 points = $1 · 1 point = 2 minutes of screen time.',
+      '🧮 Bonuses, missed-app points and streaks are added after each day ends. Your total can go below zero.',
+    ],
+  };
+  const JOURNAL_MIN = { jacobgao: 80, joshuagao: 30 };
+  /** Daily no-phone times (24-hour clock) shown in the top bar. */
+  const NO_PHONE = { jacobgao: [['14:00', '17:15'], ['21:50', '07:00']] };
+  /** What parents can add or take away on the parent page. */
+  const ADJUST = {
+    reward: [
+      { id: 'exam', label: 'Good exam result' }, { id: 'mustdo', label: 'Daily must-do list' },
+      { id: 'competition', label: 'Good competition result' }, { id: 'selflearn', label: 'Learned something new on his own' },
+      { id: 'chores', label: 'Housework / chores' }, { id: 'piano', label: 'Piano practice' },
+      { id: 'reading', label: 'Reading books' }, { id: 'rubik', label: "Rubik's cube" },
+      { id: 'mumclass', label: 'Class with Mum' }, { id: 'cycling', label: 'Cycling (1 km = 10 points)', unit: 'km', per: 10 },
+      { id: 'other', label: 'Other' },
+    ],
+    deduct: [
+      { id: 'rude', label: 'Shouting or rude to Mum or Dad' }, { id: 'phone', label: 'Phone not handed in on time' },
+      { id: 'absent', label: 'Missed a class or training' }, { id: 'other', label: 'Other' },
+    ],
+    redeem: [
+      { id: 'cash', label: 'Cash ($1 = 10 points)', unit: '$', per: 10 },
+      { id: 'screen', label: 'Screen time (2 minutes = 1 point)', unit: 'minutes', per: 0.5 },
+    ],
+  };
   /** Apps a parent may give this child (some apps are for one child only). */
   const appsFor = username => APPS.filter(a => !a.only || a.only.includes(username))
     .map(a => (a.names && a.names[username]) ? Object.assign({}, a, { name: a.names[username] }) : a);
@@ -105,11 +148,63 @@
     const db = ls.get(DEMO, null);
     if (db) return db;
     const seed = { kids: [
-      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'kmexam', 'kmgeo'] },
-      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'jg2'] },
-    ], sessions: {}, results: [] };
+      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'kmexam', 'kmgeo', 'joshcomp', 'journal'] },
+      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'jg2', 'journal'] },
+    ], sessions: {}, results: [], ledger: [], settled: {}, journal: [] };
     ls.set(DEMO, seed);
     return seed;
+  }
+  const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); const t = new Date(y, m - 1, d + n); return dayKey(t); };
+  const countWords = t => (String(t || '').match(/[\u4e00-\u9fff]|[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
+  /* Demo copy of the database's daily settling (same rules as supabase/update_4_points.sql). */
+  function demoSettle(db, k) {
+    db.ledger = db.ledger || []; db.settled = db.settled || {}; db.journal = db.journal || [];
+    const add = row => { if (row.sys_key && db.ledger.some(x => x.sys_key === row.sys_key)) return; db.ledger.push(Object.assign({ id: db.ledger.length + 1, detail: {}, note: '', created_at: new Date().toISOString() }, row, { username: k.username })); };
+    const pts = (d, a) => db.results.filter(r => r.username === k.username && r.day === d && r.app === a).reduce((s, r) => s + r.points, 0);
+    const star = d => db.ledger.some(x => x.sys_key === `bonus:${k.username}:${d}`);
+    const jday = d => db.journal.some(j => j.username === k.username && j.day === d);
+    for (let d = RULES.start; d < dayKey(); d = addDays(d, 1)) {
+      const sk = `${k.username}:${d}`; if (db.settled[sk]) continue;
+      if (k.apps.length) {
+        let low = 0;
+        k.apps.forEach(a => { const p = pts(d, a); if (p < RULES.starMin) low++; if (p === 0) add({ day: d, kind: 'penalty', category: a, points: RULES.missed, note: 'No points in this app', sys_key: `pen:${sk}:${a}` }); });
+        if (!low) {
+          add({ day: d, kind: 'bonus', category: 'starday', points: RULES.starBonus, note: 'Star Day: every app 4+ points', sys_key: `bonus:${sk}` });
+          let s = 0; while (star(addDays(d, -s))) s++;
+          const hit = RULES.streak.find(x => x[0] === s); const rw = hit ? hit[1] : (s > 30 && s % 30 === 0 ? RULES.streakEvery[1] : 0);
+          if (rw) add({ day: d, kind: 'streak', category: 'starday', points: rw, note: `${s}-day Star Day streak`, detail: { days: s }, sys_key: `streak:${sk}` });
+        }
+      }
+      if (k.apps.includes('journal') && jday(d)) {
+        let s = 0; while (jday(addDays(d, -s))) s++;
+        const rw = RULES.journalEvery.reduce((t, [n, p]) => t + (s % n === 0 ? p : 0), 0);
+        if (rw) add({ day: d, kind: 'streak', category: 'journal', points: rw, note: `${s}-day journal streak`, detail: { days: s }, sys_key: `jstreak:${sk}` });
+      }
+      db.settled[sk] = true;
+    }
+  }
+  function demoStatus(db, k, day) {
+    demoSettle(db, k); ls.set(DEMO, db);
+    const mine = db.results.filter(r => r.username === k.username), led = db.ledger.filter(x => x.username === k.username);
+    const apps = k.apps.map(a => ({ app: a, points: mine.filter(r => r.day === day && r.app === a).reduce((s, r) => s + r.points, 0) }));
+    const todayStar = apps.length > 0 && apps.every(a => a.points >= RULES.starMin);
+    const star = d => led.some(x => x.sys_key === `bonus:${k.username}:${d}`);
+    let s = 0; while (star(addDays(day, -1 - s))) s++; if (todayStar) s++;
+    const jday = d => db.journal.some(j => j.username === k.username && j.day === d);
+    let js = 0; while (jday(addDays(day, -js))) js++;
+    if (!js) while (jday(addDays(day, -1 - js))) js++;
+    const sum = a => a.reduce((t, r) => t + r.points, 0);
+    return { today: sum(mine.filter(r => r.day === day)) + sum(led.filter(x => x.day === day)), total: sum(mine) + sum(led),
+             streak: s, today_star: todayStar, journal_streak: js, journal_today: jday(day), apps };
+  }
+  function demoTx(db, k, from, to) {
+    demoSettle(db, k);
+    const rows = db.results.filter(r => r.username === k.username && r.day >= from && r.day <= to)
+      .map(r => ({ kind: 'app', category: r.app, day: r.day, points: r.points, correct: r.correct, total: r.total, detail: r.detail, note: '', created_at: r.created_at, id: null }))
+      .concat(db.ledger.filter(x => x.username === k.username && x.day >= from && x.day <= to)
+        .map(x => ({ kind: x.kind, category: x.category, day: x.day, points: x.points, detail: x.detail || {}, note: x.note, id: x.id,
+                     created_at: x.sys_key ? new Date(x.day + 'T23:59:59').toISOString() : x.created_at })));
+    return rows.sort((a, b) => b.created_at.localeCompare(a.created_at));
   }
   const pub = k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name, apps: k.apps, settings: k.settings || {} });
   const demo = {
@@ -137,21 +232,62 @@
       }
       return 1;
     },
-    kid_points({ p_token, p_day }) {
-      const db = demoDb(); const u = db.sessions[p_token];
-      const mine = db.results.filter(r => r.username === u);
-      return { today: mine.filter(r => r.day === p_day).reduce((s, r) => s + r.points, 0),
-               total: mine.reduce((s, r) => s + r.points, 0) };
-    },
     kid_history({ p_token, p_day }) {
       const db = demoDb(); const u = db.sessions[p_token];
       return db.results.filter(r => r.username === u && r.day === p_day);
     },
     parent_overview({ p_from, p_to }) {
       const db = demoDb();
-      const totals = {};
-      db.kids.forEach(k => { totals[k.username] = db.results.filter(r => r.username === k.username).reduce((s, r) => s + r.points, 0); });
-      return { kids: db.kids.map(pub), results: db.results.filter(r => r.day >= p_from && r.day <= p_to), totals };
+      const totals = {}, status = {};
+      db.kids.forEach(k => { status[k.username] = demoStatus(db, k, dayKey()); totals[k.username] = status[k.username].total; });
+      return { kids: db.kids.map(pub), results: db.results.filter(r => r.day >= p_from && r.day <= p_to),
+               ledger: (db.ledger || []).filter(x => x.day >= p_from && x.day <= p_to), totals, status };
+    },
+    kid_points({ p_token, p_day }) {
+      const db = demoDb(); const k = db.kids.find(x => x.username === db.sessions[p_token]);
+      return k ? demoStatus(db, k, p_day) : null;
+    },
+    kid_transactions({ p_token, p_from, p_to }) {
+      const db = demoDb(); const k = db.kids.find(x => x.username === db.sessions[p_token]);
+      if (!k) return null; const rows = demoTx(db, k, p_from, p_to); return { rows, status: demoStatus(db, k, dayKey()) };
+    },
+    kid_journal_list({ p_token }) {
+      const db = demoDb(); const u = db.sessions[p_token]; if (!u) return null; db.journal = db.journal || [];
+      return { min: JOURNAL_MIN[u] || 30, today: dayKey(),
+               entries: db.journal.filter(j => j.username === u).sort((a, b) => b.day.localeCompare(a.day)) };
+    },
+    kid_journal_save({ p_token, p_day, p_body }) {
+      const db = demoDb(); const u = db.sessions[p_token]; if (!u) throw new Error('not logged in'); db.journal = db.journal || [];
+      const w = countWords(p_body), m = JOURNAL_MIN[u] || 30;
+      if (w < m) throw new Error(`too short: ${w} of ${m} words`);
+      const old = db.journal.find(j => j.username === u && j.day === p_day);
+      if (!old && p_day !== dayKey()) throw new Error('new entries only for today');
+      const now = new Date().toISOString();
+      if (old) Object.assign(old, { body: p_body, words: w, updated_at: now });
+      else db.journal.push({ username: u, day: p_day, body: p_body, words: w, created_at: now, updated_at: now });
+      let points = 0;
+      if (!old && !db.results.some(r => r.client_id === `journal:${u}:${p_day}`)) {
+        db.results.push({ username: u, app: 'journal', day: p_day, points: 10, correct: w, total: m, detail: { summary: `Journal entry · ${w} words`, words: w }, client_id: `journal:${u}:${p_day}`, created_at: now });
+        points = 10;
+      }
+      ls.set(DEMO, db);
+      return { words: w, min: m, new: !old, points };
+    },
+    parent_transactions({ p_username, p_from, p_to }) {
+      const db = demoDb(); const k = db.kids.find(x => x.username === p_username);
+      if (!k) return null; const rows = demoTx(db, k, p_from, p_to); return { rows, status: demoStatus(db, k, dayKey()) };
+    },
+    parent_adjust({ p_username, p_kind, p_category, p_points, p_note, p_day, p_detail }) {
+      const db = demoDb(); db.ledger = db.ledger || [];
+      if (!db.kids.some(x => x.username === p_username)) throw new Error('no such child');
+      const pts = p_kind === 'reward' ? Math.abs(p_points) : -Math.abs(p_points);
+      const id = Math.max(0, ...db.ledger.map(x => x.id || 0)) + 1;
+      db.ledger.push({ id, username: p_username, day: p_day || dayKey(), kind: p_kind, category: p_category, points: pts, note: p_note || '', detail: p_detail || {}, sys_key: null, created_at: new Date().toISOString() });
+      ls.set(DEMO, db); return id;
+    },
+    parent_delete_adjust({ p_id }) {
+      const db = demoDb(); const i = (db.ledger || []).findIndex(x => x.id === p_id && !x.sys_key);
+      if (i < 0) return null; db.ledger.splice(i, 1); ls.set(DEMO, db); return true;
     },
     parent_set_apps({ p_username, p_apps }) {
       const db = demoDb(); const k = db.kids.find(x => x.username === p_username);
@@ -170,7 +306,7 @@
   const OUTBOX = 'kx-outbox-v1';
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, BIBLE_STEPS, appsFor,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, appsFor, RULES, JOURNAL_MIN, NO_PHONE, ADJUST, countWords,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },
@@ -201,6 +337,7 @@
       const item = { p_token: s.token, p_app: app, p_day: dayKey(), p_points: Math.max(0, Math.round(points)),
                      p_correct: correct, p_total: total, p_detail: detail, p_client_id: uid() };
       const box = ls.get(OUTBOX, []); box.push(item); ls.set(OUTBOX, box);
+      if (item.p_points > 0) earned(item.p_points);
       changed();
       return KX.flush();
     },
@@ -295,9 +432,44 @@
         return null;
       } finally { clearTimeout(timer); }
     },
+    earned,
+    /** Balance, today's points, streaks and today's progress per app (points still waiting to upload included). */
+    async status() {
+      const s = KX.session(); if (!s) return null;
+      const wait = ls.get(OUTBOX, []).filter(o => o.p_token === s.token);
+      let st;
+      try { st = await call('kid_points', { p_token: s.token, p_day: dayKey() }); } catch (e) { return null; }
+      if (!st || typeof st.total !== 'number') return st ? { today: st.today || 0, total: st.total || 0, streak: 0, apps: [] } : null;
+      wait.forEach(o => { st.total += o.p_points; if (o.p_day === dayKey()) { st.today += o.p_points; const a = (st.apps || []).find(x => x.app === o.p_app); if (a) a.points += o.p_points; } });
+      return st;
+    },
+    /** All points changes (app points, bonuses, penalties, streaks, parent rewards/deductions/redeems) in a date range. */
+    async transactions(from, to) {
+      const s = KX.session(); if (!s) return null;
+      const res = await call('kid_transactions', { p_token: s.token, p_from: from, p_to: to });
+      if (!res) return null;
+      const wait = ls.get(OUTBOX, []).filter(o => o.p_token === s.token && o.p_day >= from && o.p_day <= to)
+        .map(o => ({ kind: 'app', category: o.p_app, day: o.p_day, points: o.p_points, correct: o.p_correct, total: o.p_total, detail: o.p_detail || {}, note: '', created_at: new Date().toISOString(), pending: true }));
+      res.rows = wait.concat(res.rows || []);
+      return res;
+    },
+    journalList: () => { const s = KX.session(); return s ? call('kid_journal_list', { p_token: s.token }) : Promise.resolve(null); },
+    async journalSave(day, body) {
+      const s = KX.session(); if (!s) throw new Error('not logged in');
+      const r = await call('kid_journal_save', { p_token: s.token, p_day: day, p_body: body });
+      if (r && r.points > 0) earned(r.points);
+      changed();
+      return r;
+    },
+    parentTransactions: (username, from, to) => call('parent_transactions', { p_username: username, p_from: from, p_to: to }),
+    parentAdjust: (username, kind, category, points, note, day, detail) =>
+      call('parent_adjust', { p_username: username, p_kind: kind, p_category: category, p_points: points, p_note: note, p_day: day, p_detail: detail || {} }),
+    parentDeleteAdjust: id => call('parent_delete_adjust', { p_id: id }),
     parentSetApps: (username, apps) => call('parent_set_apps', { p_username: username, p_apps: apps }),
     parentSetSettings: (username, settings) => call('parent_set_settings', { p_username: username, p_settings: settings }),
   };
+  /** A star flies to the top bar (common/nav.js listens). */
+  function earned(points) { try { window.dispatchEvent(new CustomEvent('kx:earned', { detail: { points } })); } catch (e) { /* old browser */ } }
   function changed() { try { window.dispatchEvent(new Event('kx:changed')); } catch (e) { /* old browser */ } }
   window.KX = KX;
   window.addEventListener('online', () => KX.flush());

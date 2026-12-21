@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#8a5cc2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="J&amp;J">
+<link rel="icon" type="image/png" href="../../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<title>Daily Journal</title>
+<link rel="stylesheet" href="journal.css">
+</head>
+<body>
+<div id="demo" class="demo" hidden>Demo mode — data is saved only in this browser.</div>
+<main class="wrap">
+  <header class="hero">
+    <div class="book" aria-hidden="true">📔</div>
+    <div>
+      <h1>Daily Journal</h1>
+      <p id="sub">Write about your day. Your first entry each day earns <b>10 points</b>.</p>
+    </div>
+    <div class="streak" id="streak" aria-live="polite"></div>
+  </header>
+
+  <div class="grid">
+    <section class="page" aria-labelledby="pgDate">
+      <div class="page-hd">
+        <h2 id="pgDate"></h2>
+        <span class="badge" id="pgBadge"></span>
+      </div>
+      <div class="ideas" id="ideas"></div>
+      <label class="sr" for="body">Journal entry</label>
+      <textarea id="body" spellcheck="true" placeholder="Today I…"></textarea>
+      <div class="meter"><i id="bar"></i></div>
+      <div class="foot">
+        <div id="count" class="count" aria-live="polite"></div>
+        <div class="btns">
+          <button type="button" class="ghost" id="back" hidden>← Back to today</button>
+          <button type="button" class="save" id="save" disabled>Save</button>
+        </div>
+      </div>
+      <div id="msg" class="msg" role="status"></div>
+    </section>
+
+    <aside class="past" aria-labelledby="pastH">
+      <h2 id="pastH">My journal</h2>
+      <p class="muted" id="pastSub"></p>
+      <div id="list"></div>
+    </aside>
+  </div>
+</main>
+
+<script src="../../common/config.js"></script>
+<script src="../../common/api.js"></script>
+<script src="../../common/nav.js"></script>
+<script src="journal.js"></script>
+</body>
+</html>

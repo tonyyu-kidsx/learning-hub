@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261221.171843",
-    "released": "2026-12-21T17:18:43+08:00",
-    "notes": "New for Jacob: G2 Revision (62 syllabus topics, 5 subjects)"
+    "version": "20261221.204726",
+    "released": "2026-12-21T20:47:26+08:00",
+    "notes": "Points: total, streaks, Star Day bonus, missed-app points, parent rewards/deductions/redeem, transactions; Daily Journal; SSP Studies rename"
   }
 }
