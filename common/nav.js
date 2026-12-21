@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261221.210702';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261221.212013';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -83,6 +83,8 @@
   .kxp-apps span{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:#f3f1fa;color:#6d6896}
   .kxp-apps span.ok{background:#e3f4e8;color:#1f6b33}
   .kxp-apps span.zero{background:#fde8e8;color:#a12f2f}
+  .kxp-apps span.fin{background:#eef1f6;color:#5b6478}
+  .kxp-apps span.goal{background:#fff3d6;color:#7a5200}
   .kxp-rules{margin-top:10px;font-size:13px;color:#4b4770}
   .kxp-rules summary{cursor:pointer;font-weight:800;color:#24214a}
   .kxp-rules ul{margin:6px 0 0;padding-left:18px}.kxp-rules li{margin:3px 0}
@@ -285,7 +287,7 @@
     lastPts = st.today; lastTot = st.total; lastStreak = st.streak || 0;
     totBtn.classList.toggle('neg', st.total < 0);
     stkN.textContent = String(lastStreak); stkBtn.classList.toggle('on', lastStreak > 0);
-    stkBtn.title = `Star Day streak: ${lastStreak} day${lastStreak === 1 ? '' : 's'}` + (st.today_star ? ' (today is a Star Day!)' : ' — get 4+ points in every app today');
+    stkBtn.title = `Star Day streak: ${lastStreak} day${lastStreak === 1 ? '' : 's'}` + (st.today_star ? ' (today is a Star Day!)' : ` — ${st.star_need ? `get 4+ points in ${Math.max(0, st.star_need - (st.star_have || 0))} more app(s) today` : 'get 4+ points in most apps today'}`);
   }
   function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -399,9 +401,12 @@
       apps.replaceChildren();
       (st.apps || []).forEach(a => {
         const app = KX.appById(a.app); const nm = app ? `${app.emoji} ${APP_EN[a.app] || app.name}` : a.app;
+        if (a.done) { apps.appendChild(mk('span', 'fin', `${nm} 🏁 finished`)); return; }
         apps.appendChild(mk('span', a.points >= KX.RULES.starMin ? 'ok' : a.points === 0 ? 'zero' : '', `${nm} ${a.points >= KX.RULES.starMin ? '✓' : a.points + '/' + KX.RULES.starMin}`));
       });
-      apps.appendChild(mk('span', st.today_star ? 'ok' : '', st.today_star ? '🌟 Today is a Star Day!' : '🌟 4+ points in every app = Star Day (+20)'));
+      const need = st.star_need, have = st.star_have || 0;
+      apps.appendChild(mk('span', st.today_star ? 'ok' : 'goal', st.today_star ? `🌟 Today is a Star Day! (${have} apps with 4+)`
+        : need ? `🌟 Star Day: ${have} of ${need} apps with 4+ points — ${need - have} more to go (+20)` : '🌟 4+ points in most apps = Star Day (+20)'));
     }
     try { await loadTx(); } catch (e) { list.appendChild(mk('div', 'kxp-empty', 'Could not load — check the internet connection.')); return; }
     KXTx.mount(list, { mode: opts.mode || 'day', load: (from, to) => KX.transactions(from, to), onLoaded: res => paintStatus(res && res.status) });

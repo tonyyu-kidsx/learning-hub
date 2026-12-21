@@ -60,11 +60,14 @@
   /** Points rules (the database applies them: supabase/update_4_points.sql). */
   const RULES = {
     start: '2026-12-22', starMin: 4, starBonus: 20, missed: -2,
+    starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
+    finishedNeed: { kmgeo: 12, kmexam: 36 },                          // apps that can be finished (then they stop counting)
     streak: [[3, 10], [7, 30], [14, 50], [30, 100]], streakEvery: [30, 100],      // Star Day streak rewards
     journalEvery: [[7, 15], [30, 50]],                                             // journal streak: every 7th day +15, every 30th +50
     text: [
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
-      '🌟 Star Day: every one of your apps gets 4 or more points in a day → +20 bonus.',
+      '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
+      '🏁 Finished apps (all 12 World Explorer lessons, or all 36 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
       '✅ Any app you do and get points in is safe — no deduction. ⚠️ Only an app you did not do (0 points that day) → −2 (no app done at all → −2 × number of apps).',
       '🔥 Star Day streak (Star Days in a row): day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
@@ -157,6 +160,19 @@
   const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); const t = new Date(y, m - 1, d + n); return dayKey(t); };
   const countWords = t => (String(t || '').match(/[\u4e00-\u9fff]|[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
   /* Demo copy of the database's daily settling (same rules as supabase/update_4_points.sql). */
+  const starPct = u => RULES.starPct[u] || RULES.starPctDefault;
+  /** Day an app was finished (World Explorer: all 12 quizzes; Exam Papers: all 36 papers at 92%+), or null. */
+  function demoFinished(db, k, app) {
+    const need = RULES.finishedNeed[app]; if (!need) return null;
+    const first = {};
+    db.results.filter(r => r.username === k.username && r.app === app).forEach(r => {
+      const d = r.detail || {};
+      const id = app === 'kmgeo' ? (d.step === 'quiz' && r.points > 0 ? d.lesson : null) : (+d.score >= 92 ? d.paperId : null);
+      if (id != null && (!first[id] || r.day < first[id])) first[id] = r.day;
+    });
+    const days = Object.values(first);
+    return days.length >= need ? days.sort().pop() : null;
+  }
   function demoSettle(db, k) {
     db.ledger = db.ledger || []; db.settled = db.settled || {}; db.journal = db.journal || [];
     const add = row => { if (row.sys_key && db.ledger.some(x => x.sys_key === row.sys_key)) return; db.ledger.push(Object.assign({ id: db.ledger.length + 1, detail: {}, note: '', created_at: new Date().toISOString() }, row, { username: k.username })); };
@@ -165,11 +181,12 @@
     const jday = d => db.journal.some(j => j.username === k.username && j.day === d);
     for (let d = RULES.start; d < dayKey(); d = addDays(d, 1)) {
       const sk = `${k.username}:${d}`; if (db.settled[sk]) continue;
-      if (k.apps.length) {
-        let low = 0;
-        k.apps.forEach(a => { const p = pts(d, a); if (p < RULES.starMin) low++; if (p === 0) add({ day: d, kind: 'penalty', category: a, points: RULES.missed, note: 'No points in this app', sys_key: `pen:${sk}:${a}` }); });
-        if (!low) {
-          add({ day: d, kind: 'bonus', category: 'starday', points: RULES.starBonus, note: 'Star Day: every app 4+ points', sys_key: `bonus:${sk}` });
+      const act = k.apps.filter(a => { const f = demoFinished(db, k, a); return !f || f >= d; });
+      if (act.length) {
+        act.forEach(a => { if (pts(d, a) === 0) add({ day: d, kind: 'penalty', category: a, points: RULES.missed, note: 'Not done (0 points)', sys_key: `pen:${sk}:${a}` }); });
+        const have = act.filter(a => pts(d, a) >= RULES.starMin).length, need = Math.ceil(act.length * starPct(k.username) / 100);
+        if (have >= need) {
+          add({ day: d, kind: 'bonus', category: 'starday', points: RULES.starBonus, note: 'Star Day', detail: { have, need, apps: act.length }, sys_key: `bonus:${sk}` });
           let s = 0; while (star(addDays(d, -s))) s++;
           const hit = RULES.streak.find(x => x[0] === s); const rw = hit ? hit[1] : (s > 30 && s % 30 === 0 ? RULES.streakEvery[1] : 0);
           if (rw) add({ day: d, kind: 'streak', category: 'starday', points: rw, note: `${s}-day Star Day streak`, detail: { days: s }, sys_key: `streak:${sk}` });
@@ -186,8 +203,10 @@
   function demoStatus(db, k, day) {
     demoSettle(db, k); ls.set(DEMO, db);
     const mine = db.results.filter(r => r.username === k.username), led = db.ledger.filter(x => x.username === k.username);
-    const apps = k.apps.map(a => ({ app: a, points: mine.filter(r => r.day === day && r.app === a).reduce((s, r) => s + r.points, 0) }));
-    const todayStar = apps.length > 0 && apps.every(a => a.points >= RULES.starMin);
+    const apps = k.apps.map(a => { const f = demoFinished(db, k, a); return { app: a, points: mine.filter(r => r.day === day && r.app === a).reduce((s, r) => s + r.points, 0), done: !!f && f < day }; });
+    const act = apps.filter(a => !a.done);
+    const starHave = act.filter(a => a.points >= RULES.starMin).length, starNeed = Math.ceil(act.length * starPct(k.username) / 100);
+    const todayStar = act.length > 0 && starHave >= starNeed;
     const star = d => led.some(x => x.sys_key === `bonus:${k.username}:${d}`);
     let s = 0; while (star(addDays(day, -1 - s))) s++; if (todayStar) s++;
     const jday = d => db.journal.some(j => j.username === k.username && j.day === d);
@@ -195,7 +214,8 @@
     if (!js) while (jday(addDays(day, -1 - js))) js++;
     const sum = a => a.reduce((t, r) => t + r.points, 0);
     return { today: sum(mine.filter(r => r.day === day)) + sum(led.filter(x => x.day === day)), total: sum(mine) + sum(led),
-             streak: s, today_star: todayStar, journal_streak: js, journal_today: jday(day), apps };
+             streak: s, today_star: todayStar, star_need: starNeed, star_have: starHave, star_pct: starPct(k.username),
+             journal_streak: js, journal_today: jday(day), apps };
   }
   function demoTx(db, k, from, to) {
     demoSettle(db, k);
@@ -241,7 +261,8 @@
       const totals = {}, status = {};
       db.kids.forEach(k => { status[k.username] = demoStatus(db, k, dayKey()); totals[k.username] = status[k.username].total; });
       return { kids: db.kids.map(pub), results: db.results.filter(r => r.day >= p_from && r.day <= p_to),
-               ledger: (db.ledger || []).filter(x => x.day >= p_from && x.day <= p_to), totals, status };
+               ledger: (db.ledger || []).filter(x => x.day >= p_from && x.day <= p_to), totals, status,
+               finished: [].concat(...db.kids.map(k => k.apps.map(a => ({ username: k.username, app: a, day: demoFinished(db, k, a) })).filter(f => f.day))) };
     },
     kid_points({ p_token, p_day }) {
       const db = demoDb(); const k = db.kids.find(x => x.username === db.sessions[p_token]);

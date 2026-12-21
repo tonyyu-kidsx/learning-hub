@@ -52,7 +52,7 @@
           d.tries > 1 ? `${d.tries} tries` : ''].filter(Boolean);
         return [appName(r.category), [...new Set(bits)].join(' · ')];
       }
-      case 'bonus': return ['🌟 Star Day bonus', 'Every app got 4+ points'];
+      case 'bonus': return ['🌟 Star Day bonus', d.need ? `${d.have} of ${d.apps} apps got 4+ points (needed ${d.need})` : 'Apps got 4+ points'];
       case 'penalty': return [`⚠️ Missed app`, `${appName(r.category)} — not done that day (0 points)`];
       case 'streak': return r.category === 'journal' ? ['📔 Journal streak', `${(d.days || '')} days in a row`] : ['🔥 Star Day streak', `${(d.days || '')} Star Days in a row`];
       case 'reward': return [`🎁 Reward: ${catLabel('reward', r.category)}`, [r.note, d.amount && d.unit ? `${d.amount} ${d.unit}` : ''].filter(Boolean).join(' · ')];

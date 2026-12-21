@@ -85,6 +85,13 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .saved{font-size:13px;color:var(--green);font-weight:700;min-height:18px}
 .saved.err{color:var(--red)}
 .res .p.neg{color:var(--red)}
+.alerts{display:grid;gap:10px;margin-bottom:16px}
+.alerts:empty{display:none}
+.alert{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff7e0;border:1px solid #f0d58a;border-radius:14px;padding:12px 16px;font-size:15px}
+.alert b{font-weight:800}
+.alert .grow{flex:1;min-width:240px}
+.alert button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 14px;font:700 14px Inter,sans-serif;cursor:pointer}
+.alert button.go{background:var(--ink);color:#fff;border-color:var(--ink)}
 .pts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:22px}
 .stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .stat div{background:#f8f6ef;border-radius:12px;padding:10px;text-align:center}
@@ -134,6 +141,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
   </div>
 </header>
 <main>
+  <div id="alerts" class="alerts" aria-live="polite"></div>
   <section class="kids" id="settings" hidden></section>
   <section class="pts-grid" id="points" hidden></section>
   <section class="kids" id="kids"></section>
@@ -260,7 +268,34 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     return '';
   }
 
+  /** Apps a child has finished (World Explorer: all 12 lessons; Exam Papers: all 36 papers at 92%+).
+   *  They no longer count for Star Day or deductions; the parent can unassign them here. */
+  function renderAlerts() {
+    const box = $('#alerts'); box.replaceChildren();
+    const hidden = JSON.parse(localStorage.getItem('kx-parent-hide-fin') || '[]');
+    (data.finished || []).forEach(f => {
+      const kid = data.kids.find(k => k.username === f.username); if (!kid) return;
+      const key = `${f.username}:${f.app}`; if (hidden.includes(key)) return;
+      const first = kid.display_name.split(' ')[0];
+      const a = mk('div', 'alert');
+      const t = mk('div', 'grow');
+      t.append('🏁 ', mk('b', '', `${first} finished ${APPN[f.app] || f.app}`), ` on ${new Date(f.day + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}. `,
+        'From the next day it no longer counts for Star Day or the −2 for apps not done. You can unassign it, or keep it so he can revisit it.');
+      const un = mk('button', 'go', 'Unassign it'); un.type = 'button';
+      un.onclick = async () => {
+        if (!confirm(`Remove ${APPN[f.app] || f.app} from ${first}'s apps?`)) return;
+        un.disabled = true;
+        try { await KX.parentSetApps(kid.username, kid.apps.filter(x => x !== f.app)); load(); }
+        catch (e) { un.disabled = false; alert('Could not save — check the connection.'); }
+      };
+      const ok = mk('button', '', 'Keep it · hide this'); ok.type = 'button';
+      ok.onclick = () => { hidden.push(key); localStorage.setItem('kx-parent-hide-fin', JSON.stringify(hidden)); a.remove(); };
+      a.append(t, un, ok); box.appendChild(a);
+    });
+  }
+
   function render() {
+    renderAlerts();
     const box = $('#kids'); box.innerHTML = '';
     data.kids.forEach((kid, ki) => {
       const rows = data.results.filter(r => r.username === kid.username && r.day === day);
@@ -501,7 +536,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const rl = mk('article', 'kid');
     rl.appendChild(mk('h3', '', 'How points work (the children see the same rules)'));
     const ul = mk('ul'); ul.className = 'rules'; KX.RULES.text.forEach(t => ul.appendChild(mk('li', '', t))); rl.appendChild(ul);
-    rl.appendChild(mk('p', 'note', 'Bonuses, missed-app points and streaks are worked out automatically after each day ends (from 22 Dec 2026). Every assigned app counts, so unassign an app the child has finished (for example all World Explorer lessons) to avoid daily missed-app points.'));
+    rl.appendChild(mk('p', 'note', 'Bonuses, missed-app points and streaks are worked out automatically after each day ends (from 22 Dec 2026). Star Day needs 4+ points in at least 70% of Joshua’s apps and 80% of Jacob’s apps. Finished apps (all 12 World Explorer lessons, all 36 Exam Papers at 92%+) stop counting automatically, and a notice appears at the top of this page.'));
     box.appendChild(rl);
   }
 

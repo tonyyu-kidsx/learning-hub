@@ -19,11 +19,11 @@
   const pretty = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
   const IDEAS = user === 'jacobgao' ? [
     'What happened at school today?', 'Something with a classmate or teacher', 'My class or training outside school today',
-    'What I talked about at home with Dad, Mum or the helper', 'Something I saw outside today', 'My mood today',
+    'What I talked about at home with Dad, Mum or Carina', 'Something I saw outside today', 'My mood today',
     'What I gained or learned today', 'A goal for tomorrow',
   ] : [
     'What happened at school today? (学校里发生了什么)', 'My classmates and teachers (同学和老师)', 'My class or training outside (课外班 / 训练)',
-    'What I said at home with Dad, Mum or the helper (在家里说了什么)', 'Something I saw outside (在外面看到的事)',
+    'What I said at home with Dad, Mum or Carina (在家里说了什么)', 'Something I saw outside (在外面看到的事)',
     'My mood today (今天的心情)', 'What I learned today (今天的收获)',
   ];
   $('#sub').innerHTML = '';
@@ -31,8 +31,8 @@
 
   const tip = document.createElement('p'); tip.className = 'tipline';
   tip.textContent = user === 'jacobgao'
-    ? 'Not sure what to write? Anything from your day works: school, classmates and teachers, your classes or training outside, what you talked about at home with Dad, Mum or the helper, something you saw outside, your mood, or what you gained today. Tap an idea to start.'
-    : 'Not sure what to write? 写今天发生的任何事: school, classmates and teachers, your class or training outside, what you said at home with Dad, Mum or the helper, something you saw outside, your mood, or what you learned today. Tap an idea to start.';
+    ? 'Not sure what to write? Anything from your day works: school, classmates and teachers, your classes or training outside, what you talked about at home with Dad, Mum or Carina, something you saw outside, your mood, or what you gained today. Tap an idea to start.'
+    : 'Not sure what to write? 写今天发生的任何事: school, classmates and teachers, your class or training outside, what you said at home with Dad, Mum or Carina, something you saw outside, your mood, or what you learned today. Tap an idea to start.';
   document.querySelector('#ideas').before(tip);
   const body = $('#body'), save = $('#save');
   function paintIdeas() {
