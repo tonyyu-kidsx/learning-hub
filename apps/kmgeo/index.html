@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#0b7a75">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="J&amp;J">
+<link rel="icon" type="image/png" href="../../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<title>World Explorer</title>
+<link rel="stylesheet" href="kmgeo.css">
+</head>
+<body>
+<div id="demo" class="demo" hidden>Demo mode — data is saved only in this browser.</div>
+
+<!-- Home: the journey -->
+<main id="home" class="wrap" hidden>
+  <header class="hero">
+    <div class="globe" aria-hidden="true">🌍</div>
+    <div>
+      <h1>World Explorer</h1>
+      <p>Hi Explorer! Travel through 12 lessons and learn all about our amazing world. Finish a lesson's quiz to earn its passport stamp.</p>
+    </div>
+    <div class="passport" id="passport"></div>
+  </header>
+  <section class="journey" id="journey" aria-label="Lessons"></section>
+</main>
+
+<!-- One lesson -->
+<main id="lesson" class="wrap" hidden>
+  <div class="ltop">
+    <button class="btn ghost small" id="backBtn" type="button">‹ Map</button>
+    <div class="ltitle"><small id="lNum"></small><b id="lTitle"></b></div>
+    <div class="steps" id="steps"></div>
+  </div>
+
+  <!-- learn -->
+  <section id="learn">
+    <div class="bar"><i id="cardBar"></i></div>
+    <article class="card scard" id="cardBox"></article>
+    <div class="navrow">
+      <button class="btn ghost" id="prevCard" type="button">‹ Back</button>
+      <button class="btn sound" id="listenBtn" type="button">🔊 Listen</button>
+      <button class="btn" id="nextCard" type="button">Next ›</button>
+    </div>
+  </section>
+
+  <!-- quiz -->
+  <section id="quiz" hidden>
+    <div class="card">
+      <h2>🧭 Explorer Quiz</h2>
+      <p class="muted">Answer all 8 questions. Get every one right to win the stamp. If one is wrong, you get new questions — you can do it!</p>
+      <div id="qList"></div>
+      <div class="row"><button class="btn big" id="checkBtn" type="button">Check my answers</button><span id="qScore" class="score"></span></div>
+    </div>
+  </section>
+
+  <!-- done -->
+  <section id="done" hidden>
+    <div class="card stampcard" id="stampCard"></div>
+  </section>
+</main>
+
+<script src="../../common/config.js"></script>
+<script src="../../common/api.js"></script>
+<script src="../../common/voice.js"></script>
+<script src="../../common/nav.js"></script>
+<script>window.__geo = {}; window.GEO_LESSON = L => { window.__geo[L.n] = L; };</script>
+<script src="lessons/index.js"></script>
+<script src="kmgeo.js"></script>
+</body>
+</html>

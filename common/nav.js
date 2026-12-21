@@ -4,11 +4,11 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261221.163005';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261221.170402';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
-  const APP_EN = { pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks' };
+  const APP_EN = { pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', jg2: 'G2 Revision' };
 
   const css = `
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
@@ -248,6 +248,9 @@
     }
     if (r.app === 'rightbrain') return ['完成游戏', d.game, d.summary].filter(Boolean).join(' · ');
     if (r.app === 'reading') return [d.stepName, d.title && `“${d.title}”`, d.date].filter(Boolean).join(' · ');
+    if (r.app === 'jg2') return d.summary || '';
+    if (r.app === 'kmgeo') return d.summary || '';
+    if (r.app === 'kmexam') return d.summary || '';
     if (r.app === 'gridteen' || r.app === 'dropkid') return d.summary || '';
     if (r.app === 'bible') return [d.stepName, d.ref].filter(Boolean).join(' · ');
     if (r.app === 'mathmine') return [d.mission, d.skill, d.avg ? `avg ${d.avg} s` : ''].filter(Boolean).join(' · ');

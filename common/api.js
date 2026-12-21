@@ -28,6 +28,12 @@
       desc: '3 levels × 3 minutes, faster each time · beat all 3 for 10 points', color: '#3b2f8f', only: ['jacobgao'] },
     { id: 'dropkid', name: 'Rainbow Block Drop', en: 'Falling blocks · 3 levels', emoji: '🌈', path: 'apps/blockdrop/index.html?g=kid',
       desc: '3 levels × 3 minutes · beat all 3 for 10 points', color: '#e0457f', only: ['joshuagao'] },
+    { id: 'jg2', name: 'Jacob G2 Revision', en: 'Sec 3 & 4 G2 · 5 subjects', emoji: '🎓', path: 'apps/jg2/index.html',
+      desc: 'Syllabus-aligned notes and MCQs: English, Maths, Science, Humanities, NFS · review and mock tests', color: '#3b3f9e', only: ['jacobgao'] },
+    { id: 'kmgeo', name: 'World Explorer', en: 'Geography · 12 lessons', emoji: '🌍', path: 'apps/kmgeo/index.html',
+      desc: 'Learn about our world, lesson by lesson · listen, read, then 8 quiz questions', color: '#0b7a75', only: ['joshuagao'] },
+    { id: 'kmexam', name: 'Kongming Exam Papers', en: 'P2 Maths · English · 高级华文', emoji: '📝', path: 'apps/kmexam/index.html',
+      desc: 'Primary 2 practice papers, all multiple choice · score 92% to master a paper', color: '#2f5fb3', only: ['joshuagao'] },
     { id: 'mathmine', name: 'Speed Math Mine', en: '+ − × ÷ · beat the clock', emoji: '⛏️', path: 'apps/mathmine/index.html',
       desc: '4 tunnels a day: answer fast, dig to Diamond · 3 points each', color: '#6b4a2b', only: ['joshuagao'] },
   ];
@@ -99,8 +105,8 @@
     const db = ls.get(DEMO, null);
     if (db) return db;
     const seed = { kids: [
-      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid'] },
-      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen'] },
+      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'kmexam', 'kmgeo'] },
+      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'jg2'] },
     ], sessions: {}, results: [] };
     ls.set(DEMO, seed);
     return seed;

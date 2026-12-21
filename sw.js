@@ -1,7 +1,7 @@
 /* J&J Learning Space service worker — makes the site installable and usable offline.
  * Network first (so updates show up right away), falling back to the last saved copy when offline.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20261221.163005';
+const CACHE = 'jj-shell-20261221.170402';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/config.js', 'common/api.js', 'common/nav.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
@@ -11,6 +11,9 @@ const CORE = [
   'apps/cnreading/', 'apps/cnreading/cnreading.js', 'apps/cnreading/cnreading.css', 'apps/cnreading/lessons/index.js',
   'apps/jcomp/', 'apps/jcomp/jcomp.js', 'apps/jcomp/jcomp.css', 'apps/jcomp/lessons/index.js',
   'apps/rbteen/', 'apps/rbteen/rbteen.js', 'apps/rbteen/rbteen.css',
+  'apps/jg2/', 'apps/jg2/jg2.js', 'apps/jg2/jg2.css', 'apps/jg2/topics/index.js',
+  'apps/kmgeo/', 'apps/kmgeo/kmgeo.js', 'apps/kmgeo/kmgeo.css', 'apps/kmgeo/lessons/index.js',
+  'apps/kmexam/', 'apps/kmexam/kmexam.js', 'apps/kmexam/kmexam.css', 'apps/kmexam/papers/index.js',
   'apps/blockdrop/', 'apps/blockdrop/blockdrop.js', 'apps/blockdrop/blockdrop.css',
   'apps/bible/', 'apps/bible/bible.js', 'apps/bible/bible.css', 'apps/bible/chapters/index.js',
   'apps/mathmine/', 'apps/mathmine/mathmine.js', 'apps/mathmine/mathmine.css',

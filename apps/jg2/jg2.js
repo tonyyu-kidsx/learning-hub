@@ -1,0 +1,336 @@
+'use strict';
+/* Jacob G2 Revision — Sec 3 & 4 G2 (2027 SEAB syllabus), English only.
+ * Dashboard → subject → topic: Learn (notes, worked examples, key terms) → Practice (8 of 16 MCQs; any wrong = a
+ * new set until all 8 are right) · Wrong-answer review (spaced: right twice on different days to clear) ·
+ * Mock test (timed, mixed topics, results by topic) · Progress (accuracy by topic and level).
+ * Points: Learn 2 + Practice 8 once per topic · review session (5+ questions) 2 once a day · mock test
+ * round(score/10) once a day. Content: topics/index.js (G2_INDEX) + topics/<id>.js (G2_TOPIC). */
+(function () {
+  const APP = 'jg2';
+  const HUB = KX.requireApp(APP);
+  if (!HUB) return;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  $('#demo').hidden = KX.LIVE;
+  const root = $('#app');
+  const SUBJ = [
+    { key: 'eng', name: 'English Language', code: 'K200', c: '#3b3f9e', ic: '📖' },
+    { key: 'math', name: 'Mathematics', code: 'K210', c: '#1f7a8c', ic: '📐' },
+    { key: 'sci', name: 'Science (Chemistry, Biology)', code: 'K225', c: '#2f8f4e', ic: '🧪' },
+    { key: 'hum', name: 'Humanities (Social Studies, Geography)', code: 'K229', c: '#b0582b', ic: '🌏' },
+    { key: 'nfs', name: 'Nutrition and Food Science', code: 'K235', c: '#c0397a', ic: '🥗' },
+  ];
+  const LEVEL = { 1: 'L1 · Recall', 2: 'L2 · Understanding', 3: 'L3 · Application', 4: 'L4 · Analysis' };
+  const INDEX = window.G2_INDEX || [];
+  const today = () => KX.dayKey();
+  const addDays = (d, n) => { const t = new Date(d + 'T12:00:00'); t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10); };
+  const KEY = KX.key(APP + '-v1');
+  const St = Object.assign({ t: {}, wrong: {}, stats: {}, days: {}, mocks: [] }, KX.ls.get(KEY, {}));
+  // t[id] = {learn, quiz, tries, first}  wrong[qid] = {topic, box, due}  stats[id] = {a: answered, r: right, lv: {1:[a,r]...}}
+  const save = () => KX.ls.set(KEY, St);
+  const T = id => St.t[id] || (St.t[id] = {});
+  const dayRec = () => St.days[today()] || (St.days[today()] = {});
+  function stat(topicId, level, ok) {
+    const s = St.stats[topicId] || (St.stats[topicId] = { a: 0, r: 0, lv: {} });
+    s.a++; if (ok) s.r++;
+    const l = s.lv[level] || (s.lv[level] = [0, 0]); l[0]++; if (ok) l[1]++;
+  }
+  const acc = id => { const s = St.stats[id]; return s && s.a ? Math.round(s.r / s.a * 100) : null; };
+  const subjTopics = k => INDEX.filter(t => t.subject === k);
+  const doneTopic = id => !!T(id).quiz;
+  const dueWrong = () => Object.entries(St.wrong).filter(([, w]) => w.due <= today());
+
+  /* ---------- loading ---------- */
+  function load(id) {
+    if (window.__g2[id]) return Promise.resolve(window.__g2[id]);
+    const m = INDEX.find(t => t.id === id) || {};
+    return new Promise((res, rej) => { const s = document.createElement('script'); s.src = `topics/${id}.js?v=${m.v || 1}`;
+      s.onload = () => (window.__g2[id] ? res(window.__g2[id]) : rej(new Error('empty'))); s.onerror = rej; document.head.appendChild(s); });
+  }
+  const loadMany = ids => Promise.all(ids.map(id => load(id).catch(() => null))).then(a => a.filter(Boolean));
+
+  /* ---------- modal ---------- */
+  function modal(html, buttons) {
+    $('#modalBox').innerHTML = html;
+    const r = document.createElement('div'); r.className = 'row'; r.style.marginTop = '16px';
+    buttons.forEach(([t, fn, c]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (c || ''); b.textContent = t; b.onclick = fn; r.appendChild(b); });
+    $('#modalBox').appendChild(r); $('#modal').hidden = false; r.querySelector('button').focus();
+  }
+  const closeModal = () => { $('#modal').hidden = true; };
+
+  /* ---------- points ---------- */
+  function award(points, detail, correct = 0, total = 0) {
+    if (!points) return;
+    KX.submit(APP, { points, correct, total, detail });
+  }
+
+  /* ---------- dashboard ---------- */
+  let guard = null;
+  if (window.KXNav) KXNav.guard = () => !guard || guard();
+  function home() {
+    guard = null; scrollTo(0, 0);
+    const done = INDEX.filter(t => doneTopic(t.id)).length;
+    const due = dueWrong().length;
+    const allAcc = Object.values(St.stats).reduce((a, s) => [a[0] + s.a, a[1] + s.r], [0, 0]);
+    root.innerHTML = `<header class="hero"><div><h1>Jacob G2 Revision</h1><p class="muted">Secondary 3 & 4 G2 · 2027 SEAB syllabus · Sec 4 in 2027</p></div>
+      <div class="kpis"><div class="kpi"><b>${done}/${INDEX.length}</b><span>topics mastered</span></div>
+      <div class="kpi"><b>${allAcc[0] ? Math.round(allAcc[1] / allAcc[0] * 100) + '%' : '–'}</b><span>accuracy</span></div>
+      <div class="kpi"><b>${due}</b><span>to review</span></div></div></header>
+      <div class="tiles" id="tiles"></div>
+      <div class="tools" id="tools"></div>
+      <section class="card" id="weak"></section>`;
+    const tiles = $('#tiles');
+    SUBJ.forEach(s => {
+      const list = subjTopics(s.key); if (!list.length) return;
+      const d = list.filter(t => doneTopic(t.id)).length, pct = Math.round(d / list.length * 100);
+      const next = list.find(t => !doneTopic(t.id));
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.style.setProperty('--c', s.c);
+      b.innerHTML = `<span class="code">${s.code} · ${list.length} topics</span><h3>${s.ic} ${esc(s.name)}</h3>
+        <div class="meter"><i style="width:${pct}%"></i></div><span class="st">${pct}% complete${next ? ` · next: ${esc(next.topic)}` : ' · all topics done ✓'}</span>`;
+      b.onclick = () => subject(s.key);
+      tiles.appendChild(b);
+    });
+    const tools = $('#tools');
+    const tool = (ic, h, p, btn, fn, dis) => { const c = document.createElement('div'); c.className = 'card tool'; c.innerHTML = `<span class="ic">${ic}</span><div class="sp"><h3>${h}</h3><p class="muted small" style="margin:2px 0 0">${p}</p></div>`;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = btn; b.disabled = !!dis; b.onclick = fn; c.appendChild(b); tools.appendChild(c); };
+    tool('🔁', 'Wrong-answer review', due ? `${due} question${due > 1 ? 's' : ''} due. Get each right twice on different days to clear it.` : 'Nothing due — questions you get wrong come back here.', 'Review', review, !due);
+    tool('⏱️', 'Mock test', 'Timed, mixed topics, results by topic.', 'Start', mockSetup);
+    tool('📊', 'Progress', 'Accuracy by subject, topic and question level.', 'Open', progress);
+    const weak = INDEX.filter(t => acc(t.id) != null && acc(t.id) < 70 && (St.stats[t.id].a >= 6)).sort((a, b) => acc(a.id) - acc(b.id)).slice(0, 5);
+    $('#weak').innerHTML = `<h2>Focus areas</h2>` + (weak.length
+      ? `<ul class="weak">${weak.map(t => `<li><a href="#" data-id="${t.id}">${esc(t.topic)}</a> <span class="pill bad">${acc(t.id)}%</span> <span class="muted small">${esc((SUBJ.find(s => s.key === t.subject) || {}).name)}</span></li>`).join('')}</ul>`
+      : `<p class="muted">No weak topics yet. Topics where your accuracy drops below 70% will show here.</p>`);
+    $('#weak').querySelectorAll('a[data-id]').forEach(a => { a.onclick = e => { e.preventDefault(); topic(a.dataset.id); }; });
+  }
+
+  /* ---------- subject ---------- */
+  let subjTab = {};
+  function subject(key) {
+    guard = null; scrollTo(0, 0);
+    const S = SUBJ.find(s => s.key === key), list = subjTopics(key);
+    const strands = [...new Set(list.map(t => t.strand).filter(Boolean))];
+    const tab = subjTab[key] || 'All';
+    root.innerHTML = `<div class="crumb"><button class="btn ghost small" id="b">‹ Dashboard</button><span class="muted">${S.code}</span></div>
+      <h1 style="font:800 30px var(--read);color:${S.c}">${S.ic} ${esc(S.name)}</h1>
+      <div class="tabs" id="tabs"></div><div class="topics" id="tl"></div>`;
+    $('#b').onclick = home;
+    const tabs = ['All', ...strands, 'Sec 3', 'Sec 4'];
+    tabs.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = t; b.setAttribute('aria-selected', String(t === tab)); b.onclick = () => { subjTab[key] = t; subject(key); }; $('#tabs').appendChild(b); });
+    list.filter(t => tab === 'All' || t.strand === tab || (tab.startsWith('Sec') && (t.year === tab || t.year === 'Sec 3–4'))).forEach(t => {
+      const r = T(t.id), a = acc(t.id);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'topic';
+      b.innerHTML = `<span class="num">${t.id.split('-')[1]}</span><span><b>${esc(t.topic)}</b><br><span class="meta">${esc(t.year)}${t.strand ? ' · ' + esc(t.strand) : ''} · ${t.n} questions</span></span>
+        <span>${r.quiz ? '<span class="pill ok">✓ Mastered</span>' : r.learn ? '<span class="pill warn">Practice next</span>' : '<span class="pill">Start</span>'}${a != null ? `<span class="pill ${a >= 80 ? 'ok' : a >= 60 ? 'warn' : 'bad'}">${a}%</span>` : ''}</span>`;
+      b.onclick = () => topic(t.id);
+      $('#tl').appendChild(b);
+    });
+  }
+
+  /* ---------- topic: learn ---------- */
+  async function topic(id) {
+    let P; try { P = await load(id); } catch (e) { return modal('<h3>Could not open this topic</h3><p class="muted">Check the internet and try again.</p>', [['OK', closeModal]]); }
+    const r = T(id);
+    if (r.learn && !r.quiz) return practice(P); else learn(P, 0);
+  }
+  function header(P, step) {
+    const S = SUBJ.find(s => s.key === P.subject), r = T(P.id);
+    return `<div class="crumb"><button class="btn ghost small" id="bk">‹ ${esc(S.name)}</button><span class="muted">${S.code} · ${esc(P.year)}${P.strand ? ' · ' + esc(P.strand) : ''} · ${esc(P.syllabus_version)}</span></div>
+      <div class="row"><h1 style="font:800 28px var(--read);color:var(--brand-d)" class="sp">${esc(P.topic)}</h1>
+      <div class="steps"><span class="${r.learn ? 'ok' : step === 'learn' ? 'on' : ''}">${r.learn ? '✓ ' : ''}Learn · 2</span><span class="${r.quiz ? 'ok' : step === 'quiz' ? 'on' : ''}">${r.quiz ? '✓ ' : ''}Practice · 8</span></div></div>`;
+  }
+  function learn(P, i) {
+    guard = null; scrollTo(0, 0);
+    const pages = P.cards.length + 2;
+    root.innerHTML = header(P, 'learn') + `<div class="pbar"><i style="width:${(i + 1) / pages * 100}%"></i></div><section class="card note" id="nb"></section>
+      <div class="navrow"><button class="btn ghost" id="pv">‹ Back</button><button class="btn" id="nx"></button></div>`;
+    $('#bk').onclick = () => subject(P.subject);
+    const nb = $('#nb');
+    if (i === 0) {
+      nb.innerHTML = `<h2>What you will learn</h2><ul class="outcomes">${P.outcomes.map(o => `<li>${esc(o)}</li>`).join('')}</ul>
+        ${P.subtopics && P.subtopics.length ? `<p class="muted small" style="margin-top:12px">Subtopics: ${P.subtopics.map(esc).join(' · ')}</p>` : ''}`;
+    } else if (i === pages - 1) {
+      nb.innerHTML = `<h2>Key terms</h2><div class="terms">${P.terms.map(t => `<div><b>${esc(t.term)}</b>${esc(t.meaning)}</div>`).join('')}</div>
+        <p class="muted small" style="margin-top:14px">Sources checked: ${(P.sources || []).map(s => s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)).join(' · ')}</p>`;
+    } else {
+      const c = P.cards[i - 1];
+      nb.innerHTML = `<h2>${esc(c.title)}</h2>` + c.body.split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join('') +
+        (c.example ? `<div class="example"><b>Worked example</b>${esc(c.example)}</div>` : '');
+    }
+    $('#pv').disabled = i === 0; $('#pv').onclick = () => learn(P, i - 1);
+    $('#nx').textContent = i === pages - 1 ? (T(P.id).quiz ? 'Practise again ›' : 'Start practice ›') : 'Next ›';
+    $('#nx').onclick = () => {
+      if (i < pages - 1) return learn(P, i + 1);
+      const r = T(P.id);
+      if (!r.learn) { r.learn = true; save(); award(2, { topicId: P.id, topic: P.topic, subject: P.subject, step: 'learn', stepName: 'Learn', summary: `${P.topic}: Learn` }); }
+      practice(P);
+    };
+  }
+
+  /* ---------- question rendering (lines with | become a small table) ---------- */
+  function qHTML(text) {
+    const out = []; let tbl = [];
+    const flush = () => { if (tbl.length) { out.push('<table>' + tbl.map(l => '<tr>' + l.split('|').map(c => `<td>${esc(c.trim())}</td>`).join('') + '</tr>').join('') + '</table>'); tbl = []; } };
+    String(text).split('\n').forEach(l => { if (l.includes('|')) tbl.push(l); else { flush(); out.push(esc(l)); } });
+    flush(); return out.join('\n');
+  }
+  function drawQs(box, set, tagFn) {
+    box.innerHTML = '';
+    set.forEach((q, i) => {
+      const d = document.createElement('div'); d.className = 'q';
+      d.innerHTML = `<div class="tag">${i + 1} · ${esc(tagFn(q))}</div><h3>${qHTML(q.q)}</h3>`;
+      const o = document.createElement('div'); o.className = 'opts'; o.setAttribute('role', 'radiogroup');
+      q.options.forEach((t, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
+        b.innerHTML = `<span class="k">${'ABCD'[k]}</span><span>${esc(t)}</span>`;
+        b.onclick = () => { if (q.locked) return; q.pick = k; [...o.children].forEach((x, j) => x.setAttribute('aria-checked', String(j === k))); };
+        o.appendChild(b); });
+      d.appendChild(o); box.appendChild(d); q.el = d;
+    });
+  }
+  const prep = (q, topicId) => { const ord = shuffle([0, 1, 2, 3]); return { ...q, topicId, options: ord.map(i => q.options[i]), answer: ord.indexOf(q.answer), pick: null, locked: false }; };
+  function mark(set) {
+    let right = 0;
+    set.forEach(q => { q.locked = true; const bs = q.el.querySelectorAll('.opt'); bs[q.answer].classList.add('right');
+      if (q.pick === q.answer) right++; else { if (q.pick != null) bs[q.pick].classList.add('wrong'); }
+      const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = (q.pick === q.answer ? '✓ ' : '✗ ') + q.explain; q.el.appendChild(ex); });
+    return right;
+  }
+  const firstMissing = set => set.findIndex(q => q.pick == null);
+
+  /* ---------- practice (all 8 right, new set on a miss) ---------- */
+  function practice(P) {
+    let tries = 0, set = [], firstScore = null;
+    const newSet = () => {
+      tries++; scrollTo(0, 0);
+      const seen = new Set(set.map(q => q.id));
+      set = shuffle(P.mcq.filter(q => !seen.has(q.id))).concat(shuffle(P.mcq.filter(q => seen.has(q.id)))).slice(0, 8).map(q => prep(q, P.id));
+      root.innerHTML = header(P, 'quiz') + `<section class="card"><div class="row"><h2 class="sp">Practice${tries > 1 ? ` · try ${tries}` : ''}</h2><button class="btn ghost small" id="notes">Notes</button></div>
+        <p class="muted small">Answer all 8. You need 8/8 to master the topic — any mistake gives you a fresh set.</p><div id="ql"></div>
+        <div class="row"><button class="btn big" id="ck">Check answers</button><span class="score" id="sc"></span></div></section>`;
+      $('#bk').onclick = () => subject(P.subject); $('#notes').onclick = () => learn(P, 1);
+      drawQs($('#ql'), set, q => `${LEVEL[q.level] || ''}${q.subtopic ? ' · ' + q.subtopic : ''}`);
+      guard = () => confirm('Leave this practice set?');
+      $('#ck').onclick = () => {
+        const m = firstMissing(set); if (m >= 0) { set[m].el.scrollIntoView({ block: 'center', behavior: 'smooth' }); $('#sc').textContent = `Answer question ${m + 1} too.`; return; }
+        const right = mark(set);
+        set.forEach(q => { stat(P.id, q.level, q.pick === q.answer); if (q.pick !== q.answer) St.wrong[q.id] = { topic: P.id, box: 0, due: addDays(today(), 1) }; });
+        if (firstScore == null) firstScore = right;
+        save(); guard = null;
+        $('#sc').textContent = `${right} / 8`;
+        if (right === 8) {
+          const r = T(P.id);
+          if (!r.quiz) { r.quiz = true; r.tries = tries; r.first = firstScore; save();
+            award(8, { topicId: P.id, topic: P.topic, subject: P.subject, step: 'quiz', stepName: 'Practice', tries, summary: `${P.topic}: Practice 8/8${tries > 1 ? ` (try ${tries})` : ''}` }, 8, 8); }
+          $('#ck').textContent = '✓ Mastered — back to topics'; $('#ck').className = 'btn big green'; $('#ck').onclick = () => subject(P.subject);
+        } else { $('#ck').textContent = '↻ Fresh set'; $('#ck').onclick = newSet; }
+      };
+    };
+    newSet();
+  }
+
+  /* ---------- wrong-answer review (spaced) ---------- */
+  async function review() {
+    const due = shuffle(dueWrong()).slice(0, 10);
+    const topics = await loadMany([...new Set(due.map(([, w]) => w.topic))]);
+    const set = due.map(([qid, w]) => { const P = topics.find(t => t.id === w.topic); const q = P && P.mcq.find(x => x.id === qid); return q ? prep(q, P.id) : null; }).filter(Boolean);
+    if (!set.length) return home();
+    scrollTo(0, 0);
+    root.innerHTML = `<div class="crumb"><button class="btn ghost small" id="bk">‹ Dashboard</button></div><section class="card"><h2>🔁 Wrong-answer review</h2>
+      <p class="muted small">Questions you missed before. Right now → it comes back in a few days; right twice → cleared.</p><div id="ql"></div>
+      <div class="row"><button class="btn big" id="ck">Check answers</button><span class="score" id="sc"></span></div></section>`;
+    $('#bk').onclick = home;
+    drawQs($('#ql'), set, q => `${(INDEX.find(t => t.id === q.topicId) || {}).topic || ''} · ${LEVEL[q.level] || ''}`);
+    guard = () => confirm('Leave the review?');
+    $('#ck').onclick = () => {
+      const m = firstMissing(set); if (m >= 0) { set[m].el.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      const right = mark(set); guard = null;
+      set.forEach(q => { const w = St.wrong[q.id]; stat(q.topicId, q.level, q.pick === q.answer); if (!w) return;
+        if (q.pick === q.answer) { w.box++; if (w.box >= 2) delete St.wrong[q.id]; else w.due = addDays(today(), 3); } else { w.box = 0; w.due = addDays(today(), 1); } });
+      const d = dayRec(); let pts = 0;
+      if (!d.review && set.length >= 5) { d.review = true; pts = 2; }
+      save();
+      award(pts, { step: 'review', stepName: 'Review', summary: `Review ${right}/${set.length}` }, right, set.length);
+      $('#sc').textContent = `${right} / ${set.length}${pts ? ' · +2 ⭐' : ''}`;
+      $('#ck').textContent = 'Done'; $('#ck').onclick = home;
+    };
+  }
+
+  /* ---------- mock test ---------- */
+  function mockSetup() {
+    const opts = SUBJ.filter(s => subjTopics(s.key).length).map(s => `<option value="${s.key}">${esc(s.name)}</option>`).join('');
+    $('#modalBox').innerHTML = `<h3>⏱️ Mock test</h3><label for="ms">Subject</label><select id="ms"><option value="all">Mixed — all subjects</option>${opts}</select>
+      <label for="mt">Topics</label><select id="mt"><option value="done">Topics I have mastered (or all if none yet)</option><option value="all">All topics</option></select>
+      <label for="mn">Length</label><select id="mn"><option value="20">20 questions · 30 min</option><option value="10">10 questions · 15 min</option><option value="30">30 questions · 45 min</option></select>`;
+    const r = document.createElement('div'); r.className = 'row'; r.style.marginTop = '16px';
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'btn'; go.textContent = 'Start';
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'btn ghost'; no.textContent = 'Cancel';
+    r.append(go, no); $('#modalBox').appendChild(r); $('#modal').hidden = false; no.onclick = closeModal;
+    go.onclick = () => { const s = $('#ms').value, t = $('#mt').value, n = +$('#mn').value; closeModal(); mock(s, t, n); };
+  }
+  async function mock(sub, which, n) {
+    let ids = INDEX.filter(t => sub === 'all' || t.subject === sub);
+    if (which === 'done' && ids.some(t => doneTopic(t.id))) ids = ids.filter(t => doneTopic(t.id));
+    const topics = await loadMany(ids.map(t => t.id));
+    // balanced pick: round-robin over topics, roughly 25/35/30/10 by level
+    const want = { 1: Math.round(n * .25), 2: Math.round(n * .35), 3: Math.round(n * .3) }; want[4] = n - want[1] - want[2] - want[3];
+    const pools = shuffle(topics).map(P => shuffle(P.mcq).map(q => [P, q]));
+    const set = []; const used = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    for (let pass = 0; set.length < n && pass < 40; pass++) {
+      pools.forEach(pool => { if (set.length >= n) return; const k = pool.findIndex(([, q]) => used[q.level] < want[q.level] || pass > 6); if (k >= 0) { const [P, q] = pool.splice(k, 1)[0]; used[q.level]++; set.push(prep(q, P.id)); } });
+    }
+    if (!set.length) return home();
+    const mins = Math.round(n * 1.5), t0 = Date.now(); scrollTo(0, 0);
+    root.innerHTML = `<div class="crumb"><button class="btn ghost small" id="bk">‹ Dashboard</button><span class="sp"></span><span class="timer" id="tm"></span></div>
+      <section class="card"><h2>⏱️ Mock test · ${set.length} questions</h2><p class="muted small">Answers and explanations appear when you submit (or when time runs out).</p><div id="ql"></div>
+      <div class="row"><button class="btn big" id="ck">Submit test</button></div></section><section class="card result" id="rs" hidden></section>`;
+    drawQs($('#ql'), set, q => `${(INDEX.find(t => t.id === q.topicId) || {}).topic || ''} · ${LEVEL[q.level] || ''}`);
+    guard = () => confirm('Leave the mock test? It will not be saved.');
+    $('#bk').onclick = () => { if (!guard || guard()) { clearInterval(tick); home(); } };
+    const end = t0 + mins * 60000;
+    const tick = setInterval(() => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)); $('#tm').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; $('#tm').classList.toggle('low', s < 120); if (!s) submit(); }, 500);
+    const submit = () => {
+      clearInterval(tick); guard = null;
+      const right = mark(set), score = Math.round(right / set.length * 100), used = Math.max(1, Math.round((Date.now() - t0) / 60000));
+      set.forEach(q => { stat(q.topicId, q.level, q.pick === q.answer); if (q.pick !== q.answer) St.wrong[q.id] = { topic: q.topicId, box: 0, due: addDays(today(), 1) }; });
+      const d = dayRec(); let pts = 0; if (!d.mock) { d.mock = true; pts = Math.round(score / 10); }
+      St.mocks.push({ day: today(), sub, n: set.length, score }); save();
+      award(pts, { step: 'mock', stepName: 'Mock test', subject: sub, score, minutes: used, summary: `Mock test (${sub === 'all' ? 'mixed' : sub}) ${score}%` }, right, set.length);
+      const by = {}; set.forEach(q => { const b = by[q.topicId] || (by[q.topicId] = [0, 0]); b[0]++; if (q.pick === q.answer) b[1]++; });
+      $('#rs').hidden = false;
+      $('#rs').innerHTML = `<div class="big">${score}%</div><p>${right} / ${set.length} correct · ${used} min${pts ? ` · +${pts} ⭐` : ''}</p>
+        <table class="bytopic"><tr><th>Topic</th><th>Score</th></tr>${Object.entries(by).map(([id, [a, r]]) => `<tr><td>${esc((INDEX.find(t => t.id === id) || {}).topic)}</td><td>${r}/${a}</td></tr>`).join('')}</table>
+        <p class="muted small">Wrong answers were added to your review list. Scroll up to see the explanations.</p>`;
+      $('#ck').textContent = 'Back to dashboard'; $('#ck').onclick = home;
+      $('#rs').scrollIntoView({ behavior: 'smooth' });
+    };
+    $('#ck').onclick = () => { const m = firstMissing(set); if (m >= 0 && !confirm(`Question ${m + 1} is not answered. Submit anyway?`)) return; submit(); };
+  }
+
+  /* ---------- progress ---------- */
+  function progress() {
+    guard = null; scrollTo(0, 0);
+    const lv = { 1: [0, 0], 2: [0, 0], 3: [0, 0], 4: [0, 0] };
+    Object.values(St.stats).forEach(s => Object.entries(s.lv).forEach(([k, [a, r]]) => { if (lv[k]) { lv[k][0] += a; lv[k][1] += r; } }));
+    root.innerHTML = `<div class="crumb"><button class="btn ghost small" id="bk">‹ Dashboard</button></div><h1 style="font:800 30px var(--read);color:var(--brand-d)">📊 Progress</h1>
+      <section class="card"><h2>By question level</h2><table class="bytopic"><tr><th>Level</th><th>Answered</th><th>Accuracy</th></tr>
+      ${Object.entries(lv).map(([k, [a, r]]) => `<tr><td>${LEVEL[k]}</td><td>${a}</td><td>${a ? Math.round(r / a * 100) + '%' : '–'}</td></tr>`).join('')}</table></section>
+      ${SUBJ.map(s => { const list = subjTopics(s.key); if (!list.length) return ''; return `<section class="card"><h2>${s.ic} ${esc(s.name)}</h2><table class="bytopic"><tr><th>Topic</th><th>Year</th><th>Status</th><th>Accuracy</th></tr>
+        ${list.map(t => { const r = T(t.id), a = acc(t.id); return `<tr><td>${esc(t.topic)}</td><td>${esc(t.year)}</td><td>${r.quiz ? `✓ mastered${r.tries > 1 ? ` (try ${r.tries})` : ''}` : r.learn ? 'learning' : '—'}</td><td>${a != null ? a + '%' : '–'}</td></tr>`; }).join('')}</table></section>`; }).join('')}
+      <section class="card"><h2>Mock tests</h2>${St.mocks.length ? `<table class="bytopic"><tr><th>Date</th><th>Subject</th><th>Questions</th><th>Score</th></tr>${St.mocks.slice(-10).reverse().map(m => `<tr><td>${m.day}</td><td>${m.sub}</td><td>${m.n}</td><td>${m.score}%</td></tr>`).join('')}</table>` : '<p class="muted">No mock tests yet.</p>'}</section>`;
+    $('#bk').onclick = home;
+  }
+
+  /* ---------- sync progress from other devices ---------- */
+  async function syncFromServer() {
+    try {
+      const o = await KX.parentOverview('2026-12-01', today()); let changed = false;
+      ((o && o.results) || []).forEach(x => { const d = x.detail || {};
+        if (x.username !== HUB.kid.username || x.app !== APP) return;
+        if (d.topicId && (d.step === 'learn' || d.step === 'quiz') && !T(d.topicId)[d.step]) { T(d.topicId)[d.step] = true; changed = true; }
+        if (x.day === today() && (d.step === 'review' || d.step === 'mock') && !dayRec()[d.step]) { dayRec()[d.step] = true; changed = true; } });
+      if (changed) { save(); if (!guard) home(); }
+    } catch (e) { /* offline */ }
+  }
+  home();
+  syncFromServer();
+})();

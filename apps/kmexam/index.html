@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#2f5fb3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="J&amp;J">
+<link rel="icon" type="image/png" href="../../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<title>Kongming Exam Papers</title>
+<link rel="stylesheet" href="kmexam.css">
+</head>
+<body>
+<div id="demo" class="demo" hidden>Demo mode — data is saved only in this browser.</div>
+
+<!-- Home: pick a paper -->
+<main id="home" class="wrap" hidden>
+  <header class="hero">
+    <div>
+      <h1>📝 Kongming Exam Papers</h1>
+      <p class="muted">Primary 2 practice papers. Pick a paper and answer every question. Score <b>92% or more</b> and the paper is mastered!</p>
+    </div>
+    <div class="statbox" id="statBox"></div>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <section id="papers" class="papers"></section>
+</main>
+
+<!-- Doing a paper -->
+<main id="exam" class="wrap" hidden>
+  <div class="examtop">
+    <button class="btn ghost small" id="exitBtn" type="button">‹ Papers</button>
+    <div class="examtitle"><small id="exSubject"></small><b id="exTitle"></b></div>
+    <div class="count" id="exCount"></div>
+  </div>
+  <div class="progress"><i id="exBar"></i></div>
+  <div class="dots" id="dots" aria-label="Questions"></div>
+  <section class="card qcard">
+    <div id="passage" class="passage" hidden></div>
+    <div class="section" id="qSection"></div>
+    <h2 class="qtext" id="qText"></h2>
+    <div class="opts" id="opts" role="radiogroup"></div>
+  </section>
+  <div class="navrow">
+    <button class="btn ghost" id="prevBtn" type="button">‹ Back</button>
+    <button class="btn" id="nextBtn" type="button">Next ›</button>
+    <button class="btn green" id="submitBtn" type="button" hidden>✓ Hand in my paper</button>
+  </div>
+</main>
+
+<!-- Results -->
+<main id="result" class="wrap" hidden>
+  <section class="card resultcard" id="resultCard"></section>
+  <section class="card" id="reviewCard"></section>
+  <div class="row center"><button class="btn big" id="doneBtn" type="button">Back to papers</button></div>
+</main>
+
+<!-- Dialogs -->
+<div class="modal" id="modal" hidden><div class="box" id="modalBox" role="dialog" aria-modal="true"></div></div>
+
+<script src="../../common/config.js"></script>
+<script src="../../common/api.js"></script>
+<script src="../../common/voice.js"></script>
+<script src="../../common/nav.js"></script>
+<script>window.__exPapers = {}; window.EXAM_PAPER = P => { window.__exPapers[P.id] = P; };</script>
+<script src="papers/index.js"></script>
+<script src="kmexam.js"></script>
+</body>
+</html>
