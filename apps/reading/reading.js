@@ -3,7 +3,7 @@
  *  1. read the story aloud on camera (video saved on this computer, ≤ 7 MB, shareable to WhatsApp)
  *  2. word meanings quiz (6 words; any mistake → redo, shuffled)
  *  3. spelling (hear the word + meaning, type it; hints after a mistake; all 6 right)
- *  4. comprehension (3 multiple choice + 3 written answers checked by AI; any mistake → redo, shuffled)
+ *  4. comprehension (6 multiple-choice questions; any mistake → redo, questions and choices shuffled)
  * Each step earns its points once per lesson (KX.READING_STEPS). */
 (function () {
   const START = '2026-12-20';
@@ -574,40 +574,11 @@
   }
 
   /* ================= step 4: comprehension ================= */
-  const STOP = new Set('a an the and or but so of to in on at by for with from is are was were be been being it its this that these those he she they them his her their i you we our your my me do does did not no yes as if then than there here what why how when who which into out up about because can could would should will just very also some any all more most'.split(' '));
-  const stem = w => w.toLowerCase().replace(/[^a-z]/g, '').replace(/(ing|ed|es|s|ly)$/, '');
-  const content = t => new Set(String(t).toLowerCase().split(/[^a-z']+/).filter(w => w && !STOP.has(w)).map(stem).filter(w => w.length > 2));
-  function localCheck(it) {
-    const given = content(it.given);
-    const want = content((it.key || []).join(' ') + ' ' + it.answer);
-    if (given.size < 2) return { ok: false, feedback: 'Please write a full answer in a sentence.' };
-    let hit = 0; want.forEach(w => { if (given.has(w)) hit++; });
-    const ok = hit / Math.min(want.size, 6) >= 0.45;
-    return { ok, feedback: ok ? 'That matches the story.' : 'Your answer is missing the main idea from the story.' };
-  }
-  async function checkOpen(L, items) {
-    const cfg = window.KX_CONFIG || {};
-    if (cfg.supabaseUrl && cfg.supabaseAnonKey) {
-      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 30000);
-      try {
-        const r = await fetch(cfg.supabaseUrl.replace(/\/$/, '') + '/functions/v1/check-answers', {
-          method: 'POST', signal: ctl.signal,
-          headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` },
-          body: JSON.stringify({ title: L.title, level: L.level, passage: L.paragraphs.join('\n\n'),
-            items: items.map(it => ({ question: it.q, key: it.key, model: it.answer, answer: it.given })) }),
-        });
-        if (r.ok) {
-          const j = await r.json();
-          if (j && Array.isArray(j.results) && j.results.length === items.length)
-            return { by: 'ai', results: j.results.map(x => ({ ok: !!x.ok, feedback: String(x.feedback || '') })) };
-        }
-      } catch (e) { /* fall back */ } finally { clearTimeout(t); }
-    }
-    return { by: 'local', results: items.map(localCheck) };
-  }
+  // Every question is multiple choice. Any mistake: try again, with the questions and the choices mixed up.
   function stepComp(box, L) {
     const p = prog(L.date);
-    box.appendChild(mk('p', 'muted', 'Answer all 6 questions. Write the last ones in your own words. If any answer is wrong, the questions are mixed up and you try again.'));
+    const all = L.mcq;
+    box.appendChild(mk('p', 'muted', `Answer all ${all.length} questions. If any answer is wrong, the questions are mixed up and you try again.`));
     const rd = btn('📖 Look at the story again', 'ghost small', () => toggleStory()); box.appendChild(rd);
     const story = mk('div', 'article'); story.hidden = true; story.style.margin = '12px 0';
     L.paragraphs.forEach(t => story.appendChild(mk('p', '', t))); box.appendChild(story);
@@ -616,50 +587,35 @@
     const bar = mk('div', 'bar'); box.appendChild(bar);
     function build() {
       list.replaceChildren(); bar.replaceChildren();
-      const qs = shuffle([
-        ...L.mcq.map(m => ({ t: 'm', m, opts: shuffle(m.options.map((o, k) => ({ o, right: k === m.answer }))), pick: null })),
-        ...L.open.map(o => ({ t: 'o', o, given: '' })),
-      ]);
-      const ready = () => qs.every(q => q.t === 'm' ? q.pick : q.given.trim().split(/\s+/).length >= 3);
+      const qs = shuffle(all.map(m => ({ m, opts: shuffle(m.options.map((o, k) => ({ o, right: k === m.answer }))), pick: null })));
+      const ready = () => qs.every(q => q.pick);
       qs.forEach((q, i) => {
         const card = mk('div', 'q');
-        const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), document.createTextNode(q.t === 'm' ? q.m.q : q.o.q));
+        const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), document.createTextNode(q.m.q));
         card.appendChild(h);
-        if (q.t === 'm') {
-          const opts = mk('div', 'opts'); opts.setAttribute('role', 'radiogroup');
-          q.opts.forEach((o, k) => {
-            const b = mk('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
-            b.append(mk('span', 'k', 'ABCD'[k]), mk('span', '', o.o));
-            b.onclick = () => { if (q.locked) return; q.pick = o; opts.querySelectorAll('.opt').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-checked', String(x === b)); }); check.disabled = !ready(); };
-            opts.appendChild(b);
-          });
-          card.appendChild(opts);
-        } else {
-          const ta = mk('textarea'); ta.placeholder = 'Write your answer in a sentence…'; ta.setAttribute('aria-label', q.o.q);
-          ta.oninput = () => { q.given = ta.value; check.disabled = !ready(); };
-          q.ta = ta; card.appendChild(ta);
-        }
+        const opts = mk('div', 'opts'); opts.setAttribute('role', 'radiogroup');
+        q.opts.forEach((o, k) => {
+          const b = mk('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
+          b.append(mk('span', 'k', 'ABCD'[k]), mk('span', '', o.o));
+          b.onclick = () => { if (q.locked) return; q.pick = o; opts.querySelectorAll('.opt').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-checked', String(x === b)); }); check.disabled = !ready(); };
+          opts.appendChild(b);
+        });
+        card.appendChild(opts);
         q.card = card; list.appendChild(card);
       });
-      const check = btn('Check my answers', 'big', async () => {
-        check.disabled = true; check.textContent = 'Checking… ⏳';
-        qs.forEach(q => { q.locked = true; if (q.ta) q.ta.readOnly = true; });
-        const open = qs.filter(q => q.t === 'o');
-        const res = await checkOpen(L, open.map(q => ({ q: q.o.q, key: q.o.key, answer: q.o.answer, given: q.given })));
-        open.forEach((q, k) => { q.res = res.results[k]; });
+      const check = btn('Check my answers', 'big', () => {
+        check.disabled = true;
         let right = 0;
         qs.forEach(q => {
-          const ok = q.t === 'm' ? q.pick.right : q.res.ok; if (ok) right++;
-          if (q.t === 'm') q.card.querySelectorAll('.opt').forEach((o, k) => { if (q.opts[k].right) o.classList.add('good'); else if (q.opts[k] === q.pick) o.classList.add('badpick'); });
+          q.locked = true;
+          const ok = q.pick.right; if (ok) right++;
+          q.card.querySelectorAll('.opt').forEach((o, k) => { if (q.opts[k].right) o.classList.add('good'); else if (q.opts[k] === q.pick) o.classList.add('badpick'); });
           q.card.classList.add(ok ? 'right' : 'wrong');
-          let text;
-          if (q.t === 'm') text = ok ? `✓ Correct! ${q.m.explain}` : `✗ The right answer: “${q.m.options[q.m.answer]}” — ${q.m.explain}`;
-          else text = ok ? `✓ Good answer! ${q.res.feedback}` : `✗ ${q.res.feedback} A good answer: “${q.o.answer}”`;
-          q.card.appendChild(mk('div', 'verdict ' + (ok ? 'ok' : 'bad'), text));
+          const ans = q.m.options[q.m.answer].replace(/[.!?]$/, '');
+          q.card.appendChild(mk('div', 'verdict ' + (ok ? 'ok' : 'bad'), ok ? `✓ Correct! ${q.m.explain}` : `✗ The right answer: “${ans}”. ${q.m.explain}`));
         });
         p.compTries = (p.compTries || 0) + 1; save();
         bar.replaceChildren(mk('span', 'score', `${right} / ${qs.length} right`));
-        if (res.by === 'local') bar.appendChild(mk('span', 'small muted', '(written answers checked offline)'));
         if (right === qs.length) {
           const pts = award(L, 'comp', { correct: right, total: qs.length, tries: p.compTries });
           celebrate(box, L, pts, 'You understood the whole story!');

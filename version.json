@@ -1,13 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.2.2",
-  "released": "2026-12-21T12:12:04+08:00",
-  "notes": "新增 雅格右脑开发、Jacob Daily Comprehension（每日一篇到2027年底）；孔明中文故事配图；拼音和右脑开发只给孔明",
+  "version": "1.3.0",
+  "released": "2026-12-21T14:45:06+08:00",
+  "notes": "孔明英文阅读：阅读理解全部改成选择题；Mac app 改为只需安装一次（内容总是最新，有新版本时打开会询问升级）",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.2.2/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.3.0/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "00f0254397988833c4f1d7a4df70e21626cd8af78e37aad4a312ee8e8f0ac9a8",
-    "size": 26833994,
+    "sha256": "fb68baa42d3821fa3cba75ddd4b4ae6ee4280d277330a92f6c8f76bcde35b230",
+    "size": 504512,
+    "notes": "孔明英文阅读：阅读理解全部改成选择题；Mac app 改为只需安装一次（内容总是最新，有新版本时打开会询问升级）",
     "minimumSystemVersion": "13.0"
+  },
+  "web": {
+    "version": "20261221.144506",
+    "released": "2026-12-21T14:45:06+08:00",
+    "notes": "孔明英文阅读：阅读理解全部改成选择题；Mac app 改为只需安装一次（内容总是最新，有新版本时打开会询问升级）"
   }
 }
