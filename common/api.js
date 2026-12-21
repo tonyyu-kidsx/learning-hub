@@ -73,7 +73,7 @@
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
       '🎁 Mum and Dad can add reward points or take points away.',
       '💵 Spend points: 10 points = $1 · 1 point = 2 minutes of screen time.',
-      '🧮 Bonuses, missed-app points and streaks are added after each day ends. Your total can go below zero.',
+      '🕛 Every night at 23:59:59 (Singapore time) the day is counted: −2 for each app under 4 points, Star Day bonus and streak rewards. Your total can go below zero.',
     ],
   };
   const JOURNAL_MIN = { jacobgao: 80, joshuagao: 30 };

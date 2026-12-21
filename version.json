@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261222.070657",
-    "released": "2026-12-22T07:06:57+08:00",
-    "notes": "Rule: every app under 4 points in a day loses 2 points"
+    "version": "20261222.071159",
+    "released": "2026-12-22T07:11:59+08:00",
+    "notes": "Day counted at 23:59:59 SGT every night; transactions show 23:59:59"
   }
 }

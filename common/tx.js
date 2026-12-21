@@ -151,7 +151,7 @@
         const [title, desc] = describe(r);
         const row = mk('div', 'kxt-row');
         const tm = r.created_at && r.kind !== 'bonus' && r.kind !== 'penalty' && r.kind !== 'streak' ? new Date(r.created_at) : null;
-        row.appendChild(mk('div', 'kxt-t', tm ? `${pad(tm.getHours())}:${pad(tm.getMinutes())}` : 'day end'));
+        row.appendChild(mk('div', 'kxt-t', tm ? `${pad(tm.getHours())}:${pad(tm.getMinutes())}` : '23:59:59'));
         const mid = mk('div'); const n = mk('div', 'kxt-n', title);
         if (r.pending) n.appendChild(mk('span', 'kxt-wait', 'waiting to upload'));
         mid.append(n); if (desc) mid.appendChild(mk('div', 'kxt-d', desc));
