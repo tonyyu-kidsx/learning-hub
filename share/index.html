@@ -61,11 +61,11 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
     const hd = mk('header'); hd.append(mk('h1', '', `⭐ ${first} · ${d.kid.chinese_name} — Points`), mk('div', 'sub', `Updated ${new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · Singapore time`));
     app.appendChild(hd);
 
-    // 1. totals of both children
+    // 1. this child's total
     const tots = mk('div', 'totals');
-    (d.totals || []).forEach(t => { const c = mk('div', 'tot' + (t.username === d.kid.username ? ' me' : ''));
-      const nm = mk('div'); nm.append(mk('div', 'n', t.display_name.split(' ')[0]), mk('div', 'cn', `${t.chinese_name} · total points`));
-      c.append(nm, mk('b', t.total < 0 ? 'neg' : '', String(t.total))); tots.appendChild(c); });
+    const c0 = mk('div', 'tot me');
+    const nm0 = mk('div'); nm0.append(mk('div', 'n', first), mk('div', 'cn', `${d.kid.chinese_name} · total points`));
+    c0.append(nm0, mk('b', d.total < 0 ? 'neg' : '', String(d.total))); tots.appendChild(c0);
     app.appendChild(tots);
 
     // 2. today

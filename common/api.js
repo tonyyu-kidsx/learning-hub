@@ -327,7 +327,7 @@
     public_summary({ p_share }) {
       const db = demoDb(); const k = db.kids.find(x => x.username === (p_share === 'demo-jacob' ? 'jacobgao' : 'joshuagao'));
       const st = demoStatus(db, k, dayKey()); const mine = db.results.filter(r => r.username === k.username), led = (db.ledger || []).filter(x => x.username === k.username);
-      return { kid: pub(k), totals: db.kids.map(x => ({ username: x.username, display_name: x.display_name, chinese_name: x.chinese_name, total: demoStatus(db, x, dayKey()).total })),
+      return { kid: pub(k), total: st.total,
                today: demoDay(db, k, dayKey(), mine, led), yesterday: st.yesterday, rows: demoTx(db, k, addDays(dayKey(), -29), dayKey()), from: addDays(dayKey(), -29), to: dayKey() };
     },
     parent_auth_state() { return { set: true, setup_open: false }; },

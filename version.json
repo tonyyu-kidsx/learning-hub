@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261222.074156",
-    "released": "2026-12-22T07:41:56+08:00",
-    "notes": "Read-only share links: totals, today, yesterday, 30 days of transactions"
+    "version": "20261222.074829",
+    "released": "2026-12-22T07:48:29+08:00",
+    "notes": "Share links show only that child's own points"
   }
 }
