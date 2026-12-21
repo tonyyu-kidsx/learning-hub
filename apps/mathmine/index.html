@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#5e9d34">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="J&amp;J">
+<link rel="icon" type="image/png" href="../../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<title>Speed Math Mine</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="../../common/kx.css">
+<link rel="stylesheet" href="mathmine.css">
+</head>
+<body>
+<div id="demo" class="demo-note" hidden>Demo mode — data is saved only in this browser.</div>
+
+<section id="home">
+  <header class="grass">
+    <h1 class="title px">⛏️ Speed Math Mine</h1>
+    <div class="subtitle">Answer fast, dig deep, find diamonds!</div>
+  </header>
+  <div class="wrap">
+    <div class="stats" id="stats"></div>
+    <h2 class="h ts">Today's 4 tunnels <small>· 3 ⭐ each</small></h2>
+    <div class="tunnels" id="tunnels"></div>
+    <div class="row" style="justify-content:center;margin-top:18px">
+      <button class="btn blue" id="bookBtn">📖 Recipe Book (tricks &amp; rhymes)</button>
+      <button class="btn" id="practiceBtn">⛏️ Free practice</button>
+      <label class="vo ts"><input type="checkbox" id="voice"> 🔊 Say it out loud</label>
+    </div>
+    <h2 class="h ts">How fast am I? <small>· average seconds per answer</small></h2>
+    <div class="speed" id="speed"></div>
+  </div>
+</section>
+
+<section id="run" hidden>
+  <div class="wrap runwrap">
+    <div class="runtop">
+      <span class="tag" id="rName"></span>
+      <span class="grow"></span>
+      <span class="tag" id="rCombo"></span>
+      <span class="tag" id="rCount"></span>
+      <button class="btn small red" id="quitBtn">✕ Stop</button>
+    </div>
+    <div class="ores" id="rOres"></div>
+    <div class="block" id="block">
+      <div class="crack" id="crack"></div>
+      <div class="qtext" id="qText"></div>
+      <div class="ansbox" id="ansBox">&nbsp;</div>
+    </div>
+    <div class="torch"><span id="torchIcon">🔥</span><div class="bar"><i id="bar"></i></div><span class="secs px" id="secs"></span></div>
+    <div class="msg ts" id="msg"></div>
+    <div class="pad" id="pad"></div>
+  </div>
+</section>
+
+<section id="results" hidden>
+  <div class="wrap">
+    <div class="panel planks res">
+      <h2 class="title px" style="font-size:40px" id="resTitle">Tunnel cleared!</h2>
+      <div class="loot" id="loot"></div>
+      <div class="resline ts" id="resLine"></div>
+    </div>
+    <div class="panel dark" id="resStage"></div>
+    <div class="panel paper" id="resFix"></div>
+    <div class="row" style="justify-content:center">
+      <button class="btn green big" id="nextBtn">Next tunnel ▶</button>
+      <button class="btn" id="resHome">⛏️ Mine home</button>
+    </div>
+  </div>
+</section>
+
+<section id="book" hidden>
+  <header class="grass slim"><h1 class="title px" style="font-size:40px">📖 Recipe Book</h1>
+    <div class="subtitle">Tricks and rhymes to remember your facts</div></header>
+  <div class="wrap">
+    <div class="row" style="justify-content:center;margin-bottom:14px" id="bookTabs"></div>
+    <div id="bookBody"></div>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="bookHome">⛏️ Mine home</button></div>
+  </div>
+</section>
+
+<section id="pick" hidden>
+  <header class="grass slim"><h1 class="title px" style="font-size:40px">⛏️ Free practice</h1>
+    <div class="subtitle">Pick any tunnel you have opened. (Practice gets you faster — points come from today's 4 tunnels.)</div></header>
+  <div class="wrap"><div id="pickBody"></div>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="pickHome">⛏️ Mine home</button></div></div>
+</section>
+
+<div class="modal" id="recipe" hidden><div class="panel paper rc" id="recipeBody"></div></div>
+
+<script src="../../common/config.js"></script>
+<script src="../../common/blocks.js"></script>
+<script src="../../common/api.js"></script>
+<script src="../../common/voice.js"></script>
+<script src="../../common/nav.js"></script>
+<script src="mathmine.js"></script>
+</body>
+</html>

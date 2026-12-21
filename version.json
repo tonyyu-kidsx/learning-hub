@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261221.153626",
-    "released": "2026-12-21T15:36:26+08:00",
-    "notes": "孔明英文阅读：AI 检查书面题(3 选择 + 3 书面,AI 未开通时 6 道选择题) · guowenyu 右脑开发 · AI helper"
+    "version": "20261221.155201",
+    "released": "2026-12-21T15:52:01+08:00",
+    "notes": "新增 Speed Math Mine（孔明的加减乘除速算游戏）"
   }
 }

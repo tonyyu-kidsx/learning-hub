@@ -22,6 +22,8 @@
       desc: '7 brain games that get harder as you improve · 3 points per game', color: '#2F5FA8', only: ['jacobgao'] },
     { id: 'jcomp', name: 'Jacob Daily Comprehension', en: 'Read · 8 questions', emoji: '📰', path: 'apps/jcomp/index.html',
       desc: 'One article a day: read it, then answer 8 questions', color: '#0F6E8C', only: ['jacobgao'] },
+    { id: 'mathmine', name: 'Speed Math Mine', en: '+ − × ÷ · beat the clock', emoji: '⛏️', path: 'apps/mathmine/index.html',
+      desc: '4 tunnels a day: answer fast, dig to Diamond · 3 points each', color: '#6b4a2b', only: ['joshuagao'] },
   ];
   /** Steps of a Daily Reading lesson and the points each earns (once per lesson). */
   const READING_STEPS = [
@@ -89,7 +91,7 @@
     const db = ls.get(DEMO, null);
     if (db) return db;
     const seed = { kids: [
-      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading'] },
+      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine'] },
       { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp'] },
     ], sessions: {}, results: [] };
     ls.set(DEMO, seed);
