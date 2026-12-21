@@ -309,15 +309,21 @@
   const words = t => (t.toLowerCase().match(/[a-z0-9']+/g) || []);
   // Offline marking: the answer must contain something from every keyword group.
   function offlineCheck(o, given) {
-    const g = ' ' + words(given).join(' ') + ' ';
-    if (words(given).length < 3) return { ok: false, feedback: 'Please write a full answer (a sentence).' };
-    const missing = (o.keywords || []).filter(grp => !grp.some(k => g.includes(' ' + k.toLowerCase()) || g.includes(k.toLowerCase())));
+    // Key words are enough (no full sentence). A key word matches inside a word ("excit" → "excited") or with one typo.
+    const ws = words(given), g = ' ' + ws.join(' ') + ' ';
+    if (!ws.length) return { ok: false, feedback: 'Write a few key words for your answer.' };
+    const near = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, e = 0;
+      while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false;
+        if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+      return e + (a.length - i) + (b.length - j) <= 1; };
+    const hit = k => { k = k.toLowerCase(); return g.includes(' ' + k) || g.includes(k) || (k.length >= 5 && !k.includes(' ') && ws.some(w => near(w, k) || (w.length > k.length && near(w.slice(0, k.length), k)))); };
+    const missing = (o.keywords || []).filter(grp => !grp.some(hit));
     return missing.length ? { ok: false, feedback: 'Not quite — look at the story again and give the reason.' } : { ok: true, feedback: 'Good answer!' };
   }
   function stepComp(box, L) {
     const p = prog(L.date);
     p.seen = p.seen || {}; p.seenOpen = p.seenOpen || {};
-    box.appendChild(mk('p', 'muted', 'Answer 8 questions: choose the answer for 6, and write your own answer for 2 (spelling does not matter, but answer in a sentence). You need all 8 right. If one is wrong, you get a different set to try again.'));
+    box.appendChild(mk('p', 'muted', 'Answer 8 questions: choose the answer for 6, and write your own answer for 2 (a few key words are enough — no need for a full sentence, and spelling does not matter). You need all 8 right. If one is wrong, you get a different set to try again.'));
     const rd = btn('📖 Look at the story again', 'ghost small', () => toggle()); box.appendChild(rd);
     const story = storyView(L, false); story.hidden = true; story.style.margin = '12px 0'; box.appendChild(story);
     const toggle = () => { story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 Look at the story again' : 'Hide the story'; };
@@ -391,7 +397,7 @@
           });
           card.appendChild(opts);
         } else {
-          q.ta = mk('textarea'); q.ta.placeholder = 'Write your answer in a sentence…'; q.ta.setAttribute('aria-label', q.o.q);
+          q.ta = mk('textarea'); q.ta.placeholder = 'A few key words are enough…'; q.ta.setAttribute('aria-label', q.o.q);
           q.ta.spellcheck = false; q.ta.oninput = refresh;
           card.appendChild(q.ta);
         }
