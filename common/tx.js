@@ -17,7 +17,7 @@
   .kxt-range b{flex:1;text-align:center;font-weight:800;min-width:150px}
   .kxt input[type=date]{border:1px solid #dcd7f0;padding:0 8px;background:#fff}
   .kxt select{border:1px solid #dcd7f0;padding:0 8px;background:#fff}
-  .kxt-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .kxt-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
   .kxt-sum div{background:#f8f7fd;border-radius:12px;padding:8px 10px;text-align:center}
   .kxt-sum small{display:block;font-size:12px;color:#6d6896;font-weight:700}
   .kxt-sum b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
@@ -39,6 +39,9 @@
   const add = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return key(d); };
   const pretty = (k, o) => parse(k).toLocaleDateString('en-GB', o || { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+  /** 75 → "1 h 15 min" */
+  const mins = m => { m = Math.round(Number(m) || 0); const h = Math.floor(m / 60), left = m % 60; return h ? `${h} h${left ? ` ${left} min` : ''}` : `${left} min`; };
+  const screenMin = x => x.kind === 'redeem' && x.category === 'screen' ? Number((x.detail || {}).amount) || Math.abs(x.points) * 2 : 0;
 
   const catLabel = (kind, id) => { const c = ((KX.ADJUST || {})[kind] || []).find(x => x.id === id); return c ? c.label.replace(/ \(.*\)$/, '') : id; };
   const appName = id => { const a = KX.APPS.find(x => x.id === id); return a ? `${a.emoji} ${a.en && /[一-鿿]/.test(a.name) && !/[一-鿿]/.test(a.en) ? a.en : a.name}` : id; };
@@ -57,8 +60,11 @@
       case 'streak': return r.category === 'journal' ? ['📔 Journal streak', `${(d.days || '')} days in a row`] : ['🔥 Star Day streak', `${(d.days || '')} Star Days in a row`];
       case 'reward': return [`🎁 Reward: ${catLabel('reward', r.category)}`, [r.note, d.amount && d.unit ? `${d.amount} ${d.unit}` : ''].filter(Boolean).join(' · ')];
       case 'deduct': return [`➖ Deduction: ${catLabel('deduct', r.category)}`, r.note || ''];
-      case 'redeem': return [`💵 Redeemed: ${r.category === 'screen' ? 'Screen time' : r.category === 'cash' ? 'Cash' : catLabel('redeem', r.category)}`,
-        [r.category === 'cash' && d.amount ? `$${d.amount}` : '', r.category === 'screen' && d.amount ? `${d.amount} minutes` : '', r.note].filter(Boolean).join(' · ')];
+      case 'redeem':
+        if (r.category === 'screen') return [`📱 Screen time used: ${d.amount ? mins(d.amount) : `${Math.abs(r.points) * 2} min`}`,
+          ['2 minutes = 1 point', r.note].filter(Boolean).join(' · ')];
+        if (r.category === 'cash') return [`💵 Cash: ${d.amount ? '$' + d.amount : `$${Math.abs(r.points) / 10}`}`, ['10 points = $1', r.note].filter(Boolean).join(' · ')];
+        return [`💵 Redeemed: ${catLabel('redeem', r.category)}`, r.note || ''];
       default: return [r.kind, r.note || ''];
     }
   }
@@ -138,6 +144,8 @@
       const minus = rows.filter(r => r.points < 0).reduce((s, r) => s + r.points, 0);
       const cell = (l, v, cls) => { const d = mk('div'); d.append(mk('small', '', l), mk('b', cls, v)); return d; };
       sum.replaceChildren(cell('Earned', signed(plus), 'pos'), cell('Lost / spent', signed(minus), minus ? 'neg' : ''), cell('Net', signed(plus + minus), plus + minus < 0 ? 'neg' : 'pos'));
+      const scr = rows.reduce((t, x) => t + screenMin(x), 0);
+      if (scr) sum.appendChild(cell('📱 Screen time used', mins(scr), ''));
       list.replaceChildren();
       if (!rows.length) { list.appendChild(mk('div', 'kxt-empty', 'No points in this period.')); return; }
       let lastDay = null, dayBox = null;
@@ -167,5 +175,5 @@
     draw();
     return { reload: draw };
   }
-  window.KXTx = { mount, describe, signed };
+  window.KXTx = { mount, describe, signed, mins };
 })();

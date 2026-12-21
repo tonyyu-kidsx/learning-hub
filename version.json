@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261222.073019",
-    "released": "2026-12-22T07:30:19+08:00",
-    "notes": "Joshua Comprehension: written answers accept a few key words (AI and offline marking)"
+    "version": "20261222.073306",
+    "released": "2026-12-22T07:33:06+08:00",
+    "notes": "Transactions show screen time used (minutes / hours) and a screen-time total"
   }
 }
