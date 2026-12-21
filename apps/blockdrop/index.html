@@ -24,9 +24,9 @@
       <h2>How to play</h2>
       <ul>
         <li>Blocks fall down. Fit them together to fill a whole row — a full row disappears.</li>
-        <li><b>3 levels, 3 minutes each.</b> Each level is faster. Clear at least the <b>target rows</b> before the clock runs out — and don't let the blocks reach the top!</li>
+        <li><b>3 levels, 4½ minutes each.</b> There is no pause — once you start, keep going! Each level is faster. Clear at least the <b>target rows</b> before the clock runs out — and don't let the blocks reach the top!</li>
         <li>Finish all 3 levels in one go without failing to earn <b id="ptsTxt">10</b> ⭐ (once a day). If you fail, start again from Level 1.</li>
-        <li>Keys: <kbd>←</kbd> <kbd>→</kbd> move · <kbd>↑</kbd> turn · <kbd>↓</kbd> faster · <kbd>Space</kbd> drop · <kbd>P</kbd> pause. Or use the buttons under the board.</li>
+        <li>Keys: <kbd>←</kbd> <kbd>→</kbd> move · <b><kbd>↑</kbd> = turn the block</b> · <kbd>↓</kbd> faster · <kbd>Space</kbd> drop. Or use the buttons under the board.</li>
       </ul>
     </div>
     <div class="row center"><button class="btn big" id="startBtn">▶ Play</button></div>
@@ -45,14 +45,14 @@
       <div class="side">
         <div class="box"><small>Next</small><canvas id="next" width="100" height="80"></canvas></div>
         <div class="goal" id="goalBar"><i></i></div>
-        <button class="btn small ghost" id="pauseBtn">⏸ Pause</button>
+        <div class="keyhint"><kbd>↑</kbd> turn<br><kbd>←</kbd><kbd>→</kbd> move<br><kbd>↓</kbd> faster<br><kbd>Space</kbd> drop</div>
         <button class="btn small ghost" id="quitBtn">✕ Quit</button>
       </div>
       <div class="overlay" id="overlay" hidden></div>
     </div>
     <div class="pad">
       <button class="btn" data-k="left" aria-label="Move left">◀</button>
-      <button class="btn" data-k="rot" aria-label="Turn">⟳</button>
+      <button class="btn" data-k="rot" aria-label="Turn (up arrow)">⟳<small>↑ turn</small></button>
       <button class="btn" data-k="right" aria-label="Move right">▶</button>
       <button class="btn" data-k="down" aria-label="Move down faster">▼</button>
       <button class="btn" data-k="drop" aria-label="Drop">⤓</button>

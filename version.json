@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261221.160456",
-    "released": "2026-12-21T16:04:56+08:00",
-    "notes": "New: Jacob Daily Bible, Gravity Grid, Rainbow Block Drop, Update button, picture fixes"
+    "version": "20261221.162624",
+    "released": "2026-12-21T16:26:24+08:00",
+    "notes": "Block games: 4.5-minute levels, no pause, turn hint, no landing preview"
   }
 }

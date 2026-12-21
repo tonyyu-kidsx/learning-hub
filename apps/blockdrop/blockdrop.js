@@ -2,7 +2,7 @@
 /* Block Drop — a falling-blocks game with two difficulty settings (all English):
  *   ?g=teen → "Gravity Grid" for Jacob (15)      app id 'gridteen'
  *   ?g=kid  → "Rainbow Block Drop" for Joshua (8)  app id 'dropkid'
- * 3 levels × 3 minutes, each faster. To pass a level: clear the target rows before the clock ends, without the
+ * 3 levels × 4.5 minutes, each faster. To pass a level: clear the target rows before the clock ends, without the
  * blocks reaching the top. All 3 levels in one run without failing = 10 points (once a day). A fail restarts at Level 1.
  * Testing: ?fast=1 makes each level last 20 seconds with a target of 1 row. */
 (function () {
@@ -15,7 +15,7 @@
     kid: { app: 'dropkid', name: '🌈 Rainbow Block Drop', sub: 'Stack the blocks, fill the rows, and beat all 3 levels!',
       levels: [{ ms: 1000, goal: 4 }, { ms: 760, goal: 7 }, { ms: 540, goal: 10 }], lock: 750 },
   }[MODE];
-  const POINTS = 10, LEVEL_SEC = FAST ? 20 : 180;
+  const POINTS = 10, LEVEL_SEC = FAST ? 20 : 270;   // 4.5 minutes a level
   if (FAST) CFG.levels.forEach(l => { l.goal = 1; });
 
   const HUB = KX.requireApp(CFG.app);
@@ -134,8 +134,7 @@
     for (let y = 1; y < H; y++) { ctx.beginPath(); ctx.moveTo(0, y * s); ctx.lineTo(cv.width, y * s); ctx.stroke(); }
     G.grid.forEach((r, y) => r.forEach((t, x) => { if (t) cell(ctx, x * s, y * s, s, COLORS[t]); }));
     if (G.flash.length && performance.now() - G.flashT < 180) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(0, 0, cv.width, cv.height); }
-    const p = G.piece, gy = ghostY();
-    p.cells.forEach(([cx, cy]) => { if (gy + cy >= 0) cell(ctx, (p.x + cx) * s, (gy + cy) * s, s, COLORS[p.t], 0.22); });
+    const p = G.piece;
     p.cells.forEach(([cx, cy]) => { if (p.y + cy >= 0) cell(ctx, (p.x + cx) * s, (p.y + cy) * s, s, COLORS[p.t]); });
     // next
     nctx.clearRect(0, 0, nv.width, nv.height);
@@ -188,12 +187,6 @@
     overlay(`<h2>💥 Level ${G.level + 1} failed</h2><p>${why}</p><p>Start again from Level 1 — you can do it!</p>`,
       [['↻ Try again', newRun], ['Home', home, 'ghost']]);
   }
-  function pause(on) {
-    if (!G || G.over) return;
-    if (on && !G.paused) { G.paused = true; G.pauseAt = performance.now(); overlay('<h2>⏸ Paused</h2><p>The clock is stopped.</p>', [['▶ Continue', () => pause(false)]]); }
-    else if (!on && G.paused) { G.pausedMs += performance.now() - G.pauseAt; G.paused = false; hideOverlay(); last = performance.now(); }
-    $('#pauseBtn').textContent = G.paused ? '▶ Continue' : '⏸ Pause';
-  }
   function home() {
     if (G) { G.over = true; cancelAnimationFrame(raf); }
     G = null; show('home'); renderHome();
@@ -201,7 +194,7 @@
   function renderHome() {
     $('#title').textContent = CFG.name; $('#sub').textContent = CFG.sub; $('#ptsTxt').textContent = POINTS;
     const won = St.days[today()] && St.days[today()].won;
-    $('#levels').innerHTML = CFG.levels.map((l, i) => `<div class="lv ${won ? 'ok' : ''}"><small>Level ${i + 1}</small><b>${l.goal} rows</b><small>${['Warm up', 'Faster', 'Fastest'][i]} · 3 min</small></div>`).join('');
+    $('#levels').innerHTML = CFG.levels.map((l, i) => `<div class="lv ${won ? 'ok' : ''}"><small>Level ${i + 1}</small><b>${l.goal} rows</b><small>${['Warm up', 'Faster', 'Fastest'][i]} · 4½ min</small></div>`).join('');
     $('#best').textContent = `${won ? '✓ Today’s 10 points earned · ' : ''}Best score: ${St.best} · All-3-level wins: ${St.wins}`;
   }
 
@@ -215,7 +208,6 @@
   addEventListener('keydown', e => {
     if (!G || $('#game').hidden) return;
     const k = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'rot', ArrowDown: 'down', ' ': 'drop', x: 'rot', z: 'rot' }[e.key];
-    if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { e.preventDefault(); pause(!G.paused); return; }
     if (!k) return;
     e.preventDefault();
     if (k === 'down') G.soft = true; else act(k);
@@ -228,10 +220,8 @@
     b.addEventListener('pointerdown', e => { e.preventDefault(); if (k === 'down') { if (G) G.soft = true; return; } act(k); if (k === 'left' || k === 'right') rep = setInterval(() => act(k), 110); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
   });
-  $('#pauseBtn').onclick = () => pause(!G.paused);
   $('#quitBtn').onclick = () => { if (confirm('Quit this run? You will need to start again from Level 1.')) home(); };
   $('#startBtn').onclick = newRun;
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
   if (window.KXNav) KXNav.guard = () => !G || G.over || confirm('Leave the game? This run will end.');
 
   /* ---------- sound ---------- */
