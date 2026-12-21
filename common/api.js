@@ -380,7 +380,7 @@
   const OUTBOX = 'kx-outbox-v1';
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, appsFor, RULES, JOURNAL_MIN, NO_PHONE, ADJUST, countWords,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, appsFor, progressOf, donut, RULES, JOURNAL_MIN, NO_PHONE, ADJUST, countWords,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },
@@ -596,6 +596,32 @@
     },
     journalAudio: day => { const s = KX.session(); return s ? call('kid_journal_audio', { p_token: s.token, p_day: day }) : Promise.resolve(null); },
   };
+  /** Today's app progress: an app is complete with 4+ points; finished apps (🏁) are left out. */
+  function progressOf(apps) {
+    const act = (apps || []).filter(a => !a.done);
+    const doneN = act.filter(a => a.points >= RULES.starMin).length;
+    return { done: doneN, total: act.length, pct: act.length ? Math.round(doneN / act.length * 100) : 0 };
+  }
+  /** Progress ring (SVG). size in px; mark = Star Day share (70 / 80) drawn as a small tick. */
+  function donut(pct, { size = 30, stroke = 4, mark = null, label = '' } = {}) {
+    const NS = 'http://www.w3.org/2000/svg', r = 15.9155, c = 100;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 36 36'); svg.setAttribute('width', size); svg.setAttribute('height', size);
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', label || `${pct}% done`);
+    svg.classList.add('kx-donut');
+    const mkc = (cls, dash) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', 18); e.setAttribute('cy', 18); e.setAttribute('r', r);
+      e.setAttribute('fill', 'none'); e.setAttribute('stroke-width', stroke * 36 / size); e.setAttribute('class', cls);
+      if (dash != null) { e.setAttribute('stroke-dasharray', `${dash} ${c}`); e.setAttribute('transform', 'rotate(-90 18 18)'); e.setAttribute('stroke-linecap', dash > 0 && dash < 100 ? 'round' : 'butt'); }
+      return e; };
+    svg.appendChild(mkc('kx-donut-track'));
+    svg.appendChild(mkc('kx-donut-fill' + (pct >= 100 ? ' full' : mark && pct >= mark ? ' star' : ''), Math.max(0, Math.min(100, pct))));
+    if (mark) {
+      const a = (mark / 100) * 2 * Math.PI - Math.PI / 2, x1 = 18 + (r - 3.5) * Math.cos(a), y1 = 18 + (r - 3.5) * Math.sin(a), x2 = 18 + (r + 3.5) * Math.cos(a), y2 = 18 + (r + 3.5) * Math.sin(a);
+      const l = document.createElementNS(NS, 'line'); l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2); l.setAttribute('class', 'kx-donut-mark');
+      svg.appendChild(l);
+    }
+    return svg;
+  }
   /** A star flies to the top bar (common/nav.js listens). */
   function earned(points) { try { window.dispatchEvent(new CustomEvent('kx:earned', { detail: { points } })); } catch (e) { /* old browser */ } }
   let homeP = null, homeAt = 0, homeDay = '';

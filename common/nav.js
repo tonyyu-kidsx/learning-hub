@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261221.215240';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261221.220748';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -59,6 +59,18 @@
     .kxn a,.kxn button{padding:0 10px}
     .kxn-name{font-size:15px}
   }
+  .kxn-prog{background:#f2f0fb;gap:7px!important}
+  .kxn-prog .n{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}
+  .kxn-prog .l{font-size:11.5px;font-weight:700;opacity:.75}
+  .kxn-prog.full{background:#e3f4e8;color:#1f6b33!important}
+  @media (max-width:1180px){.kxn-prog .l{display:none}}
+  @media (max-width:520px){.kxn-prog .n{display:none}}
+  .kx-donut-track{stroke:#e4e0f3}
+  .kx-donut-fill{stroke:#f4a300;transition:stroke-dasharray .8s cubic-bezier(.3,.7,.3,1)}
+  .kx-donut-fill.star{stroke:#7c5cff}
+  .kx-donut-fill.full{stroke:#2f9e44}
+  .kx-donut-mark{stroke:#24214a;stroke-width:1.6;stroke-linecap:round;opacity:.55}
+  @media (prefers-reduced-motion:reduce){.kx-donut-fill{transition:none}}
   .kxn-tot{background:#eef7ee;color:#1f5f2a!important}
   .kxn-tot.neg{background:#fde8e8;color:#a12f2f!important}
   .kxn-tot .n,.kxn-stk .n{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
@@ -143,9 +155,10 @@
     stopVoice(); go();
   }
 
+  let progBtn = null, lastProg = null;
   let bar, ptsBtn, ptsN, totBtn, totN, stkBtn, stkN, phone, lastPts = null, lastTot = null, lastStreak = null, flying = 0;
   // show the last saved numbers at once; the fresh ones replace them when they arrive
-  try { const c = KX.cachedStatus && KX.cachedStatus(); if (c) { lastPts = c.today; lastTot = c.total; lastStreak = c.streak || 0; } } catch (e) { /* none */ }
+  try { const c = KX.cachedStatus && KX.cachedStatus(); if (c) { lastPts = c.today; lastTot = c.total; lastStreak = c.streak || 0; lastProg = c; } } catch (e) { /* none */ }
 
   function build() {
     const st = mk('style'); st.textContent = css; document.head.appendChild(st);
@@ -203,7 +216,10 @@
       stkN = mk('span', 'n', lastStreak == null ? '–' : String(lastStreak));
       stkBtn.append('🔥', stkN, mk('span', 'l', 'day streak'));
       stkBtn.onclick = () => openHistory({ rules: true });
-      inner.append(ptsBtn, totBtn, stkBtn);
+      progBtn = mk('button', 'kxn-prog'); progBtn.type = 'button';
+      progBtn.onclick = () => openHistory();
+      paintProg(lastProg);
+      inner.append(progBtn, ptsBtn, totBtn, stkBtn);
       inner.appendChild(updBtn());
       const out = mk('button', 'kxn-out'); out.type = 'button'; out.innerHTML = '🚪<i>退出</i><span>Logout</span>';
       out.setAttribute('aria-label', '退出 Logout');
@@ -292,8 +308,20 @@
     if (lastPts != null && st.today > lastPts && !flying) bump(ptsBtn);
     lastPts = st.today; lastTot = st.total; lastStreak = st.streak || 0;
     totBtn.classList.toggle('neg', st.total < 0);
+    lastProg = st; paintProg(st);
     stkN.textContent = String(lastStreak); stkBtn.classList.toggle('on', lastStreak > 0);
     stkBtn.title = `Star Day streak: ${lastStreak} day${lastStreak === 1 ? '' : 's'}` + (st.today_star ? ' (today is a Star Day!)' : ` — ${st.star_need ? `get 4+ points in ${Math.max(0, st.star_need - (st.star_have || 0))} more app(s) today` : 'get 4+ points in most apps today'}`);
+  }
+  /** Today's progress ring: share of today's apps with 4+ points (finished apps left out). */
+  function paintProg(st) {
+    if (!progBtn) return;
+    const p = st && st.apps ? KX.progressOf(st.apps) : null;
+    const mark = st && st.star_pct || null;
+    progBtn.replaceChildren(KX.donut(p ? p.pct : 0, { size: 30, stroke: 4, mark, label: p ? `${p.pct}% of today's apps done` : 'Today’s apps' }),
+      mk('span', 'n', p ? `${p.pct}%` : '–'), mk('span', 'l', p ? `${p.done}/${p.total} apps` : 'apps'));
+    const lab = p ? `Today’s apps: ${p.done} of ${p.total} have 4+ points (${p.pct}%)` + (mark ? ` · Star Day at ${mark}%` : '') : 'Today’s apps';
+    progBtn.title = lab; progBtn.setAttribute('aria-label', lab + ' — open details');
+    progBtn.classList.toggle('full', !!p && p.total > 0 && p.done === p.total);
   }
   function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

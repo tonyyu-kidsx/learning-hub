@@ -85,6 +85,17 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .saved{font-size:13px;color:var(--green);font-weight:700;min-height:18px}
 .saved.err{color:var(--red)}
 .res .p.neg{color:var(--red)}
+.prog{display:flex;gap:16px;align-items:center;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:#fcfbf7}
+.prog .ring{position:relative;width:76px;height:76px;flex:none}
+.prog .ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 18px "Inter Tight",sans-serif}
+.prog .pt{font-weight:800;font-size:16px}
+.prog .ps{color:var(--muted);font-size:13.5px;font-weight:600;margin-top:2px}
+.prog .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.prog .chips span{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:#f1eee4;color:var(--muted)}
+.prog .chips .ok{background:#e3f4e8;color:#1f6b33}.prog .chips .part{background:#fff3d6;color:#7a5200}
+.prog .chips .zero{background:#fbe6e6;color:#a12f2f}.prog .chips .fin{background:#eef1f6;color:#5b6478}
+.kx-donut-track{stroke:#ece6d6}.kx-donut-fill{stroke:#f4a300;transition:stroke-dasharray .8s}.kx-donut-fill.star{stroke:#7c5cff}.kx-donut-fill.full{stroke:#2f9e44}
+.kx-donut-mark{stroke:#1d1d1b;stroke-width:1.6;stroke-linecap:round;opacity:.5}
 .auth{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
 .auth-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;width:min(420px,100%);display:grid;gap:8px;box-shadow:0 18px 50px rgba(0,0,0,.1)}
 .auth-card h2{margin:0 0 4px;font:800 24px "Inter Tight",sans-serif}
@@ -328,6 +339,27 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     });
   }
 
+  /** Progress of the chosen day: share of assigned apps with 4+ points (apps finished before that day are left out). */
+  function progressBlock(kid, rows) {
+    const fin = {}; (data.finished || []).forEach(f => { if (f.username === kid.username) fin[f.app] = f.day; });
+    const apps = (kid.apps || []).map(a => ({ app: a, points: rows.filter(r => r.app === a).reduce((t, r) => t + r.points, 0), done: !!fin[a] && fin[a] < day }));
+    const p = KX.progressOf(apps);
+    const mark = (kid.settings && kid.settings.points && kid.settings.points.star_pct) || KX.RULES.starPct[kid.username] || KX.RULES.starPctDefault;
+    const need = Math.ceil(p.total * mark / 100);
+    const box = mk('div', 'prog');
+    const ring = mk('div', 'ring'); ring.appendChild(KX.donut(p.pct, { size: 76, stroke: 9, mark, label: `${p.pct}% of apps done` }));
+    ring.appendChild(mk('b', '', `${p.pct}%`));
+    const txt = mk('div', 'ptxt');
+    txt.appendChild(mk('div', 'pt', `${p.done} of ${p.total} apps done (4+ points)`));
+    txt.appendChild(mk('div', 'ps', p.done >= need && p.total ? `🌟 Star Day reached (needs ${need} · ${mark}%)` : `Star Day needs ${need} apps (${mark}%) — ${Math.max(0, need - p.done)} more`));
+    const chips = mk('div', 'chips');
+    apps.forEach(a => chips.appendChild(mk('span', a.done ? 'fin' : a.points >= KX.RULES.starMin ? 'ok' : a.points ? 'part' : 'zero',
+      `${APPN[a.app] || a.app} ${a.done ? '🏁' : a.points >= KX.RULES.starMin ? '✓' : `${a.points}/${KX.RULES.starMin}`}`)));
+    txt.appendChild(chips);
+    box.append(ring, txt);
+    return box;
+  }
+
   function render() {
     renderAlerts();
     const box = $('#kids'); box.innerHTML = '';
@@ -342,6 +374,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const a = mk('div'); const ab = mk('b', '', String(pts)); ab.style.color = COLORS[ki % 4]; a.appendChild(ab); a.appendChild(mk('small', '', pretty(day)));
       const t = mk('div'); t.appendChild(mk('b', '', String(data.totals[kid.username] || 0))); t.appendChild(mk('small', '', 'All time'));
       big.append(a, t); h.append(nm, big); c.appendChild(h);
+      c.appendChild(progressBlock(kid, rows));
 
       // results
       const rl = mk('div'); rl.appendChild(mk('h3', '', `Practice on ${pretty(day)}`));
