@@ -4,7 +4,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261221.162624';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261221.163005';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -40,6 +40,13 @@
   .kxn-upd{background:#f2f0fb;font-size:14px!important}
   .kxn-upd.new{background:#ffe08a;animation:kxpulse 1.6s infinite}
   @keyframes kxpulse{50%{box-shadow:0 0 0 5px rgba(255,183,3,.35)}}
+  .kxw{all:initial;position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(20,18,50,.55);font:16px/1.45 -apple-system,system-ui,sans-serif}
+  .kxw-b{background:#fff;color:#24214a;border-radius:18px;padding:22px 24px;width:min(380px,88vw);box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
+  .kxw-b h3{margin:0 0 6px;font-size:21px}.kxw-b p{margin:0 0 14px;color:#5b5870}
+  .kxw-bar{height:14px;border-radius:99px;background:#ece9fb;overflow:hidden;margin:6px 0 8px}.kxw-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c5cff,#33c27a);transition:width .2s}
+  .kxw-row{display:flex;gap:10px;justify-content:center}
+  .kxw-go{all:unset;cursor:pointer;background:#7c5cff;color:#fff;border-radius:999px;padding:10px 20px;font-weight:800}.kxw-no{all:unset;cursor:pointer;background:#f2f0fb;color:#24214a;border-radius:999px;padding:10px 18px;font-weight:700}
+  .kxw-go:focus-visible,.kxw-no:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
   .kxn-toast{all:initial;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:80;background:#24214a;color:#fff;padding:10px 18px;border-radius:12px;font:700 15px -apple-system,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)}
   .kxn-out i{font-style:normal}
   .kxn-pts.bump{animation:kxnb .5s}
@@ -113,31 +120,11 @@
     updateBanner();
     checkWeb();
     const was = sessionStorage.getItem('kx-updated');
-    if (was) { sessionStorage.removeItem('kx-updated'); setTimeout(() => toast(WEB_VER >= was ? '🎉 Updated to the newest version!' : 'Almost there — the new files are still arriving. Tap Update again in a minute.', 3500), 300); }
+    if (was) { sessionStorage.removeItem('kx-updated'); setTimeout(() => toast(WEB_VER >= was ? `🎉 Update complete — you have the newest version (${WEB_VER}).` : 'Almost there — the new files are still arriving. Tap Update again in a minute.', 3500), 300); }
   }
 
-  // Mac app: a new version was found (window.KX_NATIVE is set by the app).
-  function updateBanner() {
-    const N = window.KX_NATIVE, old = document.querySelector('.kxu');
-    if (old) old.remove();
-    if (!N || !N.update || !bar) return;
-    const u = mk('div', 'kxu');
-    const t = mk('span', 'kxu-t');
-    if (N.mode === 'ready') {
-      t.textContent = `🎉 新版本 ${N.update} 已准备好 · Version ${N.update} is ready`;
-      const go = mk('button', 'kxu-go', '重启更新 Restart'); go.type = 'button';
-      go.onclick = () => leave(() => window.webkit.messageHandlers.native.postMessage({ action: 'installUpdate' }));
-      u.append(t, go);
-    } else {
-      t.textContent = `有新版本 ${N.update} · New version ${N.update}`;
-      const a = mk('a', 'kxu-go', '下载 Download'); a.href = N.url || 'https://tonyyu-kidsx.github.io/learning-hub/#download';
-      u.append(t, a);
-    }
-    const x = mk('button', 'kxu-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', '稍后 Later');
-    x.onclick = () => u.remove();
-    u.appendChild(x);
-    bar.after(u);
-  }
+  // Updates are web-only now: the Mac app is a wrapper, so there is never a Mac download to offer.
+  function updateBanner() { const old = document.querySelector('.kxu'); if (old) old.remove(); }
 
   function render() {
     const s = KX.session();
@@ -196,26 +183,52 @@
   }
   async function checkWeb() {
     newest = await latest();
-    if (upd && isNewer(newest)) { upd.classList.add('new'); upd.innerHTML = '⟳<span>Update ●</span>'; upd.title = 'A new version is ready — tap to update'; upd.setAttribute('aria-label', upd.title); }
+    if (!isNewer(newest)) return;
+    if (upd) { upd.classList.add('new'); upd.innerHTML = '⟳<span>Update ●</span>'; upd.title = 'A new version is ready — tap to update'; upd.setAttribute('aria-label', upd.title); }
+    // ask once per version per app session (the Update button keeps glowing after "Later")
+    if (sessionStorage.getItem('kx-asked') === newest) return;
+    sessionStorage.setItem('kx-asked', newest);
+    askUpdate();
+  }
+  function dialog() {
+    const old = document.querySelector('.kxw'); if (old) old.remove();
+    const w = mk('div', 'kxw'), b = mk('div', 'kxw-b'); w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+    w.appendChild(b); document.body.appendChild(w); return [w, b];
+  }
+  function askUpdate() {
+    const [w, b] = dialog();
+    b.append(mk('h3', '', '🎉 New version available'), mk('p', '', 'New lessons and fixes are ready. Updating takes a few seconds.'));
+    const row = mk('div', 'kxw-row'), go = mk('button', 'kxw-go', '⟳ Update'), no = mk('button', 'kxw-no', 'Later');
+    go.type = no.type = 'button'; row.append(go, no); b.appendChild(row);
+    go.onclick = () => { w.remove(); leave(doUpdate); };
+    no.onclick = () => w.remove();
+    go.focus();
   }
   async function doUpdate() {
     if (upd) { upd.disabled = true; upd.innerHTML = '⟳<span>Checking…</span>'; }
     const v = await latest();
     if (!v) { toast('No internet — try again later.'); render(); return; }
     if (!isNewer(v)) { toast('✓ You already have the newest version.'); render(); return; }
-    toast('Updating…', 8000);
-    // re-download this page's files and the site's core files so the browser cache holds the new ones
+    const [, b] = dialog();
+    const msg = mk('p', '', 'Updating… please wait'), bar = mk('div', 'kxw-bar'), fill = mk('i'), pct = mk('p', '', '0%');
+    bar.appendChild(fill); b.append(mk('h3', '', '⟳ Updating'), msg, bar, pct);
+    const set = (f, text) => { fill.style.width = `${Math.round(f * 100)}%`; pct.textContent = text || `${Math.round(f * 100)}%`; };
+    // re-download this page's files and the site's core files so the cache holds the new ones
     const urls = new Set([location.href.split('#')[0], ROOT, ROOT + 'index.html']);
     performance.getEntriesByType('resource').forEach(e => { if (e.name.startsWith(ROOT) && !/version\.json/.test(e.name)) urls.add(e.name.split('#')[0]); });
     try {
       const sw = await (await fetch(ROOT + 'sw.js', { cache: 'reload' })).text();
       ((sw.match(/const CORE = \[([\s\S]*?)\];/) || [])[1] || '').replace(/'([^']+)'/g, (_, u) => { urls.add(new URL(u, ROOT).href); return _; });
     } catch (e) { /* keep going */ }
-    await Promise.all([...urls].map(u => fetch(u, { cache: 'reload' }).catch(() => null)));
+    const list = [...urls]; let done = 0;
+    set(0.03);
+    await Promise.all(list.map(u => fetch(u, { cache: 'reload' }).catch(() => null).then(() => { done++; set(0.05 + 0.85 * done / list.length); })));
     try { for (const k of await caches.keys()) if (k.startsWith('jj-')) await caches.delete(k); } catch (e) { /* no cache API */ }
     try { const r = await navigator.serviceWorker.getRegistration(ROOT); if (r) await r.update(); } catch (e) { /* none */ }
+    set(1, '100%');
+    msg.textContent = '✓ Update complete!';
     sessionStorage.setItem('kx-updated', v);
-    location.reload();
+    setTimeout(() => location.reload(), 900);
   }
 
   async function refreshPoints() {
