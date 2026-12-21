@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#24214a">
+<link rel="icon" type="image/png" href="../icons/favicon-64.png">
+<title>Points · J&amp;J Learning Space</title>
+<style>
+:root{--ink:#24214a;--muted:#6d6896;--line:#e7e3f3;--green:#2f8a3a;--red:#c23b3b;--gold:#b77900}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f6f4fb;color:var(--ink);font:500 16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 50px;display:grid;gap:16px}
+h1{margin:0;font-size:24px}
+.sub{color:var(--muted);font-size:14px;margin-top:2px}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tot{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tot.me{border:2px solid #7c5cff;box-shadow:0 8px 24px rgba(124,92,255,.15)}
+.tot .n{font-weight:800}.tot .cn{color:var(--muted);font-size:14px}
+.tot b{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
+.neg{color:var(--red)}.pos{color:var(--green)}
+section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+section h2{margin:0 0 12px;font-size:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+section h2 small{color:var(--muted);font-weight:600;font-size:13px}
+.today{background:#fff8e6;border-color:#f3dc9a}
+.yest{background:#eef2fd;border-color:#cfd8f5}
+.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cell{background:#fff;border-radius:14px;padding:12px 14px;border:1px solid rgba(0,0,0,.05)}
+.cell small{display:block;color:var(--muted);font-weight:700;font-size:13px}
+.cell b{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums}
+.cell .x{color:var(--muted);font-size:12.5px;margin-top:2px}
+.note{color:var(--muted);font-size:13px;margin-top:10px}
+.err{background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite"><div class="err">Loading…</div></main>
+<script src="../common/config.js"></script>
+<script src="../common/api.js"></script>
+<script src="../common/tx.js"></script>
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+  const day = k => new Date(k + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const token = new URLSearchParams(location.search).get('k') || (KX.LIVE ? '' : 'demo');
+  const app = $('#app');
+  const cell = (label, n, cls, extra) => { const c = mk('div', 'cell'); c.append(mk('small', '', label), mk('b', cls, sg(n))); if (extra) c.appendChild(mk('div', 'x', extra)); return c; };
+
+  async function load() {
+    let d;
+    try { d = token ? await KX.publicSummary(token) : null; }
+    catch (e) { app.replaceChildren(mk('div', 'err', 'Could not load — check the internet connection and try again.')); return; }
+    if (!d) { app.replaceChildren(mk('div', 'err', 'This link is not valid (or was replaced). Ask Mum or Dad for the new link.')); return; }
+    const first = d.kid.display_name.split(' ')[0];
+    document.title = `${first} (${d.kid.chinese_name}) · Points`;
+    app.replaceChildren();
+    const hd = mk('header'); hd.append(mk('h1', '', `⭐ ${first} · ${d.kid.chinese_name} — Points`), mk('div', 'sub', `Updated ${new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · Singapore time`));
+    app.appendChild(hd);
+
+    // 1. totals of both children
+    const tots = mk('div', 'totals');
+    (d.totals || []).forEach(t => { const c = mk('div', 'tot' + (t.username === d.kid.username ? ' me' : ''));
+      const nm = mk('div'); nm.append(mk('div', 'n', t.display_name.split(' ')[0]), mk('div', 'cn', `${t.chinese_name} · total points`));
+      c.append(nm, mk('b', t.total < 0 ? 'neg' : '', String(t.total))); tots.appendChild(c); });
+    app.appendChild(tots);
+
+    // 2. today
+    const T = d.today, Y = d.yesterday;
+    const earnedT = (T.app_points || 0) + (T.reward || 0) + (T.bonus || 0);
+    const deductT = (T.deduct || 0) + (T.missed || 0);
+    const st = mk('section', 'today'); const h2 = mk('h2'); h2.append(mk('span', '', '☀️ Today'), mk('small', '', day(T.day))); st.appendChild(h2);
+    const ct = mk('div', 'cells');
+    ct.append(cell('Points earned', earnedT, 'pos', [`apps ${sg(T.app_points || 0)}`, T.reward ? `from Parent ${sg(T.reward)}` : '', T.bonus ? `bonus ${sg(T.bonus)}` : ''].filter(Boolean).join(' · ')),
+              cell('Points deducted', deductT, deductT ? 'neg' : '', [T.deduct ? `by Parent ${sg(T.deduct)}` : '', T.missed ? `apps not done ${sg(T.missed)}` : ''].filter(Boolean).join(' · ') || 'none so far'));
+    if (T.redeem) ct.appendChild(cell('Spent (screen time / cash)', T.redeem, 'neg'));
+    st.appendChild(ct);
+    st.appendChild(mk('p', 'note', 'Apps under 4 points lose 2 points each at 23:59:59 tonight.'));
+    app.appendChild(st);
+
+    // 3. yesterday
+    const earnedY = (Y.app_points || 0) + (Y.reward || 0) + (Y.bonus || 0);
+    const sy = mk('section', 'yest'); const h3 = mk('h2'); h3.append(mk('span', '', '🌙 Yesterday'), mk('small', '', `${day(Y.day)} · ${Y.pct || 0}% of apps done (${Y.done}/${Y.total})`)); sy.appendChild(h3);
+    const cy = mk('div', 'cells');
+    cy.append(cell('Points earned', earnedY, 'pos', [`apps ${sg(Y.app_points || 0)}`, Y.reward ? `from Parent ${sg(Y.reward)}` : '', Y.bonus ? `bonus ${sg(Y.bonus)}` : ''].filter(Boolean).join(' · ')),
+              cell('Deducted by Parent', Y.deduct || 0, Y.deduct ? 'neg' : ''),
+              cell('Lost (apps not done)', Y.missed || 0, Y.missed ? 'neg' : '', Y.missed ? `${Math.abs(Y.missed) / 2} app(s) under 4 points × −2` : 'none'));
+    if (Y.redeem) cy.appendChild(cell('Spent (screen time / cash)', Y.redeem, 'neg'));
+    cy.appendChild(cell('Net for the day', Y.net || 0, (Y.net || 0) < 0 ? 'neg' : 'pos'));
+    sy.appendChild(cy);
+    app.appendChild(sy);
+
+    // 4. last 30 days of transactions
+    const sh = mk('section'); const h4 = mk('h2'); h4.append(mk('span', '', '📜 Transactions — last 30 days'), mk('small', '', `${day(d.from)} – ${day(d.to)}`)); sh.appendChild(h4);
+    const box = mk('div'); sh.appendChild(box); app.appendChild(sh);
+    KXTx.mount(box, { mode: 'recent', load: (from, to) => Promise.resolve({ rows: (d.rows || []).filter(r => r.day >= from && r.day <= to) }) });
+  }
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>

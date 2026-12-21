@@ -324,6 +324,12 @@
       db.ledger.push({ id, username: p_username, day: p_day || dayKey(), kind: p_kind, category: p_category, points: pts, note: p_note || '', detail: p_detail || {}, sys_key: null, created_at: new Date().toISOString() });
       ls.set(DEMO, db); return id;
     },
+    public_summary({ p_share }) {
+      const db = demoDb(); const k = db.kids.find(x => x.username === (p_share === 'demo-jacob' ? 'jacobgao' : 'joshuagao'));
+      const st = demoStatus(db, k, dayKey()); const mine = db.results.filter(r => r.username === k.username), led = (db.ledger || []).filter(x => x.username === k.username);
+      return { kid: pub(k), totals: db.kids.map(x => ({ username: x.username, display_name: x.display_name, chinese_name: x.chinese_name, total: demoStatus(db, x, dayKey()).total })),
+               today: demoDay(db, k, dayKey(), mine, led), yesterday: st.yesterday, rows: demoTx(db, k, addDays(dayKey(), -29), dayKey()), from: addDays(dayKey(), -29), to: dayKey() };
+    },
     parent_auth_state() { return { set: true, setup_open: false }; },
     parent_login({ p_username, p_password }) { return p_username && p_password ? { ok: true, token: 'demo-parent' } : { ok: false, error: 'wrong' }; },
     parent_setup() { return { ok: false, error: 'already set' }; },
@@ -577,6 +583,8 @@
     parentDeleteAdjust: id => pcall('parent_delete_adjust', { p_id: id }),
     parentSetApps: (username, apps) => pcall('parent_set_apps', { p_username: username, p_apps: apps }),
     parentSetSettings: (username, settings) => pcall('parent_set_settings', { p_username: username, p_settings: settings }),
+    /** Read-only share page (no login): a child's points summary from a secret link token. */
+    publicSummary: token => call('public_summary', { p_share: token }),
     parentJournal: (username, from, to) => pcall('parent_journal', { p_username: username, p_from: from, p_to: to }),
     parentJournalAudio: (username, day) => pcall('parent_journal_audio', { p_username: username, p_day: day }),
 
