@@ -90,6 +90,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .dsum .row.today{background:#fff4d6;border:1px solid #f3dc9a}
 .dsum .row.yest{background:#e9eefc;border:1px solid #cfd8f5}
 .dsum .row .c{background:#fff}
+.dsum .lost small{font-weight:600;opacity:.8}
 .dsum .t{font-weight:800;font-size:14px;margin-right:4px}
 .dsum .c{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:#f8f6ef;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
 .dsum .c b{font-weight:800;color:var(--ink)}.dsum .pos b{color:var(--green)}.dsum .neg b{color:var(--red)}
@@ -374,6 +375,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
     const chip = (icon, label, n, show0) => { if (!n && !show0) return null; const c = mk('span', 'c ' + (n > 0 ? 'pos' : n < 0 ? 'neg' : '')); c.append(`${icon} ${label} `, mk('b', '', sg(n))); return c; };
     const pt = st.parent_today || {}, y = st.yesterday;
+    // Lost = −2 for each app not done + points Parent took away (the breakdown is shown next to the total)
+    const lostChip = yy => { const lost = yy.lost != null ? yy.lost : (yy.missed || 0) + (yy.deduct || 0); if (!lost) return null;
+      const c = mk('span', 'c neg lost'); c.append('📉 lost ', mk('b', '', sg(lost)));
+      const parts = [yy.missed ? `apps not done ${sg(yy.missed)}` : '', yy.deduct ? `Parent ${sg(yy.deduct)}` : ''].filter(Boolean).join(' · ');
+      if (parts) c.appendChild(mk('small', '', ` (${parts})`)); c.title = 'Points lost yesterday: −2 for each app not done, plus points Parent took away'; return c; };
     const box = mk('div', 'dsum');
     const r1 = mk('div', 'row today'); r1.appendChild(mk('span', 't', 'Today from Parent'));
     const tc = [chip('🎁', 'added', pt.reward || 0), chip('➖', 'deducted', pt.deduct || 0), chip('💵', 'spent', pt.redeem || 0)].filter(Boolean);
@@ -381,7 +387,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const r2 = mk('div', 'row yest'); r2.appendChild(mk('span', 't', `Yesterday (${new Date(y.day + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })})`));
     const ring = mk('span', 'c'); ring.append(KX.donut(y.pct || 0, { size: 18, stroke: 3.5 }), ' ', mk('b', '', `${y.pct || 0}%`), ` (${y.done}/${y.total} apps)`); r2.appendChild(ring);
     [chip('⭐', 'apps', y.app_points || 0, true), chip('🌟', 'bonus', y.bonus || 0), chip('🎁', 'from Parent', y.reward || 0),
-     chip('⚠️', 'apps not done', y.missed || 0), chip('➖', 'deducted', y.deduct || 0), chip('💵', 'spent', y.redeem || 0)].filter(Boolean).forEach(x => r2.appendChild(x));
+     lostChip(y), chip('💵', 'spent', y.redeem || 0)].filter(Boolean).forEach(x => r2.appendChild(x));
     const net = mk('span', 'c ' + ((y.net || 0) >= 0 ? 'pos' : 'neg')); net.append('Net ', mk('b', '', sg(y.net || 0))); r2.appendChild(net);
     box.append(r1, r2);
     return box;

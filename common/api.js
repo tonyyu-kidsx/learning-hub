@@ -183,7 +183,7 @@
       const sk = `${k.username}:${d}`; if (db.settled[sk]) continue;
       const act = k.apps.filter(a => { const f = demoFinished(db, k, a); return !f || f >= d; });
       if (act.length) {
-        act.forEach(a => { if (pts(d, a) === 0) add({ day: d, kind: 'penalty', category: a, points: RULES.missed, note: 'Not done (0 points)', sys_key: `pen:${sk}:${a}` }); });
+        act.forEach(a => { if (pts(d, a) === 0) add({ day: d, kind: 'penalty', category: a, points: RULES.missed, note: 'Not done (0 points)', detail: { points: pts(d, a), need: RULES.starMin }, sys_key: `pen:${sk}:${a}` }); });
         const have = act.filter(a => pts(d, a) >= RULES.starMin).length, need = Math.ceil(act.length * starPct(k.username) / 100);
         if (have >= need) {
           add({ day: d, kind: 'bonus', category: 'starday', points: RULES.starBonus, note: 'Star Day', detail: { have, need, apps: act.length }, sys_key: `bonus:${sk}` });
@@ -208,7 +208,7 @@
     const appPts = mine.filter(r => r.day === d).reduce((t, r) => t + r.points, 0);
     return { day: d, pct: act.length ? Math.round(done / act.length * 100) : 0, done, total: act.length, app_points: appPts,
              reward: kindSum(led, d, ['reward']), deduct: kindSum(led, d, ['deduct']), redeem: kindSum(led, d, ['redeem']),
-             missed: kindSum(led, d, ['penalty']), bonus: kindSum(led, d, ['bonus', 'streak']),
+             missed: kindSum(led, d, ['penalty']), lost: kindSum(led, d, ['penalty', 'deduct']), bonus: kindSum(led, d, ['bonus', 'streak']),
              net: appPts + led.filter(x => x.day === d).reduce((t, x) => t + x.points, 0) };
   }
   function demoStatus(db, k, day) {

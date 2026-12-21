@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261221.223652';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261222.070329';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -81,6 +81,7 @@
   .kxn-sum .c{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.06);white-space:nowrap}
   .kxn-sum .c b{font-weight:900;font-variant-numeric:tabular-nums}
   .kxn-sum .pos b{color:#2f8a3a}.kxn-sum .neg b{color:#c23b3b}
+  .kxn-sum .lost small{font-weight:600;opacity:.8}
   .kxn-sum .sep{width:1px;height:20px;background:#e1ddf2}
   .kxn-sum button{all:unset;cursor:pointer;font-weight:800;color:#5b3fd0;padding:3px 6px;border-radius:8px}
   .kxn-sum button:focus-visible{outline:3px solid #ffb703}
@@ -336,6 +337,11 @@
     const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
     const chip = (icon, label, n, show0) => { if (!n && !show0) return null; const c = mk('span', 'c ' + (n > 0 ? 'pos' : n < 0 ? 'neg' : '')); c.append(icon + ' ' + label + ' ', mk('b', '', sg(n))); return c; };
     const pt = st.parent_today || {}, y = st.yesterday;
+    // Lost = −2 for each app not done + points Parent took away (the breakdown is shown next to the total)
+    const lostChip = yy => { const lost = yy.lost != null ? yy.lost : (yy.missed || 0) + (yy.deduct || 0); if (!lost) return null;
+      const c = mk('span', 'c neg lost'); c.append('📉 lost ', mk('b', '', sg(lost)));
+      const parts = [yy.missed ? `apps not done ${sg(yy.missed)}` : '', yy.deduct ? `Parent ${sg(yy.deduct)}` : ''].filter(Boolean).join(' · ');
+      if (parts) c.appendChild(mk('small', '', ` (${parts})`)); c.title = 'Points lost yesterday: −2 for each app not done, plus points Parent took away'; return c; };
     const inner = mk('div', 'kxn-sum-in');
     const today = mk('div', 'grp today'); today.appendChild(mk('span', 't', 'Today from Parent:'));
     const tc = [chip('🎁', 'added', pt.reward || 0), chip('➖', 'deducted', pt.deduct || 0), chip('💵', 'spent', pt.redeem || 0)].filter(Boolean);
@@ -344,7 +350,7 @@
     const ring = mk('span', 'c'); ring.append(KX.donut(y.pct || 0, { size: 18, stroke: 3.5, label: `Yesterday ${y.pct}% of apps done` }), ' ', mk('b', '', `${y.pct || 0}%`), ` (${y.done}/${y.total} apps)`);
     yd.appendChild(ring);
     [chip('⭐', 'apps', y.app_points || 0, true), chip('🌟', 'bonus', y.bonus || 0), chip('🎁', 'from Parent', y.reward || 0),
-     chip('⚠️', 'apps not done', y.missed || 0), chip('➖', 'deducted', y.deduct || 0), chip('💵', 'spent', y.redeem || 0)]
+     lostChip(y), chip('💵', 'spent', y.redeem || 0)]
       .filter(Boolean).forEach(c => yd.appendChild(c));
     const net = mk('span', 'c ' + (y.net >= 0 ? 'pos' : 'neg')); net.append('= ', mk('b', '', sg(y.net || 0))); yd.appendChild(net);
     const more = mk('button', '', 'Details ›'); more.type = 'button'; more.onclick = () => openHistory({ mode: 'day' });
