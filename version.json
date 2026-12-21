@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261222.070344",
-    "released": "2026-12-22T07:03:44+08:00",
-    "notes": "Transactions: correct app name for 每日一读; no repeated −2"
+    "version": "20261222.070657",
+    "released": "2026-12-22T07:06:57+08:00",
+    "notes": "Rule: every app under 4 points in a day loses 2 points"
   }
 }
