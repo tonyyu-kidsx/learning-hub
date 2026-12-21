@@ -380,7 +380,7 @@
   const OUTBOX = 'kx-outbox-v1';
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, appsFor, progressOf, donut, RULES, JOURNAL_MIN, NO_PHONE, ADJUST, countWords,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, appsFor, progressOf, donut, dailyMax, RULES, JOURNAL_MIN, NO_PHONE, ADJUST, countWords,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },
@@ -596,6 +596,30 @@
     },
     journalAudio: day => { const s = KX.session(); return s ? call('kid_journal_audio', { p_token: s.token, p_day: day }) : Promise.resolve(null); },
   };
+  /** Points an app can give in one day (its normal daily plan), shown as "earned / this" in the progress lists.
+   *  Apps without a fixed daily cap use one day's plan: Exam Papers and World Explorer = one paper / lesson,
+   *  SSP Studies = one topic (10) + review (2) + mock test (10). Bonuses (e.g. Speed Math 💎 +2) can go above it. */
+  function dailyMax(app, settings) {
+    const st = (settings && settings[app]) || {};
+    const sum = steps => steps.reduce((t, s) => t + s.points, 0);
+    switch (app) {
+      case 'pinyin': return Number(st.count) > 0 ? Number(st.count) : 20;                 // 1 point per word, 20 words by default
+      case 'rightbrain': return 3 * (Array.isArray(st.games) && st.games.length ? st.games.length : 7);
+      case 'rbteen': return 3 * 7;
+      case 'reading': return sum(READING_STEPS);
+      case 'cnreading': return sum(CN_READING_STEPS);
+      case 'jcomp': return sum(JCOMP_STEPS);
+      case 'joshcomp': return sum(JOSHCOMP_STEPS);
+      case 'bible': return sum(BIBLE_STEPS);
+      case 'mathmine': return 4 * 3;
+      case 'dropkid': case 'gridteen': return 10;
+      case 'journal': return 10;
+      case 'kmexam': return 10;
+      case 'kmgeo': return 10;
+      case 'jg2': return 22;
+      default: return 10;
+    }
+  }
   /** Today's app progress: an app is complete with 4+ points; finished apps (🏁) are left out. */
   function progressOf(apps) {
     const act = (apps || []).filter(a => !a.done);

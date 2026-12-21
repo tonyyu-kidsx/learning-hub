@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261221.220748",
-    "released": "2026-12-21T22:07:48+08:00",
-    "notes": "Today's app progress ring (apps with 4+ points) in the top bar and on the parent page"
+    "version": "20261221.221410",
+    "released": "2026-12-21T22:14:10+08:00",
+    "notes": "App progress badges show points earned / points available today"
   }
 }

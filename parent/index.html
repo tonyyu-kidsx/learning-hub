@@ -354,7 +354,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     txt.appendChild(mk('div', 'ps', p.done >= need && p.total ? `🌟 Star Day reached (needs ${need} · ${mark}%)` : `Star Day needs ${need} apps (${mark}%) — ${Math.max(0, need - p.done)} more`));
     const chips = mk('div', 'chips');
     apps.forEach(a => chips.appendChild(mk('span', a.done ? 'fin' : a.points >= KX.RULES.starMin ? 'ok' : a.points ? 'part' : 'zero',
-      `${APPN[a.app] || a.app} ${a.done ? '🏁' : a.points >= KX.RULES.starMin ? '✓' : `${a.points}/${KX.RULES.starMin}`}`)));
+      `${APPN[a.app] || a.app} ${a.done ? '🏁' : `${a.points}/${KX.dailyMax(a.app, kid.settings)}${a.points >= KX.RULES.starMin ? ' ✓' : ''}`}`)));
     txt.appendChild(chips);
     box.append(ring, txt);
     return box;

@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261221.220748';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261221.221410';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -455,7 +455,8 @@
       (st.apps || []).forEach(a => {
         const app = KX.appById(a.app); const nm = app ? `${app.emoji} ${APP_EN[a.app] || app.name}` : a.app;
         if (a.done) { apps.appendChild(mk('span', 'fin', `${nm} 🏁 finished`)); return; }
-        apps.appendChild(mk('span', a.points >= KX.RULES.starMin ? 'ok' : a.points === 0 ? 'zero' : '', `${nm} ${a.points >= KX.RULES.starMin ? '✓' : a.points + '/' + KX.RULES.starMin}`));
+        const mx = KX.dailyMax(a.app, s.kid.settings);
+        apps.appendChild(mk('span', a.points >= KX.RULES.starMin ? 'ok' : a.points === 0 ? 'zero' : '', `${nm} ${a.points}/${mx}${a.points >= KX.RULES.starMin ? ' ✓' : ''}`));
       });
       const need = st.star_need, have = st.star_have || 0;
       apps.appendChild(mk('span', st.today_star ? 'ok' : 'goal', st.today_star ? `🌟 Today is a Star Day! (${have} apps with 4+)`
