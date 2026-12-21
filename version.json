@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261221.212013",
-    "released": "2026-12-21T21:20:13+08:00",
-    "notes": "Star Day: 70% of apps (Joshua) / 80% (Jacob); finished World Explorer / Exam Papers stop counting; parent notice when an app is finished"
+    "version": "20261221.213614",
+    "released": "2026-12-21T21:36:14+08:00",
+    "notes": "Star flies to today's points on every award, even when the top bar is scrolled away or covered"
   }
 }

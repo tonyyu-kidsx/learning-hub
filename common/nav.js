@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261221.212013';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261221.213614';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -51,7 +51,7 @@
   .kxw-go:focus-visible,.kxw-no:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
   .kxn-toast{all:initial;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:80;background:#24214a;color:#fff;padding:10px 18px;border-radius:12px;font:700 15px -apple-system,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)}
   .kxn-out i{font-style:normal}
-  .kxn-pts.bump{animation:kxnb .5s}
+  .kxn-pts.bump,.kxn-float.bump{animation:kxnb .5s}
   @keyframes kxnb{40%{transform:scale(1.15)}}
   @media (max-width:640px){
     .kxn-in{gap:6px;padding:6px 10px;min-height:54px}
@@ -74,6 +74,12 @@
   .kxn-phone.now{background:#c62828;color:#fff;border-color:#a11f1f;font-size:15px;padding:7px 12px}
   .kxn-star{all:initial;position:fixed;top:0;left:0;display:block;z-index:2000;pointer-events:none;font:900 30px/1 -apple-system,system-ui,sans-serif;color:#b77900;text-shadow:0 2px 8px rgba(255,183,3,.7);white-space:nowrap}
   .kxn-star small{font-size:20px;margin-left:2px}
+  .kxn-float{all:initial;position:fixed;top:12px;right:16px;z-index:1999;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:14px;
+             background:linear-gradient(135deg,#ffd166,#ffb703);color:#4a3000;box-shadow:0 6px 18px rgba(0,0,0,.18);font:800 15px/1 -apple-system,system-ui,sans-serif;
+             opacity:0;transform:translateY(-12px);transition:opacity .25s,transform .25s;pointer-events:none}
+  .kxn-float.on{opacity:1;transform:none}
+  .kxn-float .n{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+  .kxn-float .l{font-size:12px;font-weight:700;opacity:.85}
   .kxp-st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
   .kxp-st div{background:#f8f7fd;border-radius:12px;padding:8px;text-align:center}
   .kxp-st small{display:block;font-size:11.5px;color:#6d6896;font-weight:700}
@@ -303,7 +309,11 @@
   function flyStar(points) {
     if (!ptsBtn || !points) return;
     const go = () => {
-      const to = ptsBtn.getBoundingClientRect();
+      // the top bar may be scrolled away or covered (a game screen, a dialog): then a floating score shows the star landing
+      const rb = ptsBtn.getBoundingClientRect();
+      const hit = rb.width && rb.bottom > 4 && rb.top < innerHeight ? document.elementFromPoint(rb.left + rb.width / 2, rb.top + rb.height / 2) : null;
+      const float = !(hit && ptsBtn.contains(hit)) ? floatScore() : null;
+      const to = (float ? float.el : ptsBtn).getBoundingClientRect();
       const star = mk('div', 'kxn-star'); star.textContent = '⭐'; star.appendChild(mk('small', '', `+${points}`));
       document.body.appendChild(star);
       const sx = innerWidth / 2 - 30, sy = innerHeight / 2 - 20, ex = to.left + 8, ey = to.top + 6;
@@ -311,6 +321,7 @@
       const done = () => {
         star.remove(); flying = Math.max(0, flying - 1);
         const t = (lastPts || 0) + points, tt = (lastTot || 0) + points;
+        if (float) { countTo(float.n, lastPts || 0, t); bump(float.el); float.hide(); }
         countTo(ptsN, lastPts, t); countTo(totN, lastTot, tt); lastPts = t; lastTot = tt; bump(ptsBtn); bump(totBtn);
         totBtn.classList.toggle('neg', tt < 0);
         setTimeout(refreshPoints, 1500);
@@ -325,6 +336,20 @@
       a.onfinish = done;
     };
     if (lastPts == null) refreshPoints().then(go); else go();
+  }
+
+  /** A small fixed "⭐ today" score at the top right, shown only while a star lands and the top bar is out of sight. */
+  let floatEl = null, floatT = null;
+  function floatScore() {
+    if (!floatEl) {
+      floatEl = mk('div', 'kxn-float'); floatEl.setAttribute('aria-hidden', 'true');
+      const n = mk('span', 'n', String(lastPts || 0)); floatEl.append('⭐', n, mk('span', 'l', 'Today'));
+      floatEl._n = n; document.body.appendChild(floatEl);
+    }
+    clearTimeout(floatT);
+    floatEl._n.textContent = String(lastPts || 0);
+    floatEl.classList.add('on');
+    return { el: floatEl, n: floatEl._n, hide: () => { clearTimeout(floatT); floatT = setTimeout(() => floatEl && floatEl.classList.remove('on'), 2200); } };
   }
 
   /* ---------- no-phone reminder (雅格) ---------- */
