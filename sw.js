@@ -1,7 +1,7 @@
 /* J&J Learning Space service worker — makes the site installable and usable offline.
  * Network first (so updates show up right away), falling back to the last saved copy when offline.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20261221.144506';
+const CACHE = 'jj-shell-20261221.153626';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/config.js', 'common/api.js', 'common/nav.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',

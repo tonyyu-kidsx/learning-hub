@@ -10,7 +10,8 @@
     { id: 'pinyin', name: '拼音练习', en: 'Pinyin Practice', emoji: '🔤', path: 'apps/pinyin/index.html',
       desc: '每天练拼音,自己标声调', color: '#4E9A2E', only: ['joshuagao'] },
     { id: 'rightbrain', name: '孔明右脑开发', en: 'Right-Brain Training', emoji: '🧠', path: 'apps/rightbrain/index.html',
-      desc: '小游戏:看、记、画、想象 · 每个游戏 3 分', color: '#3F6FB5', only: ['joshuagao'] },
+      desc: '小游戏:看、记、画、想象 · 每个游戏 3 分', color: '#3F6FB5', only: ['joshuagao', 'guowenyu'],
+      names: { guowenyu: '右脑开发' } },
     { id: 'reading', name: 'Joshua Daily Reading', en: 'Read aloud · Words · Spelling · Questions', emoji: '📖',
       path: 'apps/reading/index.html', desc: 'One story a day: read it aloud, then 3 quizzes', color: '#B5651D',
       only: ['joshuagao'] },
@@ -36,7 +37,8 @@
   /** Steps of a Jacob Daily Comprehension lesson and the points each earns (once per lesson). */
   const JCOMP_STEPS = [{ id: 'read', en: 'Read', points: 2 }, { id: 'comp', en: 'Comprehension', points: 8 }];
   /** Apps a parent may give this child (some apps are for one child only). */
-  const appsFor = username => APPS.filter(a => !a.only || a.only.includes(username));
+  const appsFor = username => APPS.filter(a => !a.only || a.only.includes(username))
+    .map(a => (a.names && a.names[username]) ? Object.assign({}, a, { name: a.names[username] }) : a);
 
   /* Per-child app settings (parents change them on the parent page). */
   const RB_GAMES = [
@@ -155,7 +157,7 @@
     APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, appsFor,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
-    appById: id => APPS.find(a => a.id === id),
+    appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },
     session: () => ls.get(SESSION, null),
 
     async login(username, password) {
@@ -240,6 +242,43 @@
 
     // Parent page
     parentOverview: (from, to) => call('parent_overview', { p_from: from, p_to: to }),
+
+    /** Is the AI helper set up (function deployed + Claude key present)? Checked once per page, 6 s max. */
+    aiReady() {
+      if (KX._aiReady) return KX._aiReady;
+      const s = KX.session();
+      if (!LIVE || !s || !s.token || !navigator.onLine) return Promise.resolve(false);
+      const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 6000);
+      KX._aiReady = fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/ai`, {
+        signal: ctl.signal, headers: { apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` } })
+        .then(r => r.ok ? r.json() : null).then(j => !!(j && j.ok && j.key)).catch(() => false)
+        .finally(() => clearTimeout(timer));
+      return KX._aiReady;
+    },
+
+    /** Ask the shared AI helper (Supabase function "ai"). Tasks: check-answers, hint, writing-feedback,
+     *  make-questions, explain-mistake. Resolves to the task's result, or null when AI is not available
+     *  (offline, demo mode, not set up, error) — callers keep an offline fallback. */
+    async ai(task, input, { timeout = 30000 } = {}) {
+      const s = KX.session();
+      if (!LIVE || !s || !s.token) return null;
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), timeout);
+      try {
+        const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/ai`, {
+          method: 'POST', signal: ctl.signal,
+          headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` },
+          body: JSON.stringify({ task, token: s.token, input }),
+        });
+        const j = await r.json().catch(() => null);
+        if (j && j.ok) return j.result;
+        console.warn('AI unavailable:', task, r.status, j && j.error, j && j.detail);
+        return null;
+      } catch (e) {
+        console.warn('AI unavailable:', task, e && e.name);
+        return null;
+      } finally { clearTimeout(timer); }
+    },
     parentSetApps: (username, apps) => call('parent_set_apps', { p_username: username, p_apps: apps }),
     parentSetSettings: (username, settings) => call('parent_set_settings', { p_username: username, p_settings: settings }),
   };
