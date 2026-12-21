@@ -200,6 +200,17 @@
       db.settled[sk] = true;
     }
   }
+  const kindSum = (led, d, kinds) => led.filter(x => x.day === d && kinds.includes(x.kind)).reduce((t, x) => t + x.points, 0);
+  function demoDay(db, k, d, mine, led) {
+    const act = k.apps.filter(a => { const f = demoFinished(db, k, a); return !f || f >= d; });
+    const pts = a => mine.filter(r => r.day === d && r.app === a).reduce((t, r) => t + r.points, 0);
+    const done = act.filter(a => pts(a) >= RULES.starMin).length;
+    const appPts = mine.filter(r => r.day === d).reduce((t, r) => t + r.points, 0);
+    return { day: d, pct: act.length ? Math.round(done / act.length * 100) : 0, done, total: act.length, app_points: appPts,
+             reward: kindSum(led, d, ['reward']), deduct: kindSum(led, d, ['deduct']), redeem: kindSum(led, d, ['redeem']),
+             missed: kindSum(led, d, ['penalty']), bonus: kindSum(led, d, ['bonus', 'streak']),
+             net: appPts + led.filter(x => x.day === d).reduce((t, x) => t + x.points, 0) };
+  }
   function demoStatus(db, k, day) {
     demoSettle(db, k); ls.set(DEMO, db);
     const mine = db.results.filter(r => r.username === k.username), led = db.ledger.filter(x => x.username === k.username);
@@ -215,7 +226,9 @@
     const sum = a => a.reduce((t, r) => t + r.points, 0);
     return { today: sum(mine.filter(r => r.day === day)) + sum(led.filter(x => x.day === day)), total: sum(mine) + sum(led),
              streak: s, today_star: todayStar, star_need: starNeed, star_have: starHave, star_pct: starPct(k.username),
-             journal_streak: js, journal_today: jday(day), apps };
+             journal_streak: js, journal_today: jday(day), apps,
+             parent_today: { reward: kindSum(led, day, ['reward']), deduct: kindSum(led, day, ['deduct']), redeem: kindSum(led, day, ['redeem']) },
+             yesterday: demoDay(db, k, addDays(day, -1), mine, led) };
   }
   function demoTx(db, k, from, to) {
     demoSettle(db, k);

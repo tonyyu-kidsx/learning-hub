@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261221.221410';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261221.222701';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -71,6 +71,19 @@
   .kx-donut-fill.full{stroke:#2f9e44}
   .kx-donut-mark{stroke:#24214a;stroke-width:1.6;stroke-linecap:round;opacity:.55}
   @media (prefers-reduced-motion:reduce){.kx-donut-fill{transition:none}}
+  .kxn-sum{all:initial;display:block;background:#faf9ff;border-bottom:1px solid #ebe8f7;position:relative;z-index:38;
+            font:600 13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#4b4770}
+  .kxn-sum-in{max-width:1180px;margin:0 auto;padding:6px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+  .kxn-sum .grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .kxn-sum .t{font-weight:800;color:#24214a;margin-right:2px}
+  .kxn-sum .c{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid #ebe8f7;white-space:nowrap}
+  .kxn-sum .c b{font-weight:900;font-variant-numeric:tabular-nums}
+  .kxn-sum .pos b{color:#2f8a3a}.kxn-sum .neg b{color:#c23b3b}
+  .kxn-sum .sep{width:1px;height:20px;background:#e1ddf2}
+  .kxn-sum button{all:unset;cursor:pointer;font-weight:800;color:#5b3fd0;padding:3px 6px;border-radius:8px}
+  .kxn-sum button:focus-visible{outline:3px solid #ffb703}
+  .kxn-sum svg{vertical-align:middle}
+  @media (max-width:640px){.kxn-sum .sep{display:none}}
   .kxn-tot{background:#eef7ee;color:#1f5f2a!important}
   .kxn-tot.neg{background:#fde8e8;color:#a12f2f!important}
   .kxn-tot .n,.kxn-stk .n{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
@@ -231,6 +244,7 @@
     }
     bar.replaceChildren(inner);
     paintPhone();
+    if (lastProg) paintSum(lastProg);
     if (s) refreshPoints();
   }
 
@@ -308,10 +322,34 @@
     if (lastPts != null && st.today > lastPts && !flying) bump(ptsBtn);
     lastPts = st.today; lastTot = st.total; lastStreak = st.streak || 0;
     totBtn.classList.toggle('neg', st.total < 0);
-    lastProg = st; paintProg(st);
+    lastProg = st; paintProg(st); paintSum(st);
     stkN.textContent = String(lastStreak); stkBtn.classList.toggle('on', lastStreak > 0);
     stkBtn.title = `Star Day streak: ${lastStreak} day${lastStreak === 1 ? '' : 's'}` + (st.today_star ? ' (today is a Star Day!)' : ` — ${st.star_need ? `get 4+ points in ${Math.max(0, st.star_need - (st.star_have || 0))} more app(s) today` : 'get 4+ points in most apps today'}`);
   }
+  /** Strip under the top bar: today's points from Mum and Dad, and how yesterday went. */
+  let sumEl = null;
+  function paintSum(st) {
+    if (!bar || !KX.session() || !st || !st.yesterday) { if (sumEl && !KX.session()) { sumEl.remove(); sumEl = null; } return; }
+    if (!sumEl || !sumEl.isConnected) { sumEl = mk('div', 'kxn-sum'); sumEl.setAttribute('role', 'region'); sumEl.setAttribute('aria-label', "Today's parent points and yesterday's summary"); (phone && phone.isConnected ? phone : bar).after(sumEl); }
+    const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+    const chip = (icon, label, n, show0) => { if (!n && !show0) return null; const c = mk('span', 'c ' + (n > 0 ? 'pos' : n < 0 ? 'neg' : '')); c.append(icon + ' ' + label + ' ', mk('b', '', sg(n))); return c; };
+    const pt = st.parent_today || {}, y = st.yesterday;
+    const inner = mk('div', 'kxn-sum-in');
+    const today = mk('div', 'grp'); today.appendChild(mk('span', 't', 'Today from Mum & Dad:'));
+    const tc = [chip('🎁', 'added', pt.reward || 0), chip('➖', 'deducted', pt.deduct || 0), chip('💵', 'spent', pt.redeem || 0)].filter(Boolean);
+    if (tc.length) tc.forEach(c => today.appendChild(c)); else today.appendChild(mk('span', 'c', 'nothing yet'));
+    const yd = mk('div', 'grp'); yd.appendChild(mk('span', 't', 'Yesterday:'));
+    const ring = mk('span', 'c'); ring.append(KX.donut(y.pct || 0, { size: 18, stroke: 3.5, label: `Yesterday ${y.pct}% of apps done` }), ' ', mk('b', '', `${y.pct || 0}%`), ` (${y.done}/${y.total} apps)`);
+    yd.appendChild(ring);
+    [chip('⭐', 'apps', y.app_points || 0, true), chip('🌟', 'bonus', y.bonus || 0), chip('🎁', 'Mum & Dad', y.reward || 0),
+     chip('⚠️', 'apps not done', y.missed || 0), chip('➖', 'deducted', y.deduct || 0), chip('💵', 'spent', y.redeem || 0)]
+      .filter(Boolean).forEach(c => yd.appendChild(c));
+    const net = mk('span', 'c ' + (y.net >= 0 ? 'pos' : 'neg')); net.append('= ', mk('b', '', sg(y.net || 0))); yd.appendChild(net);
+    const more = mk('button', '', 'Details ›'); more.type = 'button'; more.onclick = () => openHistory({ mode: 'day' });
+    inner.append(today, mk('span', 'sep'), yd, more);
+    sumEl.replaceChildren(inner);
+  }
+
   /** Today's progress ring: share of today's apps with 4+ points (finished apps left out). */
   function paintProg(st) {
     if (!progBtn) return;
