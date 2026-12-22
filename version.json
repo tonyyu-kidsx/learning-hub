@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261223.000213",
-    "released": "2026-12-23T00:02:13+08:00",
-    "notes": "Home page footer: Designed by Daddy 2026."
+    "version": "20261223.000643",
+    "released": "2026-12-23T00:06:43+08:00",
+    "notes": "Mummy's Video Call: Share screen goes straight to the whole screen (no 'what to share' box)."
   }
 }

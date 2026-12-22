@@ -90,11 +90,6 @@ body.incall .kxvc{display:none}
 .sw.eraser{width:auto;border-radius:999px;padding:0 10px;background:#f3f3f5;color:#222;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:4px}
 .sw.eraser::before{content:"";width:14px;height:10px;border-radius:2px;background:linear-gradient(90deg,#ff8fa3 50%,#e5e7eb 50%);display:inline-block}
 .ink.active.erasing{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='14' cy='14' r='12' fill='white' fill-opacity='.35' stroke='%23333' stroke-width='2'/%3E%3C/svg%3E") 14 14,crosshair}
-.sharepick{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(16,17,20,.75)}
-.sharebox{background:#1f2128;color:#fff;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px;width:min(92%,380px);text-align:center}
-.sharebox .big{font-size:20px;font-weight:900;margin-bottom:4px}
-.sharebox .btn.alt{background:#2f9bff}
-.sharebox .hint{color:#aab;font-size:13px;margin:2px 0}
 .fxnote{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:6;display:flex;gap:8px;align-items:center;background:#3a2c10;color:#ffe2a8;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;max-width:92%}
 
 /* ---------- Meeting look (VooV-style), the same for Mummy, 孔明 and 雅格 ---------- */

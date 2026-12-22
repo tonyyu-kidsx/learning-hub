@@ -489,9 +489,8 @@
     if (C.screen) return stopShare();
     let s = null;
     const nat = window.KX_NATIVE, nh = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.screen;
-    if (nat && nat.screen && nat.screenModes && nh) {   // Mac app: first ask "whole screen or one window", then the macOS picker
-      const mode = await pickShareMode(); if (!mode || !C) return;
-      s = await nativeScreen(nh, mode);
+    if (nat && nat.screen && nat.screenModes && nh) {   // Mac app: always the whole screen (macOS asks once to confirm)
+      s = await nativeScreen(nh, 'display');
     } else if (nat && !(nat.screen && nat.screenModes && nh)) {
       alert(L('To share your screen from the Mac app, please update the app (Update button at the top). It needs macOS 14 or newer — or open J&J in Chrome or Safari.',
         '要在 Mac app 里共享屏幕,请先更新 app(顶部的 Update 按钮),需要 macOS 14 或以上;也可以用 Chrome 或 Safari 打开 J&J。')); return;
@@ -514,21 +513,6 @@
   }
   /** Mac app (1.6+): the macOS screen picker (ScreenCaptureKit) chooses a display or a window; the app sends the
    *  picture here frame by frame and we turn it into a video track (canvas → captureStream). */
-  /** Ask what to share. Resolves 'display', 'window' or null (cancelled). */
-  function pickShareMode() {
-    return new Promise(res => {
-      const o = mk('div', 'sharepick'), box = mk('div', 'sharebox');
-      const done = v => { o.remove(); res(v); };
-      box.append(mk('div', 'big', L('What do you want to share?', '要共享什么?')),
-        btn(L('🖥️ Whole screen', '🖥️ 整个屏幕'), 'btn big', () => done('display')),
-        btn(L('🪟 One window (another app)', '🪟 某一个窗口(其他程序)'), 'btn big alt', () => done('window')),
-        mk('p', 'hint', L('For “one window”, J&J gets out of the way: click the window you want, then click “Share”.',
-          '选“某一个窗口”时,J&J 会先缩到程序坞:点一下要共享的窗口,再点“共享”。')),
-        btn(L('Cancel', '取消'), 'cb', () => done(null)));
-      o.appendChild(box); o.onclick = e => { if (e.target === o) done(null); };
-      callEl.appendChild(o);
-    });
-  }
   /** macOS camera effects (Portrait blur, Studio Light, Center Stage…) are turned on/off by macOS, not by J&J. */
   async function checkEffects() {
     const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.screen;
