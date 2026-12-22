@@ -398,7 +398,7 @@
   function loadPixelFont() {   // a free pixel font (Pixelify Sans, SIL Open Font License), loaded without blocking the page
     if (pxFont) return; pxFont = true;
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.media = 'print'; l.onload = () => { l.media = 'all'; };
-    l.href = 'https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap'; document.head.appendChild(l);
+    l.href = 'common/fonts/pixelify.css'; document.head.appendChild(l);
   }
   /** Points this app loses at 23:59:59 tonight if it stays under 4 points (finished apps never lose any). */
   function atRisk(id, pts) {

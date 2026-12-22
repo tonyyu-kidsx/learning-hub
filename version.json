@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261222.232631",
-    "released": "2026-12-22T23:26:31+08:00",
-    "notes": "Video call drawing: eraser."
+    "version": "20261222.233412",
+    "released": "2026-12-22T23:34:12+08:00",
+    "notes": "Mummy's Video Call: no Agora and no sign-up. If the direct link can't connect within 12 seconds (China ↔ Singapore), the call switches by itself to a backup route through Supabase. No Google services anywhere (fonts now hosted on our own site)."
   }
 }

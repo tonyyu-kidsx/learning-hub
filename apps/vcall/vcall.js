@@ -193,11 +193,11 @@
   }
 
   /* =========================================================== the call */
-  // Fallback only (when Agora is not set up): direct device-to-device. No Google servers (blocked in mainland China).
+  // Direct device-to-device first. No Google servers (blocked in mainland China): Xiaomi, Tencent and Cloudflare STUN.
   const STUN = [{ urls: ['stun:stun.miwifi.com:3478', 'stun:stun.qq.com:3478'] }, { urls: 'stun:stun.cloudflare.com:3478' }];
-  let ICE = STUN, relayOn = false;
-  /* Picture quality: the camera is light (640×360, smooth movement, ≤ 600 kbit/s) so the call stays fluid on slow
-   * networks; a shared screen stays sharp (full resolution, text detail, up to 2.5 Mbit/s, fewer frames if needed). */
+  const ICE = STUN;
+  /* Picture quality on the direct route: the camera is light (640×360, smooth movement, ≤ 600 kbit/s); a shared
+   * screen stays sharp (full resolution, text detail, up to 2.5 Mbit/s, fewer frames if needed). */
   const CAM_Q = { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 } };
   function tune(snd, screen) {
     const t = snd.track; if (!t || t.kind !== 'video') return;
@@ -211,83 +211,87 @@
     } catch (e) { /* old browser */ }
   }
   function tuneAll(pc) { const scr = C && C.screen ? C.screen.getTracks() : []; pc.getSenders().forEach(snd => tune(snd, scr.includes(snd.track))); }
-  /** Relay (TURN) servers from the Supabase function "turn", when one is set up — needed when the two devices
-   *  can't reach each other directly (different countries, strict home / school / mobile networks). */
-  async function loadRelay() {
-    const cfg = window.KX_CONFIG || {}, s = KX.session();
-    if (!KX.LIVE || !s) return;
-    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
-    try {
-      const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/turn`, { method: 'POST', signal: ctl.signal,
-        headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` },
-        body: JSON.stringify({ token: s.token }) });
-      const j = await r.json();
-      if (j && j.ok && j.iceServers && j.iceServers.length) { ICE = STUN.concat(j.iceServers); relayOn = true; }
-    } catch (e) { /* no relay: direct only */ } finally { clearTimeout(t); }
+
+  /* ---------- Backup route (no sign-up, no extra service) ----------
+   * When the direct link can't connect within 12 seconds (e.g. mainland China ↔ Singapore), everyone in the call
+   * switches to sending small pictures + sound through the Supabase connection the call already uses:
+   * camera 256×144 about 4 times a second, sound 12 kHz (phone quality), a shared screen up to 1280 px wide when it
+   * changes. One bundle every 250 ms per person keeps well inside Supabase's limits (100 messages/s, 256 KB each). */
+  const RELAY_MS = 250, AR = 12000;
+  const b64 = u8 => { let t = ''; for (let i = 0; i < u8.length; i += 0x8000) t += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(t); };
+  const LN256 = Math.log(256);
+  const enc = f => { const o = new Uint8Array(f.length); for (let i = 0; i < f.length; i++) { const x = Math.max(-1, Math.min(1, f[i])); o[i] = (x < 0 ? 0x80 : 0) | Math.round(Math.log(1 + 255 * Math.abs(x)) / LN256 * 127); } return o; };
+  const dec = b => { const v = (Math.pow(256, (b & 0x7f) / 127) - 1) / 255; return b & 0x80 ? -v : v; };
+  function relayOn(why) {
+    if (!C || C.relay) return;
+    const R = C.relay = { peers: new Map(), abuf: [], lastScr: 0, scrSig: '' };
+    C.peers.forEach(p => { try { p.pc && p.pc.close(); } catch (e) { /* closed */ } p.pc = null; p.streams.clear(); p.t0 = Date.now(); });
+    if (why !== 'remote') C.sig.send({ t: 'relay', from: C.id });
+    try {   // microphone → 12 kHz samples
+      const A = R.ac = new (window.AudioContext || window.webkitAudioContext)();
+      const src = A.createMediaStreamSource(C.local);
+      const sp = R.sp = A.createScriptProcessor(4096, 1, 1), ratio = A.sampleRate / AR;
+      sp.onaudioprocess = e => {
+        if (!C || !C.relay) return; const d = e.inputBuffer.getChannelData(0);
+        if (!C.mic) return;
+        for (let x = 0; x < d.length; x += ratio) { let a = 0, n = 0; for (let k = Math.floor(x), e2 = Math.min(d.length, Math.floor(x + ratio)); k < e2; k++) { a += d[k]; n++; } R.abuf.push(n ? a / n : 0); }
+        if (R.abuf.length > AR) R.abuf.splice(0, R.abuf.length - AR);
+      };
+      const mute = A.createGain(); mute.gain.value = 0; src.connect(sp); sp.connect(mute); mute.connect(A.destination);
+      if (A.state === 'suspended') showTap();
+    } catch (e) { console.warn(e); }
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 144; const g = cv.getContext('2d');
+    const scv = document.createElement('canvas'), sg = scv.getContext('2d'), tcv = document.createElement('canvas'); tcv.width = 32; tcv.height = 18; const tg = tcv.getContext('2d', { willReadFrequently: true });
+    let n = 0;
+    R.tick = setInterval(() => {
+      if (!C || !C.relay) return;
+      const m = { t: 'm', from: C.id }; n++;
+      const cam = C.selfTile && C.selfTile.querySelector('video');
+      if (C.cam && cam && cam.videoWidth) { g.drawImage(cam, 0, 0, 256, 144); m.v = cv.toDataURL('image/jpeg', 0.55).slice(23); }
+      if (R.abuf.length) m.a = b64(enc(R.abuf.splice(0)));
+      if (C.screen && n % 2 === 0) {   // shared screen: twice a second, only when the picture changed (or every 4 s)
+        const v = R.sv || (R.sv = Object.assign(document.createElement('video'), { muted: true, playsInline: true }));
+        if (v.srcObject !== C.screen) { v.srcObject = C.screen; v.play().catch(() => {}); }
+        if (v.videoWidth) {
+          tg.drawImage(v, 0, 0, 32, 18); const px = tg.getImageData(0, 0, 32, 18).data; let h = 0; for (let k = 0; k < px.length; k += 4) h = (h * 31 + px[k] + px[k + 1] * 3 + px[k + 2] * 7) >>> 0;
+          const sig = String(h);
+          if (sig !== R.scrSig || Date.now() - R.lastScr > 4000) {
+            const k = Math.min(1, 1280 / v.videoWidth); scv.width = Math.round(v.videoWidth * k); scv.height = Math.round(v.videoHeight * k);
+            sg.drawImage(v, 0, 0, scv.width, scv.height);
+            let d = scv.toDataURL('image/jpeg', 0.72); if (d.length > 230000) d = scv.toDataURL('image/jpeg', 0.5);
+            if (d.length < 245000) { m.s = d.slice(23); R.scrSig = sig; R.lastScr = Date.now(); }
+          }
+        }
+      }
+      if (m.v || m.a || m.s) C.sig.send(m);
+    }, RELAY_MS);
+    layout(); C.peers.forEach(paintTile);
   }
-  /* ---------- Agora (声网): carries video + sound between mainland China and Singapore without a VPN ----------
-   * The Supabase function "agora" checks that this person may join the call and returns keys for its channel.
-   * Without Agora set up (or in demo mode) the call falls back to direct device-to-device (WebRTC). */
-  const fnUrl = name => `${(window.KX_CONFIG || {}).supabaseUrl.replace(/\/$/, '')}/functions/v1/${name}`;
-  async function agoraKeys(id) {
-    const cfg = window.KX_CONFIG || {}, s = KX.session();
-    if (!KX.LIVE || !s) return null;
-    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
-    try {
-      const r = await fetch(fnUrl('agora'), { method: 'POST', signal: ctl.signal,
-        headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` },
-        body: JSON.stringify({ token: s.token, id }) });
-      const j = await r.json(); return j && j.ok ? j : null;
-    } catch (e) { return null; } finally { clearTimeout(t); }
+  function relayIn(p, m) {
+    const R = C.relay; let e = R.peers.get(p.id);
+    if (!e) {
+      e = { cv: document.createElement('canvas'), scv: document.createElement('canvas'), next: 0 };
+      e.cv.width = 256; e.cv.height = 144; e.g = e.cv.getContext('2d'); e.g.fillRect(0, 0, 256, 144); e.stream = e.cv.captureStream(8);
+      e.scv.width = 1280; e.scv.height = 720; e.sg = e.scv.getContext('2d'); e.sstream = e.scv.captureStream(4);
+      R.peers.set(p.id, e);
+    }
+    e.got = Date.now();
+    if (m.v) { const img = new Image(); img.onload = () => e.g.drawImage(img, 0, 0, 256, 144); img.src = 'data:image/jpeg;base64,' + m.v; if (!e.cam) { e.cam = true; layout(); } }
+    if (m.s) { const img = new Image(); img.onload = () => { if (e.scv.width !== img.naturalWidth || e.scv.height !== img.naturalHeight) { e.scv.width = img.naturalWidth; e.scv.height = img.naturalHeight; } e.sg.drawImage(img, 0, 0); if (!e.scr) { e.scr = true; layout(); } }; img.src = 'data:image/jpeg;base64,' + m.s; }
+    if (m.a && R.ac) {
+      const A = R.ac, bin = atob(m.a), len = bin.length, out = Math.max(1, Math.round(len * A.sampleRate / AR));
+      const buf = A.createBuffer(1, out, A.sampleRate), ch = buf.getChannelData(0);
+      for (let k = 0; k < out; k++) { const x = k * AR / A.sampleRate, i0 = Math.floor(x), f = x - i0; const a = dec(bin.charCodeAt(Math.min(len - 1, i0))), b = dec(bin.charCodeAt(Math.min(len - 1, i0 + 1))); ch[k] = a + (b - a) * f; }
+      const src = A.createBufferSource(); src.buffer = buf; src.connect(A.destination);
+      const now = A.currentTime; if (e.next < now + 0.05 || e.next > now + 1.2) e.next = now + 0.25;   // small buffer against network jitter
+      src.start(e.next); e.next += buf.duration;
+    }
+    paintTile(p);
   }
-  let sdkP = null;
-  function loadSdk() {
-    if (window.AgoraRTC) return Promise.resolve(window.AgoraRTC);
-    return sdkP || (sdkP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'vendor/AgoraRTC_N-4.24.10.min.js';
-      sc.onload = () => { try { AgoraRTC.setLogLevel(3); AgoraRTC.disableLogUpload && AgoraRTC.disableLogUpload(); } catch (e) { /* ok */ } res(window.AgoraRTC); };
-      sc.onerror = () => { sdkP = null; rej(new Error('sdk')); }; document.head.appendChild(sc); }));
-  }
-  /** Join the Agora channel, publish camera + microphone, and show what the others publish. */
-  async function agoraStart(k) {
-    const A = await loadSdk();
-    A.onAutoplayFailed = () => showTap();
-    const client = A.createClient({ mode: 'rtc', codec: 'vp8' });
-    const ag = C.ag = { A, client, k, users: new Map(), joined: new Set(), sc: null, st: 'connecting' };
-    client.on('connection-state-change', st => { ag.st = st === 'CONNECTED' ? 'connected' : st === 'DISCONNECTED' ? 'failed' : 'connecting'; C && C.peers.forEach(paintTile); });
-    client.on('user-joined', u => { ag.joined.add(u.uid); C.peers.forEach(paintTile); });
-    client.on('user-left', u => { ag.joined.delete(u.uid); ag.users.delete(u.uid); layout(); });
-    client.on('user-published', async (u, kind) => {
-      if (u.uid === k.suid) return;   // my own screen share
-      try { await client.subscribe(u, kind); } catch (e) { console.warn(e); return; }
-      const e = ag.users.get(u.uid) || {}; ag.users.set(u.uid, e);
-      if (kind === 'video' && u.videoTrack) e.video = new MediaStream([u.videoTrack.getMediaStreamTrack()]);
-      if (kind === 'audio' && u.audioTrack) { e.audio = u.audioTrack; try { u.audioTrack.play(); } catch (er) { showTap(); } }
-      layout();
-    });
-    client.on('user-unpublished', (u, kind) => { const e = ag.users.get(u.uid); if (!e) return; if (kind === 'video') e.video = null; if (kind === 'audio') e.audio = null; layout(); });
-    client.on('token-privilege-will-expire', async () => { const n = await agoraKeys(C.invite.id); if (n && n.channel === k.channel) { /* new ids would differ: keep going until the call ends */ } });
-    await client.join(k.appId, k.channel, k.token, k.uid);
-    ag.st = 'connected';
-    const at = C.local.getAudioTracks()[0], vt = C.local.getVideoTracks()[0];
-    ag.at = A.createCustomAudioTrack({ mediaStreamTrack: at });
-    ag.vt = A.createCustomVideoTrack({ mediaStreamTrack: vt, bitrateMin: 150, bitrateMax: 600, optimizationMode: 'motion' });
-    await client.publish([ag.at, ag.vt]);
-  }
-  async function agoraShare(track) {
-    const ag = C.ag, A = ag.A, k = ag.k;
-    const sc = ag.sc = A.createClient({ mode: 'rtc', codec: 'vp8' });
-    await sc.join(k.appId, k.channel, k.stoken, k.suid);
-    ag.st_v = A.createCustomVideoTrack({ mediaStreamTrack: track, bitrateMin: 600, bitrateMax: 2500, optimizationMode: 'detail' });
-    await sc.publish(ag.st_v);
-  }
-  async function agoraUnshare() {
-    const ag = C && C.ag; if (!ag || !ag.sc) return;
-    try { ag.st_v && ag.st_v.close(); await ag.sc.leave(); } catch (e) { /* closed */ }
-    ag.sc = null; ag.st_v = null;
-  }
-  function agoraStop(ag) {
-    try { ag.at && ag.at.close(); ag.vt && ag.vt.close(); ag.st_v && ag.st_v.close(); } catch (e) { /* closed */ }
-    try { ag.client.leave(); ag.sc && ag.sc.leave(); } catch (e) { /* closed */ }
+  function relayStop() {
+    const R = C && C.relay; if (!R) return;
+    clearInterval(R.tick); try { R.sp && (R.sp.onaudioprocess = null); R.ac && R.ac.close(); } catch (e) { /* closed */ }
+    if (R.sv) R.sv.srcObject = null;
   }
   let C = null;   // the current call
   async function join(id, calling) {
@@ -298,7 +302,6 @@
     const nb = document.querySelector('nav'); callEl.style.top = Math.max(0, nb ? nb.getBoundingClientRect().bottom : 56) + 'px';
     callEl.replaceChildren(mk('div', 'connecting', L('📷 Turning on your camera and microphone…', '📷 正在打开摄像头和麦克风…')));
     let local;
-    const keysP = agoraKeys(id);
     try { local = await navigator.mediaDevices.getUserMedia({ video: CAM_Q, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
     catch (e) {
       ringStop(true);
@@ -309,21 +312,13 @@
     C = { id: `${j.me.username}-${Math.random().toString(36).slice(2, 8)}`, me: j.me, invite: j.invite, local, peers: new Map(), screen: null,
           mic: true, cam: true, draw: false, color: j.me.host ? '#ff3b6b' : j.me.username === 'jacobgao' ? '#2f9bff' : '#2ec27e', strokes: [] };
     buildCall();
-    if (!KX.LIVE) window.__vc = C;   // demo mode only: lets tests look inside the call
+    if (!KX.LIVE) { window.__vc = C; window.__vcRelay = () => relayOn('local'); }   // demo mode only: lets tests look inside the call
     window.__vcInCall = true;
     if (calling && ringer) {   // ringing the other side: show “Calling …” until someone joins, declines, or 60 s pass
       const o = mk('div', 'ringing'); const names = ZH ? '孩子' : 'Mummy';
       o.append(mk('div', 'pulse', '📞'), mk('div', 'big', L(`Calling ${names}…`, '正在呼叫…')), mk('p', '', L('Ringing — wait for Mummy to answer.', '正在响铃,等待孩子接听。')), btn(L('Cancel', '取消'), 'cb leave', leave));
       callEl.appendChild(o); C.ui.ringing = o; ringback(true);
     }
-    C.invite.id = C.invite.id || id;
-    const keys = await keysP;
-    if (keys) {
-      try { await agoraStart(keys); }
-      catch (e) { console.warn('Agora failed, using direct connection', e); if (C.ag) { agoraStop(C.ag); C.ag = null; } }
-    }
-    if (!C) return;
-    if (!C.ag) await loadRelay();
     C.sig = KX.channel('vc-' + j.room, onSignal);
     const hello = () => C && C.sig.send(helloMsg());
     C.sig.onopen = hello;
@@ -333,18 +328,18 @@
   // direct calls: “Call with Mummy” for the children, “视频通话” for Mummy; planned calls keep their title
   function callTitle() { return /^Call from /.test(C.invite.title) ? L('📞 Call with Mummy', '📞 视频通话') : `📞 ${C.invite.title}`; }
   function helloMsg(to) {
-    return { t: 'hello', from: C.id, to, name: C.me.name, host: C.me.host, locked: C.me.locked, mic: C.mic, cam: C.cam, screen: C.screen ? (C.ag ? 'ag' : C.screen.id) : null,
-      ag: !!C.ag, uid: C.ag ? C.ag.k.uid : null, suid: C.ag ? C.ag.k.suid : null };
+    return { t: 'hello', from: C.id, to, name: C.me.name, host: C.me.host, locked: C.me.locked, mic: C.mic, cam: C.cam, screen: C.screen ? (C.relay ? 'relay' : C.screen.id) : null,
+      relay: !!C.relay };
   }
   function bye() { if (C && C.sig) C.sig.send({ t: 'bye', from: C.id }); }
 
   function peer(pid, info) {
     let p = C.peers.get(pid);
     if (p) { Object.assign(p.info, info || {}); paintTile(p); return p; }
-    if (C.ag) {   // Agora carries the media; this entry only holds the name / state / which Agora ids are theirs
+    if (C.relay) {   // backup route: pictures + sound come through the message channel, no direct connection
       p = { id: pid, pc: null, info: Object.assign({}, info), streams: new Map(), tile: null, t0: Date.now(), kinds: new Set() };
       C.peers.set(pid, p);
-      p.dog = setInterval(() => { if (!C || !C.peers.has(pid)) { clearInterval(p.dog); return; } p.slow = !camStream(p) && Date.now() - p.t0 > 25000; paintTile(p); }, 5000);
+      p.dog = setInterval(() => { if (!C || !C.peers.has(pid)) { clearInterval(p.dog); return; } paintTile(p); }, 3000);
       layout(); return p;
     }
     const pc = new RTCPeerConnection({ iceServers: ICE });
@@ -368,11 +363,12 @@
     // watchdog: not connected after 15 s → try again with fresh network routes (the side that makes offers does it)
     p.dog = setInterval(() => {
       if (!C || !C.peers.has(pid)) { clearInterval(p.dog); return; }
+      if (C.relay || !p.pc) { paintTile(p); return; }
       const st = pc.connectionState;
       if (st === 'connected') { p.slow = false; return; }
-      const waited = Date.now() - p.t0;
-      if (waited > 15000 && !p.polite && Date.now() - (p.lastRestart || 0) > 15000) { p.lastRestart = Date.now(); try { pc.restartIce(); } catch (e) { /* old browser */ } }
-      p.slow = waited > 25000; paintTile(p);
+      // not connected after 12 s → the direct route doesn't work between these networks: use the backup route
+      if (Date.now() - p.t0 > 12000) { relayOn('local'); return; }
+      paintTile(p);
     }, 5000);
     layout();
     return p;
@@ -382,13 +378,16 @@
     if (m.t === 'hello') {
       const known = C.peers.has(m.from), user = String(m.from).split('-')[0];
       if (!known) C.peers.forEach(p => { if (p.id !== m.from && p.id.split('-')[0] === user) dropPeer(p.id); });   // the same person came back (reload / reconnect)
-      peer(m.from, { name: m.name, host: m.host, locked: m.locked, mic: m.mic, cam: m.cam, screen: m.screen || null, uid: m.uid || null, suid: m.suid || null, ag: !!m.ag });
+      peer(m.from, { name: m.name, host: m.host, locked: m.locked, mic: m.mic, cam: m.cam, screen: m.screen || null });
+      if (m.relay && !C.relay) relayOn('remote');
       if (ringer) ringStop(false);   // the person we called is here
       if (!known) C.sig.send(helloMsg(m.from));
       if (!known && C.strokes.length && C.me.host) C.sig.send({ t: 'strokes', from: C.id, to: m.from, s: C.strokes.slice(-400) });
       layout(); return;
     }
-    if (C.ag && (m.t === 'sdp' || m.t === 'ice')) return;   // Agora call: no direct connection set-up
+    if (m.t === 'relay') { relayOn('remote'); return; }
+    if (m.t === 'm') { if (!C.relay) relayOn('remote'); const q = C.peers.get(m.from); if (q) relayIn(q, m); return; }
+    if (C.relay && (m.t === 'sdp' || m.t === 'ice')) return;   // backup route: no direct connection set-up
     const p = C.peers.get(m.from) || (m.t === 'sdp' || m.t === 'ice' ? peer(m.from, {}) : null);
     if (!p) return;
     if (m.t === 'sdp') {
@@ -448,7 +447,6 @@
     clearInterval(C.lockT);
     try { const s = await navigator.mediaDevices.getUserMedia({ video: CAM_Q, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       s.getTracks().forEach(t => { const old = C.local.getTracks().find(x => x.kind === t.kind); if (old) C.local.removeTrack(old); C.local.addTrack(t);
-        if (C.ag) { try { if (t.kind === 'video' && C.ag.vt) C.ag.vt.replaceTrack(t, false); if (t.kind === 'audio' && C.ag.at) C.ag.at.replaceTrack(t, false); } catch (er) { /* ignore */ } }
         C.peers.forEach(p => { if (!p.pc) return; const snd = p.pc.getSenders().find(x => x.track && x.track.kind === t.kind && (!C.screen || !C.screen.getTracks().includes(x.track))); if (snd) snd.replaceTrack(t); }); });
       C.selfTile.querySelector('video').srcObject = C.local;
     } catch (e) { alert('Please turn your camera and microphone back on — they must stay on during Mummy’s call.'); }
@@ -489,9 +487,8 @@
     const vt = s.getVideoTracks()[0];
     vt.onended = stopShare;
     try { vt.contentHint = 'detail'; } catch (e) { /* old browser */ }
-    if (C.ag) { try { await agoraShare(vt); } catch (e) { console.warn(e); s.getTracks().forEach(t => t.stop()); C.screen = null; alert(L('Screen sharing could not start. Please try again.', '共享屏幕没有成功,请再试一次。')); paintBar(); return; } }
-    else C.peers.forEach(p => s.getTracks().forEach(t => tune(p.pc.addTrack(t, s), true)));
-    C.sig.send({ t: 'share', from: C.id, screen: C.ag ? 'ag' : s.id });
+    if (!C.relay) C.peers.forEach(p => p.pc && s.getTracks().forEach(t => tune(p.pc.addTrack(t, s), true)));
+    C.sig.send({ t: 'share', from: C.id, screen: C.relay ? 'relay' : s.id });
     paintBar(); layout();
   }
   /** Mac app (1.6+): the macOS screen picker (ScreenCaptureKit) chooses a display or a window; the app sends the
@@ -522,26 +519,25 @@
     if (!C || !C.screen) return;
     const tr = C.screen.getTracks(); tr.forEach(t => t.stop());
     if (C.screen._stopNative) C.screen._stopNative();
-    if (C.ag) agoraUnshare();
-    else C.peers.forEach(p => p.pc && p.pc.getSenders().forEach(snd => { if (snd.track && tr.includes(snd.track)) { try { p.pc.removeTrack(snd); } catch (e) { /* closed */ } } }));
+    if (!C.relay) C.peers.forEach(p => p.pc && p.pc.getSenders().forEach(snd => { if (snd.track && tr.includes(snd.track)) { try { p.pc.removeTrack(snd); } catch (e) { /* closed */ } } }));
     C.screen = null; C.sig.send({ t: 'share', from: C.id, screen: null });
     paintBar(); layout();
   }
 
   /* ---------- layout: a shared screen (or the whiteboard while drawing) goes on the big stage, faces in the tiles ---------- */
   function camStream(p) {
-    if (C.ag) { const e = p.info.uid && C.ag.users.get(p.info.uid); return (e && e.video) || null; }
+    if (C.relay) { const e = C.relay.peers.get(p.id); return e && e.cam ? e.stream : null; }
     for (const [id, s] of p.streams) if (id !== p.info.screen) return s; return null;
   }
   function scrStream(p) {
     if (!p.info.screen) return null;
-    if (C.ag) { const e = p.info.suid && C.ag.users.get(p.info.suid); return (e && e.video) || null; }
+    if (C.relay) { const e = C.relay.peers.get(p.id); return e && e.scr ? e.sstream : null; }
     return p.streams.get(p.info.screen) || null;
   }
   function peerState(p) {
-    if (!C.ag) return p.pc ? p.pc.connectionState : 'new';
-    if (C.ag.st === 'failed') return 'failed';
-    return camStream(p) || (p.info.uid && C.ag.joined.has(p.info.uid)) ? 'connected' : 'connecting';
+    if (!C.relay) return p.pc ? p.pc.connectionState : 'new';
+    const e = C.relay.peers.get(p.id);
+    return e && Date.now() - e.got < 4000 ? 'connected' : Date.now() - p.t0 > 20000 ? 'failed' : 'connecting';
   }
   function layout() {
     if (!C || !C.ui) return;
@@ -570,7 +566,7 @@
     if (!C || !C.ui || C.ui.tap) return;
     const b = btn(L('▶ Tap here to see and hear the call', '▶ 点这里开始看到和听到对方'), 'tapplay', () => {
       callEl.querySelectorAll('video').forEach(x => { try { x.play(); } catch (e) { /* ignore */ } });
-      if (C && C.ag) C.ag.users.forEach(e => { try { e.audio && e.audio.play(); } catch (er) { /* ignore */ } });
+      if (C && C.relay && C.relay.ac) C.relay.ac.resume().catch(() => {});
       b.remove(); C.ui.tap = null; });
     C.ui.tap = b; callEl.appendChild(b);
   }
@@ -578,9 +574,11 @@
     if (!p.tile) return;
     const i = p.info, st = peerState(p);
     p.tile.querySelector('.nm').textContent = `${i.host && !ZH ? 'Mummy' : i.name || '…'}${i.mic === false ? ' 🔇' : ''}`;
-    p.tile.querySelector('.st').textContent = st === 'connected' ? (i.cam === false ? L('🚫 camera off', '🚫 摄像头关') : '') : (st === 'failed' || p.slow) ? (C.ag || relayOn ? L('⚠️ Can’t connect — trying again…', '⚠️ 连不上,正在重试…')
-        : L('⚠️ The network can’t connect directly. Ask Daddy to turn on the call relay.', '⚠️ 两边网络无法直接连接,需要开启中转服务器(请告诉爸爸)。')) : L('⏳ connecting…', '⏳ 连接中…');
-    p.tile.title = C.ag ? `Agora · ${C.ag.st} · ${st}` : `direct · ICE: ${[...p.kinds].join(', ') || '—'} · relay ${relayOn ? 'on' : 'off'} · ${st}`;
+    p.tile.querySelector('.st').textContent = st === 'connected'
+      ? (i.cam === false ? L('🚫 camera off', '🚫 摄像头关') : C.relay ? L('🛟 backup route', '🛟 备用线路') : '')
+      : st === 'failed' ? L('⚠️ No picture or sound yet — check the internet', '⚠️ 还收不到画面和声音,请检查网络')
+      : C.relay ? L('🛟 switching to the backup route…', '🛟 正在切换到备用线路…') : L('⏳ connecting…', '⏳ 连接中…');
+    p.tile.title = C.relay ? `backup route · ${st}` : `direct · ICE: ${[...p.kinds].join(', ') || '—'} · ${st}`;
     p.tile.classList.toggle('camoff', i.cam === false);
   }
 
@@ -624,7 +622,7 @@
       if (C.screen) C.screen.getTracks().forEach(t => t.stop());
       if (C.local) C.local.getTracks().forEach(t => t.stop());
       if (C.screen && C.screen._stopNative) C.screen._stopNative();
-      if (C.ag) agoraStop(C.ag);
+      relayStop();
       C.peers.forEach(p => { clearInterval(p.dog); try { p.pc && p.pc.close(); } catch (e) { /* closed */ } });
       if (C.sig) C.sig.close();
       removeEventListener('beforeunload', bye);

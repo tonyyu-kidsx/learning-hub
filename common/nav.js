@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261222.232631';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261222.233412';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -222,7 +222,7 @@
     document.documentElement.classList.add('kx-blocks');
     const add = (href, media) => { const l = mk('link'); l.rel = 'stylesheet'; l.href = href; if (media) { l.media = 'print'; l.onload = () => { l.media = 'all'; }; } document.head.appendChild(l); };
     add(ROOT + 'common/blocks.css?v=' + WEB_VER);
-    add('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap', true);
+    add(ROOT + 'common/fonts/pixelify.css?v=' + WEB_VER);
   }
   function build() {
     blockTheme();
