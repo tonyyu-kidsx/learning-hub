@@ -277,7 +277,9 @@
   }
 
   /* ================= step 1: read ================= */
+  const openOpts = L => ({ passage: L.paragraphs.join('\n\n'), title: L.title, level: `Secondary school (age 15-16, Singapore), ${L.category || ''} article`, count: 4 });
   function stepRead(box, L) {
+    if (!prog(L.date).quiz && !done(L.date, 'comp')) KXQuiz.openFor(prog(L.date), save, openOpts(L));   // written questions get ready while he reads
     const minSec = Math.round(L.words / WPM_MAX * 60);
     box.appendChild(mk('p', 'muted', 'Read the whole article carefully. Words with dots may be new — point at them to see a picture and a simple explanation. When you have finished, press the button at the end.'));
     const art = article(L, true); attachPopups(art, L.glossary); box.appendChild(art);
@@ -305,18 +307,26 @@
   }
 
   /* ================= step 2: comprehension ================= */
-  function stepComp(box, L) {
+  async function stepComp(box, L) {
     const p = prog(L.date);
-    box.appendChild(mk('p', 'muted', 'Answer 8 questions. Press “Check ✓” on each one to see at once if it is right. When all are checked: every wrong one gives you 2 new questions on your retry list, until all are right.'));
+    const intro = mk('p', 'muted', ''); box.appendChild(intro);
     const rd = btn('📖 Look at the article again', 'ghost small', () => toggle()); box.appendChild(rd);
     const story = article(L, false); story.hidden = true; story.style.margin = '12px 0'; box.appendChild(story);
     const toggle = () => { story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 Look at the article again' : 'Hide the article'; };
     const qbox = mk('div'); qbox.style.marginTop = '12px'; box.appendChild(qbox);
     // Shared quiz (common/quiz.js): a Check button on every question, a model sentence for written answers, and a
     // retry list of 2 new choice questions per wrong one and 1 new written question per wrong one — never repeating the list just done.
+    // A lesson not started yet gets 2 written questions (written by the AI for this article, checked by the AI) in place of
+    // 2 multiple-choice ones: 6 + 2 = 8. If the AI is not available, all 8 are multiple choice.
+    const text = { title: L.title, level: `Secondary school (age 15-16, Singapore), ${L.category || ''} article`, passage: L.paragraphs.join('\n\n') };
+    const wait = mk('p', 'muted', '⏳ Getting your questions ready…'); qbox.appendChild(wait);
+    const open = p.quiz ? (p.openQs || []) : await KXQuiz.openFor(p, save, openOpts(L));
+    wait.remove();
+    const nOpen = Math.min(2, open.length);
+    intro.textContent = `Answer 8 questions${nOpen ? ' — 6 to choose and 2 to write a short answer (key words are fine; the AI checks the meaning)' : ''}. Press “Check ✓” on each one to see at once if it is right. When all are checked: each wrong choice question gives you 2 new ones${nOpen ? ', each wrong written question 1 new one' : ''}, until all are right.`;
     KXQuiz.mount(qbox, {
-      st: p, save, mcq: L.mcq, open: L.open || [], first: { mcq: 8, open: 0 },
-      text: { title: L.title, level: `Secondary (age 15), level ${L.level || ''}`, passage: L.paragraphs.join('\n\n') }, lang: 'en',
+      st: p, save, mcq: L.mcq, open, first: { mcq: 8 - nOpen, open: nOpen }, minWords: 3,
+      text, lang: 'en',
       onPass: r => {
         p.compTries = r.tries; save();
         const pts = award(L, 'comp', { correct: r.firstRight, total: r.firstTotal, tries: r.tries, checkedBy: r.checkedBy });

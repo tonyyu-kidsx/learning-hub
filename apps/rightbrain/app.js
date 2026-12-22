@@ -114,37 +114,88 @@ function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.class
 
 /* ---------------- Modules ---------------- */
 const MODULES = [
-  /* 1. Magic breathing + imagination warm-up */
+  /* 1. Calm breathing — three guided stages (balloon belly · star breathing · rainbow picture breathing) */
   {
-    id: 'breathe', name: 'Magic Breathing', emoji: '🫧', minutes: 3, color: '#38bdf8',
-    desc: 'Breathe slowly with the bubble and picture things in your mind.',
-    say: 'Let\'s start with magic breathing! Watch the bubble. When it grows big, breathe in slowly. When it gets small, breathe out slowly. Close your eyes and listen to my words.',
+    id: 'breathe', name: 'Calm Breathing', emoji: '🫧', minutes: 3, color: '#38bdf8',
+    skill: 'Calm & focus', why: 'Slow breathing calms your body, so your brain is ready to learn and remember.',
+    desc: 'Three short breathing exercises with a guide ring: balloon belly, star breathing and rainbow pictures.',
+    say: 'Calm breathing. Sit up tall, feet flat on the floor. We will do three short breathing exercises. Follow the ring: breathe in while it fills, hold when it waits, and breathe out slowly while it empties.',
     start(el, api) {
-      el.innerHTML = `<div class="breathe"><div class="bubble-wrap"><div class="bubble" id="bub"></div></div>
-        <div class="btext" id="bt"></div><div class="guide" id="gd"></div></div>`;
-      const bub = $('#bub', el), bt = $('#bt', el), gd = $('#gd', el);
-      const lines = [
-        'Close your eyes gently and breathe with the bubble.',
-        'Imagine a warm, glowing ball in your hands.',
-        'The ball turns into your favorite color. What color is it?',
-        'The ball grows bigger and bigger, and gives you a warm hug.',
-        'Open your eyes and look around. Can you find three red things?',
-        'Close your eyes again. Imagine a big, shiny apple. Is it red or green?',
-        'Take a little bite of the apple. Crunch! It is so sweet.',
-        'Imagine a little kitten spinning in front of you. Its tail goes swish, swish.',
-        'Open your eyes and stretch up high. Let\'s get ready to play!',
+      const STAGES = [
+        { id: 'belly', name: 'Balloon belly', icon: '🎈', sec: 50, tip: 'Put one hand on your tummy. Breathe in through your nose and fill your tummy like a balloon. Breathe out slowly through your mouth.',
+          pattern: [['in', 4], ['hold', 2], ['out', 6]] },
+        { id: 'star', name: 'Star breathing', icon: '⭐', sec: 50, tip: 'Follow the glowing dot around the star. Breathe in as it climbs up a point, breathe out as it slides down.',
+          pattern: [['in', 3], ['out', 3]] },
+        { id: 'rainbow', name: 'Rainbow pictures', icon: '🌈', sec: 50, tip: 'Close your eyes if you like. Breathe slowly and see the pictures in your mind.',
+          pattern: [['in', 4], ['out', 6]],
+          pics: ['Breathe in a soft red, like a warm strawberry.', 'Breathe in sunny orange and yellow light.', 'Breathe in fresh green, like a quiet forest.',
+                 'Breathe in cool blue, like a calm sea.', 'Breathe in purple, like the evening sky.', 'Your whole body is calm, bright and ready.'] },
       ];
-      let ph = 0, li = 0;
-      const cycle = () => { const inh = ph % 2 === 0; bub.classList.toggle('big', inh); bt.textContent = inh ? 'Breathe in… 🌬️' : 'Breathe out… 💨'; ph++; api.after(4000, cycle); };
-      const line = () => { const t = lines[li % lines.length]; gd.textContent = t; api.speak(t); li++; api.after(16000, line); };
-      cycle(); api.after(800, line);
-      return { stop() { api.score({ summary: `Took ${plural(Math.floor(ph / 2), 'deep breath')}` }); } };
+      const WORD = { in: 'Breathe in', hold: 'Hold', out: 'Breathe out' };
+      const R = 92, C = 2 * Math.PI * R;
+      const starPts = (() => { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 42 : 92; p.push([110 + r * Math.cos(a), 110 + r * Math.sin(a)]); } return p; })();
+      el.innerHTML = `<div class="cb">
+        <div class="cb-stages">${STAGES.map((s, i) => `<div class="cb-st" data-i="${i}"><span>${s.icon}</span><b>${s.name}</b><small>${s.sec} sec</small></div>`).join('')}</div>
+        <div class="cb-main">
+          <svg class="cb-ring" viewBox="0 0 220 220" aria-hidden="true">
+            <circle cx="110" cy="110" r="${R}" class="cb-track"/>
+            <circle cx="110" cy="110" r="${R}" class="cb-arc" id="arc" stroke-dasharray="0 ${C}" transform="rotate(-90 110 110)"/>
+            <polygon id="star" class="cb-star" points="${starPts.map(p => p.join(',')).join(' ')}"/>
+            <circle id="sdot" class="cb-sdot" r="9" cx="110" cy="18"/>
+            <circle id="ball" class="cb-ball" cx="110" cy="110" r="46"/>
+          </svg>
+          <div class="cb-center"><div class="cb-word" id="word">Get ready</div><div class="cb-count" id="cnt"></div></div>
+        </div>
+        <div class="cb-tip" id="tip"></div>
+        <div class="cb-stats"><span id="bn">0 breaths</span><span id="stn"></span></div>
+      </div>`;
+      const arc = $('#arc', el), ball = $('#ball', el), word = $('#word', el), cnt = $('#cnt', el), tip = $('#tip', el), bn = $('#bn', el), stn = $('#stn', el);
+      const star = $('#star', el), sdot = $('#sdot', el);
+      let si = 0, breaths = 0, pi = 0, starK = 0, picK = 0, stageEnd = 0, anim = null;
+      const setArc = f => arc.setAttribute('stroke-dasharray', `${(f * C).toFixed(1)} ${C}`);
+      const animate = (fn, ms) => { const t0 = api.now(); clearInterval(anim); anim = setInterval(() => { const f = Math.min(1, (api.now() - t0) / ms); fn(f); if (f >= 1) clearInterval(anim); }, 40); };
+      function stage(i) {
+        si = i; pi = 0; const S = STAGES[i];
+        stageEnd = api.now() + S.sec * 1000 / SPEED;
+        $$('.cb-st', el).forEach((x, k) => { x.classList.toggle('on', k === i); x.classList.toggle('past', k < i); });
+        tip.textContent = S.tip; stn.textContent = `Stage ${i + 1} of 3 · ${S.name}`;
+        el.querySelector('.cb').dataset.stage = S.id;
+        star.style.display = sdot.style.display = S.id === 'star' ? '' : 'none';
+        ball.style.display = S.id === 'star' ? 'none' : '';
+        api.speak(`${S.name}. ${S.tip}`);
+        api.after(S.id === 'belly' ? 9000 : 7000, phase);
+      }
+      function phase() {
+        const S = STAGES[si];
+        if (api.now() >= stageEnd && pi % S.pattern.length === 0) {
+          if (si + 1 < STAGES.length) { word.textContent = 'Well done'; cnt.textContent = '✓'; sfx.good(); return api.after(1500, () => stage(si + 1)); }
+          word.textContent = 'All done'; cnt.textContent = '🌟'; tip.textContent = 'Open your eyes, stretch up high — your brain is ready to play!';
+          api.speak('Wonderful. Open your eyes and stretch up high. Your brain is ready to play!');
+          return api.after(4000, () => api.done());
+        }
+        const [kind, sec] = S.pattern[pi % S.pattern.length]; pi++;
+        if (kind === 'in' && S.id === 'rainbow' && pi % S.pattern.length === 1) { tip.textContent = S.pics[picK % S.pics.length]; if (picK % 2 === 0) api.speak(S.pics[picK % S.pics.length]); picK++; }
+        word.textContent = WORD[kind]; el.querySelector('.cb').dataset.phase = kind;
+        beep(kind === 'in' ? 523 : kind === 'out' ? 392 : 440, 0.18);
+        let n = 0; const count = () => { n++; cnt.textContent = n <= sec ? String(n) : ''; if (n < sec) api.after(1000, count); }; count();
+        const ms = sec * 1000;
+        if (S.id === 'star') {
+          const a = starPts[(starK + 9) % 10], b = starPts[starK % 10]; starK++;
+          animate(f => { sdot.setAttribute('cx', a[0] + (b[0] - a[0]) * f); sdot.setAttribute('cy', a[1] + (b[1] - a[1]) * f); setArc(((starK - 1) % 10 + f) / 10); }, ms);
+        } else if (kind === 'in') animate(f => { setArc(f); ball.setAttribute('r', 46 + 30 * f); }, ms);
+        else if (kind === 'out') animate(f => { setArc(1 - f); ball.setAttribute('r', 76 - 30 * f); }, ms);
+        if (kind === 'out') { breaths++; bn.textContent = plural(breaths, 'slow breath'); }
+        api.after(ms, phase);
+      }
+      stage(0);
+      return { stop() { clearInterval(anim); api.score({ summary: `${plural(breaths, 'slow breath')} · ${STAGES.slice(0, si + 1).map(s => s.name).join(', ')}` }); } };
     },
   },
 
   /* 2. Flash cards */
   {
     id: 'flash', name: 'Flash Cards', emoji: '⚡', minutes: 5, color: '#f472b6',
+    skill: 'Visual memory', why: 'Remembering pictures in order trains your picture memory — the right brain stores images fast.',
     desc: 'Cards flash by one by one. Remember the order and tap them back!',
     say: 'Flash cards! Pictures will pop up one at a time. Watch carefully and remember the order. Then tap the pictures in the same order. Ready?',
     start(el, api) {
@@ -194,6 +245,7 @@ const MODULES = [
   /* 3. Photo memory */
   {
     id: 'photo', name: 'Photo Memory', emoji: '📸', minutes: 8, color: '#fb923c',
+    skill: 'Photographic memory', why: 'Taking a quick ‘photo’ in your mind and recalling details trains your visual memory.',
     desc: 'Snap a picture with your mind, then find where everything was.',
     say: 'Photo memory! Your eyes are a camera. Some pictures will appear in the boxes. Click! Take a picture with your mind. When they hide, I will ask where each one was. Tap the right box.',
     start(el, api) {
@@ -252,6 +304,7 @@ const MODULES = [
   /* 4. Schulte table */
   {
     id: 'schulte', name: 'Number Hunt', emoji: '🔢', minutes: 5, color: '#a78bfa',
+    skill: 'Visual speed & attention', why: 'Finding numbers fast trains your eyes to scan wide and keep your focus.',
     desc: 'Scan with your eyes and tap the numbers in order, as fast as you can!',
     say: 'Number hunt! Find the numbers in order. One, two, three, and keep going. Use your eyes to scan the whole board, and tap them as fast as you can!',
     start(el, api) {
@@ -292,6 +345,7 @@ const MODULES = [
   /* 5. Match pairs & spot the difference */
   {
     id: 'match', name: 'Match & Spot', emoji: '🃏', minutes: 6, color: '#34d399',
+    skill: 'Observation', why: 'Spotting matches and differences makes your eyes and brain notice small details.',
     desc: 'Flip cards to find matching pairs, then spot the one that is different!',
     say: 'Match and spot! First, flip two cards at a time and find the pairs that are the same. Then look carefully, and find the one picture that is different from all the others.',
     start(el, api) {
@@ -339,6 +393,7 @@ const MODULES = [
   /* 6. Mandala */
   {
     id: 'mandala', name: 'Mandala', emoji: '🌸', minutes: 8, color: '#facc15',
+    skill: 'Creativity & patterns', why: 'Colouring and mirror drawing use shapes, symmetry and colour — great right-brain exercise.',
     desc: 'Color a beautiful mandala, or draw with the magic mirror.',
     say: 'Mandala time! Pick a color you love, then tap the shapes to color them in. Turn on symmetry magic to color a whole ring at once. You can also try the magic mirror. Draw a line and watch it turn into a beautiful pattern!',
     start(el, api) {
@@ -429,6 +484,7 @@ const MODULES = [
   /* 7. Imagination trip + reflection */
   {
     id: 'imagine', name: 'Imagination Trip', emoji: '🌈', minutes: 5, color: '#60a5fa',
+    skill: 'Imagination', why: 'Seeing a story in your mind builds imagination and helps you remember what you read.',
     desc: 'Close your eyes, follow the story and see the pictures in your mind.',
     say: 'Imagination trip! Sit comfortably and close your eyes. Listen to the story and see the pictures in your mind. At the end, tell me your favorite game today.',
     start(el, api) {
@@ -493,7 +549,20 @@ function showScreen(name) { ['home', 'run', 'results'].forEach(n => { $('#' + n)
 const Runner = {
   i: 0, inst: {}, real: 0, last: 0, paused: false, ended: true, timers: [], tid: 0, gen: 0, loop: null, introIv: null, score: null,
   sessionPts: 0,
-  start(from = 0) { this.i = from; this.sessionPts = 0; showScreen('run'); this.intro(); },
+  start(from = 0) {
+    this.i = from; this.sessionPts = 0; showScreen('run');
+    // Warm-up: 3½ minutes of calm music before the games (once a day; after that it can be skipped).
+    const day = Store.today();
+    this.music = KXMusic.session($('#run'), {
+      minutes: 3.5, style: 'kid', kick: 'Warm-up · Brain music · 3½ minutes', title: '🎵 Brain Music',
+      sub: 'Sit comfortably and listen. Let the music paint pictures in your mind. When it ends, the games begin!',
+      lines: ['Relax your shoulders. Let your hands rest on your legs.', 'Breathe slowly in through your nose… and out.',
+        'Imagine colours floating with the music.', 'Which colour do you see? Let it move slowly.', 'Picture a quiet garden. What is growing there?',
+        'Listen to the high bells and the low sounds.', 'Your body is calm. Your mind is clear.', 'Get ready — the games are coming!'],
+      canSkip: !!day.music, skipText: '⏭ Skip music (already heard today)', nextText: 'Start the games ▸',
+      onDone: () => { day.music = true; Store.save(); this.music = null; this.intro(); },
+    });
+  },
   intro() {
     clearInterval(this.introIv);
     const m = MODULES[this.i];
@@ -501,6 +570,8 @@ const Runner = {
       <div class="intro-step">Game ${this.i + 1} of ${MODULES.length}</div>
       <div class="intro-emoji">${m.emoji}</div><h2>${m.name}</h2>
       <p class="intro-say">${m.say}</p>
+      ${m.skill ? `<div class="intro-skill">🧠 Trains: <b>${m.skill}</b></div>` : ''}
+      ${m.why ? `<p class="intro-why">${m.why}</p>` : ''}
       <p class="intro-min">⏱ ${m.minutes} minutes</p>
       <div class="listen" id="listen">🔊 Listen…</div>
       <button class="big-btn pulse" id="go">Start! <span id="cd"></span></button>

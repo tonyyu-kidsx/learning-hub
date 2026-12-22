@@ -364,7 +364,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /** Progress of the chosen day: share of assigned apps with 4+ points (apps finished before that day are left out). */
   function progressBlock(kid, rows) {
     const fin = {}; (data.finished || []).forEach(f => { if (f.username === kid.username) fin[f.app] = f.day; });
-    const apps = (kid.apps || []).map(a => ({ app: a, points: rows.filter(r => r.app === a).reduce((t, r) => t + r.points, 0), done: !!fin[a] && fin[a] < day }));
+    const apps = (kid.apps || []).map(a => ({ app: a, points: rows.filter(r => r.app === a).reduce((t, r) => t + r.points, 0), done: !!fin[a] && fin[a] < day, optional: KX.isOptional(a, day) }));
     const p = KX.progressOf(apps);
     const mark = (kid.settings && kid.settings.points && kid.settings.points.star_pct) || KX.RULES.starPct[kid.username] || KX.RULES.starPctDefault;
     const need = Math.ceil(p.total * mark / 100);

@@ -60,11 +60,16 @@
     if (d.done[step]) return 0;
     d.done[step] = true; save();
     const s = STEPS.find(x => x.id === step);
-    KX.submit(APP, { points: s.points, correct: extra.correct || 0, total: extra.total || 0,
+    // No points for warm-up alone: Prayer and Focus games are paid only when Module 3's questions are all right.
+    let pts = HOLD.includes(step) ? 0 : s.points, held = 0;
+    if (step === 'listen') { held = HOLD.filter(h => d.done[h]).reduce((t, h) => t + STEPS.find(x => x.id === h).points, 0); pts += held; }
+    KX.submit(APP, { points: pts, correct: extra.correct || 0, total: extra.total || 0,
       detail: Object.assign({ step, stepName: s.en, title: L && L.title, subject: L && L.subject, lesson: entry && entry.date,
-        summary: `${s.en}${L ? ' · ' + L.title : ''}` }, extra) });
-    return s.points;
+        summary: `${s.en}${held ? ` (+${held} from Prayer & games)` : ''}${L ? ' · ' + L.title : ''}` }, extra) });
+    return pts;
   }
+  const HOLD = ['pray', 'games'];
+  const ptsLabel = (id, done) => HOLD.includes(id) && !D().done.listen ? (done ? '✓ · paid at Module 3' : `${STEPS.find(x => x.id === id).points} PTS · paid at Module 3`) : done ? `+${STEPS.find(x => x.id === id).points} ✓` : `${STEPS.find(x => x.id === id).points} PTS`;
   // Steps already done today on another computer count as done here too.
   async function syncFromServer() {
     try {
@@ -93,7 +98,7 @@
     const l = mk('div');
     l.append(mk('div', 'kick', `Daily Focus Training · ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}`));
     l.append(mk('h1', '', doneCount() === STEPS.length ? `All modules clear, ${first}. 🔥` : doneCount() ? `Welcome back, ${first}. Let’s keep going.` : `Ready to focus, ${first}?`));
-    l.append(mk('p', 'mu', L ? `Today’s lesson: ${L.subject} — “${L.title}”. About 25–30 minutes, 20 points. Put your phone away and close other tabs.` : 'Today’s lesson is not ready yet — you can still do Modules 1 and 2.'));
+    l.append(mk('p', 'mu', L ? `Today’s lesson: ${L.subject} — “${L.title}”. About 25–30 minutes, 20 points. Points come only when you get all of Module 3’s questions right (Prayer and games are paid then too). Get 10+ points today or lose 15 at 23:59. Put your phone away and close other tabs.` : 'Today’s lesson is not ready yet — you can still do Modules 1 and 2.'));
     const tr = mk('div'); tr.append(mk('div', 'kick', 'Focus score · last 14 days'));
     const bars = mk('div', 'trend');
     for (let i = 13; i >= 0; i--) { const dt = new Date(); dt.setDate(dt.getDate() - i); const k = KX.dayKey(dt); const v = S.hist[k];
@@ -112,7 +117,7 @@
       const b = mk('button', 'mod' + (done ? ' done' : nx && nx.id === m.id ? ' next' : '')); b.type = 'button';
       if (!open || ((m.id === 'listen' || m.id === 'deep' || m.id === 'write') && !L)) b.setAttribute('aria-disabled', 'true');
       const tx = mk('div'); tx.append(mk('div', 't', m.t), mk('div', 'd', m.d));
-      b.append(mk('div', 'n', done ? '✓' : m.n), tx, mk('div', 's', done ? `+${s.points} ✓` : `${s.points} PTS`));
+      b.append(mk('div', 'n', done ? '✓' : m.n), tx, mk('div', 's', ptsLabel(m.id, done)));
       b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return; go(m.id); };
       mods.appendChild(b);
     });
@@ -128,7 +133,7 @@
     const h = mk('div', 'stephd');
     const l = mk('div'); l.append(mk('div', 'kick', title), mk('h2', '', extra || ''));
     const r = mk('div', 'row');
-    if (step) { const s = STEPS.find(x => x.id === step); r.appendChild(mk('span', 'pill' + (D().done[step] ? ' ok' : ''), D().done[step] ? `+${s.points} ✓ DONE` : `${s.points} PTS`)); }
+    if (step) { const s = STEPS.find(x => x.id === step); r.appendChild(mk('span', 'pill' + (D().done[step] ? ' ok' : ''), D().done[step] ? ptsLabel(step, true).replace('✓', '✓ DONE') : ptsLabel(step, false))); }
     r.appendChild(btn('⌂ Modules', 'ghost', home));
     h.append(l, r);
     return h;

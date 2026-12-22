@@ -189,5 +189,24 @@
     render();
     return { reset: () => { st.quiz = null; start(); render(); } };
   }
-  window.KXQuiz = { mount };
+  /** Written questions made by the AI for a text (Jacob Daily Comprehension, Jacob Daily Bible). Kept in st.openQs, so the
+   *  same questions stay with the lesson (and its saved quiz). Returns [] when the AI is not available — the quiz then
+   *  uses only multiple-choice questions. */
+  const busy = new WeakMap();   // one request per lesson, even when the reading step starts it early
+  function openFor(st, save, o) {
+    if (Array.isArray(st.openQs) && st.openQs.length) return Promise.resolve(st.openQs);
+    if (!busy.has(st)) busy.set(st, makeOpen(st, save, o).finally(() => busy.delete(st)));
+    return busy.get(st);
+  }
+  async function makeOpen(st, save, { passage, title, level, count = 2, lang = 'en' }) {
+    if (!window.KX || !KX.ai || !(await KX.aiReady())) return [];
+    try {
+      const r = await KX.ai('make-open', { passage, title, level, count, lang });
+      const qs = ((r && r.questions) || []).filter(q => q && q.q && q.answer).slice(0, count)
+        .map(q => ({ q: q.q, answer: q.answer, key: q.key || '', keywords: (q.keywords || []).filter(g => Array.isArray(g) && g.length).slice(0, 3), ai: true }));
+      if (qs.length) { st.openQs = qs; save(); }
+      return qs;
+    } catch (e) { return []; }
+  }
+  window.KXQuiz = { mount, openFor };
 })();

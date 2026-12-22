@@ -162,7 +162,7 @@
     $('#nx').onclick = () => {
       if (i < pages - 1) return learn(P, i + 1);
       const r = T(P.id);
-      if (!r.learn) { r.learn = true; save(); award(2, { topicId: P.id, topic: P.topic, subject: P.subject, step: 'learn', stepName: 'Learn', summary: `${P.topic}: Learn` }); }
+      if (!r.learn) { r.learn = true; save(); }   // reading alone earns nothing: the 2 Learn points come with a perfect practice
       practice(P);
     };
   }
@@ -205,7 +205,7 @@
       const seen = new Set(set.map(q => q.id));
       set = shuffle(P.mcq.filter(q => !seen.has(q.id))).concat(shuffle(P.mcq.filter(q => seen.has(q.id)))).slice(0, 8).map(q => prep(q, P.id));
       root.innerHTML = header(P, 'quiz') + `<section class="card"><div class="row"><h2 class="sp">Practice${tries > 1 ? ` · try ${tries}` : ''}</h2><button class="btn ghost small" id="notes">Notes</button></div>
-        <p class="muted small">Answer all 8. You need 8/8 to master the topic — any mistake gives you a fresh set.</p><div id="ql"></div>
+        <p class="muted small">Answer all 8. You need 8/8 to master the topic — any mistake gives you a fresh set. Points (+10: Learn 2 + Practice 8) come only when you get 8/8.</p><div id="ql"></div>
         <div class="row"><button class="btn big" id="ck">Check answers</button><span class="score" id="sc"></span></div></section>`;
       $('#bk').onclick = () => subject(P.subject); $('#notes').onclick = () => learn(P, 1);
       drawQs($('#ql'), set, q => `${LEVEL[q.level] || ''}${q.subtopic ? ' · ' + q.subtopic : ''}`);
@@ -220,7 +220,7 @@
         if (right === 8) {
           const r = T(P.id);
           if (!r.quiz) { r.quiz = true; r.tries = tries; r.first = firstScore; save();
-            award(8, { topicId: P.id, topic: P.topic, subject: P.subject, step: 'quiz', stepName: 'Practice', tries, summary: `${P.topic}: Practice 8/8${tries > 1 ? ` (try ${tries})` : ''}` }, 8, 8); }
+            award(10, { topicId: P.id, topic: P.topic, subject: P.subject, step: 'quiz', stepName: 'Learn + Practice', tries, summary: `${P.topic}: Learn + Practice 8/8${tries > 1 ? ` (try ${tries})` : ''}` }, 8, 8); }
           $('#ck').textContent = '✓ Mastered — back to topics'; $('#ck').className = 'btn big green'; $('#ck').onclick = () => subject(P.subject);
         } else { $('#ck').textContent = '↻ Fresh set'; $('#ck').onclick = newSet; }
       };
@@ -247,7 +247,7 @@
       set.forEach(q => { const w = St.wrong[q.id]; stat(q.topicId, q.level, q.pick === q.answer); if (!w) return;
         if (q.pick === q.answer) { w.box++; if (w.box >= 2) delete St.wrong[q.id]; else w.due = addDays(today(), 3); } else { w.box = 0; w.due = addDays(today(), 1); } });
       const d = dayRec(); let pts = 0;
-      if (!d.review && set.length >= 5) { d.review = true; pts = 2; }
+      if (!d.review && set.length >= 5 && right === set.length) { d.review = true; pts = 2; }   // points only for a review with every answer right
       save();
       award(pts, { step: 'review', stepName: 'Review', summary: `Review ${right}/${set.length}` }, right, set.length);
       $('#sc').textContent = `${right} / ${set.length}${pts ? ' · +2 ⭐' : ''}`;
@@ -292,7 +292,7 @@
       clearInterval(tick); guard = null;
       const right = mark(set), score = Math.round(right / set.length * 100), used = Math.max(1, Math.round((Date.now() - t0) / 60000));
       set.forEach(q => { stat(q.topicId, q.level, q.pick === q.answer); if (q.pick !== q.answer) St.wrong[q.id] = { topic: q.topicId, box: 0, due: addDays(today(), 1) }; });
-      const d = dayRec(); let pts = 0; if (!d.mock) { d.mock = true; pts = Math.round(score / 10); }
+      const d = dayRec(); let pts = 0; if (!d.mock && right === set.length) { d.mock = true; pts = 10; }   // points only for a perfect mock test
       St.mocks.push({ day: today(), sub, n: set.length, score }); save();
       award(pts, { step: 'mock', stepName: 'Mock test', subject: sub, score, minutes: used, summary: `Mock test (${sub === 'all' ? 'mixed' : sub}) ${score}%` }, right, set.length);
       const by = {}; set.forEach(q => { const b = by[q.topicId] || (by[q.topicId] = [0, 0]); b[0]++; if (q.pick === q.answer) b[1]++; });

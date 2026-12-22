@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261222.210502';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261222.221930';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -582,6 +582,7 @@
         const app = KX.appById(a.app); const nm = app ? `${app.emoji} ${APP_EN[a.app] || app.name}` : a.app;
         if (a.done) { apps.appendChild(mk('span', 'fin', `${nm} 🏁 finished`)); return; }
         const mx = KX.dailyMax(a.app, s.kid.settings);
+        if (a.optional) { apps.appendChild(mk('span', a.points ? 'ok' : '', `${nm} ${a.points}/${mx} · bonus`)); return; }
         apps.appendChild(mk('span', a.points >= KX.RULES.starMin ? 'ok' : a.points === 0 ? 'zero' : '', `${nm} ${a.points}/${mx}${a.points >= KX.RULES.starMin ? ' ✓' : ''}`));
       });
       const need = st.star_need, have = st.star_have || 0;

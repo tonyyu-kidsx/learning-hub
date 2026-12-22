@@ -228,7 +228,10 @@
   }
 
   /* ================= step 2: read (word-by-word highlight) ================= */
+  const BIBLE_LEVEL = 'Teenager (age 15-16) reading the Bible (World English Bible); ask about what happens and what it means in the chapter';
+  const openOpts = L => ({ passage: L.verses.map(([v, t]) => `${v} ${t}`).join('\n'), title: L.ref, level: BIBLE_LEVEL, count: 2 });
   function stepRead(box, L) {
+    if (!prog(L.date).quiz && !done(L.date, 'comp')) KXQuiz.openFor(prog(L.date), save, openOpts(L));   // the written question gets ready while he reads
     const words = L.verses.reduce((n, [, t]) => n + t.split(/\s+/).length, 0);
     const minSec = Math.round(words / WPM_MAX * 60);
     box.appendChild(mk('p', 'muted', 'Press ▶ Listen to hear the chapter read aloud — follow the yellow word. You can also read it yourself. Tap a small verse number to start reading from there.'));
@@ -317,65 +320,36 @@
   }
 
   /* ================= step 3: questions ================= */
-  function stepComp(box, L) {
+  // Shared quiz (common/quiz.js): 7 multiple-choice + 1 written question (written and checked by the AI; 8 multiple choice
+  // if the AI is not available). “Check ✓” on each question; when all are checked, each wrong choice question → 2 new ones and
+  // a wrong written question → 1 new one on the retry list, never repeating the list just done, until all are right.
+  async function stepComp(box, L) {
     const p = prog(L.date);
-    p.seen = p.seen || {};
-    box.appendChild(mk('p', 'muted', 'Answer 8 questions about today’s chapter. You need all 8 right to earn the points. If one is wrong, you get a different set of questions to try again.'));
+    const intro = mk('p', 'muted', ''); box.appendChild(intro);
     const rd = btn('📖 Look at the chapter again', 'ghost small', () => toggle()); box.appendChild(rd);
     const text = mk('div', 'scripture'); text.hidden = true; text.style.margin = '12px 0';
     text.appendChild(mk('h2', '', L.ref));
     L.verses.forEach(([v, t]) => { const pe = mk('p', 'verse'); pe.append(mk('span', 'vn', String(v)), document.createTextNode(t)); text.appendChild(pe); });
     box.appendChild(text);
     const toggle = () => { text.hidden = !text.hidden; rd.textContent = text.hidden ? '📖 Look at the chapter again' : 'Hide the chapter'; };
-    const list = mk('div'); list.style.marginTop = '12px'; box.appendChild(list);
-    const bar = mk('div', 'bar'); box.appendChild(bar);
-    let lastSet = [];
-    function pick() {
-      const order = shuffle(L.mcq.map((_, k) => k)).sort((a, b) => (p.seen[a] || 0) - (p.seen[b] || 0) || (lastSet.includes(a) - lastSet.includes(b)));
-      const set = order.slice(0, 8);
-      set.forEach(k => { p.seen[k] = (p.seen[k] || 0) + 1; }); save();
-      lastSet = set; return set;
-    }
-    function build() {
-      list.replaceChildren(); bar.replaceChildren();
-      const qs = pick().map(k => { const m = L.mcq[k]; return { m, opts: shuffle(m.options.map((o, j) => ({ o, right: j === m.answer }))), pick: null }; });
-      const check = btn('Check my answers', 'big', () => {
-        p.compTries = (p.compTries || 0) + 1; save();
-        let right = 0;
-        qs.forEach(q => {
-          const ok = q.pick.right; if (ok) right++;
-          q.locked = true;
-          q.card.querySelectorAll('.opt').forEach((o, k) => { if (q.opts[k].right) o.classList.add('good'); else if (q.opts[k] === q.pick) o.classList.add('badpick'); });
-          q.card.classList.add(ok ? 'right' : 'wrong');
-          q.card.appendChild(mk('div', 'verdict ' + (ok ? 'ok' : 'bad'), ok ? `✓ Correct. ${q.m.explain}` : `✗ The answer is “${q.m.options[q.m.answer].replace(/[.!?]$/, '')}”. ${q.m.explain}`));
-        });
-        bar.replaceChildren(mk('span', 'score', `${right} / ${qs.length} right`));
-        if (right === qs.length) {
-          const pts = award(L, 'comp', { correct: right, total: qs.length, tries: p.compTries });
-          celebrate(box, L, pts, p.compTries === 1 ? 'All 8 right on the first try!' : 'All 8 right!');
-        } else {
-          bar.appendChild(btn('↻ Try again (new questions)', 'big', () => { build(); window.scrollTo(0, 0); }));
-          bar.appendChild(mk('span', 'muted small', 'Read the corrections first. The next set has different questions.'));
-        }
-      });
-      check.disabled = true;
-      qs.forEach((q, i) => {
-        const card = mk('div', 'q');
-        const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), document.createTextNode(q.m.q));
-        card.appendChild(h);
-        const opts = mk('div', 'opts'); opts.setAttribute('role', 'radiogroup');
-        q.opts.forEach((o, k) => {
-          const b = mk('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
-          b.append(mk('span', 'k', 'ABCD'[k]), mk('span', '', o.o));
-          b.onclick = () => { if (q.locked) return; q.pick = o; opts.querySelectorAll('.opt').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-checked', String(x === b)); }); check.disabled = qs.some(x => !x.pick); };
-          opts.appendChild(b);
-        });
-        card.appendChild(opts);
-        q.card = card; list.appendChild(card);
-      });
-      bar.appendChild(check);
-    }
-    build();
+    const qbox = mk('div'); qbox.style.marginTop = '12px'; box.appendChild(qbox);
+    const passage = L.verses.map(([v, t]) => `${v} ${t}`).join('\n');
+    const level = 'Teenager (age 15-16) reading the Bible (World English Bible); ask about what happens and what it means in the chapter';
+    const fresh = !p.quiz && !done(L.date, 'comp');
+    const wait = mk('p', 'muted', '⏳ Getting your questions ready…'); qbox.appendChild(wait);
+    const open = fresh ? await KXQuiz.openFor(p, save, openOpts(L)) : (p.openQs || []);
+    wait.remove();
+    const nOpen = Math.min(1, open.length);
+    intro.textContent = `Answer 8 questions about today’s chapter${nOpen ? ': 7 to choose and 1 to write in your own words (key words are fine — the AI checks the meaning)' : ''}. Press “Check ✓” on each one. When all are checked, every wrong one gives you new questions on a retry list, until all are right.`;
+    KXQuiz.mount(qbox, {
+      st: p, save, mcq: L.mcq, open, first: { mcq: 8 - nOpen, open: nOpen }, minWords: 3,
+      text: { title: L.ref, level, passage }, lang: 'en',
+      onPass: r => {
+        p.compTries = r.tries; save();
+        const pts = award(L, 'comp', { correct: r.firstRight, total: r.firstTotal, tries: r.tries });
+        celebrate(box, L, pts, r.tries === 1 ? 'All 8 right on the first try!' : 'All right — well done for sticking with it!');
+      },
+    });
   }
 
   /* ================= start ================= */

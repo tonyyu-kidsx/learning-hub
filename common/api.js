@@ -66,6 +66,7 @@
   const RULES = {
     start: '2026-12-22', starMin: 4, starBonus: 20, missed: -2,
     missedBy: { focus: -10, jcomp: -10, jg2: -10 },                                         // apps that lose more than 2 when not done
+    from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 10 }, missedBy: { focus: -15, jg2: -15 } },   // rules from 23 Dec 2026
     starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
     finishedNeed: { kmgeo: 12, kmexam: 36 },                          // apps that can be finished (then they stop counting)
     streak: [[3, 10], [7, 30], [14, 50], [30, 100]], streakEvery: [30, 100],      // streak rewards (days in a row with 40+ points)
@@ -75,7 +76,9 @@
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
       '🏁 Finished apps (all 12 World Explorer lessons, or all 36 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
-      '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → −2 (no app done at all → −2 × number of apps). Daily Focus Training, Jacob Daily Comprehension and SSP S3-S4 Studies under 4 points → −10.',
+      '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → −2 (no app done at all → −2 × number of apps). Jacob Daily Comprehension under 4 points → −10. Daily Focus Training and SSP S3-S4 Studies under 10 points → −15.',
+      '🧱 Falling-block games (Gravity Grid, Rainbow Block Drop) are a free bonus: clear all 3 levels for +4. Never a deduction, and not part of the Star Day count.',
+      '🎯 SSP S3-S4 Studies and Daily Focus Training pay points only for a finished quiz with every answer right (retries count). Reading alone earns nothing.',
       '🔥 Streak: every day with 40 or more points (from apps and Parent rewards, minus Parent deductions) keeps your streak going. Miss 40 and it starts again. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
       '🎁 Mum and Dad can add reward points or take points away.',
@@ -113,7 +116,7 @@
 
   /* Per-child app settings (parents change them on the parent page). */
   const RB_GAMES = [
-    { id: 'breathe', name: 'Magic Breathing', emoji: '🫧' }, { id: 'flash', name: 'Flash Cards', emoji: '⚡' },
+    { id: 'breathe', name: 'Calm Breathing', emoji: '🫧' }, { id: 'flash', name: 'Flash Cards', emoji: '⚡' },
     { id: 'photo', name: 'Photo Memory', emoji: '📸' }, { id: 'schulte', name: 'Number Hunt', emoji: '🔢' },
     { id: 'match', name: 'Match & Spot', emoji: '🃏' }, { id: 'mandala', name: 'Mandala', emoji: '🌸' },
     { id: 'imagine', name: 'Imagination Trip', emoji: '🌈' },
@@ -182,6 +185,10 @@
     const days = Object.values(first);
     return days.length >= need ? days.sort().pop() : null;
   }
+  /** Day rules per app: optional (never docked), points needed, points lost. Mirrors supabase update_16. */
+  const isOptional = (app, d = dayKey()) => d >= RULES.from1223.day && RULES.from1223.optional.includes(app);
+  const appNeed = (app, d = dayKey()) => (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
+  const appMiss = (app, d = dayKey()) => (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
   function demoSettle(db, k) {
     db.ledger = db.ledger || []; db.settled = db.settled || {}; db.journal = db.journal || [];
     const add = row => { if (row.sys_key && db.ledger.some(x => x.sys_key === row.sys_key)) return; db.ledger.push(Object.assign({ id: db.ledger.length + 1, detail: {}, note: '', created_at: new Date().toISOString() }, row, { username: k.username })); };
@@ -192,9 +199,9 @@
     const jday = d => db.journal.some(j => j.username === k.username && j.day === d);
     for (let d = RULES.start; d < dayKey(); d = addDays(d, 1)) {
       const sk = `${k.username}:${d}`; if (db.settled[sk]) continue;
-      const act = k.apps.filter(a => { const f = demoFinished(db, k, a); return !f || f >= d; });
+      const act = k.apps.filter(a => { const f = demoFinished(db, k, a); return (!f || f >= d) && !isOptional(a, d); });
       if (act.length) {
-        act.forEach(a => { if (pts(d, a) < RULES.starMin) add({ day: d, kind: 'penalty', category: a, points: (RULES.missedBy || {})[a] || RULES.missed, note: 'Not done (under 4 points)', detail: { points: pts(d, a), need: RULES.starMin }, sys_key: `pen:${sk}:${a}` }); });
+        act.forEach(a => { if (pts(d, a) < appNeed(a, d)) add({ day: d, kind: 'penalty', category: a, points: appMiss(a, d), note: `Not done (under ${appNeed(a, d)} points)`, detail: { points: pts(d, a), need: appNeed(a, d) }, sys_key: `pen:${sk}:${a}` }); });
         const have = act.filter(a => pts(d, a) >= RULES.starMin).length, need = Math.ceil(act.length * starPct(k.username) / 100);
         if (have >= need) {
           add({ day: d, kind: 'bonus', category: 'starday', points: RULES.starBonus, note: 'Star Day', detail: { have, need, apps: act.length }, sys_key: `bonus:${sk}` });
@@ -215,7 +222,7 @@
   }
   const kindSum = (led, d, kinds) => led.filter(x => x.day === d && kinds.includes(x.kind)).reduce((t, x) => t + x.points, 0);
   function demoDay(db, k, d, mine, led) {
-    const act = k.apps.filter(a => { const f = demoFinished(db, k, a); return !f || f >= d; });
+    const act = k.apps.filter(a => { const f = demoFinished(db, k, a); return (!f || f >= d) && !isOptional(a, d); });
     const pts = a => mine.filter(r => r.day === d && r.app === a).reduce((t, r) => t + r.points, 0);
     const done = act.filter(a => pts(a) >= RULES.starMin).length;
     const appPts = mine.filter(r => r.day === d).reduce((t, r) => t + r.points, 0);
@@ -227,8 +234,9 @@
   function demoStatus(db, k, day) {
     demoSettle(db, k); ls.set(DEMO, db);
     const mine = db.results.filter(r => r.username === k.username), led = db.ledger.filter(x => x.username === k.username);
-    const apps = k.apps.map(a => { const f = demoFinished(db, k, a); return { app: a, points: mine.filter(r => r.day === day && r.app === a).reduce((s, r) => s + r.points, 0), done: !!f && f < day }; });
-    const act = apps.filter(a => !a.done);
+    const apps = k.apps.map(a => { const f = demoFinished(db, k, a); return { app: a, points: mine.filter(r => r.day === day && r.app === a).reduce((s, r) => s + r.points, 0), done: !!f && f < day,
+      optional: isOptional(a, day), need: appNeed(a, day), miss: appMiss(a, day) }; });
+    const act = apps.filter(a => !a.done && !a.optional);
     const starHave = act.filter(a => a.points >= RULES.starMin).length, starNeed = Math.ceil(act.length * starPct(k.username) / 100);
     const todayStar = act.length > 0 && starHave >= starNeed;
     const star = d => led.some(x => x.sys_key === `bonus:${k.username}:${d}`);
@@ -414,7 +422,7 @@
   const OUTBOX = 'kx-outbox-v1';
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, dailyMax, THEMES, RULES, JOURNAL_MIN, NO_PHONE, ADJUST, countWords,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isOptional, appNeed, appMiss, dailyMax, THEMES, RULES, JOURNAL_MIN, NO_PHONE, ADJUST, countWords,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },
@@ -648,18 +656,18 @@
       case 'joshcomp': return sum(JOSHCOMP_STEPS);
       case 'bible': return sum(BIBLE_STEPS);
       case 'mathmine': return 4 * 3;
-      case 'dropkid': case 'gridteen': return 10;
+      case 'dropkid': case 'gridteen': return 4;
       case 'journal': return 10;
       case 'focus': return FOCUS_STEPS.reduce((t, s) => t + s.points, 0);
       case 'kmexam': return 10;
       case 'kmgeo': return 10;
-      case 'jg2': return 22;
+      case 'jg2': return 24;   // a mastered topic (10) + a perfect review (2) + a perfect mock test (10) + …
       default: return 10;
     }
   }
   /** Today's app progress: an app is complete with 4+ points; finished apps (🏁) are left out. */
   function progressOf(apps) {
-    const act = (apps || []).filter(a => !a.done);
+    const act = (apps || []).filter(a => !a.done && !a.optional && !isOptional(a.app));
     const doneN = act.filter(a => a.points >= RULES.starMin).length;
     return { done: doneN, total: act.length, pct: act.length ? Math.round(doneN / act.length * 100) : 0 };
   }

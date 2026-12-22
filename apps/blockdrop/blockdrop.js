@@ -3,7 +3,7 @@
  *   ?g=teen → "Gravity Grid" for Jacob (15)      app id 'gridteen'
  *   ?g=kid  → "Rainbow Block Drop" for Joshua (8)  app id 'dropkid'
  * 3 levels × 4.5 minutes, each faster. To pass a level: clear the target rows before the clock ends, without the
- * blocks reaching the top. All 3 levels in one run without failing = 10 points (once a day). A fail restarts at Level 1.
+ * blocks reaching the top. All 3 levels in one run without failing = 4 points (once a day; a bonus game — never a deduction). A fail restarts at Level 1.
  * Testing: ?fast=1 makes each level last 20 seconds with a target of 1 row. */
 (function () {
   const Q = new URLSearchParams(location.search);
@@ -15,7 +15,7 @@
     kid: { app: 'dropkid', name: '🌈 Rainbow Block Drop', sub: 'Stack the blocks, fill the rows, and beat all 3 levels!',
       levels: [{ ms: 1000, goal: 4 }, { ms: 760, goal: 7 }, { ms: 540, goal: 10 }], lock: 750 },
   }[MODE];
-  const POINTS = 10, LEVEL_SEC = FAST ? 20 : 270;   // 4.5 minutes a level
+  const POINTS = 4, LEVEL_SEC = FAST ? 20 : 270;   // 4.5 minutes a level
   if (FAST) CFG.levels.forEach(l => { l.goal = 1; });
 
   const HUB = KX.requireApp(CFG.app);
@@ -195,7 +195,7 @@
     $('#title').textContent = CFG.name; $('#sub').textContent = CFG.sub; $('#ptsTxt').textContent = POINTS;
     const won = St.days[today()] && St.days[today()].won;
     $('#levels').innerHTML = CFG.levels.map((l, i) => `<div class="lv ${won ? 'ok' : ''}"><small>Level ${i + 1}</small><b>${l.goal} rows</b><small>${['Warm up', 'Faster', 'Fastest'][i]} · 4½ min</small></div>`).join('');
-    $('#best').textContent = `${won ? '✓ Today’s 10 points earned · ' : ''}Best score: ${St.best} · All-3-level wins: ${St.wins}`;
+    $('#best').textContent = `${won ? '✓ Today’s ' + POINTS + ' points earned · ' : ''}Best score: ${St.best} · All-3-level wins: ${St.wins}`;
   }
 
   /* ---------- controls ---------- */
