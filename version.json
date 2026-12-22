@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261222.234647",
-    "released": "2026-12-22T23:46:47+08:00",
-    "notes": "Mummy's Video Call: Share screen now asks 'Whole screen' or 'One window' (J&J steps aside and can't share itself); Camera effects button to turn off macOS Portrait/Studio Light/Edge Light (fog and glow); VooV-style meeting look for Mummy, Joshua and Jacob."
+    "version": "20261222.235754",
+    "released": "2026-12-22T23:57:54+08:00",
+    "notes": "Top bar: white and blue, smaller tidy text with line icons, never spills out of the bar. Mac app: 'download latest Mac app (.dmg)' link in the top bar and under the login box."
   }
 }

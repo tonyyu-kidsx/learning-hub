@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261222.234647';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261222.235754';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -18,14 +18,14 @@
   .kxn *{box-sizing:border-box;font:inherit;color:inherit;min-width:0}
   .kxu{all:initial;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;padding:8px 14px;background:#fff6d6;border-bottom:1px solid #f1dc94;
        font:700 14px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",system-ui,sans-serif;color:#5a4300;position:relative;z-index:39}
-  .kxu-go{all:unset;cursor:pointer;background:#7c5cff;color:#fff;border-radius:999px;padding:6px 14px;font-weight:800}
+  .kxu-go{all:unset;cursor:pointer;background:#1f6feb;color:#fff;border-radius:999px;padding:6px 14px;font-weight:800}
   .kxu-x{all:unset;cursor:pointer;padding:4px 8px;border-radius:8px;opacity:.6}
   .kxu-go:focus-visible,.kxu-x:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
   .kxn-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 14px;min-height:58px}
   .kxn a,.kxn button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border-radius:12px;min-height:42px;padding:0 12px;white-space:nowrap;font-weight:700}
   .kxn a:focus-visible,.kxn button:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
   .kxn-brand{font-weight:800!important;font-size:17px;padding-left:4px!important;letter-spacing:.5px}
-  .kxn-brand b{display:grid;place-items:center;width:38px;height:32px;border-radius:10px;background:linear-gradient(135deg,#7c5cff,#ff7ab6);color:#fff;font-size:12.5px;font-weight:900;letter-spacing:-.3px}
+  .kxn-brand b{display:grid;place-items:center;width:38px;height:32px;border-radius:10px;background:linear-gradient(135deg,#1f6feb,#ff7ab6);color:#fff;font-size:12.5px;font-weight:900;letter-spacing:-.3px}
   .kxn-home{background:#f2f0fb}
   .kxn-home:hover,.kxn-out:hover{background:#e7e3fa}
   .kxn-sp{flex:1}
@@ -45,9 +45,9 @@
   .kxw{all:initial;position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(20,18,50,.55);font:16px/1.45 -apple-system,system-ui,sans-serif}
   .kxw-b{background:#fff;color:#24214a;border-radius:18px;padding:22px 24px;width:min(380px,88vw);box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
   .kxw-b h3{margin:0 0 6px;font-size:21px}.kxw-b p{margin:0 0 14px;color:#5b5870}
-  .kxw-bar{height:14px;border-radius:99px;background:#ece9fb;overflow:hidden;margin:6px 0 8px}.kxw-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c5cff,#33c27a);transition:width .2s}
+  .kxw-bar{height:14px;border-radius:99px;background:#ece9fb;overflow:hidden;margin:6px 0 8px}.kxw-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1f6feb,#33c27a);transition:width .2s}
   .kxw-row{display:flex;gap:10px;justify-content:center}
-  .kxw-go{all:unset;cursor:pointer;background:#7c5cff;color:#fff;border-radius:999px;padding:10px 20px;font-weight:800}.kxw-no{all:unset;cursor:pointer;background:#f2f0fb;color:#24214a;border-radius:999px;padding:10px 18px;font-weight:700}
+  .kxw-go{all:unset;cursor:pointer;background:#1f6feb;color:#fff;border-radius:999px;padding:10px 20px;font-weight:800}.kxw-no{all:unset;cursor:pointer;background:#f2f0fb;color:#24214a;border-radius:999px;padding:10px 18px;font-weight:700}
   .kxw-go:focus-visible,.kxw-no:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
   .kxvc{all:initial;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:9px 14px;background:linear-gradient(90deg,#e4572e,#f08a24);color:#fff;font:800 15px/1.3 -apple-system,system-ui,sans-serif;text-align:center}
   .kxvc span{all:unset;font:inherit;color:inherit}
@@ -80,7 +80,7 @@
   @media (max-width:520px){.kxn-prog .n{display:none}}
   .kx-donut-track{stroke:#e4e0f3}
   .kx-donut-fill{stroke:#f4a300;transition:stroke-dasharray .8s cubic-bezier(.3,.7,.3,1)}
-  .kx-donut-fill.star{stroke:#7c5cff}
+  .kx-donut-fill.star{stroke:#1f6feb}
   .kx-donut-fill.full{stroke:#2f9e44}
   .kx-donut-mark{stroke:#24214a;stroke-width:1.6;stroke-linecap:round;opacity:.55}
   @media (prefers-reduced-motion:reduce){.kx-donut-fill{transition:none}}
@@ -122,25 +122,6 @@
              text-shadow:0 0 8px #00d1ff,0 0 16px #9b5cff}
   .kxn-spark{all:initial;position:fixed;z-index:1999;width:6px;height:6px;border-radius:50%;pointer-events:none;box-shadow:0 0 8px currentColor}
   .kxn-burst{all:initial;position:fixed;z-index:1999;width:40px;height:40px;border-radius:50%;pointer-events:none;border:3px solid #00d1ff;box-shadow:0 0 18px #00d1ff,inset 0 0 12px #9b5cff}
-  /* 雅格's dark top bar */
-  .kxn.trainer{background:rgba(8,12,28,.96);color:#e9eeff;border-bottom:1px solid rgba(140,170,255,.18);box-shadow:0 6px 24px rgba(0,0,0,.35)}
-  .kxn.trainer .kxn-home,.kxn.trainer .kxn-upd,.kxn.trainer .kxn-out{background:rgba(255,255,255,.06)}
-  .kxn.trainer .kxn-home:hover,.kxn.trainer .kxn-out:hover{background:rgba(255,255,255,.12)}
-  .kxn.trainer .kxn-date{color:#93a0c8}
-  .kxn.trainer .kxn-brand b{background:linear-gradient(135deg,#00d1ff,#9b5cff 55%,#ff3d7f)}
-  .kxn.trainer .kxn-prog{background:rgba(255,255,255,.06)}
-  .kxn.trainer .kxn-pts{background:rgba(255,210,63,.14);color:#ffd23f!important}
-  .kxn.trainer .kxn-tot{background:rgba(93,255,168,.12);color:#7dffbd!important}
-  .kxn.trainer .kxn-stk{background:rgba(255,140,60,.14);color:#ffb37a!important}
-  .kxn.trainer .kx-donut-track{stroke:rgba(255,255,255,.14)}
-  .kxn-sum.trainer{background:#0a1024;border-bottom-color:rgba(140,170,255,.16);color:#c3cbe6}
-  .kxn-sum.trainer .t{color:#e9eeff}
-  .kxn-sum.trainer .grp.today{background:rgba(255,210,63,.10);border-color:rgba(255,210,63,.35)}
-  .kxn-sum.trainer .grp.yest{background:rgba(0,209,255,.08);border-color:rgba(0,209,255,.3)}
-  .kxn-sum.trainer .c{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08);color:#c3cbe6}
-  .kxn-sum.trainer .pos b{color:#5dffa8}.kxn-sum.trainer .neg b{color:#ff7a8a}
-  .kxn-sum.trainer button{color:#7fe3ff}
-  .kxn-phone.trainer:not(.now){background:#0d1430;color:#b9c4ff;border-bottom-color:rgba(140,170,255,.16)}
   .kxn-float{all:initial;position:fixed;top:12px;right:16px;z-index:1999;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:14px;
              background:linear-gradient(135deg,#ffd166,#ffb703);color:#4a3000;box-shadow:0 6px 18px rgba(0,0,0,.18);font:800 15px/1 -apple-system,system-ui,sans-serif;
              opacity:0;transform:translateY(-12px);transition:opacity .25s,transform .25s;pointer-events:none}
@@ -192,7 +173,50 @@
     .kxp{align-items:flex-end}
     .kxp-card{height:88vh;border-radius:20px 20px 0 0;animation-name:kxpup}
     @keyframes kxpup{from{transform:translateY(40px);opacity:0}}
-  }`;
+  }
+  /* ---------- Top bar: white and blue, one tidy row ---------- */
+  .kxn{font:500 13px/1.25 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;background:#fff;color:#1b2a4a;border-bottom:1px solid #e3e9f3;box-shadow:0 1px 4px rgba(16,40,90,.06)}
+  .kxn-in{max-width:1280px;gap:6px;padding:0 16px;min-height:54px;flex-wrap:nowrap;overflow:hidden}
+  .kxn a,.kxn button{min-height:32px;padding:0 10px;border-radius:8px;gap:6px;font-weight:600;font-size:13px;background:#f4f7fc;border:1px solid #e3e9f3;color:#1b2a4a;flex:none;transition:background .15s,border-color .15s}
+  .kxn a:hover,.kxn button:hover{background:#eaf1fd;border-color:#c9daf7}
+  .kxn a:focus-visible,.kxn button:focus-visible{outline:2px solid #1f6feb;outline-offset:2px}
+  .kxn svg.i{width:15px;height:15px;stroke:#1f6feb;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .kxn-brand{background:transparent!important;border-color:transparent!important;padding:0 6px 0 0!important;font-size:15px;font-weight:700!important;letter-spacing:0;color:#0f2350!important;gap:9px!important}
+  .kxn-brand b{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#1f6feb,#5aa2ff);font-size:11px;font-weight:800;letter-spacing:-.2px}
+  .kxn-sp{flex:1 1 0;min-width:4px}
+  .kxn-who{align-items:flex-end;margin:0 6px 0 4px;flex:none}
+  .kxn-name{font-size:14px;font-weight:700;color:#0f2350}
+  .kxn-date{font-size:11px;color:#6b7a99;font-weight:500}
+  .kxn-prog,.kxn-pts,.kxn-tot,.kxn-stk,.kxn-stk.on,.kxn-prog.full,.kxn-tot.neg{background:#f4f7fc!important;color:#1b2a4a!important;box-shadow:none!important;filter:none!important}
+  .kxn-prog:hover,.kxn-pts:hover,.kxn-tot:hover,.kxn-stk:hover{background:#eaf1fd!important}
+  .kxn-prog .n,.kxn-pts .n,.kxn-tot .n,.kxn-stk .n{font-size:14px;font-weight:700;color:#1f6feb;font-variant-numeric:tabular-nums}
+  .kxn-prog .l,.kxn-pts .l,.kxn-tot .l,.kxn-stk .l{font-size:11.5px;font-weight:500;color:#6b7a99;opacity:1}
+  .kxn-tot.neg .n{color:#c23b3b}
+  .kxn-prog.full .n{color:#0b8a4a}
+  .kxn-prog svg:not(.i){width:20px;height:20px}
+  .kx-donut-track{stroke:#e3e9f3}.kx-donut-fill,.kx-donut-fill.star{stroke:#1f6feb}.kx-donut-fill.full{stroke:#0b8a4a}.kx-donut-mark{stroke:#0f2350}
+  .kxn-upd{font-size:13px!important}
+  .kxn-upd.new{background:#1f6feb!important;border-color:#1f6feb!important;color:#fff!important;animation:none;box-shadow:0 0 0 3px rgba(31,111,235,.18)}
+  .kxn-upd.new svg.i{stroke:#fff}
+  .kxn-out:hover{background:#fdeeee!important;border-color:#f5c9c9!important}
+  .kxn-out:hover svg.i{stroke:#c23b3b}
+  .kxn-sum{background:#f7f9fd;border-bottom:1px solid #e3e9f3;color:#3b4a68;font-size:12.5px}
+  .kxn-sum-in{max-width:1280px;padding:6px 16px;gap:6px 14px}
+  .kxn-sum .grp{border-radius:10px;padding:4px 8px}
+  .kxn-sum .grp.today{background:#eef4ff;border:1px solid #d3e2fb}
+  .kxn-sum .grp.yest{background:#fff;border:1px solid #e3e9f3}
+  .kxn-sum .t{color:#0f2350;font-weight:700}
+  .kxn-sum .c{background:#fff;border:1px solid #e3e9f3;padding:2px 8px}
+  .kxn-sum button{color:#1f6feb;font-weight:700}
+  .kxn-sum .sep{background:#e3e9f3}
+  .kxn-phone{background:#eef4ff;color:#1b3a7a;border-bottom-color:#d3e2fb;font-size:12.5px}
+  .kxn-phone.now{font-size:13px;padding:6px 12px}
+  @media (max-width:1180px){.kxn-brand span{display:none}}
+  .kxn-dl{font-size:12.5px!important;color:#1f6feb!important}
+  @media (max-width:1040px){.kxn-prog .l,.kxn-pts .l,.kxn-tot .l,.kxn-stk .l,.kxn-home span,.kxn-dl span{display:none!important}}
+  @media (max-width:820px){.kxn-upd span,.kxn-out span{display:none}.kxn a,.kxn button{padding:0 8px}}
+  @media (max-width:640px){.kxn-in{padding:0 10px;gap:5px}.kxn-date{display:none}.kxn-stk{display:none!important}}
+  @media (max-width:430px){.kxn-tot{display:none!important}}`;
 
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const pad = n => String(n).padStart(2, '0');
@@ -247,6 +271,24 @@
   function updateBanner() { const old = document.querySelector('.kxu'); if (old) old.remove(); }
 
   const trainer = () => { const s = KX.session(); return !!s && (KX.THEMES || {})[s.kid.username] === 'trainer' && !/\/apps\/vcall\//.test(location.pathname); };   // the video call keeps its own meeting look
+  /* small line icons for the top bar */
+  const IC = {
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z"/>',
+    total: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+    flame: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1 2.5 2 3 0-3 0-5.5.5-8z"/>',
+    upd: '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',
+    out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/>',
+    dl: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>'
+  };
+  /** Mac app only: a small link that downloads the newest .dmg (it opens in the computer's browser). */
+  function dlBtn() {
+    const a = mk('a', 'kxn-dl'); a.href = 'https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg';
+    a.innerHTML = ic('dl') + '<span>Mac app</span>'; a.title = '下载最新 Mac 版 · Download the latest Mac app (.dmg)'; a.setAttribute('aria-label', a.title);
+    return a;
+  }
+  const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+  const icEl = n => { const t = document.createElement('template'); t.innerHTML = ic(n); return t.content.firstChild; };
   function render() {
     const s = KX.session();
     bar.classList.toggle('trainer', trainer());
@@ -256,7 +298,7 @@
     brand.onclick = e => { e.preventDefault(); leave(() => { location.href = HOME; }); };
     inner.appendChild(brand);
     if (s) {
-      const home = mk('a', 'kxn-home'); home.href = HOME; home.innerHTML = '🏠<span>首页 Home</span>';
+      const home = mk('a', 'kxn-home'); home.href = HOME; home.innerHTML = ic('home') + `<span>${KX.isHost() ? '首页' : 'Home'}</span>`;
       home.setAttribute('aria-label', '首页 Home');
       home.onclick = brand.onclick;
       inner.appendChild(home);
@@ -272,30 +314,32 @@
       ptsBtn = mk('button', 'kxn-pts'); ptsBtn.type = 'button';
       ptsBtn.setAttribute('aria-label', "Today's points — open points and transactions");
       ptsN = mk('span', 'n', lastPts == null ? '–' : String(lastPts));
-      ptsBtn.append('⭐', ptsN, mk('span', 'l', 'Today'));
+      ptsBtn.append(icEl('star'), ptsN, mk('span', 'l', 'Today'));
       ptsBtn.onclick = () => openHistory();
       totBtn = mk('button', 'kxn-tot' + (lastTot < 0 ? ' neg' : '')); totBtn.type = 'button';
       totBtn.setAttribute('aria-label', 'Total points — open points and transactions');
       totN = mk('span', 'n', lastTot == null ? '–' : String(lastTot));
-      totBtn.append('💰', totN, mk('span', 'l', 'Total'));
+      totBtn.append(icEl('total'), totN, mk('span', 'l', 'Total'));
       totBtn.onclick = () => openHistory();
       stkBtn = mk('button', 'kxn-stk' + (lastStreak ? ' on' : '')); stkBtn.type = 'button';
       stkBtn.setAttribute('aria-label', 'Streak (days with 40+ points) and points rules');
       stkN = mk('span', 'n', lastStreak == null ? '–' : String(lastStreak));
-      stkBtn.append('🔥', stkN, mk('span', 'l', 'day streak'));
+      stkBtn.append(icEl('flame'), stkN, mk('span', 'l', 'day streak'));
       stkBtn.onclick = () => openHistory({ rules: true });
       progBtn = mk('button', 'kxn-prog'); progBtn.type = 'button';
       progBtn.onclick = () => openHistory();
       paintProg(lastProg);
       inner.append(progBtn, ptsBtn, totBtn, stkBtn);
       }
+      if (window.KX_NATIVE) inner.appendChild(dlBtn());
       inner.appendChild(updBtn());
-      const out = mk('button', 'kxn-out'); out.type = 'button'; out.innerHTML = '🚪<i>退出</i><span>Logout</span>';
+      const out = mk('button', 'kxn-out'); out.type = 'button'; out.innerHTML = ic('out') + `<span>${KX.isHost() ? '退出' : 'Logout'}</span>`;
       out.setAttribute('aria-label', '退出 Logout');
       out.onclick = () => leave(() => { KX.logout(); location.href = HOME; });
       inner.appendChild(out);
     } else {
       inner.appendChild(mk('div', 'kxn-sp'));
+      if (window.KX_NATIVE) inner.appendChild(dlBtn());
       inner.appendChild(updBtn());
     }
     bar.replaceChildren(inner);
@@ -444,7 +488,7 @@
   const isNewer = v => !!v && WEB_VER !== 'dev' && v > WEB_VER;
   function updBtn() {
     upd = mk('button', 'kxn-upd' + (isNewer(newest) ? ' new' : '')); upd.type = 'button';
-    upd.innerHTML = isNewer(newest) ? '⟳<span>Update ●</span>' : '⟳<span>Update</span>';
+    upd.innerHTML = ic('upd') + (isNewer(newest) ? '<span>Update ●</span>' : '<span>Update</span>');
     upd.title = isNewer(newest) ? 'A new version is ready — tap to update' : `Check for a newer version (this is ${WEB_VER})`;
     upd.setAttribute('aria-label', upd.title);
     upd.onclick = () => leave(doUpdate);
@@ -453,7 +497,7 @@
   async function checkWeb() {
     newest = await latest();
     if (!isNewer(newest)) return;
-    if (upd) { upd.classList.add('new'); upd.innerHTML = '⟳<span>Update ●</span>'; upd.title = 'A new version is ready — tap to update'; upd.setAttribute('aria-label', upd.title); }
+    if (upd) { upd.classList.add('new'); upd.innerHTML = ic('upd') + '<span>Update ●</span>'; upd.title = 'A new version is ready — tap to update'; upd.setAttribute('aria-label', upd.title); }
     // ask once per version per app session (the Update button keeps glowing after "Later")
     if (sessionStorage.getItem('kx-asked') === newest) return;
     sessionStorage.setItem('kx-asked', newest);
@@ -474,7 +518,7 @@
     go.focus();
   }
   async function doUpdate() {
-    if (upd) { upd.disabled = true; upd.innerHTML = '⟳<span>Checking…</span>'; }
+    if (upd) { upd.disabled = true; upd.innerHTML = ic('upd') + '<span>Checking…</span>'; }
     const v = await latest();
     if (!v) { toast('No internet — try again later.'); render(); return; }
     if (!isNewer(v)) { toast('✓ You already have the newest version.'); render(); return; }

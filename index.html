@@ -25,6 +25,8 @@
 
   /* login */
   .login-wrap{display:grid;place-items:center;padding:clamp(24px,6vh,64px) 16px 18px}
+  .macdl{display:inline-block;margin-top:14px;font-size:13px;font-weight:600;color:#1f6feb;text-decoration:none;padding:4px 10px;border-radius:8px}
+  .macdl:hover{background:#eaf1fd}
   .login{width:min(420px,100%);background:#fff;border-radius:28px;padding:30px 26px 26px;box-shadow:0 20px 60px rgba(60,40,140,.12);border:1px solid var(--line)}
   .logo{width:68px;height:68px;border-radius:22px;margin:0 auto 12px;display:grid;place-items:center;font-size:22px;letter-spacing:-.5px;font-weight:900;color:#fff;
         background:linear-gradient(135deg,var(--violet),var(--pink));box-shadow:0 10px 24px rgba(124,92,255,.35)}
@@ -253,6 +255,7 @@
       <div id="err" class="err" role="alert"></div>
       <button class="go" id="go">登录 Log in</button>
     </form>
+    <a class="macdl" id="loginMacDl" href="https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg" hidden>⬇︎ 下载最新 Mac 版 · Download the latest Mac app (.dmg)</a>
   </div>
 
   <section id="homeView" class="home" hidden>
@@ -317,6 +320,7 @@
   $('#demo').hidden = KX.LIVE;
 
   function showLogin(msg) {
+    if (window.KX_NATIVE) $('#loginMacDl').hidden = false;   // Mac app: offer the newest .dmg under the login box
     $('#homeView').hidden = true; $('#loginView').hidden = false;
     $('#err').textContent = msg || '';
     document.body.classList.remove('trainer', 'blocks'); $('#trainer').hidden = true;
