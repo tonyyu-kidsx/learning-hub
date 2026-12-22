@@ -505,6 +505,7 @@
     }
     if (!s || !C) return;
     C.screen = s; C.screenAt = Date.now();
+    facesOn();
     const vt = s.getVideoTracks()[0];
     vt.onended = stopShare;
     try { vt.contentHint = 'detail'; } catch (e) { /* old browser */ }
@@ -565,7 +566,41 @@
       callEl.appendChild(n); setTimeout(() => n.remove(), 4500);
     }
   }
+  /* ---------- Mac app: floating faces while I share (visible over other apps and desktops) ---------- */
+  function facesOn() {
+    const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.screen;
+    if (!h || !(window.KX_NATIVE && window.KX_NATIVE.faces) || C.facesT) return;
+    const cv = document.createElement('canvas'), g = cv.getContext('2d'), W = 320, H = 180;
+    C.facesT = setInterval(() => {
+      if (!C || !C.screen) return facesOff();
+      const list = [...C.peers.values()].map(p => ({ v: p.tile && p.tile.querySelector('video'), name: p.info.host && !ZH ? 'Mummy' : (p.info.name || ''), off: p.info.cam === false }));
+      list.push({ v: C.selfTile && C.selfTile.querySelector('video'), name: L('You', '我'), off: !C.cam, me: true });
+      const n = Math.min(list.length, 3); cv.width = W; cv.height = H * n;
+      g.fillStyle = '#1e1f23'; g.fillRect(0, 0, W, H * n);
+      list.slice(0, n).forEach((f, i) => {
+        const y = i * H, v = f.v;
+        if (v && v.videoWidth && !f.off) {
+          const k = Math.max(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * k, hh = v.videoHeight * k;
+          g.save(); g.beginPath(); g.rect(0, y, W, H); g.clip();
+          if (f.me) { g.translate(W, 0); g.scale(-1, 1); }
+          g.drawImage(v, (W - w) / 2, y + (H - hh) / 2, w, hh); g.restore();
+        } else { g.fillStyle = '#9aa0ab'; g.font = '600 15px -apple-system,sans-serif'; g.textAlign = 'center'; g.fillText(L('camera off', '摄像头关'), W / 2, y + H / 2); g.textAlign = 'left'; }
+        if (i) { g.fillStyle = '#1e1f23'; g.fillRect(0, y, W, 2); }
+        g.font = '600 13px -apple-system,"PingFang SC",sans-serif'; const tw = g.measureText(f.name).width;
+        g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(6, y + H - 26, tw + 14, 20);
+        g.fillStyle = '#fff'; g.fillText(f.name, 13, y + H - 11);
+      });
+      try { h.postMessage({ action: 'faces', data: cv.toDataURL('image/jpeg', 0.72).slice(23) }); } catch (e) { /* app closing */ }
+    }, 120);
+  }
+  function facesOff() {
+    if (!C || !C.facesT) return;
+    clearInterval(C.facesT); C.facesT = null;
+    const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.screen;
+    try { h && h.postMessage({ action: 'facesHide' }); } catch (e) { /* closing */ }
+  }
   function stopShare() {
+    facesOff();
     if (!C || !C.screen) return;
     const tr = C.screen.getTracks(); tr.forEach(t => t.stop());
     if (C.screen._stopNative) C.screen._stopNative();
@@ -671,6 +706,7 @@
     if (ringer) ringStop(true);
     window.__vcInCall = false;
     if (C) {
+      facesOff();
       bye(); clearInterval(C.helloT); clearInterval(C.clock); clearInterval(C.lockT);
       if (C.screen) C.screen.getTracks().forEach(t => t.stop());
       if (C.local) C.local.getTracks().forEach(t => t.stop());

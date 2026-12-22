@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.1",
-  "released": "2026-12-22T23:46:47+08:00",
-  "notes": "Mummy's Video Call: Share screen now asks 'Whole screen' or 'One window' (J&J steps aside and can't share itself); Camera effects button to turn off macOS Portrait/Studio Light/Edge Light (fog and glow); VooV-style meeting look for Mummy, Joshua and Jacob.",
+  "version": "1.6.2",
+  "released": "2026-12-23T00:14:27+08:00",
+  "notes": "Mummy's Video Call: while you share your screen and switch to another app or desktop, a small floating window keeps showing the faces (click it to come back to J&J). It is left out of the shared screen.",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.1/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.2/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "421292b6ccbd0463b05689d44ae66c2d292ea4f9219be3315f704675cd182392",
-    "size": 550512,
-    "notes": "Mummy's Video Call: Share screen now asks 'Whole screen' or 'One window' (J&J steps aside and can't share itself); Camera effects button to turn off macOS Portrait/Studio Light/Edge Light (fog and glow); VooV-style meeting look for Mummy, Joshua and Jacob.",
+    "sha256": "901dc253bb21ca081ec5cdec0305590562277f01a8de81c25314c417e5c995e7",
+    "size": 566089,
+    "notes": "Mummy's Video Call: while you share your screen and switch to another app or desktop, a small floating window keeps showing the faces (click it to come back to J&J). It is left out of the shared screen.",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261223.001024",
-    "released": "2026-12-23T00:10:24+08:00",
-    "notes": "Mummy's Video Call: when someone starts sharing while another person is sharing, the earlier share stops by itself and everyone sees the newest screen; faces stay visible under the shared screen."
+    "version": "20261223.001427",
+    "released": "2026-12-23T00:14:27+08:00",
+    "notes": "Mummy's Video Call: while you share your screen and switch to another app or desktop, a small floating window keeps showing the faces (click it to come back to J&J). It is left out of the shared screen."
   }
 }
