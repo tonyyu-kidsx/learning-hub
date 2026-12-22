@@ -65,6 +65,7 @@
   /** Points rules (the database applies them: supabase/update_4_points.sql). */
   const RULES = {
     start: '2026-12-22', starMin: 4, starBonus: 20, missed: -2,
+    missedBy: { focus: -10 },                                         // apps that lose more than 2 when not done
     starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
     finishedNeed: { kmgeo: 12, kmexam: 36 },                          // apps that can be finished (then they stop counting)
     streak: [[3, 10], [7, 30], [14, 50], [30, 100]], streakEvery: [30, 100],      // Star Day streak rewards

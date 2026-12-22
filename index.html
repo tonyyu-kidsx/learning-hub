@@ -59,6 +59,10 @@
   .tile .en{font-size:14px;font-weight:700;opacity:.9;letter-spacing:.3px}
   .tile .d{font-weight:600;opacity:.95;margin-top:4px}
   .tile .go-pill{margin-top:auto;align-self:flex-end;background:rgba(255,255,255,.95);color:var(--c);font-weight:900;border-radius:999px;padding:8px 16px}
+  .tile .go-pill{order:6}
+  .tile .risk{order:5;margin-top:10px;align-self:stretch;background:rgba(0,0,0,.28);border-radius:12px;padding:7px 11px;font-weight:800;font-size:13.5px;line-height:1.3}
+  .trisk{position:relative;z-index:1;width:100%;margin-top:10px;padding:7px 11px;border-radius:12px;font:800 12.5px/1.35 -apple-system,system-ui,sans-serif;
+         color:#ffd0d6;background:rgba(255,61,127,.12);border:1px solid rgba(255,61,127,.38)}
   .tile .pts{position:absolute;right:16px;top:16px;z-index:1;background:rgba(0,0,0,.18);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}
   .none{margin-top:22px;background:#fff;border-radius:20px;padding:22px;text-align:center;border:1px dashed #cfc6f7;font-weight:600}
   .sync{font-size:13px;color:var(--muted);margin-top:16px;text-align:center}
@@ -312,14 +316,26 @@
       const hp = mk('div', 'thp' + (done ? ' done' : '')); const ht = mk('div', 'thp-top'); ht.append(mk('span', '', 'XP TODAY'), mk('b', '', `${pts} / ${mx}`));
       const hb = mk('div', 'thp-bar'); const hi = mk('i'); hi.style.width = '0%'; hb.appendChild(hi); hp.append(ht, hb);
       requestAnimationFrame(() => requestAnimationFrame(() => { hi.style.width = `${Math.min(100, pts / mx * 100)}%`; }));
+      const rk = riskText(a.id, pts);
       const ft = mk('div', 'tfoot'); ft.append(mk('span', 'tstatus' + (done ? ' ok' : ''), done ? '✓ MISSION CLEAR' : pts ? `${KX.RULES.starMin - pts} XP TO CLEAR` : 'NOT STARTED'), mk('span', 'go-pill', done ? 'PLAY AGAIN ▸' : 'START ▸'));
-      b.append(top, orb, txt, hp, ft);
+      b.append(top, orb, txt, hp);
+      if (rk) b.appendChild(mk('span', 'trisk', rk));
+      b.appendChild(ft);
       b.onclick = () => { location.href = a.path; };
       box.appendChild(b);
     });
     $('#none').hidden = list.length > 0;
   }
   const isTrainer = kid => (KX.THEMES || {})[kid.username] === 'trainer';
+  /** Points this app loses at 23:59:59 tonight if it stays under 4 points (finished apps never lose any). */
+  function atRisk(id, pts) {
+    const c = KX.cachedStatus(); const a = c && (c.apps || []).find(x => x.app === id);
+    if ((a && a.done) || (pts || 0) >= KX.RULES.starMin) return 0;
+    return Math.abs((KX.RULES.missedBy || {})[id] || KX.RULES.missed);
+  }
+  const riskText = (id, pts) => { const n = atRisk(id, pts); if (!n) return '';
+    return pts ? `⚠️ ${KX.RULES.starMin - pts} more point${KX.RULES.starMin - pts > 1 ? 's' : ''} needed today — or lose ${n} points at 23:59`
+               : `⚠️ Not done today — you will lose ${n} points at 23:59`; };
 
   function renderApps(kid, perApp) {
     document.body.classList.toggle('trainer', isTrainer(kid));
@@ -333,6 +349,7 @@
       b.style.setProperty('--g', L.g); b.style.setProperty('--s', L.s); b.style.setProperty('--c', L.c);
       b.append(mk('span', 'e', a.emoji), mk('span', 'n', a.name), mk('span', 'en', a.en), mk('span', 'd', a.desc), mk('span', 'go-pill', '开始 ▶'));
       if (perApp && perApp[a.id]) b.appendChild(mk('span', 'pts', `今天 ⭐ ${perApp[a.id]}`));
+      const rk = riskText(a.id, (perApp && perApp[a.id]) || 0); if (rk) b.appendChild(mk('span', 'risk', rk));
       b.onclick = () => { location.href = a.path; };
       box.appendChild(b);
     }
