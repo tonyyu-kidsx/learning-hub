@@ -205,7 +205,7 @@
     art.appendChild(mk('div', 'cat', `${icon(L.category)} ${L.category}`));
     art.appendChild(mk('h2', 'atitle', L.title));
     if (L.blurb) art.appendChild(mk('p', 'dek', L.blurb));
-    const at = {}; (L.images || []).forEach(p => { (at[p.after] = at[p.after] || []).push(p); });
+    const at = {};   // no pictures in this app (parent's choice): story images are not shown
     L.paragraphs.forEach((t, i) => {
       const p = mk('p'); if (withWords) p.appendChild(wrapText(t, L.glossary)); else p.textContent = t;
       art.appendChild(p);
@@ -232,11 +232,7 @@
       el.classList.add('open'); shownFor = el;
       const e = entries[+el.dataset.i];
       pop.replaceChildren();
-      const img = mk('div', 'img', e.emoji || '📘'); pop.appendChild(img);
-      wikiImage(e.image).then(src => {
-        if (!src || shownFor !== el) return;
-        const im = new Image(); im.alt = e.word; im.onload = () => { if (shownFor === el) img.replaceChildren(im); }; im.src = src;
-      });
+      // no pictures in the word pop-ups either: just the word, 🔊 and the meaning
       const w = mk('div', 'w'); w.append(mk('span', '', e.word));
       const sb = mk('button', 'say', '🔊'); sb.type = 'button'; sb.title = 'Hear it'; sb.setAttribute('aria-label', `Hear ${e.word}`);
       sb.onclick = ev => { ev.stopPropagation(); say(e.word); };
@@ -280,7 +276,7 @@
   /* ================= step 1: read ================= */
   function stepRead(box, L) {
     const minSec = Math.round(L.words / WPM_MAX * 60);
-    box.appendChild(mk('p', 'muted', 'Read the whole story carefully. Words with dots may be new — point at them to see a picture and a simple explanation. When you have finished, press the button at the end.'));
+    box.appendChild(mk('p', 'muted', 'Read the whole story carefully. Words with dots may be new — point at them to see what they mean. When you have finished, press the button at the end.'));
     const art = storyView(L, true); attachPopups(art, L.glossary); box.appendChild(art);
     const end = mk('div', 'readend');
     box.appendChild(end);
