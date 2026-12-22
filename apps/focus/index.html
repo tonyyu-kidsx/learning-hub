@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#070b18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="J&amp;J">
+<link rel="icon" type="image/png" href="../../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<title>Daily Focus Training</title>
+<link rel="stylesheet" href="focus.css">
+</head>
+<body>
+<div id="demo" class="demo" hidden>Demo mode — data is saved only in this browser.</div>
+<main class="wrap" id="app" aria-live="polite"></main>
+<script src="../../common/config.js"></script>
+<script src="../../common/api.js"></script>
+<script src="../../common/voice.js"></script>
+<script src="../../common/nav.js"></script>
+<script>window.__focus = {}; window.FOCUS_LESSON = L => { window.__focus[L.date] = L; };</script>
+<script src="lessons/index.js"></script>
+<script src="focus.js"></script>
+</body>
+</html>

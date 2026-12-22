@@ -32,6 +32,8 @@
       desc: '3 levels × 3 minutes · beat all 3 for 10 points', color: '#e0457f', only: ['joshuagao'] },
     { id: 'jg2', name: 'Jacob SSP S3-S4 Studies', en: 'Sec 3 & 4 · 5 subjects', emoji: '🎓', path: 'apps/jg2/index.html',
       desc: 'Syllabus-aligned notes and MCQs: English, Maths, Science, Humanities, NFS · review and mock tests', color: '#3b3f9e', only: ['jacobgao'] },
+    { id: 'focus', name: 'Daily Focus Training', en: 'Pray · focus games · listen · think', emoji: '🎯', path: 'apps/focus/index.html',
+      desc: '25–30 minutes a day: train your focus, then listen to a 5-minute lesson and answer', color: '#e0457f', only: ['jacobgao'] },
     { id: 'journal', name: 'Daily Journal', en: 'Write every day · 10 points', emoji: '📔', path: 'apps/journal/index.html',
       desc: 'Write about your day · read and edit old entries', color: '#8a5cc2', only: ['joshuagao', 'jacobgao'] },
     { id: 'kmgeo', name: 'World Explorer', en: 'Geography · 12 lessons', emoji: '🌍', path: 'apps/kmgeo/index.html',
@@ -56,6 +58,9 @@
   const JCOMP_STEPS = [{ id: 'read', en: 'Read', points: 2 }, { id: 'comp', en: 'Comprehension', points: 8 }];
   const JOSHCOMP_STEPS = [{ id: 'read', en: 'Read', points: 2 }, { id: 'comp', en: 'Questions', points: 8 }];
   /** Steps of a Jacob Daily Bible chapter and the points each earns (once per chapter). */
+  /** Daily Focus Training (雅格): 20 points a day. Under 4 points in a day = −10 (not −2). */
+  const FOCUS_STEPS = [{ id: 'pray', en: 'Prayer', points: 2 }, { id: 'games', en: 'Focus games', points: 5 }, { id: 'listen', en: 'Listen & answer', points: 5 },
+    { id: 'deep', en: 'Deep dive', points: 3 }, { id: 'write', en: 'Think & write', points: 5 }];
   const BIBLE_STEPS = [{ id: 'pray', en: 'Prayer', points: 2 }, { id: 'read', en: 'Read', points: 3 }, { id: 'comp', en: 'Questions', points: 8 }];
   /** Points rules (the database applies them: supabase/update_4_points.sql). */
   const RULES = {
@@ -68,7 +73,7 @@
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
       '🏁 Finished apps (all 12 World Explorer lessons, or all 36 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
-      '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → −2 (no app done at all → −2 × number of apps).',
+      '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → −2 (no app done at all → −2 × number of apps). Daily Focus Training under 4 points → −10.',
       '🔥 Star Day streak (Star Days in a row): day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
       '🎁 Mum and Dad can add reward points or take points away.',
@@ -154,7 +159,7 @@
     if (db) return db;
     const seed = { kids: [
       { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'kmexam', 'kmgeo', 'joshcomp', 'journal'] },
-      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'jg2', 'journal'] },
+      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'jg2', 'journal', 'focus'] },
     ], sessions: {}, results: [], ledger: [], settled: {}, journal: [] };
     ls.set(DEMO, seed);
     return seed;
@@ -185,7 +190,7 @@
       const sk = `${k.username}:${d}`; if (db.settled[sk]) continue;
       const act = k.apps.filter(a => { const f = demoFinished(db, k, a); return !f || f >= d; });
       if (act.length) {
-        act.forEach(a => { if (pts(d, a) < RULES.starMin) add({ day: d, kind: 'penalty', category: a, points: RULES.missed, note: 'Not done (under 4 points)', detail: { points: pts(d, a), need: RULES.starMin }, sys_key: `pen:${sk}:${a}` }); });
+        act.forEach(a => { if (pts(d, a) < RULES.starMin) add({ day: d, kind: 'penalty', category: a, points: a === 'focus' ? -10 : RULES.missed, note: 'Not done (under 4 points)', detail: { points: pts(d, a), need: RULES.starMin }, sys_key: `pen:${sk}:${a}` }); });
         const have = act.filter(a => pts(d, a) >= RULES.starMin).length, need = Math.ceil(act.length * starPct(k.username) / 100);
         if (have >= need) {
           add({ day: d, kind: 'bonus', category: 'starday', points: RULES.starBonus, note: 'Star Day', detail: { have, need, apps: act.length }, sys_key: `bonus:${sk}` });
@@ -401,7 +406,7 @@
   const OUTBOX = 'kx-outbox-v1';
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, appsFor, progressOf, donut, dailyMax, THEMES, RULES, JOURNAL_MIN, NO_PHONE, ADJUST, countWords,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, dailyMax, THEMES, RULES, JOURNAL_MIN, NO_PHONE, ADJUST, countWords,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },
@@ -637,6 +642,7 @@
       case 'mathmine': return 4 * 3;
       case 'dropkid': case 'gridteen': return 10;
       case 'journal': return 10;
+      case 'focus': return FOCUS_STEPS.reduce((t, s) => t + s.points, 0);
       case 'kmexam': return 10;
       case 'kmgeo': return 10;
       case 'jg2': return 22;

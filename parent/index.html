@@ -94,6 +94,17 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .dsum .t{font-weight:800;font-size:14px;margin-right:4px}
 .dsum .c{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:#f8f6ef;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
 .dsum .c b{font-weight:800;color:var(--ink)}.dsum .pos b{color:var(--green)}.dsum .neg b{color:var(--red)}
+.fcs{margin:10px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:#fff;display:grid;gap:10px}
+.fcs-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.fcs-h h3{margin:0;font-size:16px}
+.fcs-t{font-weight:800}
+.fcs-mods{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.fcs-mods span{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:#f1eee4;color:var(--muted)}
+.fcs-mods .ok{background:#e3f4e8;color:#1f6b33}
+.fcs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
+.fcs-grid div{background:#f8f6ef;border-radius:12px;padding:8px 10px;display:grid}
+.fcs-grid small{color:var(--muted);font-weight:700;font-size:12px}
+.fcs-grid b{font:800 20px "Inter Tight",sans-serif}
 .prog{display:flex;gap:16px;align-items:center;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:#fcfbf7}
 .prog .ring{position:relative;width:76px;height:76px;flex:none}
 .prog .ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 18px "Inter Tight",sans-serif}
@@ -185,9 +196,11 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
       <button id="bLogout" class="out" hidden>🔒 Log out</button>
     </nav>
     <div class="bar" id="dayBar">
+      <button id="bPrev" aria-label="Previous day">‹</button>
       <button id="bToday" class="on">Today</button>
       <button id="bYest">Yesterday</button>
       <input type="date" id="day" aria-label="Pick a day">
+      <button id="bNext" aria-label="Next day">›</button>
       <button id="bRefresh">↻ Refresh</button>
     </div>
     <div class="status" id="status"></div>
@@ -218,7 +231,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 {
   const $ = s => document.querySelector(s);
   const COLORS = ['#3e8e2e', '#3f6fb5', '#c98a00', '#b23a3a'];
-  const APPN = { pinyin: 'Pinyin Practice', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', jcomp: 'Jacob Daily Comprehension', joshcomp: 'Joshua Comprehension', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读', mathmine: 'Speed Math Mine', bible: 'Jacob Daily Bible', gridteen: 'Gravity Grid', dropkid: 'Rainbow Block Drop', kmexam: 'Kongming Exam Papers', kmgeo: 'World Explorer', jg2: 'Jacob SSP S3-S4 Studies', journal: 'Daily Journal' };
+  const APPN = { pinyin: 'Pinyin Practice', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', jcomp: 'Jacob Daily Comprehension', joshcomp: 'Joshua Comprehension', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读', mathmine: 'Speed Math Mine', bible: 'Jacob Daily Bible', gridteen: 'Gravity Grid', dropkid: 'Rainbow Block Drop', kmexam: 'Kongming Exam Papers', kmgeo: 'World Explorer', jg2: 'Jacob SSP S3-S4 Studies', journal: 'Daily Journal', focus: 'Daily Focus Training' };
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const back = n => { const d = new Date(); d.setDate(d.getDate() - n); return KX.dayKey(d); };
   const pretty = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
@@ -393,6 +406,75 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     return box;
   }
 
+  /* ---------- Daily Focus Training: focus score line (30 days) + the chosen day's modules ---------- */
+  const focusCache = {};
+  const FOCUS_GAMES = [['observe', '👁️ Shape Scan'], ['diff', '🔍 Spot the Difference'], ['rule', '🎯 Rule Hunt'], ['memory', '🧠 Memory Lock'], ['filter', '🎧 Noise Filter']];
+  function focusBlock(kid, rows) {
+    const box = mk('div', 'fcs');
+    const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '🎯 Daily Focus Training'), mk('span', 'note', 'focus score 0–100 · last 30 days'));
+    box.appendChild(hd);
+    const chart = mk('div', 'fcs-chart'); chart.appendChild(mk('div', 'empty', 'Loading…')); box.appendChild(chart);
+    // the chosen day
+    const fr = rows.filter(r => r.app === 'focus');
+    const rep = fr.find(r => r.detail && r.detail.step === 'report');
+    const steps = KX.FOCUS_STEPS.map(s => { const got = fr.filter(r => r.detail && r.detail.step === s.id).reduce((t, r) => t + r.points, 0); return { s, got }; });
+    const pts = fr.reduce((t, r) => t + r.points, 0);
+    const day1 = mk('div', 'fcs-day');
+    day1.appendChild(mk('div', 'fcs-t', `${pretty(day)} — ${pts} / 20 points${rep ? ` · focus score ${rep.detail.focus}` : ''}${pts < 4 ? ' · under 4 points = −10' : ''}`));
+    const mods = mk('div', 'fcs-mods');
+    steps.forEach(({ s, got }) => mods.appendChild(mk('span', got ? 'ok' : 'no', `${got ? '✓' : '○'} ${s.en} ${got}/${s.points}`)));
+    day1.appendChild(mods);
+    const lesson = fr.find(r => r.detail && r.detail.title);
+    if (lesson) day1.appendChild(mk('div', 'note', `Lesson: ${lesson.detail.subject || ''} — “${lesson.detail.title}”`));
+    if (rep) {
+      const d = rep.detail, g = d.games || {};
+      const tb = mk('div', 'fcs-grid');
+      FOCUS_GAMES.forEach(([id, nm]) => { const x = g[id]; if (!x) return; const c = mk('div'); c.append(mk('small', '', nm), mk('b', '', `${x.acc}%`), mk('span', 'note', `level ${x.level}${x.next > x.level ? ` → ${x.next} ⬆` : x.next < x.level ? ` → ${x.next}` : ''}`)); tb.appendChild(c); });
+      const add = (l, v, n) => { const c = mk('div'); c.append(mk('small', '', l), mk('b', '', v), mk('span', 'note', n)); tb.appendChild(c); };
+      add('🎧 Listening', `${d.listenFirst != null ? d.listenFirst : '–'}/5`, `right first time · ${d.listenTries || 0} tries`);
+      add('🔬 Deep dive', `${d.deepFirst != null ? d.deepFirst : '–'}/3`, `right first time · ${d.deepTries || 0} tries`);
+      add('✍️ Writing', `${d.writeFirst != null ? d.writeFirst : '–'}/2`, `passed first time · ${d.writeTries || 0} checks`);
+      day1.appendChild(tb);
+    } else if (fr.length) day1.appendChild(mk('div', 'note', 'Not finished yet — the focus score appears when all 5 modules are done.'));
+    else day1.appendChild(mk('div', 'note', 'Not started on this day.'));
+    box.appendChild(day1);
+    // 30-day line (loaded separately so the page shows at once)
+    const to = day, from = (() => { const d = new Date(day + 'T12:00'); d.setDate(d.getDate() - 29); return KX.dayKey(d); })();
+    const ck = `${kid.username}:${to}`;
+    const draw = pts2 => chart.replaceChildren(lineChart(from, to, pts2));
+    if (focusCache[ck]) draw(focusCache[ck]);
+    else KX.parentTransactions(kid.username, from, to).then(res => {
+      const m = {}; ((res && res.rows) || []).forEach(r => { if (r.kind === 'app' && r.category === 'focus' && r.detail && r.detail.step === 'report') m[r.day] = r.detail.focus; });
+      focusCache[ck] = m; draw(m);
+    }).catch(() => chart.replaceChildren(mk('div', 'empty', 'Could not load the focus history.')));
+    return box;
+  }
+  function lineChart(from, to, vals) {
+    const days = []; for (let d = new Date(from + 'T12:00'); KX.dayKey(d) <= to; d.setDate(d.getDate() + 1)) days.push(KX.dayKey(d));
+    const W = 640, H = 200, pl = 34, pr = 12, pt = 12, pb = 26, iw = W - pl - pr, ih = H - pt - pb;
+    const x = i => pl + (days.length < 2 ? 0 : i / (days.length - 1) * iw), y = v => pt + (1 - v / 100) * ih;
+    const pts = days.map((d, i) => vals[d] != null ? [x(i), y(vals[d]), d, vals[d]] : null);
+    const got = pts.filter(Boolean);
+    let path = '', open = false;
+    pts.forEach(p => { if (!p) { open = false; return; } path += `${open ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)} `; open = true; });
+    const avg = got.length ? Math.round(got.reduce((t, p) => t + p[3], 0) / got.length) : null;
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Focus score for the last 30 days${avg != null ? `, average ${avg}` : ''}" style="width:100%;height:auto;display:block">
+      ${[0, 25, 50, 75, 100].map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#ece6d6"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#8a8578">${v}</text>`).join('')}
+      ${avg != null ? `<line x1="${pl}" x2="${W - pr}" y1="${y(avg)}" y2="${y(avg)}" stroke="#c98a00" stroke-dasharray="4 4"/><text x="${W - pr}" y="${y(avg) - 4}" text-anchor="end" font-size="10" fill="#c98a00">avg ${avg}</text>` : ''}
+      ${days.map((d, i) => (i % 7 === 0 && days.length - 1 - i >= 3) || i === days.length - 1 ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#8a8578">${Number(d.slice(8))}/${Number(d.slice(5, 7))}</text>` : '').join('')}
+      <path d="${path}" fill="none" stroke="#3f6fb5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${got.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${p[2] === to ? 5 : 3.5}" fill="${p[2] === to ? '#c98a00' : '#3f6fb5'}"><title>${p[2]}: ${p[3]}</title></circle>`).join('')}
+    </svg>`;
+    const w = mk('div'); w.innerHTML = svg;
+    if (!got.length) w.appendChild(mk('div', 'note', 'No focus scores yet in these 30 days.'));
+    else {
+      const last = got[got.length - 1][3], firstV = got[0][3];
+      w.appendChild(mk('div', 'note', `${got.length} day${got.length > 1 ? 's' : ''} with a score · average ${avg} · latest ${last}${got.length > 1 ? ` (${last - firstV >= 0 ? '+' : ''}${last - firstV} since ${got[0][2].slice(5)})` : ''}`));
+    }
+    return w;
+  }
+
   function render() {
     renderAlerts();
     const box = $('#kids'); box.innerHTML = '';
@@ -409,6 +491,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       big.append(a, t); h.append(nm, big); c.appendChild(h);
       c.appendChild(progressBlock(kid, rows));
       const sumB = summaryBlock(kid); if (sumB) c.appendChild(sumB);
+      if ((kid.apps || []).includes('focus')) c.appendChild(focusBlock(kid, rows));
 
       // results
       const rl = mk('div'); rl.appendChild(mk('h3', '', `Practice on ${pretty(day)}`));
@@ -736,6 +819,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       status(data ? 'Showing saved data — could not refresh. Check the internet connection.' : 'Could not load — check the internet connection and the Supabase settings.');
     }
   }
+  const shift = n => { const d = new Date(day + 'T12:00'); d.setDate(d.getDate() + n); const k = KX.dayKey(d); if (k > KX.dayKey()) return;
+    setDay(k, k === KX.dayKey() ? $('#bToday') : k === back(1) ? $('#bYest') : null); };
+  $('#bPrev').onclick = () => shift(-1);
+  $('#bNext').onclick = () => shift(1);
   function setDay(k, btn) {
     day = k; $('#day').value = k;
     document.querySelectorAll('.bar button').forEach(b => b.classList.toggle('on', b === btn));

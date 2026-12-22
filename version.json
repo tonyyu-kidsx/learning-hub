@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261222.080352",
-    "released": "2026-12-22T08:03:52+08:00",
-    "notes": "雅格: Trainer HQ home page and energy-orb points effect (original design)"
+    "version": "20261222.084131",
+    "released": "2026-12-22T08:41:31+08:00",
+    "notes": "New: Daily Focus Training for 雅格 (prayer, 5 focus games, listening lessons, deep dive, AI-checked writing, focus report); parent focus chart and day arrows"
   }
 }
