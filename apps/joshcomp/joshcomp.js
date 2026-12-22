@@ -322,102 +322,22 @@
   }
   function stepComp(box, L) {
     const p = prog(L.date);
-    p.seen = p.seen || {}; p.seenOpen = p.seenOpen || {};
-    box.appendChild(mk('p', 'muted', 'Answer 8 questions: choose the answer for 6, and write your own answer for 2 (a few key words are enough — no need for a full sentence, and spelling does not matter). You need all 8 right. If one is wrong, you get a different set to try again.'));
+    box.appendChild(mk('p', 'muted', 'Answer 8 questions: choose the answer for 6, and write your own answer for 2 (a few key words are enough). Press “Check ✓” on each one to see at once if it is right. When all are checked, each wrong choice question gives 2 new ones and each wrong written question gives 1 new one on your retry list.'));
     const rd = btn('📖 Look at the story again', 'ghost small', () => toggle()); box.appendChild(rd);
     const story = storyView(L, false); story.hidden = true; story.style.margin = '12px 0'; box.appendChild(story);
     const toggle = () => { story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 Look at the story again' : 'Hide the story'; };
-    const list = mk('div'); list.style.marginTop = '12px'; box.appendChild(list);
-    const bar = mk('div', 'bar'); box.appendChild(bar);
-    const last = { mcq: [], open: [] };
-    function pick(pool, n, seen, prev) {
-      const order = shuffle(pool.map((_, k) => k)).sort((a, b) => (prev.includes(a) - prev.includes(b)) || (seen[a] || 0) - (seen[b] || 0));
-      const set = order.slice(0, n); set.forEach(k => { seen[k] = (seen[k] || 0) + 1; }); save(); return set;
-    }
-    // The set being answered is kept in p.draft (questions, option order, chosen answers, typed text), so going back to
-    // the story — or leaving the page — never loses what he has already answered. It is cleared once the answers are checked.
-    function build(fresh) {
-      list.replaceChildren(); bar.replaceChildren();
-      let d = !fresh && p.draft && p.draft.mcq && p.draft.mcq.length === 6 && p.draft.open && p.draft.open.length === 2 ? p.draft : null;
-      if (!d) {
-        const mi = pick(L.mcq, 6, p.seen, last.mcq), oi = pick(L.open, 2, p.seenOpen, last.open);
-        d = p.draft = { mcq: mi, open: oi, order: mi.map(k => shuffle(L.mcq[k].options.map((_, j) => j))), picks: mi.map(() => null), texts: oi.map(() => '') };
-        save();
-      }
-      last.mcq = d.mcq; last.open = d.open;
-      const qs = [
-        ...d.mcq.map((k, i) => { const m = L.mcq[k]; const opts = d.order[i].map(j => ({ o: m.options[j], right: j === m.answer, j }));
-          return { kind: 'mcq', i, m, opts, pick: d.picks[i] == null ? null : opts.find(x => x.j === d.picks[i]) || null }; }),
-        ...d.open.map((k, i) => ({ kind: 'open', i, o: L.open[k] })),
-      ];
-      const ready = () => qs.every(q => q.kind === 'mcq' ? q.pick : words(q.ta.value).length >= 2);
-      const refresh = () => { check.disabled = !ready(); };
-      const check = btn('Check my answers', 'big', async () => {
-        check.disabled = true; check.textContent = 'Checking your answers…';
-        qs.forEach(q => { q.locked = true; if (q.ta) q.ta.readOnly = true; });
-        const written = qs.filter(q => q.kind === 'open');
-        const res = await KX.ai('check-answers', {
-          title: L.title, level: `US grade ${L.level} (Singapore Primary 3)`, passage: L.paragraphs.join('\n\n'), lang: 'en',
-          items: written.map(q => ({ question: q.o.q, key: q.o.key, model: q.o.answer, answer: q.ta.value })),
-        });
-        const aiOk = res && Array.isArray(res.results) && res.results.length === written.length;
-        const by = aiOk ? 'ai' : 'offline';
-        written.forEach((q, k) => { q.result = aiOk ? res.results[k] : offlineCheck(q.o, q.ta.value); });
-        p.compTries = (p.compTries || 0) + 1; delete p.draft; save();
-        let right = 0;
-        qs.forEach(q => {
-          let good;
-          if (q.kind === 'mcq') {
-            good = q.pick.right;
-            q.card.querySelectorAll('.opt').forEach((o, k) => { if (q.opts[k].right) o.classList.add('good'); else if (q.opts[k] === q.pick) o.classList.add('badpick'); });
-            q.card.appendChild(mk('div', 'verdict ' + (good ? 'ok' : 'bad'), good ? `✓ Correct! ${q.m.explain}` : `✗ The right answer: “${q.m.options[q.m.answer].replace(/[.!?]$/, '')}”. ${q.m.explain}`));
-          } else {
-            good = !!q.result.ok;
-            q.card.appendChild(mk('div', 'verdict ' + (good ? 'ok' : 'bad'), (good ? '✓ ' : '✗ ') + (q.result.feedback || (good ? 'Good answer!' : 'Not quite.'))));
-            q.card.appendChild(mk('div', 'model', `A good answer: ${q.o.answer}`));
-          }
-          if (good) right++;
-          q.card.classList.add(good ? 'right' : 'wrong');
-        });
-        check.remove();
-        bar.replaceChildren(mk('span', 'score', `${right} / ${qs.length} right`));
-        bar.appendChild(mk('span', 'muted small', aiOk ? '✍️ Written answers checked by AI' : '✍️ Written answers checked by key words (AI not available)'));
-        if (right === qs.length) {
-          const pts = award(L, 'comp', { correct: right, total: qs.length, tries: p.compTries, checkedBy: by });
-          celebrate(box, L, pts, p.compTries === 1 ? 'All 8 right on the first try!' : 'All 8 right!');
-        } else {
-          bar.appendChild(btn('↻ Try again (new questions)', 'big', () => { build(true); window.scrollTo(0, 0); }));
-        }
-      });
-      check.disabled = true;
-      qs.forEach((q, i) => {
-        const card = mk('div', 'q');
-        const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), document.createTextNode(q.kind === 'mcq' ? q.m.q : q.o.q));
-        if (q.kind === 'open') h.appendChild(mk('span', 'tag', '✍️ write'));
-        card.appendChild(h);
-        if (q.kind === 'mcq') {
-          const opts = mk('div', 'opts'); opts.setAttribute('role', 'radiogroup');
-          q.opts.forEach((o, k) => {
-            const b = mk('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
-            b.append(mk('span', 'k', 'ABCD'[k]), mk('span', '', o.o));
-            b.onclick = () => { if (q.locked) return; q.pick = o; if (p.draft) { p.draft.picks[q.i] = o.j; save(); }
-              opts.querySelectorAll('.opt').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-checked', String(x === b)); }); refresh(); };
-            if (q.pick === o) { b.classList.add('sel'); b.setAttribute('aria-checked', 'true'); }
-            opts.appendChild(b);
-          });
-          card.appendChild(opts);
-        } else {
-          q.ta = mk('textarea'); q.ta.placeholder = 'A few key words are enough…'; q.ta.setAttribute('aria-label', q.o.q);
-          q.ta.spellcheck = false; q.ta.value = (p.draft && p.draft.texts[q.i]) || '';
-          q.ta.oninput = () => { if (p.draft) { p.draft.texts[q.i] = q.ta.value; save(); } refresh(); };
-          card.appendChild(q.ta);
-        }
-        q.card = card; list.appendChild(card);
-      });
-      bar.appendChild(check);
-      refresh();
-    }
-    build(false);
+    const qbox = mk('div'); qbox.style.marginTop = '12px'; box.appendChild(qbox);
+    // Shared quiz (common/quiz.js): a Check button on every question, a model sentence for written answers, and a
+    // retry list of 2 new choice questions per wrong one and 1 new written question per wrong one — never repeating the list just done.
+    KXQuiz.mount(qbox, {
+      st: p, save, mcq: L.mcq, open: L.open || [], first: { mcq: 6, open: 2 },
+      text: { title: L.title, level: `US grade ${L.level} (Singapore Primary 3)`, passage: L.paragraphs.join('\n\n') }, lang: 'en',
+      onPass: r => {
+        p.compTries = r.tries; save();
+        const pts = award(L, 'comp', { correct: r.firstRight, total: r.firstTotal, tries: r.tries, checkedBy: r.checkedBy });
+        celebrate(box, L, pts, r.tries === 1 ? 'All right on the first try!' : 'All right — well done for sticking with it!');
+      },
+    });
   }
 
   /* ================= start ================= */

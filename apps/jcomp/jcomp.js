@@ -307,60 +307,22 @@
   /* ================= step 2: comprehension ================= */
   function stepComp(box, L) {
     const p = prog(L.date);
-    p.seen = p.seen || {};
-    box.appendChild(mk('p', 'muted', 'Answer 8 questions. You need all 8 right to earn the points. If one is wrong, you get a different set of questions to try again.'));
+    box.appendChild(mk('p', 'muted', 'Answer 8 questions. Press “Check ✓” on each one to see at once if it is right. When all are checked: every wrong one gives you 2 new questions on your retry list, until all are right.'));
     const rd = btn('📖 Look at the article again', 'ghost small', () => toggle()); box.appendChild(rd);
     const story = article(L, false); story.hidden = true; story.style.margin = '12px 0'; box.appendChild(story);
     const toggle = () => { story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 Look at the article again' : 'Hide the article'; };
-    const list = mk('div'); list.style.marginTop = '12px'; box.appendChild(list);
-    const bar = mk('div', 'bar'); box.appendChild(bar);
-    let lastSet = [];
-    function pick() {
-      const order = shuffle(L.mcq.map((_, k) => k)).sort((a, b) => (p.seen[a] || 0) - (p.seen[b] || 0) || (lastSet.includes(a) - lastSet.includes(b)));
-      const set = order.slice(0, 8);
-      set.forEach(k => { p.seen[k] = (p.seen[k] || 0) + 1; }); save();
-      lastSet = set; return set;
-    }
-    function build() {
-      list.replaceChildren(); bar.replaceChildren();
-      const qs = pick().map(k => { const m = L.mcq[k]; return { m, opts: shuffle(m.options.map((o, j) => ({ o, right: j === m.answer }))), pick: null }; });
-      const check = btn('Check my answers', 'big', () => {
-        p.compTries = (p.compTries || 0) + 1; save();
-        let right = 0;
-        qs.forEach(q => {
-          const ok = q.pick.right; if (ok) right++;
-          q.locked = true;
-          q.card.querySelectorAll('.opt').forEach((o, k) => { if (q.opts[k].right) o.classList.add('good'); else if (q.opts[k] === q.pick) o.classList.add('badpick'); });
-          q.card.classList.add(ok ? 'right' : 'wrong');
-          q.card.appendChild(mk('div', 'verdict ' + (ok ? 'ok' : 'bad'), ok ? `✓ Correct. ${q.m.explain}` : `✗ The answer is “${q.m.options[q.m.answer].replace(/[.!?]$/, '')}”. ${q.m.explain}`));
-        });
-        bar.replaceChildren(mk('span', 'score', `${right} / ${qs.length} right`));
-        if (right === qs.length) {
-          const pts = award(L, 'comp', { correct: right, total: qs.length, tries: p.compTries });
-          celebrate(box, L, pts, p.compTries === 1 ? 'All 8 right on the first try!' : 'All 8 right!');
-        } else {
-          bar.appendChild(btn('↻ Try again (new questions)', 'big', () => { build(); window.scrollTo(0, 0); }));
-          bar.appendChild(mk('span', 'muted small', 'Read the corrections first. The next set has different questions.'));
-        }
-      });
-      check.disabled = true;
-      qs.forEach((q, i) => {
-        const card = mk('div', 'q');
-        const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), document.createTextNode(q.m.q));
-        card.appendChild(h);
-        const opts = mk('div', 'opts'); opts.setAttribute('role', 'radiogroup');
-        q.opts.forEach((o, k) => {
-          const b = mk('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
-          b.append(mk('span', 'k', 'ABCD'[k]), mk('span', '', o.o));
-          b.onclick = () => { if (q.locked) return; q.pick = o; opts.querySelectorAll('.opt').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-checked', String(x === b)); }); check.disabled = qs.some(x => !x.pick); };
-          opts.appendChild(b);
-        });
-        card.appendChild(opts);
-        q.card = card; list.appendChild(card);
-      });
-      bar.appendChild(check);
-    }
-    build();
+    const qbox = mk('div'); qbox.style.marginTop = '12px'; box.appendChild(qbox);
+    // Shared quiz (common/quiz.js): a Check button on every question, a model sentence for written answers, and a
+    // retry list of 2 new choice questions per wrong one and 1 new written question per wrong one — never repeating the list just done.
+    KXQuiz.mount(qbox, {
+      st: p, save, mcq: L.mcq, open: L.open || [], first: { mcq: 8, open: 0 },
+      text: { title: L.title, level: `Secondary (age 15), level ${L.level || ''}`, passage: L.paragraphs.join('\n\n') }, lang: 'en',
+      onPass: r => {
+        p.compTries = r.tries; save();
+        const pts = award(L, 'comp', { correct: r.firstRight, total: r.firstTotal, tries: r.tries, checkedBy: r.checkedBy });
+        celebrate(box, L, pts, r.tries === 1 ? 'All right on the first try!' : 'All right — well done for sticking with it!');
+      },
+    });
   }
 
   /* ================= start ================= */

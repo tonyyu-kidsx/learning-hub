@@ -497,18 +497,21 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const rl = mk('div'); rl.appendChild(mk('h3', '', `Practice on ${pretty(day)}`));
       const list = mk('div', 'list');
       if (!rows.length && !led.length) list.appendChild(mk('div', 'empty', 'Nothing yet on this day.'));
-      led.slice().reverse().forEach(r => {
-        const row = mk('div', 'res'); const [title, desc] = KXTx.describe(r);
-        row.appendChild(mk('div', 't', ['bonus', 'penalty', 'streak'].includes(r.kind) ? '23:59:59' : new Date(r.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
-        const mid = mk('div'); mid.appendChild(mk('div', '', title)); if (desc) mid.appendChild(mk('div', 'd', desc));
-        row.append(mid, mk('div', 'p' + (r.points < 0 ? ' neg' : ''), KXTx.signed(r.points)));
-        list.appendChild(row);
-      });
-      rows.slice().reverse().forEach(r => {
+      // one list, newest first (Parent entries and app results mixed by time; day-end entries at 23:59:59)
+      const all = led.map(r => ({ r, led: true, t: KXTx.when(r) })).concat(rows.map(r => ({ r, led: false, t: Date.parse(r.created_at) || 0 })))
+        .sort((a, b) => b.t - a.t);
+      all.forEach(({ r, led: isLed }) => {
         const row = mk('div', 'res');
-        row.appendChild(mk('div', 't', new Date(r.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
-        const mid = mk('div'); mid.appendChild(mk('div', '', APPN[r.app] || r.app)); mid.appendChild(mk('div', 'd', detailText(r)));
-        row.append(mid, mk('div', 'p', `+${r.points}`));
+        if (isLed) {
+          const [title, desc] = KXTx.describe(r);
+          row.appendChild(mk('div', 't', ['bonus', 'penalty', 'streak'].includes(r.kind) ? '23:59:59' : new Date(r.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
+          const mid = mk('div'); mid.appendChild(mk('div', '', title)); if (desc) mid.appendChild(mk('div', 'd', desc));
+          row.append(mid, mk('div', 'p' + (r.points < 0 ? ' neg' : ''), KXTx.signed(r.points)));
+        } else {
+          row.appendChild(mk('div', 't', new Date(r.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
+          const mid = mk('div'); mid.appendChild(mk('div', '', APPN[r.app] || r.app)); mid.appendChild(mk('div', 'd', detailText(r)));
+          row.append(mid, mk('div', 'p', `+${r.points}`));
+        }
         list.appendChild(row);
       });
       rl.appendChild(list); c.appendChild(rl);

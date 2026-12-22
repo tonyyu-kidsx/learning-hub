@@ -591,92 +591,22 @@
     const wait = mk('p', 'muted', 'Getting your questions ready…'); box.appendChild(wait);
     const aiOn = Array.isArray(L.open) && L.open.length > 0 && await KX.aiReady();
     wait.remove();
-    const mcqs = aiOn ? L.mcq.slice(0, 3) : L.mcq;
-    const opens = aiOn ? L.open : [];
-    const total = mcqs.length + opens.length;
-    box.appendChild(mk('p', 'muted', aiOn
-      ? `Answer all ${total} questions: ${mcqs.length} to choose and ${opens.length} to write in your own words (spelling does not matter). If any answer is wrong, the questions are mixed up and you try again.`
-      : `Answer all ${total} questions. If any answer is wrong, the questions are mixed up and you try again.`));
-    const rd = btn('📖 Look at the story again', 'ghost small', () => toggleStory()); box.appendChild(rd);
-    const story = mk('div', 'article'); story.hidden = true; story.style.margin = '12px 0';
-    L.paragraphs.forEach(t => story.appendChild(mk('p', '', t))); box.appendChild(story);
-    const toggleStory = () => { story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 Look at the story again' : 'Hide the story'; };
-    const list = mk('div'); list.style.marginTop = '12px'; box.appendChild(list);
-    const bar = mk('div', 'bar'); box.appendChild(bar);
-    const typed = new Map();   // written answers are kept between tries, so the child only fixes what was wrong
-    function build() {
-      list.replaceChildren(); bar.replaceChildren();
-      const qs = shuffle([
-        ...mcqs.map(m => ({ kind: 'mcq', m, opts: shuffle(m.options.map((o, k) => ({ o, right: k === m.answer }))), pick: null })),
-        ...opens.map(o => ({ kind: 'open', o })),
-      ]);
-      const ready = () => qs.every(q => q.kind === 'mcq' ? q.pick : words(q.ta.value).length >= 2);
-      const refresh = () => { check.disabled = !ready(); };
-      qs.forEach((q, i) => {
-        const card = mk('div', 'q');
-        const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), document.createTextNode(q.kind === 'mcq' ? q.m.q : q.o.q));
-        card.appendChild(h);
-        if (q.kind === 'mcq') {
-          const opts = mk('div', 'opts'); opts.setAttribute('role', 'radiogroup');
-          q.opts.forEach((o, k) => {
-            const b = mk('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
-            b.append(mk('span', 'k', 'ABCD'[k]), mk('span', '', o.o));
-            b.onclick = () => { if (q.locked) return; q.pick = o; opts.querySelectorAll('.opt').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-checked', String(x === b)); }); refresh(); };
-            opts.appendChild(b);
-          });
-          card.appendChild(opts);
-        } else {
-          q.ta = mk('textarea'); q.ta.placeholder = 'Write your answer in your own words…'; q.ta.setAttribute('aria-label', q.o.q);
-          q.ta.value = typed.get(q.o.q) || '';
-          q.ta.oninput = () => { typed.set(q.o.q, q.ta.value); refresh(); };
-          card.appendChild(q.ta);
-        }
-        q.card = card; list.appendChild(card);
-      });
-      const check = btn('Check my answers', 'big', async () => {
-        check.disabled = true;
-        qs.forEach(q => { q.locked = true; if (q.ta) q.ta.readOnly = true; });
-        const written = qs.filter(q => q.kind === 'open');
-        let by = 'none';
-        if (written.length) {
-          check.textContent = 'Checking your answers…';
-          const res = await KX.ai('check-answers', {
-            title: L.title, level: `US grade ${L.level}`, passage: L.paragraphs.join('\n\n'), lang: 'en',
-            items: written.map(q => ({ question: q.o.q, key: q.o.key, model: q.o.answer, answer: q.ta.value })),
-          });
-          const ok = res && Array.isArray(res.results) && res.results.length === written.length;
-          by = ok ? 'ai' : 'offline';
-          written.forEach((q, k) => { q.result = ok ? res.results[k] : offlineCheck(q.o, q.ta.value); });
-        }
-        let right = 0;
-        qs.forEach(q => {
-          let good;
-          if (q.kind === 'mcq') {
-            good = q.pick.right;
-            q.card.querySelectorAll('.opt').forEach((o, k) => { if (q.opts[k].right) o.classList.add('good'); else if (q.opts[k] === q.pick) o.classList.add('badpick'); });
-            const ans = q.m.options[q.m.answer].replace(/[.!?]$/, '');
-            q.card.appendChild(mk('div', 'verdict ' + (good ? 'ok' : 'bad'), good ? `✓ Correct! ${q.m.explain}` : `✗ The right answer: “${ans}”. ${q.m.explain}`));
-          } else {
-            good = !!q.result.ok;
-            // A wrong written answer gets a hint, not the model answer, so the child thinks again.
-            q.card.appendChild(mk('div', 'verdict ' + (good ? 'ok' : 'bad'), (good ? '✓ ' : '✗ ') + (q.result.feedback || (good ? 'Good answer!' : 'Not quite — look at the story again.'))));
-          }
-          if (good) right++;
-          q.card.classList.add(good ? 'right' : 'wrong');
-        });
-        p.compTries = (p.compTries || 0) + 1; save();
-        bar.replaceChildren(mk('span', 'score', `${right} / ${qs.length} right`));
-        if (right === qs.length) {
-          const pts = award(L, 'comp', { correct: right, total: qs.length, tries: p.compTries, written: written.length, checkedBy: by });
-          celebrate(box, L, pts, 'You understood the whole story!');
-        } else {
-          bar.appendChild(btn('↻ Try again (mixed up)', 'big', () => { build(); window.scrollTo(0, 0); }));
-        }
-      });
-      check.disabled = true;
-      bar.appendChild(check);
-    }
-    build();
+    box.appendChild(mk('p', 'muted', aiOn ? 'Answer 6 questions: choose the answer for 4 and write 2 in your own words (key words are enough). Press “Check ✓” on each one to see at once if it is right. Each wrong choice question gives 2 new ones and each wrong written one gives 1 new one on your retry list.' : 'Answer 4 questions. Press “Check ✓” on each one to see at once if it is right. Each wrong one gives 2 new questions on your retry list.'));
+    const rd = btn('📖 Look at the story again', 'ghost small', () => toggle()); box.appendChild(rd);
+    const story = (() => { const d = mk('div', 'article'); L.paragraphs.forEach(t => d.appendChild(mk('p', '', t))); return d; })(); story.hidden = true; story.style.margin = '12px 0'; box.appendChild(story);
+    const toggle = () => { story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 Look at the story again' : 'Hide the story'; };
+    const qbox = mk('div'); qbox.style.marginTop = '12px'; box.appendChild(qbox);
+    // Shared quiz (common/quiz.js): a Check button on every question, a model sentence for written answers, and a
+    // retry list of 2 new choice questions per wrong one and 1 new written question per wrong one — never repeating the list just done.
+    KXQuiz.mount(qbox, {
+      st: p, save, mcq: L.mcq, open: aiOn ? (L.open || []) : [], first: aiOn ? { mcq: 4, open: 2 } : { mcq: 4, open: 0 },
+      text: { title: L.title, level: `US grade ${L.level}`, passage: L.paragraphs.join('\n\n') }, lang: 'en',
+      onPass: r => {
+        p.compTries = r.tries; save();
+        const pts = award(L, 'comp', { correct: r.firstRight, total: r.firstTotal, tries: r.tries, checkedBy: r.checkedBy });
+        celebrate(box, L, pts, r.tries === 1 ? 'All right on the first try!' : 'All right — well done for sticking with it!');
+      },
+    });
   }
 
   /* ================= start ================= */

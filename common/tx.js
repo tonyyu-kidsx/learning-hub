@@ -58,6 +58,7 @@
   const mins = m => { m = Math.round(Number(m) || 0); const h = Math.floor(m / 60), left = m % 60;
     if (Z(lang)) return h ? `${h} 小时${left ? ` ${left} 分钟` : ''}` : `${left} 分钟`;
     return h ? `${h} h${left ? ` ${left} min` : ''}` : `${left} min`; };
+  const when = r => ['bonus', 'penalty', 'streak'].includes(r.kind) || !r.created_at ? Date.parse(r.day + 'T23:59:59+08:00') : Date.parse(r.created_at);
   const screenMin = x => x.kind === 'redeem' && x.category === 'screen' ? Number((x.detail || {}).amount) || Math.abs(x.points) * 2 : 0;
 
   const CAT_ZH = { exam: '考试成绩好', mustdo: '每日必做清单', competition: '比赛成绩好', selflearn: '主动学习新东西', chores: '做家务',
@@ -179,7 +180,8 @@
     }
     function paint() {
       if (!data) return;
-      const rows = (data.rows || []).filter(r => typeOk(st.type, r));
+      // newest first: by day, then by time (bonuses, −2s and streaks are counted at 23:59:59 of their day)
+      const rows = (data.rows || []).filter(r => typeOk(st.type, r)).sort((a, b) => b.day.localeCompare(a.day) || when(b) - when(a));
       const plus = rows.filter(r => r.points > 0).reduce((s, r) => s + r.points, 0);
       const minus = rows.filter(r => r.points < 0).reduce((s, r) => s + r.points, 0);
       const cell = (l, v, cls) => { const d = mk('div'); d.append(mk('small', '', l), mk('b', cls, v)); return d; };
@@ -215,5 +217,5 @@
     draw();
     return { reload: draw };
   }
-  window.KXTx = { mount, describe, signed, mins, setLang: l => { lang = l === 'zh' ? 'zh' : 'en'; } };
+  window.KXTx = { mount, describe, signed, mins, when, setLang: l => { lang = l === 'zh' ? 'zh' : 'en'; } };
 })();
