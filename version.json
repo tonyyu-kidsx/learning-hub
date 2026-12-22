@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261223.002241",
-    "released": "2026-12-23T00:22:41+08:00",
-    "notes": "Updates now install by themselves on every account, including children's accounts without admin rights (no more browser download)."
+    "version": "20261223.003633",
+    "released": "2026-12-23T00:36:33+08:00",
+    "notes": "Speed Math Mine: answers are checked only when Enter is pressed; new keypad; new Match-Up round after the 4 tunnels (8 mixed facts, 64 s, 2 clean sets, 3 points)."
   }
 }

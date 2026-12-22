@@ -64,9 +64,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-seri
 .torch .secs{font-size:20px;min-width:62px;text-align:right}
 .msg{min-height:58px;text-align:center;font-weight:800;font-size:19px;margin:10px 0 6px}
 .msg .hint{display:block;font-size:17px;color:#ffe9a0;font-weight:700}
-.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:520px;margin:0 auto}
-.pad .btn{font:700 30px var(--pixel);min-height:64px;padding:4px}
-.pad .wide{grid-column:span 2}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);grid-template-areas:"d7 d8 d9 del" "d4 d5 d6 ent" "d1 d2 d3 ent" "help d0 d0 ent";gap:8px;max-width:440px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pad .btn{font:700 30px var(--pixel);min-height:64px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.pad .btn small{font:800 12px -apple-system,system-ui,sans-serif!important;margin-top:4px;letter-spacing:.3px}
+.pad .btn.hit{transform:translateY(2px);filter:brightness(1.25)}
+.pad .ent{font-size:38px}
+.pad .ent.off{filter:saturate(.25) brightness(.8)}
+.pad .help{font-size:24px}
+.ansbox.nudge{animation:shake .3s steps(4)}
 
 /* results */
 .res{text-align:center;margin-bottom:14px}
@@ -104,8 +109,20 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-seri
 .rc{max-width:520px;width:100%}
 .rc h2{margin:0 0 8px;font:700 28px var(--pixel)}
 .newtag{display:inline-block;background:#4e9a2e;color:#fff;font:700 14px var(--pixel);padding:2px 8px;border:2px solid #000;margin-bottom:6px}
-@media (max-width:520px){.pad .btn{min-height:56px;font-size:26px}}
+@media (max-width:520px){.pad .btn{min-height:56px;font-size:26px}.pad .ent{font-size:32px}}
 
 /* numbers must be easy to read: no pixel font for digits */
 .qtext,.ansbox,.pad .btn,.tag,.torch .secs,.loot b,.fixlist b,.stat b,.sp .n{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace,"Apple Color Emoji","Segoe UI Emoji"!important;font-weight:900!important}
 .qtext{letter-spacing:0}
+
+/* Match-Up */
+.tun.locked{opacity:.6;cursor:not-allowed}
+.torch .bar i.low{background:linear-gradient(90deg,#d62d2d,#ff7b00)}
+.mboard{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0 22%;margin:8px auto 0;max-width:560px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.mboard svg{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:2}
+.mcol{display:flex;flex-direction:column;gap:9px}
+.mq,.ma{font:900 clamp(20px,5vw,28px) "SF Mono",ui-monospace,Menlo,Consolas,monospace;padding:10px 6px;background:#3a3a3a;color:#fff;border:3px solid #000;box-shadow:inset 3px 3px 0 rgba(255,255,255,.2),inset -3px -3px 0 rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
+.ma{background:#2a4d6b}
+.mq.sel,.ma.sel{outline:4px solid #ffe066;outline-offset:-2px}
+.mq.ok,.ma.ok{background:#2f7a3f;cursor:default}
+.mq.bad,.ma.bad{background:#8b2323}

@@ -25,7 +25,7 @@
   </header>
   <div class="wrap">
     <div class="stats" id="stats"></div>
-    <h2 class="h ts">Today's 4 tunnels <small>· 3 ⭐ each</small></h2>
+    <h2 class="h ts">Today's 4 tunnels + Match-Up <small>· 3 ⭐ each</small></h2>
     <div class="tunnels" id="tunnels"></div>
     <div class="row" style="justify-content:center;margin-top:18px">
       <button class="btn blue" id="bookBtn">📖 Recipe Book (tricks &amp; rhymes)</button>
@@ -89,6 +89,21 @@
     <div class="subtitle">Pick any tunnel you have opened. (Practice gets you faster — points come from today's 4 tunnels.)</div></header>
   <div class="wrap"><div id="pickBody"></div>
     <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="pickHome">⛏️ Mine home</button></div></div>
+</section>
+
+<section id="match" hidden>
+  <div class="wrap runwrap">
+    <div class="runtop">
+      <span class="tag">🔗 Match-Up</span>
+      <span class="grow"></span>
+      <span class="tag" id="mSets"></span>
+      <button class="btn small red" id="mQuit">✕ Stop</button>
+    </div>
+    <div class="torch"><span>⏱</span><div class="bar"><i id="mBar"></i></div><span class="secs px" id="mSecs"></span></div>
+    <div class="msg ts" id="mMsg"></div>
+    <div class="mboard" id="mBoard"><svg id="mLines" aria-hidden="true"></svg><div class="mcol" id="mLeft"></div><div class="mcol" id="mRight"></div></div>
+    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn green big" id="mNext" hidden></button></div>
+  </div>
 </section>
 
 <div class="modal" id="recipe" hidden><div class="panel paper rc" id="recipeBody"></div></div>

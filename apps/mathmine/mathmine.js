@@ -8,6 +8,9 @@
  * and must be answered again. A skill digs one depth deeper after a round with ≥90% right first time and ≥80% inside
  * the time limit; reaching Gold opens the next skill; reaching Diamond earns a +2 bonus.
  * Every fact remembers how well it is known (box 0–5), so slow or forgotten facts are asked more often.
+ * An answer is checked only when Enter (✓) is pressed, so a slip of the finger can be fixed first.
+ * After the 4 tunnels: Match-Up (3 points) — match 8 mixed + − × ÷ facts to their answers in 64 s; a wrong match or
+ * running out of time starts a new set, until 2 sets are done.
  * Testing: ?fast=1 shows the answer under the question. */
 (function () {
   const APP = 'mathmine';
@@ -194,8 +197,9 @@
   const oreImg = (d, size = 22) => `<img alt="" src="${oreURL(d)}" width="${size}" height="${size}" style="image-rendering:pixelated;border:2px solid #000">`;
   const stageOf = id => St.stage[id] || 0;
   const digits = n => String(n).length;
-  const limitFor = (s, f, d = stageOf(s.id)) => s.goal * DEPTH[d].mult + 0.6 * (digits(f.ans) - 1);
-  const goalFor = (s, f) => s.goal + 0.6 * (digits(f.ans) - 1);
+  const ENTER_T = 0.5;   // extra time for pressing Enter
+  const limitFor = (s, f, d = stageOf(s.id)) => s.goal * DEPTH[d].mult + 0.6 * (digits(f.ans) - 1) + ENTER_T;
+  const goalFor = (s, f) => s.goal + 0.6 * (digits(f.ans) - 1) + ENTER_T;
 
   /** Opened skills: the first one, and each next one once the one before reached Gold. */
   function opened(g) {
@@ -251,7 +255,7 @@
   const snd = k => Blocks.sound(k);
 
   /* ---------- screens ---------- */
-  const SCREENS = ['home', 'run', 'results', 'book', 'pick'];
+  const SCREENS = ['home', 'run', 'results', 'book', 'pick', 'match'];
   const show = id => { SCREENS.forEach(x => { $('#' + x).hidden = x !== id; }); scrollTo(0, 0); };
   $('#demo').hidden = KX.LIVE;
 
@@ -269,7 +273,7 @@
     const rec = dayRec(); const doneN = Object.keys(rec.done).length;
     const stats = $('#stats'); stats.replaceChildren();
     const stat = (icon, n, t) => { const d = mk('div', 'stat panel dark', `<span style="font-size:30px">${icon}</span><div><b>${n}</b><small>${t}</small></div>`); stats.append(d); };
-    stat('⭐', `${doneN * PTS + (rec.bonus || 0)}`, `points today (${doneN}/4 tunnels)`);
+    stat('⭐', `${doneN * PTS + (rec.bonus || 0)}`, `points today (${doneN}/5 done)`);
     stat(oreImg(4, 30), mastered(), 'facts at lightning speed');
     stat('🔥', streak(), 'day streak');
     stat('💎', St.diamonds || 0, 'skills dug to Diamond');
@@ -288,6 +292,16 @@
       b.onclick = () => startRound(g);
       box.append(b);
     }
+    // Match-Up: opens after today's 4 tunnels
+    const ready = Object.keys(T).every(g => rec.done[g]), mdone = rec.done.match;
+    const m = mk('button', `tun panel ${mdone ? 'dark done' : ready ? 'planks' : 'dark'}`);
+    m.type = 'button';
+    m.innerHTML = `<span class="ic">🔗</span><span class="nm">Match-Up</span>
+      <span class="sk">8 mixed facts: + − × ÷</span>
+      <span class="goal">⏱ ${MATCH_T} s per set · ${MATCH_NEED} sets with no mistakes</span>
+      <span class="badge ${mdone ? 'ok' : 'go'}">${mdone ? '✓ +3 ⭐ — play again' : ready ? '▶ Match · +3 ⭐' : '🔒 After the 4 tunnels'}</span>`;
+    if (ready || mdone) m.onclick = () => startMatch(); else { m.disabled = true; m.classList.add('locked'); }
+    box.append(m);
 
     const sp = $('#speed'); sp.replaceChildren();
     for (const g of Object.keys(T)) {
@@ -304,17 +318,25 @@
 
   /* ---------- a round ---------- */
   let R = null;
-  const PAD = ['7', '8', '9', '⌫', '❓', '4', '5', '6', '0', '', '1', '2', '3'];
+  /* Keypad like a phone/calculator: digits 7-8-9 on top, 0 wide at the bottom, ⌫ top right,
+     a tall green ✓ Enter on the right, ❓ "show me" bottom left. */
   function buildPad() {
     const p = $('#pad'); p.replaceChildren();
-    [['7', '8', '9', '⌫'], ['4', '5', '6', '0'], ['1', '2', '3', '❓']].forEach(row => row.forEach(k => {
-      const b = mk('button', 'btn' + (k === '⌫' ? ' red' : k === '❓' ? ' blue' : ' '), k); b.type = 'button';
-      b.onclick = () => key(k === '⌫' ? 'Backspace' : k === '❓' ? '?' : k);
-      p.append(b);
-    }));
-    p.style.gridTemplateColumns = 'repeat(4,1fr)';
+    const add = (label, k, cls, area) => {
+      const b = mk('button', 'btn ' + cls, label); b.type = 'button'; b.style.gridArea = area; b.dataset.k = k;
+      b.addEventListener('pointerdown', e => { e.preventDefault(); key(k); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 120); });
+      p.append(b); return b;
+    };
+    ['7', '8', '9', '4', '5', '6', '1', '2', '3'].forEach(d => add(d, d, 'dg', 'd' + d));
+    add('0', '0', 'dg', 'd0');
+    add('⌫', 'Backspace', 'red del', 'del');
+    add('✓<small>Enter</small>', 'Enter', 'green ent', 'ent');
+    add('❓<small>Show me</small>', '?', 'blue help', 'help');
+    padState();
   }
-  void PAD;
+  function padState() {
+    const e = $('#pad [data-k="Enter"]'); if (e) e.classList.toggle('off', !(R && R.typed));
+  }
 
   function startRound(g, focusId) {
     R = buildRound(g, focusId);
@@ -334,7 +356,7 @@
   function next() {
     if (!R.queue.length) return finish();
     R.cur = R.queue.shift();
-    R.typed = ''; R.fixing = false; R.t0 = performance.now();
+    R.typed = ''; R.fixing = false; R.busy = false; R.t0 = performance.now(); padState();
     const { f } = R.cur;
     $('#qText').textContent = `${f.a} ${f.op} ${f.b} =`;
     $('#ansBox').textContent = CHEAT ? `(${f.ans})` : '?'; $('#ansBox').className = 'ansbox';
@@ -357,33 +379,37 @@
     R.raf = requestAnimationFrame(tick);
   }
 
+  /** Typing only fills the box; the answer is checked when Enter (✓) is pressed. */
   function key(k) {
-    if (!R || $('#run').hidden) return;
-    const { f } = R.cur;
+    if (!R || !R.cur || R.busy || $('#run').hidden) return;
     if (k === 'Backspace') { R.typed = R.typed.slice(0, -1); }
-    else if (k === '?' ) { if (!R.fixing) wrong(true); return; }
-    else if (k === 'Enter') { if (R.typed) check(true); return; }
-    else if (/^\d$/.test(k)) { if (R.typed.length < 6) R.typed += k; }
+    else if (k === 'Clear') { R.typed = ''; }
+    else if (k === '?') { if (!R.fixing) wrong(true); return; }
+    else if (k === 'Enter') { if (R.typed) check(); else { const b = $('#ansBox'); b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); } return; }
+    else if (/^\d$/.test(k)) { if (R.typed.length < 6) R.typed = (R.typed === '0' ? '' : R.typed) + k; }
     else return;
     $('#ansBox').textContent = R.typed || (R.fixing ? '…' : '?');
-    if (R.typed.length >= String(f.ans).length) check(false);
+    padState();
   }
   addEventListener('keydown', e => {
-    if ($('#run').hidden || !$('#recipe').hidden) return;
-    if (/^\d$/.test(e.key) || e.key === 'Backspace' || e.key === 'Enter') { e.preventDefault(); key(e.key); }
+    if (!$('#recipe').hidden) return;
+    if (!$('#match').hidden) return;
+    if ($('#run').hidden) return;
+    const k = e.key === 'Escape' ? 'Clear' : e.key === 'Delete' ? 'Backspace' : e.key;
+    if (/^\d$/.test(k) || k === 'Backspace' || k === 'Enter' || k === 'Clear') { e.preventDefault(); key(k); }
   });
 
   function check() {
     const { f, s } = R.cur;
     const ok = Number(R.typed) === f.ans;
     if (R.fixing) {
-      if (ok) { snd('pop'); R.fixing = false; setTimeout(next, 250); }
-      else { snd('bad'); R.typed = ''; $('#ansBox').textContent = '…'; }
+      if (ok) { snd('pop'); R.fixing = false; R.busy = true; setTimeout(next, 250); }
+      else { snd('bad'); R.typed = ''; $('#ansBox').textContent = '…'; padState(); }
       return;
     }
     if (!ok) return wrong(false);
     const ms = performance.now() - R.t0; const sec = ms / 1000;
-    cancelAnimationFrame(R.raf);
+    cancelAnimationFrame(R.raf); R.busy = true;
     const grade = sec <= goalFor(s, f) ? 4 : sec <= R.limit ? Math.max(1, stageOf(s.id)) : 0;
     if (R.cur.first) { remember(f, true, ms, s); R.done.push({ f, s, ok: true, ms, first: true, grade }); }
     R.combo++; R.best = Math.max(R.best, R.combo);
@@ -408,13 +434,13 @@
     if (R.cur.first) { remember(f, false, ms, s); R.done.push({ f, s, ok: false, ms, first: true, grade: 'x' }); }
     R.combo = 0;
     if (R.cur.tries < 2) requeue();
-    R.fixing = true; R.typed = '';
+    R.fixing = true; R.typed = ''; padState();
     snd('bad');
     $('#block').className = 'block bad';
     $('#rOres').insertAdjacentHTML('beforeend', '<i class="x"></i>');
     $('#qText').textContent = `${f.a} ${f.op} ${f.b} = ${f.ans}`;
     $('#ansBox').textContent = '…'; $('#ansBox').className = 'ansbox fix';
-    $('#msg').innerHTML = `${gaveUp ? 'Here it is:' : 'Not quite!'} <b>${f.a} ${f.op} ${f.b} = ${f.ans}</b> — type ${f.ans} to keep digging.<span class="hint">💡 ${hintFor(f)}</span>`;
+    $('#msg').innerHTML = `${gaveUp ? 'Here it is:' : 'Not quite!'} <b>${f.a} ${f.op} ${f.b} = ${f.ans}</b> — type ${f.ans} and press ✓ Enter to keep digging.<span class="hint">💡 ${hintFor(f)}</span>`;
     speak(said(f));
   }
 
@@ -477,11 +503,111 @@
     $('#resFix').hidden = false;
     snd('win');
     const nextG = Object.keys(T).find(g => !dayRec().done[g]);
-    $('#nextBtn').textContent = nextG ? `Next: ${T[nextG].name} ▶` : 'Dig again ▶';
-    $('#nextBtn').onclick = () => (nextG ? startRound(nextG) : startRound(R.g, R.practice ? R.focus.id : undefined));
+    const toMatch = !nextG && !dayRec().done.match;
+    $('#nextBtn').textContent = nextG ? `Next: ${T[nextG].name} ▶` : toMatch ? 'Last one: 🔗 Match-Up ▶' : 'Dig again ▶';
+    $('#nextBtn').onclick = () => (nextG ? startRound(nextG) : toMatch ? startMatch() : startRound(R.g, R.practice ? R.focus.id : undefined));
     speak(pts ? `Tunnel cleared! You got ${pts} points.` : 'Tunnel cleared!');
   }
   $('#resHome').onclick = () => renderHome();
+
+  /* ---------- Match-Up: 8 mixed facts → their answers, 64 s, 2 clean sets ---------- */
+  const MATCH_N = 8, MATCH_T = 64, MATCH_NEED = 2;
+  let M = null;
+  function poolFor(groups, op, base) {
+    const out = [];
+    const skills = [...new Set([...groups.flatMap(g => opened(g)), ...base.map(id => SK[id])])];
+    skills.forEach(s => (s.list || Array.from({ length: 14 }, () => s.gen())).forEach(f => { if (f.op === op) out.push(f); }));
+    return out;
+  }
+  function matchSet() {
+    const want = [['+', ['as'], ['a10', 'a20']], ['−', ['as'], ['s10', 's20']], ['×', ['mul', 'zero'], ['x2', 'x5', 'x10']], ['÷', ['div', 'zero'], ['d2', 'd5']]];
+    for (let t = 0; t < 60; t++) {
+      const out = [], keys = new Set(), answers = new Set();
+      for (const [op, gs, base] of want) {
+        const pool = shuffle(poolFor(gs, op, base).filter(f => !(op === '×' && (f.a === 0 || f.b === 0)) && !(op === '÷' && f.a === 0)));
+        let n = 0;
+        for (const f of pool) { if (n === 2) break; if (keys.has(f.k) || answers.has(f.ans)) continue; keys.add(f.k); answers.add(f.ans); out.push(f); n++; }
+      }
+      if (out.length === MATCH_N) return shuffle(out);
+    }
+    return null;
+  }
+  function startMatch() {
+    M = { sets: 0, tries: 0, t0s: [] };
+    show('match');
+    newSet();
+  }
+  function newSet() {
+    cancelAnimationFrame(M.raf);
+    const facts = matchSet(); if (!facts) { renderHome(); return; }
+    M.facts = facts; M.answers = shuffle(facts.map(f => f.ans)); M.pairs = []; M.sel = null; M.over = false; M.t0 = performance.now(); M.tries++;
+    $('#mSets').textContent = `Sets: ${M.sets} / ${MATCH_NEED}`;
+    $('#mMsg').innerHTML = 'Tap a question, then tap its answer.<span class="hint">One wrong match starts a new set — be quick and careful!</span>';
+    $('#mNext').hidden = true;
+    const L = $('#mLeft'), Rt = $('#mRight'); L.replaceChildren(); Rt.replaceChildren();
+    facts.forEach((f, i) => { const b = mk('button', 'mq', `${f.a} ${f.op} ${f.b}`); b.type = 'button'; b.dataset.i = i; b.onclick = () => pickM('q', i); L.append(b); });
+    M.answers.forEach((a, i) => { const b = mk('button', 'ma', String(a)); b.type = 'button'; b.dataset.i = i; b.onclick = () => pickM('a', i); Rt.append(b); });
+    drawLines(); mtick();
+  }
+  function mtick() {
+    if (!M || M.over || $('#match').hidden) return;
+    const t = (performance.now() - M.t0) / 1000, left = Math.max(0, MATCH_T - t);
+    $('#mBar').style.width = `${left / MATCH_T * 100}%`; $('#mBar').className = left < 10 ? 'low' : '';
+    $('#mSecs').textContent = `${Math.ceil(left)} s`;
+    if (!left) return setFail(`⏰ Time's up! ${M.pairs.length} of ${MATCH_N} matched.`);
+    M.raf = requestAnimationFrame(mtick);
+  }
+  function pickM(side, i) {
+    if (!M || M.over) return;
+    const usedQ = M.pairs.some(p => p.q === i && side === 'q'), usedA = M.pairs.some(p => p.a === i && side === 'a');
+    if (usedQ || usedA) return;
+    if (!M.sel || M.sel.side === side) { M.sel = { side, i }; markSel(); return; }
+    const q = side === 'q' ? i : M.sel.i, a = side === 'a' ? i : M.sel.i;
+    M.sel = null; markSel();
+    const f = M.facts[q], ok = M.answers[a] === f.ans;
+    M.pairs.push({ q, a, ok });
+    $(`#mLeft [data-i="${q}"]`).classList.add(ok ? 'ok' : 'bad'); $(`#mRight [data-i="${a}"]`).classList.add(ok ? 'ok' : 'bad');
+    drawLines();
+    if (!ok) { speak(said(f)); return setFail(`Oops — <b>${f.a} ${f.op} ${f.b} = ${f.ans}</b>, not ${M.answers[a]}.<span class="hint">💡 ${hintFor(f)}</span>`); }
+    snd('tink');
+    if (M.pairs.length === MATCH_N) setWin();
+  }
+  function markSel() {
+    document.querySelectorAll('#mBoard .sel').forEach(e => e.classList.remove('sel'));
+    if (M.sel) $(`#${M.sel.side === 'q' ? 'mLeft' : 'mRight'} [data-i="${M.sel.i}"]`).classList.add('sel');
+  }
+  function setFail(html) {
+    M.over = true; cancelAnimationFrame(M.raf); snd('bad');
+    $('#mMsg').innerHTML = html;
+    $('#mNext').textContent = 'Try a new set ▶'; $('#mNext').hidden = false; $('#mNext').onclick = newSet;
+  }
+  function setWin() {
+    M.over = true; cancelAnimationFrame(M.raf);
+    const secs = (performance.now() - M.t0) / 1000; M.t0s.push(secs);
+    M.sets++; $('#mSets').textContent = `Sets: ${M.sets} / ${MATCH_NEED}`;
+    if (M.sets < MATCH_NEED) {
+      snd('ok'); $('#mMsg').innerHTML = `🔗 All 8 matched in ${s1(secs)} s! One more set to go.`;
+      $('#mNext').textContent = 'Next set ▶'; $('#mNext').hidden = false; $('#mNext').onclick = newSet; return;
+    }
+    const rec = dayRec(); let pts = 0;
+    if (!rec.done.match) { rec.done.match = true; pts = PTS; }
+    save();
+    const avg = M.t0s.reduce((a, b) => a + b, 0) / M.t0s.length;
+    if (pts) KX.submit(APP, { points: pts, correct: M.sets, total: M.tries, detail: { mission: 'Match-Up', group: 'match', skill: 'Mixed + − × ÷', avg: Math.round(avg / MATCH_N * 10) / 10, sets: M.sets, tries: M.tries, practice: false } });
+    snd('win'); speak(pts ? `Match-Up done! You got ${pts} points.` : 'Match-Up done!');
+    $('#mMsg').innerHTML = `🏆 Match-Up done! ${MATCH_NEED} sets in ${M.tries} tr${M.tries > 1 ? 'ies' : 'y'} · ${pts ? `+${pts} ⭐ points!` : 'Points for Match-Up are already yours today.'}`;
+    $('#mNext').textContent = '⛏️ Mine home'; $('#mNext').hidden = false; $('#mNext').onclick = () => { M = null; renderHome(); };
+  }
+  function drawLines() {
+    const svg = $('#mLines'), bd = $('#mBoard'); if (!M || !svg) return;
+    const r0 = bd.getBoundingClientRect(); svg.setAttribute('width', r0.width); svg.setAttribute('height', r0.height);
+    svg.innerHTML = M.pairs.map(p => {
+      const a = $(`#mLeft [data-i="${p.q}"]`).getBoundingClientRect(), b = $(`#mRight [data-i="${p.a}"]`).getBoundingClientRect();
+      return `<line x1="${a.right - r0.left}" y1="${a.top + a.height / 2 - r0.top}" x2="${b.left - r0.left}" y2="${b.top + b.height / 2 - r0.top}" stroke="${p.ok ? '#41f384' : '#ff4d4d'}" stroke-width="5" stroke-linecap="round"/>`;
+    }).join('');
+  }
+  addEventListener('resize', () => { if (M && !$('#match').hidden) drawLines(); });
+  $('#mQuit').onclick = () => { if (!M || M.over && M.sets >= MATCH_NEED || confirm('Stop Match-Up? You will not get the points for it.')) { if (M) cancelAnimationFrame(M.raf); M = null; renderHome(); } };
 
   /* ---------- recipe card ---------- */
   function recipeHTML(s) {
@@ -569,7 +695,7 @@
     } catch (e) { /* offline: this device's progress only */ }
   }
 
-  if (CHEAT) window.__mm = { SKILLS, hintFor };   // testing only
+  if (CHEAT) window.__mm = { SKILLS, hintFor, matchSet, get M() { return M; }, get R() { return R; } };   // testing only
   renderHome();
   syncFromServer();
 })();

@@ -43,7 +43,7 @@
     { id: 'vcall', name: 'Mummy’s Video Call', en: 'Video call · share screen · draw', emoji: '📞', path: 'apps/vcall/index.html',
       desc: 'Join Mummy’s video call at the invited time · no points, never a deduction', color: '#e4572e', only: ['joshuagao', 'jacobgao', 'esther'] },
     { id: 'mathmine', name: 'Speed Math Mine', en: '+ − × ÷ · beat the clock', emoji: '⛏️', path: 'apps/mathmine/index.html',
-      desc: '4 tunnels a day: answer fast, dig to Diamond · 3 points each', color: '#6b4a2b', only: ['joshuagao'] },
+      desc: '4 tunnels + Match-Up a day: answer fast, dig to Diamond · 3 points each', color: '#6b4a2b', only: ['joshuagao'] },
   ];
   /** Steps of a Daily Reading lesson and the points each earns (once per lesson). */
   const READING_STEPS = [
@@ -746,7 +746,7 @@
       case 'jcomp': return sum(JCOMP_STEPS);
       case 'joshcomp': return sum(JOSHCOMP_STEPS);
       case 'bible': return sum(BIBLE_STEPS);
-      case 'mathmine': return 4 * 3;
+      case 'mathmine': return 5 * 3;
       case 'dropkid': case 'gridteen': return 4;
       case 'journal': return 10;
       case 'vcall': return 0;
