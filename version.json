@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.2",
-  "released": "2026-12-23T00:14:27+08:00",
-  "notes": "Mummy's Video Call: while you share your screen and switch to another app or desktop, a small floating window keeps showing the faces (click it to come back to J&J). It is left out of the shared screen.",
+  "version": "1.6.3",
+  "released": "2026-12-23T00:22:41+08:00",
+  "notes": "Updates now install by themselves on every account, including children's accounts without admin rights (no more browser download).",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.2/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.3/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "901dc253bb21ca081ec5cdec0305590562277f01a8de81c25314c417e5c995e7",
-    "size": 566089,
-    "notes": "Mummy's Video Call: while you share your screen and switch to another app or desktop, a small floating window keeps showing the faces (click it to come back to J&J). It is left out of the shared screen.",
+    "sha256": "5f9bccce910d8f0828cc148395d0b44220fcbbb384b5c6bb7779ea6b89ef5b92",
+    "size": 580024,
+    "notes": "Updates now install by themselves on every account, including children's accounts without admin rights (no more browser download).",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261223.001427",
-    "released": "2026-12-23T00:14:27+08:00",
-    "notes": "Mummy's Video Call: while you share your screen and switch to another app or desktop, a small floating window keeps showing the faces (click it to come back to J&J). It is left out of the shared screen."
+    "version": "20261223.002241",
+    "released": "2026-12-23T00:22:41+08:00",
+    "notes": "Updates now install by themselves on every account, including children's accounts without admin rights (no more browser download)."
   }
 }
