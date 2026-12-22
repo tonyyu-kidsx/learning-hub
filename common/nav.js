@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261222.092330';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261222.092920';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -256,7 +256,7 @@
       totBtn.append('💰', totN, mk('span', 'l', 'Total'));
       totBtn.onclick = () => openHistory();
       stkBtn = mk('button', 'kxn-stk' + (lastStreak ? ' on' : '')); stkBtn.type = 'button';
-      stkBtn.setAttribute('aria-label', 'Star Day streak and points rules');
+      stkBtn.setAttribute('aria-label', 'Streak (days with 40+ points) and points rules');
       stkN = mk('span', 'n', lastStreak == null ? '–' : String(lastStreak));
       stkBtn.append('🔥', stkN, mk('span', 'l', 'day streak'));
       stkBtn.onclick = () => openHistory({ rules: true });
@@ -355,7 +355,7 @@
     totBtn.classList.toggle('neg', st.total < 0);
     lastProg = st; paintProg(st); paintSum(st);
     stkN.textContent = String(lastStreak); stkBtn.classList.toggle('on', lastStreak > 0);
-    stkBtn.title = `Star Day streak: ${lastStreak} day${lastStreak === 1 ? '' : 's'}` + (st.today_star ? ' (today is a Star Day!)' : ` — ${st.star_need ? `get 4+ points in ${Math.max(0, st.star_need - (st.star_have || 0))} more app(s) today` : 'get 4+ points in most apps today'}`);
+    stkBtn.title = `Streak: ${lastStreak} day${lastStreak === 1 ? '' : 's'} in a row with 40+ points` + (st.streak_today ? ' (today counts already!)' : st.streak_need ? ` — ${Math.max(0, st.streak_need - (st.streak_pts || 0))} more points today to keep it going` : '');
   }
   /** Strip under the top bar: today's points from Mum and Dad, and how yesterday went. */
   let sumEl = null;
@@ -566,7 +566,7 @@
       if (!st) return;
       const cell = (l, v, neg) => { const d = mk('div'); d.append(mk('small', '', l), mk('b', neg ? 'neg' : '', v)); return d; };
       stats.replaceChildren(cell('Today', String(st.today), st.today < 0), cell('Total', String(st.total), st.total < 0),
-        cell('🔥 Star Days', `${st.streak || 0}`), cell('📔 Journal', `${st.journal_streak || 0}`));
+        cell('🔥 Streak', `${st.streak || 0}`), cell('📔 Journal', `${st.journal_streak || 0}`));
       apps.replaceChildren();
       (st.apps || []).forEach(a => {
         const app = KX.appById(a.app); const nm = app ? `${app.emoji} ${APP_EN[a.app] || app.name}` : a.app;

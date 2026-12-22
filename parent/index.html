@@ -287,7 +287,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const jn = rows.filter(r => r.app === 'journal');
     if (jn.length) lines.push(`📔 Journal: ${(jn[0].detail && jn[0].detail.words) || jn[0].correct} words → ${jn.reduce((s, r) => s + r.points, 0)} pts`);
     led.forEach(r => { const [t, d] = KXTx.describe(r); lines.push(`${t}${d ? ` (${d})` : ''}: ${KXTx.signed(r.points)}`); });
-    lines.push(`💰 Total points: ${total}` + (st && st.streak ? ` · 🔥 ${st.streak}-day Star Day streak` : ''));
+    lines.push(`💰 Total points: ${total}` + (st && st.streak ? ` · 🔥 ${st.streak}-day streak (40+ points a day)` : ''));
     if (!rows.length) lines.push('No practice yet today — let’s go! 💪');
     else lines.push(pts >= 50 ? 'Amazing work! 🎉' : 'Great job, keep going! 👍');
     return lines.join('\n');
@@ -653,7 +653,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const paintStat = st => {
         if (!st) return;
         const cell = (l, v) => { const d = mk('div'); d.append(mk('small', '', l), mk('b', v < 0 ? 'neg' : '', String(v))); return d; };
-        stat.replaceChildren(cell('Total', st.total), cell('Today', st.today), cell('🔥 Star Day streak', st.streak || 0), cell('📔 Journal streak', st.journal_streak || 0));
+        stat.replaceChildren(cell('Total', st.total), cell('Today', st.today), cell('🔥 Streak (40+/day)', st.streak || 0), cell('📔 Journal streak', st.journal_streak || 0));
       };
       paintStat((data.status || {})[kid.username]);
 

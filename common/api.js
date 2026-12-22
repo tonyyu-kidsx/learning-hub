@@ -68,14 +68,15 @@
     missedBy: { focus: -10 },                                         // apps that lose more than 2 when not done
     starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
     finishedNeed: { kmgeo: 12, kmexam: 36 },                          // apps that can be finished (then they stop counting)
-    streak: [[3, 10], [7, 30], [14, 50], [30, 100]], streakEvery: [30, 100],      // Star Day streak rewards
+    streak: [[3, 10], [7, 30], [14, 50], [30, 100]], streakEvery: [30, 100],      // streak rewards (days in a row with 40+ points)
+    streakPts: 40,                                                                  // a streak day = 40+ points (apps + Parent rewards − deductions)
     journalEvery: [[7, 15], [30, 50]],                                             // journal streak: every 7th day +15, every 30th +50
     text: [
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
       '🏁 Finished apps (all 12 World Explorer lessons, or all 36 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
       '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → −2 (no app done at all → −2 × number of apps). Daily Focus Training under 4 points → −10.',
-      '🔥 Star Day streak (Star Days in a row): day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
+      '🔥 Streak: every day with 40 or more points (from apps and Parent rewards, minus Parent deductions) keeps your streak going. Miss 40 and it starts again. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
       '🎁 Mum and Dad can add reward points or take points away.',
       '💵 Spend points: 10 points = $1 · 1 point = 2 minutes of screen time.',
@@ -186,6 +187,8 @@
     const add = row => { if (row.sys_key && db.ledger.some(x => x.sys_key === row.sys_key)) return; db.ledger.push(Object.assign({ id: db.ledger.length + 1, detail: {}, note: '', created_at: new Date().toISOString() }, row, { username: k.username })); };
     const pts = (d, a) => db.results.filter(r => r.username === k.username && r.day === d && r.app === a).reduce((s, r) => s + r.points, 0);
     const star = d => db.ledger.some(x => x.sys_key === `bonus:${k.username}:${d}`);
+    const streakDay = d => db.results.filter(r => r.username === k.username && r.day === d).reduce((t, r) => t + r.points, 0)
+      + db.ledger.filter(x => x.username === k.username && x.day === d && (x.kind === 'reward' || x.kind === 'deduct')).reduce((t, x) => t + x.points, 0) >= RULES.streakPts;
     const jday = d => db.journal.some(j => j.username === k.username && j.day === d);
     for (let d = RULES.start; d < dayKey(); d = addDays(d, 1)) {
       const sk = `${k.username}:${d}`; if (db.settled[sk]) continue;
@@ -195,10 +198,12 @@
         const have = act.filter(a => pts(d, a) >= RULES.starMin).length, need = Math.ceil(act.length * starPct(k.username) / 100);
         if (have >= need) {
           add({ day: d, kind: 'bonus', category: 'starday', points: RULES.starBonus, note: 'Star Day', detail: { have, need, apps: act.length }, sys_key: `bonus:${sk}` });
-          let s = 0; while (star(addDays(d, -s))) s++;
-          const hit = RULES.streak.find(x => x[0] === s); const rw = hit ? hit[1] : (s > 30 && s % 30 === 0 ? RULES.streakEvery[1] : 0);
-          if (rw) add({ day: d, kind: 'streak', category: 'starday', points: rw, note: `${s}-day Star Day streak`, detail: { days: s }, sys_key: `streak:${sk}` });
         }
+      }
+      if (streakDay(d)) {   // streak reward: days in a row with 40+ points
+        let s = 0; while (s < 400 && streakDay(addDays(d, -s))) s++;
+        const hit = RULES.streak.find(x => x[0] === s); const rw = hit ? hit[1] : (s > 30 && s % 30 === 0 ? RULES.streakEvery[1] : 0);
+        if (rw) add({ day: d, kind: 'streak', category: 'days40', points: rw, note: `${s}-day streak (40+ points a day)`, detail: { days: s }, sys_key: `streak:${sk}` });
       }
       if (k.apps.includes('journal') && jday(d)) {
         let s = 0; while (jday(addDays(d, -s))) s++;
@@ -227,13 +232,15 @@
     const starHave = act.filter(a => a.points >= RULES.starMin).length, starNeed = Math.ceil(act.length * starPct(k.username) / 100);
     const todayStar = act.length > 0 && starHave >= starNeed;
     const star = d => led.some(x => x.sys_key === `bonus:${k.username}:${d}`);
-    let s = 0; while (star(addDays(day, -1 - s))) s++; if (todayStar) s++;
+    const dpts = d => mine.filter(r => r.day === d).reduce((t, r) => t + r.points, 0) + led.filter(x => x.day === d && (x.kind === 'reward' || x.kind === 'deduct')).reduce((t, x) => t + x.points, 0);
+    const sd = d => dpts(d) >= RULES.streakPts;
+    let s = 0; const st0 = sd(day) ? day : addDays(day, -1); while (s < 400 && sd(addDays(st0, -s))) s++;
     const jday = d => db.journal.some(j => j.username === k.username && j.day === d);
     let js = 0; while (jday(addDays(day, -js))) js++;
     if (!js) while (jday(addDays(day, -1 - js))) js++;
     const sum = a => a.reduce((t, r) => t + r.points, 0);
     return { today: sum(mine.filter(r => r.day === day)) + sum(led.filter(x => x.day === day)), total: sum(mine) + sum(led),
-             streak: s, today_star: todayStar, star_need: starNeed, star_have: starHave, star_pct: starPct(k.username),
+             streak: s, streak_today: sd(day), streak_pts: dpts(day), streak_need: RULES.streakPts, today_star: todayStar, star_need: starNeed, star_have: starHave, star_pct: starPct(k.username),
              journal_streak: js, journal_today: jday(day), apps,
              parent_today: { reward: kindSum(led, day, ['reward']), deduct: kindSum(led, day, ['deduct']), redeem: kindSum(led, day, ['redeem']) },
              yesterday: demoDay(db, k, addDays(day, -1), mine, led) };

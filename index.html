@@ -354,7 +354,7 @@
     mid.append(mk('div', 'tkicker', `${h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'} · Trainer HQ`));
     const nm = mk('div', 'tname', kid.display_name.split(' ')[0].toUpperCase()); nm.appendChild(mk('small', '', kid.chinese_name || '')); mid.appendChild(nm);
     const rk = mk('div', 'trank'); rk.append(mk('span', '', 'Rank '), mk('b', '', rankOf(lv.lv)), mk('span', '', '·'), mk('span', '', 'Level '), mk('b', '', String(lv.lv)),
-      mk('span', '', '·'), mk('span', '', `🔥 ${st && st.streak || 0}-day Star streak`)); mid.appendChild(rk);
+      mk('span', '', '·'), mk('span', '', `🔥 ${st && st.streak || 0}-day streak (40+ pts/day)`)); mid.appendChild(rk);
     const xp = mk('div', 'txp'); const xt = mk('div', 'txp-top'); xt.append(mk('span', '', `XP ${total}`), mk('span', '', `${lv.need - lv.into} XP to Level ${lv.lv + 1}`));
     const xb = mk('div', 'txp-bar'); const xi = mk('i'); xi.style.width = '0%'; xb.appendChild(xi); xp.append(xt, xb); mid.appendChild(xp);
     requestAnimationFrame(() => requestAnimationFrame(() => { xi.style.width = `${lv.into / lv.need * 100}%`; }));
