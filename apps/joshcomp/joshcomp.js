@@ -330,13 +330,21 @@
       const order = shuffle(pool.map((_, k) => k)).sort((a, b) => (prev.includes(a) - prev.includes(b)) || (seen[a] || 0) - (seen[b] || 0));
       const set = order.slice(0, n); set.forEach(k => { seen[k] = (seen[k] || 0) + 1; }); save(); return set;
     }
-    function build() {
+    // The set being answered is kept in p.draft (questions, option order, chosen answers, typed text), so going back to
+    // the story — or leaving the page — never loses what he has already answered. It is cleared once the answers are checked.
+    function build(fresh) {
       list.replaceChildren(); bar.replaceChildren();
-      const mi = pick(L.mcq, 6, p.seen, last.mcq), oi = pick(L.open, 2, p.seenOpen, last.open);
-      last.mcq = mi; last.open = oi;
+      let d = !fresh && p.draft && p.draft.mcq && p.draft.mcq.length === 6 && p.draft.open && p.draft.open.length === 2 ? p.draft : null;
+      if (!d) {
+        const mi = pick(L.mcq, 6, p.seen, last.mcq), oi = pick(L.open, 2, p.seenOpen, last.open);
+        d = p.draft = { mcq: mi, open: oi, order: mi.map(k => shuffle(L.mcq[k].options.map((_, j) => j))), picks: mi.map(() => null), texts: oi.map(() => '') };
+        save();
+      }
+      last.mcq = d.mcq; last.open = d.open;
       const qs = [
-        ...mi.map(k => { const m = L.mcq[k]; return { kind: 'mcq', m, opts: shuffle(m.options.map((o, j) => ({ o, right: j === m.answer }))), pick: null }; }),
-        ...oi.map(k => ({ kind: 'open', o: L.open[k] })),
+        ...d.mcq.map((k, i) => { const m = L.mcq[k]; const opts = d.order[i].map(j => ({ o: m.options[j], right: j === m.answer, j }));
+          return { kind: 'mcq', i, m, opts, pick: d.picks[i] == null ? null : opts.find(x => x.j === d.picks[i]) || null }; }),
+        ...d.open.map((k, i) => ({ kind: 'open', i, o: L.open[k] })),
       ];
       const ready = () => qs.every(q => q.kind === 'mcq' ? q.pick : words(q.ta.value).length >= 2);
       const refresh = () => { check.disabled = !ready(); };
@@ -351,7 +359,7 @@
         const aiOk = res && Array.isArray(res.results) && res.results.length === written.length;
         const by = aiOk ? 'ai' : 'offline';
         written.forEach((q, k) => { q.result = aiOk ? res.results[k] : offlineCheck(q.o, q.ta.value); });
-        p.compTries = (p.compTries || 0) + 1; save();
+        p.compTries = (p.compTries || 0) + 1; delete p.draft; save();
         let right = 0;
         qs.forEach(q => {
           let good;
@@ -374,7 +382,7 @@
           const pts = award(L, 'comp', { correct: right, total: qs.length, tries: p.compTries, checkedBy: by });
           celebrate(box, L, pts, p.compTries === 1 ? 'All 8 right on the first try!' : 'All 8 right!');
         } else {
-          bar.appendChild(btn('↻ Try again (new questions)', 'big', () => { build(); window.scrollTo(0, 0); }));
+          bar.appendChild(btn('↻ Try again (new questions)', 'big', () => { build(true); window.scrollTo(0, 0); }));
         }
       });
       check.disabled = true;
@@ -388,20 +396,24 @@
           q.opts.forEach((o, k) => {
             const b = mk('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
             b.append(mk('span', 'k', 'ABCD'[k]), mk('span', '', o.o));
-            b.onclick = () => { if (q.locked) return; q.pick = o; opts.querySelectorAll('.opt').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-checked', String(x === b)); }); refresh(); };
+            b.onclick = () => { if (q.locked) return; q.pick = o; if (p.draft) { p.draft.picks[q.i] = o.j; save(); }
+              opts.querySelectorAll('.opt').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-checked', String(x === b)); }); refresh(); };
+            if (q.pick === o) { b.classList.add('sel'); b.setAttribute('aria-checked', 'true'); }
             opts.appendChild(b);
           });
           card.appendChild(opts);
         } else {
           q.ta = mk('textarea'); q.ta.placeholder = 'A few key words are enough…'; q.ta.setAttribute('aria-label', q.o.q);
-          q.ta.spellcheck = false; q.ta.oninput = refresh;
+          q.ta.spellcheck = false; q.ta.value = (p.draft && p.draft.texts[q.i]) || '';
+          q.ta.oninput = () => { if (p.draft) { p.draft.texts[q.i] = q.ta.value; save(); } refresh(); };
           card.appendChild(q.ta);
         }
         q.card = card; list.appendChild(card);
       });
       bar.appendChild(check);
+      refresh();
     }
-    build();
+    build(false);
   }
 
   /* ================= start ================= */
