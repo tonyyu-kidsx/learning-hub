@@ -65,7 +65,7 @@
   /** Points rules (the database applies them: supabase/update_4_points.sql). */
   const RULES = {
     start: '2026-12-22', starMin: 4, starBonus: 20, missed: -2,
-    missedBy: { focus: -10 },                                         // apps that lose more than 2 when not done
+    missedBy: { focus: -10, jcomp: -10, jg2: -10 },                                         // apps that lose more than 2 when not done
     starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
     finishedNeed: { kmgeo: 12, kmexam: 36 },                          // apps that can be finished (then they stop counting)
     streak: [[3, 10], [7, 30], [14, 50], [30, 100]], streakEvery: [30, 100],      // streak rewards (days in a row with 40+ points)
@@ -75,7 +75,7 @@
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
       '🏁 Finished apps (all 12 World Explorer lessons, or all 36 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
-      '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → −2 (no app done at all → −2 × number of apps). Daily Focus Training under 4 points → −10.',
+      '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → −2 (no app done at all → −2 × number of apps). Daily Focus Training, Jacob Daily Comprehension and SSP S3-S4 Studies under 4 points → −10.',
       '🔥 Streak: every day with 40 or more points (from apps and Parent rewards, minus Parent deductions) keeps your streak going. Miss 40 and it starts again. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
       '🎁 Mum and Dad can add reward points or take points away.',
@@ -194,7 +194,7 @@
       const sk = `${k.username}:${d}`; if (db.settled[sk]) continue;
       const act = k.apps.filter(a => { const f = demoFinished(db, k, a); return !f || f >= d; });
       if (act.length) {
-        act.forEach(a => { if (pts(d, a) < RULES.starMin) add({ day: d, kind: 'penalty', category: a, points: a === 'focus' ? -10 : RULES.missed, note: 'Not done (under 4 points)', detail: { points: pts(d, a), need: RULES.starMin }, sys_key: `pen:${sk}:${a}` }); });
+        act.forEach(a => { if (pts(d, a) < RULES.starMin) add({ day: d, kind: 'penalty', category: a, points: (RULES.missedBy || {})[a] || RULES.missed, note: 'Not done (under 4 points)', detail: { points: pts(d, a), need: RULES.starMin }, sys_key: `pen:${sk}:${a}` }); });
         const have = act.filter(a => pts(d, a) >= RULES.starMin).length, need = Math.ceil(act.length * starPct(k.username) / 100);
         if (have >= need) {
           add({ day: d, kind: 'bonus', category: 'starday', points: RULES.starBonus, note: 'Star Day', detail: { have, need, apps: act.length }, sys_key: `bonus:${sk}` });

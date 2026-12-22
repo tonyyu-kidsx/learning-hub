@@ -74,16 +74,16 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
       title: (f, c) => `⭐ ${f} · ${c} — Points`, updated: s => `Updated ${s} · Singapore time`, total: 'total points',
       today: '☀️ Today', earned: 'Points earned', deducted: 'Points deducted', spent: 'Spent (screen time / cash)', noneYet: 'none so far', none: 'none',
       apps: 'apps', parent: 'from Parent', bonus: 'bonus', byParent: 'by Parent', notDone: 'apps not done',
-      tonight: 'At 23:59:59 tonight each app under 4 points loses 2 points (Daily Focus Training: 10).',
+      tonight: 'At 23:59:59 tonight each app under 4 points loses 2 points (Focus Training, Daily Comprehension and SSP Studies: 10).',
       yest: '🌙 Yesterday', done: (p, d, n) => `${p}% of apps done (${d}/${n})`, dedParent: 'Deducted by Parent', lost: 'Lost (apps not done)',
-      lostX: () => 'apps under 4 points (−2 each, Focus −10)', net: 'Net for the day', hist: '📜 Transactions — last 30 days' },
+      lostX: () => 'apps under 4 points (−2 each; Focus, Comprehension, SSP −10)', net: 'Net for the day', hist: '📜 Transactions — last 30 days' },
     zh: { loading: '加载中…', fail: '加载失败，请检查网络后再试。', bad: '这个链接无效（或已更换）。请向爸爸妈妈要新的链接。',
       title: (f, c) => `⭐ ${c}（${f}）的积分`, updated: s => `更新于 ${s}（新加坡时间）`, total: '总积分',
       today: '☀️ 今天', earned: '得到的分数', deducted: '扣掉的分数', spent: '花掉的分数（屏幕时间 / 现金）', noneYet: '暂时没有', none: '没有',
       apps: 'app', parent: '家长奖励', bonus: '额外奖励', byParent: '家长扣分', notDone: '未完成的 app',
-      tonight: '今晚 23:59:59，不到 4 分的 app 每个扣 2 分（每日专注训练扣 10 分）。',
+      tonight: '今晚 23:59:59，不到 4 分的 app 每个扣 2 分（每日专注训练、阅读理解和 SSP 各扣 10 分）。',
       yest: '🌙 昨天', done: (p, d, n) => `完成了 ${p}% 的 app（${d}/${n}）`, dedParent: '家长扣的分数', lost: '未完成 app 扣的分数',
-      lostX: () => '不到 4 分的 app（每个 −2，专注训练 −10）', net: '当天净得分', hist: '📜 最近 30 天积分记录' },
+      lostX: () => '不到 4 分的 app（每个 −2；专注训练、阅读理解、SSP 各 −10）', net: '当天净得分', hist: '📜 最近 30 天积分记录' },
   };
   let lang = localStorage.getItem('kx-share-lang') === 'zh' ? 'zh' : 'en';   // English by default
   let data = null;

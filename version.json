@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261222.094904",
-    "released": "2026-12-22T09:49:04+08:00",
-    "notes": "Joshua Comprehension: Read tab locked after reading (use Look at the story again); style fixes"
+    "version": "20261222.095233",
+    "released": "2026-12-22T09:52:33+08:00",
+    "notes": "Jacob Daily Comprehension and SSP S3-S4 Studies: under 4 points = −10, shown on the cards"
   }
 }
