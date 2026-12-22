@@ -106,3 +106,32 @@ a{color:var(--brand)}
 .modal label{display:block;margin:10px 0 4px;font-weight:700;font-size:14px}
 .modal select{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)}
 @media (max-width:600px){.note p{font-size:17px}.topic{grid-template-columns:1fr}.topic .num{display:none}}
+
+/* ---------- today's set ---------- */
+.dset h2{font:800 24px var(--read);color:var(--brand-d)}
+.center{text-align:center}
+.meter.big{position:relative;height:14px;margin:12px 0 6px;overflow:visible}
+.meter.big i{border-radius:99px}
+.meter.big b{position:absolute;top:-4px;width:3px;height:22px;background:var(--warn);border-radius:2px}
+.dsteps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.dstep{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:10px 14px;background:#fff}
+.dstep .no{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--brand-l);color:var(--brand-d)}
+.dstep.done{background:#f6fbf7}.dstep.done .no{background:var(--ok);color:#fff}
+.dstep.next{box-shadow:0 0 0 3px rgba(59,63,158,.18)}.dstep.next .no{background:var(--brand);color:#fff}
+.dstep.locked{opacity:.6}
+.dstep .st{font-weight:800;color:var(--ok);white-space:nowrap}
+.navrow{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:16px}
+.okmsg{color:var(--ok);font-size:18px}
+/* shared quiz (instant feedback) */
+.q .num{color:var(--brand);margin-right:6px;font-weight:800}
+.q h3 .tag{margin-left:8px;font-size:11px;background:var(--brand-l);border-radius:6px;padding:2px 6px}
+.q.right{background:linear-gradient(90deg,var(--ok-l),transparent 60%)}
+.q.wrong{background:linear-gradient(90deg,var(--bad-l),transparent 60%)}
+.opt.sel{border-color:var(--brand);background:var(--brand-l)}
+.opt.good{border-color:var(--ok);background:var(--ok-l)}
+.opt.badpick{border-color:var(--bad);background:var(--bad-l)}
+.opt:disabled{cursor:default;color:inherit}
+.kxq-check{margin-top:10px}
+.q textarea{width:100%;min-height:84px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:17px/1.5 var(--ui);resize:vertical;margin-top:6px}
+.q textarea:focus{outline:none;border-color:var(--brand)}
+.dstep .sp{flex:1}

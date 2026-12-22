@@ -5,6 +5,12 @@
  * Mock test (timed, mixed topics, results by topic) · Progress (accuracy by topic and level).
  * Points: Learn 2 + Practice 8 once per topic · review session (5+ questions) 2 once a day · mock test
  * round(score/10) once a day. Content: topics/index.js (G2_INDEX) + topics/<id>.js (G2_TOPIC). */
+/* Since 22 Dec 2026: TODAY'S SET is the main path. Every day 10 steps in a fixed order — each subject twice, the order of
+ * subjects shuffled each day (round 1 = all 5 subjects, round 2 = all 5 again), so 25 points always means every subject.
+ * A step = one part of a topic's notes (a topic has 3 parts; each subject moves on through its topics day by day) + questions
+ * with instant feedback (4 multiple choice; Science, Humanities and Nutrition also 1 written answer checked by the AI). Any
+ * wrong answer → a retry list (2 new MCQs per wrong MCQ, a new written question per wrong one) until all right → +4.
+ * 10 × 4 = 40 a day; from 23 Dec under 25 → −10 at 23:59. Topic library, review and mocks open after the set, no points. */
 (function () {
   const APP = 'jg2';
   const HUB = KX.requireApp(APP);
@@ -61,25 +67,69 @@
 
   /* ---------- points ---------- */
   function award(points, detail, correct = 0, total = 0) {
-    if (!points) return;
+    if (!points || !detail || !detail.daily) return;   // only today's set gives points; library, review and mocks are extra practice
     KX.submit(APP, { points, correct, total, detail });
   }
 
   /* ---------- dashboard ---------- */
   let guard = null;
   if (window.KXNav) KXNav.guard = () => !guard || guard();
+  /* ---------- today's set ---------- */
+  const DAY0 = '2026-12-22', STEP_PTS = 4, NEED = 25, OPEN_SUBJ = ['sci', 'hum', 'nfs'];
+  const dayNo = d => Math.max(0, Math.round((new Date(d + 'T12:00:00') - new Date(DAY0 + 'T12:00:00')) / 864e5));
+  function plan(d) {
+    let seed = Number(d.replace(/-/g, '')) % 2147483647;
+    const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const keys = SUBJ.map(x => x.key).filter(k => subjTopics(k).length);
+    const r1 = mix(keys), r2 = mix(keys); if (r2[0] === r1[r1.length - 1]) r2.push(r2.shift());   // never the same subject twice in a row
+    const seen = {};
+    return r1.concat(r2).map((k, i) => {
+      const n = seen[k] || 0; seen[k] = n + 1;
+      const units = subjTopics(k).flatMap(t => [0, 1, 2].map(part => ({ topicId: t.id, part })));
+      const u = units[(dayNo(d) * 2 + n) % units.length];
+      return { no: i + 1, subject: k, topicId: u.topicId, part: u.part, topic: (INDEX.find(t => t.id === u.topicId) || {}).topic || '' };
+    });
+  }
+  St.daily = St.daily || {};
+  const DR = d => St.daily[d] || (St.daily[d] = { steps: {} });
+  const SS = (d, no) => DR(d).steps[no] || (DR(d).steps[no] = {});
+  const stepDone = (d, no) => !!(St.daily[d] && St.daily[d].steps[no] && St.daily[d].steps[no].done);
+  const setPts = d => plan(d).filter(x => stepDone(d, x.no)).length * STEP_PTS;
+  const setDone = d => plan(d).every(x => stepDone(d, x.no));
+
   function home() {
     guard = null; scrollTo(0, 0);
+    const d = today(), P = plan(d), pts = setPts(d), nextNo = (P.find(x => !stepDone(d, x.no)) || {}).no;
+    const need = KX.appNeed ? KX.appNeed(APP, d) : NEED, miss = KX.appMiss ? KX.appMiss(APP, d) : -10;
+    root.innerHTML = `<header class="hero"><div><h1>Jacob SSP S3-S4 Studies</h1><p class="muted">Secondary 3 & 4 G2 · 2027 SEAB syllabus · today's set: every subject, about 40 minutes</p></div>
+      <div class="kpis"><div class="kpi"><b>${pts}/40</b><span>points today</span></div><div class="kpi"><b>${P.filter(x => stepDone(d, x.no)).length}/10</b><span>steps done</span></div></div></header>
+      <section class="card dset"><div class="row"><h2 class="sp">📋 Today's set</h2><span class="pill ${pts >= need ? 'ok' : 'warn'}">${pts >= need ? `✓ ${need}+ reached — no deduction tonight` : `Get ${need}+ points by 23:59 or lose ${-miss}`}</span></div>
+      <p class="muted small">Do the steps in order. Each step: read a short part of the notes, then answer the questions (press “Check ✓” after each). All right → +${STEP_PTS}. Any mistake → a few new questions until all are right.</p>
+      <div class="meter big"><i style="width:${pts / 40 * 100}%"></i><b style="left:${need / 40 * 100}%" title="${need} points"></b></div>
+      <ol class="dsteps" id="dsteps"></ol></section>
+      <div id="lib"></div>`;
+    const ol = $('#dsteps');
+    P.forEach(x => {
+      const S = SUBJ.find(s => s.key === x.subject), done = stepDone(d, x.no), open = done || x.no === nextNo;
+      const li = document.createElement('li'); li.className = 'dstep' + (done ? ' done' : x.no === nextNo ? ' next' : ' locked'); li.style.setProperty('--c', S.c);
+      li.innerHTML = `<span class="no">${done ? '✓' : x.no}</span><span class="sp"><b>${S.ic} ${esc(S.name.split(' (')[0])}</b><br><span class="muted small">${esc(x.topic)} · part ${x.part + 1} of 3${OPEN_SUBJ.includes(x.subject) ? ' · ✍️ 1 written' : ''}</span></span>
+        <span class="st">${done ? `+${STEP_PTS}` : x.no === nextNo ? '' : '🔒'}</span>`;
+      if (open) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + (done ? ' ghost' : ''); b.textContent = done ? 'Look again' : (SS(d, x.no).read ? 'Continue ›' : 'Start ›'); b.onclick = () => dstep(d, x); li.querySelector('.st').appendChild(b); }
+      ol.appendChild(li);
+    });
+    if (!setDone(d)) {
+      $('#lib').innerHTML = `<section class="card muted center">🔒 The topic library, wrong-answer review and mock tests open when today's set is finished. They are extra practice (no points).</section>`;
+      return;
+    }
+    $('#lib').innerHTML = `<h2 style="margin:26px 0 4px;font:800 24px var(--read);color:var(--brand-d)">🎉 Today's set is done — extra practice (no points)</h2>
+      <div class="tiles" id="tiles"></div><div class="tools" id="tools"></div><section class="card" id="weak"></section>`;
+    library();
+  }
+  function library() {
     const done = INDEX.filter(t => doneTopic(t.id)).length;
     const due = dueWrong().length;
-    const allAcc = Object.values(St.stats).reduce((a, s) => [a[0] + s.a, a[1] + s.r], [0, 0]);
-    root.innerHTML = `<header class="hero"><div><h1>Jacob SSP S3-S4 Studies</h1><p class="muted">Secondary 3 & 4 G2 · 2027 SEAB syllabus · Sec 4 in 2027</p></div>
-      <div class="kpis"><div class="kpi"><b>${done}/${INDEX.length}</b><span>topics mastered</span></div>
-      <div class="kpi"><b>${allAcc[0] ? Math.round(allAcc[1] / allAcc[0] * 100) + '%' : '–'}</b><span>accuracy</span></div>
-      <div class="kpi"><b>${due}</b><span>to review</span></div></div></header>
-      <div class="tiles" id="tiles"></div>
-      <div class="tools" id="tools"></div>
-      <section class="card" id="weak"></section>`;
+    $('#lib').insertAdjacentHTML('afterbegin', `<p class="muted small">${done}/${INDEX.length} topics mastered · ${due} to review</p>`);
     const tiles = $('#tiles');
     SUBJ.forEach(s => {
       const list = subjTopics(s.key); if (!list.length) return;
@@ -127,6 +177,75 @@
     });
   }
 
+  /* ---------- a step of today's set: part of the notes, then questions ---------- */
+  async function dstep(d, x) {
+    guard = null; scrollTo(0, 0);
+    let P; try { P = await load(x.topicId); } catch (e) { return modal('<h3>Could not open this step</h3><p class="muted">Check the internet and try again.</p>', [['OK', closeModal]]); }
+    const S = SUBJ.find(s => s.key === x.subject), st = SS(d, x.no);
+    const per = Math.ceil(P.cards.length / 3); let cards = P.cards.slice(x.part * per, x.part * per + per); if (!cards.length) cards = P.cards.slice(-1);
+    const passage = cards.map(c => `${c.title}\n${c.body}${c.example ? '\nWorked example: ' + c.example : ''}`).join('\n\n');
+    const level = `Secondary 3-4 G2 (Singapore, 2027 SEAB syllabus) ${S.name} lesson: ${P.topic}`;
+    const wantOpen = OPEN_SUBJ.includes(x.subject);
+    if (wantOpen && !st.quiz && window.KXQuiz) KXQuiz.openFor(st, save, { passage, title: P.topic, level, count: 2 });   // gets ready while he reads
+    const notes = () => {
+      const n = document.createElement('section'); n.className = 'card note';
+      n.innerHTML = (x.part === 0 ? `<h2>What you will learn</h2><ul class="outcomes">${P.outcomes.map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : '') +
+        cards.map(c => `<h2>${esc(c.title)}</h2>` + c.body.split(/\n\s*\n/).map(t => `<p>${esc(t)}</p>`).join('') + (c.example ? `<div class="example"><b>Worked example</b>${esc(c.example)}</div>` : '')).join('') +
+        (x.part === 2 ? `<h2 style="margin-top:18px">Key terms</h2><div class="terms">${P.terms.map(t => `<div><b>${esc(t.term)}</b>${esc(t.meaning)}</div>`).join('')}</div>` : '');
+      return n;
+    };
+    root.innerHTML = `<div class="crumb"><button class="btn ghost small" id="bk">‹ Today's set</button><span class="muted">Step ${x.no} of 10 · ${S.code} · ${esc(P.year)}</span></div>
+      <div class="row"><h1 style="font:800 28px var(--read);color:${S.c}" class="sp">${S.ic} ${esc(P.topic)}</h1>
+      <div class="steps"><span class="${st.read ? 'ok' : 'on'}">${st.read ? '✓ ' : ''}Read part ${x.part + 1}/3</span><span class="${st.done ? 'ok' : st.read ? 'on' : ''}">${st.done ? '✓ ' : ''}Questions · +${STEP_PTS}</span></div></div>
+      <div id="body"></div>`;
+    $('#bk').onclick = home;
+    const body = $('#body');
+    if (!st.read) {
+      body.appendChild(notes());
+      const r = document.createElement('div'); r.className = 'navrow';
+      r.innerHTML = `<span class="muted small">Read carefully — the questions come from this part.</span><button class="btn big" id="go">I've read it — questions ›</button>`;
+      body.appendChild(r);
+      $('#go').onclick = () => { st.read = true; save(); dstep(d, x); };
+      return;
+    }
+    const nb = notes(); nb.hidden = true;
+    const tg = document.createElement('button'); tg.type = 'button'; tg.className = 'btn ghost small'; tg.textContent = '📖 Look at the notes again';
+    tg.onclick = () => { nb.hidden = !nb.hidden; tg.textContent = nb.hidden ? '📖 Look at the notes again' : 'Hide the notes'; };
+    const qc = document.createElement('section'); qc.className = 'card';
+    const intro = document.createElement('p'); intro.className = 'muted small';
+    const qbox = document.createElement('div');
+    qc.append(intro, qbox); body.append(tg, nb, qc);
+    let open = [];
+    if (wantOpen) {
+      if (st.quiz) open = st.openQs || [];
+      else { intro.textContent = 'Getting your questions ready…'; open = window.KXQuiz ? await KXQuiz.openFor(st, save, { passage, title: P.topic, level, count: 2 }) : []; }
+    }
+    const nOpen = Math.min(1, open.length);
+    intro.textContent = `Answer 5 questions${nOpen ? ' — 4 to choose and 1 to write (a few key words are fine; the AI checks the meaning)' : ''}. Press “Check ✓” after each one. All right → +${STEP_PTS}.`;
+    const rot = P.mcq.slice(x.part * 5).concat(P.mcq.slice(0, x.part * 5));   // each part starts with different questions
+    guard = () => st.done || confirm('Leave this step? Your answers so far are kept.');
+    KXQuiz.mount(qbox, {
+      st, save, mcq: rot, open, first: { mcq: nOpen ? 4 : 5, open: nOpen }, minWords: 3, lang: 'en',
+      text: { title: P.topic, level, passage },
+      onPass: r => {
+        guard = null;
+        if (!st.done) {
+          st.done = true; st.tries = r.tries; save();
+          award(STEP_PTS, { daily: d, dstep: x.no, subject: x.subject, topicId: P.id, topic: P.topic, part: x.part + 1, step: 'daily', stepName: `Step ${x.no}`, tries: r.tries, checkedBy: r.checkedBy,
+            summary: `Step ${x.no}: ${S.name.split(' (')[0]} — ${P.topic} (part ${x.part + 1})${r.tries > 1 ? ` · try ${r.tries}` : ''}` }, r.firstRight || 0, r.firstTotal || 0);
+          if (window.KXNav && KXNav.flyStar) KXNav.flyStar(STEP_PTS);
+        }
+        const nx = plan(d).find(y => !stepDone(d, y.no));
+        const row = document.createElement('div'); row.className = 'navrow';
+        row.innerHTML = `<b class="okmsg">✓ Step ${x.no} done · +${STEP_PTS}</b>`;
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn big green';
+        b.textContent = nx ? `Next: step ${nx.no} — ${SUBJ.find(s => s.key === nx.subject).name.split(' (')[0]} ›` : '🎉 Set finished — back to the list';
+        b.onclick = () => (nx ? dstep(d, nx) : home());
+        row.appendChild(b); qc.appendChild(row);
+      },
+    });
+  }
+
   /* ---------- topic: learn ---------- */
   async function topic(id) {
     let P; try { P = await load(id); } catch (e) { return modal('<h3>Could not open this topic</h3><p class="muted">Check the internet and try again.</p>', [['OK', closeModal]]); }
@@ -137,7 +256,7 @@
     const S = SUBJ.find(s => s.key === P.subject), r = T(P.id);
     return `<div class="crumb"><button class="btn ghost small" id="bk">‹ ${esc(S.name)}</button><span class="muted">${S.code} · ${esc(P.year)}${P.strand ? ' · ' + esc(P.strand) : ''} · ${esc(P.syllabus_version)}</span></div>
       <div class="row"><h1 style="font:800 28px var(--read);color:var(--brand-d)" class="sp">${esc(P.topic)}</h1>
-      <div class="steps"><span class="${r.learn ? 'ok' : step === 'learn' ? 'on' : ''}">${r.learn ? '✓ ' : ''}Learn · 2</span><span class="${r.quiz ? 'ok' : step === 'quiz' ? 'on' : ''}">${r.quiz ? '✓ ' : ''}Practice · 8</span></div></div>`;
+      <div class="steps"><span class="${r.learn ? 'ok' : step === 'learn' ? 'on' : ''}">${r.learn ? '✓ ' : ''}Learn</span><span class="${r.quiz ? 'ok' : step === 'quiz' ? 'on' : ''}">${r.quiz ? '✓ ' : ''}Practice</span></div></div>`;
   }
   function learn(P, i) {
     guard = null; scrollTo(0, 0);
@@ -205,7 +324,7 @@
       const seen = new Set(set.map(q => q.id));
       set = shuffle(P.mcq.filter(q => !seen.has(q.id))).concat(shuffle(P.mcq.filter(q => seen.has(q.id)))).slice(0, 8).map(q => prep(q, P.id));
       root.innerHTML = header(P, 'quiz') + `<section class="card"><div class="row"><h2 class="sp">Practice${tries > 1 ? ` · try ${tries}` : ''}</h2><button class="btn ghost small" id="notes">Notes</button></div>
-        <p class="muted small">Answer all 8. You need 8/8 to master the topic — any mistake gives you a fresh set. Points (+10: Learn 2 + Practice 8) come only when you get 8/8.</p><div id="ql"></div>
+        <p class="muted small">Extra practice (no points). Answer all 8 — you need 8/8 to master the topic; any mistake gives you a fresh set.</p><div id="ql"></div>
         <div class="row"><button class="btn big" id="ck">Check answers</button><span class="score" id="sc"></span></div></section>`;
       $('#bk').onclick = () => subject(P.subject); $('#notes').onclick = () => learn(P, 1);
       drawQs($('#ql'), set, q => `${LEVEL[q.level] || ''}${q.subtopic ? ' · ' + q.subtopic : ''}`);
@@ -323,9 +442,10 @@
   /* ---------- sync progress from other devices ---------- */
   async function syncFromServer() {
     try {
-      const o = await KX.parentOverview('2026-12-01', today()); let changed = false;
-      ((o && o.results) || []).forEach(x => { const d = x.detail || {};
-        if (x.username !== HUB.kid.username || x.app !== APP) return;
+      const h = await KX.history(today()); let changed = false;
+      ((h && h.rows) || []).forEach(x => { const d = x.detail || {};
+        if (x.app !== APP) return;
+        if (d.daily && d.dstep && !stepDone(d.daily, d.dstep)) { const s = SS(d.daily, d.dstep); s.read = true; s.done = true; changed = true; }
         if (d.topicId && (d.step === 'learn' || d.step === 'quiz') && !T(d.topicId)[d.step]) { T(d.topicId)[d.step] = true; changed = true; }
         if (x.day === today() && (d.step === 'review' || d.step === 'mock') && !dayRec()[d.step]) { dayRec()[d.step] = true; changed = true; } });
       if (changed) { save(); if (!guard) home(); }

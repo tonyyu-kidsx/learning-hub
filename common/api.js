@@ -68,7 +68,7 @@
   const RULES = {
     start: '2026-12-22', starMin: 4, starBonus: 20, missed: -2,
     missedBy: { focus: -10, jcomp: -10, jg2: -10 },                                         // apps that lose more than 2 when not done
-    from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 10 }, missedBy: { focus: -15, jg2: -15 } },   // rules from 23 Dec 2026
+    from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 25 }, missedBy: { focus: -15, jg2: -10 } },   // rules from 23 Dec 2026
     starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
     finishedNeed: { kmgeo: 12, kmexam: 36 },                          // apps that can be finished (then they stop counting)
     streak: [[3, 10], [7, 30], [14, 50], [30, 100]], streakEvery: [30, 100],      // streak rewards (days in a row with 40+ points)
@@ -78,9 +78,10 @@
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
       '🏁 Finished apps (all 12 World Explorer lessons, or all 36 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
-      '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → −2 (no app done at all → −2 × number of apps). Jacob Daily Comprehension under 4 points → −10. Daily Focus Training and SSP S3-S4 Studies under 10 points → −15.',
+      '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → −2 (no app done at all → −2 × number of apps). Jacob Daily Comprehension under 4 points → −10. Daily Focus Training under 10 points → −15. SSP S3-S4 Studies under 25 points → −10.',
       '🧱 Falling-block games (Gravity Grid, Rainbow Block Drop) are a free bonus: clear all 3 levels for +4. Never a deduction, and not part of the Star Day count.',
-      '🎯 SSP S3-S4 Studies and Daily Focus Training pay points only for a finished quiz with every answer right (retries count). Reading alone earns nothing.',
+      '🎯 SSP S3-S4 Studies: one set a day, 10 steps in a fixed order (every subject, shuffled daily). Each step = short notes + questions; all right (retries count) → +4, up to 40. Get 25+ or lose 10.',
+      '🎯 Daily Focus Training pays points only for a finished quiz with every answer right (retries count). Reading alone earns nothing.',
       '🔥 Streak: every day with 40 or more points (from apps and Parent rewards, minus Parent deductions) keeps your streak going. Miss 40 and it starts again. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
       '📞 Mummy’s Video Call: no points and never a deduction — just join when Mummy invites you.',
@@ -688,7 +689,7 @@
   };
   /** Points an app can give in one day (its normal daily plan), shown as "earned / this" in the progress lists.
    *  Apps without a fixed daily cap use one day's plan: Exam Papers and World Explorer = one paper / lesson,
-   *  SSP Studies = one topic (10) + review (2) + mock test (10). Bonuses (e.g. Speed Math 💎 +2) can go above it. */
+   *  SSP Studies = today's set (10 steps × 4). Bonuses (e.g. Speed Math 💎 +2) can go above it. */
   function dailyMax(app, settings) {
     const st = (settings && settings[app]) || {};
     const sum = steps => steps.reduce((t, s) => t + s.points, 0);
@@ -708,7 +709,7 @@
       case 'focus': return FOCUS_STEPS.reduce((t, s) => t + s.points, 0);
       case 'kmexam': return 10;
       case 'kmgeo': return 10;
-      case 'jg2': return 24;   // a mastered topic (10) + a perfect review (2) + a perfect mock test (10) + …
+      case 'jg2': return 40;   // today's set: 10 steps × 4
       default: return 10;
     }
   }
