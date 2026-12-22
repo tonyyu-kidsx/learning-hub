@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.4.0",
-  "released": "2026-12-21T16:04:56+08:00",
-  "notes": "New: Jacob Daily Bible, Gravity Grid, Rainbow Block Drop, Update button, picture fixes",
+  "version": "1.5.0",
+  "released": "2026-12-22T22:55:46+08:00",
+  "notes": "Mummy's Video Call: call Mummy directly (no invite needed), ringing with sound on both sides, Apple notifications for incoming calls and 30/15/5/1-minute reminders for planned calls. The app keeps running in the background when its window is closed so calls can still ring (Quit with Cmd-Q).",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.4.0/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.5.0/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "427bed8feebb4dc59e8657c787f880799034fff26d84587eafcea7524996100a",
-    "size": 506468,
-    "notes": "New: Jacob Daily Bible, Gravity Grid, Rainbow Block Drop, Update button, picture fixes",
+    "sha256": "a6cd172e5e8c1357753f50806697b2f7d845738b3da8057e43d59b5b7a8316ee",
+    "size": 534514,
+    "notes": "Mummy's Video Call: call Mummy directly (no invite needed), ringing with sound on both sides, Apple notifications for incoming calls and 30/15/5/1-minute reminders for planned calls. The app keeps running in the background when its window is closed so calls can still ring (Quit with Cmd-Q).",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261222.224347",
-    "released": "2026-12-22T22:43:47+08:00",
-    "notes": "SSP S3-S4: one daily set of 10 steps (every subject, shuffled), written answers checked by AI; from 23 Dec under 25 points = -10"
+    "version": "20261222.225546",
+    "released": "2026-12-22T22:55:46+08:00",
+    "notes": "Mummy's Video Call: call Mummy directly (no invite needed), ringing with sound on both sides, Apple notifications for incoming calls and 30/15/5/1-minute reminders for planned calls. The app keeps running in the background when its window is closed so calls can still ring (Quit with Cmd-Q)."
   }
 }

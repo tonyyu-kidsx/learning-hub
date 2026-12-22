@@ -77,3 +77,11 @@ body.incall .kxvc{display:none}
 .sw{width:28px;height:28px;border-radius:50%;border:3px solid transparent;cursor:pointer}
 .sw.on{border-color:#fff}
 @media (max-width:760px){#call.staged .cmain{flex-direction:column}#call.staged .tiles{flex:0 0 auto;grid-template-columns:repeat(3,1fr)}.cb{padding:9px 12px;font-size:14px}}
+/* direct calls */
+.callnow{background:linear-gradient(135deg,#fff6f1,#fff);border-color:#f6c7b4}
+.callnow .row{margin-top:4px}
+.btn.big{padding:14px 24px;font-size:18px}
+.ringing{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(16,17,20,.88);color:#fff;text-align:center;padding:20px}
+.ringing .big{font-size:26px;font-weight:900}
+.ringing .pulse{font-size:64px;animation:ring 1.2s ease-in-out infinite}
+@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(14deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(8deg)}}

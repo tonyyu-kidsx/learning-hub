@@ -291,8 +291,8 @@
       const js = v => Object.assign({}, v, { status: vcStatus(v.starts_at), invitees: kidsOf(v), host: 'Esther',
         opens_at: new Date(Date.parse(v.starts_at) - 9e5).toISOString(), closes_at: new Date(Date.parse(v.starts_at) + 108e5).toISOString() });
       if (host) return { host: true, kids: db.kids.filter(k => k.apps.includes('vcall') && k.username !== me.username).map(k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name })),
-        invites: V.slice().sort((a, b) => b.starts_at.localeCompare(a.starts_at)).map(js) };
-      return { host: false, invites: V.filter(v => v.invitees.includes(me.username) && Date.parse(v.starts_at) > Date.now() - 27 * 36e5).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).map(js) };
+        invites: V.filter(v => !v.direct).sort((a, b) => b.starts_at.localeCompare(a.starts_at)).map(js) };
+      return { host: false, invites: V.filter(v => !v.direct && v.invitees.includes(me.username) && Date.parse(v.starts_at) > Date.now() - 27 * 36e5).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).map(js) };
     },
     vcall_save({ p_token, p_id, p_title, p_starts_at, p_invitees }) {
       const db = demoDb(); db.vcall = db.vcall || [];
@@ -301,6 +301,17 @@
       if (!v) { v = { id: uid(), room: uid(), created_at: new Date().toISOString() }; db.vcall.push(v); }
       Object.assign(v, { title: p_title || 'Video call with Mummy', starts_at: new Date(p_starts_at).toISOString(), invitees: p_invitees, updated_at: new Date().toISOString() });
       ls.set(DEMO, db); return v;
+    },
+    vcall_ring_channel({ p_token }) { const db = demoDb(), me = db.kids.find(k => k.username === db.sessions[p_token]); if (!me || !me.apps.includes('vcall')) throw new Error('not allowed');
+      return { channel: 'demo-ring', username: me.username, name: me.chinese_name || me.display_name, host: !!(me.settings && me.settings.role === 'host') }; },
+    vcall_call({ p_token, p_to }) {
+      const db = demoDb(), me = db.kids.find(k => k.username === db.sessions[p_token]); db.vcall = db.vcall || [];
+      const host = !!(me.settings && me.settings.role === 'host');
+      const to = host ? (p_to || []) : ['esther'];
+      if (!to.length) throw new Error('choose who to call');
+      const v = { id: uid(), room: uid(), direct: true, caller: me.username, title: host ? 'Call from Mummy' : 'Call from ' + me.display_name,
+        starts_at: new Date().toISOString(), invitees: host ? to : [me.username], created_at: new Date().toISOString() };
+      db.vcall.push(v); ls.set(DEMO, db); return { id: v.id, room: v.room, to };
     },
     vcall_delete({ p_id }) { const db = demoDb(); db.vcall = (db.vcall || []).filter(v => v.id !== p_id); ls.set(DEMO, db); return true; },
     vcall_join({ p_token, p_id }) {
@@ -581,6 +592,39 @@
     vcallSave: (id, title, startsAt, invitees) => call('vcall_save', { p_token: (KX.session() || {}).token, p_id: id || null, p_title: title, p_starts_at: startsAt, p_invitees: invitees }),
     vcallDelete: id => call('vcall_delete', { p_token: (KX.session() || {}).token, p_id: id }),
     vcallJoin: id => call('vcall_join', { p_token: (KX.session() || {}).token, p_id: id }),
+    vcallCall: to => call('vcall_call', { p_token: (KX.session() || {}).token, p_to: to || [] }),
+    vcallRing: () => call('vcall_ring_channel', { p_token: (KX.session() || {}).token }),
+    /** A live message channel (Supabase Realtime broadcast; demo mode: other tabs of this browser).
+     *  channel(name, onMsg) → { send(msg), close(), onopen } — used for call set-up and for ringing. */
+    channel(name, onMsg) {
+      if (!LIVE) { const bc = new BroadcastChannel(name); bc.onmessage = e => onMsg(e.data);
+        const api = { send: m => bc.postMessage(JSON.parse(JSON.stringify(m))), close: () => bc.close(), onopen: null }; setTimeout(() => api.onopen && api.onopen(), 0); return api; }
+      let ws = null, ref = 0, hb = 0, closed = false, ready = false; const queue = [], topic = 'realtime:' + name;
+      const api = {
+        send(m) { const f = { topic, event: 'broadcast', payload: { type: 'broadcast', event: 'msg', payload: m }, ref: String(++ref), join_ref: '1' };
+          if (ready && ws && ws.readyState === 1) ws.send(JSON.stringify(f)); else queue.push(f); },
+        close() { closed = true; clearInterval(hb); try { ws && ws.close(); } catch (e) { /* closed */ } },
+        onopen: null,
+      };
+      const connect = () => {
+        ws = new WebSocket(cfg.supabaseUrl.replace(/^http/, 'ws').replace(/\/$/, '') + `/realtime/v1/websocket?apikey=${encodeURIComponent(cfg.supabaseAnonKey)}&vsn=1.0.0`); ready = false;
+        ws.onopen = () => {
+          ws.send(JSON.stringify({ topic, event: 'phx_join', ref: String(++ref), join_ref: '1',
+            payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false }, access_token: cfg.supabaseAnonKey } }));
+          clearInterval(hb); hb = setInterval(() => { try { ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++ref) })); } catch (e) { /* reconnects */ } }, 25000);
+        };
+        ws.onmessage = e => {
+          let m; try { m = JSON.parse(e.data); } catch (er) { return; }
+          if (m.event === 'phx_reply' && m.topic === topic && m.payload && m.payload.status === 'ok' && !ready) {
+            ready = true; while (queue.length) ws.send(JSON.stringify(queue.shift())); if (api.onopen) api.onopen(); return; }
+          if (m.event === 'broadcast' && m.payload && m.payload.event === 'msg') onMsg(m.payload.payload);
+        };
+        ws.onclose = () => { clearInterval(hb); ready = false; if (!closed) setTimeout(connect, 3000); };
+        ws.onerror = () => { try { ws.close(); } catch (e) { /* closed */ } };
+      };
+      connect();
+      return api;
+    },
 
     /** Is the AI helper set up (function deployed + Claude key present)? Checked once per page, 6 s max. */
     aiReady() {

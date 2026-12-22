@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261222.224347';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261222.225546';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -52,6 +52,16 @@
   .kxvc{all:initial;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:9px 14px;background:linear-gradient(90deg,#e4572e,#f08a24);color:#fff;font:800 15px/1.3 -apple-system,system-ui,sans-serif;text-align:center}
   .kxvc span{all:unset;font:inherit;color:inherit}
   .kxvc a.kxvc-go{all:unset;display:inline-block;width:auto;flex:0 0 auto;background:#fff;color:#c2410c;border-radius:999px;padding:6px 16px;font:900 14px -apple-system,system-ui,sans-serif;cursor:pointer}
+  .kxring{all:initial;position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(10,12,20,.72);font:16px/1.4 -apple-system,system-ui,sans-serif}
+  .kxring .box{background:#fff;color:#1f1d2b;border-radius:26px;padding:30px 34px;min-width:300px;max-width:90vw;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .kxring .ic{font-size:64px;animation:kxr 1.1s ease-in-out infinite}
+  @keyframes kxr{0%,100%{transform:rotate(0)}20%{transform:rotate(-15deg)}40%{transform:rotate(15deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(8deg)}}
+  .kxring .t{font-size:24px;font-weight:900;margin-top:8px}
+  .kxring .s{color:#6b6577;margin-top:2px}
+  .kxring .row{display:flex;gap:16px;justify-content:center;margin-top:22px}
+  .kxring button{all:unset;cursor:pointer;border-radius:999px;padding:14px 30px;font:900 18px -apple-system,system-ui,sans-serif;color:#fff}
+  .kxring .yes{background:#22a559}.kxring .no{background:#e5484d}
+  .kxring button:focus-visible{outline:3px solid #2f9bff;outline-offset:3px}
   .kxn-toast{all:initial;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:80;background:#24214a;color:#fff;padding:10px 18px;border-radius:12px;font:700 15px -apple-system,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)}
   .kxn-out i{font-style:normal}
   .kxn-pts.bump,.kxn-float.bump{animation:kxnb .5s}
@@ -292,7 +302,7 @@
     paintPhone();
     if (lastProg && !KX.isHost()) paintSum(lastProg);
     if (s && !KX.isHost()) refreshPoints();
-    if (s) vcWatch();
+    if (s) { vcWatch(); vcRingListen(); }
   }
 
   /* ---------- Mummy's Video Call reminders (children): banner + sound 30, 15, 5 and 1 minutes before, and while it is open ---------- */
@@ -305,7 +315,7 @@
   }
   async function vcTick() {
     try {
-      if (!vcList || Date.now() - vcLoaded > 5 * 60000) { const r = await KX.vcallList(); vcList = (r && r.invites) || []; vcLoaded = Date.now(); }
+      if (!vcList || Date.now() - vcLoaded > 5 * 60000) { const r = await KX.vcallList(); vcList = (r && r.invites) || []; vcLoaded = Date.now(); natSchedule(vcList); }
     } catch (e) { return; }
     const now = Date.now();
     const v = vcList.filter(x => Date.parse(x.starts_at) + 3 * 36e5 > now).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
@@ -323,9 +333,101 @@
     if (mark && !sessionStorage.getItem(key) && mins > 0) {
       sessionStorage.setItem(key, '1');
       toast(`📞 Mummy’s Video Call in ${mins} minute${mins === 1 ? '' : 's'}!`, 6000); vcChime();
-      try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Mummy’s Video Call', { body: `Starts in ${mins} minute${mins === 1 ? '' : 's'}` }); } catch (e) { /* not available */ }
+      if (!NAT()) try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Mummy’s Video Call', { body: `Starts in ${mins} minute${mins === 1 ? '' : 's'}` }); } catch (e) { /* not available */ }
     }
   }
+  /* ---------- Mac app bridge: Apple notifications (Mac app 1.5.0+) ---------- */
+  const NAT = () => { const n = window.KX_NATIVE; return n && n.notify && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.native; };
+  const natPost = o => { const h = NAT(); if (h) try { h.postMessage(o); } catch (e) { /* old app */ } };
+  /** Planned calls: Apple notifications 30, 15, 5 and 1 minutes before (they show even when the app window is closed). */
+  function natSchedule(invites) {
+    if (!NAT()) return;
+    natPost({ action: 'unschedule', prefix: 'inv-' });
+    (invites || []).forEach(v => VC_ALERTS.forEach(m => {
+      const at = Date.parse(v.starts_at) - m * 60000; if (at < Date.now() + 5000) return;
+      natPost({ action: 'schedule', id: `inv-${v.id}-${m}`, at, title: '📞 Mummy’s Video Call', body: `${v.title} starts in ${m} minute${m === 1 ? '' : 's'}`,
+        url: ROOT + 'apps/vcall/index.html?join=' + encodeURIComponent(v.id) });
+    }));
+  }
+  function speakOut(text, lang) {
+    try {
+      if (window.KX_NATIVE && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.speech) { window.webkit.messageHandlers.speech.postMessage({ action: 'speak', text, lang, rate: 1 }); return; }
+      if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.95; speechSynthesis.speak(u); }
+    } catch (e) { /* no voice */ }
+  }
+  function speakStop() { try { if (window.KX_NATIVE && window.webkit.messageHandlers.speech) window.webkit.messageHandlers.speech.postMessage({ action: 'stop' }); else if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* none */ } }
+
+  /* ---------- Incoming calls: ring on every page (Mummy: Chinese · children: English) ---------- */
+  let ringRc = null, ringCur = null, ringTick = 0, ringCtx = null; const ringDone = new Set();
+  async function vcRingListen() {
+    const s = KX.session(); if (!s || !(s.kid.apps || []).includes('vcall') || ringRc) return;
+    let ch = null;
+    try { ch = JSON.parse(sessionStorage.getItem('kxring') || 'null'); } catch (e) { ch = null; }
+    if (!ch || ch.u !== s.kid.username) {
+      try { const r = await KX.vcallRing(); ch = { c: r.channel, u: r.username, host: !!r.host }; sessionStorage.setItem('kxring', JSON.stringify(ch)); } catch (e) { return; }
+    }
+    if (ringRc) return;
+    ringRc = KX.channel('vcring-' + ch.c, m => onRing(m, ch));
+  }
+  function onRing(m, me) {
+    if (!m || !m.id) return;
+    if (m.t === 'ring' && Array.isArray(m.to) && m.to.includes(me.u)) {
+      if (ringDone.has(m.id)) return;
+      if (ringCur && ringCur.id === m.id) { ringCur.last = Date.now(); return; }
+      if (window.__vcInCall) { ringRc.send({ t: 'decline', id: m.id, by: me.u, busy: true }); ringDone.add(m.id); return; }
+      showRing(m, me);
+    } else if (m.t === 'cancel' && ringCur && ringCur.id === m.id) endRing(true);
+    else if ((m.t === 'accept' || m.t === 'decline') && ringCur && ringCur.id === m.id && m.by === me.u) endRing(false);   // answered on my other device
+  }
+  function ringTone() {
+    try { ringCtx = ringCtx || new (window.AudioContext || window.webkitAudioContext)(); if (ringCtx.state === 'suspended') ringCtx.resume();
+      const A = ringCtx, t0 = A.currentTime;
+      [523, 659, 784, 659, 523, 659, 784, 1047].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(), t = t0 + i * 0.16;
+        o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+        o.connect(g); g.connect(A.destination); o.start(t); o.stop(t + 0.16); });
+    } catch (e) { /* no sound */ }
+  }
+  function showRing(m, me) {
+    const zh = me.host;
+    const who = zh ? (m.fromName || '孩子') : 'Mummy';
+    const title = zh ? `${who}正在打视频电话给你` : 'Mummy is calling you';
+    const joinUrl = ROOT + 'apps/vcall/index.html?join=' + encodeURIComponent(m.id);
+    ringCur = { id: m.id, last: Date.now(), who, zh };
+    const o = mk('div', 'kxring'); o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-label', title);
+    const box = mk('div', 'box');
+    box.append(mk('div', 'ic', '📞'), mk('div', 't', title), mk('div', 's', zh ? '视频通话' : 'Video call'));
+    const row = mk('div', 'row');
+    const no = mk('button', 'no', zh ? '拒绝' : 'Decline'); no.type = 'button';
+    const yes = mk('button', 'yes', zh ? '接听' : 'Answer'); yes.type = 'button';
+    no.onclick = () => { ringRc.send({ t: 'decline', id: m.id, by: me.u }); ringDone.add(m.id); endRing(false); };
+    yes.onclick = () => { ringRc.send({ t: 'accept', id: m.id, by: me.u }); ringDone.add(m.id); endRing(false);
+      if (typeof KXNav.guard === 'function') KXNav.guard = null; location.href = joinUrl; };
+    row.append(no, yes); box.appendChild(row); o.appendChild(box);
+    document.body.appendChild(o); ringCur.el = o; yes.focus();
+    natPost({ action: 'notify', id: 'ring-' + m.id, title: '📞 ' + title, body: zh ? '点这里接听' : 'Click to answer', url: joinUrl, ring: true });
+    if (!NAT() && document.hidden) try { if ('Notification' in window && Notification.permission === 'granted') new Notification('📞 ' + title); } catch (e) { /* none */ }
+    let n = 0;
+    const cycle = () => { if (!ringCur) return; ringTone(); setTimeout(() => { if (ringCur) speakOut(title, zh ? 'zh-CN' : 'en-US'); }, 1400); n++; };
+    cycle(); clearInterval(ringTick);
+    ringTick = setInterval(() => {
+      if (!ringCur) return;
+      if (Date.now() - ringCur.last > 10000) { endRing(true); return; }   // the caller stopped ringing
+      cycle();
+    }, 4500);
+  }
+  function endRing(missed) {
+    if (!ringCur) return;
+    const c = ringCur; ringCur = null; clearInterval(ringTick); speakStop();
+    ringDone.add(c.id);
+    if (c.el) c.el.remove();
+    natPost({ action: 'clear', id: 'ring-' + c.id });
+    if (missed) {
+      const t = c.zh ? `未接来电:${c.who}` : 'Missed call from Mummy';
+      toast('📞 ' + t, 8000);
+      natPost({ action: 'notify', id: 'missed-' + c.id, title: '📞 ' + t, body: c.zh ? '可以打开“妈妈视频通话”回拨' : 'Open Mummy’s Video Call to call back' });
+    }
+  }
+
   function vcChime() {
     try { const A = new (window.AudioContext || window.webkitAudioContext)(); [660, 880, 990].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f;
       const t = A.currentTime + i * 0.22; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);

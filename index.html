@@ -508,7 +508,9 @@
       const L = LOOK[a.id] || { g: a.color, s: 'rgba(0,0,0,.3)', c: a.color };
       const b = mk('button', 'tile'); b.type = 'button';
       b.style.setProperty('--g', L.g); b.style.setProperty('--s', L.s); b.style.setProperty('--c', L.c);
-      b.append(mk('span', 'e', a.emoji), mk('span', 'n', a.name), mk('span', 'en', a.en), mk('span', 'd', a.desc), mk('span', 'go-pill', '开始 ▶'));
+      const zhHost = KX.isHost() && a.id === 'vcall';   // Mummy's side is in Chinese
+      b.append(mk('span', 'e', a.emoji), mk('span', 'n', zhHost ? '妈妈视频通话' : a.name), mk('span', 'en', zhHost ? '视频 · 共享屏幕 · 画笔' : a.en),
+        mk('span', 'd', zhHost ? '直接呼叫雅格和孔明,或预约视频通话' : a.desc), mk('span', 'go-pill', '开始 ▶'));
       if (perApp && perApp[a.id]) b.appendChild(mk('span', 'pts', `今天 ⭐ ${perApp[a.id]}`));
       const rk = riskText(a.id, (perApp && perApp[a.id]) || 0); if (rk) b.appendChild(mk('span', 'risk', rk));
       b.onclick = () => { location.href = a.path; }; b.dataset.app = a.id;
@@ -529,8 +531,8 @@
       document.querySelectorAll('[data-app="vcall"]').forEach(b => {
         b.querySelectorAll('.vnote').forEach(x => x.remove());
         const n = mk('span', 'vnote' + (vcNext && vcNext.status === 'open' ? ' live' : ''));
-        n.textContent = vcNext ? (vcNext.status === 'open' ? `🔴 Open now — ${vcNext.title} · tap to join` : `📅 Next: ${sgt(vcNext.starts_at)} (SGT)`)
-          : host ? 'No call planned — tap to send an invite' : 'No call planned yet';
+        n.textContent = host ? (vcNext ? (vcNext.status === 'open' ? `🔴 可以进入 — ${vcNext.title}` : `📅 下次预约:${sgt(vcNext.starts_at)}(新加坡时间)`) : '没有预约 — 点这里直接呼叫或预约')
+          : vcNext ? (vcNext.status === 'open' ? `🔴 Open now — ${vcNext.title} · tap to join` : `📅 Next: ${sgt(vcNext.starts_at)} (SGT)`) : '📞 Tap to call Mummy · no call planned';
         b.appendChild(n);
         if (!host) b.appendChild(mk('span', 'vnote ok', '✓ No points · never a deduction'));
       });
@@ -545,7 +547,7 @@
       const k = s.kid;
       const h = new Date().getHours();
       $('#hello').textContent = `${h < 12 ? '早上好' : h < 18 ? '下午好' : '晚上好'},${k.chinese_name || k.display_name}!`;
-      $('#helloSub').textContent = KX.isHost() ? 'Send, change or start a video call with 雅格 and 孔明.' : `Hi ${k.display_name.split(' ')[0]}! 今天想先练哪个?`;
+      $('#helloSub').textContent = KX.isHost() ? '可以直接呼叫雅格和孔明,也可以预约视频通话。' : `Hi ${k.display_name.split(' ')[0]}! 今天想先练哪个?`;
       const cached = KX.cachedStatus();
       if (cached && cached.apps) { const per0 = {}; cached.apps.forEach(a => { per0[a.app] = a.points; }); renderApps(k, per0); } else renderApps(k);
       if (isTrainer(k)) renderTrainer(k, cached);
