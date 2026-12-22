@@ -90,3 +90,42 @@ body.incall .kxvc{display:none}
 .sw.eraser{width:auto;border-radius:999px;padding:0 10px;background:#f3f3f5;color:#222;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:4px}
 .sw.eraser::before{content:"";width:14px;height:10px;border-radius:2px;background:linear-gradient(90deg,#ff8fa3 50%,#e5e7eb 50%);display:inline-block}
 .ink.active.erasing{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='14' cy='14' r='12' fill='white' fill-opacity='.35' stroke='%23333' stroke-width='2'/%3E%3C/svg%3E") 14 14,crosshair}
+.sharepick{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(16,17,20,.75)}
+.sharebox{background:#1f2128;color:#fff;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px;width:min(92%,380px);text-align:center}
+.sharebox .big{font-size:20px;font-weight:900;margin-bottom:4px}
+.sharebox .btn.alt{background:#2f9bff}
+.sharebox .hint{color:#aab;font-size:13px;margin:2px 0}
+.fxnote{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:6;display:flex;gap:8px;align-items:center;background:#3a2c10;color:#ffe2a8;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;max-width:92%}
+
+/* ---------- Meeting look (VooV-style), the same for Mummy, 孔明 and 雅格 ---------- */
+body{background:#f5f6f8;color:#1d2129;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif}
+.hero{background:linear-gradient(135deg,#0a6cff,#3b8cff);box-shadow:0 10px 28px rgba(10,108,255,.2);border-radius:16px}
+.card{border-radius:14px;border-color:#e5e7eb;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.btn{background:#eef0f3}.btn.primary{background:#0a6cff;color:#fff}.btn.primary:hover{background:#0058d6}
+.btn.ghost{border-color:#dfe2e7}
+input:focus{border-color:#0a6cff}
+.pick:has(input:checked){border-color:#0a6cff;background:#eef4ff}.pick input{accent-color:#0a6cff}
+.inv{border-color:#e5e7eb}.inv.open{border-color:#9cc3ff;background:#f3f8ff}
+.chip{background:#eef4ff;color:#0a58d6}.chip.open{background:#dcebff;color:#0a58d6}
+.callnow{background:linear-gradient(135deg,#f3f8ff,#fff);border-color:#cfe0ff}
+body.incall,#call{background:#1e1f23}
+#call{z-index:1000;color:#e8e9ec}
+.ctop{background:#25262b;border-bottom:1px solid #303137;padding:9px 16px;font-weight:600;font-size:14px}
+.ctitle{font-weight:700}
+.cmain{padding:10px}
+.tile{border-radius:8px;background:#2b2c31}
+.tile video{background:#2b2c31}
+.tile .nm{background:rgba(0,0,0,.55);border-radius:4px;font-size:12.5px;font-weight:600;padding:2px 8px}
+.board{border-radius:8px;background:#000}
+.cbar{background:#25262b;border-top:1px solid #303137;padding:6px 12px 8px;gap:2px}
+.cbar .cb{background:transparent;border-radius:8px;padding:6px 10px;min-width:72px;display:inline-flex;flex-direction:column;align-items:center;gap:3px;font-weight:500;font-size:12px;color:#e8e9ec}
+.cbar .cb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cbar .cb:hover{background:#34353b}
+.cbar .cb.off{background:transparent;color:#ff5c5c}
+.cbar .cb.on{background:#2d3a52;color:#4d94ff}
+.cbar .cb.leave{background:#e5484d;color:#fff;margin-left:14px;min-width:64px}
+.cbar .cb.leave:hover{background:#cc3b40}
+.cbar .cb:disabled{opacity:1;cursor:default}
+.cbar .colors{align-items:center;padding:0 6px}
+.ringing{background:rgba(30,31,35,.94)}
+@media (max-width:760px){.cbar .cb{min-width:56px;padding:5px 6px;font-size:11px}.cbar .cb svg{width:22px;height:22px}}

@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.0",
-  "released": "2026-12-22T23:23:51+08:00",
-  "notes": "Mummy's Video Call: share your whole screen or a single window (macOS picker, needs macOS 14+), video calls ready for Agora (works between China and Singapore without VPN), no Google services.",
+  "version": "1.6.1",
+  "released": "2026-12-22T23:46:47+08:00",
+  "notes": "Mummy's Video Call: Share screen now asks 'Whole screen' or 'One window' (J&J steps aside and can't share itself); Camera effects button to turn off macOS Portrait/Studio Light/Edge Light (fog and glow); VooV-style meeting look for Mummy, Joshua and Jacob.",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.0/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.1/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "b825757e0ce7742ba7a6f98a0d23390b58e703e2822463c5799086035007854f",
-    "size": 546915,
-    "notes": "Mummy's Video Call: share your whole screen or a single window (macOS picker, needs macOS 14+), video calls ready for Agora (works between China and Singapore without VPN), no Google services.",
+    "sha256": "421292b6ccbd0463b05689d44ae66c2d292ea4f9219be3315f704675cd182392",
+    "size": 550512,
+    "notes": "Mummy's Video Call: Share screen now asks 'Whole screen' or 'One window' (J&J steps aside and can't share itself); Camera effects button to turn off macOS Portrait/Studio Light/Edge Light (fog and glow); VooV-style meeting look for Mummy, Joshua and Jacob.",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261222.233412",
-    "released": "2026-12-22T23:34:12+08:00",
-    "notes": "Mummy's Video Call: no Agora and no sign-up. If the direct link can't connect within 12 seconds (China ↔ Singapore), the call switches by itself to a backup route through Supabase. No Google services anywhere (fonts now hosted on our own site)."
+    "version": "20261222.234647",
+    "released": "2026-12-22T23:46:47+08:00",
+    "notes": "Mummy's Video Call: Share screen now asks 'Whole screen' or 'One window' (J&J steps aside and can't share itself); Camera effects button to turn off macOS Portrait/Studio Light/Edge Light (fog and glow); VooV-style meeting look for Mummy, Joshua and Jacob."
   }
 }

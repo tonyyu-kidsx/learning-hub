@@ -16,6 +16,21 @@
   if (!HUB) return;
   const $ = (s, el = document) => el.querySelector(s);
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  /* Toolbar icons (simple line icons, meeting-app style) */
+  const ICON = {
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+    micOff: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8M4 4l16 16"/>',
+    cam: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',
+    camOff: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3zM3 3l18 18"/>',
+    share: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 14V8M9 11l3-3 3 3M8 21h8"/>',
+    stop: '<rect x="3" y="4" width="18" height="13" rx="2"/><rect x="9" y="8" width="6" height="5" rx="1"/><path d="M8 21h8"/>',
+    pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>',
+    clear: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    fx: '<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+    leave: '<path d="M3 14.5c5-4.5 13-4.5 18 0l-2.2 3-4-1.2v-3c-2-.6-3.6-.6-5.6 0v3l-4 1.2z"/>'
+  };
+  /** A toolbar button: icon on top, short label below (our own fixed strings only). */
+  const tb = (b, ic, txt) => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[ic]}</svg><span class="lb">${txt}</span>`; b.setAttribute('aria-label', txt); return b; };
   const btn = (label, cls, fn) => { const b = mk('button', 'btn ' + (cls || ''), label); b.type = 'button'; if (fn) b.onclick = fn; return b; };
   const list = $('#list'), callEl = $('#call');
   const ZH = KX.isHost();                       // Mummy’s side is in Chinese
@@ -299,7 +314,7 @@
     try { j = await KX.vcallJoin(id); } catch (e) { ringStop(true); alert(errText(e)); load(); return; }
     clearInterval(refreshT);
     list.hidden = true; callEl.hidden = false; document.body.classList.add('incall');
-    const nb = document.querySelector('nav'); callEl.style.top = Math.max(0, nb ? nb.getBoundingClientRect().bottom : 56) + 'px';
+    callEl.style.top = '0';   // the meeting fills the whole window, like a meeting app
     callEl.replaceChildren(mk('div', 'connecting', L('📷 Turning on your camera and microphone…', '📷 正在打开摄像头和麦克风…')));
     let local;
     try { local = await navigator.mediaDevices.getUserMedia({ video: CAM_Q, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
@@ -422,15 +437,19 @@
     C.ui = { top, stage, board, sv, cv, tiles, bar };
     C.ui.micB = btn('', 'cb', toggleMic); C.ui.camB = btn('', 'cb', toggleCam);
     C.ui.shareB = btn('', 'cb', toggleShare);
-    C.ui.drawB = btn(L('✏️ Draw', '✏️ 画笔'), 'cb', () => { C.draw = !C.draw; paintBar(); layout(); });
+    C.ui.drawB = tb(btn('', 'cb', null), 'pen', L('Draw', '画笔')); C.ui.drawB.onclick = () => { C.draw = !C.draw; paintBar(); layout(); };
     C.ui.colors = mk('div', 'colors');
     ['#ff3b6b', '#2f9bff', '#2ec27e', '#ffb020', '#111111'].forEach(c => { const s = mk('button', 'sw'); s.type = 'button'; s.style.background = c; s.setAttribute('aria-label', L('Pen colour', '画笔颜色'));
       s.onclick = () => { C.color = c; paintBar(); }; s.dataset.c = c; C.ui.colors.appendChild(s); });
     { const er = mk('button', 'sw eraser', '🩹'); er.type = 'button'; er.title = L('Eraser', '橡皮擦'); er.setAttribute('aria-label', L('Eraser', '橡皮擦'));
       er.textContent = ''; er.append(mk('span', '', L('Eraser', '橡皮擦'))); er.onclick = () => { C.color = 'erase'; paintBar(); }; er.dataset.c = 'erase'; C.ui.colors.appendChild(er); }
-    C.ui.clearB = btn(L('🧽 Clear', '🧽 清除'), 'cb', () => { C.strokes = []; redraw(); layout(); C.sig.send({ t: 'clear', from: C.id }); });
-    C.ui.leaveB = btn(L('Leave', '挂断'), 'cb leave', leave);
-    bar.append(C.ui.micB, C.ui.camB, C.ui.shareB, C.ui.drawB, C.ui.colors, C.ui.clearB, C.ui.leaveB);
+    C.ui.clearB = btn('', 'cb', () => { C.strokes = []; redraw(); layout(); C.sig.send({ t: 'clear', from: C.id }); });
+    tb(C.ui.clearB, 'clear', L('Clear', '清除'));
+    C.ui.leaveB = tb(btn('', 'cb leave', leave), 'leave', L('Leave', '离开'));
+    bar.append(C.ui.micB, C.ui.camB, C.ui.shareB, C.ui.drawB, C.ui.colors, C.ui.clearB);
+    if (window.KX_NATIVE && window.KX_NATIVE.effects) bar.append(tb(btn('', 'cb', openEffects), 'fx', L('Effects', '镜头效果')));
+    bar.append(C.ui.leaveB);
+    setTimeout(checkEffects, 1500);
     const main = mk('div', 'cmain'); main.append(stage, tiles);
     callEl.replaceChildren(top, main, bar);
     // my own tile
@@ -454,11 +473,11 @@
   }
   function paintBar() {
     const u = C.ui;
-    u.micB.textContent = C.mic ? L('🎤 Mic on', '🎤 麦克风开') : L('🔇 Mic off', '🔇 麦克风关'); u.micB.classList.toggle('off', !C.mic);
-    u.camB.textContent = C.cam ? L('📷 Camera on', '📷 摄像头开') : L('🚫 Camera off', '🚫 摄像头关'); u.camB.classList.toggle('off', !C.cam);
+    tb(u.micB, C.mic ? 'mic' : 'micOff', C.mic ? L('Mute', '静音') : L('Unmute', '解除静音')); u.micB.classList.toggle('off', !C.mic);
+    tb(u.camB, C.cam ? 'cam' : 'camOff', C.cam ? L('Stop video', '关闭视频') : L('Start video', '开启视频')); u.camB.classList.toggle('off', !C.cam);
     u.micB.disabled = u.camB.disabled = !!C.me.locked;
     if (C.me.locked) { u.micB.title = u.camB.title = 'Camera and microphone stay on during Mummy’s call'; }
-    u.shareB.textContent = C.screen ? L('⏹ Stop sharing', '⏹ 停止共享') : L('🖥️ Share screen', '🖥️ 共享屏幕'); u.shareB.classList.toggle('on', !!C.screen);
+    tb(u.shareB, C.screen ? 'stop' : 'share', C.screen ? L('Stop share', '停止共享') : L('Share screen', '共享屏幕')); u.shareB.classList.toggle('on', !!C.screen);
     u.drawB.classList.toggle('on', C.draw);
     u.colors.hidden = u.clearB.hidden = !C.draw;
     [...u.colors.children].forEach(s => s.classList.toggle('on', s.dataset.c === C.color));
@@ -470,8 +489,10 @@
     if (C.screen) return stopShare();
     let s = null;
     const nat = window.KX_NATIVE, nh = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.screen;
-    if (nat && nat.screen && nh) s = await nativeScreen(nh);           // Mac app: macOS picker — a whole screen or one window
-    else if (nat && !(nat.screen && nh)) {
+    if (nat && nat.screen && nat.screenModes && nh) {   // Mac app: first ask "whole screen or one window", then the macOS picker
+      const mode = await pickShareMode(); if (!mode || !C) return;
+      s = await nativeScreen(nh, mode);
+    } else if (nat && !(nat.screen && nat.screenModes && nh)) {
       alert(L('To share your screen from the Mac app, please update the app (Update button at the top). It needs macOS 14 or newer — or open J&J in Chrome or Safari.',
         '要在 Mac app 里共享屏幕,请先更新 app(顶部的 Update 按钮),需要 macOS 14 或以上;也可以用 Chrome 或 Safari 打开 J&J。')); return;
     } else if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
@@ -493,8 +514,41 @@
   }
   /** Mac app (1.6+): the macOS screen picker (ScreenCaptureKit) chooses a display or a window; the app sends the
    *  picture here frame by frame and we turn it into a video track (canvas → captureStream). */
-  async function nativeScreen(h) {
-    let r; try { r = await h.postMessage({ action: 'start' }); } catch (e) { r = null; }
+  /** Ask what to share. Resolves 'display', 'window' or null (cancelled). */
+  function pickShareMode() {
+    return new Promise(res => {
+      const o = mk('div', 'sharepick'), box = mk('div', 'sharebox');
+      const done = v => { o.remove(); res(v); };
+      box.append(mk('div', 'big', L('What do you want to share?', '要共享什么?')),
+        btn(L('🖥️ Whole screen', '🖥️ 整个屏幕'), 'btn big', () => done('display')),
+        btn(L('🪟 One window (another app)', '🪟 某一个窗口(其他程序)'), 'btn big alt', () => done('window')),
+        mk('p', 'hint', L('For “one window”, J&J gets out of the way: click the window you want, then click “Share”.',
+          '选“某一个窗口”时,J&J 会先缩到程序坞:点一下要共享的窗口,再点“共享”。')),
+        btn(L('Cancel', '取消'), 'cb', () => done(null)));
+      o.appendChild(box); o.onclick = e => { if (e.target === o) done(null); };
+      callEl.appendChild(o);
+    });
+  }
+  /** macOS camera effects (Portrait blur, Studio Light, Center Stage…) are turned on/off by macOS, not by J&J. */
+  async function checkEffects() {
+    const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.screen;
+    if (!h || !(window.KX_NATIVE && window.KX_NATIVE.effects) || !C) return;
+    let r; try { r = await h.postMessage({ action: 'effects' }); } catch (e) { return; }
+    if (!r || !r.on || !r.on.length || !C || C.ui.fxNote) return;
+    const names = { portrait: L('Portrait (blur)', '人像(背景虚化)'), studioLight: L('Studio Light', '影棚灯光'), centerStage: L('Center Stage', '人物居中'), background: L('Background', '背景替换') };
+    const n = mk('div', 'fxnote');
+    n.append(mk('span', '', L('📷 Mac camera effects are on: ', '📷 Mac 镜头效果开着:') + r.on.map(k => names[k] || k).join(', ') + L(' — this makes the picture foggy or glowing.', ' —— 画面会雾化或有光圈。')),
+      btn(L('Turn them off', '去关掉'), 'cb', openEffects), btn('✕', 'cb', () => { n.remove(); }));
+    C.ui.fxNote = n; callEl.appendChild(n);
+  }
+  function openEffects() {
+    const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.screen;
+    if (h && window.KX_NATIVE && window.KX_NATIVE.effects) { try { h.postMessage({ action: 'effectsPanel' }); } catch (e) { /* old app */ } }
+    alert(L('In the Video Effects panel (camera icon in the menu bar, top right), turn OFF: Portrait, Studio Light, Edge Light and Background. Then the picture is clear.',
+      '在“视频效果”面板(屏幕右上角菜单栏的摄像头图标)里,把“人像”“影棚灯光”“边缘光 Edge Light”“背景”都关掉,画面就清楚了,也没有光圈。'));
+  }
+  async function nativeScreen(h, mode) {
+    let r; try { r = await h.postMessage({ action: 'start', mode }); } catch (e) { r = null; }
     if (!r || !r.ok) return null;
     const cv = document.createElement('canvas'); cv.width = r.w || 1280; cv.height = r.h || 720;
     const g = cv.getContext('2d'); const st = cv.captureStream(12);
