@@ -40,6 +40,8 @@
       desc: 'Learn about our world, lesson by lesson · listen, read, then 8 quiz questions', color: '#0b7a75', only: ['joshuagao'] },
     { id: 'kmexam', name: 'Kongming Exam Papers', en: 'P2 Maths · English · 高级华文', emoji: '📝', path: 'apps/kmexam/index.html',
       desc: 'Primary 2 practice papers, all multiple choice · score 92% to master a paper', color: '#2f5fb3', only: ['joshuagao'] },
+    { id: 'vcall', name: 'Mummy’s Video Call', en: 'Video call · share screen · draw', emoji: '📞', path: 'apps/vcall/index.html',
+      desc: 'Join Mummy’s video call at the invited time · no points, never a deduction', color: '#e4572e', only: ['joshuagao', 'jacobgao', 'esther'] },
     { id: 'mathmine', name: 'Speed Math Mine', en: '+ − × ÷ · beat the clock', emoji: '⛏️', path: 'apps/mathmine/index.html',
       desc: '4 tunnels a day: answer fast, dig to Diamond · 3 points each', color: '#6b4a2b', only: ['joshuagao'] },
   ];
@@ -81,6 +83,7 @@
       '🎯 SSP S3-S4 Studies and Daily Focus Training pay points only for a finished quiz with every answer right (retries count). Reading alone earns nothing.',
       '🔥 Streak: every day with 40 or more points (from apps and Parent rewards, minus Parent deductions) keeps your streak going. Miss 40 and it starts again. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
+      '📞 Mummy’s Video Call: no points and never a deduction — just join when Mummy invites you.',
       '🎁 Mum and Dad can add reward points or take points away.',
       '💵 Spend points: 10 points = $1 · 1 point = 2 minutes of screen time.',
       '🕛 Every night at 23:59:59 (Singapore time) the day is counted: −2 for each app under 4 points, Star Day bonus and streak rewards. Your total can go below zero.',
@@ -161,14 +164,20 @@
   const DEMO = 'kx-demo-db-v1';
   function demoDb() {
     const db = ls.get(DEMO, null);
-    if (db) return db;
+    if (db) {   // older demo data: add the host login for the video call
+      if (!db.kids.some(k => k.username === 'esther')) { db.kids.push({ username: 'esther', display_name: 'Esther', chinese_name: '', pw: null, apps: ['vcall'], settings: { role: 'host' } });
+        db.kids.forEach(k => { if (k.username !== 'esther' && !k.apps.includes('vcall')) k.apps.push('vcall'); }); ls.set(DEMO, db); }
+      return db;
+    }
     const seed = { kids: [
-      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'kmexam', 'kmgeo', 'joshcomp', 'journal'] },
-      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'jg2', 'journal', 'focus'] },
+      { username: 'esther', display_name: 'Esther', chinese_name: '', pw: null, apps: ['vcall'], settings: { role: 'host' } },
+      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'kmexam', 'kmgeo', 'joshcomp', 'journal', 'vcall'] },
+      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'jg2', 'journal', 'focus', 'vcall'] },
     ], sessions: {}, results: [], ledger: [], settled: {}, journal: [] };
     ls.set(DEMO, seed);
     return seed;
   }
+  const vcStatus = iso => { const t = Date.parse(iso), n = Date.now(); return n < t - 9e5 ? 'upcoming' : n <= t + 108e5 ? 'open' : 'expired'; };
   const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); const t = new Date(y, m - 1, d + n); return dayKey(t); };
   const countWords = t => (String(t || '').match(/[\u4e00-\u9fff]|[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
   /* Demo copy of the database's daily settling (same rules as supabase/update_4_points.sql). */
@@ -186,7 +195,7 @@
     return days.length >= need ? days.sort().pop() : null;
   }
   /** Day rules per app: optional (never docked), points needed, points lost. Mirrors supabase update_16. */
-  const isOptional = (app, d = dayKey()) => d >= RULES.from1223.day && RULES.from1223.optional.includes(app);
+  const isOptional = (app, d = dayKey()) => app === 'vcall' || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
   const appNeed = (app, d = dayKey()) => (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
   const appMiss = (app, d = dayKey()) => (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
   function demoSettle(db, k) {
@@ -273,6 +282,32 @@
       if (k.pw !== String(p_password)) return null;
       const token = uid(); db.sessions[token] = k.username; ls.set(DEMO, db);
       return { token, kid: pub(k) };
+    },
+    vcall_list({ p_token }) {
+      const db = demoDb(), me = db.kids.find(k => k.username === db.sessions[p_token]); if (!me) throw new Error('not logged in');
+      const V = db.vcall || [], host = !!(me.settings && me.settings.role === 'host');
+      const kidsOf = v => db.kids.filter(k => v.invitees.includes(k.username)).map(k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name }));
+      const js = v => Object.assign({}, v, { status: vcStatus(v.starts_at), invitees: kidsOf(v), host: 'Esther',
+        opens_at: new Date(Date.parse(v.starts_at) - 9e5).toISOString(), closes_at: new Date(Date.parse(v.starts_at) + 108e5).toISOString() });
+      if (host) return { host: true, kids: db.kids.filter(k => k.apps.includes('vcall') && k.username !== me.username).map(k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name })),
+        invites: V.slice().sort((a, b) => b.starts_at.localeCompare(a.starts_at)).map(js) };
+      return { host: false, invites: V.filter(v => v.invitees.includes(me.username) && Date.parse(v.starts_at) > Date.now() - 27 * 36e5).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).map(js) };
+    },
+    vcall_save({ p_token, p_id, p_title, p_starts_at, p_invitees }) {
+      const db = demoDb(); db.vcall = db.vcall || [];
+      if (!(p_invitees || []).length) throw new Error('choose who to invite');
+      let v = p_id && db.vcall.find(x => x.id === p_id);
+      if (!v) { v = { id: uid(), room: uid(), created_at: new Date().toISOString() }; db.vcall.push(v); }
+      Object.assign(v, { title: p_title || 'Video call with Mummy', starts_at: new Date(p_starts_at).toISOString(), invitees: p_invitees, updated_at: new Date().toISOString() });
+      ls.set(DEMO, db); return v;
+    },
+    vcall_delete({ p_id }) { const db = demoDb(); db.vcall = (db.vcall || []).filter(v => v.id !== p_id); ls.set(DEMO, db); return true; },
+    vcall_join({ p_token, p_id }) {
+      const db = demoDb(), me = db.kids.find(k => k.username === db.sessions[p_token]); const v = (db.vcall || []).find(x => x.id === p_id);
+      if (!v) throw new Error('not found');
+      const host = !!(me.settings && me.settings.role === 'host'), st = vcStatus(v.starts_at);
+      if (st === 'expired') throw new Error('expired'); if (st === 'upcoming' && !host) throw new Error('too early');
+      return { room: v.room, invite: v, me: { username: me.username, name: me.chinese_name || me.display_name, host, locked: !host && me.username === 'jacobgao' } };
     },
     kid_me({ p_token }) {
       const db = demoDb(); const u = db.sessions[p_token];
@@ -533,7 +568,18 @@
     },
 
     // Parent page
-    parentOverview: (from, to) => pcall('parent_overview', { p_from: from, p_to: to }),
+    parentOverview: async (from, to) => {   // host logins (Esther) are not children: leave them out of the parent page
+      const d = await pcall('parent_overview', { p_from: from, p_to: to });
+      if (d && Array.isArray(d.kids)) d.kids = d.kids.filter(k => !(k.settings && k.settings.role === 'host'));
+      return d;
+    },
+    /* ---------- Mummy's Video Call ---------- */
+    /* token of the logged-in child (or host) */
+    isHost: () => { const s = KX.session(); return !!(s && s.kid.settings && s.kid.settings.role === 'host'); },
+    vcallList: () => call('vcall_list', { p_token: (KX.session() || {}).token }),
+    vcallSave: (id, title, startsAt, invitees) => call('vcall_save', { p_token: (KX.session() || {}).token, p_id: id || null, p_title: title, p_starts_at: startsAt, p_invitees: invitees }),
+    vcallDelete: id => call('vcall_delete', { p_token: (KX.session() || {}).token, p_id: id }),
+    vcallJoin: id => call('vcall_join', { p_token: (KX.session() || {}).token, p_id: id }),
 
     /** Is the AI helper set up (function deployed + Claude key present)? Checked once per page, 6 s max. */
     aiReady() {
@@ -658,6 +704,7 @@
       case 'mathmine': return 4 * 3;
       case 'dropkid': case 'gridteen': return 4;
       case 'journal': return 10;
+      case 'vcall': return 0;
       case 'focus': return FOCUS_STEPS.reduce((t, s) => t + s.points, 0);
       case 'kmexam': return 10;
       case 'kmgeo': return 10;

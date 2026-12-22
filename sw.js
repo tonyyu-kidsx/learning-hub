@@ -3,7 +3,7 @@
  * refreshed in the background for next time. Every release has its own cache name (CACHE below is stamped
  * by mac/release.sh), so a new release starts a clean cache; the Update button also re-downloads everything.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20261222.221930';
+const CACHE = 'jj-shell-20261222.223841';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/config.js', 'common/api.js', 'common/nav.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
@@ -15,7 +15,7 @@ const CORE = [
   'apps/rbteen/', 'apps/rbteen/rbteen.js', 'apps/rbteen/rbteen.css',
   'apps/jg2/', 'apps/jg2/jg2.js', 'apps/jg2/jg2.css', 'apps/jg2/topics/index.js',
   'apps/joshcomp/', 'apps/joshcomp/joshcomp.js', 'apps/joshcomp/joshcomp.css', 'apps/joshcomp/lessons/index.js',
-  'common/tx.js', 'common/quiz.js', 'common/brainmusic.js', 'common/blocks.css', 'apps/focus/', 'apps/focus/focus.js', 'apps/focus/focus.css', 'apps/focus/lessons/index.js', 'apps/journal/', 'apps/journal/journal.js', 'apps/journal/journal.css',
+  'common/tx.js', 'common/quiz.js', 'common/brainmusic.js', 'common/blocks.css', 'apps/focus/', 'apps/focus/focus.js', 'apps/focus/focus.css', 'apps/focus/lessons/index.js', 'apps/journal/', 'apps/journal/journal.js', 'apps/journal/journal.css', 'apps/vcall/', 'apps/vcall/vcall.js', 'apps/vcall/vcall.css',
   'apps/kmgeo/', 'apps/kmgeo/kmgeo.js', 'apps/kmgeo/kmgeo.css', 'apps/kmgeo/lessons/index.js',
   'apps/kmexam/', 'apps/kmexam/kmexam.js', 'apps/kmexam/kmexam.css', 'apps/kmexam/papers/index.js',
   'apps/blockdrop/', 'apps/blockdrop/blockdrop.js', 'apps/blockdrop/blockdrop.css',

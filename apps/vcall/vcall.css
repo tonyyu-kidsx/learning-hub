@@ -1,0 +1,79 @@
+/* Mummy’s Video Call */
+*{box-sizing:border-box}
+body{margin:0;background:#f6f3ef;color:#1f1d2b;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:880px;margin:0 auto;padding:22px 16px 60px}
+.hero{border-radius:24px;padding:26px 24px;color:#fff;background:linear-gradient(135deg,#e4572e,#f08a24 60%,#f6b73c);box-shadow:0 12px 30px rgba(228,87,46,.25);margin-bottom:18px}
+.hero .kick{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.85}
+.hero h1{margin:4px 0 6px;font-size:30px;line-height:1.15}
+.hero p{margin:0;opacity:.95;max-width:640px}
+.card{background:#fff;border:1px solid #ece6df;border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+.card h2{margin:0 0 12px;font-size:20px}
+.card.err{color:#a12f2f;background:#fdeaea}
+.card.note{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff8e6;border-color:#f3dfa6}
+.muted{color:#6b6577}.small{font-size:13.5px}.big{font-size:19px}.center{text-align:center}
+.grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+input[type=text],input:not([type]),input[type=date],input[type=time]{border:2px solid #e6dfd6;border-radius:12px;padding:10px 12px;background:#fff;font-weight:600}
+input:focus{outline:none;border-color:#e4572e}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
+.who .lbl{font-weight:800;font-size:14px;margin-right:4px}
+.pick{flex-direction:row;align-items:center;gap:6px;border:2px solid #e6dfd6;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:15px}
+.pick:has(input:checked){border-color:#e4572e;background:#fff1ec}
+.pick input{accent-color:#e4572e;width:18px;height:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.msg{color:#a12f2f;font-weight:700;min-height:1.2em;margin:8px 0 0}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;background:#f1ebe4}
+.btn.primary{background:#e4572e;color:#fff}.btn.primary:hover{background:#cf4720}
+.btn.ghost{background:transparent;border:2px solid #e6dfd6}
+.btn.danger{color:#b42318}
+.btn.small{padding:7px 13px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.cb:focus-visible{outline:3px solid #2f9bff;outline-offset:2px}
+.inv{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #efe8e0;border-radius:16px;padding:14px 16px;margin-top:10px}
+.inv.open{border-color:#f3a58c;background:#fff6f2}
+.inv.expired{opacity:.7;background:#faf8f6}
+.inv .grow{flex:1;min-width:220px}
+.inv .when{font-weight:900;font-size:18px}
+.inv .ttl{font-weight:600}
+.inv .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{font-size:12.5px;font-weight:800;border-radius:999px;padding:4px 10px;background:#eef1ff;color:#3b4aa0}
+.chip.open{background:#ffe4dc;color:#c2410c;animation:pulse 1.6s ease-in-out infinite}.chip.expired{background:#eee;color:#666}
+@keyframes pulse{50%{opacity:.65}}
+@media (max-width:640px){.grid{grid-template-columns:1fr 1fr}.grid label:first-child{grid-column:1/-1}.hero h1{font-size:24px}}
+
+/* ---------- in the call ---------- */
+body.incall{background:#101114;overflow:hidden}
+body.incall .kxvc{display:none}
+#call[hidden],#call [hidden]{display:none!important}
+#call{position:fixed;inset:0;top:56px;z-index:70;display:flex;flex-direction:column;background:#101114;color:#fff}
+.connecting{margin:auto;max-width:520px;text-align:center;font-size:20px;font-weight:700;padding:24px;display:flex;flex-direction:column;gap:16px;align-items:center}
+.ctop{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-weight:800}
+.ctime{font-variant-numeric:tabular-nums;opacity:.75}
+.cmain{flex:1;min-height:0;display:flex;gap:10px;padding:0 10px}
+.stage{display:none;flex:1;min-width:0;align-items:center;justify-content:center}
+#call.staged .stage{display:flex}
+.board{position:relative;width:100%;height:100%;border-radius:14px;overflow:hidden;background:#000}
+.board.white{background:#fff}
+.board video{width:100%;height:100%;object-fit:contain;display:block}
+.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none}
+.ink.active{pointer-events:auto;cursor:crosshair}
+.tiles{flex:1;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-content:center;min-height:0;overflow:auto}
+#call.staged .tiles{flex:0 0 260px;grid-template-columns:1fr;align-content:start}
+.tile{position:relative;border-radius:14px;overflow:hidden;background:#24262d;aspect-ratio:16/9}
+.tile video{width:100%;height:100%;object-fit:cover;display:block;background:#24262d}
+.tile.me video{transform:scaleX(-1)}
+.tile.camoff video{opacity:.15}
+.tile .nm{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);border-radius:8px;padding:3px 9px;font-weight:700;font-size:14px}
+.tile .st{position:absolute;right:8px;top:8px;font-size:13px;font-weight:700}
+.tile .lock{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.55);border-radius:8px;padding:3px 8px;font-size:12px}
+.waiting{display:flex;align-items:center;justify-content:center;border:2px dashed #3a3d47;border-radius:14px;aspect-ratio:16/9;color:#aab;font-weight:700;padding:10px;text-align:center}
+.cbar{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:12px}
+.cb{border:0;border-radius:999px;padding:11px 16px;font-weight:800;background:#2a2d36;color:#fff;cursor:pointer}
+.cb:hover{background:#363a46}.cb.on{background:#2f9bff}.cb.off{background:#5b2330}
+.cb:disabled{opacity:.7;cursor:not-allowed}
+.cb.leave{background:#e5484d}.cb.leave:hover{background:#c93a3f}
+.colors{display:flex;gap:6px}
+.sw{width:28px;height:28px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.sw.on{border-color:#fff}
+@media (max-width:760px){#call.staged .cmain{flex-direction:column}#call.staged .tiles{flex:0 0 auto;grid-template-columns:repeat(3,1fr)}.cb{padding:9px 12px;font-size:14px}}

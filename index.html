@@ -60,6 +60,9 @@
   .tile .d{font-weight:600;opacity:.95;margin-top:4px}
   .tile .go-pill{margin-top:auto;align-self:flex-end;background:rgba(255,255,255,.95);color:var(--c);font-weight:900;border-radius:999px;padding:8px 16px}
   .tile .go-pill{order:6}
+  .vnote{display:block;order:6;position:relative;z-index:1;margin-top:8px;align-self:stretch;width:100%;box-sizing:border-box;background:rgba(0,0,0,.26);color:#fff;border-radius:12px;padding:7px 11px;font:800 13px/1.35 -apple-system,system-ui,sans-serif;text-align:left}
+  .vnote.live{background:#fff;color:#c2410c;animation:vnp 1.4s ease-in-out infinite}.vnote.ok{background:rgba(255,255,255,.18);font-weight:700}
+  @keyframes vnp{50%{transform:scale(1.02)}}
   .tile .risk{order:5;margin-top:10px;align-self:stretch;background:rgba(0,0,0,.28);border-radius:12px;padding:7px 11px;font-weight:800;font-size:13.5px;line-height:1.3}
   .trisk{position:relative;z-index:1;width:100%;margin-top:10px;padding:7px 11px;border-radius:12px;font:800 12.5px/1.35 -apple-system,system-ui,sans-serif;
          color:#ffd0d6;background:rgba(255,61,127,.12);border:1px solid rgba(255,61,127,.38)}
@@ -385,7 +388,7 @@
       b.append(top, orb, txt, hp);
       if (rk) b.appendChild(mk('span', 'trisk', rk));
       b.appendChild(ft);
-      b.onclick = () => { location.href = a.path; };
+      b.onclick = () => { location.href = a.path; }; b.dataset.app = a.id;
       box.appendChild(b);
     });
     $('#none').hidden = list.length > 0;
@@ -486,7 +489,7 @@
       const rk = riskText(a.id, pts); if (rk) b.appendChild(mk('span', 'brisk', rk));
       const ft = mk('div', 'bfoot'); ft.append(mk('span', 'bstatus' + (done ? ' ok' : ''), done ? '✓ Done · 完成' : KX.isOptional(a.id) ? 'Bonus game · no deduction' : pts ? `${KX.appNeed(a.id) - pts} more to go` : 'Not started'), mk('span', 'bbtn', done ? '再玩 ▸' : '开始 ▸'));
       b.appendChild(ft);
-      b.onclick = () => { location.href = a.path; };
+      b.onclick = () => { location.href = a.path; }; b.dataset.app = a.id;
       box.appendChild(b);
     });
     $('#none').hidden = list.length > 0;
@@ -508,12 +511,31 @@
       b.append(mk('span', 'e', a.emoji), mk('span', 'n', a.name), mk('span', 'en', a.en), mk('span', 'd', a.desc), mk('span', 'go-pill', '开始 ▶'));
       if (perApp && perApp[a.id]) b.appendChild(mk('span', 'pts', `今天 ⭐ ${perApp[a.id]}`));
       const rk = riskText(a.id, (perApp && perApp[a.id]) || 0); if (rk) b.appendChild(mk('span', 'risk', rk));
-      b.onclick = () => { location.href = a.path; };
+      b.onclick = () => { location.href = a.path; }; b.dataset.app = a.id;
       box.appendChild(b);
     }
     $('#none').hidden = list.length > 0;
   }
 
+  /** Mummy's Video Call card: the next meeting (Singapore time) and “no deduction”. */
+  let vcNext = null;
+  const sgt = iso => new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Singapore', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  async function paintVcall() {
+    try {
+      if (!KX.session() || !(KX.session().kid.apps || []).includes('vcall')) return;
+      const r = await KX.vcallList(); if (!r) return;
+      const host = r.host, inv = (r.invites || []).filter(v => v.status !== 'expired').sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+      vcNext = inv[0] || null;
+      document.querySelectorAll('[data-app="vcall"]').forEach(b => {
+        b.querySelectorAll('.vnote').forEach(x => x.remove());
+        const n = mk('span', 'vnote' + (vcNext && vcNext.status === 'open' ? ' live' : ''));
+        n.textContent = vcNext ? (vcNext.status === 'open' ? `🔴 Open now — ${vcNext.title} · tap to join` : `📅 Next: ${sgt(vcNext.starts_at)} (SGT)`)
+          : host ? 'No call planned — tap to send an invite' : 'No call planned yet';
+        b.appendChild(n);
+        if (!host) b.appendChild(mk('span', 'vnote ok', '✓ No points · never a deduction'));
+      });
+    } catch (e) { /* offline */ }
+  }
   let loading = false;
   async function showHome(s) {
     $('#loginView').hidden = true; $('#homeView').hidden = false;
@@ -523,7 +545,7 @@
       const k = s.kid;
       const h = new Date().getHours();
       $('#hello').textContent = `${h < 12 ? '早上好' : h < 18 ? '下午好' : '晚上好'},${k.chinese_name || k.display_name}!`;
-      $('#helloSub').textContent = `Hi ${k.display_name.split(' ')[0]}! 今天想先练哪个?`;
+      $('#helloSub').textContent = KX.isHost() ? 'Send, change or start a video call with 雅格 and 孔明.' : `Hi ${k.display_name.split(' ')[0]}! 今天想先练哪个?`;
       const cached = KX.cachedStatus();
       if (cached && cached.apps) { const per0 = {}; cached.apps.forEach(a => { per0[a.app] = a.points; }); renderApps(k, per0); } else renderApps(k);
       if (isTrainer(k)) renderTrainer(k, cached);
@@ -538,7 +560,8 @@
       if (isTrainer(fresh.kid)) { try { renderTrainer(fresh.kid, await KX.status()); } catch (e) { /* keep the saved one */ } }
       if (isBlocks(fresh.kid)) { try { renderBlocks(fresh.kid, await KX.status()); } catch (e) { /* keep the saved one */ } }
       const t = $('#today'); t.replaceChildren();
-      if (hist) {
+      paintVcall();
+      if (hist && !KX.isHost()) {
         const c = mk('button', 'tchip'); c.type = 'button';
         c.append('⭐ 今天一共', mk('b', '', String(hist.total)), '分 · 看明细 ›');
         c.onclick = () => KXNav.openHistory();

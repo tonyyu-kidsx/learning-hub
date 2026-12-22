@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261222.221930';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261222.223841';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -49,6 +49,9 @@
   .kxw-row{display:flex;gap:10px;justify-content:center}
   .kxw-go{all:unset;cursor:pointer;background:#7c5cff;color:#fff;border-radius:999px;padding:10px 20px;font-weight:800}.kxw-no{all:unset;cursor:pointer;background:#f2f0fb;color:#24214a;border-radius:999px;padding:10px 18px;font-weight:700}
   .kxw-go:focus-visible,.kxw-no:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+  .kxvc{all:initial;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:9px 14px;background:linear-gradient(90deg,#e4572e,#f08a24);color:#fff;font:800 15px/1.3 -apple-system,system-ui,sans-serif;text-align:center}
+  .kxvc span{all:unset;font:inherit;color:inherit}
+  .kxvc a.kxvc-go{all:unset;display:inline-block;width:auto;flex:0 0 auto;background:#fff;color:#c2410c;border-radius:999px;padding:6px 16px;font:900 14px -apple-system,system-ui,sans-serif;cursor:pointer}
   .kxn-toast{all:initial;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:80;background:#24214a;color:#fff;padding:10px 18px;border-radius:12px;font:700 15px -apple-system,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)}
   .kxn-out i{font-style:normal}
   .kxn-pts.bump,.kxn-float.bump{animation:kxnb .5s}
@@ -255,6 +258,7 @@
       if (matchMedia('(max-width:640px)').matches) dt.textContent = `${fmtDay(today, true)} 周${WD[new Date().getDay()]}`;
       who.appendChild(dt);
       inner.appendChild(who);
+      if (!KX.isHost()) {
       ptsBtn = mk('button', 'kxn-pts'); ptsBtn.type = 'button';
       ptsBtn.setAttribute('aria-label', "Today's points — open points and transactions");
       ptsN = mk('span', 'n', lastPts == null ? '–' : String(lastPts));
@@ -274,6 +278,7 @@
       progBtn.onclick = () => openHistory();
       paintProg(lastProg);
       inner.append(progBtn, ptsBtn, totBtn, stkBtn);
+      }
       inner.appendChild(updBtn());
       const out = mk('button', 'kxn-out'); out.type = 'button'; out.innerHTML = '🚪<i>退出</i><span>Logout</span>';
       out.setAttribute('aria-label', '退出 Logout');
@@ -285,8 +290,46 @@
     }
     bar.replaceChildren(inner);
     paintPhone();
-    if (lastProg) paintSum(lastProg);
-    if (s) refreshPoints();
+    if (lastProg && !KX.isHost()) paintSum(lastProg);
+    if (s && !KX.isHost()) refreshPoints();
+    if (s) vcWatch();
+  }
+
+  /* ---------- Mummy's Video Call reminders (children): banner + sound 30, 15, 5 and 1 minutes before, and while it is open ---------- */
+  let vcTimer = 0, vcList = null, vcLoaded = 0;
+  const VC_ALERTS = [30, 15, 5, 1];
+  function vcWatch() {
+    const s = KX.session();
+    if (!s || KX.isHost() || !(s.kid.apps || []).includes('vcall') || /\/apps\/vcall\//.test(location.pathname)) return;
+    clearInterval(vcTimer); vcTick(); vcTimer = setInterval(vcTick, 20000);
+  }
+  async function vcTick() {
+    try {
+      if (!vcList || Date.now() - vcLoaded > 5 * 60000) { const r = await KX.vcallList(); vcList = (r && r.invites) || []; vcLoaded = Date.now(); }
+    } catch (e) { return; }
+    const now = Date.now();
+    const v = vcList.filter(x => Date.parse(x.starts_at) + 3 * 36e5 > now).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
+    let el = document.querySelector('.kxvc');
+    if (!v) { if (el) el.remove(); return; }
+    const mins = Math.ceil((Date.parse(v.starts_at) - now) / 60000);
+    if (mins > 30) { if (el) el.remove(); return; }
+    const open = now >= Date.parse(v.starts_at) - 15 * 60000;
+    if (!el) { el = mk('div', 'kxvc'); el.setAttribute('role', 'status'); bar.after(el); }
+    el.replaceChildren(mk('span', '', mins > 0 ? `📞 Mummy’s Video Call starts in ${mins} minute${mins === 1 ? '' : 's'}` : '📞 Mummy’s Video Call is on now!'));
+    if (open) { const b = mk('a', 'kxvc-go', 'Join now ▸'); b.href = ROOT + 'apps/vcall/index.html?join=' + encodeURIComponent(v.id); el.appendChild(b); }
+    // one alert per mark (30 / 15 / 5 / 1 min) per invite and start time
+    const mark = VC_ALERTS.find(m => mins <= m && mins > (VC_ALERTS[VC_ALERTS.indexOf(m) + 1] || 0));
+    const key = `kxvc:${v.id}:${v.starts_at}:${mark}`;
+    if (mark && !sessionStorage.getItem(key) && mins > 0) {
+      sessionStorage.setItem(key, '1');
+      toast(`📞 Mummy’s Video Call in ${mins} minute${mins === 1 ? '' : 's'}!`, 6000); vcChime();
+      try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Mummy’s Video Call', { body: `Starts in ${mins} minute${mins === 1 ? '' : 's'}` }); } catch (e) { /* not available */ }
+    }
+  }
+  function vcChime() {
+    try { const A = new (window.AudioContext || window.webkitAudioContext)(); [660, 880, 990].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f;
+      const t = A.currentTime + i * 0.22; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      o.connect(g); g.connect(A.destination); o.start(t); o.stop(t + 0.55); }); } catch (e) { /* no sound */ }
   }
 
   /* ---------- Update button: get the newest website without reinstalling the Mac app ---------- */
