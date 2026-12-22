@@ -84,7 +84,7 @@
   };
   const JOURNAL_MIN = { jacobgao: 80, joshuagao: 30 };
   /** Look of the home page and the points effect per child ('trainer' = 雅格's creature-trainer theme, original artwork). */
-  const THEMES = { jacobgao: 'trainer' };
+  const THEMES = { jacobgao: 'trainer', joshuagao: 'blocks' };
   /** Daily no-phone times (24-hour clock) shown in the top bar. */
   const NO_PHONE = { jacobgao: [['14:00', '17:15'], ['21:50', '07:00']] };
   /** What parents can add or take away on the parent page. */
