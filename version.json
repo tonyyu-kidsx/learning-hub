@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261222.230108",
-    "released": "2026-12-22T23:01:08+08:00",
-    "notes": "Video call: works across countries and strict networks (China-reachable STUN servers, relay support, retries), videos always start playing."
+    "version": "20261222.231043",
+    "released": "2026-12-22T23:10:43+08:00",
+    "notes": "Video call: camera shown plainly and uncropped; lighter camera picture for a smoother call; sharp, full-resolution screen sharing."
   }
 }

@@ -196,6 +196,21 @@
   // Public STUN servers: Google's are blocked in mainland China, so Chinese (Xiaomi, Tencent) and Cloudflare ones are listed too.
   const STUN = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }, { urls: ['stun:stun.miwifi.com:3478', 'stun:stun.qq.com:3478'] }];
   let ICE = STUN, relayOn = false;
+  /* Picture quality: the camera is light (640×360, smooth movement, ≤ 600 kbit/s) so the call stays fluid on slow
+   * networks; a shared screen stays sharp (full resolution, text detail, up to 2.5 Mbit/s, fewer frames if needed). */
+  const CAM_Q = { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 } };
+  function tune(snd, screen) {
+    const t = snd.track; if (!t || t.kind !== 'video') return;
+    try { t.contentHint = screen ? 'detail' : 'motion'; } catch (e) { /* old browser */ }
+    try {
+      const prm = snd.getParameters(); if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}];
+      prm.encodings[0].maxBitrate = screen ? 2500000 : 600000;
+      prm.encodings[0].scaleResolutionDownBy = 1;
+      prm.degradationPreference = screen ? 'maintain-resolution' : 'maintain-framerate';
+      snd.setParameters(prm).catch(() => { /* applied after connecting */ });
+    } catch (e) { /* old browser */ }
+  }
+  function tuneAll(pc) { const scr = C && C.screen ? C.screen.getTracks() : []; pc.getSenders().forEach(snd => tune(snd, scr.includes(snd.track))); }
   /** Relay (TURN) servers from the Supabase function "turn", when one is set up — needed when the two devices
    *  can't reach each other directly (different countries, strict home / school / mobile networks). */
   async function loadRelay() {
@@ -220,7 +235,7 @@
     callEl.replaceChildren(mk('div', 'connecting', L('📷 Turning on your camera and microphone…', '📷 正在打开摄像头和麦克风…')));
     let local;
     await loadRelay();
-    try { local = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: { echoCancellation: true, noiseSuppression: true } }); }
+    try { local = await navigator.mediaDevices.getUserMedia({ video: CAM_Q, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
     catch (e) {
       ringStop(true);
       callEl.replaceChildren(mk('div', 'connecting', L('⚠️ The camera or microphone could not be turned on. Please allow them for J&J (System Settings → Privacy & Security → Camera / Microphone) and try again.',
@@ -253,8 +268,8 @@
     const pc = new RTCPeerConnection({ iceServers: ICE });
     p = { id: pid, pc, info: Object.assign({}, info), polite: C.id > pid, making: false, ignore: false, streams: new Map(), tile: null, pending: [], t0: Date.now(), kinds: new Set() };
     C.peers.set(pid, p);
-    C.local.getTracks().forEach(t => pc.addTrack(t, C.local));
-    if (C.screen) C.screen.getTracks().forEach(t => pc.addTrack(t, C.screen));
+    C.local.getTracks().forEach(t => tune(pc.addTrack(t, C.local), false));
+    if (C.screen) C.screen.getTracks().forEach(t => tune(pc.addTrack(t, C.screen), true));
     pc.onnegotiationneeded = async () => {
       // the first offer always comes from the “impolite” side, so the two never start at the same moment
       if (p.polite && !pc.remoteDescription) return;
@@ -266,7 +281,7 @@
     pc.onconnectionstatechange = () => {
       paintTile(p);
       if (pc.connectionState === 'failed') { try { pc.restartIce(); } catch (e) { /* old browser */ } }
-      if (pc.connectionState === 'connected') p.ok = true;
+      if (pc.connectionState === 'connected') { p.ok = true; tuneAll(pc); }
     };
     // watchdog: not connected after 15 s → try again with fresh network routes (the side that makes offers does it)
     p.dog = setInterval(() => {
@@ -345,7 +360,7 @@
   }
   async function relock() {
     clearInterval(C.lockT);
-    try { const s = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    try { const s = await navigator.mediaDevices.getUserMedia({ video: CAM_Q, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       s.getTracks().forEach(t => { const old = C.local.getTracks().find(x => x.kind === t.kind); if (old) C.local.removeTrack(old); C.local.addTrack(t);
         C.peers.forEach(p => { const snd = p.pc.getSenders().find(x => x.track && x.track.kind === t.kind && (!C.screen || !C.screen.getTracks().includes(x.track))); if (snd) snd.replaceTrack(t); }); });
       C.selfTile.querySelector('video').srcObject = C.local;
@@ -371,10 +386,11 @@
       alert(ZH ? '这个浏览器不能共享屏幕。请在电脑上用 Chrome 或 Safari 打开 J&J。' : window.KX_NATIVE ? 'Screen sharing is not available inside the Mac app. Open J&J Learning Space in Chrome or Safari to share your screen.' : 'This browser cannot share the screen. Please use Chrome or Safari on a computer.');
       return;
     }
-    let s; try { s = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: false }); } catch (e) { return; }
+    let s; try { s = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: 1920, max: 2560 }, height: { ideal: 1080, max: 1440 }, frameRate: { ideal: 10, max: 15 } }, audio: false }); } catch (e) { return; }
     C.screen = s;
     s.getVideoTracks()[0].onended = stopShare;
-    C.peers.forEach(p => s.getTracks().forEach(t => p.pc.addTrack(t, s)));
+    try { s.getVideoTracks()[0].contentHint = 'detail'; } catch (e) { /* old browser */ }
+    C.peers.forEach(p => s.getTracks().forEach(t => tune(p.pc.addTrack(t, s), true)));
     C.sig.send({ t: 'share', from: C.id, screen: s.id });
     paintBar(); layout();
   }
