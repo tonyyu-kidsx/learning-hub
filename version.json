@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261222.235754",
-    "released": "2026-12-22T23:57:54+08:00",
-    "notes": "Top bar: white and blue, smaller tidy text with line icons, never spills out of the bar. Mac app: 'download latest Mac app (.dmg)' link in the top bar and under the login box."
+    "version": "20261223.000213",
+    "released": "2026-12-23T00:02:13+08:00",
+    "notes": "Home page footer: Designed by Daddy 2026."
   }
 }
