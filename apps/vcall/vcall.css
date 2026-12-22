@@ -85,3 +85,5 @@ body.incall .kxvc{display:none}
 .ringing .big{font-size:26px;font-weight:900}
 .ringing .pulse{font-size:64px;animation:ring 1.2s ease-in-out infinite}
 @keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(14deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(8deg)}}
+.tapplay{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:6;padding:18px 28px;font-size:20px;font-weight:900;border-radius:999px;background:#22a559;color:#fff;border:0;box-shadow:0 10px 30px rgba(0,0,0,.4);cursor:pointer}
+.tile .st{white-space:normal;max-width:90%;text-align:right}

@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261222.225546",
-    "released": "2026-12-22T22:55:46+08:00",
-    "notes": "Mummy's Video Call: call Mummy directly (no invite needed), ringing with sound on both sides, Apple notifications for incoming calls and 30/15/5/1-minute reminders for planned calls. The app keeps running in the background when its window is closed so calls can still ring (Quit with Cmd-Q)."
+    "version": "20261222.230108",
+    "released": "2026-12-22T23:01:08+08:00",
+    "notes": "Video call: works across countries and strict networks (China-reachable STUN servers, relay support, retries), videos always start playing."
   }
 }

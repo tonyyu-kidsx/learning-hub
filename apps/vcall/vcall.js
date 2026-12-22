@@ -193,7 +193,23 @@
   }
 
   /* =========================================================== the call */
-  const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }];
+  // Public STUN servers: Google's are blocked in mainland China, so Chinese (Xiaomi, Tencent) and Cloudflare ones are listed too.
+  const STUN = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }, { urls: ['stun:stun.miwifi.com:3478', 'stun:stun.qq.com:3478'] }];
+  let ICE = STUN, relayOn = false;
+  /** Relay (TURN) servers from the Supabase function "turn", when one is set up — needed when the two devices
+   *  can't reach each other directly (different countries, strict home / school / mobile networks). */
+  async function loadRelay() {
+    const cfg = window.KX_CONFIG || {}, s = KX.session();
+    if (!KX.LIVE || !s) return;
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
+    try {
+      const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/turn`, { method: 'POST', signal: ctl.signal,
+        headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` },
+        body: JSON.stringify({ token: s.token }) });
+      const j = await r.json();
+      if (j && j.ok && j.iceServers && j.iceServers.length) { ICE = STUN.concat(j.iceServers); relayOn = true; }
+    } catch (e) { /* no relay: direct only */ } finally { clearTimeout(t); }
+  }
   let C = null;   // the current call
   async function join(id, calling) {
     let j;
@@ -203,6 +219,7 @@
     const nb = document.querySelector('nav'); callEl.style.top = Math.max(0, nb ? nb.getBoundingClientRect().bottom : 56) + 'px';
     callEl.replaceChildren(mk('div', 'connecting', L('📷 Turning on your camera and microphone…', '📷 正在打开摄像头和麦克风…')));
     let local;
+    await loadRelay();
     try { local = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: { echoCancellation: true, noiseSuppression: true } }); }
     catch (e) {
       ringStop(true);
@@ -234,7 +251,7 @@
     let p = C.peers.get(pid);
     if (p) { Object.assign(p.info, info || {}); paintTile(p); return p; }
     const pc = new RTCPeerConnection({ iceServers: ICE });
-    p = { id: pid, pc, info: Object.assign({}, info), polite: C.id > pid, making: false, ignore: false, streams: new Map(), tile: null };
+    p = { id: pid, pc, info: Object.assign({}, info), polite: C.id > pid, making: false, ignore: false, streams: new Map(), tile: null, pending: [], t0: Date.now(), kinds: new Set() };
     C.peers.set(pid, p);
     C.local.getTracks().forEach(t => pc.addTrack(t, C.local));
     if (C.screen) C.screen.getTracks().forEach(t => pc.addTrack(t, C.screen));
@@ -244,12 +261,22 @@
       try { p.making = true; await pc.setLocalDescription(); C.sig.send({ t: 'sdp', from: C.id, to: pid, sdp: pc.localDescription }); }
       catch (e) { console.error(e); } finally { p.making = false; }
     };
-    pc.onicecandidate = e => { if (e.candidate) C.sig.send({ t: 'ice', from: C.id, to: pid, c: e.candidate }); };
+    pc.onicecandidate = e => { if (e.candidate) { C.sig.send({ t: 'ice', from: C.id, to: pid, c: e.candidate }); const m = / typ (\w+)/.exec(e.candidate.candidate || ''); if (m) p.kinds.add(m[1]); } };
     pc.ontrack = e => { const s = e.streams[0]; if (!s) return; p.streams.set(s.id, s); s.onremovetrack = () => { if (!s.getTracks().length) p.streams.delete(s.id); layout(); }; layout(); };
     pc.onconnectionstatechange = () => {
       paintTile(p);
       if (pc.connectionState === 'failed') { try { pc.restartIce(); } catch (e) { /* old browser */ } }
+      if (pc.connectionState === 'connected') p.ok = true;
     };
+    // watchdog: not connected after 15 s → try again with fresh network routes (the side that makes offers does it)
+    p.dog = setInterval(() => {
+      if (!C || !C.peers.has(pid)) { clearInterval(p.dog); return; }
+      const st = pc.connectionState;
+      if (st === 'connected') { p.slow = false; return; }
+      const waited = Date.now() - p.t0;
+      if (waited > 15000 && !p.polite && Date.now() - (p.lastRestart || 0) > 15000) { p.lastRestart = Date.now(); try { pc.restartIce(); } catch (e) { /* old browser */ } }
+      p.slow = waited > 25000; paintTile(p);
+    }, 5000);
     layout();
     return p;
   }
@@ -271,9 +298,11 @@
       p.ignore = !p.polite && collision; if (p.ignore) return;
       try {
         await pc.setRemoteDescription(m.sdp);
+        const q = p.pending.splice(0); for (const c of q) { try { await pc.addIceCandidate(c); } catch (e) { console.warn(e); } }
         if (offer) { await pc.setLocalDescription(); C.sig.send({ t: 'sdp', from: C.id, to: m.from, sdp: pc.localDescription }); }
       } catch (e) { console.error(e); }
     } else if (m.t === 'ice') {
+      if (!p.pc.remoteDescription) { p.pending.push(m.c); return; }   // arrived before the offer/answer: keep it for later
       try { await p.pc.addIceCandidate(m.c); } catch (e) { if (!p.ignore) console.warn(e); }
     } else if (m.t === 'state') { Object.assign(p.info, { mic: m.mic, cam: m.cam }); paintTile(p); }
     else if (m.t === 'share') { p.info.screen = m.screen || null; layout(); }
@@ -282,7 +311,7 @@
     else if (m.t === 'clear') { C.strokes = []; redraw(); layout(); }
     else if (m.t === 'bye') { dropPeer(m.from); }
   }
-  function dropPeer(pid) { const p = C && C.peers.get(pid); if (!p) return; try { p.pc.close(); } catch (e) { /* closed */ } if (p.tile) p.tile.remove(); C.peers.delete(pid); layout(); }
+  function dropPeer(pid) { const p = C && C.peers.get(pid); if (!p) return; clearInterval(p.dog); try { p.pc.close(); } catch (e) { /* closed */ } if (p.tile) p.tile.remove(); C.peers.delete(pid); layout(); }
 
   /* ---------- call screen ---------- */
   function buildCall() {
@@ -366,21 +395,33 @@
     const showStage = !!sharer || C.draw || C.strokes.length > 0;   // drawings stay visible for everyone until cleared
     callEl.classList.toggle('staged', showStage);
     u.board.classList.toggle('white', !sharer);
-    if (sharer) { if (u.sv.srcObject !== sharer.s) u.sv.srcObject = sharer.s; u.sv.hidden = false; u.top.querySelector('.ctitle').textContent = ZH ? `🖥️ ${sharer.name}正在共享屏幕` : `🖥️ ${sharer.name} ${sharer.me ? 'are' : 'is'} sharing the screen`; }
+    if (sharer) { if (u.sv.srcObject !== sharer.s) { u.sv.srcObject = sharer.s; playIt(u.sv); } u.sv.hidden = false; u.top.querySelector('.ctitle').textContent = ZH ? `🖥️ ${sharer.name}正在共享屏幕` : `🖥️ ${sharer.name} ${sharer.me ? 'are' : 'is'} sharing the screen`; }
     else { u.sv.srcObject = null; u.sv.hidden = true; u.top.querySelector('.ctitle').textContent = callTitle(); }
     u.cv.classList.toggle('active', C.draw);
     C.peers.forEach(p => { if (!p.tile) { p.tile = mk('div', 'tile'); const v = mk('video'); v.autoplay = true; v.playsInline = true; p.tile.append(v, mk('div', 'nm', ''), mk('div', 'st', '')); u.tiles.appendChild(p.tile); }
-      const v = p.tile.querySelector('video'), s = camStream(p); if (s && v.srcObject !== s) v.srcObject = s; paintTile(p); });
+      const v = p.tile.querySelector('video'), s = camStream(p); if (s && v.srcObject !== s) { v.srcObject = s; playIt(v); } paintTile(p); });
     u.tiles.dataset.n = String(C.peers.size + 1);
     requestAnimationFrame(() => { sizeInk(); redraw(); });
     if (!C.peers.size) { if (!u.wait) { u.wait = mk('div', 'waiting', C.me.host ? '等待孩子进入…' : 'Waiting for Mummy…'); u.tiles.appendChild(u.wait); } }
     else if (u.wait) { u.wait.remove(); u.wait = null; }
   }
+  /** Start a video; if the browser blocks playing with sound, show one big “tap to start” button. */
+  function playIt(v) {
+    const pr = v.play && v.play(); if (!pr || !pr.catch) return;
+    pr.catch(() => {
+      if (!C || !C.ui || C.ui.tap) return;
+      const b = btn(L('▶ Tap here to see and hear the call', '▶ 点这里开始看到和听到对方'), 'tapplay', () => {
+        callEl.querySelectorAll('video').forEach(x => { try { x.play(); } catch (e) { /* ignore */ } }); b.remove(); C.ui.tap = null; });
+      C.ui.tap = b; callEl.appendChild(b);
+    });
+  }
   function paintTile(p) {
     if (!p.tile) return;
     const i = p.info, st = p.pc.connectionState;
     p.tile.querySelector('.nm').textContent = `${i.host && !ZH ? 'Mummy' : i.name || '…'}${i.mic === false ? ' 🔇' : ''}`;
-    p.tile.querySelector('.st').textContent = st === 'connected' ? (i.cam === false ? L('🚫 camera off', '🚫 摄像头关') : '') : st === 'failed' ? L('⚠️ could not connect', '⚠️ 连接失败') : L('⏳ connecting…', '⏳ 连接中…');
+    p.tile.querySelector('.st').textContent = st === 'connected' ? (i.cam === false ? L('🚫 camera off', '🚫 摄像头关') : '') : (st === 'failed' || p.slow) ? (relayOn ? L('⚠️ Can’t connect — trying again…', '⚠️ 连不上,正在重试…')
+        : L('⚠️ The network can’t connect directly. Ask Daddy to turn on the call relay.', '⚠️ 两边网络无法直接连接,需要开启中转服务器(请告诉爸爸)。')) : L('⏳ connecting…', '⏳ 连接中…');
+    p.tile.title = `ICE: ${[...p.kinds].join(', ') || '—'} · relay ${relayOn ? 'on' : 'off'} · ${st}`;
     p.tile.classList.toggle('camoff', i.cam === false);
   }
 
