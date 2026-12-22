@@ -142,8 +142,12 @@
     const nav = $('#steps'); nav.replaceChildren();
     STEPS.forEach((s, i) => {
       const b = mk('button', 'step' + (cur.step === s.id ? ' cur' : '') + (done(cur.L.date, s.id) ? ' done' : '')); b.type = 'button';
-      b.disabled = !unlocked(cur.L.date, i);
-      const t = mk('span'); t.append(mk('b', '', s.en), mk('small', '', done(cur.L.date, s.id) ? `✓ +${s.points} points` : b.disabled ? '🔒 read the story first' : `${s.points} points`));
+      // Once the story is read, the Read tab is locked until the questions are finished (re-read with “📖 Look at the story
+      // again” on the questions page, which keeps the answers on screen).
+      const readLock = s.id === 'read' && done(cur.L.date, 'read') && !done(cur.L.date, 'comp');
+      b.disabled = !unlocked(cur.L.date, i) || readLock;
+      if (readLock) b.title = 'Already read — use “📖 Look at the story again” on the questions page';
+      const t = mk('span'); t.append(mk('b', '', s.en), mk('small', '', readLock ? `✓ +${s.points} · story: use 📖 below` : done(cur.L.date, s.id) ? `✓ +${s.points} points` : b.disabled ? '🔒 read the story first' : `${s.points} points`));
       b.append(mk('span', 'n', done(cur.L.date, s.id) ? '✓' : String(i + 1)), t);
       b.onclick = () => { stopEverything(); cur.step = s.id; renderStep(); };
       nav.appendChild(b);

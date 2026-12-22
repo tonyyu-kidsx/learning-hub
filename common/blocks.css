@@ -17,8 +17,9 @@ html.kx-blocks .stop,html.kx-blocks .plan-item,html.kx-blocks .stat,html.kx-bloc
 html.kx-blocks .streak span{
   background:var(--bk-card)!important;color:var(--bk-ink);border:4px solid var(--bk-ink)!important;border-radius:4px!important;
   box-shadow:inset -4px -4px 0 rgba(0,0,0,.08),0 6px 0 rgba(29,35,48,.28)!important}
-html.kx-blocks .today,html.kx-blocks .passport{border:4px solid var(--bk-ink)!important;border-radius:4px!important;box-shadow:inset -4px -4px 0 rgba(0,0,0,.1),0 6px 0 rgba(29,35,48,.28)!important}
-html.kx-blocks .today{background:#fff6d8!important}
+html.kx-blocks .today:not(.grp),html.kx-blocks .passport{border:4px solid var(--bk-ink)!important;border-radius:4px!important;box-shadow:inset -4px -4px 0 rgba(0,0,0,.1),0 6px 0 rgba(29,35,48,.28)!important}
+html.kx-blocks .today:not(.grp){background:#fff6d8!important}
+html.kx-blocks main .q{border:3px solid var(--bk-ink)!important;border-radius:4px!important;box-shadow:0 4px 0 rgba(29,35,48,.2)!important}
 html.kx-blocks .daybtn{border-radius:2px!important;border:2px solid var(--bk-ink)!important}
 html.kx-blocks button.rec{border-radius:3px!important;border:3px solid var(--bk-ink)!important;font-family:var(--bk-px)}
 html.kx-blocks .modes button{border-radius:2px!important}
