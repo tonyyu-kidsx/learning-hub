@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.5.0",
-  "released": "2026-12-22T22:55:46+08:00",
-  "notes": "Mummy's Video Call: call Mummy directly (no invite needed), ringing with sound on both sides, Apple notifications for incoming calls and 30/15/5/1-minute reminders for planned calls. The app keeps running in the background when its window is closed so calls can still ring (Quit with Cmd-Q).",
+  "version": "1.6.0",
+  "released": "2026-12-22T23:23:51+08:00",
+  "notes": "Mummy's Video Call: share your whole screen or a single window (macOS picker, needs macOS 14+), video calls ready for Agora (works between China and Singapore without VPN), no Google services.",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.5.0/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.0/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "a6cd172e5e8c1357753f50806697b2f7d845738b3da8057e43d59b5b7a8316ee",
-    "size": 534514,
-    "notes": "Mummy's Video Call: call Mummy directly (no invite needed), ringing with sound on both sides, Apple notifications for incoming calls and 30/15/5/1-minute reminders for planned calls. The app keeps running in the background when its window is closed so calls can still ring (Quit with Cmd-Q).",
+    "sha256": "b825757e0ce7742ba7a6f98a0d23390b58e703e2822463c5799086035007854f",
+    "size": 546915,
+    "notes": "Mummy's Video Call: share your whole screen or a single window (macOS picker, needs macOS 14+), video calls ready for Agora (works between China and Singapore without VPN), no Google services.",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261222.231043",
-    "released": "2026-12-22T23:10:43+08:00",
-    "notes": "Video call: camera shown plainly and uncropped; lighter camera picture for a smoother call; sharp, full-resolution screen sharing."
+    "version": "20261222.232351",
+    "released": "2026-12-22T23:23:51+08:00",
+    "notes": "Mummy's Video Call: share your whole screen or a single window (macOS picker, needs macOS 14+), video calls ready for Agora (works between China and Singapore without VPN), no Google services."
   }
 }

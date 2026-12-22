@@ -1,0 +1,1 @@
+Agora Web SDK NG 4.24.10 (npm agora-rtc-sdk-ng, MIT, integrity sha512 checked). Loaded only during a call.
