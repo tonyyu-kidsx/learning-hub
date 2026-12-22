@@ -427,6 +427,8 @@
     C.ui.colors = mk('div', 'colors');
     ['#ff3b6b', '#2f9bff', '#2ec27e', '#ffb020', '#111111'].forEach(c => { const s = mk('button', 'sw'); s.type = 'button'; s.style.background = c; s.setAttribute('aria-label', L('Pen colour', '画笔颜色'));
       s.onclick = () => { C.color = c; paintBar(); }; s.dataset.c = c; C.ui.colors.appendChild(s); });
+    { const er = mk('button', 'sw eraser', '🩹'); er.type = 'button'; er.title = L('Eraser', '橡皮擦'); er.setAttribute('aria-label', L('Eraser', '橡皮擦'));
+      er.textContent = ''; er.append(mk('span', '', L('Eraser', '橡皮擦'))); er.onclick = () => { C.color = 'erase'; paintBar(); }; er.dataset.c = 'erase'; C.ui.colors.appendChild(er); }
     C.ui.clearB = btn(L('🧽 Clear', '🧽 清除'), 'cb', () => { C.strokes = []; redraw(); layout(); C.sig.send({ t: 'clear', from: C.id }); });
     C.ui.leaveB = btn(L('Leave', '挂断'), 'cb leave', leave);
     bar.append(C.ui.micB, C.ui.camB, C.ui.shareB, C.ui.drawB, C.ui.colors, C.ui.clearB, C.ui.leaveB);
@@ -462,6 +464,7 @@
     u.drawB.classList.toggle('on', C.draw);
     u.colors.hidden = u.clearB.hidden = !C.draw;
     [...u.colors.children].forEach(s => s.classList.toggle('on', s.dataset.c === C.color));
+    if (u.cv) u.cv.classList.toggle('erasing', C.draw && C.color === 'erase');
   }
   function toggleMic() { if (C.me.locked) return; C.mic = !C.mic; C.local.getAudioTracks().forEach(t => { t.enabled = C.mic; }); paintBar(); C.sig.send({ t: 'state', from: C.id, mic: C.mic, cam: C.cam }); }
   function toggleCam() { if (C.me.locked) return; C.cam = !C.cam; C.local.getVideoTracks().forEach(t => { t.enabled = C.cam; }); paintBar(); C.sig.send({ t: 'state', from: C.id, mic: C.mic, cam: C.cam }); }
@@ -550,6 +553,7 @@
     if (sharer) { if (u.sv.srcObject !== sharer.s) { u.sv.srcObject = sharer.s; playIt(u.sv); } u.sv.hidden = false; u.top.querySelector('.ctitle').textContent = ZH ? `🖥️ ${sharer.name}正在共享屏幕` : `🖥️ ${sharer.name} ${sharer.me ? 'are' : 'is'} sharing the screen`; }
     else { u.sv.srcObject = null; u.sv.hidden = true; u.top.querySelector('.ctitle').textContent = callTitle(); }
     u.cv.classList.toggle('active', C.draw);
+    u.cv.classList.toggle('erasing', C.draw && C.color === 'erase');
     C.peers.forEach(p => { if (!p.tile) { p.tile = mk('div', 'tile'); const v = mk('video'); v.autoplay = true; v.playsInline = true; p.tile.append(v, mk('div', 'nm', ''), mk('div', 'st', '')); u.tiles.appendChild(p.tile); }
       const v = p.tile.querySelector('video'), s = camStream(p); if (s && v.srcObject !== s) { v.srcObject = s; playIt(v); } paintTile(p); });
     u.tiles.dataset.n = String(C.peers.size + 1);
@@ -585,7 +589,7 @@
     let cur = null, buf = [], sendT = 0;
     const pt = e => { const r = cv.getBoundingClientRect(), a = area(r.width, r.height); return [+((e.clientX - r.left - a.x) / a.w).toFixed(4), +((e.clientY - r.top - a.y) / a.h).toFixed(4)]; };
     const flush = () => { if (!cur || buf.length < 2) return; const s = { c: cur.c, w: cur.w, p: buf.slice() }; C.strokes.push(s); C.sig.send({ t: 'draw', from: C.id, s }); buf = [buf[buf.length - 1]]; };
-    cv.addEventListener('pointerdown', e => { if (!C.draw) return; cv.setPointerCapture(e.pointerId); cur = { c: C.color, w: 4 }; buf = [pt(e)]; });
+    cv.addEventListener('pointerdown', e => { if (!C.draw) return; cv.setPointerCapture(e.pointerId); cur = { c: C.color, w: C.color === 'erase' ? 28 : 4 }; buf = [pt(e)]; });
     cv.addEventListener('pointermove', e => { if (!cur) return; const p = pt(e); const a = buf[buf.length - 1]; buf.push(p); drawStroke({ c: cur.c, w: cur.w, p: [a, p] });
       if (Date.now() - sendT > 70) { sendT = Date.now(); flush(); } });
     const up = () => { flush(); cur = null; buf = []; };
@@ -603,9 +607,12 @@
     const w = Math.round(r.width * devicePixelRatio), h = Math.round(r.height * devicePixelRatio); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; redraw(); } }
   function drawStroke(s) {
     if (!C || !C.ui) return; const cv = C.ui.cv, g = cv.getContext('2d'); if (!cv.width) return;
-    g.strokeStyle = s.c; g.lineWidth = s.w * devicePixelRatio; g.lineCap = g.lineJoin = 'round';
+    const er = s.c === 'erase';
+    g.globalCompositeOperation = er ? 'destination-out' : 'source-over';   // eraser: rub out ink, never the shared screen
+    g.strokeStyle = er ? '#000' : s.c; g.lineWidth = s.w * devicePixelRatio; g.lineCap = g.lineJoin = 'round';
     const a = area(cv.width, cv.height);
     g.beginPath(); s.p.forEach(([x, y], i) => { const X = a.x + x * a.w, Y = a.y + y * a.h; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.stroke();
+    g.globalCompositeOperation = 'source-over';
   }
   function redraw() { if (!C || !C.ui) return; const cv = C.ui.cv; cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); C.strokes.forEach(drawStroke); }
 

@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261222.232351",
-    "released": "2026-12-22T23:23:51+08:00",
-    "notes": "Mummy's Video Call: share your whole screen or a single window (macOS picker, needs macOS 14+), video calls ready for Agora (works between China and Singapore without VPN), no Google services."
+    "version": "20261222.232631",
+    "released": "2026-12-22T23:26:31+08:00",
+    "notes": "Video call drawing: eraser."
   }
 }
