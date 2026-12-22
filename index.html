@@ -83,6 +83,82 @@
   .ok{color:#1f8a5b!important;font-weight:800!important}
   .native-line{text-align:center;color:var(--muted);font-size:13px;font-weight:600;padding:8px 16px 40px}
   .native-line button{all:unset;cursor:pointer;color:var(--violet);font-weight:800;margin-left:8px}
+
+  /* ===== 雅格: Trainer HQ theme (original design — elemental creature-card look) ===== */
+  body.trainer{--tb:#070b18;--tc:#0f1630;--tl:rgba(140,170,255,.16);--tt:#e9eeff;--tm:#93a0c8;background:var(--tb);color:var(--tt)}
+  body.trainer::before{background:
+      radial-gradient(900px 520px at 12% -10%,rgba(0,209,255,.20),transparent 65%),
+      radial-gradient(800px 520px at 100% 10%,rgba(155,92,255,.24),transparent 62%),
+      radial-gradient(700px 500px at 50% 120%,rgba(255,61,127,.16),transparent 60%),
+      linear-gradient(rgba(140,170,255,.05) 1px,transparent 1px) 0 0/34px 34px,
+      linear-gradient(90deg,rgba(140,170,255,.05) 1px,transparent 1px) 0 0/34px 34px,#070b18}
+  body.trainer .home{max-width:1160px}
+  body.trainer .hello,body.trainer .hello-sub{display:none}
+  body.trainer #today{display:none}
+  body.trainer .sync{color:var(--tm)}
+  body.trainer .none{background:var(--tc);border-color:var(--tl);color:var(--tt)}
+  body.trainer .get,body.trainer .native-line{display:none}
+  .tcard{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;padding:24px 26px;border-radius:26px;
+         background:linear-gradient(135deg,rgba(24,34,72,.92),rgba(14,20,44,.92));border:1px solid var(--tl);overflow:hidden;
+         box-shadow:0 30px 80px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06)}
+  .tcard::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+         background:linear-gradient(120deg,#00d1ff,#9b5cff 45%,#ff3d7f);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+         -webkit-mask-composite:xor;mask-composite:exclude;opacity:.75}
+  .tcard::after{content:"";position:absolute;right:-60px;top:-80px;width:280px;height:280px;border-radius:50%;
+         background:radial-gradient(circle,rgba(0,209,255,.22),transparent 65%);pointer-events:none}
+  .temblem{width:96px;height:96px;flex:none;filter:drop-shadow(0 0 18px rgba(0,209,255,.45))}
+  .tkicker{font:800 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:3px;color:#00d1ff;text-transform:uppercase}
+  .tname{font-size:clamp(26px,4.4vw,40px);font-weight:900;letter-spacing:.5px;margin:6px 0 2px;line-height:1.1}
+  .tname small{font-size:.5em;color:var(--tm);font-weight:700;margin-left:8px;letter-spacing:0}
+  .trank{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--tm);font-weight:700;font-size:14px}
+  .trank b{color:var(--tt)}
+  .txp{margin-top:12px;max-width:520px}
+  .txp-top{display:flex;justify-content:space-between;font:700 12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--tm);letter-spacing:.5px}
+  .txp-bar{height:12px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+  .txp-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#00d1ff,#9b5cff,#ff3d7f);box-shadow:0 0 16px rgba(0,209,255,.6);transition:width 1s cubic-bezier(.3,.7,.3,1)}
+  .tstats{display:grid;grid-template-columns:repeat(3,minmax(92px,auto));gap:10px}
+  .tstat{background:rgba(255,255,255,.04);border:1px solid var(--tl);border-radius:16px;padding:10px 14px;text-align:center}
+  .tstat b{display:block;font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+  .tstat span{font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1.5px;color:var(--tm);text-transform:uppercase}
+  .tsec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:30px 2px 0}
+  .tsec h2{margin:0;font:800 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:3px;text-transform:uppercase;color:var(--tm)}
+  .tsec span{color:var(--tm);font-size:13px;font-weight:600}
+  body.trainer .apps{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;margin-top:14px}
+  body.trainer .tile{min-height:236px;border-radius:22px;padding:18px 18px 16px;color:var(--tt);
+        background:linear-gradient(160deg,rgba(26,36,74,.95),rgba(12,17,38,.95));border:1px solid var(--tl);
+        box-shadow:0 18px 40px -24px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05);gap:2px}
+  body.trainer .tile::after{right:auto;left:auto;top:auto;width:auto;height:auto;inset:0;border-radius:inherit;background:
+        radial-gradient(420px 160px at 100% 0,color-mix(in srgb,var(--ty) 28%,transparent),transparent 70%);opacity:.9}
+  body.trainer .tile::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--ty);box-shadow:0 0 18px var(--ty)}
+  body.trainer .tile:hover{transform:translateY(-4px);box-shadow:0 26px 50px -24px color-mix(in srgb,var(--ty) 60%,#000),inset 0 1px 0 rgba(255,255,255,.08);border-color:color-mix(in srgb,var(--ty) 55%,transparent)}
+  body.trainer .tile .e{display:none}
+  body.trainer .tile .n{font-size:21px;line-height:1.2;position:relative;z-index:1}
+  body.trainer .tile .en{font-size:12.5px;color:var(--tm);opacity:1;position:relative;z-index:1}
+  body.trainer .tile .d{font-size:13.5px;color:#c3cbe6;opacity:1;position:relative;z-index:1}
+  body.trainer .tile .pts{display:none}
+  body.trainer .tile .go-pill{position:relative;z-index:1;background:var(--ty);color:#060914;font-weight:900;letter-spacing:1.5px;font-size:13px;padding:8px 16px;box-shadow:0 0 18px color-mix(in srgb,var(--ty) 55%,transparent)}
+  .ttop{display:flex;align-items:center;justify-content:space-between;width:100%;position:relative;z-index:1;margin-bottom:8px}
+  .ttype{display:inline-flex;align-items:center;gap:6px;font:800 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;color:var(--ty);
+        background:color-mix(in srgb,var(--ty) 14%,transparent);border:1px solid color-mix(in srgb,var(--ty) 40%,transparent);border-radius:999px;padding:4px 10px}
+  .tno{font:700 12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--tm)}
+  .torb{position:absolute;right:16px;top:44px;width:74px;height:74px;z-index:1;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--ty) 60%,transparent))}
+  .torb .ic{position:absolute;inset:0;display:grid;place-items:center;font-size:30px}
+  .tile .ttxt{max-width:calc(100% - 86px);display:flex;flex-direction:column;gap:3px;position:relative;z-index:1}
+  .thp{width:100%;margin-top:12px;position:relative;z-index:1}
+  .thp-top{display:flex;justify-content:space-between;font:700 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--tm);letter-spacing:.5px}
+  .thp-top b{color:var(--tt)}
+  .thp-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}
+  .thp-bar i{display:block;height:100%;border-radius:inherit;background:var(--ty);box-shadow:0 0 12px var(--ty);transition:width .9s}
+  .thp.done .thp-top b{color:#5dffa8}
+  .tfoot{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:auto;padding-top:12px;position:relative;z-index:1}
+  .tstatus{font:800 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1.5px;color:var(--tm)}
+  .tstatus.ok{color:#5dffa8}
+  @media (max-width:760px){
+    .tcard{grid-template-columns:auto 1fr;padding:20px}
+    .tstats{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}
+    .temblem{width:72px;height:72px}
+  }
+  @media (prefers-reduced-motion:reduce){.txp-bar i,.thp-bar i{transition:none}}
   @media (max-width:640px){
     .home{padding:18px 14px 40px}
     .tile{min-height:160px;padding:18px}
@@ -109,6 +185,7 @@
   </div>
 
   <section id="homeView" class="home" hidden>
+    <div id="trainer" hidden></div>
     <h1 class="hello" id="hello"></h1>
     <p class="hello-sub" id="helloSub"></p>
     <div class="today" id="today"></div>
@@ -170,11 +247,83 @@
   function showLogin(msg) {
     $('#homeView').hidden = true; $('#loginView').hidden = false;
     $('#err').textContent = msg || '';
+    document.body.classList.remove('trainer'); $('#trainer').hidden = true;
     KXNav.render();
     setTimeout(() => $('#u').focus(), 50);
   }
 
+  /* ---------- 雅格: Trainer HQ (original creature-trainer style; no third-party characters or logos) ---------- */
+  const TYPES = {   // each app gets an elemental "type" for its card colour and badge
+    rbteen: ['⚡', 'ELECTRIC', '#ffd23f'], jcomp: ['🔮', 'PSYCHIC', '#c77dff'], bible: ['✨', 'LIGHT', '#ffb547'],
+    gridteen: ['❄️', 'ICE', '#5ee7ff'], jg2: ['🛡️', 'STEEL', '#9fb4d9'], journal: ['🌿', 'NATURE', '#5dffa8'],
+  };
+  const typeOf = id => TYPES[id] || ['💠', 'ENERGY', '#00d1ff'];
+  // Original trainer emblem: a hexagonal badge with an inner energy core.
+  const EMBLEM = `<svg class="temblem" viewBox="0 0 100 100" aria-hidden="true"><defs>
+    <linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00d1ff"/><stop offset=".55" stop-color="#9b5cff"/><stop offset="1" stop-color="#ff3d7f"/></linearGradient>
+    <radialGradient id="ec"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#9ef3ff"/><stop offset="1" stop-color="#00d1ff" stop-opacity="0"/></radialGradient></defs>
+    <polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="#0c1430" stroke="url(#eg)" stroke-width="4"/>
+    <polygon points="50,18 78,34 78,66 50,82 22,66 22,34" fill="none" stroke="rgba(158,243,255,.35)" stroke-width="1.5"/>
+    <path d="M22 50h18M60 50h18M50 22v14M50 64v14" stroke="rgba(158,243,255,.45)" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="50" cy="50" r="15" fill="url(#ec)"/><circle cx="50" cy="50" r="9" fill="none" stroke="#fff" stroke-width="2"/></svg>`;
+  const orbSvg = col => `<svg viewBox="0 0 74 74" aria-hidden="true"><defs><radialGradient id="o${col.slice(1)}" cx=".35" cy=".3">
+    <stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${col}" stop-opacity=".85"/><stop offset="1" stop-color="${col}" stop-opacity=".12"/></radialGradient></defs>
+    <circle cx="37" cy="37" r="33" fill="url(#o${col.slice(1)})" opacity=".35"/>
+    <circle cx="37" cy="37" r="33" fill="none" stroke="${col}" stroke-width="1.5" stroke-dasharray="6 5" opacity=".8"/>
+    <circle cx="37" cy="37" r="24" fill="rgba(7,11,24,.75)" stroke="${col}" stroke-width="2"/></svg>`;
+  const level = total => { const t = Math.max(0, total); const lv = Math.floor(t / 100) + 1; return { lv, into: t % 100, need: 100 }; };
+  const RANKS = [[1, 'Rookie'], [5, 'Challenger'], [10, 'Ace'], [20, 'Elite'], [35, 'Master'], [50, 'Champion']];
+  const rankOf = lv => RANKS.filter(r => lv >= r[0]).pop()[1];
+  function renderTrainer(kid, st) {
+    const box = $('#trainer'); box.hidden = false;
+    const total = st ? st.total : 0, lv = level(total), p = st && st.apps ? KX.progressOf(st.apps) : { done: 0, total: (kid.apps || []).length, pct: 0 };
+    box.innerHTML = '';
+    const c = mk('div', 'tcard');
+    const em = mk('div'); em.innerHTML = EMBLEM;
+    const mid = mk('div');
+    const h = new Date().getHours();
+    mid.append(mk('div', 'tkicker', `${h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'} · Trainer HQ`));
+    const nm = mk('div', 'tname', kid.display_name.split(' ')[0].toUpperCase()); nm.appendChild(mk('small', '', kid.chinese_name || '')); mid.appendChild(nm);
+    const rk = mk('div', 'trank'); rk.append(mk('span', '', 'Rank '), mk('b', '', rankOf(lv.lv)), mk('span', '', '·'), mk('span', '', 'Level '), mk('b', '', String(lv.lv)),
+      mk('span', '', '·'), mk('span', '', `🔥 ${st && st.streak || 0}-day Star streak`)); mid.appendChild(rk);
+    const xp = mk('div', 'txp'); const xt = mk('div', 'txp-top'); xt.append(mk('span', '', `XP ${total}`), mk('span', '', `${lv.need - lv.into} XP to Level ${lv.lv + 1}`));
+    const xb = mk('div', 'txp-bar'); const xi = mk('i'); xi.style.width = '0%'; xb.appendChild(xi); xp.append(xt, xb); mid.appendChild(xp);
+    requestAnimationFrame(() => requestAnimationFrame(() => { xi.style.width = `${lv.into / lv.need * 100}%`; }));
+    const stats = mk('div', 'tstats');
+    const stat = (v, l) => { const s = mk('div', 'tstat'); s.append(mk('b', '', v), mk('span', '', l)); return s; };
+    stats.append(stat(String(st ? st.today : 0), 'XP today'), stat(`${p.done}/${p.total}`, 'Missions'), stat(`${p.pct}%`, 'Complete'));
+    c.append(em, mid, stats);
+    box.appendChild(c);
+    const sec = mk('div', 'tsec'); sec.append(mk('h2', '', "Today's missions"), mk('span', '', st && st.star_need ? `Star Day: ${st.star_have || 0}/${st.star_need} missions at 4+ XP` : 'Get 4+ XP in each mission'));
+    box.appendChild(sec);
+  }
+  function renderTrainerApps(kid, perApp) {
+    const list = KX.appsFor(kid.username).filter(a => kid.apps.includes(a.id));
+    const box = $('#apps'); box.replaceChildren();
+    list.forEach((a, i) => {
+      const [icon, type, col] = typeOf(a.id);
+      const pts = (perApp && perApp[a.id]) || 0, mx = KX.dailyMax(a.id, kid.settings), done = pts >= KX.RULES.starMin;
+      const b = mk('button', 'tile'); b.type = 'button'; b.style.setProperty('--ty', col);
+      b.setAttribute('aria-label', `${a.name} — ${type.toLowerCase()} mission, ${pts} of ${mx} XP today${done ? ', done' : ''}`);
+      const top = mk('div', 'ttop'); const ty = mk('span', 'ttype'); ty.append(icon, ' ', type); top.append(ty, mk('span', 'tno', `#${String(i + 1).padStart(3, '0')}`));
+      const orb = mk('div', 'torb'); orb.innerHTML = orbSvg(col); orb.appendChild(mk('span', 'ic', a.emoji));
+      const txt = mk('div', 'ttxt'); txt.append(mk('span', 'n', a.name), mk('span', 'en', a.en), mk('span', 'd', a.desc));
+      const hp = mk('div', 'thp' + (done ? ' done' : '')); const ht = mk('div', 'thp-top'); ht.append(mk('span', '', 'XP TODAY'), mk('b', '', `${pts} / ${mx}`));
+      const hb = mk('div', 'thp-bar'); const hi = mk('i'); hi.style.width = '0%'; hb.appendChild(hi); hp.append(ht, hb);
+      requestAnimationFrame(() => requestAnimationFrame(() => { hi.style.width = `${Math.min(100, pts / mx * 100)}%`; }));
+      const ft = mk('div', 'tfoot'); ft.append(mk('span', 'tstatus' + (done ? ' ok' : ''), done ? '✓ MISSION CLEAR' : pts ? `${KX.RULES.starMin - pts} XP TO CLEAR` : 'NOT STARTED'), mk('span', 'go-pill', done ? 'PLAY AGAIN ▸' : 'START ▸'));
+      b.append(top, orb, txt, hp, ft);
+      b.onclick = () => { location.href = a.path; };
+      box.appendChild(b);
+    });
+    $('#none').hidden = list.length > 0;
+  }
+  const isTrainer = kid => (KX.THEMES || {})[kid.username] === 'trainer';
+
   function renderApps(kid, perApp) {
+    document.body.classList.toggle('trainer', isTrainer(kid));
+    if (isTrainer(kid)) { renderTrainerApps(kid, perApp); return; }
+    $('#trainer').hidden = true;
     const list = KX.appsFor(kid.username).filter(a => kid.apps.includes(a.id));
     const box = $('#apps'); box.replaceChildren();
     for (const a of list) {
@@ -201,6 +350,7 @@
       $('#helloSub').textContent = `Hi ${k.display_name.split(' ')[0]}! 今天想先练哪个?`;
       const cached = KX.cachedStatus();
       if (cached && cached.apps) { const per0 = {}; cached.apps.forEach(a => { per0[a.app] = a.points; }); renderApps(k, per0); } else renderApps(k);
+      if (isTrainer(k)) renderTrainer(k, cached);
       if (KX.pending()) await KX.flush();     // upload waiting results first so today's numbers include them
       const fresh = await KX.refreshMe();
       if (!fresh) { showLogin('请重新登录 Please log in again.'); return; }
@@ -208,6 +358,7 @@
       const per = {};
       if (hist) hist.rows.forEach(r => { per[r.app] = (per[r.app] || 0) + r.points; });
       renderApps(fresh.kid, per);
+      if (isTrainer(fresh.kid)) { try { renderTrainer(fresh.kid, await KX.status()); } catch (e) { /* keep the saved one */ } }
       const t = $('#today'); t.replaceChildren();
       if (hist) {
         const c = mk('button', 'tchip'); c.type = 'button';

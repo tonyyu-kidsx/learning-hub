@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261222.075920';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261222.080352';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -102,6 +102,32 @@
   .kxn-phone.now{background:#c62828;color:#fff;border-color:#a11f1f;font-size:15px;padding:7px 12px}
   .kxn-star{all:initial;position:fixed;top:0;left:0;display:block;z-index:2000;pointer-events:none;font:900 30px/1 -apple-system,system-ui,sans-serif;color:#b77900;text-shadow:0 2px 8px rgba(255,183,3,.7);white-space:nowrap}
   .kxn-star small{font-size:20px;margin-left:2px}
+  .kxn-orb{all:initial;position:fixed;top:0;left:0;display:block;z-index:2000;pointer-events:none;width:64px;height:64px;filter:drop-shadow(0 0 14px rgba(0,209,255,.85)) drop-shadow(0 0 28px rgba(155,92,255,.6))}
+  .kxn-orb svg{width:64px;height:64px;display:block;animation:kxspin .8s linear infinite}
+  @keyframes kxspin{to{transform:rotate(360deg)}}
+  .kxn-orb b{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;white-space:nowrap;font:900 15px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;letter-spacing:1px;
+             text-shadow:0 0 8px #00d1ff,0 0 16px #9b5cff}
+  .kxn-spark{all:initial;position:fixed;z-index:1999;width:6px;height:6px;border-radius:50%;pointer-events:none;box-shadow:0 0 8px currentColor}
+  .kxn-burst{all:initial;position:fixed;z-index:1999;width:40px;height:40px;border-radius:50%;pointer-events:none;border:3px solid #00d1ff;box-shadow:0 0 18px #00d1ff,inset 0 0 12px #9b5cff}
+  /* 雅格's dark top bar */
+  .kxn.trainer{background:rgba(8,12,28,.96);color:#e9eeff;border-bottom:1px solid rgba(140,170,255,.18);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  .kxn.trainer .kxn-home,.kxn.trainer .kxn-upd,.kxn.trainer .kxn-out{background:rgba(255,255,255,.06)}
+  .kxn.trainer .kxn-home:hover,.kxn.trainer .kxn-out:hover{background:rgba(255,255,255,.12)}
+  .kxn.trainer .kxn-date{color:#93a0c8}
+  .kxn.trainer .kxn-brand b{background:linear-gradient(135deg,#00d1ff,#9b5cff 55%,#ff3d7f)}
+  .kxn.trainer .kxn-prog{background:rgba(255,255,255,.06)}
+  .kxn.trainer .kxn-pts{background:rgba(255,210,63,.14);color:#ffd23f!important}
+  .kxn.trainer .kxn-tot{background:rgba(93,255,168,.12);color:#7dffbd!important}
+  .kxn.trainer .kxn-stk{background:rgba(255,140,60,.14);color:#ffb37a!important}
+  .kxn.trainer .kx-donut-track{stroke:rgba(255,255,255,.14)}
+  .kxn-sum.trainer{background:#0a1024;border-bottom-color:rgba(140,170,255,.16);color:#c3cbe6}
+  .kxn-sum.trainer .t{color:#e9eeff}
+  .kxn-sum.trainer .grp.today{background:rgba(255,210,63,.10);border-color:rgba(255,210,63,.35)}
+  .kxn-sum.trainer .grp.yest{background:rgba(0,209,255,.08);border-color:rgba(0,209,255,.3)}
+  .kxn-sum.trainer .c{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08);color:#c3cbe6}
+  .kxn-sum.trainer .pos b{color:#5dffa8}.kxn-sum.trainer .neg b{color:#ff7a8a}
+  .kxn-sum.trainer button{color:#7fe3ff}
+  .kxn-phone.trainer:not(.now){background:#0d1430;color:#b9c4ff;border-bottom-color:rgba(140,170,255,.16)}
   .kxn-float{all:initial;position:fixed;top:12px;right:16px;z-index:1999;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:14px;
              background:linear-gradient(135deg,#ffd166,#ffb703);color:#4a3000;box-shadow:0 6px 18px rgba(0,0,0,.18);font:800 15px/1 -apple-system,system-ui,sans-serif;
              opacity:0;transform:translateY(-12px);transition:opacity .25s,transform .25s;pointer-events:none}
@@ -197,8 +223,10 @@
   // Updates are web-only now: the Mac app is a wrapper, so there is never a Mac download to offer.
   function updateBanner() { const old = document.querySelector('.kxu'); if (old) old.remove(); }
 
+  const trainer = () => { const s = KX.session(); return !!s && (KX.THEMES || {})[s.kid.username] === 'trainer'; };
   function render() {
     const s = KX.session();
+    bar.classList.toggle('trainer', trainer());
     const inner = mk('div', 'kxn-in');
     const brand = mk('a', 'kxn-brand'); brand.href = HOME;
     brand.innerHTML = '<b>J&amp;J</b><span>J&amp;J Learning Space</span>';
@@ -342,6 +370,7 @@
       const c = mk('span', 'c neg lost'); c.append('📉 lost ', mk('b', '', sg(lost)));
       const parts = [yy.missed ? `apps not done ${sg(yy.missed)}` : '', yy.deduct ? `Parent ${sg(yy.deduct)}` : ''].filter(Boolean).join(' · ');
       if (parts) c.appendChild(mk('small', '', ` (${parts})`)); c.title = 'Points lost yesterday: −2 for each app not done, plus points Parent took away'; return c; };
+    sumEl.classList.toggle('trainer', trainer());
     const inner = mk('div', 'kxn-sum-in');
     const today = mk('div', 'grp today'); today.appendChild(mk('span', 't', 'Today from Parent:'));
     const tc = [chip('🎁', 'added', pt.reward || 0), chip('➖', 'deducted', pt.deduct || 0), chip('💵', 'spent', pt.redeem || 0)].filter(Boolean);
@@ -388,11 +417,23 @@
       const hit = rb.width && rb.bottom > 4 && rb.top < innerHeight ? document.elementFromPoint(rb.left + rb.width / 2, rb.top + rb.height / 2) : null;
       const float = !(hit && ptsBtn.contains(hit)) ? floatScore() : null;
       const to = (float ? float.el : ptsBtn).getBoundingClientRect();
-      const star = mk('div', 'kxn-star'); star.textContent = '⭐'; star.appendChild(mk('small', '', `+${points}`));
+      const T = trainer();
+      const star = T ? mk('div', 'kxn-orb') : mk('div', 'kxn-star');
+      if (T) { star.innerHTML = ORB_SVG; star.appendChild(mk('b', '', `+${points} XP`)); }
+      else { star.textContent = '⭐'; star.appendChild(mk('small', '', `+${points}`)); }
       document.body.appendChild(star);
+      let trail = null;
+      if (T && !reduced()) trail = setInterval(() => {     // spark trail behind the orb
+        const r = star.getBoundingClientRect(); if (!r.width) return;
+        const sp = mk('i', 'kxn-spark'); sp.style.left = `${r.left + 22 + (Math.random() * 16 - 8)}px`; sp.style.top = `${r.top + 22 + (Math.random() * 16 - 8)}px`;
+        sp.style.background = SPARK[Math.floor(Math.random() * SPARK.length)]; document.body.appendChild(sp);
+        sp.animate([{ transform: 'scale(1)', opacity: .95 }, { transform: `translate(${Math.random() * 30 - 15}px,${Math.random() * 30 - 5}px) scale(0)`, opacity: 0 }], { duration: 600, easing: 'ease-out' }).onfinish = () => sp.remove();
+      }, 35);
       const sx = innerWidth / 2 - 30, sy = innerHeight / 2 - 20, ex = to.left + 8, ey = to.top + 6;
       flying++;
       const done = () => {
+        if (trail) clearInterval(trail);
+        if (T && !reduced()) burst(to.left + 10, to.top + 10);
         star.remove(); flying = Math.max(0, flying - 1);
         const t = (lastPts || 0) + points, tt = (lastTot || 0) + points;
         if (float) { countTo(float.n, lastPts || 0, t); bump(float.el); float.hide(); }
@@ -401,6 +442,17 @@
         setTimeout(refreshPoints, 1500);
       };
       if (reduced() || !star.animate) { done(); return; }
+      if (T) {   // charge up in the middle, then dash to the score in an arc
+        const a2 = star.animate([
+          { transform: `translate(${sx}px,${sy}px) scale(.2)`, opacity: 0 },
+          { transform: `translate(${sx}px,${sy}px) scale(1.5)`, opacity: 1, offset: .22 },
+          { transform: `translate(${sx}px,${sy}px) scale(1.15)`, opacity: 1, offset: .38 },
+          { transform: `translate(${(sx + ex) / 2 + 80}px,${Math.min(sy, ey) - 90}px) scale(.95)`, opacity: 1, offset: .7 },
+          { transform: `translate(${ex - 12}px,${ey - 12}px) scale(.45)`, opacity: .95 },
+        ], { duration: 1500, easing: 'cubic-bezier(.55,.05,.35,1)' });
+        a2.onfinish = done;
+        return;
+      }
       const a = star.animate([
         { transform: `translate(${sx}px,${sy}px) scale(.4)`, opacity: 0 },
         { transform: `translate(${sx}px,${sy - 40}px) scale(1.6)`, opacity: 1, offset: .25 },
@@ -410,6 +462,24 @@
       a.onfinish = done;
     };
     if (lastPts == null) refreshPoints().then(go); else go();
+  }
+
+  /* 雅格's energy orb (original design): a glowing core with a spinning ring; a ring burst where it lands. */
+  const SPARK = ['#00d1ff', '#9b5cff', '#ff3d7f', '#ffd23f', '#ffffff'];
+  const ORB_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs>
+    <radialGradient id="kxo" cx=".38" cy=".32"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#9ef3ff"/><stop offset=".7" stop-color="#00a8ff"/><stop offset="1" stop-color="#5b2bd6"/></radialGradient>
+    <linearGradient id="kxr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00d1ff"/><stop offset=".5" stop-color="#9b5cff"/><stop offset="1" stop-color="#ff3d7f"/></linearGradient></defs>
+    <circle cx="32" cy="32" r="30" fill="none" stroke="url(#kxr)" stroke-width="2.5" stroke-dasharray="10 6"/>
+    <circle cx="32" cy="32" r="21" fill="url(#kxo)"/>
+    <path d="M32 18 L36 29 L47 32 L36 35 L32 46 L28 35 L17 32 L28 29 Z" fill="#fff" opacity=".9"/></svg>`;
+  function burst(x, y) {
+    const ring = mk('i', 'kxn-burst'); ring.style.left = `${x}px`; ring.style.top = `${y}px`; document.body.appendChild(ring);
+    ring.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(2.6)', opacity: 0 }], { duration: 650, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => ring.remove();
+    for (let i = 0; i < 14; i++) {
+      const sp = mk('i', 'kxn-spark'); sp.style.left = `${x}px`; sp.style.top = `${y}px`; sp.style.background = SPARK[i % SPARK.length]; document.body.appendChild(sp);
+      const ang = i / 14 * Math.PI * 2, d = 34 + Math.random() * 26;
+      sp.animate([{ transform: 'translate(0,0) scale(1.2)', opacity: 1 }, { transform: `translate(${Math.cos(ang) * d}px,${Math.sin(ang) * d}px) scale(0)`, opacity: 0 }], { duration: 700, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => sp.remove();
+    }
   }
 
   /** A small fixed "⭐ today" score at the top right, shown only while a star lands and the top bar is out of sight. */
@@ -435,7 +505,7 @@
     if (!phone) { phone = mk('div', 'kxn-phone'); phone.setAttribute('role', 'note'); bar.after(phone); }
     const d = new Date(), now = d.getHours() * 60 + d.getMinutes();
     const cur = slots.find(([a, b]) => mins(a) <= mins(b) ? now >= mins(a) && now < mins(b) : now >= mins(a) || now < mins(b));
-    phone.classList.toggle('now', !!cur);
+    phone.classList.toggle('now', !!cur); phone.classList.toggle('trainer', trainer());
     phone.textContent = cur ? `📵 NO PHONE TIME now — until ${ampm(cur[1])}. Please hand in your phone.`
       : `📵 Daily NO PHONE time: ${slots.map(([a, b]) => `${ampm(a)} – ${ampm(b)}`).join(' and ')}`;
   }

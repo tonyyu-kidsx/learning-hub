@@ -77,6 +77,8 @@
     ],
   };
   const JOURNAL_MIN = { jacobgao: 80, joshuagao: 30 };
+  /** Look of the home page and the points effect per child ('trainer' = 雅格's creature-trainer theme, original artwork). */
+  const THEMES = { jacobgao: 'trainer' };
   /** Daily no-phone times (24-hour clock) shown in the top bar. */
   const NO_PHONE = { jacobgao: [['14:00', '17:15'], ['21:50', '07:00']] };
   /** What parents can add or take away on the parent page. */
@@ -399,7 +401,7 @@
   const OUTBOX = 'kx-outbox-v1';
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, appsFor, progressOf, donut, dailyMax, RULES, JOURNAL_MIN, NO_PHONE, ADJUST, countWords,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, appsFor, progressOf, donut, dailyMax, THEMES, RULES, JOURNAL_MIN, NO_PHONE, ADJUST, countWords,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },
