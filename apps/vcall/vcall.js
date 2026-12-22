@@ -344,7 +344,7 @@
   function callTitle() { return /^Call from /.test(C.invite.title) ? L('📞 Call with Mummy', '📞 视频通话') : `📞 ${C.invite.title}`; }
   function helloMsg(to) {
     return { t: 'hello', from: C.id, to, name: C.me.name, host: C.me.host, locked: C.me.locked, mic: C.mic, cam: C.cam, screen: C.screen ? (C.relay ? 'relay' : C.screen.id) : null,
-      relay: !!C.relay };
+      relay: !!C.relay, shareAt: C.screen ? C.screenAt : null };
   }
   function bye() { if (C && C.sig) C.sig.send({ t: 'bye', from: C.id }); }
 
@@ -393,7 +393,8 @@
     if (m.t === 'hello') {
       const known = C.peers.has(m.from), user = String(m.from).split('-')[0];
       if (!known) C.peers.forEach(p => { if (p.id !== m.from && p.id.split('-')[0] === user) dropPeer(p.id); });   // the same person came back (reload / reconnect)
-      peer(m.from, { name: m.name, host: m.host, locked: m.locked, mic: m.mic, cam: m.cam, screen: m.screen || null });
+      peer(m.from, { name: m.name, host: m.host, locked: m.locked, mic: m.mic, cam: m.cam, screen: m.screen || null, shareAt: m.shareAt || null });
+      if (m.screen) yieldShare(m);
       if (m.relay && !C.relay) relayOn('remote');
       if (ringer) ringStop(false);   // the person we called is here
       if (!known) C.sig.send(helloMsg(m.from));
@@ -418,7 +419,7 @@
       if (!p.pc.remoteDescription) { p.pending.push(m.c); return; }   // arrived before the offer/answer: keep it for later
       try { await p.pc.addIceCandidate(m.c); } catch (e) { if (!p.ignore) console.warn(e); }
     } else if (m.t === 'state') { Object.assign(p.info, { mic: m.mic, cam: m.cam }); paintTile(p); }
-    else if (m.t === 'share') { p.info.screen = m.screen || null; layout(); }
+    else if (m.t === 'share') { p.info.screen = m.screen || null; p.info.shareAt = m.screen ? (m.at || Date.now()) : null; if (m.screen) yieldShare(m); layout(); }
     else if (m.t === 'draw') { const first = !C.strokes.length; C.strokes.push(m.s); if (first) layout(); else drawStroke(m.s); }
     else if (m.t === 'strokes') { if (!C.strokes.length) { C.strokes = m.s || []; layout(); redraw(); } }
     else if (m.t === 'clear') { C.strokes = []; redraw(); layout(); }
@@ -503,12 +504,12 @@
         selfBrowserSurface: 'exclude', surfaceSwitching: 'include', monitorTypeSurfaces: 'include', preferCurrentTab: false }); } catch (e) { return; }
     }
     if (!s || !C) return;
-    C.screen = s;
+    C.screen = s; C.screenAt = Date.now();
     const vt = s.getVideoTracks()[0];
     vt.onended = stopShare;
     try { vt.contentHint = 'detail'; } catch (e) { /* old browser */ }
     if (!C.relay) C.peers.forEach(p => p.pc && s.getTracks().forEach(t => tune(p.pc.addTrack(t, s), true)));
-    C.sig.send({ t: 'share', from: C.id, screen: C.relay ? 'relay' : s.id });
+    C.sig.send({ t: 'share', from: C.id, screen: C.relay ? 'relay' : s.id, at: C.screenAt });
     paintBar(); layout();
   }
   /** Mac app (1.6+): the macOS screen picker (ScreenCaptureKit) chooses a display or a window; the app sends the
@@ -553,6 +554,17 @@
     })();
     return st;
   }
+  /** Someone else started sharing after me: stop mine so everybody sees the newest screen. */
+  function yieldShare(m) {
+    if (!C || !C.screen) return;
+    const theirs = m.at || m.shareAt || 0, mine = C.screenAt || 0;
+    if (theirs > mine || (theirs === mine && m.from > C.id)) {
+      stopShare();
+      const p = C.peers.get(m.from), who = p ? (p.info.host && !ZH ? 'Mummy' : p.info.name) : '';
+      const n = mk('div', 'ctoast', L(`${who} started sharing — your sharing stopped.`, `${who}开始共享屏幕了,你的共享已自动停止。`));
+      callEl.appendChild(n); setTimeout(() => n.remove(), 4500);
+    }
+  }
   function stopShare() {
     if (!C || !C.screen) return;
     const tr = C.screen.getTracks(); tr.forEach(t => t.stop());
@@ -579,7 +591,10 @@
   }
   function layout() {
     if (!C || !C.ui) return;
-    const sharer = C.screen ? { me: true, s: C.screen, name: L('You', '你') } : [...C.peers.values()].map(p => scrStream(p) ? { s: scrStream(p), name: p.info.name } : null).find(Boolean);
+    // only one screen at a time: the newest share is the one everybody sees
+    const cands = [...C.peers.values()].map(p => scrStream(p) ? { s: scrStream(p), name: p.info.host && !ZH ? 'Mummy' : p.info.name, at: p.info.shareAt || 0 } : null).filter(Boolean);
+    if (C.screen) cands.push({ me: true, s: C.screen, name: L('You', '你'), at: C.screenAt || 0 });
+    const sharer = cands.sort((a, b) => b.at - a.at)[0];
     const u = C.ui;
     const showStage = !!sharer || C.draw || C.strokes.length > 0;   // drawings stay visible for everyone until cleared
     callEl.classList.toggle('staged', showStage);

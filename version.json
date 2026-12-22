@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261223.000643",
-    "released": "2026-12-23T00:06:43+08:00",
-    "notes": "Mummy's Video Call: Share screen goes straight to the whole screen (no 'what to share' box)."
+    "version": "20261223.001024",
+    "released": "2026-12-23T00:10:24+08:00",
+    "notes": "Mummy's Video Call: when someone starts sharing while another person is sharing, the earlier share stops by itself and everyone sees the newest screen; faces stay visible under the shared screen."
   }
 }
