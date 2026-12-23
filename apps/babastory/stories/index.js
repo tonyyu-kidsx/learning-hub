@@ -344,8 +344,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "一只猫和小麻雀从小做邻居，一天林子里飞来另一只麻雀，事情起了变化。",
-      "secs": 176,
-      "chars": 498
+      "secs": 163,
+      "chars": 481
      }
     ]
    },
@@ -363,8 +363,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "一只小青蛙看到高大的公牛，羡慕得不得了，拼命鼓气想变得和牛一样大。",
-      "secs": 88,
-      "chars": 252
+      "secs": 81,
+      "chars": 235
      }
     ]
    },
@@ -401,8 +401,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "城里的老鼠请田鼠到家里吃一顿丰盛的大餐，可是吃得正香时出了状况。",
-      "secs": 79,
-      "chars": 240
+      "secs": 73,
+      "chars": 223
      }
     ]
    },
@@ -420,8 +420,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "天神朱庇特让动物们说说对自己长相满不满意，猴子、熊和大象都发了言。",
-      "secs": 163,
-      "chars": 545
+      "secs": 156,
+      "chars": 528
      }
     ]
    },
@@ -439,8 +439,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "两头骡子一起赶路，一头驮着粮食，一头驮着银两，路上遇到了强盗。",
-      "secs": 85,
-      "chars": 249
+      "secs": 78,
+      "chars": 232
      }
     ]
    },
@@ -458,8 +458,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "知了唱了一整个夏天，秋风吹来时肚子饿了，只好去找蚂蚁借粮食。",
-      "secs": 83,
-      "chars": 247
+      "secs": 76,
+      "chars": 230
      }
     ]
    },
@@ -477,8 +477,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "两头公牛为了地盘打架，池塘里的一只青蛙却唉声叹气，担心起来。",
-      "secs": 93,
-      "chars": 302
+      "secs": 86,
+      "chars": 285
      }
     ]
    },
@@ -496,8 +496,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "狼说自己丢了东西，怀疑是邻居狐狸偷的，就把狐狸告到猴子法官那里。",
-      "secs": 83,
-      "chars": 257
+      "secs": 76,
+      "chars": 240
      }
     ]
    },
@@ -515,8 +515,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "一只公鸡扒土找吃的，扒出了一颗亮亮的珍珠，它拿去给了宝石匠。",
-      "secs": 60,
-      "chars": 185
+      "secs": 53,
+      "chars": 168
      }
     ]
    },
@@ -534,8 +534,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "一只狐狸跑到树下，说动物们和平了，要老公鸡下来和它拥抱。",
-      "secs": 126,
-      "chars": 411
+      "secs": 118,
+      "chars": 394
      }
     ]
    },
@@ -971,8 +971,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "一只白鹭在河边散步，看到鱼却挑三拣四不肯吃，它最后吃到了什么？",
-      "secs": 139,
-      "chars": 376
+      "secs": 128,
+      "chars": 356
      }
     ]
    },
@@ -1085,8 +1085,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "修鞋匠从早唱到晚，吵得有钱的邻居银行家睡不着，银行家想出了一个办法。",
-      "secs": 209,
-      "chars": 622
+      "secs": 198,
+      "chars": 604
      }
     ]
    },
@@ -1161,8 +1161,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "村民加罗觉得大南瓜长在细藤上、小橡子长在大橡树上，是上帝安排错了。",
-      "secs": 169,
-      "chars": 451
+      "secs": 158,
+      "chars": 433
      }
     ]
    },
@@ -1199,8 +1199,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "一个不幸的人天天呼唤死神来帮他，有一天，死神真的来敲门了。",
-      "secs": 83,
-      "chars": 213
+      "secs": 75,
+      "chars": 195
      }
     ]
    },
@@ -1237,8 +1237,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "一只乌龟在家待烦了，想去远方看看，两只野鸭想出办法带它飞上天。",
-      "secs": 174,
-      "chars": 509
+      "secs": 162,
+      "chars": 491
      }
     ]
    },
@@ -1515,8 +1515,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "乌鸦得到一小块乳酪，一只狡猾的狐狸走过来，对它说了一大堆好听的话。",
-      "secs": 194,
-      "chars": 467
+      "secs": 170,
+      "chars": 448
      }
     ]
    },
@@ -3726,8 +3726,8 @@ window.BABASTORY_LIBRARY = [
       "part": 1,
       "parts": 1,
       "summary": "小公主的金球掉进井里，一只青蛙帮她捞上来，可它要公主答应做它的朋友。",
-      "secs": 579,
-      "chars": 2270
+      "secs": 562,
+      "chars": 2238
      }
     ]
    },

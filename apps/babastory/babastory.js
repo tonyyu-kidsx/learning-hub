@@ -336,7 +336,7 @@
     if (w.p !== prevP) { if (prevP) prevP.classList.remove('cur'); w.p.classList.add('cur'); }
     if (Date.now() - userScrollAt > 5000) {
       const r = w.el.getBoundingClientRect(), H = innerHeight;
-      if (r.top < 110 || r.bottom > H - 230) scrollBy({ top: r.top - H * 0.36, behavior: 'smooth' });
+      if (r.top < 110 || r.bottom > H - 130) scrollBy({ top: r.top - H * 0.36, behavior: 'smooth' });
     }
   }
   ['wheel', 'touchmove'].forEach(ev => addEventListener(ev, () => { userScrollAt = Date.now(); }, { passive: true }));

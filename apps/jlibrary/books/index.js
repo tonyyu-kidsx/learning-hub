@@ -112,6 +112,138 @@ window.JLIB = [
   ]
  },
  {
+  "id": "crusoe",
+  "title": "Robinson Crusoe",
+  "author": "Daniel Defoe",
+  "year": 1719,
+  "reader": "Mark Smith (LibriVox)",
+  "tone": "#b8692e",
+  "blurb": "After a shipwreck, one man must build a whole life alone on an island. Then he finds a footprint in the sand.",
+  "words": 120687,
+  "sections": [
+   {
+    "n": 1,
+    "chapters": [
+     {
+      "n": 1,
+      "title": "Start in Life",
+      "secs": 1833
+     },
+     {
+      "n": 2,
+      "title": "Slavery and Escape",
+      "secs": 1691
+     },
+     {
+      "n": 3,
+      "title": "Wrecked on a Desert Island",
+      "secs": 2530
+     },
+     {
+      "n": 4,
+      "title": "First Weeks on the Island",
+      "secs": 2964
+     },
+     {
+      "n": 5,
+      "title": "Builds a House—the Journal",
+      "secs": 1839
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "chapters": [
+     {
+      "n": 6,
+      "title": "Ill and Conscience-stricken",
+      "secs": 1946
+     },
+     {
+      "n": 7,
+      "title": "Agricultural Experience",
+      "secs": 1262
+     },
+     {
+      "n": 8,
+      "title": "Surveys His Position",
+      "secs": 1443
+     },
+     {
+      "n": 9,
+      "title": "A Boat",
+      "secs": 2294
+     },
+     {
+      "n": 10,
+      "title": "Tames Goats",
+      "secs": 1609
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "chapters": [
+     {
+      "n": 11,
+      "title": "Finds Print of Man’s Foot on the Sand",
+      "secs": 1877
+     },
+     {
+      "n": 12,
+      "title": "A Cave Retreat",
+      "secs": 2422
+     },
+     {
+      "n": 13,
+      "title": "Wreck of a Spanish Ship",
+      "secs": 1853
+     },
+     {
+      "n": 14,
+      "title": "A Dream Realised",
+      "secs": 2268
+     },
+     {
+      "n": 15,
+      "title": "Friday’s Education",
+      "secs": 2142
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "chapters": [
+     {
+      "n": 16,
+      "title": "Rescue of Prisoners from Cannibals",
+      "secs": 2298
+     },
+     {
+      "n": 17,
+      "title": "Visit of Mutineers",
+      "secs": 2137
+     },
+     {
+      "n": 18,
+      "title": "The Ship Recovered",
+      "secs": 2253
+     },
+     {
+      "n": 19,
+      "title": "Return to England",
+      "secs": 2043
+     },
+     {
+      "n": 20,
+      "title": "Fight between Friday and a Bear",
+      "secs": 1672
+     }
+    ]
+   }
+  ]
+ },
+ {
   "id": "alice",
   "title": "Alice’s Adventures in Wonderland",
   "author": "Lewis Carroll",
@@ -188,6 +320,223 @@ window.JLIB = [
       "n": 12,
       "title": "Alice’s Evidence",
       "secs": 703
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tom",
+  "title": "The Adventures of Tom Sawyer",
+  "author": "Mark Twain",
+  "year": 1876,
+  "reader": "John Greenman (LibriVox)",
+  "tone": "#2f7d5b",
+  "blurb": "Tom would rather be a pirate than a schoolboy. One night in a graveyard, a game turns into real danger.",
+  "words": 69845,
+  "sections": [
+   {
+    "n": 1,
+    "chapters": [
+     {
+      "n": 1,
+      "title": "",
+      "secs": 809
+     },
+     {
+      "n": 2,
+      "title": "",
+      "secs": 697
+     },
+     {
+      "n": 3,
+      "title": "",
+      "secs": 768
+     },
+     {
+      "n": 4,
+      "title": "",
+      "secs": 1192
+     },
+     {
+      "n": 5,
+      "title": "",
+      "secs": 669
+     },
+     {
+      "n": 6,
+      "title": "",
+      "secs": 1221
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "chapters": [
+     {
+      "n": 7,
+      "title": "",
+      "secs": 633
+     },
+     {
+      "n": 8,
+      "title": "",
+      "secs": 621
+     },
+     {
+      "n": 9,
+      "title": "",
+      "secs": 717
+     },
+     {
+      "n": 10,
+      "title": "",
+      "secs": 672
+     },
+     {
+      "n": 11,
+      "title": "",
+      "secs": 519
+     },
+     {
+      "n": 12,
+      "title": "",
+      "secs": 601
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "chapters": [
+     {
+      "n": 13,
+      "title": "",
+      "secs": 830
+     },
+     {
+      "n": 14,
+      "title": "",
+      "secs": 707
+     },
+     {
+      "n": 15,
+      "title": "",
+      "secs": 551
+     },
+     {
+      "n": 16,
+      "title": "",
+      "secs": 1059
+     },
+     {
+      "n": 17,
+      "title": "",
+      "secs": 405
+     },
+     {
+      "n": 18,
+      "title": "",
+      "secs": 940
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "chapters": [
+     {
+      "n": 19,
+      "title": "",
+      "secs": 241
+     },
+     {
+      "n": 20,
+      "title": "",
+      "secs": 536
+     },
+     {
+      "n": 21,
+      "title": "",
+      "secs": 827
+     },
+     {
+      "n": 22,
+      "title": "",
+      "secs": 353
+     },
+     {
+      "n": 23,
+      "title": "",
+      "secs": 687
+     },
+     {
+      "n": 24,
+      "title": "",
+      "secs": 146
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "chapters": [
+     {
+      "n": 25,
+      "title": "",
+      "secs": 707
+     },
+     {
+      "n": 26,
+      "title": "",
+      "secs": 885
+     },
+     {
+      "n": 27,
+      "title": "",
+      "secs": 324
+     },
+     {
+      "n": 28,
+      "title": "",
+      "secs": 346
+     },
+     {
+      "n": 29,
+      "title": "",
+      "secs": 870
+     },
+     {
+      "n": 30,
+      "title": "",
+      "secs": 1003
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "chapters": [
+     {
+      "n": 31,
+      "title": "",
+      "secs": 1035
+     },
+     {
+      "n": 32,
+      "title": "",
+      "secs": 339
+     },
+     {
+      "n": 33,
+      "title": "",
+      "secs": 1079
+     },
+     {
+      "n": 34,
+      "title": "",
+      "secs": 289
+     },
+     {
+      "n": 35,
+      "title": "",
+      "secs": 636
      }
     ]
    }
@@ -767,6 +1116,388 @@ window.JLIB = [
       "n": 49,
       "title": "My Last Home",
       "secs": 371
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "island",
+  "title": "The Mysterious Island",
+  "author": "Jules Verne",
+  "year": 1874,
+  "reader": "Mark Smith (LibriVox)",
+  "tone": "#0f6d78",
+  "blurb": "Five castaways and a dog fall from a balloon onto an unknown island. Someone unseen seems to be helping them.",
+  "words": 193610,
+  "sections": [
+   {
+    "n": 1,
+    "chapters": [
+     {
+      "n": 1,
+      "title": "",
+      "secs": 917
+     },
+     {
+      "n": 2,
+      "title": "",
+      "secs": 1287
+     },
+     {
+      "n": 3,
+      "title": "",
+      "secs": 1030
+     },
+     {
+      "n": 4,
+      "title": "",
+      "secs": 1192
+     },
+     {
+      "n": 5,
+      "title": "",
+      "secs": 1059
+     },
+     {
+      "n": 6,
+      "title": "",
+      "secs": 1115
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "chapters": [
+     {
+      "n": 7,
+      "title": "",
+      "secs": 1152
+     },
+     {
+      "n": 8,
+      "title": "",
+      "secs": 1140
+     },
+     {
+      "n": 9,
+      "title": "",
+      "secs": 1278
+     },
+     {
+      "n": 10,
+      "title": "",
+      "secs": 1247
+     },
+     {
+      "n": 11,
+      "title": "",
+      "secs": 1410
+     },
+     {
+      "n": 12,
+      "title": "",
+      "secs": 1255
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "chapters": [
+     {
+      "n": 13,
+      "title": "",
+      "secs": 1431
+     },
+     {
+      "n": 14,
+      "title": "",
+      "secs": 1209
+     },
+     {
+      "n": 15,
+      "title": "",
+      "secs": 1097
+     },
+     {
+      "n": 16,
+      "title": "",
+      "secs": 1112
+     },
+     {
+      "n": 17,
+      "title": "",
+      "secs": 1288
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "chapters": [
+     {
+      "n": 18,
+      "title": "",
+      "secs": 1097
+     },
+     {
+      "n": 19,
+      "title": "",
+      "secs": 1166
+     },
+     {
+      "n": 20,
+      "title": "",
+      "secs": 1030
+     },
+     {
+      "n": 21,
+      "title": "",
+      "secs": 1212
+     },
+     {
+      "n": 22,
+      "title": "",
+      "secs": 1583
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "chapters": [
+     {
+      "n": 23,
+      "title": "",
+      "secs": 1171
+     },
+     {
+      "n": 24,
+      "title": "",
+      "secs": 1189
+     },
+     {
+      "n": 25,
+      "title": "",
+      "secs": 1285
+     },
+     {
+      "n": 26,
+      "title": "",
+      "secs": 1067
+     },
+     {
+      "n": 27,
+      "title": "",
+      "secs": 1279
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "chapters": [
+     {
+      "n": 28,
+      "title": "",
+      "secs": 1179
+     },
+     {
+      "n": 29,
+      "title": "",
+      "secs": 1222
+     },
+     {
+      "n": 30,
+      "title": "",
+      "secs": 1226
+     },
+     {
+      "n": 31,
+      "title": "",
+      "secs": 1127
+     },
+     {
+      "n": 32,
+      "title": "",
+      "secs": 1129
+     }
+    ]
+   },
+   {
+    "n": 7,
+    "chapters": [
+     {
+      "n": 33,
+      "title": "",
+      "secs": 1423
+     },
+     {
+      "n": 34,
+      "title": "",
+      "secs": 1627
+     },
+     {
+      "n": 35,
+      "title": "",
+      "secs": 1201
+     },
+     {
+      "n": 36,
+      "title": "",
+      "secs": 1356
+     },
+     {
+      "n": 37,
+      "title": "",
+      "secs": 1090
+     }
+    ]
+   },
+   {
+    "n": 8,
+    "chapters": [
+     {
+      "n": 38,
+      "title": "",
+      "secs": 1503
+     },
+     {
+      "n": 39,
+      "title": "",
+      "secs": 1484
+     },
+     {
+      "n": 40,
+      "title": "",
+      "secs": 1340
+     },
+     {
+      "n": 41,
+      "title": "",
+      "secs": 1195
+     },
+     {
+      "n": 42,
+      "title": "",
+      "secs": 1382
+     }
+    ]
+   },
+   {
+    "n": 9,
+    "chapters": [
+     {
+      "n": 43,
+      "title": "",
+      "secs": 1429
+     },
+     {
+      "n": 44,
+      "title": "",
+      "secs": 1289
+     },
+     {
+      "n": 45,
+      "title": "",
+      "secs": 1530
+     },
+     {
+      "n": 46,
+      "title": "",
+      "secs": 1426
+     },
+     {
+      "n": 47,
+      "title": "",
+      "secs": 1157
+     }
+    ]
+   },
+   {
+    "n": 10,
+    "chapters": [
+     {
+      "n": 48,
+      "title": "",
+      "secs": 1239
+     },
+     {
+      "n": 49,
+      "title": "",
+      "secs": 1062
+     },
+     {
+      "n": 50,
+      "title": "",
+      "secs": 577
+     },
+     {
+      "n": 51,
+      "title": "",
+      "secs": 1188
+     },
+     {
+      "n": 52,
+      "title": "",
+      "secs": 1009
+     }
+    ]
+   },
+   {
+    "n": 11,
+    "chapters": [
+     {
+      "n": 53,
+      "title": "",
+      "secs": 1222
+     },
+     {
+      "n": 54,
+      "title": "",
+      "secs": 1213
+     },
+     {
+      "n": 55,
+      "title": "",
+      "secs": 1443
+     },
+     {
+      "n": 56,
+      "title": "",
+      "secs": 1312
+     },
+     {
+      "n": 57,
+      "title": "",
+      "secs": 1604
+     }
+    ]
+   },
+   {
+    "n": 12,
+    "chapters": [
+     {
+      "n": 58,
+      "title": "",
+      "secs": 1315
+     },
+     {
+      "n": 59,
+      "title": "",
+      "secs": 1139
+     },
+     {
+      "n": 60,
+      "title": "",
+      "secs": 1826
+     },
+     {
+      "n": 61,
+      "title": "",
+      "secs": 1640
+     },
+     {
+      "n": 62,
+      "title": "",
+      "secs": 714
      }
     ]
    }
