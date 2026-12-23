@@ -6,11 +6,11 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261223.213613';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261223.233815';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
-  const APP_EN = { pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
+  const APP_EN = { pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
 
   const css = `
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
@@ -720,6 +720,7 @@
     if (r.app === 'reading') return [d.stepName, d.title && `“${d.title}”`, d.date].filter(Boolean).join(' · ');
     if (r.app === 'jg2') return d.summary || '';
     if (r.app === 'kmgeo') return d.summary || '';
+    if (r.app === 'babastory') return d.summary || '';
     if (r.app === 'joshcomp') return [d.stepName, d.title && `“${d.title}”`, d.tries > 1 ? `${d.tries} tries` : '', d.date].filter(Boolean).join(' · ');
     if (r.app === 'kmexam') return d.summary || '';
     if (r.app === 'gridteen' || r.app === 'dropkid') return d.summary || '';

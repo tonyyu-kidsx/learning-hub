@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#1b2340">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="J&amp;J">
+<link rel="icon" type="image/png" href="../../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<title>爸爸讲故事</title>
+<link rel="stylesheet" href="babastory.css">
+</head>
+<body>
+<div id="demo" class="demo" hidden>演示模式 — 数据只保存在这个浏览器里。</div>
+
+<!-- 书架 -->
+<main id="library" hidden>
+  <header class="hero">
+    <div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="moon"></span></div>
+    <div class="hero-in">
+      <div>
+        <p class="kicker">爸爸讲故事</p>
+        <h1 id="hello">孔明，今天想听哪个故事？</h1>
+        <p class="lead">挑一个故事，闭上眼睛也可以听。听完回答 4 个小问题，就能把这个故事收进你的书架。</p>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <nav class="cats" id="cats" aria-label="故事分类"></nav>
+  </header>
+  <section class="shelf wrap">
+    <div class="shelf-head">
+      <div><h2 id="catName"></h2><p class="muted" id="catSub"></p></div>
+      <p class="rules">🎧 听完一个新故事 <b>+1</b> · ✅ 4 道题全对 <b>+4</b></p>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<!-- 一个故事 -->
+<main id="story" hidden>
+  <div class="story-hero" id="storyHero">
+    <div class="wrap story-in">
+      <button class="back" id="backLib" type="button">‹ 书架</button>
+      <div class="story-cover" id="storyCover"></div>
+      <div class="story-meta">
+        <p class="kicker" id="storyCat"></p>
+        <h1 id="storyTitle"></h1>
+        <p class="lead" id="storyBlurb"></p>
+        <p class="chips" id="storyChips"></p>
+      </div>
+    </div>
+  </div>
+  <section class="wrap"><ol class="eps" id="eps"></ol></section>
+</main>
+
+<!-- 听故事 -->
+<main id="player" hidden>
+  <div class="ptop">
+    <button class="back" id="backStory" type="button">‹ 返回</button>
+    <div class="ptitle"><small id="pStory"></small><b id="pTitle"></b></div>
+    <div class="ptools">
+      <button class="tool" id="fontDown" type="button" aria-label="字小一点">A−</button>
+      <button class="tool" id="fontUp" type="button" aria-label="字大一点">A+</button>
+    </div>
+  </div>
+  <article class="page" id="page" aria-live="off"></article>
+  <div class="dock">
+    <div class="dock-in">
+      <div class="prog">
+        <span id="tNow">0:00</span>
+        <div class="bar" id="bar"><i class="heard" id="barHeard"></i><i class="fill" id="barFill"></i><b class="knob" id="barKnob"></b></div>
+        <span id="tAll">0:00</span>
+      </div>
+      <div class="ctl">
+        <button class="round" id="back10" type="button" aria-label="后退 10 秒">↺ 10 秒</button>
+        <button class="play" id="playBtn" type="button" aria-label="播放">▶</button>
+        <button class="round" id="fwd10" type="button" aria-label="前进 10 秒">10 秒 ↻</button>
+        <button class="speed" id="speedBtn" type="button">1.0×</button>
+      </div>
+      <p class="hint" id="pHint"></p>
+    </div>
+  </div>
+</main>
+
+<!-- 做题 -->
+<main id="quiz" hidden>
+  <div class="ptop">
+    <button class="back" id="backQuiz" type="button">‹ 返回</button>
+    <div class="ptitle"><small id="qStory"></small><b id="qTitle"></b></div>
+    <div class="ptools"><button class="tool wide" id="autoRead" type="button"></button></div>
+  </div>
+  <section class="wrap quizwrap">
+    <div class="qhead">
+      <div class="dots" id="qDots"></div>
+      <p class="muted" id="qRound"></p>
+    </div>
+    <div class="qcard" id="qCard"></div>
+  </section>
+</main>
+
+<!-- 完成 -->
+<div class="modal" id="modal" hidden><div class="mcard" id="mcard"></div></div>
+
+<script src="../../common/config.js"></script>
+<script src="../../common/api.js"></script>
+<script src="../../common/nav.js"></script>
+<script>window.__bbEp = {}; window.BABASTORY_EP = E => { window.__bbEp[E.n] = E; };</script>
+<script src="stories/index.js"></script>
+<script src="babastory.js"></script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+  addEventListener('load', () => navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(() => {}));
+</script>
+</body>
+</html>

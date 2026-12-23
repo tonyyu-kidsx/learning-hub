@@ -44,6 +44,8 @@
       desc: 'Join Mummy’s video call at the invited time · no points, never a deduction', color: '#e4572e', only: ['joshuagao', 'jacobgao', 'esther'] },
     { id: 'mathmine', name: 'Speed Math Mine', en: '+ − × ÷ · beat the clock', emoji: '⛏️', path: 'apps/mathmine/index.html',
       desc: '4 tunnels + Match-Up a day: answer fast, dig to Diamond · 3 points each', color: '#6b4a2b', only: ['joshuagao'] },
+    { id: 'babastory', name: '爸爸讲故事', en: '听故事 · 逐词高亮 · 4 道选择题', emoji: '🌙', path: 'apps/babastory/index.html',
+      desc: '挑一个故事听,听完答 4 道题:听完新故事 +1 · 全对 +4', color: '#1f2a4d', only: ['joshuagao'] },
   ];
   /** Steps of a Daily Reading lesson and the points each earns (once per lesson). */
   const READING_STEPS = [
@@ -754,6 +756,7 @@
       case 'focus': return FOCUS_STEPS.reduce((t, s) => t + s.points, 0);
       case 'kmexam': return 10;
       case 'kmgeo': return 10;
+      case 'babastory': return 5;   // one new episode: heard +1, all 4 questions right +4
       case 'jg2': return 40;   // today's set: 10 steps × 4
       default: return 10;
     }

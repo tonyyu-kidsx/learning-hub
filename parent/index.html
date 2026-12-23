@@ -251,7 +251,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 {
   const $ = s => document.querySelector(s);
   const COLORS = ['#2563eb', '#7c3aed', '#c98a00', '#b23a3a'];
-  const APPN = { pinyin: 'Pinyin Practice', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', jcomp: 'Jacob Daily Comprehension', joshcomp: 'Joshua Comprehension', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读', mathmine: 'Speed Math Mine', bible: 'Jacob Daily Bible', gridteen: 'Gravity Grid', dropkid: 'Rainbow Block Drop', kmexam: 'Kongming Exam Papers', kmgeo: 'World Explorer', jg2: 'Jacob SSP S3-S4 Studies', journal: 'Daily Journal', focus: 'Daily Focus Training' };
+  const APPN = { pinyin: 'Pinyin Practice', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', jcomp: 'Jacob Daily Comprehension', joshcomp: 'Joshua Comprehension', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读', mathmine: 'Speed Math Mine', bible: 'Jacob Daily Bible', gridteen: 'Gravity Grid', dropkid: 'Rainbow Block Drop', kmexam: 'Kongming Exam Papers', kmgeo: 'World Explorer', babastory: '爸爸讲故事', jg2: 'Jacob SSP S3-S4 Studies', journal: 'Daily Journal', focus: 'Daily Focus Training' };
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const back = n => { const d = new Date(); d.setDate(d.getDate() - n); return KX.dayKey(d); };
   const pretty = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
@@ -354,6 +354,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       return [d.stepName, d.title && `“${d.title}” (${d.date}, GE ${d.level})`, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : ''), r.total ? `${r.correct}/${r.total}` : '', d.checkedBy === 'ai' ? 'written answers checked by AI' : d.checkedBy === 'offline' ? 'written answers checked offline' : ''].filter(Boolean).join(' · ');
     }
     if (r.app === 'kmgeo') { const d = r.detail || {}; return [d.summary, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : '')].filter(Boolean).join(' · '); }
+    if (r.app === 'babastory') { const d = r.detail || {}; return [d.summary, d.step === 'quiz' && d.tries > 1 ? `${d.tries} tries` : ''].filter(Boolean).join(' · '); }
     if (r.app === 'kmexam') { const d = r.detail || {}; return [d.summary, d.minutes ? `${d.minutes} min` : '', d.retake ? 'retake' : ''].filter(Boolean).join(' · '); }
     if (r.app === 'gridteen' || r.app === 'dropkid') return (r.detail && r.detail.summary) || '';
     if (r.app === 'bible') {

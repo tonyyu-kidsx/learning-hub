@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261223.213613",
-    "released": "2026-12-23T21:36:13+08:00",
-    "notes": "Parent page redesign: Joshua/Jacob switch, one child at a time, white & blue"
+    "version": "20261223.233815",
+    "released": "2026-12-23T23:38:15+08:00",
+    "notes": "爸爸讲故事 v1 preview (5 Andersen stories; not assigned to any child yet)"
   }
 }

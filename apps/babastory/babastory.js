@@ -1,0 +1,443 @@
+'use strict';
+/* 爸爸讲故事 (孔明) — listen to a story while every word lights up as it is spoken, then 4 multiple-choice questions.
+ * Library: stories/index.js (BABASTORY_LIBRARY: categories → stories → episodes). One episode: stories/NN.js
+ * (BABASTORY_EP: words with start/end ms, 12 questions with their read-aloud audio and word timings).
+ * Points, once per episode: first time heard to the end +1 · first time all 4 questions right +4 (wrong → a new set of 4).
+ * Built by content-tools/babastory/build.py. */
+(function () {
+  const APP = 'babastory';
+  // ?preview = look around without a login or points (for parents trying the app before giving it to a child)
+  const PREVIEW = new URLSearchParams(location.search).has('preview');
+  const HUB = PREVIEW ? (KX.session() || { kid: { chinese_name: '孔明', username: 'preview' } }) : KX.requireApp(APP);
+  if (!HUB) return;
+  const submit = (app, r) => PREVIEW ? Promise.resolve(false) : KX.submit(app, r);
+  const $ = s => document.querySelector(s);
+  const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  $('#demo').hidden = KX.LIVE && !PREVIEW;
+  if (PREVIEW) $('#demo').textContent = '预览模式 — 不用登录，也不加分。进度只保存在这个浏览器里。';
+
+  const LIB = window.BABASTORY_LIBRARY || [];
+  const NEED = 0.9;                       // share of the episode that must be heard before the questions open
+  const KEY = PREVIEW ? APP + '-v1:preview' : KX.key(APP + '-v1');
+  const St = Object.assign({ eps: {}, font: 27, speed: 1, auto: true, cat: LIB[0] && LIB[0].id }, KX.ls.get(KEY, {}));
+  const save = () => KX.ls.set(KEY, St);
+  const rec = n => St.eps[n] || (St.eps[n] = { heard: '', pos: 0, listened: false, quiz: false, round: 0, tries: 0, pL: false, pQ: false });
+  const name = (HUB.kid && HUB.kid.chinese_name) || '孔明';
+  document.documentElement.style.setProperty('--fs', St.font + 'px');
+
+  const allStories = () => LIB.flatMap(c => c.stories.map(s => Object.assign({ cat: c }, s)));
+  const storyOf = n => allStories().find(s => s.episodes.some(e => e.n === n));
+  const epMeta = n => { for (const s of allStories()) { const e = s.episodes.find(x => x.n === n); if (e) return e; } return null; };
+  const heardPct = n => { const h = rec(n).heard; return h ? (h.match(/1/g) || []).length / h.length : 0; };
+
+  /* Points already earned on another computer: read them back from the server once. */
+  async function syncFromServer() {
+    if (PREVIEW) return;
+    try {
+      const res = await KX.transactions('2026-12-01', KX.dayKey());
+      (res && res.rows || []).forEach(r => {
+        if (r.category !== APP || !r.detail || !r.detail.ep) return;
+        const R = rec(r.detail.ep);
+        if (r.detail.step === 'listen') { R.listened = true; R.pL = true; }
+        if (r.detail.step === 'quiz') { R.listened = true; R.quiz = true; R.pQ = true; }
+      });
+      save();
+      if (!$('#library').hidden) renderLibrary();
+      if (!$('#story').hidden && curStory) renderStory(curStory.id);
+    } catch (e) { /* offline: this computer's record is enough */ }
+  }
+
+  function show(id) { ['library', 'story', 'player', 'quiz'].forEach(x => { $('#' + x).hidden = x !== id; }); scrollTo(0, 0); }
+
+  /* ---------------- 书架 ---------------- */
+  function cover(s, extra = '') {
+    const eps = s.episodes, done = eps.filter(e => rec(e.n).quiz).length;
+    const img = s.cover ? `<img src="${esc(s.cover)}" alt="" loading="lazy" style="object-position:${esc(s.pos || 'center')}">` : `<div class="emo">${esc(s.emoji || '📖')}</div>`;
+    return `<div class="cover" style="--tone:${esc(s.tone || '#444')}">${img}<div class="shade"></div>
+      ${done === eps.length ? '<span class="ribbon">读完了</span>' : ''}
+      <div class="ct">${esc(s.title)}<small>${eps.length > 1 ? `${eps.length} 集 · ` : ''}${Math.round(eps.reduce((t, e) => t + e.secs, 0) / 60)} 分钟${extra}</small></div></div>`;
+  }
+  function renderLibrary() {
+    stopAll(); show('library');
+    $('#hello').textContent = `${name}，今天想听哪个故事？`;
+    const eps = allStories().flatMap(s => s.episodes);
+    const done = eps.filter(e => rec(e.n).quiz).length;
+    const doneStories = allStories().filter(s => s.episodes.every(e => rec(e.n).quiz)).length;
+    const pts = eps.reduce((t, e) => t + (rec(e.n).pL ? 1 : 0) + (rec(e.n).pQ ? 4 : 0), 0);
+    $('#stats').innerHTML = `<div class="stat"><b>${done}<small style="font-size:15px;opacity:.6"> / ${eps.length}</small></b><span>已读完的集数</span></div>
+      <div class="stat"><b>${doneStories}</b><span>读完的故事</span></div><div class="stat"><b>${pts}</b><span>听故事得的分</span></div>`;
+    const cats = $('#cats'); cats.innerHTML = '';
+    LIB.forEach(c => {
+      const b = mk('button', 'cat' + (c.id === St.cat ? ' on' : '')); b.type = 'button';
+      b.innerHTML = `${esc(c.name)}<small>${c.stories.length} 个故事</small>`;
+      b.onclick = () => { St.cat = c.id; save(); renderLibrary(); };
+      cats.appendChild(b);
+    });
+    const soon = mk('span', 'cat soon'); soon.innerHTML = '更多故事<small>即将上线</small>'; cats.appendChild(soon);
+    const cat = LIB.find(c => c.id === St.cat) || LIB[0];
+    if (!cat) { $('#grid').textContent = '还没有故事。'; return; }
+    $('#catName').textContent = cat.name; $('#catSub').textContent = `${cat.sub} · ${cat.blurb}`;
+    const g = $('#grid'); g.innerHTML = '';
+    cat.stories.forEach(s => {
+      const n = s.episodes.length, done = s.episodes.filter(e => rec(e.n).quiz).length;
+      const started = s.episodes.some(e => rec(e.n).heard);
+      const b = mk('button', 'book'); b.type = 'button';
+      b.innerHTML = cover(s) + `<div class="binfo"><p><span>${done === n ? '✓ 读完了' : done ? `读完 ${done} / ${n} 集` : started ? '正在听' : '还没听'}</span><span>${esc(s.blurb).slice(0, 0)}</span></p>
+        <div class="pbar"><i style="width:${Math.round(done / n * 100)}%"></i></div></div>`;
+      b.setAttribute('aria-label', `${s.title}，${n} 集，读完 ${done} 集`);
+      b.onclick = () => renderStory(s.id);
+      g.appendChild(b);
+    });
+  }
+
+  /* ---------------- 一个故事 ---------------- */
+  let curStory = null;
+  function renderStory(id) {
+    stopAll();
+    const s = allStories().find(x => x.id === id); if (!s) return renderLibrary();
+    curStory = s; show('story');
+    $('#storyHero').style.setProperty('--tone', s.tone || '#2b3a63');
+    $('#storyCover').innerHTML = cover(s);
+    $('#storyCat').textContent = `${s.cat.name} · ${s.cat.sub}`;
+    $('#storyTitle').textContent = s.title;
+    $('#storyBlurb').textContent = s.blurb;
+    const mins = Math.round(s.episodes.reduce((t, e) => t + e.secs, 0) / 60);
+    $('#storyChips').innerHTML = `<span class="chip">🎧 ${s.episodes.length} 集 · 共 ${mins} 分钟</span><span class="chip">每集 4 道题</span><span class="chip">每集最多 5 分</span>`;
+    const ol = $('#eps'); ol.innerHTML = '';
+    s.episodes.forEach(e => {
+      const R = rec(e.n), pct = Math.round(heardPct(e.n) * 100);
+      const li = mk('li', 'ep' + (R.quiz ? ' done' : ''));
+      const status = R.quiz ? `<span class="g">✓ 读完了 · 得了 ${(R.pL ? 1 : 0) + (R.pQ ? 4 : 0)} 分</span>`
+        : R.listened ? '<span class="g">✓ 听完了 · 去答题吧</span>' : pct ? `已听 ${pct}%` : '还没听';
+      li.innerHTML = `<div class="num">${R.quiz ? '✓' : e.parts > 1 ? e.part : '▶'}</div>
+        <div class="txt"><h3>${esc(e.title)}</h3><p class="sum">${esc(e.summary)}</p>
+        <p class="meta"><span>🎧 ${Math.round(e.secs / 60)} 分钟</span><span>${status}</span></p></div><div class="acts"></div>`;
+      const acts = li.querySelector('.acts');
+      const listen = mk('button', 'btn' + (R.listened ? ' ghost' : ' gold'), R.listened ? '↺ 再听一遍' : pct ? `▶ 继续听` : '▶ 开始听');
+      listen.type = 'button'; listen.onclick = () => openPlayer(e.n);
+      acts.appendChild(listen);
+      if (R.listened) {
+        const q = mk('button', 'btn' + (R.quiz ? ' ghost' : ''), R.quiz ? '✏️ 再做一次' : '✏️ 答题');
+        q.type = 'button'; q.onclick = () => openQuiz(e.n); acts.appendChild(q);
+      }
+      ol.appendChild(li);
+    });
+  }
+
+  /* ---------------- 载入一集 ---------------- */
+  function loadEp(n) {
+    if (window.__bbEp[n]) return Promise.resolve(window.__bbEp[n]);
+    return new Promise((ok, bad) => {
+      const s = document.createElement('script'); s.src = `stories/${n}.js`;
+      s.onload = () => window.__bbEp[n] ? ok(window.__bbEp[n]) : bad(new Error('empty'));
+      s.onerror = () => bad(new Error('load ' + n));
+      document.head.appendChild(s);
+    });
+  }
+
+  /* ---------------- 听故事 ---------------- */
+  let audio = null, ep = null, W = [], cur = -1, raf = 0, lastT = 0, userScrollAt = 0, saveAt = 0;
+  function stopAll() {
+    // pausing saves this episode's place (the 'pause' handler); then let go of the old audio
+    if (audio) { try { audio.pause(); } catch (e) { /* ignore */ } audio = null; }
+    cancelAnimationFrame(raf); raf = 0;
+    stopQ();
+  }
+  async function openPlayer(n) {
+    stopAll();
+    let E; try { E = await loadEp(n); } catch (e) { alert('故事没有载入，请检查网络后再试。'); return; }
+    ep = E; const R = rec(n), S = storyOf(n);
+    show('player');
+    $('#pStory').textContent = S ? `${S.cat.name} · ${S.title}` : '';
+    $('#pTitle').textContent = E.title;
+    if (!R.heard || R.heard.length !== Math.ceil(E.secs) + 1) R.heard = '0'.repeat(Math.ceil(E.secs) + 1);
+    const page = $('#page'); page.innerHTML = ''; page.classList.remove('live'); W = []; cur = -1;
+    E.paras.forEach((para, pi) => {
+      const el = mk(pi === 0 ? 'h2' : 'p');
+      para.forEach(t => {
+        if (t.length < 3) { el.appendChild(document.createTextNode(t[0])); return; }
+        const sp = mk('span', 'w', t[0]); sp.dataset.i = W.length;
+        W.push({ el: sp, s: t[1], e: t[2], p: el });
+        el.appendChild(sp);
+      });
+      page.appendChild(el);
+    });
+    const a = audio = new Audio(E.audio); audio.preload = 'auto';
+    a.playbackRate = St.speed; a.defaultPlaybackRate = St.speed;
+    const resume = R.pos || 0;   // read now: the play loop saves the position as soon as it starts
+    let ready = false;
+    a.addEventListener('loadedmetadata', () => {
+      if (resume && resume < a.duration - 5) { a.currentTime = Math.max(0, resume - 2); lastT = a.currentTime; }
+      ready = true; paintBar();
+    });
+    a.addEventListener('play', () => { $('#playBtn').textContent = '❚❚'; $('#playBtn').classList.add('pause'); $('#playBtn').setAttribute('aria-label', '暂停'); page.classList.add('live'); lastT = a.currentTime; tick(); });
+    a.addEventListener('pause', () => { $('#playBtn').textContent = '▶'; $('#playBtn').classList.remove('pause'); $('#playBtn').setAttribute('aria-label', '播放'); if (ready) { R.pos = a.currentTime; save(); } });
+    a.addEventListener('ended', () => finishListen(true));
+    a.addEventListener('error', () => { $('#pHint').textContent = '音频没有载入，请检查网络。'; });
+    $('#speedBtn').textContent = St.speed.toFixed(1) + '×';
+    paintBar(); paintHint();
+    a.play().catch(() => { /* needs a tap */ });
+  }
+  const maxHeard = () => { const h = rec(ep.n).heard; let m = 0; for (let i = 0; i < h.length; i++) if (h[i] === '1') m = i; return m; };
+  const canJump = sec => rec(ep.n).listened || sec <= maxHeard() + 1;
+  function markHeard(a, b) {
+    const R = rec(ep.n); if (b < a || b - a > 1.6) return;
+    let h = R.heard.split('');
+    for (let s = Math.floor(a); s <= Math.floor(b) && s < h.length; s++) h[s] = '1';
+    R.heard = h.join('');
+  }
+  function tick() {
+    cancelAnimationFrame(raf);
+    const step = () => {
+      if (!audio || audio.paused) return;
+      const t = audio.currentTime;
+      markHeard(lastT, t); lastT = t;
+      highlight(t * 1000);
+      paintBar();
+      if (audio.readyState >= 1 && Date.now() - saveAt > 4000) { saveAt = Date.now(); rec(ep.n).pos = t; save(); paintHint(); }
+      if (audio.duration && t >= audio.duration - 0.4) finishListen(false);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+  function wordAt(ms) {   // last word that has started
+    let lo = 0, hi = W.length - 1, ans = -1;
+    while (lo <= hi) { const m = (lo + hi) >> 1; if (W[m].s <= ms + 40) { ans = m; lo = m + 1; } else hi = m - 1; }
+    return ans;
+  }
+  function highlight(ms) {
+    const i = wordAt(ms);
+    if (i === cur) return;
+    if (cur >= 0 && W[cur]) W[cur].el.classList.remove('on');
+    const prevP = cur >= 0 && W[cur] ? W[cur].p : null;
+    cur = i;
+    if (i < 0) return;
+    const w = W[i]; w.el.classList.add('on');
+    if (w.p !== prevP) { if (prevP) prevP.classList.remove('cur'); w.p.classList.add('cur'); }
+    if (Date.now() - userScrollAt > 5000) {
+      const r = w.el.getBoundingClientRect(), H = innerHeight;
+      if (r.top < 110 || r.bottom > H - 230) scrollBy({ top: r.top - H * 0.36, behavior: 'smooth' });
+    }
+  }
+  ['wheel', 'touchmove'].forEach(ev => addEventListener(ev, () => { userScrollAt = Date.now(); }, { passive: true }));
+  $('#page').addEventListener('click', e => {
+    const sp = e.target.closest('.w'); if (!sp || !audio) return;
+    const w = W[+sp.dataset.i]; const sec = w.s / 1000;
+    if (!canJump(sec)) { $('#pHint').innerHTML = '第一次听要<b>从头听到尾</b>，还没听到的地方不能跳过去哦。'; return; }
+    audio.currentTime = Math.max(0, sec - 0.05); lastT = audio.currentTime; userScrollAt = 0;
+    highlight(w.s + 1); if (audio.paused) audio.play();
+  });
+  function paintBar() {
+    if (!audio || !ep) return;
+    const d = audio.duration || ep.secs, t = audio.currentTime || 0;
+    $('#tNow').textContent = mmss(t); $('#tAll').textContent = mmss(d);
+    const p = Math.min(100, t / d * 100);
+    $('#barFill').style.width = p + '%'; $('#barKnob').style.left = p + '%';
+    $('#barHeard').style.width = rec(ep.n).listened ? '100%' : Math.min(100, (maxHeard() + 1) / d * 100) + '%';
+    $('#fwd10').disabled = !canJump(t + 10);
+  }
+  function paintHint() {
+    if (!ep) return; const R = rec(ep.n);
+    const pct = Math.round(heardPct(ep.n) * 100);
+    $('#pHint').innerHTML = R.listened ? (R.quiz ? '这一集已经读完了，可以随时再听。点任何一个词，就从那里开始听。' : '听完了！听完后就可以<b>去答题</b>。点任何一个词，就从那里开始听。')
+      : `已听 <b>${pct}%</b> · 从头听到尾就能答题，还能得 <b>+1</b> 分`;
+  }
+  $('#bar').addEventListener('click', e => {
+    if (!audio || !audio.duration) return;
+    const r = e.currentTarget.getBoundingClientRect(), sec = (e.clientX - r.left) / r.width * audio.duration;
+    if (!canJump(sec)) { $('#pHint').innerHTML = '第一次听要<b>从头听到尾</b>，还没听到的地方不能跳过去哦。'; return; }
+    audio.currentTime = sec; lastT = sec; userScrollAt = 0; highlight(sec * 1000); paintBar();
+  });
+  $('#playBtn').onclick = () => { if (!audio) return; if (audio.paused) audio.play(); else audio.pause(); };
+  $('#back10').onclick = () => { if (!audio) return; audio.currentTime = Math.max(0, audio.currentTime - 10); lastT = audio.currentTime; userScrollAt = 0; highlight(audio.currentTime * 1000); paintBar(); };
+  $('#fwd10').onclick = () => { if (!audio) return; const t = audio.currentTime + 10; if (!canJump(t)) return; audio.currentTime = t; lastT = t; userScrollAt = 0; highlight(t * 1000); paintBar(); };
+  $('#speedBtn').onclick = () => {
+    const S = [0.8, 0.9, 1, 1.1]; St.speed = S[(S.indexOf(St.speed) + 1) % S.length] || 1; save();
+    if (audio) { audio.playbackRate = St.speed; audio.defaultPlaybackRate = St.speed; }
+    $('#speedBtn').textContent = St.speed.toFixed(1) + '×';
+  };
+  $('#fontUp').onclick = () => { St.font = Math.min(38, St.font + 2); save(); document.documentElement.style.setProperty('--fs', St.font + 'px'); };
+  $('#fontDown').onclick = () => { St.font = Math.max(19, St.font - 2); save(); document.documentElement.style.setProperty('--fs', St.font + 'px'); };
+  addEventListener('keydown', e => {
+    if ($('#player').hidden || e.target.closest('button,input,textarea')) return;
+    if (e.code === 'Space') { e.preventDefault(); $('#playBtn').click(); }
+    if (e.code === 'ArrowLeft') $('#back10').click();
+    if (e.code === 'ArrowRight') $('#fwd10').click();
+  });
+  $('#backStory').onclick = () => { const S = storyOf(ep.n); S ? renderStory(S.id) : renderLibrary(); };
+
+  let finishing = false;
+  function finishListen(ended) {
+    if (finishing || !ep) return;
+    const R = rec(ep.n);
+    const enough = heardPct(ep.n) >= NEED;
+    if (!ended && !enough && !R.listened) return;
+    finishing = true; setTimeout(() => { finishing = false; }, 1500);
+    if (audio && !audio.paused) audio.pause();
+    R.pos = 0;
+    const n = ep.n, first = !R.listened && enough;
+    if (!R.listened && !enough) {
+      save(); paintHint();
+      modal(`<div class="big">🎧</div><h2>还差一点点</h2><p>这一集你听了 ${Math.round(heardPct(n) * 100)}%。要听到 ${NEED * 100}% 以上才能答题哦，再从没听到的地方听一听吧。</p>`,
+        [['好的', 'gold', () => {}]]);
+      return;
+    }
+    let pts = 0;
+    if (first) { R.listened = true; if (!R.pL) { R.pL = true; pts = 1; submit(APP, { points: 1, detail: { ep: n, step: 'listen', title: ep.title, summary: `听完《${ep.title}》` } }); } }
+    save(); paintHint();
+    const S = storyOf(n);
+    if (R.quiz) {
+      modal(`<div class="big">🌙</div><h2>又听完一遍啦</h2><p>《${esc(ep.title)}》你已经读完了。想再做一次题吗？（复习不加分）</p>`,
+        [['回到故事', 'ghost', () => renderStory(S.id)], ['再做一次题', '', () => openQuiz(n)]]);
+    } else {
+      modal(`<div class="big">🎉</div><h2>听完了《${esc(ep.title)}》</h2>${pts ? `<div class="pts">⭐ +1 分${PREVIEW ? '（预览不计分）' : ''}</div>` : ''}
+        <p>现在回答 4 个小问题。全部答对，再得 <b>+4</b> 分！</p>`,
+        [['等一下再做', 'ghost', () => renderStory(S.id)], ['开始答题 ›', 'gold', () => openQuiz(n)]]);
+    }
+  }
+
+  /* ---------------- 选择题 ---------------- */
+  let qAudio = null, qQueue = [], qGen = 0, qRaf = 0;
+  const Q = { n: null, set: [], i: 0, results: [] };
+  function clearHi() { cancelAnimationFrame(qRaf); document.querySelectorAll('.w.on').forEach(x => x.classList.remove('on')); document.querySelectorAll('.say.on').forEach(x => x.classList.remove('on')); }
+  /** Play parts of a question's audio one after another, lighting up each word: segs = [{from, to, toks: [{el, s}], btn}] (ms). */
+  function playSegs(src, segs) {
+    stopQ();
+    const gen = ++qGen; qQueue = segs.slice();
+    if (!qAudio || qAudio.dataset.src !== src) { qAudio = new Audio(src); qAudio.dataset.src = src; qAudio.preload = 'auto'; }
+    const a = qAudio;
+    const next = () => {
+      if (gen !== qGen) return;
+      clearHi();
+      const sg = qQueue.shift(); if (!sg) return;
+      if (sg.btn) sg.btn.classList.add('on');
+      const go = () => {
+        if (gen !== qGen) return;
+        a.currentTime = sg.from / 1000;
+        a.play().catch(() => {});
+        const loop = () => {
+          if (gen !== qGen) return;
+          const ms = a.currentTime * 1000;
+          let k = -1; for (let j = 0; j < sg.toks.length; j++) if (sg.toks[j].s <= ms + 40) k = j;
+          sg.toks.forEach((t, j) => t.el.classList.toggle('on', j === k));
+          if (ms >= sg.to - 30 || a.ended) { a.pause(); setTimeout(next, 260); return; }
+          qRaf = requestAnimationFrame(loop);
+        };
+        qRaf = requestAnimationFrame(loop);
+      };
+      if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, { once: true });
+    };
+    next();
+  }
+  function stopQ() { qGen++; qQueue = []; if (qAudio) qAudio.pause(); clearHi(); }
+
+  async function openQuiz(n) {
+    stopAll();
+    let E; try { E = await loadEp(n); } catch (e) { alert('题目没有载入，请检查网络后再试。'); return; }
+    ep = E; const R = rec(n);
+    if (!R.listened) return openPlayer(n);
+    const S = storyOf(n);
+    show('quiz');
+    $('#qStory').textContent = S ? `${S.title} · 阅读小问题` : '阅读小问题';
+    $('#qTitle').textContent = E.title;
+    paintAuto();
+    startRound();
+  }
+  function startRound() {
+    const R = rec(ep.n), k = R.round % 3;
+    Q.n = ep.n; Q.i = 0; Q.results = [];
+    Q.set = shuffle([0, 1, 2, 3].map(j => k * 4 + j)).map(qi => ({ qi, order: shuffle([0, 1, 2, 3]) }));
+    $('#qRound').textContent = R.quiz ? '复习模式 · 不加分' : R.tries ? `第 ${R.tries + 1} 次 · 全部答对得 +4 分` : '4 道题全部答对，得 +4 分';
+    renderQ();
+  }
+  function paintDots() {
+    const d = $('#qDots'); d.innerHTML = '';
+    Q.set.forEach((_, j) => { const i = mk('i'); if (j < Q.results.length) i.className = Q.results[j] ? 'ok' : 'no'; else if (j === Q.i) i.className = 'cur'; d.appendChild(i); });
+  }
+  function lineEls(line, into) {   // a line of the question audio → spans (for highlighting) inside `into`
+    const toks = [];
+    line.tok.forEach(([t, s]) => {
+      if (s < 0) { into.appendChild(document.createTextNode(t)); return; }
+      const sp = mk('span', 'w locked', t); into.appendChild(sp); toks.push({ el: sp, s });
+    });
+    return toks;
+  }
+  function renderQ() {
+    stopQ(); paintDots();
+    const { qi, order } = Q.set[Q.i], q = ep.questions[qi];
+    const card = $('#qCard'); card.innerHTML = '';
+    card.appendChild(mk('div', 'qn', `第 ${Q.i + 1} 题 / 共 4 题`));
+    const qq = mk('div', 'qq'); const h = mk('h2'); const qToks = lineEls(q.lines[0], h);
+    const qSay = mk('button', 'say', '🔊'); qSay.type = 'button'; qSay.setAttribute('aria-label', '听题目');
+    qq.append(h, qSay); card.appendChild(qq);
+    const opts = mk('div', 'opts'); card.appendChild(opts);
+    const segs = [{ from: q.lines[0].at, to: q.lines[0].to, toks: qToks, btn: qSay }];
+    const optEls = [];
+    order.forEach((oi, pos) => {
+      const L = q.lines[oi + 1];
+      const o = mk('div', 'opt'); o.setAttribute('role', 'button'); o.tabIndex = 0;
+      const k = mk('span', 'k', 'ABCD'[pos]); const t = mk('span', 't'); const toks = lineEls(L, t);
+      const sy = mk('button', 'say', '🔊'); sy.type = 'button'; sy.setAttribute('aria-label', '听这个答案');
+      o.append(k, t, sy); opts.appendChild(o); optEls.push(o);
+      const seg = { from: L.at, to: L.to, toks, btn: sy };
+      segs.push(seg);
+      sy.onclick = ev => { ev.stopPropagation(); playSegs(q.audio, [seg]); };
+      const pick = () => answer(pos, oi, optEls, opts);
+      o.onclick = pick; o.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } };
+    });
+    qSay.onclick = () => playSegs(q.audio, segs);
+    if (St.auto) setTimeout(() => { if (!$('#quiz').hidden && Q.set[Q.i] && Q.set[Q.i].qi === qi) playSegs(q.audio, segs); }, 350);
+  }
+  function answer(pos, oi, optEls, opts) {
+    if (opts.classList.contains('done')) return;
+    stopQ(); opts.classList.add('done');
+    const { qi, order } = Q.set[Q.i], q = ep.questions[qi];
+    const ok = oi === q.answer;
+    Q.results.push(ok); paintDots();
+    optEls.forEach((el, p) => { const o = order[p]; if (o === q.answer) el.classList.add('right'); else if (p === pos) el.classList.add('wrong'); else el.classList.add('dim'); });
+    const fb = mk('div', 'fb ' + (ok ? 'ok' : 'no'));
+    fb.innerHTML = ok ? `<b>✓</b><div><strong>答对了！</strong> ${esc(q.why)}</div>`
+      : `<b>✗</b><div><strong>不对哦。</strong>正确答案是 <strong>${'ABCD'[order.indexOf(q.answer)]}</strong>。${esc(q.why)}</div>`;
+    $('#qCard').appendChild(fb);
+    const foot = mk('div', 'qfoot'); const nx = mk('button', 'btn gold big', Q.i < 3 ? '下一题 ›' : '看结果 ›'); nx.type = 'button';
+    nx.onclick = () => { if (Q.i < 3) { Q.i++; renderQ(); } else endRound(); };
+    foot.appendChild(nx); $('#qCard').appendChild(foot); nx.focus();
+  }
+  function endRound() {
+    const R = rec(ep.n), right = Q.results.filter(Boolean).length, S = storyOf(ep.n);
+    R.round = (R.round || 0) + 1;
+    if (right === 4) {
+      let pts = 0;
+      if (!R.quiz) { R.quiz = true; if (!R.pQ) { R.pQ = true; pts = 4; submit(APP, { points: 4, correct: 4, total: 4, detail: { ep: ep.n, step: 'quiz', title: ep.title, tries: R.tries + 1, summary: `《${ep.title}》4 题全对${R.tries ? `（第 ${R.tries + 1} 次）` : ''}` } }); } }
+      save();
+      const nextEp = S && S.episodes.find(e => !rec(e.n).quiz);
+      modal(`<div class="big">🏆</div><h2>4 道题全部答对！</h2>${pts ? `<div class="pts">⭐ +4 分${PREVIEW ? '（预览不计分）' : ''}</div>` : ''}
+        <p>${pts ? `《${esc(ep.title)}》已经收进你的书架啦。` : '复习得真好！'}</p>`,
+        [['回到书架', 'ghost', () => renderLibrary()], nextEp ? [`听下一集 ›`, 'gold', () => openPlayer(nextEp.n)] : ['选下一个故事 ›', 'gold', () => renderLibrary()]]);
+    } else {
+      if (!R.quiz) R.tries = (R.tries || 0) + 1;
+      save();
+      modal(`<div class="big">💪</div><h2>答对了 ${right} 题</h2><p>没关系！换一组<b>新的问题</b>，再试一次。全部答对就能得 +4 分。</p>`,
+        [['再听一遍故事', 'ghost', () => openPlayer(ep.n)], ['换一组新题 ›', 'gold', () => startRound()]]);
+    }
+  }
+  function paintAuto() { const b = $('#autoRead'); b.textContent = St.auto ? '🔊 自动读题：开' : '🔇 自动读题：关'; b.setAttribute('aria-pressed', St.auto ? 'true' : 'false'); }
+  $('#autoRead').onclick = () => { St.auto = !St.auto; save(); paintAuto(); if (!St.auto) stopQ(); };
+  $('#backQuiz').onclick = () => { stopQ(); const S = storyOf(ep.n); S ? renderStory(S.id) : renderLibrary(); };
+
+  /* ---------------- 弹窗 ---------------- */
+  function modal(html, buttons) {
+    const m = $('#modal'), c = $('#mcard');
+    c.innerHTML = html; const row = mk('div', 'row');
+    buttons.forEach(([label, cls, fn]) => { const b = mk('button', 'btn big ' + (cls || ''), label); b.type = 'button'; b.onclick = () => { m.hidden = true; fn(); }; row.appendChild(b); });
+    c.appendChild(row); m.hidden = false; (row.lastChild || c).focus();
+  }
+
+  $('#backLib').onclick = () => renderLibrary();
+  addEventListener('pagehide', () => { if (audio && !audio.paused) audio.pause(); });
+  renderLibrary();
+  syncFromServer();
+})();
