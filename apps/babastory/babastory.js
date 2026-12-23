@@ -156,8 +156,11 @@
     $('#pTitle').textContent = E.title;
     if (!R.heard || R.heard.length !== Math.ceil(E.secs) + 1) R.heard = '0'.repeat(Math.ceil(E.secs) + 1);
     const page = $('#page'); page.innerHTML = ''; page.classList.remove('live'); W = []; cur = -1;
+    // the title is the first short line: usually paragraph 0, or 1 when the narrator opens with a longer introduction
+    const plen = para => para.reduce((t, x) => t + x[0].length, 0);
+    const head = plen(E.paras[0]) <= 20 ? 0 : E.paras[1] && plen(E.paras[1]) <= 20 ? 1 : -1;
     E.paras.forEach((para, pi) => {
-      const el = mk(pi === 0 ? 'h2' : 'p');
+      const el = mk(pi === head ? 'h2' : 'p');
       para.forEach(t => {
         if (t.length < 3) { el.appendChild(document.createTextNode(t[0])); return; }
         const sp = mk('span', 'w'); fillWord(sp, t[0], t[3]); sp.dataset.i = W.length;

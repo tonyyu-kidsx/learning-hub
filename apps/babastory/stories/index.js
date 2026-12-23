@@ -242,5 +242,268 @@ window.BABASTORY_LIBRARY = [
     ]
    }
   ]
+ },
+ {
+  "id": "lafontaine",
+  "name": "拉封丹寓言",
+  "sub": "快乐读书吧 · 三年级下",
+  "blurb": "法国诗人拉封丹写的动物寓言，短小又有道理。",
+  "stories": []
+ },
+ {
+  "id": "krylov",
+  "name": "克雷洛夫寓言",
+  "sub": "快乐读书吧 · 三年级下",
+  "blurb": "俄国寓言大师克雷洛夫，用小动物讲大道理。",
+  "stories": []
+ },
+ {
+  "id": "aesop",
+  "name": "伊索寓言",
+  "sub": "快乐读书吧 · 三年级下",
+  "blurb": "两千多年前的古希腊寓言，一个故事一个道理。",
+  "stories": []
+ },
+ {
+  "id": "zhongguo",
+  "name": "中国古代寓言",
+  "sub": "快乐读书吧 · 三年级下",
+  "blurb": "守株待兔、狐假虎威……老祖宗留下的智慧故事。",
+  "stories": []
+ },
+ {
+  "id": "grimm",
+  "name": "格林童话",
+  "sub": "快乐读书吧 · 三年级上",
+  "blurb": "德国格林兄弟收集的民间童话。",
+  "select": [
+   "gl002",
+   "gl003",
+   "gl004",
+   "gl005",
+   "gl009",
+   "gl011",
+   "gl012",
+   "gl016",
+   "gl017",
+   "gl020",
+   "gl023",
+   "gl024"
+  ],
+  "stories": [
+   {
+    "id": "gl-36393371",
+    "title": "小红帽",
+    "cover": "",
+    "tone": "#3f7fa6",
+    "emoji": "👧🧢🐺🌸",
+    "blurb": "去奶奶家的路上，森林里藏着一头狼……",
+    "episodes": [
+     {
+      "n": "gl002",
+      "title": "小红帽",
+      "part": 1,
+      "parts": 1,
+      "summary": "小红帽带着蛋糕和葡萄酒去森林里看奶奶，路上碰到了一头狡猾的大灰狼。",
+      "secs": 581,
+      "chars": 2144
+     }
+    ]
+   },
+   {
+    "id": "gl-70262218",
+    "title": "莴苣姑娘",
+    "cover": "",
+    "tone": "#b7791f",
+    "emoji": "👧🏰🧙‍♀️🤴",
+    "blurb": "高塔上的姑娘，有一头长长的金发。",
+    "episodes": [
+     {
+      "n": "gl012",
+      "title": "莴苣姑娘",
+      "part": 1,
+      "parts": 1,
+      "summary": "一个被巫婆关在高塔里的姑娘，有一头长长的金发，一位王子被她的歌声吸引而来。",
+      "secs": 519,
+      "chars": 2012
+     }
+    ]
+   },
+   {
+    "id": "gl-85369855",
+    "title": "渔夫和他的妻子",
+    "cover": "",
+    "tone": "#4d8a3c",
+    "emoji": "🎣🐟👵🏰",
+    "blurb": "一条会说话的比目鱼，能让人心想事成！",
+    "episodes": [
+     {
+      "n": "gl016",
+      "title": "渔夫和他的妻子（一）",
+      "part": 1,
+      "parts": 2,
+      "summary": "渔夫放走了一条会说话的比目鱼，他的妻子却一次又一次让他去向比目鱼提要求。",
+      "secs": 547,
+      "chars": 2130
+     },
+     {
+      "n": "gl017",
+      "title": "渔夫和他的妻子（二）",
+      "part": 2,
+      "parts": 2,
+      "summary": "当上国王的妻子还不满足，又要当皇帝、当教皇，大海也变得越来越可怕。",
+      "secs": 694,
+      "chars": 2403
+     }
+    ]
+   },
+   {
+    "id": "gl-71702717",
+    "title": "狼和七只小羊",
+    "cover": "",
+    "tone": "#a2452f",
+    "emoji": "🐺🐐🐑",
+    "blurb": "大灰狼来敲门，小羊们该不该开？",
+    "episodes": [
+     {
+      "n": "gl020",
+      "title": "狼和七只小羊",
+      "part": 1,
+      "parts": 1,
+      "summary": "羊妈妈去森林里找吃的，狡猾的狼一次次变着法子来骗七只小山羊开门。",
+      "secs": 476,
+      "chars": 1727
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "erji_fei",
+  "byIndex": true,
+  "name": "一只想飞的猫",
+  "sub": "快乐读书吧 · 二年级上",
+  "blurb": "",
+  "stories": []
+ },
+ {
+  "id": "erji_wanju",
+  "byIndex": true,
+  "name": "一起长大的玩具",
+  "sub": "快乐读书吧 · 二年级下",
+  "blurb": "",
+  "stories": []
+ },
+ {
+  "id": "erji_qisehua",
+  "byIndex": true,
+  "name": "七色花",
+  "sub": "快乐读书吧 · 二年级下",
+  "blurb": "",
+  "stories": []
+ },
+ {
+  "id": "erji_pangxie",
+  "byIndex": true,
+  "name": "孤独的小螃蟹",
+  "sub": "快乐读书吧 · 二年级上",
+  "blurb": "",
+  "stories": []
+ },
+ {
+  "id": "erji_xiaogou",
+  "byIndex": true,
+  "name": "小狗的小房子",
+  "sub": "快乐读书吧 · 二年级上",
+  "blurb": "",
+  "stories": []
+ },
+ {
+  "id": "erji_liyu",
+  "byIndex": true,
+  "name": "小鲤鱼跳龙门",
+  "sub": "快乐读书吧 · 二年级上",
+  "blurb": "",
+  "stories": []
+ },
+ {
+  "id": "erji_yuanwang",
+  "byIndex": true,
+  "name": "愿望的实现",
+  "sub": "快乐读书吧 · 二年级下",
+  "blurb": "",
+  "stories": []
+ },
+ {
+  "id": "erji_wainao",
+  "byIndex": true,
+  "name": "“歪脑袋”木头桩",
+  "sub": "快乐读书吧 · 二年级上",
+  "blurb": "",
+  "stories": []
+ },
+ {
+  "id": "erji_maliang",
+  "byIndex": true,
+  "name": "神笔马良",
+  "sub": "快乐读书吧 · 二年级下",
+  "blurb": "",
+  "stories": []
+ },
+ {
+  "id": "erji_buchong",
+  "byIndex": true,
+  "name": "二年级补充故事",
+  "sub": "快乐读书吧 · 二年级",
+  "blurb": "",
+  "stories": []
+ },
+ {
+  "id": "shanhai",
+  "byIndex": true,
+  "name": "山海经",
+  "sub": "快乐读书吧 · 四年级上",
+  "blurb": "",
+  "stories": []
+ },
+ {
+  "id": "shenhua",
+  "byIndex": true,
+  "name": "中国神话故事",
+  "sub": "快乐读书吧 · 四年级上",
+  "blurb": "",
+  "stories": []
+ },
+ {
+  "id": "minjian",
+  "byIndex": true,
+  "name": "中国民间故事",
+  "sub": "快乐读书吧 · 五年级上",
+  "blurb": "",
+  "stories": []
+ },
+ {
+  "id": "xiyou",
+  "byIndex": true,
+  "name": "西游记",
+  "sub": "快乐读书吧 · 五年级下",
+  "blurb": "",
+  "stories": []
+ },
+ {
+  "id": "sanguo",
+  "byIndex": true,
+  "name": "三国演义",
+  "sub": "快乐读书吧 · 五年级下",
+  "blurb": "",
+  "stories": []
+ },
+ {
+  "id": "shuihu",
+  "byIndex": true,
+  "name": "水浒传",
+  "sub": "快乐读书吧 · 五年级下",
+  "blurb": "",
+  "stories": []
  }
 ];
