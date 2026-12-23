@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.003505",
-    "released": "2026-12-24T00:35:05+08:00",
-    "notes": "Audio moved to learning-hub-audio1 (爸爸讲故事 + 每日中文阅读)"
+    "version": "20261224.013708",
+    "released": "2026-12-24T01:37:08+08:00",
+    "notes": "爸爸讲故事: 新书架（真封面、按年级/类型/进度筛选、搜索）+ 格林童话、拉封丹寓言、克雷洛夫寓言"
   }
 }

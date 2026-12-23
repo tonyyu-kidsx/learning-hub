@@ -3,7 +3,7 @@
  * refreshed in the background for next time. Every release has its own cache name (CACHE below is stamped
  * by mac/release.sh), so a new release starts a clean cache; the Update button also re-downloads everything.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20261224.003505';
+const CACHE = 'jj-shell-20261224.013708';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/config.js', 'common/api.js', 'common/nav.js', 'common/celebrate.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
@@ -18,6 +18,7 @@ const CORE = [
   'common/tx.js', 'common/quiz.js', 'common/brainmusic.js', 'common/blocks.css', 'apps/focus/', 'apps/focus/focus.js', 'apps/focus/focus.css', 'apps/focus/lessons/index.js', 'apps/journal/', 'apps/journal/journal.js', 'apps/journal/journal.css', 'apps/vcall/', 'apps/vcall/vcall.js', 'apps/vcall/vcall.css',
   'apps/kmgeo/', 'apps/kmgeo/kmgeo.js', 'apps/kmgeo/kmgeo.css', 'apps/kmgeo/lessons/index.js',
   'apps/babastory/', 'apps/babastory/babastory.js', 'apps/babastory/babastory.css', 'apps/babastory/stories/index.js',
+  'apps/jlibrary/', 'apps/jlibrary/jlibrary.js', 'apps/jlibrary/jlibrary.css', 'apps/jlibrary/books/index.js',
   'apps/kmexam/', 'apps/kmexam/kmexam.js', 'apps/kmexam/kmexam.css', 'apps/kmexam/papers/index.js',
   'apps/blockdrop/', 'apps/blockdrop/blockdrop.js', 'apps/blockdrop/blockdrop.css',
   'apps/bible/', 'apps/bible/bible.js', 'apps/bible/bible.css', 'apps/bible/chapters/index.js',

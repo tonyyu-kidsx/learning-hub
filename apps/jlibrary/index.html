@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#2b1a10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="J&amp;J">
+<link rel="icon" type="image/png" href="../../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<title>Jacob Library</title>
+<link rel="stylesheet" href="jlibrary.css">
+</head>
+<body>
+<div id="demo" class="demo" hidden>Demo mode: progress is saved in this browser only.</div>
+
+<main id="library" hidden>
+  <header class="room">
+    <div class="room-in">
+      <div class="sign">
+        <h1>Jacob Library</h1>
+        <p id="hello"></p>
+      </div>
+      <dl class="card" id="card" aria-label="Library card"></dl>
+    </div>
+    <div class="lectern" id="lectern" hidden></div>
+  </header>
+  <div class="bookcase" id="shelves"></div>
+</main>
+
+<main id="book" hidden>
+  <nav class="trail" aria-label="Where you are"><button id="backLib" type="button">‹ Back to the shelves</button></nav>
+  <div class="open">
+    <div class="leaf l"><div class="plate" id="plate"></div></div>
+    <div class="leaf r title">
+      <p class="by" id="bookBy"></p>
+      <h1 id="bookTitle"></h1>
+      <p class="orn" aria-hidden="true">❦</p>
+      <p class="blurb" id="bookBlurb"></p>
+      <button class="begin" id="bookGo" type="button"></button>
+      <p class="imprint" id="bookChips"></p>
+    </div>
+  </div>
+  <section class="contents"><h2>Contents</h2><div id="sections"></div><p class="credit" id="credit"></p></section>
+</main>
+
+<main id="player" hidden>
+  <div class="ptop">
+    <button class="pback" id="backBook" type="button">‹ Contents</button>
+    <p class="ptitle"><b id="pTitle"></b><span id="pBook"></span></p>
+    <div class="ptools">
+      <button id="fontDown" type="button" aria-label="Smaller text">A−</button>
+      <button id="fontUp" type="button" aria-label="Larger text">A+</button>
+    </div>
+  </div>
+  <div class="desk" id="desk">
+    <div class="tome" id="tome">
+      <div class="paper left" id="paperL"><span class="rh"></span><span class="folio"></span></div>
+      <div class="paper right" id="paperR"><span class="rh"></span><span class="folio"></span></div>
+      <article class="flow" id="page" aria-live="off"></article>
+      <div class="turning" id="turning" aria-hidden="true"></div>
+      <button class="edge prev" id="prevPage" type="button" aria-label="Previous page">‹</button>
+      <button class="edge next" id="nextPage" type="button" aria-label="Next page">›</button>
+      <button class="ribbon" id="toVoice" type="button" hidden>Back to the reader’s place</button>
+    </div>
+  </div>
+  <div class="dock">
+    <button class="play" id="playBtn" type="button" aria-label="Play">▶</button>
+    <button class="round" id="back10" type="button" aria-label="Back 10 seconds">−10 s</button>
+    <div class="mid">
+      <div class="prog"><span id="tNow">0:00</span><div class="bar" id="bar"><i class="heard" id="barHeard"></i><i class="fill" id="barFill"></i><b class="knob" id="barKnob"></b></div><span id="tAll">0:00</span></div>
+      <p class="hint" id="pHint"></p>
+    </div>
+    <button class="round" id="fwd10" type="button" aria-label="Forward 10 seconds">+10 s</button>
+    <button class="round speed" id="speedBtn" type="button" aria-label="Reading speed">1.0×</button>
+  </div>
+</main>
+
+<div class="modal" id="modal" hidden><div class="mcard" id="mcard" role="dialog" aria-modal="true"></div></div>
+
+<script src="../../common/config.js"></script>
+<script src="../../common/api.js"></script>
+<script src="../../common/nav.js"></script>
+<script>window.__jl = {}; window.JLIB_CH = C => { window.__jl[C.b + '/' + C.n] = C; };</script>
+<script src="books/index.js"></script>
+<script src="jlibrary.js"></script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+  addEventListener('load', () => navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(() => {}));
+</script>
+</body>
+</html>

@@ -6,11 +6,11 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261224.003505';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261224.013708';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
-  const APP_EN = { pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
+  const APP_EN = { jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
 
   const css = `
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
@@ -221,9 +221,10 @@
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const pad = n => String(n).padStart(2, '0');
   const parse = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
-  const fmtDay = (k, short) => { const d = parse(k); return short ? `${d.getMonth() + 1}/${d.getDate()}` : `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 周${WD[d.getDay()]}`; };
+  const EN_ONLY = /\/apps\/jlibrary\//.test(location.pathname);   // Jacob Library is English only, its top bar too
+  const fmtDay = (k, short) => { const d = parse(k); if (EN_ONLY) return d.toLocaleDateString('en-GB', short ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); return short ? `${d.getMonth() + 1}/${d.getDate()}` : `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 周${WD[d.getDay()]}`; };
   const shift = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return KX.dayKey(d); };
-  const kidName = k => k.chinese_name || k.display_name;
+  const kidName = k => (EN_ONLY ? k.display_name : k.chinese_name) || k.display_name;
 
   function stopVoice() {
     try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* none */ }
@@ -242,7 +243,7 @@
   /** 孔明's apps get the "Block Base" pixel look (common/blocks.css). Apps that already have their own pixel style keep it. */
   function blockTheme() {
     const s = KX.session(); if (!s || (KX.THEMES || {})[s.kid.username] !== 'blocks') return;
-    if (!/\/apps\//.test(location.pathname) || /\/apps\/(pinyin|mathmine|blockdrop|vcall|babastory)\//.test(location.pathname)) return;   // 爸爸讲故事 keeps its own storybook look
+    if (!/\/apps\//.test(location.pathname) || /\/apps\/(pinyin|mathmine|blockdrop|vcall|babastory|jlibrary)\//.test(location.pathname)) return;   // 爸爸讲故事 keeps its own storybook look
     document.documentElement.classList.add('kx-blocks');
     const add = (href, media) => { const l = mk('link'); l.rel = 'stylesheet'; l.href = href; if (media) { l.media = 'print'; l.onload = () => { l.media = 'all'; }; } document.head.appendChild(l); };
     add(ROOT + 'common/blocks.css?v=' + WEB_VER);
@@ -270,7 +271,7 @@
   // Updates are web-only now: the Mac app is a wrapper, so there is never a Mac download to offer.
   function updateBanner() { const old = document.querySelector('.kxu'); if (old) old.remove(); }
 
-  const trainer = () => { const s = KX.session(); return !!s && (KX.THEMES || {})[s.kid.username] === 'trainer' && !/\/apps\/(vcall|babastory)\//.test(location.pathname); };   // the video call and 爸爸讲故事 keep their own look
+  const trainer = () => { const s = KX.session(); return !!s && (KX.THEMES || {})[s.kid.username] === 'trainer' && !/\/apps\/(vcall|babastory|jlibrary)\//.test(location.pathname); };   // the video call and 爸爸讲故事 keep their own look
   /* small line icons for the top bar */
   const IC = {
     home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
@@ -298,8 +299,8 @@
     brand.onclick = e => { e.preventDefault(); leave(() => { location.href = HOME; }); };
     inner.appendChild(brand);
     if (s) {
-      const home = mk('a', 'kxn-home'); home.href = HOME; home.innerHTML = ic('home') + `<span>${KX.isHost() ? '首页' : 'Home'}</span>`;
-      home.setAttribute('aria-label', '首页 Home');
+      const home = mk('a', 'kxn-home'); home.href = HOME; home.innerHTML = ic('home') + `<span>${KX.isHost() && !EN_ONLY ? '首页' : 'Home'}</span>`;
+      home.setAttribute('aria-label', EN_ONLY ? 'Home' : '首页 Home');
       home.onclick = brand.onclick;
       inner.appendChild(home);
       inner.appendChild(mk('div', 'kxn-sp'));
@@ -307,7 +308,7 @@
       who.appendChild(mk('span', 'kxn-name', kidName(s.kid)));
       const today = KX.dayKey();
       const dt = mk('span', 'kxn-date'); dt.textContent = fmtDay(today);
-      if (matchMedia('(max-width:640px)').matches) dt.textContent = `${fmtDay(today, true)} 周${WD[new Date().getDay()]}`;
+      if (matchMedia('(max-width:640px)').matches) dt.textContent = fmtDay(today, true) + (EN_ONLY ? '' : ` 周${WD[new Date().getDay()]}`);
       who.appendChild(dt);
       inner.appendChild(who);
       if (!KX.isHost()) {
@@ -333,8 +334,8 @@
       }
       if (window.KX_NATIVE) inner.appendChild(dlBtn());
       inner.appendChild(updBtn());
-      const out = mk('button', 'kxn-out'); out.type = 'button'; out.innerHTML = ic('out') + `<span>${KX.isHost() ? '退出' : 'Logout'}</span>`;
-      out.setAttribute('aria-label', '退出 Logout');
+      const out = mk('button', 'kxn-out'); out.type = 'button'; out.innerHTML = ic('out') + `<span>${KX.isHost() && !EN_ONLY ? '退出' : 'Logout'}</span>`;
+      out.setAttribute('aria-label', EN_ONLY ? 'Logout' : '退出 Logout');
       out.onclick = () => leave(() => { KX.logout(); location.href = HOME; });
       inner.appendChild(out);
     } else {
@@ -720,7 +721,7 @@
     if (r.app === 'reading') return [d.stepName, d.title && `“${d.title}”`, d.date].filter(Boolean).join(' · ');
     if (r.app === 'jg2') return d.summary || '';
     if (r.app === 'kmgeo') return d.summary || '';
-    if (r.app === 'babastory') return d.summary || '';
+    if (r.app === 'babastory' || r.app === 'jlibrary') return d.summary || '';
     if (r.app === 'joshcomp') return [d.stepName, d.title && `“${d.title}”`, d.tries > 1 ? `${d.tries} tries` : '', d.date].filter(Boolean).join(' · ');
     if (r.app === 'kmexam') return d.summary || '';
     if (r.app === 'gridteen' || r.app === 'dropkid') return d.summary || '';

@@ -51,48 +51,155 @@
     } catch (e) { /* offline: this computer's record is enough */ }
   }
 
-  function show(id) { ['library', 'story', 'player', 'quiz'].forEach(x => { $('#' + x).hidden = x !== id; }); scrollTo(0, 0); }
+  function show(id) { ['library', 'book', 'story', 'player', 'quiz'].forEach(x => { $('#' + x).hidden = x !== id; }); scrollTo(0, 0); }
 
   /* ---------------- 书架 ---------------- */
-  function cover(s, extra = '') {
-    const eps = s.episodes, done = eps.filter(e => rec(e.n).quiz).length;
-    const img = s.cover ? `<img src="${esc(s.cover)}" alt="" loading="lazy" style="object-position:${esc(s.pos || 'center')}">` : `<div class="emo">${esc(s.emoji || '📖')}</div>`;
-    return `<div class="cover" style="--tone:${esc(s.tone || '#444')}">${img}<div class="shade"></div>
-      ${done === eps.length ? '<span class="ribbon">读完了</span>' : ''}
-      <div class="ct">${esc(s.title)}<small>${eps.length > 1 ? `${eps.length} 集 · ` : ''}${Math.round(eps.reduce((t, e) => t + e.secs, 0) / 60)} 分钟${extra}</small></div></div>`;
+  const GRADES = ['', '一年级', '二年级', '三年级', '四年级', '五年级', '六年级'];
+  const STATES = [['', '全部'], ['new', '没听过'], ['going', '正在听'], ['done', '读完了']];
+  const peek = n => St.eps[n] || {};
+  const epState = n => { const R = peek(n); return R.quiz ? 'done' : (R.listened || (R.heard || '').includes('1')) ? 'going' : 'new'; };
+  const groupState = eps => { const s = eps.map(e => epState(e.n)); return s.every(x => x === 'done') ? 'done' : s.some(x => x !== 'new') ? 'going' : 'new'; };
+  const storyState = s => groupState(s.episodes);
+  const bookEps = c => c.stories.flatMap(s => s.episodes);
+  const bookLabel = c => `${GRADES[c.grade] || ''}${c.term || ''} · ${c.kind}`;
+  const mins = eps => Math.round(eps.reduce((t, e) => t + e.secs, 0) / 60);
+  const pill = st => st === 'done' ? '<span class="pill done">✓ 读完了</span>' : st === 'going' ? '<span class="pill going">正在听</span>' : '<span class="pill">没听过</span>';
+  const textCover = (title, tone) => `<div class="tcover" style="--tone:${esc(tone || '#2f80ed')}"><b>${esc(title)}</b></div>`;
+  // a story's picture: its own illustration, else its book's real cover
+  const art = s => s.cover ? `<img src="${esc(s.cover)}" alt="" loading="lazy" style="object-position:${esc(s.pos || 'center')}">`
+    : s.cat.cover ? `<img src="${esc(s.cat.cover)}" alt="" loading="lazy">` : textCover(s.cat.name, s.tone);
+
+  function cover(s) {
+    const own = !!s.cover;
+    return `<div class="cover${own ? '' : ' plain'}">${art(s)}${own ? `<div class="shade"></div><div class="ct">${esc(s.title)}</div>` : ''}
+      ${storyState(s) === 'done' ? '<span class="ribbon">读完了</span>' : ''}</div>`;
   }
+  function bookCoverHTML(c) {
+    return `<div class="cover bk">${c.cover ? `<img src="${esc(c.cover)}" alt="" loading="lazy">` : textCover(c.name, '#2f80ed')}
+      ${groupState(bookEps(c)) === 'done' ? '<span class="ribbon">读完了</span>' : ''}</div>`;
+  }
+  function chipRow(el, items, val, set) {
+    el.innerHTML = '';
+    items.forEach(([v, label]) => {
+      const b = mk('button', 'chip2' + (v === val ? ' on' : ''), label); b.type = 'button';
+      b.onclick = () => { set(v); save(); renderLibrary(); };
+      el.appendChild(b);
+    });
+  }
+  function storyRow(s, withBook) {
+    const st = storyState(s), eps = s.episodes, done = eps.filter(e => epState(e.n) === 'done').length;
+    const li = mk('li'); const b = mk('button', 'srow'); b.type = 'button';
+    b.innerHTML = `<div class="thumb">${art(s)}</div>
+      <div class="sinfo"><h3>${esc(s.title)}</h3>
+        <p class="sub">${withBook ? esc(s.cat.name) + ' · ' : ''}${eps.length > 1 ? eps.length + ' 集 · ' : ''}${mins(eps)} 分钟${eps.length > 1 && done && done < eps.length ? ` · 读完 ${done}/${eps.length}` : ''}</p>
+        <p class="sum">${esc(s.blurb || (eps[0] && eps[0].summary) || '')}</p></div>
+      <div class="sstat">${pill(st)}</div>`;
+    b.onclick = () => renderStory(s.id);
+    li.appendChild(b); return li;
+  }
+  const match = (q, ...xs) => xs.some(x => (x || '').includes(q));
+
   function renderLibrary() {
     stopAll(); show('library');
     $('#hello').textContent = `${name}，今天想听哪个故事？`;
     const eps = allStories().flatMap(s => s.episodes);
-    const done = eps.filter(e => rec(e.n).quiz).length;
-    const doneStories = allStories().filter(s => s.episodes.every(e => rec(e.n).quiz)).length;
-    const pts = eps.reduce((t, e) => t + (rec(e.n).pL ? 1 : 0) + (rec(e.n).pQ ? 4 : 0), 0);
-    $('#stats').innerHTML = `<div class="stat"><b>${done}<small style="font-size:15px;opacity:.6"> / ${eps.length}</small></b><span>已读完的集数</span></div>
-      <div class="stat"><b>${doneStories}</b><span>读完的故事</span></div><div class="stat"><b>${pts}</b><span>听故事得的分</span></div>`;
-    const cats = $('#cats'); cats.innerHTML = '';
-    LIB.forEach(c => {
-      const b = mk('button', 'cat' + (c.id === St.cat ? ' on' : '')); b.type = 'button';
-      b.innerHTML = `${esc(c.name)}<small>${c.stories.length} 个故事</small>`;
-      b.onclick = () => { St.cat = c.id; save(); renderLibrary(); };
-      cats.appendChild(b);
+    const done = eps.filter(e => peek(e.n).quiz).length;
+    const doneStories = allStories().filter(s => storyState(s) === 'done').length;
+    const pts = eps.reduce((t, e) => t + (peek(e.n).pL ? 1 : 0) + (peek(e.n).pQ ? 4 : 0), 0);
+    $('#stats').innerHTML = `<div class="stat"><b>${doneStories}</b><span>读完的故事</span></div>
+      <div class="stat"><b>${done}<small style="font-size:15px;opacity:.6"> / ${eps.length}</small></b><span>读完的集数</span></div><div class="stat"><b>${pts}</b><span>听故事得的分</span></div>`;
+
+    // 继续听: stories opened lately that are not finished yet
+    const going = (St.recent || []).map(id => allStories().find(s => s.id === id)).filter(s => s && storyState(s) === 'going').slice(0, 8);
+    $('#continueWrap').hidden = !going.length;
+    const strip = $('#continue'); strip.innerHTML = '';
+    going.forEach(s => {
+      const d = s.episodes.filter(e => epState(e.n) === 'done').length;
+      const nx = s.episodes.find(e => epState(e.n) !== 'done');
+      const b = mk('button', 'cont'); b.type = 'button';
+      b.innerHTML = `<div class="thumb">${art(s)}</div><div><h3>${esc(s.title)}</h3><p>${esc(s.cat.name)}${s.episodes.length > 1 ? ` · 第 ${nx ? nx.part : 1} 集` : ''}</p>
+        <div class="pbar"><i style="width:${Math.round(((d + (nx ? heardPct(nx.n) : 0)) / s.episodes.length) * 100)}%"></i></div></div><span class="go">▶</span>`;
+      b.onclick = () => nx ? openPlayer(nx.n) : renderStory(s.id);
+      strip.appendChild(b);
     });
-    const soon = mk('span', 'cat soon'); soon.innerHTML = '更多故事<small>即将上线</small>'; cats.appendChild(soon);
-    const cat = LIB.find(c => c.id === St.cat) || LIB[0];
-    if (!cat) { $('#grid').textContent = '还没有故事。'; return; }
-    $('#catName').textContent = cat.name; $('#catSub').textContent = `${cat.sub} · ${cat.blurb}`;
-    const g = $('#grid'); g.innerHTML = '';
-    cat.stories.forEach(s => {
-      const n = s.episodes.length, done = s.episodes.filter(e => rec(e.n).quiz).length;
-      const started = s.episodes.some(e => rec(e.n).heard);
-      const b = mk('button', 'book'); b.type = 'button';
-      b.innerHTML = cover(s) + `<div class="binfo"><p><span>${done === n ? '✓ 读完了' : done ? `读完 ${done} / ${n} 集` : started ? '正在听' : '还没听'}</span><span>${esc(s.blurb).slice(0, 0)}</span></p>
-        <div class="pbar"><i style="width:${Math.round(done / n * 100)}%"></i></div></div>`;
-      b.setAttribute('aria-label', `${s.title}，${n} 集，读完 ${done} 集`);
-      b.onclick = () => renderStory(s.id);
-      g.appendChild(b);
-    });
+
+    // filters
+    const grades = [...new Set(LIB.map(c => c.grade))].sort();
+    if (!grades.includes(St.fGrade)) St.fGrade = 0;
+    const kinds = [...new Set(LIB.filter(c => !St.fGrade || c.grade === St.fGrade).map(c => c.kind))];
+    if (St.fKind && !kinds.includes(St.fKind)) St.fKind = '';
+    chipRow($('#fGrade'), [[0, '全部'], ...grades.map(g => [g, GRADES[g]])], St.fGrade || 0, v => { St.fGrade = v; });
+    chipRow($('#fKind'), [['', '全部'], ...kinds.map(k => [k, k])], St.fKind || '', v => { St.fKind = v; });
+    chipRow($('#fState'), STATES, St.fState || '', v => { St.fState = v; });
+
+    const q = $('#q').value.trim();
+    const books = LIB.filter(c => (!St.fGrade || c.grade === St.fGrade) && (!St.fKind || c.kind === St.fKind));
+    const g = $('#grid'), sl = $('#slist'); g.innerHTML = ''; sl.innerHTML = '';
+    let n = 0;
+    if (q) {   // searching: show matching stories from every book that passes the filters
+      g.hidden = true; sl.hidden = false;
+      books.forEach(c => c.stories.forEach(s0 => {
+        const s = Object.assign({ cat: c }, s0);
+        if (!match(q, s.title, c.name, ...s.episodes.map(e => e.title))) return;
+        if (St.fState && storyState(s) !== St.fState) return;
+        sl.appendChild(storyRow(s, true)); n++;
+      }));
+      $('#shelfTitle').textContent = `找到 ${n} 个故事`; $('#shelfSub').textContent = `“${q}”`;
+    } else {
+      g.hidden = false; sl.hidden = true;
+      books.forEach(c => {
+        const be = bookEps(c), st = groupState(be);
+        if (St.fState && st !== St.fState) return;
+        const d = c.stories.filter(s => groupState(s.episodes) === 'done').length;
+        const b = mk('button', 'book'); b.type = 'button';
+        b.innerHTML = bookCoverHTML(c) + `<div class="binfo"><h3>${esc(c.name)}</h3>
+          <p><span>${esc(bookLabel(c))}</span><span>${c.stories.length} 个故事</span></p>
+          <div class="pbar"><i style="width:${Math.round(d / c.stories.length * 100)}%"></i></div>
+          <p class="st">${st === 'new' ? '还没开始' : `读完 ${d} / ${c.stories.length}`}</p></div>`;
+        b.setAttribute('aria-label', `${c.name}，${c.stories.length} 个故事，读完 ${d} 个`);
+        b.onclick = () => renderBook(c.id);
+        g.appendChild(b); n++;
+      });
+      const parts = [St.fGrade ? GRADES[St.fGrade] : '', St.fKind, (STATES.find(x => x[0] === (St.fState || '')) || [])[1]].filter(x => x && x !== '全部');
+      $('#shelfTitle').textContent = parts.length ? parts.join(' · ') : '全部图书';
+      $('#shelfSub').textContent = `${n} 本书 · 点一本书，挑里面的故事`;
+    }
+    $('#empty').hidden = n > 0;
   }
+  let qTimer = 0;
+  $('#q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(renderLibrary, 200); });
+
+  /* ---------------- 一本书 ---------------- */
+  let curBook = null;
+  function renderBook(id) {
+    stopAll();
+    const c = LIB.find(x => x.id === id); if (!c) return renderLibrary();
+    if (curBook !== id) { $('#bq').value = ''; }
+    curBook = id; St.book = id; save(); show('book');
+    $('#bookCover').innerHTML = bookCoverHTML(c);
+    $('#bookSub').textContent = `快乐读书吧 · ${bookLabel(c)}`;
+    $('#bookTitle').textContent = c.name;
+    $('#bookBlurb').textContent = c.blurb || '';
+    const be = bookEps(c), d = c.stories.filter(s => groupState(s.episodes) === 'done').length;
+    $('#bookChips').innerHTML = `<span class="chip">📚 ${c.stories.length} 个故事</span><span class="chip">🎧 共 ${Math.round(mins(be) / 60 * 10) / 10} 小时</span><span class="chip">✓ 读完 ${d} 个</span>`;
+    renderBookList();
+  }
+  function renderBookList() {
+    const c = LIB.find(x => x.id === curBook); if (!c) return;
+    chipRow($('#bState'), STATES, St.bState || '', v => { St.bState = v; });
+    // chipRow re-renders the library; on the book page re-render the list instead
+    [...$('#bState').children].forEach((b, i) => { b.onclick = () => { St.bState = STATES[i][0]; save(); renderBookList(); }; });
+    const q = $('#bq').value.trim(), ul = $('#bList'); ul.innerHTML = ''; let n = 0;
+    c.stories.forEach(s0 => {
+      const s = Object.assign({ cat: c }, s0);
+      if (q && !match(q, s.title, ...s.episodes.map(e => e.title))) return;
+      if (St.bState && storyState(s) !== St.bState) return;
+      ul.appendChild(storyRow(s, false)); n++;
+    });
+    $('#bEmpty').hidden = n > 0;
+  }
+  $('#bq').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(renderBookList, 200); });
+  $('#backLib2').onclick = () => renderLibrary();
 
   /* ---------------- 一个故事 ---------------- */
   let curStory = null;
@@ -101,8 +208,9 @@
     const s = allStories().find(x => x.id === id); if (!s) return renderLibrary();
     curStory = s; show('story');
     $('#storyHero').style.setProperty('--tone', s.tone || '#2b3a63');
+    $('#backLib').textContent = '‹ ' + s.cat.name;
     $('#storyCover').innerHTML = cover(s);
-    $('#storyCat').textContent = `${s.cat.name} · ${s.cat.sub}`;
+    $('#storyCat').textContent = `${s.cat.name} · ${bookLabel(s.cat)}`;
     $('#storyTitle').textContent = s.title;
     $('#storyBlurb').textContent = s.blurb;
     const mins = Math.round(s.episodes.reduce((t, e) => t + e.secs, 0) / 60);
@@ -151,6 +259,7 @@
     stopAll();
     let E; try { E = await loadEp(n); } catch (e) { alert('故事没有载入，请检查网络后再试。'); return; }
     ep = E; const R = rec(n), S = storyOf(n);
+    if (S) { St.recent = [S.id, ...(St.recent || []).filter(x => x !== S.id)].slice(0, 20); save(); }
     show('player');
     $('#pStory').textContent = S ? `${S.cat.name} · ${S.title}` : '';
     $('#pTitle').textContent = E.title;
@@ -434,7 +543,7 @@
       const nextEp = S && S.episodes.find(e => !rec(e.n).quiz);
       modal(`<div class="big">🏆</div><h2>4 道题全部答对！</h2>${pts ? `<div class="pts">⭐ +4 分${NOPTS ? '（不计分）' : ''}</div>` : ''}
         <p>${pts ? `《${esc(ep.title)}》已经收进你的书架啦。` : '复习得真好！'}</p>`,
-        [['回到书架', 'ghost', () => renderLibrary()], nextEp ? [`听下一集 ›`, 'gold', () => openPlayer(nextEp.n)] : ['选下一个故事 ›', 'gold', () => renderLibrary()]]);
+        [['回到这本书', 'ghost', () => renderBook(storyOf(ep.n).cat.id)], nextEp ? [`听下一集 ›`, 'gold', () => openPlayer(nextEp.n)] : ['选下一个故事 ›', 'gold', () => renderBook(storyOf(ep.n).cat.id)]]);
     } else {
       if (!R.quiz) R.tries = (R.tries || 0) + 1;
       save();
@@ -454,7 +563,7 @@
     c.appendChild(row); m.hidden = false; (row.lastChild || c).focus();
   }
 
-  $('#backLib').onclick = () => renderLibrary();
+  $('#backLib').onclick = () => curStory ? renderBook(curStory.cat.id) : renderLibrary();
   addEventListener('pagehide', () => { if (audio && !audio.paused) audio.pause(); });
   renderLibrary();
   syncFromServer();

@@ -28,18 +28,52 @@
       </div>
       <div class="stats" id="stats"></div>
     </div>
-    <nav class="cats" id="cats" aria-label="故事分类"></nav>
   </header>
+  <section class="wrap" id="continueWrap" hidden>
+    <h2 class="sec">继续听</h2>
+    <div class="strip" id="continue"></div>
+  </section>
+  <section class="wrap finder" aria-label="找书">
+    <label class="search"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="找书名或故事名，比如：丑小鸭" autocomplete="off"></label>
+    <div class="frow"><span class="flab">年级</span><div class="chips2" id="fGrade"></div></div>
+    <div class="frow"><span class="flab">类型</span><div class="chips2" id="fKind"></div></div>
+    <div class="frow"><span class="flab">进度</span><div class="chips2" id="fState"></div></div>
+  </section>
   <section class="shelf wrap">
     <div class="shelf-head">
-      <div><h2 id="catName"></h2><p class="muted" id="catSub"></p></div>
+      <div><h2 id="shelfTitle">全部图书</h2><p class="muted" id="shelfSub"></p></div>
       <p class="rules">🎧 听完一个新故事 <b>+1</b> · ✅ 4 道题全对 <b>+4</b></p>
     </div>
     <div class="grid" id="grid"></div>
+    <ul class="slist" id="slist" hidden></ul>
+    <p class="empty" id="empty" hidden>没有找到，换个条件试试。</p>
   </section>
 </main>
 
 <!-- 一个故事 -->
+<main id="book" hidden>
+  <div class="story-hero book-hero">
+    <div class="wrap story-in">
+      <button class="back" id="backLib2" type="button">‹ 书架</button>
+      <div class="story-cover" id="bookCover"></div>
+      <div class="story-meta">
+        <p class="kicker" id="bookSub"></p>
+        <h1 id="bookTitle"></h1>
+        <p class="lead" id="bookBlurb"></p>
+        <p class="chips" id="bookChips"></p>
+      </div>
+    </div>
+  </div>
+  <section class="wrap bookbody">
+    <div class="bookbar">
+      <label class="search"><span aria-hidden="true">🔍</span><input id="bq" type="search" placeholder="在这本书里找故事" autocomplete="off"></label>
+      <div class="chips2" id="bState"></div>
+    </div>
+    <ul class="slist" id="bList"></ul>
+    <p class="empty" id="bEmpty" hidden>没有找到，换个条件试试。</p>
+  </section>
+</main>
+
 <main id="story" hidden>
   <div class="story-hero" id="storyHero">
     <div class="wrap story-in">
