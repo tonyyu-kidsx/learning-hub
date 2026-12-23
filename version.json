@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261223.234234",
-    "released": "2026-12-23T23:42:34+08:00",
-    "notes": "爸爸讲故事: all 8 Andersen stories (18 episodes); still not assigned to any child"
+    "version": "20261223.234507",
+    "released": "2026-12-23T23:45:07+08:00",
+    "notes": "爸爸讲故事 assigned to 孔明 as a bonus app (never docked)"
   }
 }
