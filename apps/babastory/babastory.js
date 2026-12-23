@@ -10,7 +10,8 @@
   const PREVIEW = new URLSearchParams(location.search).has('preview');
   const HUB = PREVIEW ? (KX.session() || { kid: { chinese_name: '孔明', username: 'preview' } }) : KX.requireApp(APP);
   if (!HUB) return;
-  const submit = (app, r) => PREVIEW ? Promise.resolve(false) : KX.submit(app, r);
+  const NOPTS = PREVIEW || (KX.isHost && KX.isHost());   // preview and Mummy's account: listen and answer, no points
+  const submit = (app, r) => NOPTS ? Promise.resolve(false) : KX.submit(app, r);
   const $ = s => document.querySelector(s);
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -35,7 +36,7 @@
 
   /* Points already earned on another computer: read them back from the server once. */
   async function syncFromServer() {
-    if (PREVIEW) return;
+    if (NOPTS) return;
     try {
       const res = await KX.transactions('2026-12-01', KX.dayKey());
       (res && res.rows || []).forEach(r => {
@@ -293,7 +294,7 @@
       modal(`<div class="big">🌙</div><h2>又听完一遍啦</h2><p>《${esc(ep.title)}》你已经读完了。想再做一次题吗？（复习不加分）</p>`,
         [['回到故事', 'ghost', () => renderStory(S.id)], ['再做一次题', '', () => openQuiz(n)]]);
     } else {
-      modal(`<div class="big">🎉</div><h2>听完了《${esc(ep.title)}》</h2>${pts ? `<div class="pts">⭐ +1 分${PREVIEW ? '（预览不计分）' : ''}</div>` : ''}
+      modal(`<div class="big">🎉</div><h2>听完了《${esc(ep.title)}》</h2>${pts ? `<div class="pts">⭐ +1 分${NOPTS ? '（不计分）' : ''}</div>` : ''}
         <p>现在回答 4 个小问题。全部答对，再得 <b>+4</b> 分！</p>`,
         [['等一下再做', 'ghost', () => renderStory(S.id)], ['开始答题 ›', 'gold', () => openQuiz(n)]]);
     }
@@ -414,7 +415,7 @@
       if (!R.quiz) { R.quiz = true; if (!R.pQ) { R.pQ = true; pts = 4; submit(APP, { points: 4, correct: 4, total: 4, detail: { ep: ep.n, step: 'quiz', title: ep.title, tries: R.tries + 1, summary: `《${ep.title}》4 题全对${R.tries ? `（第 ${R.tries + 1} 次）` : ''}` } }); } }
       save();
       const nextEp = S && S.episodes.find(e => !rec(e.n).quiz);
-      modal(`<div class="big">🏆</div><h2>4 道题全部答对！</h2>${pts ? `<div class="pts">⭐ +4 分${PREVIEW ? '（预览不计分）' : ''}</div>` : ''}
+      modal(`<div class="big">🏆</div><h2>4 道题全部答对！</h2>${pts ? `<div class="pts">⭐ +4 分${NOPTS ? '（不计分）' : ''}</div>` : ''}
         <p>${pts ? `《${esc(ep.title)}》已经收进你的书架啦。` : '复习得真好！'}</p>`,
         [['回到书架', 'ghost', () => renderLibrary()], nextEp ? [`听下一集 ›`, 'gold', () => openPlayer(nextEp.n)] : ['选下一个故事 ›', 'gold', () => renderLibrary()]]);
     } else {

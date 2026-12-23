@@ -239,6 +239,8 @@
     .tile{min-height:160px;padding:18px}
     .tile .e{font-size:44px}.tile .n{font-size:24px}
   }
+  .tile.soon{opacity:.62;filter:grayscale(.55);cursor:not-allowed}
+  .tile.soon:hover{transform:none!important}
 </style>
 </head>
 <body>
@@ -393,11 +395,11 @@
       const hb = mk('div', 'thp-bar'); const hi = mk('i'); hi.style.width = '0%'; hb.appendChild(hi); hp.append(ht, hb);
       requestAnimationFrame(() => requestAnimationFrame(() => { hi.style.width = `${Math.min(100, pts / mx * 100)}%`; }));
       const rk = riskText(a.id, pts);
-      const ft = mk('div', 'tfoot'); ft.append(mk('span', 'tstatus' + (done ? ' ok' : ''), done ? '✓ MISSION CLEAR' : KX.isOptional(a.id) ? 'BONUS GAME · NO DEDUCTION' : pts ? `${need - pts} XP TO CLEAR` : 'NOT STARTED'), mk('span', 'go-pill', done ? 'PLAY AGAIN ▸' : 'START ▸'));
+      const ft = mk('div', 'tfoot'); ft.append(mk('span', 'tstatus' + (done ? ' ok' : ''), a.soon ? 'COMING SOON · 即将开放' : done ? '✓ MISSION CLEAR' : KX.isOptional(a.id) ? 'BONUS GAME · NO DEDUCTION' : pts ? `${need - pts} XP TO CLEAR` : 'NOT STARTED'), mk('span', 'go-pill', a.soon ? 'LOCKED 🔒' : done ? 'PLAY AGAIN ▸' : 'START ▸'));
       b.append(top, orb, txt, hp);
       if (rk) b.appendChild(mk('span', 'trisk', rk));
       b.appendChild(ft);
-      b.onclick = () => { location.href = a.path; }; b.dataset.app = a.id;
+      b.dataset.app = a.id; if (a.soon) { b.disabled = true; b.classList.add('soon'); b.setAttribute('aria-label', `${a.name} — coming soon`); } else b.onclick = () => { location.href = a.path; };
       box.appendChild(b);
     });
     $('#none').hidden = list.length > 0;
@@ -497,9 +499,9 @@
       const hb = mk('div', 'bhp-bar'); const on = Math.min(10, Math.round(pts / mx * 10)); for (let k = 0; k < 10; k++) hb.appendChild(mk('i', k < on ? 'on' : '')); hp.append(ht, hb);
       b.append(top, mk('span', 'd', a.desc), hp);
       const rk = riskText(a.id, pts); if (rk) b.appendChild(mk('span', 'brisk', rk));
-      const ft = mk('div', 'bfoot'); ft.append(mk('span', 'bstatus' + (done ? ' ok' : ''), done ? '✓ Done · 完成' : KX.isOptional(a.id) ? 'Bonus game · no deduction' : pts ? `${KX.appNeed(a.id) - pts} more to go` : 'Not started'), mk('span', 'bbtn', done ? '再玩 ▸' : '开始 ▸'));
+      const ft = mk('div', 'bfoot'); ft.append(mk('span', 'bstatus' + (done ? ' ok' : ''), a.soon ? 'Coming soon · 即将开放' : done ? '✓ Done · 完成' : KX.isOptional(a.id) ? 'Bonus game · no deduction' : pts ? `${KX.appNeed(a.id) - pts} more to go` : 'Not started'), mk('span', 'bbtn', done ? '再玩 ▸' : '开始 ▸'));
       b.appendChild(ft);
-      b.onclick = () => { location.href = a.path; }; b.dataset.app = a.id;
+      b.dataset.app = a.id; if (a.soon) { b.disabled = true; b.classList.add('soon'); b.setAttribute('aria-label', `${a.name} — coming soon`); } else b.onclick = () => { location.href = a.path; };
       box.appendChild(b);
     });
     $('#none').hidden = list.length > 0;
@@ -520,10 +522,10 @@
       b.style.setProperty('--g', L.g); b.style.setProperty('--s', L.s); b.style.setProperty('--c', L.c);
       const zhHost = KX.isHost() && a.id === 'vcall';   // Mummy's side is in Chinese
       b.append(mk('span', 'e', a.emoji), mk('span', 'n', zhHost ? '妈妈视频通话' : a.name), mk('span', 'en', zhHost ? '视频 · 共享屏幕 · 画笔' : a.en),
-        mk('span', 'd', zhHost ? '直接呼叫雅格和孔明,或预约视频通话' : a.desc), mk('span', 'go-pill', '开始 ▶'));
+        mk('span', 'd', zhHost ? '直接呼叫雅格和孔明,或预约视频通话' : a.desc), mk('span', 'go-pill', a.soon ? '即将开放 🔒' : '开始 ▶'));
       if (perApp && perApp[a.id]) b.appendChild(mk('span', 'pts', `今天 ⭐ ${perApp[a.id]}`));
       const rk = riskText(a.id, (perApp && perApp[a.id]) || 0); if (rk) b.appendChild(mk('span', 'risk', rk));
-      b.onclick = () => { location.href = a.path; }; b.dataset.app = a.id;
+      b.dataset.app = a.id; if (a.soon) { b.disabled = true; b.classList.add('soon'); b.setAttribute('aria-label', `${a.name} — coming soon`); } else b.onclick = () => { location.href = a.path; };
       box.appendChild(b);
     }
     $('#none').hidden = list.length > 0;

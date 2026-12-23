@@ -45,7 +45,7 @@ window.BABASTORY_LIBRARY = [
     "id": "chouxiaoya",
     "title": "丑小鸭",
     "cover": "art/chouxiaoya.jpg",
-    "pos": "70% 30%",
+    "pos": "center top",
     "tone": "#3f7fa6",
     "blurb": "一只长得又大又丑的小鸭子，到处被人嫌弃……",
     "episodes": [
