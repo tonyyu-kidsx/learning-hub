@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261223.150135",
-    "released": "2026-12-23T15:01:35+08:00",
-    "notes": "Home popups: Star Day, 70%+ today, 3+ day streak"
+    "version": "20261223.153436",
+    "released": "2026-12-23T15:34:36+08:00",
+    "notes": "Share pages: today/yesterday progress donuts; Joshua −3 text"
   }
 }
