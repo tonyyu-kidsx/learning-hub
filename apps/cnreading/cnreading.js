@@ -27,7 +27,9 @@
   const pretty = (k, long) => { const [y, m, d] = k.split('-').map(Number); const w = new Date(y, m - 1, d).getDay(); return long ? `${y}年${m}月${d}日 星期${WEEK[w]}` : `${m}月${d}日 周${WEEK[w]}`; };
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const mb = n => (n / 1024 / 1024).toFixed(1) + ' MB';
-  const say = (text, rate = 1) => KXVoice.speak(text, { lang: 'zh-CN', rate });
+  /** What the voice should say for questions and words with 多音字 (the text on screen stays the same): 长(zhǎng)出, 教(jiāo), 系(jì), 副词“地”(de, the voice says dì) … */
+  const SAYFIX = {"大黄南瓜长在哪里？": "大黄南瓜涨在哪里？", "蝴蝶要为含羞草做什么？": "蝴蝶要位含羞草做什么？", "陈老师在教大家做什么？": "陈老师在交大家做什么？", "后来，土豆姑娘的身上长出了什么？": "后来，土豆姑娘的身上涨出了什么？", "谁给儿子系鞋带？": "谁给儿子记鞋带？", "小班的孩子教南瓜星上的人做什么？": "小班的孩子交南瓜星上的人做什么？", "系鞋带": "记鞋带", "年长的猴子听了，说了什么？": "年涨的猴子听了，说了什么？", "年长的猴子生气后做了什么？": "年涨的猴子生气后做了什么？", "年长": "年涨", "系上": "记上", "长耳朵兔为什么没空陪小老虎玩？": "长耳朵兔为什么没控陪小老虎玩？", "这只小松鼠叫什么名字？": "这支小松鼠叫什么名字？", "鸡妈妈要教小鸡什么本领？": "鸡妈妈要交小鸡什么本领？", "这只伤心的小鸡长得怎么样？": "这支伤心的小鸡涨得怎么样？", "这只小鸡为什么不愿意捉？": "这支小鸡为什么不愿意捉？", "最后，那只小鸡怎么样了？": "最后，那支小鸡怎么样了？", "小蜗牛有空时喜欢做什么？": "小蜗牛有控时喜欢做什么？", "菜畦里种着什么？": "菜畦里众着什么？", "白菜是谁种的？": "白菜是谁众的？", "谁教小熊过桥的办法？": "谁交小熊过桥的办法？", "小白兔为什么想为大家报仇？": "小白兔为什么想位大家报仇？", "和萝卜鼠玩泥巴时，雨鞋当成了什么？": "和萝卜鼠玩泥巴时，雨鞋荡成了什么？", "小喜鹊为小田鼠做了什么？": "小喜鹊位小田鼠做了什么？", "几天后，地上长出了什么？": "几天后，地上涨出了什么？", "比划": "比话", "最后他们为什么满意地笑了？": "最后他们为什么满意的笑了？"};
+  const say = (text, rate = 1) => KXVoice.speak(SAYFIX[text] || text, { lang: 'zh-CN', rate });
   const native = () => window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.native && window.KX_NATIVE && window.KX_NATIVE.video;
   const hanzi = t => (String(t).match(/[一-鿿]/g) || []).length;
 
@@ -297,7 +299,7 @@
   }
   function stepListen(box, L) {
     box.appendChild(mk('p', 'muted', '先听老师讲故事。正在读的词会亮起来，眼睛跟着看。点一下任何一个词，就从那里开始听。把故事听完，就能得分。'));
-    const audio = new Audio(); audio.preload = 'auto'; audio.src = L.audio;
+    const audio = new Audio(); audio.preload = 'auto'; audio.src = L.audio + '?v=' + L.ms;   // new recording = new length = no stale cached audio
     const timed = [];
     const art = mk('article', 'article zh story');
     const h = mk('h2', 'story-title'); tokensInto(h, L.title_tok, timed); art.appendChild(h);

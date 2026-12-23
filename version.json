@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261223.153436",
-    "released": "2026-12-23T15:34:36+08:00",
-    "notes": "Share pages: today/yesterday progress donuts; Joshua −3 text"
+    "version": "20261223.212445",
+    "released": "2026-12-23T21:24:45+08:00",
+    "notes": "Chinese Reading: 193 多音字 fixes in the story voice (地/教/为/长…), question voice fixes"
   }
 }
