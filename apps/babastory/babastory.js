@@ -165,6 +165,10 @@
         el.appendChild(sp);
       });
       page.appendChild(el);
+      (E.pics || []).filter(x => x.after === pi).forEach(x => {   // the book's own illustration, at the same moment of the story
+        const f = mk('figure', 'pic'); const im = mk('img'); im.src = x.src; im.alt = x.alt; im.loading = 'lazy'; im.decoding = 'async';
+        f.style.setProperty('--r', x.ratio); f.append(im, mk('figcaption', '', x.alt)); page.appendChild(f);
+      });
     });
     const a = audio = new Audio(E.audio); audio.preload = 'auto';
     a.playbackRate = St.speed; a.defaultPlaybackRate = St.speed;
