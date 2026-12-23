@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261223.003633';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261223.145756';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -568,7 +568,7 @@
     const lostChip = yy => { const lost = yy.lost != null ? yy.lost : (yy.missed || 0) + (yy.deduct || 0); if (!lost) return null;
       const c = mk('span', 'c neg lost'); c.append('📉 lost ', mk('b', '', sg(lost)));
       const parts = [yy.missed ? `apps not done ${sg(yy.missed)}` : '', yy.deduct ? `Parent ${sg(yy.deduct)}` : ''].filter(Boolean).join(' · ');
-      if (parts) c.appendChild(mk('small', '', ` (${parts})`)); c.title = 'Points lost yesterday: −2 for each app not done, plus points Parent took away'; return c; };
+      if (parts) c.appendChild(mk('small', '', ` (${parts})`)); c.title = 'Points lost yesterday: −3 (Joshua) / −2 (Jacob) for each app not done, plus points Parent took away'; return c; };
     sumEl.classList.toggle('trainer', trainer());
     const inner = mk('div', 'kxn-sum-in');
     const today = mk('div', 'grp today'); today.appendChild(mk('span', 't', 'Today from Parent:'));

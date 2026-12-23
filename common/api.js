@@ -68,7 +68,7 @@
   const RULES = {
     start: '2026-12-22', starMin: 4, starBonus: 20, missed: -2,
     missedBy: { focus: -10, jcomp: -10, jg2: -10 },                                         // apps that lose more than 2 when not done
-    from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 25 }, missedBy: { focus: -15, jg2: -10 } },   // rules from 23 Dec 2026
+    from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 25 }, missedBy: { focus: -15, jg2: -10 }, missedKid: { joshuagao: -3 } },   // rules from 23 Dec 2026
     starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
     finishedNeed: { kmgeo: 12, kmexam: 36 },                          // apps that can be finished (then they stop counting)
     streak: [[3, 10], [7, 30], [14, 50], [30, 100]], streakEvery: [30, 100],      // streak rewards (days in a row with 40+ points)
@@ -78,7 +78,7 @@
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
       '🏁 Finished apps (all 12 World Explorer lessons, or all 36 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
-      '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → −2 (no app done at all → −2 × number of apps). Jacob Daily Comprehension under 4 points → −10. Daily Focus Training under 10 points → −15. SSP S3-S4 Studies under 25 points → −10.',
+      '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. Daily Focus Training under 10 points → −15. SSP S3-S4 Studies under 25 points → −10.',
       '🧱 Falling-block games (Gravity Grid, Rainbow Block Drop) are a free bonus: clear all 3 levels for +4. Never a deduction, and not part of the Star Day count.',
       '🎯 SSP S3-S4 Studies: one set a day, 10 steps in a fixed order (every subject, shuffled daily). Each step = short notes + questions; all right (retries count) → +4, up to 40. Get 25+ or lose 10.',
       '🎯 Daily Focus Training pays points only for a finished quiz with every answer right (retries count). Reading alone earns nothing.',
@@ -87,7 +87,7 @@
       '📞 Mummy’s Video Call: no points and never a deduction — just join when Mummy invites you.',
       '🎁 Mum and Dad can add reward points or take points away.',
       '💵 Spend points: 10 points = $1 · 1 point = 2 minutes of screen time.',
-      '🕛 Every night at 23:59:59 (Singapore time) the day is counted: −2 for each app under 4 points, Star Day bonus and streak rewards. Your total can go below zero.',
+      '🕛 Every night at 23:59:59 (Singapore time) the day is counted: −3 (Joshua) / −2 (Jacob) for each app under 4 points, Star Day bonus and streak rewards. Your total can go below zero.',
     ],
   };
   const JOURNAL_MIN = { jacobgao: 80, joshuagao: 30 };
@@ -198,7 +198,8 @@
   /** Day rules per app: optional (never docked), points needed, points lost. Mirrors supabase update_16. */
   const isOptional = (app, d = dayKey()) => app === 'vcall' || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
   const appNeed = (app, d = dayKey()) => (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
-  const appMiss = (app, d = dayKey()) => (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
+  const appMiss = (app, d = dayKey(), user) => { const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
+    return m === RULES.missed && d >= RULES.from1223.day && RULES.from1223.missedKid[user] ? RULES.from1223.missedKid[user] : m; };   // Joshua: −3 from 23 Dec 2026
   function demoSettle(db, k) {
     db.ledger = db.ledger || []; db.settled = db.settled || {}; db.journal = db.journal || [];
     const add = row => { if (row.sys_key && db.ledger.some(x => x.sys_key === row.sys_key)) return; db.ledger.push(Object.assign({ id: db.ledger.length + 1, detail: {}, note: '', created_at: new Date().toISOString() }, row, { username: k.username })); };
@@ -211,7 +212,7 @@
       const sk = `${k.username}:${d}`; if (db.settled[sk]) continue;
       const act = k.apps.filter(a => { const f = demoFinished(db, k, a); return (!f || f >= d) && !isOptional(a, d); });
       if (act.length) {
-        act.forEach(a => { if (pts(d, a) < appNeed(a, d)) add({ day: d, kind: 'penalty', category: a, points: appMiss(a, d), note: `Not done (under ${appNeed(a, d)} points)`, detail: { points: pts(d, a), need: appNeed(a, d) }, sys_key: `pen:${sk}:${a}` }); });
+        act.forEach(a => { if (pts(d, a) < appNeed(a, d)) add({ day: d, kind: 'penalty', category: a, points: appMiss(a, d, k.username), note: `Not done (under ${appNeed(a, d)} points)`, detail: { points: pts(d, a), need: appNeed(a, d) }, sys_key: `pen:${sk}:${a}` }); });
         const have = act.filter(a => pts(d, a) >= RULES.starMin).length, need = Math.ceil(act.length * starPct(k.username) / 100);
         if (have >= need) {
           add({ day: d, kind: 'bonus', category: 'starday', points: RULES.starBonus, note: 'Star Day', detail: { have, need, apps: act.length }, sys_key: `bonus:${sk}` });
@@ -245,7 +246,7 @@
     demoSettle(db, k); ls.set(DEMO, db);
     const mine = db.results.filter(r => r.username === k.username), led = db.ledger.filter(x => x.username === k.username);
     const apps = k.apps.map(a => { const f = demoFinished(db, k, a); return { app: a, points: mine.filter(r => r.day === day && r.app === a).reduce((s, r) => s + r.points, 0), done: !!f && f < day,
-      optional: isOptional(a, day), need: appNeed(a, day), miss: appMiss(a, day) }; });
+      optional: isOptional(a, day), need: appNeed(a, day), miss: appMiss(a, day, k.username) }; });
     const act = apps.filter(a => !a.done && !a.optional);
     const starHave = act.filter(a => a.points >= RULES.starMin).length, starNeed = Math.ceil(act.length * starPct(k.username) / 100);
     const todayStar = act.length > 0 && starHave >= starNeed;

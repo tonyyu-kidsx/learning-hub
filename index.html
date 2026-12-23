@@ -411,7 +411,7 @@
   function atRisk(id, pts) {
     const c = KX.cachedStatus(); const a = c && (c.apps || []).find(x => x.app === id);
     if ((a && a.done) || KX.isOptional(id) || (pts || 0) >= KX.appNeed(id)) return 0;
-    return Math.abs(KX.appMiss(id));
+    return Math.abs(a && a.miss != null ? a.miss : KX.appMiss(id));
   }
   const riskText = (id, pts) => { const n = atRisk(id, pts), need = KX.appNeed(id); if (!n) return '';
     if (need > KX.RULES.starMin) return `⚠️ Get ${need}+ points today (${pts || 0} so far) — under ${need} you lose ${n} points at 23:59`;

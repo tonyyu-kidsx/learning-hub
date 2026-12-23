@@ -344,7 +344,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const a = mk('div', 'alert');
       const t = mk('div', 'grow');
       t.append('🏁 ', mk('b', '', `${first} finished ${APPN[f.app] || f.app}`), ` on ${new Date(f.day + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}. `,
-        'From the next day it no longer counts for Star Day or the −2 for apps not done. You can unassign it, or keep it so he can revisit it.');
+        'From the next day it no longer counts for Star Day or the deduction for apps not done. You can unassign it, or keep it so he can revisit it.');
       const un = mk('button', 'go', 'Unassign it'); un.type = 'button';
       un.onclick = async () => {
         if (!confirm(`Remove ${APPN[f.app] || f.app} from ${first}'s apps?`)) return;
@@ -389,7 +389,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const lostChip = yy => { const lost = yy.lost != null ? yy.lost : (yy.missed || 0) + (yy.deduct || 0); if (!lost) return null;
       const c = mk('span', 'c neg lost'); c.append('📉 lost ', mk('b', '', sg(lost)));
       const parts = [yy.missed ? `apps not done ${sg(yy.missed)}` : '', yy.deduct ? `Parent ${sg(yy.deduct)}` : ''].filter(Boolean).join(' · ');
-      if (parts) c.appendChild(mk('small', '', ` (${parts})`)); c.title = 'Points lost yesterday: −2 for each app not done, plus points Parent took away'; return c; };
+      if (parts) c.appendChild(mk('small', '', ` (${parts})`)); c.title = 'Points lost yesterday: −3 (Joshua) / −2 (Jacob) for each app not done, plus points Parent took away'; return c; };
     const box = mk('div', 'dsum');
     const r1 = mk('div', 'row today'); r1.appendChild(mk('span', 't', 'Today from Parent'));
     const tc = [chip('🎁', 'added', pt.reward || 0), chip('➖', 'deducted', pt.deduct || 0), chip('💵', 'spent', pt.redeem || 0)].filter(Boolean);
@@ -720,7 +720,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const rl = mk('article', 'kid');
     rl.appendChild(mk('h3', '', 'How points work (the children see the same rules)'));
     const ul = mk('ul'); ul.className = 'rules'; KX.RULES.text.forEach(t => ul.appendChild(mk('li', '', t))); rl.appendChild(ul);
-    rl.appendChild(mk('p', 'note', 'Every night at 23:59:59 Singapore time the day is counted automatically (from 22 Dec 2026): −2 for each app under 4 points, the Star Day bonus and streak rewards. Star Day needs 4+ points in at least 70% of Joshua’s apps and 80% of Jacob’s apps. Finished apps (all 12 World Explorer lessons, all 36 Exam Papers at 92%+) stop counting automatically, and a notice appears at the top of this page.'));
+    rl.appendChild(mk('p', 'note', 'Every night at 23:59:59 Singapore time the day is counted automatically (from 22 Dec 2026): −3 (Joshua, from 23 Dec) / −2 (Jacob) for each app under 4 points, the Star Day bonus and streak rewards. Star Day needs 4+ points in at least 70% of Joshua’s apps and 80% of Jacob’s apps. Finished apps (all 12 World Explorer lessons, all 36 Exam Papers at 92%+) stop counting automatically, and a notice appears at the top of this page.'));
     box.appendChild(rl);
   }
 
