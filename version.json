@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.015432",
-    "released": "2026-12-24T01:54:32+08:00",
-    "notes": "Jacob Library: pages no longer flip back and forth while reading"
+    "version": "20261224.015702",
+    "released": "2026-12-24T01:57:02+08:00",
+    "notes": "爸爸讲故事: 伊索寓言、中国古代寓言、小狗的小房子"
   }
 }
