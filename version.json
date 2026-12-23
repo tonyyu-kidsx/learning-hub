@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261223.212818",
-    "released": "2026-12-23T21:28:18+08:00",
-    "notes": "Parent: Redeem→Screen time preselected, 'Misbehaviour' deduction; Video call: sharp screen share, faces paused while sharing"
+    "version": "20261223.213613",
+    "released": "2026-12-23T21:36:13+08:00",
+    "notes": "Parent page redesign: Joshua/Jacob switch, one child at a time, white & blue"
   }
 }

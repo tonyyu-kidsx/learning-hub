@@ -10,7 +10,7 @@
   .kxt-seg{display:flex;flex-wrap:wrap;gap:6px}
   .kxt button,.kxt select,.kxt input{font:700 14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#24214a;border-radius:10px;min-height:38px}
   .kxt button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:38px;padding:0 12px;border-radius:10px;background:#f2f0fb;font-weight:800;font-size:14px}
-  .kxt button.on{background:#24214a;color:#fff}
+  .kxt button.on{background:#2563eb;color:#fff}
   .kxt button:disabled{opacity:.35;cursor:default}
   .kxt button:focus-visible,.kxt select:focus-visible,.kxt input:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
   .kxt-range{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
