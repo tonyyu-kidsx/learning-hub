@@ -3,10 +3,10 @@
  * refreshed in the background for next time. Every release has its own cache name (CACHE below is stamped
  * by mac/release.sh), so a new release starts a clean cache; the Update button also re-downloads everything.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20261223.145756';
+const CACHE = 'jj-shell-20261223.150135';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
-  'common/config.js', 'common/api.js', 'common/nav.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
+  'common/config.js', 'common/api.js', 'common/nav.js', 'common/celebrate.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
   'apps/pinyin/', 'apps/pinyin/pinyin.js', 'apps/pinyin/words.js',
   'apps/rightbrain/', 'apps/rightbrain/app.js', 'apps/rightbrain/style.css',
   'apps/reading/', 'apps/reading/reading.js', 'apps/reading/reading.css', 'apps/reading/lessons/index.js',

@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261223.145756",
-    "released": "2026-12-23T14:57:56+08:00",
-    "notes": "Joshua: apps under 4 points now lose 3 (from 23 Dec)"
+    "version": "20261223.150135",
+    "released": "2026-12-23T15:01:35+08:00",
+    "notes": "Home popups: Star Day, 70%+ today, 3+ day streak"
   }
 }

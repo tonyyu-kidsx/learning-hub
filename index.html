@@ -298,6 +298,7 @@
 <script src="common/config.js"></script>
 <script src="common/api.js"></script>
 <script src="common/nav.js"></script>
+<script src="common/celebrate.js"></script>
 <script>
 {
   const $ = s => document.querySelector(s);
@@ -566,8 +567,12 @@
       const per = {};
       if (hist) hist.rows.forEach(r => { per[r.app] = (per[r.app] || 0) + r.points; });
       renderApps(fresh.kid, per);
-      if (isTrainer(fresh.kid)) { try { renderTrainer(fresh.kid, await KX.status()); } catch (e) { /* keep the saved one */ } }
-      if (isBlocks(fresh.kid)) { try { renderBlocks(fresh.kid, await KX.status()); } catch (e) { /* keep the saved one */ } }
+      let st = null;
+      if (!KX.isHost()) { try { st = await KX.status(); } catch (e) { /* keep the saved one */ } }
+      if (st && isTrainer(fresh.kid)) renderTrainer(fresh.kid, st);
+      if (st && isBlocks(fresh.kid)) renderBlocks(fresh.kid, st);
+      // Star Day / 70%+ today / 3+ day streak popups (once a day each, in the child's own theme)
+      if (st && window.KXCelebrate) KXCelebrate.maybeShow(fresh.kid.username, (KX.THEMES || {})[fresh.kid.username] || 'trainer', st, KX.progressOf(st.apps), KX.dayKey());
       const t = $('#today'); t.replaceChildren();
       paintVcall();
       if (hist && !KX.isHost()) {
