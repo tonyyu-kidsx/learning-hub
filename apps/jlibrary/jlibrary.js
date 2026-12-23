@@ -146,7 +146,7 @@
     const D = $('#desk'), W0 = D.clientWidth, H0 = D.clientHeight, small = W0 < 640, flow = $('#page'), tome = $('#tome');
     const h = H0 - (small ? 14 : 38), two = W0 >= 860 && W0 / H0 > 1.05;
     const pw = Math.floor(two ? Math.min((W0 - 70) / 2, h * 0.8) : small ? W0 - 12 : Math.min(W0 - 60, h * 0.86));
-    const mt = small ? 40 : Math.max(46, h * 0.085), mb = small ? 32 : Math.max(44, h * 0.08), mo = small ? 22 : Math.max(40, pw * 0.105), mi = small ? 22 : mo * 1.05;
+    const mt = small ? 40 : Math.max(46, h * 0.085), mb = small ? 32 : Math.max(44, h * 0.08), mo = small ? 22 : Math.max(40, pw * 0.105), mi = small ? 22 : Math.round(mo * 1.05);
     PG.two = two; PG.w = pw;
     tome.style.width = (two ? pw * 2 : pw) + 'px'; tome.style.height = h + 'px';
     tome.style.setProperty('--mt', mt + 'px'); tome.style.setProperty('--mb', mb + 'px'); tome.style.setProperty('--mo', mo + 'px');
@@ -155,7 +155,8 @@
     flow.style.cssText = `left:${mo}px;top:${mt}px;width:${two ? tw * 2 + gap : tw}px;height:${th + 2}px;column-width:${tw}px;column-gap:${gap}px`;
     PG.step = tw + gap; flow.scrollLeft = 0;
     const x0 = flow.getBoundingClientRect().left;
-    W.forEach(w => { const r = w.el.getClientRects()[0]; w.pg = r ? Math.max(0, Math.round((r.left - x0 - (r.left - x0) % PG.step) / PG.step)) : 0; });
+    // a word at the start of a line sits exactly on the page edge: half a gap of tolerance, and pages only ever go up
+    let pg = 0; W.forEach(w => { const r = w.el.getClientRects()[0]; if (r) pg = Math.max(pg, Math.floor((r.left - x0 + gap / 2) / PG.step)); w.pg = pg; });
     PG.n = W.length ? W[W.length - 1].pg + 1 : 1; PG.away = false;
     setPage(at >= 0 ? W[at].pg : 0, false);
   }
@@ -258,6 +259,7 @@
     const step = () => {
       if (!audio || audio.paused) return;
       const t = audio.currentTime;
+      if (t < lastT && lastT - t < 0.4) { raf = requestAnimationFrame(step); return; }   // the clock can slip back a hair: never step back a word for that
       markHeard(lastT, t); lastT = t; highlight(t * 1000); paintBar();
       if (Date.now() - saveAt > 4000) { saveAt = Date.now(); R0().pos = t; save(); paintHint(); }
       raf = requestAnimationFrame(step);
