@@ -47,7 +47,7 @@
     { id: 'babastory', name: '爸爸讲故事', en: '听故事 · 逐词高亮 · 4 道选择题', emoji: '🌙', path: 'apps/babastory/index.html',
       desc: '挑一个故事听,听完答 4 道题:听完新故事 +1 · 全对 +4', color: '#1f2a4d', only: ['joshuagao', 'jacobgao', 'esther'] },
     { id: 'jlibrary', name: 'Jacob Library', en: 'Classic books · listen and read along', emoji: '📚', path: 'apps/jlibrary/index.html',
-      desc: '7 classic books, 5–6 chapters a section · +2 points for each section finished', color: '#4a5568', only: ['jacobgao', 'esther'] },
+      desc: '7 classic books in sections of up to 50 minutes · +2 points for each section finished', color: '#4a5568', only: ['jacobgao', 'esther'] },
   ];
   /** Steps of a Daily Reading lesson and the points each earns (once per lesson). */
   const READING_STEPS = [
@@ -756,7 +756,7 @@
       case 'dropkid': case 'gridteen': return 4;
       case 'journal': return 10;
       case 'vcall': return 0;
-      case 'jlibrary': return 2;   // one section of 5–6 chapters
+      case 'jlibrary': return 2;   // one section of up to 50 minutes
       case 'focus': return FOCUS_STEPS.reduce((t, s) => t + s.points, 0);
       case 'kmexam': return 10;
       case 'kmgeo': return 10;

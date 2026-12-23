@@ -21,7 +21,12 @@ window.JLIB = [
       "n": 2,
       "title": "The Shadow",
       "secs": 1258
-     },
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "chapters": [
      {
       "n": 3,
       "title": "Come Away, Come Away!",
@@ -31,7 +36,12 @@ window.JLIB = [
       "n": 4,
       "title": "The Flight",
       "secs": 1113
-     },
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "chapters": [
      {
       "n": 5,
       "title": "The Island Come True",
@@ -45,7 +55,7 @@ window.JLIB = [
     ]
    },
    {
-    "n": 2,
+    "n": 4,
     "chapters": [
      {
       "n": 7,
@@ -56,7 +66,12 @@ window.JLIB = [
       "n": 8,
       "title": "The Mermaids’ Lagoon",
       "secs": 1403
-     },
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "chapters": [
      {
       "n": 9,
       "title": "The Never Bird",
@@ -71,22 +86,27 @@ window.JLIB = [
       "n": 11,
       "title": "Wendy’s Story",
       "secs": 1029
-     },
-     {
-      "n": 12,
-      "title": "The Children Are Carried Off",
-      "secs": 498
      }
     ]
    },
    {
-    "n": 3,
+    "n": 6,
     "chapters": [
+     {
+      "n": 12,
+      "title": "The Children Are Carried Off",
+      "secs": 498
+     },
      {
       "n": 13,
       "title": "Do You Believe in Fairies?",
       "secs": 1139
-     },
+     }
+    ]
+   },
+   {
+    "n": 7,
+    "chapters": [
      {
       "n": 14,
       "title": "The Pirate Ship",
@@ -96,7 +116,12 @@ window.JLIB = [
       "n": 15,
       "title": "“Hook or Me This Time”",
       "secs": 1346
-     },
+     }
+    ]
+   },
+   {
+    "n": 8,
+    "chapters": [
      {
       "n": 16,
       "title": "The Return Home",
@@ -128,22 +153,42 @@ window.JLIB = [
       "n": 1,
       "title": "Start in Life",
       "secs": 1833
-     },
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "chapters": [
      {
       "n": 2,
       "title": "Slavery and Escape",
       "secs": 1691
-     },
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "chapters": [
      {
       "n": 3,
       "title": "Wrecked on a Desert Island",
       "secs": 2530
-     },
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "chapters": [
      {
       "n": 4,
       "title": "First Weeks on the Island",
       "secs": 2964
-     },
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "chapters": [
      {
       "n": 5,
       "title": "Builds a House—the Journal",
@@ -152,13 +197,18 @@ window.JLIB = [
     ]
    },
    {
-    "n": 2,
+    "n": 6,
     "chapters": [
      {
       "n": 6,
       "title": "Ill and Conscience-stricken",
       "secs": 1946
-     },
+     }
+    ]
+   },
+   {
+    "n": 7,
+    "chapters": [
      {
       "n": 7,
       "title": "Agricultural Experience",
@@ -168,12 +218,22 @@ window.JLIB = [
       "n": 8,
       "title": "Surveys His Position",
       "secs": 1443
-     },
+     }
+    ]
+   },
+   {
+    "n": 8,
+    "chapters": [
      {
       "n": 9,
       "title": "A Boat",
       "secs": 2294
-     },
+     }
+    ]
+   },
+   {
+    "n": 9,
+    "chapters": [
      {
       "n": 10,
       "title": "Tames Goats",
@@ -182,28 +242,48 @@ window.JLIB = [
     ]
    },
    {
-    "n": 3,
+    "n": 10,
     "chapters": [
      {
       "n": 11,
       "title": "Finds Print of Man’s Foot on the Sand",
       "secs": 1877
-     },
+     }
+    ]
+   },
+   {
+    "n": 11,
+    "chapters": [
      {
       "n": 12,
       "title": "A Cave Retreat",
       "secs": 2422
-     },
+     }
+    ]
+   },
+   {
+    "n": 12,
+    "chapters": [
      {
       "n": 13,
       "title": "Wreck of a Spanish Ship",
       "secs": 1853
-     },
+     }
+    ]
+   },
+   {
+    "n": 13,
+    "chapters": [
      {
       "n": 14,
       "title": "A Dream Realised",
       "secs": 2268
-     },
+     }
+    ]
+   },
+   {
+    "n": 14,
+    "chapters": [
      {
       "n": 15,
       "title": "Friday’s Education",
@@ -212,28 +292,48 @@ window.JLIB = [
     ]
    },
    {
-    "n": 4,
+    "n": 15,
     "chapters": [
      {
       "n": 16,
       "title": "Rescue of Prisoners from Cannibals",
       "secs": 2298
-     },
+     }
+    ]
+   },
+   {
+    "n": 16,
+    "chapters": [
      {
       "n": 17,
       "title": "Visit of Mutineers",
       "secs": 2137
-     },
+     }
+    ]
+   },
+   {
+    "n": 17,
+    "chapters": [
      {
       "n": 18,
       "title": "The Ship Recovered",
       "secs": 2253
-     },
+     }
+    ]
+   },
+   {
+    "n": 18,
+    "chapters": [
      {
       "n": 19,
       "title": "Return to England",
       "secs": 2043
-     },
+     }
+    ]
+   },
+   {
+    "n": 19,
+    "chapters": [
      {
       "n": 20,
       "title": "Fight between Friday and a Bear",
@@ -270,7 +370,12 @@ window.JLIB = [
       "n": 3,
       "title": "A Caucus-Race and a Long Tale",
       "secs": 565
-     },
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "chapters": [
      {
       "n": 4,
       "title": "The Rabbit Sends in a Little Bill",
@@ -289,7 +394,7 @@ window.JLIB = [
     ]
    },
    {
-    "n": 2,
+    "n": 3,
     "chapters": [
      {
       "n": 7,
@@ -305,7 +410,12 @@ window.JLIB = [
       "n": 9,
       "title": "The Mock Turtle’s Story",
       "secs": 845
-     },
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "chapters": [
      {
       "n": 10,
       "title": "The Lobster Quadrille",
@@ -352,7 +462,12 @@ window.JLIB = [
       "n": 3,
       "title": "",
       "secs": 768
-     },
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "chapters": [
      {
       "n": 4,
       "title": "",
@@ -362,17 +477,17 @@ window.JLIB = [
       "n": 5,
       "title": "",
       "secs": 669
-     },
-     {
-      "n": 6,
-      "title": "",
-      "secs": 1221
      }
     ]
    },
    {
-    "n": 2,
+    "n": 3,
     "chapters": [
+     {
+      "n": 6,
+      "title": "",
+      "secs": 1221
+     },
      {
       "n": 7,
       "title": "",
@@ -382,7 +497,12 @@ window.JLIB = [
       "n": 8,
       "title": "",
       "secs": 621
-     },
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "chapters": [
      {
       "n": 9,
       "title": "",
@@ -406,7 +526,7 @@ window.JLIB = [
     ]
    },
    {
-    "n": 3,
+    "n": 5,
     "chapters": [
      {
       "n": 13,
@@ -422,7 +542,12 @@ window.JLIB = [
       "n": 15,
       "title": "",
       "secs": 551
-     },
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "chapters": [
      {
       "n": 16,
       "title": "",
@@ -441,7 +566,7 @@ window.JLIB = [
     ]
    },
    {
-    "n": 4,
+    "n": 7,
     "chapters": [
      {
       "n": 19,
@@ -467,17 +592,17 @@ window.JLIB = [
       "n": 23,
       "title": "",
       "secs": 687
-     },
-     {
-      "n": 24,
-      "title": "",
-      "secs": 146
      }
     ]
    },
    {
-    "n": 5,
+    "n": 8,
     "chapters": [
+     {
+      "n": 24,
+      "title": "",
+      "secs": 146
+     },
      {
       "n": 25,
       "title": "",
@@ -497,7 +622,12 @@ window.JLIB = [
       "n": 28,
       "title": "",
       "secs": 346
-     },
+     }
+    ]
+   },
+   {
+    "n": 9,
+    "chapters": [
      {
       "n": 29,
       "title": "",
@@ -507,17 +637,17 @@ window.JLIB = [
       "n": 30,
       "title": "",
       "secs": 1003
-     }
-    ]
-   },
-   {
-    "n": 6,
-    "chapters": [
+     },
      {
       "n": 31,
       "title": "",
       "secs": 1035
-     },
+     }
+    ]
+   },
+   {
+    "n": 10,
+    "chapters": [
      {
       "n": 32,
       "title": "",
@@ -574,7 +704,12 @@ window.JLIB = [
       "n": 4,
       "title": "The Enemy to Be Starved Into Submission",
       "secs": 465
-     },
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "chapters": [
      {
       "n": 5,
       "title": "Famine, Then Victory, Followed by Dismay",
@@ -584,17 +719,17 @@ window.JLIB = [
       "n": 6,
       "title": "Exciting Discussions About an Unparalleled Enterprise",
       "secs": 863
-     }
-    ]
-   },
-   {
-    "n": 2,
-    "chapters": [
+     },
      {
       "n": 7,
       "title": "A Woman's Courage",
       "secs": 824
-     },
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "chapters": [
      {
       "n": 8,
       "title": "Serious Preparations for Vertical Descent",
@@ -609,7 +744,12 @@ window.JLIB = [
       "n": 10,
       "title": "Interesting Conversations with Icelandic Savants",
       "secs": 563
-     },
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "chapters": [
      {
       "n": 11,
       "title": "A Guide Found to the Centre of the Earth",
@@ -619,12 +759,7 @@ window.JLIB = [
       "n": 12,
       "title": "A Barren Land",
       "secs": 640
-     }
-    ]
-   },
-   {
-    "n": 3,
-    "chapters": [
+     },
      {
       "n": 13,
       "title": "Hospitality Under the Arctic Circle",
@@ -634,7 +769,12 @@ window.JLIB = [
       "n": 14,
       "title": "But Arctics Can Be Inhospitable, Too",
       "secs": 623
-     },
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "chapters": [
      {
       "n": 15,
       "title": "Snæfell at Last",
@@ -654,17 +794,17 @@ window.JLIB = [
       "n": 18,
       "title": "The Wonders of Terrestrial Depths",
       "secs": 565
-     }
-    ]
-   },
-   {
-    "n": 4,
-    "chapters": [
+     },
      {
       "n": 19,
       "title": "Geological Studies in Situ",
       "secs": 537
-     },
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "chapters": [
      {
       "n": 20,
       "title": "The First Signs of Distress",
@@ -689,17 +829,17 @@ window.JLIB = [
       "n": 24,
       "title": "Well Said, Old Mole! Canst Thou Work I' the Ground So Fast?",
       "secs": 395
-     }
-    ]
-   },
-   {
-    "n": 5,
-    "chapters": [
+     },
      {
       "n": 25,
       "title": "De Profundis",
       "secs": 462
-     },
+     }
+    ]
+   },
+   {
+    "n": 7,
+    "chapters": [
      {
       "n": 26,
       "title": "The Worst Peril of All",
@@ -728,7 +868,7 @@ window.JLIB = [
     ]
    },
    {
-    "n": 6,
+    "n": 8,
     "chapters": [
      {
       "n": 31,
@@ -744,7 +884,12 @@ window.JLIB = [
       "n": 33,
       "title": "A Battle of Monsters",
       "secs": 796
-     },
+     }
+    ]
+   },
+   {
+    "n": 9,
+    "chapters": [
      {
       "n": 34,
       "title": "The Great Geyser",
@@ -754,12 +899,7 @@ window.JLIB = [
       "n": 35,
       "title": "An Electric Storm",
       "secs": 765
-     }
-    ]
-   },
-   {
-    "n": 7,
-    "chapters": [
+     },
      {
       "n": 36,
       "title": "Calm Philosophic Discussions",
@@ -769,7 +909,12 @@ window.JLIB = [
       "n": 37,
       "title": "The Liedenbrock Museum of Geology",
       "secs": 565
-     },
+     }
+    ]
+   },
+   {
+    "n": 10,
+    "chapters": [
      {
       "n": 38,
       "title": "The Professor in His Chair Again",
@@ -784,17 +929,17 @@ window.JLIB = [
       "n": 40,
       "title": "Preparations for Blasting a Passage to the Centre of the Earth",
       "secs": 556
-     }
-    ]
-   },
-   {
-    "n": 8,
-    "chapters": [
+     },
      {
       "n": 41,
       "title": "The Great Explosion and the Rush Down Below",
       "secs": 564
-     },
+     }
+    ]
+   },
+   {
+    "n": 11,
+    "chapters": [
      {
       "n": 42,
       "title": "Headlong Speed Upward Through the Horrors of Darkness",
@@ -861,12 +1006,7 @@ window.JLIB = [
       "n": 6,
       "title": "Liberty",
       "secs": 182
-     }
-    ]
-   },
-   {
-    "n": 2,
-    "chapters": [
+     },
      {
       "n": 7,
       "title": "Ginger",
@@ -876,7 +1016,12 @@ window.JLIB = [
       "n": 8,
       "title": "Ginger's Story Continued",
       "secs": 401
-     },
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "chapters": [
      {
       "n": 9,
       "title": "Merrylegs",
@@ -896,12 +1041,7 @@ window.JLIB = [
       "n": 12,
       "title": "A Stormy Day",
       "secs": 377
-     }
-    ]
-   },
-   {
-    "n": 3,
-    "chapters": [
+     },
      {
       "n": 13,
       "title": "The Devil's Trade Mark",
@@ -916,7 +1056,12 @@ window.JLIB = [
       "n": 15,
       "title": "The Old Hostler",
       "secs": 321
-     },
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "chapters": [
      {
       "n": 16,
       "title": "The Fire",
@@ -931,12 +1076,7 @@ window.JLIB = [
       "n": 18,
       "title": "Going for the Doctor",
       "secs": 437
-     }
-    ]
-   },
-   {
-    "n": 4,
-    "chapters": [
+     },
      {
       "n": 19,
       "title": "Only Ignorance",
@@ -961,17 +1101,17 @@ window.JLIB = [
       "n": 23,
       "title": "A Strike for Liberty",
       "secs": 369
-     },
-     {
-      "n": 24,
-      "title": "The Lady Anne, or a Runaway Horse",
-      "secs": 693
      }
     ]
    },
    {
-    "n": 5,
+    "n": 4,
     "chapters": [
+     {
+      "n": 24,
+      "title": "The Lady Anne, or a Runaway Horse",
+      "secs": 693
+     },
      {
       "n": 25,
       "title": "Reuben Smith",
@@ -1000,7 +1140,7 @@ window.JLIB = [
     ]
    },
    {
-    "n": 6,
+    "n": 5,
     "chapters": [
      {
       "n": 30,
@@ -1026,17 +1166,17 @@ window.JLIB = [
       "n": 34,
       "title": "An Old War Horse",
       "secs": 587
-     }
-    ]
-   },
-   {
-    "n": 7,
-    "chapters": [
+     },
      {
       "n": 35,
       "title": "Jerry Barker",
       "secs": 637
-     },
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "chapters": [
      {
       "n": 36,
       "title": "The Sunday Cab",
@@ -1056,12 +1196,7 @@ window.JLIB = [
       "n": 39,
       "title": "Seedy Sam",
       "secs": 381
-     }
-    ]
-   },
-   {
-    "n": 8,
-    "chapters": [
+     },
      {
       "n": 40,
       "title": "Poor Ginger",
@@ -1081,17 +1216,17 @@ window.JLIB = [
       "n": 43,
       "title": "A Friend in Need",
       "secs": 448
-     },
-     {
-      "n": 44,
-      "title": "Old Captain and His Successor",
-      "secs": 467
      }
     ]
    },
    {
-    "n": 9,
+    "n": 7,
     "chapters": [
+     {
+      "n": 44,
+      "title": "Old Captain and His Successor",
+      "secs": 467
+     },
      {
       "n": 45,
       "title": "Jerry's New Year",
@@ -1143,7 +1278,12 @@ window.JLIB = [
       "n": 2,
       "title": "",
       "secs": 1287
-     },
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "chapters": [
      {
       "n": 3,
       "title": "",
@@ -1153,7 +1293,12 @@ window.JLIB = [
       "n": 4,
       "title": "",
       "secs": 1192
-     },
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "chapters": [
      {
       "n": 5,
       "title": "",
@@ -1167,7 +1312,7 @@ window.JLIB = [
     ]
    },
    {
-    "n": 2,
+    "n": 4,
     "chapters": [
      {
       "n": 7,
@@ -1178,7 +1323,12 @@ window.JLIB = [
       "n": 8,
       "title": "",
       "secs": 1140
-     },
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "chapters": [
      {
       "n": 9,
       "title": "",
@@ -1188,7 +1338,12 @@ window.JLIB = [
       "n": 10,
       "title": "",
       "secs": 1247
-     },
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "chapters": [
      {
       "n": 11,
       "title": "",
@@ -1202,7 +1357,7 @@ window.JLIB = [
     ]
    },
    {
-    "n": 3,
+    "n": 7,
     "chapters": [
      {
       "n": 13,
@@ -1213,7 +1368,12 @@ window.JLIB = [
       "n": 14,
       "title": "",
       "secs": 1209
-     },
+     }
+    ]
+   },
+   {
+    "n": 8,
+    "chapters": [
      {
       "n": 15,
       "title": "",
@@ -1223,22 +1383,27 @@ window.JLIB = [
       "n": 16,
       "title": "",
       "secs": 1112
-     },
-     {
-      "n": 17,
-      "title": "",
-      "secs": 1288
      }
     ]
    },
    {
-    "n": 4,
+    "n": 9,
     "chapters": [
+     {
+      "n": 17,
+      "title": "",
+      "secs": 1288
+     },
      {
       "n": 18,
       "title": "",
       "secs": 1097
-     },
+     }
+    ]
+   },
+   {
+    "n": 10,
+    "chapters": [
      {
       "n": 19,
       "title": "",
@@ -1248,7 +1413,12 @@ window.JLIB = [
       "n": 20,
       "title": "",
       "secs": 1030
-     },
+     }
+    ]
+   },
+   {
+    "n": 11,
+    "chapters": [
      {
       "n": 21,
       "title": "",
@@ -1262,7 +1432,7 @@ window.JLIB = [
     ]
    },
    {
-    "n": 5,
+    "n": 12,
     "chapters": [
      {
       "n": 23,
@@ -1273,7 +1443,12 @@ window.JLIB = [
       "n": 24,
       "title": "",
       "secs": 1189
-     },
+     }
+    ]
+   },
+   {
+    "n": 13,
+    "chapters": [
      {
       "n": 25,
       "title": "",
@@ -1283,22 +1458,27 @@ window.JLIB = [
       "n": 26,
       "title": "",
       "secs": 1067
-     },
-     {
-      "n": 27,
-      "title": "",
-      "secs": 1279
      }
     ]
    },
    {
-    "n": 6,
+    "n": 14,
     "chapters": [
+     {
+      "n": 27,
+      "title": "",
+      "secs": 1279
+     },
      {
       "n": 28,
       "title": "",
       "secs": 1179
-     },
+     }
+    ]
+   },
+   {
+    "n": 15,
+    "chapters": [
      {
       "n": 29,
       "title": "",
@@ -1308,7 +1488,12 @@ window.JLIB = [
       "n": 30,
       "title": "",
       "secs": 1226
-     },
+     }
+    ]
+   },
+   {
+    "n": 16,
+    "chapters": [
      {
       "n": 31,
       "title": "",
@@ -1322,18 +1507,28 @@ window.JLIB = [
     ]
    },
    {
-    "n": 7,
+    "n": 17,
     "chapters": [
      {
       "n": 33,
       "title": "",
       "secs": 1423
-     },
+     }
+    ]
+   },
+   {
+    "n": 18,
+    "chapters": [
      {
       "n": 34,
       "title": "",
       "secs": 1627
-     },
+     }
+    ]
+   },
+   {
+    "n": 19,
+    "chapters": [
      {
       "n": 35,
       "title": "",
@@ -1343,22 +1538,27 @@ window.JLIB = [
       "n": 36,
       "title": "",
       "secs": 1356
-     },
-     {
-      "n": 37,
-      "title": "",
-      "secs": 1090
      }
     ]
    },
    {
-    "n": 8,
+    "n": 20,
     "chapters": [
+     {
+      "n": 37,
+      "title": "",
+      "secs": 1090
+     },
      {
       "n": 38,
       "title": "",
       "secs": 1503
-     },
+     }
+    ]
+   },
+   {
+    "n": 21,
+    "chapters": [
      {
       "n": 39,
       "title": "",
@@ -1368,7 +1568,12 @@ window.JLIB = [
       "n": 40,
       "title": "",
       "secs": 1340
-     },
+     }
+    ]
+   },
+   {
+    "n": 22,
+    "chapters": [
      {
       "n": 41,
       "title": "",
@@ -1382,7 +1587,7 @@ window.JLIB = [
     ]
    },
    {
-    "n": 9,
+    "n": 23,
     "chapters": [
      {
       "n": 43,
@@ -1393,7 +1598,12 @@ window.JLIB = [
       "n": 44,
       "title": "",
       "secs": 1289
-     },
+     }
+    ]
+   },
+   {
+    "n": 24,
+    "chapters": [
      {
       "n": 45,
       "title": "",
@@ -1403,22 +1613,27 @@ window.JLIB = [
       "n": 46,
       "title": "",
       "secs": 1426
-     },
-     {
-      "n": 47,
-      "title": "",
-      "secs": 1157
      }
     ]
    },
    {
-    "n": 10,
+    "n": 25,
     "chapters": [
+     {
+      "n": 47,
+      "title": "",
+      "secs": 1157
+     },
      {
       "n": 48,
       "title": "",
       "secs": 1239
-     },
+     }
+    ]
+   },
+   {
+    "n": 26,
+    "chapters": [
      {
       "n": 49,
       "title": "",
@@ -1433,22 +1648,27 @@ window.JLIB = [
       "n": 51,
       "title": "",
       "secs": 1188
-     },
-     {
-      "n": 52,
-      "title": "",
-      "secs": 1009
      }
     ]
    },
    {
-    "n": 11,
+    "n": 27,
     "chapters": [
+     {
+      "n": 52,
+      "title": "",
+      "secs": 1009
+     },
      {
       "n": 53,
       "title": "",
       "secs": 1222
-     },
+     }
+    ]
+   },
+   {
+    "n": 28,
+    "chapters": [
      {
       "n": 54,
       "title": "",
@@ -1458,7 +1678,12 @@ window.JLIB = [
       "n": 55,
       "title": "",
       "secs": 1443
-     },
+     }
+    ]
+   },
+   {
+    "n": 29,
+    "chapters": [
      {
       "n": 56,
       "title": "",
@@ -1472,7 +1697,7 @@ window.JLIB = [
     ]
    },
    {
-    "n": 12,
+    "n": 30,
     "chapters": [
      {
       "n": 58,
@@ -1483,12 +1708,22 @@ window.JLIB = [
       "n": 59,
       "title": "",
       "secs": 1139
-     },
+     }
+    ]
+   },
+   {
+    "n": 31,
+    "chapters": [
      {
       "n": 60,
       "title": "",
       "secs": 1826
-     },
+     }
+    ]
+   },
+   {
+    "n": 32,
+    "chapters": [
      {
       "n": 61,
       "title": "",

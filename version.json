@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.014700",
-    "released": "2026-12-24T01:47:00+08:00",
-    "notes": "Jacob Library: 7 classics to read along with; 爸爸讲故事 looks like a real book"
+    "version": "20261224.014818",
+    "released": "2026-12-24T01:48:18+08:00",
+    "notes": "Jacob Library: every section is now 50 minutes or less"
   }
 }

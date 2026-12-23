@@ -1,6 +1,6 @@
 'use strict';
 /* Jacob Library: long classic books, English only. Listen and read along; every word lights up as it is spoken.
- * books/index.js (JLIB: books → sections of 5–6 chapters → chapters) · one chapter: books/<book>/NN.js (JLIB_CH:
+ * books/index.js (JLIB: books → sections of up to 50 minutes → chapters) · one chapter: books/<book>/NN.js (JLIB_CH:
  * p = paragraphs, t = word starts in 1/20 s, each counted from the word before; the first `heads` paragraphs are the heading).
  * Points: +2 once per section, when every chapter in it has been heard. Optional app: never a deduction.
  * Built by content-tools/jlibrary/tools (texts.py → align.py → build.py). */
@@ -38,7 +38,7 @@
   const secDone = (b, s) => secPaid(b, s) || s.chapters.every(c => peek(b.id, c.n).done);
   const share = (b, chs) => { const all = chs.reduce((t, c) => t + c.secs, 0); return all ? chs.reduce((t, c) => t + c.secs * heard(b.id, c.n), 0) / all : 0; };
   const nextCh = b => chaptersOf(b).find(c => !peek(b.id, c.n).done);
-  const range = s => { const a = s.chapters[0].n, z = s.chapters[s.chapters.length - 1].n; return `Chapters ${a}–${z}`; };
+  const range = s => { const a = s.chapters[0].n, z = s.chapters[s.chapters.length - 1].n; return a === z ? `Chapter ${a}` : `Chapters ${a}–${z}`; };
   const chName = c => c.title || `Chapter ${c.n}`;
 
   /* Sections already finished on another computer: read them back from the server once. */
