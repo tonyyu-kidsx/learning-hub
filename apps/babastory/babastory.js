@@ -23,7 +23,7 @@
   const LIB = window.BABASTORY_LIBRARY || [];
   const NEED = 0.9;                       // share of the episode that must be heard before the questions open
   const KEY = PREVIEW ? APP + '-v1:preview' : KX.key(APP + '-v1');
-  const St = Object.assign({ eps: {}, font: 27, speed: 1, auto: true, cat: LIB[0] && LIB[0].id }, KX.ls.get(KEY, {}));
+  const St = Object.assign({ eps: {}, font: 27, speed: 1, auto: true, py: true, cat: LIB[0] && LIB[0].id }, KX.ls.get(KEY, {}));
   const save = () => KX.ls.set(KEY, St);
   const rec = n => St.eps[n] || (St.eps[n] = { heard: '', pos: 0, listened: false, quiz: false, round: 0, tries: 0, pL: false, pQ: false });
   const name = (HUB.kid && HUB.kid.chinese_name) || '孔明';
@@ -160,7 +160,7 @@
       const el = mk(pi === 0 ? 'h2' : 'p');
       para.forEach(t => {
         if (t.length < 3) { el.appendChild(document.createTextNode(t[0])); return; }
-        const sp = mk('span', 'w', t[0]); sp.dataset.i = W.length;
+        const sp = mk('span', 'w'); fillWord(sp, t[0], t[3]); sp.dataset.i = W.length;
         W.push({ el: sp, s: t[1], e: t[2], p: el });
         el.appendChild(sp);
       });
@@ -264,6 +264,9 @@
     if (audio) { audio.playbackRate = St.speed; audio.defaultPlaybackRate = St.speed; }
     $('#speedBtn').textContent = St.speed.toFixed(1) + '×';
   };
+  const paintPy = () => { document.documentElement.classList.toggle('nopy', !St.py); $('#pyBtn').setAttribute('aria-pressed', String(!!St.py)); };
+  $('#pyBtn').onclick = () => { St.py = !St.py; save(); paintPy(); };
+  paintPy();
   $('#fontUp').onclick = () => { St.font = Math.min(38, St.font + 2); save(); document.documentElement.style.setProperty('--fs', St.font + 'px'); };
   $('#fontDown').onclick = () => { St.font = Math.max(19, St.font - 2); save(); document.documentElement.style.setProperty('--fs', St.font + 'px'); };
   addEventListener('keydown', e => {
@@ -362,11 +365,18 @@
     const d = $('#qDots'); d.innerHTML = '';
     Q.set.forEach((_, j) => { const i = mk('i'); if (j < Q.results.length) i.className = Q.results[j] ? 'ok' : 'no'; else if (j === Q.i) i.className = 'cur'; d.appendChild(i); });
   }
+  /** Fill a word's span: characters with pinyin get it floating above them (it sits in the line gap, so spacing never changes). */
+  function fillWord(sp, text, py) {
+    if (!py) { sp.textContent = text; return; }
+    [...text].forEach((ch, k) => {
+      if (py[k]) { const r = mk('span', 'py', ch); r.dataset.py = py[k]; sp.appendChild(r); } else sp.appendChild(document.createTextNode(ch));
+    });
+  }
   function lineEls(line, into) {   // a line of the question audio → spans (for highlighting) inside `into`
     const toks = [];
-    line.tok.forEach(([t, s]) => {
+    line.tok.forEach(([t, s, py]) => {
       if (s < 0) { into.appendChild(document.createTextNode(t)); return; }
-      const sp = mk('span', 'w locked', t); into.appendChild(sp); toks.push({ el: sp, s });
+      const sp = mk('span', 'w locked'); fillWord(sp, t, py); into.appendChild(sp); toks.push({ el: sp, s });
     });
     return toks;
   }

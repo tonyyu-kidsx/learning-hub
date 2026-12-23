@@ -118,6 +118,13 @@ button:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
 .w{border-radius:.3em;padding:.04em .05em;margin:0 -.05em;cursor:pointer;transition:background-color .12s,box-shadow .12s,color .12s}
 .w.on{background:var(--sun-l);box-shadow:0 0 0 .1em var(--sun-l),0 .14em 0 .12em var(--sun);color:#1b1300}
 .w.locked{cursor:default}
+/* pinyin above hard characters: absolutely placed in the line gap, so line spacing and letter spacing never change;
+   the highlight colours the word's box (the characters) only, never the pinyin */
+.py{position:relative}
+.py::before{content:attr(data-py);position:absolute;left:50%;bottom:calc(100% - .08em);transform:translateX(-50%);
+  font:500 .4em/1 -apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:0;color:#6b7a99;white-space:nowrap;pointer-events:none;text-indent:0}
+.w.on .py::before{color:#6b7a99}
+.nopy .py::before{display:none}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:0 16px 16px;pointer-events:none}
 .dock-in{pointer-events:auto;max-width:840px;margin:0 auto;background:#fff;color:var(--ink);border-radius:26px;padding:14px 22px 12px;border:1px solid var(--line);
   box-shadow:0 22px 50px -18px rgba(31,42,68,.45)}
