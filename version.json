@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261223.212445",
-    "released": "2026-12-23T21:24:45+08:00",
-    "notes": "Chinese Reading: 193 多音字 fixes in the story voice (地/教/为/长…), question voice fixes"
+    "version": "20261223.212818",
+    "released": "2026-12-23T21:28:18+08:00",
+    "notes": "Parent: Redeem→Screen time preselected, 'Misbehaviour' deduction; Video call: sharp screen share, faces paused while sharing"
   }
 }

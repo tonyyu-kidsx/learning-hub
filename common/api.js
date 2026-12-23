@@ -106,12 +106,12 @@
       { id: 'other', label: 'Other' },
     ],
     deduct: [
-      { id: 'rude', label: 'Shouting or rude to Mum or Dad' }, { id: 'phone', label: 'Phone not handed in on time' },
+      { id: 'rude', label: 'Misbehaviour (e.g. no manners, rude to Dad or Mum)' }, { id: 'phone', label: 'Phone not handed in on time' },
       { id: 'absent', label: 'Missed a class or training' }, { id: 'other', label: 'Other' },
     ],
     redeem: [
+      { id: 'screen', label: 'Screen time (2 minutes = 1 point)', unit: 'minutes', per: 0.5 },   // first = preselected (used most)
       { id: 'cash', label: 'Cash ($1 = 10 points)', unit: '$', per: 10 },
-      { id: 'screen', label: 'Screen time (2 minutes = 1 point)', unit: 'minutes', per: 0.5 },
     ],
   };
   /** Apps a parent may give this child (some apps are for one child only). */

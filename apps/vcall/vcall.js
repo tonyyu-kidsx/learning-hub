@@ -212,18 +212,30 @@
   const STUN = [{ urls: ['stun:stun.miwifi.com:3478', 'stun:stun.qq.com:3478'] }, { urls: 'stun:stun.cloudflare.com:3478' }];
   const ICE = STUN;
   /* Picture quality on the direct route: the camera is light (640×360, smooth movement, ≤ 600 kbit/s); a shared
-   * screen stays sharp (full resolution, text detail, up to 2.5 Mbit/s, fewer frames if needed). */
+   * screen stays sharp (full resolution, text detail, up to 4 Mbit/s, fewer frames if needed).
+   * While anyone shares a screen, nobody sends camera pictures (faces freeze on the last picture; sound keeps going),
+   * so all the bandwidth goes to the shared screen. */
   const CAM_Q = { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 } };
   function tune(snd, screen) {
     const t = snd.track; if (!t || t.kind !== 'video') return;
     try { t.contentHint = screen ? 'detail' : 'motion'; } catch (e) { /* old browser */ }
     try {
       const prm = snd.getParameters(); if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}];
-      prm.encodings[0].maxBitrate = screen ? 2500000 : 600000;
+      prm.encodings[0].maxBitrate = screen ? 4000000 : 600000;
+      prm.encodings[0].priority = prm.encodings[0].networkPriority = screen ? 'high' : 'low';
+      if (!screen) prm.encodings[0].active = !(C && C.camPaused);   // camera paused while a screen is shared
       prm.encodings[0].scaleResolutionDownBy = 1;
       prm.degradationPreference = screen ? 'maintain-resolution' : 'maintain-framerate';
       snd.setParameters(prm).catch(() => { /* applied after connecting */ });
     } catch (e) { /* old browser */ }
+  }
+  const anyShare = () => !!(C && (C.screen || [...C.peers.values()].some(p => p.info && p.info.screen)));
+  /** Pause / resume sending the camera picture to everyone, depending on whether a screen is being shared. */
+  function camPause() {
+    if (!C) return; const pause = anyShare(); if (C.camPaused === pause) return;
+    C.camPaused = pause;
+    if (!C.relay) C.peers.forEach(p => p.pc && tuneAll(p.pc));
+    C.peers.forEach(paintTile);
   }
   function tuneAll(pc) { const scr = C && C.screen ? C.screen.getTracks() : []; pc.getSenders().forEach(snd => tune(snd, scr.includes(snd.track))); }
 
@@ -262,7 +274,7 @@
       if (!C || !C.relay) return;
       const m = { t: 'm', from: C.id }; n++;
       const cam = C.selfTile && C.selfTile.querySelector('video');
-      if (C.cam && cam && cam.videoWidth) { g.drawImage(cam, 0, 0, 256, 144); m.v = cv.toDataURL('image/jpeg', 0.55).slice(23); }
+      if (C.cam && !C.camPaused && cam && cam.videoWidth) { g.drawImage(cam, 0, 0, 256, 144); m.v = cv.toDataURL('image/jpeg', 0.55).slice(23); }
       if (R.abuf.length) m.a = b64(enc(R.abuf.splice(0)));
       if (C.screen && n % 2 === 0) {   // shared screen: twice a second, only when the picture changed (or every 4 s)
         const v = R.sv || (R.sv = Object.assign(document.createElement('video'), { muted: true, playsInline: true }));
@@ -271,9 +283,12 @@
           tg.drawImage(v, 0, 0, 32, 18); const px = tg.getImageData(0, 0, 32, 18).data; let h = 0; for (let k = 0; k < px.length; k += 4) h = (h * 31 + px[k] + px[k + 1] * 3 + px[k + 2] * 7) >>> 0;
           const sig = String(h);
           if (sig !== R.scrSig || Date.now() - R.lastScr > 4000) {
-            const k = Math.min(1, 1280 / v.videoWidth); scv.width = Math.round(v.videoWidth * k); scv.height = Math.round(v.videoHeight * k);
-            sg.drawImage(v, 0, 0, scv.width, scv.height);
-            let d = scv.toDataURL('image/jpeg', 0.72); if (d.length > 230000) d = scv.toDataURL('image/jpeg', 0.5);
+            // as sharp as fits in one message: 1600 px wide at high quality, smaller/softer only if needed
+            let d = '';
+            for (const [w, q] of [[1600, 0.86], [1600, 0.74], [1440, 0.66], [1280, 0.58], [1024, 0.55]]) {
+              const k = Math.min(1, w / v.videoWidth); scv.width = Math.round(v.videoWidth * k); scv.height = Math.round(v.videoHeight * k);
+              sg.drawImage(v, 0, 0, scv.width, scv.height); d = scv.toDataURL('image/jpeg', q); if (d.length < 240000) break;
+            }
             if (d.length < 245000) { m.s = d.slice(23); R.scrSig = sig; R.lastScr = Date.now(); }
           }
         }
@@ -626,6 +641,7 @@
   }
   function layout() {
     if (!C || !C.ui) return;
+    camPause();
     // only one screen at a time: the newest share is the one everybody sees
     const cands = [...C.peers.values()].map(p => scrStream(p) ? { s: scrStream(p), name: p.info.host && !ZH ? 'Mummy' : p.info.name, at: p.info.shareAt || 0 } : null).filter(Boolean);
     if (C.screen) cands.push({ me: true, s: C.screen, name: L('You', '你'), at: C.screenAt || 0 });
@@ -663,7 +679,7 @@
     const i = p.info, st = peerState(p);
     p.tile.querySelector('.nm').textContent = `${i.host && !ZH ? 'Mummy' : i.name || '…'}${i.mic === false ? ' 🔇' : ''}`;
     p.tile.querySelector('.st').textContent = st === 'connected'
-      ? (i.cam === false ? L('🚫 camera off', '🚫 摄像头关') : C.relay ? L('🛟 backup route', '🛟 备用线路') : '')
+      ? (i.cam === false ? L('🚫 camera off', '🚫 摄像头关') : C.camPaused ? L('⏸ picture paused while sharing', '⏸ 共享屏幕时暂停画面') : C.relay ? L('🛟 backup route', '🛟 备用线路') : '')
       : st === 'failed' ? L('⚠️ No picture or sound yet — check the internet', '⚠️ 还收不到画面和声音,请检查网络')
       : C.relay ? L('🛟 switching to the backup route…', '🛟 正在切换到备用线路…') : L('⏳ connecting…', '⏳ 连接中…');
     p.tile.title = C.relay ? `backup route · ${st}` : `direct · ICE: ${[...p.kinds].join(', ') || '—'} · ${st}`;

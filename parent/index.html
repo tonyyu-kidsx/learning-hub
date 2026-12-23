@@ -670,8 +670,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       foot.append(prev, save);
       adj.append(kinds, cats, row, foot, msg);
       c.appendChild(adj);
-      const KL = { reward: '🎁 Reward (+)', deduct: '➖ Deduct (−)', redeem: '💵 Redeem (cash / screen time)' };
-      let kind = 'reward', cat = KX.ADJUST.reward[0];
+      const KL = { redeem: '💵 Redeem (screen time / cash)', reward: '🎁 Reward (+)', deduct: '➖ Deduct (−)' };   // Redeem → Screen time preselected (used most)
+      let kind = 'redeem', cat = KX.ADJUST.redeem[0];
       const pointsOf = () => { const v = parseFloat(amt.value); if (!(v > 0)) return 0; return cat.per ? Math.ceil(v * cat.per) : Math.round(v); };
       function paintForm() {
         kinds.replaceChildren(); cats.replaceChildren();
