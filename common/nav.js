@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261224.134637';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261224.135356';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -227,7 +227,7 @@
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const pad = n => String(n).padStart(2, '0');
   const parse = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
-  const EN_ONLY = /\/apps\/jlibrary\//.test(location.pathname);   // Jacob Library is English only, its top bar too
+  const EN_ONLY = KX.EN || /\/apps\/jlibrary\//.test(location.pathname);   // Jacob Library is English only, its top bar too
   const fmtDay = (k, short) => { const d = parse(k); if (EN_ONLY) return d.toLocaleDateString('en-GB', short ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); return short ? `${d.getMonth() + 1}/${d.getDate()}` : `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 周${WD[d.getDay()]}`; };
   const shift = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return KX.dayKey(d); };
   const kidName = k => (EN_ONLY ? k.display_name : k.chinese_name) || k.display_name;
@@ -291,7 +291,7 @@
   /** Mac app only: a small link that downloads the newest .dmg (it opens in the computer's browser). */
   function dlBtn() {
     const a = mk('a', 'kxn-dl'); a.href = 'https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg';
-    a.innerHTML = ic('dl') + '<span>Mac app</span>'; a.title = '下载最新 Mac 版 · Download the latest Mac app (.dmg)'; a.setAttribute('aria-label', a.title);
+    a.innerHTML = ic('dl') + '<span>Mac app</span>'; a.title = (KX.EN ? '' : '下载最新 Mac 版 · ') + 'Download the latest Mac app (.dmg)'; a.setAttribute('aria-label', a.title);
     return a;
   }
   const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
@@ -797,7 +797,7 @@
       const pct = r.total ? Math.round(r.correct / r.total * 100) : 0;
       return `做对 ${r.correct}/${r.total} 题 (${pct}%)` + (d.wrong && d.wrong.length ? ` · 要再练:${d.wrong.slice(0, 6).join(' ')}` : '');
     }
-    if (r.app === 'rightbrain') return ['完成游戏', d.game, d.summary].filter(Boolean).join(' · ');
+    if (r.app === 'rightbrain') return [KX.EN ? 'Game done' : '完成游戏', d.game, d.summary].filter(Boolean).join(' · ');
     if (r.app === 'reading') return [d.stepName, d.title && `“${d.title}”`, d.date].filter(Boolean).join(' · ');
     if (r.app === 'jg2') return d.summary || '';
     if (r.app === 'kmgeo') return d.summary || '';

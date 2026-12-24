@@ -6,7 +6,7 @@
  *  4. comprehension (6 multiple-choice questions; any mistake → redo, questions and choices shuffled)
  * Each step earns its points once per lesson (KX.READING_STEPS). */
 (function () {
-  const START = '2026-12-20';
+  const START = (window.READING_SET || {}).start || '2026-12-20';
   const MAX_BYTES = 7 * 1024 * 1024;           // WhatsApp-friendly video size
   const MAX_SECONDS = 15 * 60;                 // safety stop for a forgotten recording
   const WPM_MIN = 180;                         // reading faster than this means the story was not read fully
@@ -44,7 +44,7 @@
     if (window.__lessons[date]) return Promise.resolve(window.__lessons[date]);
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `lessons/${date}.js`;
+      s.src = `${(window.READING_SET || {}).dir || 'lessons'}/${date}.js`;
       s.onload = () => window.__lessons[date] ? resolve(window.__lessons[date]) : reject(new Error('empty lesson'));
       s.onerror = () => reject(new Error('lesson not found'));
       document.head.appendChild(s);
@@ -303,7 +303,7 @@
     attachPopups(art, entries);
     const cam = mk('aside', 'cam');
     grid.append(art, cam);
-    box.appendChild(mk('p', 'muted', 'Read the whole story out loud. Words with dots are tricky — point at them to see a picture, hear them and read what they mean. Bold words are your 6 words of the day.'));
+    box.appendChild(mk('p', 'muted', 'Read the whole story out loud. Words with dots are tricky — point at them to see a picture, hear them and read what they mean. Bold words are your ' + L.vocab.length + ' words of the day.'));
     box.appendChild(grid);
 
     const p = prog(L.date).read;
@@ -448,7 +448,7 @@
   function stepVocab(box, L) {
     const p = prog(L.date);
     let tries = (p.vocabTries || 0);
-    const intro = mk('p', 'muted', 'Choose the right meaning for each word. Get all 6 right to earn the points. If one is wrong, you will try the whole quiz again.');
+    const intro = mk('p', 'muted', 'Choose the right meaning for each word. Get all ' + L.vocab.length + ' right to earn the points. If one is wrong, you will try the whole quiz again.');
     box.appendChild(intro);
     const list = mk('div'); box.appendChild(list);
     const bar = mk('div', 'bar'); box.appendChild(bar);
@@ -482,7 +482,7 @@
         bar.replaceChildren(mk('span', 'score', `${right} / ${qs.length} right`));
         if (right === qs.length) {
           const pts = award(L, 'vocab', { correct: right, total: qs.length, tries });
-          celebrate(box, L, pts, tries === 1 ? 'All 6 right on the first try!' : 'All 6 right!');
+          celebrate(box, L, pts, `All ${qs.length} right${tries === 1 ? ' on the first try' : ''}!`);
         } else {
           bar.appendChild(btn('↻ Try the quiz again', 'big', () => { build(); window.scrollTo(0, 0); }));
           bar.appendChild(mk('span', 'muted small', 'Look at the corrections first, then try again. The questions will be mixed up.'));
@@ -500,7 +500,7 @@
     const order = shuffle(L.vocab);
     const misses = order.map(() => 0);
     let i = 0;
-    box.appendChild(mk('p', 'muted', 'Listen to the word and read its meaning, then type it. If you make a mistake you can ask for a hint and try again. Spell all 6 words to earn the points.'));
+    box.appendChild(mk('p', 'muted', 'Listen to the word and read its meaning, then type it. If you make a mistake you can ask for a hint and try again. Spell all ' + L.vocab.length + ' words to earn the points.'));
     const card = mk('div', 'spellcard'); box.appendChild(card);
     const blank = (text, v) => {
       const forms = [...new Set([v.word, ...(v.forms || [])])].sort((a, b) => b.length - a.length);
@@ -571,7 +571,7 @@
       const right = misses.filter(m => !m).length;
       p.spellTries = (p.spellTries || 0) + 1; save();
       const pts = award(L, 'spell', { correct: right, total: order.length, tries: p.spellTries, misses: misses.reduce((a, b) => a + b, 0) });
-      celebrate(box, L, pts, right === order.length ? 'Perfect spelling!' : 'All 6 words spelled!');
+      celebrate(box, L, pts, right === order.length ? 'Perfect spelling!' : `All ${order.length} words spelled!`);
       const again = btn('↻ Practise spelling again', 'ghost', () => stepSpell((box.replaceChildren(), box), L)); again.style.marginTop = '10px';
       card.appendChild(again);
     }

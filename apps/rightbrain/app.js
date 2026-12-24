@@ -3,7 +3,8 @@
  * Testing: add ?fast=30 to the URL to make every module 30x shorter.
  */
 const HUB = KX.requireApp('rightbrain');   // must be logged in to J&J Learning Space
-const APP_NAME = HUB ? `${HUB.kid.chinese_name || HUB.kid.display_name}右脑开发` : '右脑开发';
+const EN = KX.EN;   // English-only child
+const APP_NAME = EN ? KX.appById('rightbrain').name : HUB ? `${HUB.kid.chinese_name || HUB.kid.display_name}右脑开发` : '右脑开发';
 document.title = APP_NAME;
 const qs = new URLSearchParams(location.search);
 const SPEED = qs.has('fast') ? (Number(qs.get('fast')) > 1 ? Number(qs.get('fast')) : 20) : 1;
@@ -698,10 +699,10 @@ function reward(m, sessionPts) {
     const ov = document.createElement('div'); ov.className = 'reward-ov';
     ov.innerHTML = `<div class="reward-card" style="--c:${m.color}">
       <div class="rw-emoji">${m.emoji}</div>
-      <h2>${m.name} done!</h2><div class="rw-zh">完成啦!太棒了!</div>
+      <h2>${m.name} done!</h2><div class="rw-zh">${EN ? 'Well done!' : '完成啦!太棒了!'}</div>
       <div class="rw-stars">${'<span class="rw-star">⭐</span>'.repeat(PTS_PER_GAME)}</div>
-      <div class="rw-plus">+<b id="rwN">0</b> 分 points</div>
-      <div class="rw-sess">This session 这次一共 <b id="rwSess">${sessionPts - PTS_PER_GAME}</b> 分</div>
+      <div class="rw-plus">+<b id="rwN">0</b> ${EN ? 'points' : '分 points'}</div>
+      <div class="rw-sess">${EN ? 'This session' : 'This session 这次一共'} <b id="rwSess">${sessionPts - PTS_PER_GAME}</b> ${EN ? 'points' : '分'}</div>
       <button class="big-btn" id="rwNext">Next ▶</button></div>`;
     document.body.appendChild(ov);
     let closed = false;
@@ -816,8 +817,8 @@ function showResults(fresh) {
     <div class="res-head">${day.finished ? '🎉' : '🌱'}</div>
     <h1>${day.finished ? 'You did it! Training complete!' : 'That\'s all for now'}</h1>
     <div class="pts-card">
-      <div class="pts-title">${fresh ? 'Points this session · 这次得分' : 'Points today · 今天得分'}</div>
-      <div class="pts-big">+<span id="ptsN">0</span> <small>分</small></div>
+      <div class="pts-title">${(fresh ? 'Points this session' : 'Points today') + (EN ? '' : fresh ? ' · 这次得分' : ' · 今天得分')}</div>
+      <div class="pts-big">+<span id="ptsN">0</span> <small>${EN ? 'points' : '分'}</small></div>
       <div class="pts-stars" id="ptsStars"></div>
       <div class="pts-today" id="ptsToday"></div>
     </div>
@@ -849,7 +850,7 @@ async function animatePoints(sessionPts) {
   }
   num.textContent = n;
   const t = $('#ptsToday');
-  if (t) t.textContent = today ? `Right-brain today 今天右脑一共: ${todayPts} 分 · All apps today 今天全部: ${today.total} 分` : '';
+  if (t) t.textContent = today && EN ? `Right-brain today: ${todayPts} points · All apps today: ${today.total} points` : today ? `Right-brain today 今天右脑一共: ${todayPts} 分 · All apps today 今天全部: ${today.total} 分` : '';
 }
 
 function confetti() {
@@ -862,5 +863,5 @@ function confetti() {
 }
 
 // shared top bar: confirm before leaving in the middle of a game
-if (window.KXNav) KXNav.guard = () => $('#run').hidden || confirm('Leave now? This game will not count.\n现在离开,这个游戏不算分哦。');
+if (window.KXNav) KXNav.guard = () => $('#run').hidden || confirm('Leave now? This game will not count.' + (EN ? '' : '\n现在离开,这个游戏不算分哦。'));
 if (HUB) showHome();

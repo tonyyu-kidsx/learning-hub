@@ -11,7 +11,7 @@
       desc: '每天练拼音,自己标声调', color: '#4E9A2E', only: ['joshuagao'] },
     { id: 'rightbrain', name: '孔明右脑开发', en: 'Right-Brain Training', emoji: '🧠', path: 'apps/rightbrain/index.html',
       desc: '小游戏:看、记、画、想象 · 每个游戏 3 分', color: '#3F6FB5', only: ['joshuagao', 'guowenyu', 'clarisse'],
-      names: { guowenyu: '右脑开发', clarisse: '右脑开发' } },
+      names: { guowenyu: '右脑开发', clarisse: 'Right-Brain Training' }, descs: { clarisse: 'Mini games: look, remember, draw, imagine · 3 points each' }, ens: { clarisse: 'Brain games' } },
     { id: 'reading', name: 'Joshua Daily Reading', en: 'Read aloud · Words · Spelling · Questions', emoji: '📖',
       path: 'apps/reading/index.html', desc: 'One story a day: read it aloud, then 3 quizzes', color: '#B5651D',
       only: ['joshuagao', 'clarisse'], names: { clarisse: 'Clarisse Daily Reading' } },
@@ -74,7 +74,7 @@
   const RULES = {
     start: '2026-12-22', starMin: 4, starBonus: 20, missed: -2,
     missedBy: { focus: -10, jcomp: -10, jg2: -10 },                                         // apps that lose more than 2 when not done
-    from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 25 }, missedBy: { focus: -15, jg2: -10 }, missedKid: { joshuagao: -3 } },   // rules from 23 Dec 2026
+    from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 25 }, missedBy: { focus: -15, jg2: -10 }, missedKid: { joshuagao: -3, clarisse: -3 } },   // rules from 23 Dec 2026
     from1224: { day: '2026-12-24', jg2: { full: 20, low: -30, miss: -15 }, cap: { rbteen: 17, bible: 8, jcomp: 9 } },   // from 24 Dec 2026: SSP 20–24 points −15, under 20 −30; most points a day per app (supabase update_28)
     horrible: { from: '2026-12-25', need: 6, missed: -2 },   // Horrible Science: 6 a day or −2, for both boys (no −3 for Joshua); mirrors supabase update_26
     starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
@@ -126,7 +126,17 @@
   };
   /** Apps a parent may give this child (some apps are for one child only). */
   const appsFor = username => APPS.filter(a => !a.only || a.only.includes(username))
-    .map(a => (a.names && a.names[username]) ? Object.assign({}, a, { name: a.names[username] }) : a);
+    .map(a => (a.names && a.names[username]) ? Object.assign({}, a, { name: a.names[username], desc: (a.descs || {})[username] || a.desc, en: (a.ens || {})[username] || a.en }) : a);
+  /** Children whose every screen is English only (KX.EN). The login page remembers it after they log out. */
+  const EN_KIDS = ['clarisse'];
+  const EN_TEXT = [
+    '⭐ Every app gives points — each time you earn some, a star flies to your score.',
+    '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → −3.',
+    '🌟 Star Day: get 4 or more points in at least 70% of your apps in one day → +20 bonus.',
+    '🔥 Streak: every day with 40 or more points keeps your streak going. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
+    '🏁 When all 12 World Explorer lessons are finished, that app no longer counts — no deduction.',
+    '🕛 Every night at 23:59:59 (Singapore time) the day is counted. Your total can go below zero.',
+  ];
 
   /* Per-child app settings (parents change them on the parent page). */
   const RB_GAMES = [
@@ -871,6 +881,10 @@
   let homeP = null, homeAt = 0, homeDay = '';
   function changed() {
     homeAt = 0; try { window.dispatchEvent(new Event('kx:changed')); } catch (e) { /* old browser */ } }
+  KX.EN_KIDS = EN_KIDS;
+  { const s = KX.session(); if (s && s.kid) ls.set('kx-en', EN_KIDS.includes(s.kid.username)); }
+  KX.EN = !!ls.get('kx-en', false);
+  if (KX.EN) KX.RULES = Object.assign({}, KX.RULES, { text: EN_TEXT });
   window.KX = KX;
   window.addEventListener('online', () => KX.flush());
 })();

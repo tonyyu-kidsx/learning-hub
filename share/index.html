@@ -117,8 +117,8 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
     b.appendChild(tx); return b;
   }
 
-  function setLang(l) {
-    lang = l; localStorage.setItem('kx-share-lang', l);
+  function setLang(l, keep) {
+    lang = l; if (!keep) localStorage.setItem('kx-share-lang', l);
     document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
     [['#lEn', 'en'], ['#lZh', 'zh']].forEach(([id, k]) => { $(id).classList.toggle('on', k === l); $(id).setAttribute('aria-pressed', String(k === l)); });
     KXTx.setLang(l);
@@ -173,9 +173,11 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
     try { d = token ? await KX.publicSummary(token) : null; }
     catch (e) { if (!data) app.replaceChildren(mk('div', 'err', t().fail)); return; }
     if (!d) { app.replaceChildren(mk('div', 'err', t().bad)); return; }
-    data = d; paint();
+    const enKid = KX.EN_KIDS.includes(d.kid.username);   // an English-only child: no Chinese version, no language switch
+    $('.lang').hidden = enKid; $('.lang').style.display = enKid ? 'none' : ''; data = d;
+    if (enKid && lang !== 'en') setLang('en', true); else paint();
   }
-  setLang(lang);
+  setLang(lang, true);
   load();
   setInterval(() => { if (!document.hidden) load(); }, 5 * 60 * 1000);
 })();

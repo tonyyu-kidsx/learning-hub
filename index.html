@@ -241,6 +241,7 @@
   }
   .tile.soon{opacity:.62;filter:grayscale(.55);cursor:not-allowed}
   .tile.soon:hover{transform:none!important}
+.en-only .zh{display:none}
 </style>
 </head>
 <body>
@@ -251,15 +252,15 @@
     <form class="login" id="loginForm" autocomplete="on">
       <div class="logo" aria-hidden="true">J&amp;J</div>
       <h1>J&J Learning Space</h1>
-      <p class="sub">每天进步一点点 · A little better every day</p>
-      <label for="u">名字 Username</label>
+      <p class="sub"><span class="zh">每天进步一点点 · </span>A little better every day</p>
+      <label for="u"><span class="zh">名字 </span>Username</label>
       <input id="u" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required>
-      <label for="p">密码 Password</label>
+      <label for="p"><span class="zh">密码 </span>Password</label>
       <input id="p" type="password" autocomplete="current-password" required>
       <div id="err" class="err" role="alert"></div>
-      <button class="go" id="go">登录 Log in</button>
+      <button class="go" id="go"><span class="zh">登录 </span>Log in</button>
     </form>
-    <a class="macdl" id="loginMacDl" href="https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg" hidden>⬇︎ 下载最新 Mac 版 · Download the latest Mac app (.dmg)</a>
+    <a class="macdl" id="loginMacDl" href="https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg" hidden>⬇︎ <span class="zh">下载最新 Mac 版 · </span>Download the latest Mac app (.dmg)</a>
   </div>
 
   <section id="homeView" class="home" hidden>
@@ -268,28 +269,28 @@
     <p class="hello-sub" id="helloSub"></p>
     <div class="today" id="today"></div>
     <div class="apps" id="apps"></div>
-    <div class="none" id="none" hidden>爸爸妈妈还没有给你打开练习哦。<br>No apps yet — ask Mom or Dad to turn some on.</div>
+    <div class="none" id="none" hidden><span class="zh">爸爸妈妈还没有给你打开练习哦。<br></span>No apps yet — ask Mom or Dad to turn some on.</div>
     <div class="sync" id="sync"></div>
   </section>
 </main>
 
 <section class="get" id="download" aria-labelledby="getH">
-  <h2 id="getH">📲 安装 J&J Learning Space · Get the app</h2>
+  <h2 id="getH">📲 <span class="zh">安装 J&J Learning Space · </span>Get the app</h2>
   <div class="get-grid">
     <div class="gcard" id="macCard">
       <div class="gt"><span aria-hidden="true">💻</span>Mac App</div>
-      <div class="ver" id="macVer"><b>读取版本中… Loading…</b></div>
+      <div class="ver" id="macVer"><b><span class="zh">读取版本中… </span>Loading…</b></div>
       <p class="notes" id="macNotes" hidden></p>
-      <a class="gbtn" id="macDl" href="https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg">⬇︎ 下载 Download (.dmg)</a>
-      <p class="how">Intel 和 Apple 芯片都能用 · macOS 13+ · Works on Intel and Apple-chip Macs.<br>
-        打开 .dmg,把 app 拖到“应用程序”。第一次打开:右键点 app → 打开。<b>只需要下载一次</b>:课程内容总是最新的,app 有新版本时打开就会问你要不要升级。<br>
+      <a class="gbtn" id="macDl" href="https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg">⬇︎ <span class="zh">下载 </span>Download (.dmg)</a>
+      <p class="how"><span class="zh">Intel 和 Apple 芯片都能用 · </span>macOS 13+ · Works on Intel and Apple-chip Macs.<br>
+        <span class="zh">打开 .dmg,把 app 拖到“应用程序”。第一次打开:右键点 app → 打开。<b>只需要下载一次</b>:课程内容总是最新的,app 有新版本时打开就会问你要不要升级。<br></span>
         Open the .dmg and drag the app to Applications. First time: right-click the app → Open. <b>Download it once</b>: lessons are always up to date, and when there is a new app it asks you when it opens.</p>
     </div>
     <div class="gcard" id="webCard">
-      <div class="gt"><span aria-hidden="true">🌐</span>网页 App · Web app</div>
-      <p>在 Chrome 里安装,就像普通 app 一样从程序坞或桌面打开,总是最新版本。<br>Install it from Chrome and open it like a normal app. Always the newest version.</p>
-      <button class="gbtn alt" id="pwaBtn" type="button" hidden>＋ 安装 Install app</button>
-      <p class="ok" id="pwaOk" hidden>✓ 已经安装好了 · Installed</p>
+      <div class="gt"><span aria-hidden="true">🌐</span><span class="zh">网页 App · </span>Web app</div>
+      <p><span class="zh">在 Chrome 里安装,就像普通 app 一样从程序坞或桌面打开,总是最新版本。<br></span>Install it from Chrome and open it like a normal app. Always the newest version.</p>
+      <button class="gbtn alt" id="pwaBtn" type="button" hidden>＋ <span class="zh">安装 </span>Install app</button>
+      <p class="ok" id="pwaOk" hidden>✓ <span class="zh">已经安装好了 · </span>Installed</p>
       <p class="how" id="pwaHow"></p>
     </div>
   </div>
@@ -299,6 +300,8 @@
 
 <script src="common/config.js"></script>
 <script src="common/api.js"></script>
+<script>document.body.classList.toggle('en-only', KX.EN);   /* a child who reads English only */
+const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
 <script src="common/nav.js"></script>
 <script src="common/celebrate.js"></script>
 <script>
@@ -526,8 +529,8 @@
       b.style.setProperty('--g', L.g); b.style.setProperty('--s', L.s); b.style.setProperty('--c', L.c);
       const zhHost = KX.isHost() && a.id === 'vcall';   // Mummy's side is in Chinese
       b.append(mk('span', 'e', a.emoji), mk('span', 'n', zhHost ? '妈妈视频通话/聊天' : a.name), mk('span', 'en', zhHost ? '视频 · 聊天 · 共享屏幕 · 画笔' : a.en),
-        mk('span', 'd', zhHost ? '和雅格、孔明视频通话，或者发信息' : a.desc), mk('span', 'go-pill', a.soon ? '即将开放 🔒' : '开始 ▶'));
-      if (perApp && perApp[a.id]) b.appendChild(mk('span', 'pts', `今天 ⭐ ${perApp[a.id]}`));
+        mk('span', 'd', zhHost ? '和雅格、孔明视频通话，或者发信息' : a.desc), mk('span', 'go-pill', KX.EN ? (a.soon ? 'Coming soon 🔒' : 'Start ▶') : a.soon ? '即将开放 🔒' : '开始 ▶'));
+      if (perApp && perApp[a.id]) b.appendChild(mk('span', 'pts', `${KX.EN ? 'Today' : '今天'} ⭐ ${perApp[a.id]}`));
       const rk = riskText(a.id, (perApp && perApp[a.id]) || 0); if (rk) b.appendChild(mk('span', 'risk', rk));
       b.dataset.app = a.id; if (a.soon) { b.disabled = true; b.classList.add('soon'); b.setAttribute('aria-label', `${a.name} — coming soon`); } else b.onclick = () => { location.href = a.path; };
       box.appendChild(b);
@@ -566,15 +569,15 @@
       KXNav.render();
       const k = s.kid;
       const h = new Date().getHours();
-      $('#hello').textContent = `${h < 12 ? '早上好' : h < 18 ? '下午好' : '晚上好'},${k.chinese_name || k.display_name}!`;
-      $('#helloSub').textContent = KX.isHost() ? '可以和雅格、孔明视频通话，也可以发信息。' : `Hi ${k.display_name.split(' ')[0]}! 今天想先练哪个?`;
+      $('#hello').textContent = `${KX.EN ? (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', ' : (h < 12 ? '早上好' : h < 18 ? '下午好' : '晚上好') + ','}${(!KX.EN && k.chinese_name) || k.display_name}!`;
+      $('#helloSub').textContent = KX.isHost() ? '可以和雅格、孔明视频通话，也可以发信息。' : `Hi ${k.display_name.split(' ')[0]}! ${KX.EN ? 'Which one do you want to do first?' : '今天想先练哪个?'}`;
       const cached = KX.cachedStatus();
       if (cached && cached.apps) { const per0 = {}; cached.apps.forEach(a => { per0[a.app] = a.points; }); renderApps(k, per0); } else renderApps(k);
       if (isTrainer(k)) renderTrainer(k, cached);
       if (isBlocks(k)) { loadPixelFont(); renderBlocks(k, cached); }
       if (KX.pending()) await KX.flush();     // upload waiting results first so today's numbers include them
       const fresh = await KX.refreshMe();
-      if (!fresh) { showLogin('请重新登录 Please log in again.'); return; }
+      if (!fresh) { showLogin(E('请重新登录 ', 'Please log in again.')); return; }
       const hist = await KX.history();
       const per = {};
       if (hist) hist.rows.forEach(r => { per[r.app] = (per[r.app] || 0) + r.points; });
@@ -589,13 +592,13 @@
       paintVcall(); paintChat();
       if (hist && !KX.isHost()) {
         const c = mk('button', 'tchip'); c.type = 'button';
-        c.append('⭐ 今天一共', mk('b', '', String(hist.total)), '分 · 看明细 ›');
+        c.append(KX.EN ? '⭐ Today' : '⭐ 今天一共', mk('b', '', String(hist.total)), KX.EN ? 'points · Details ›' : '分 · 看明细 ›');
         c.onclick = () => KXNav.openHistory();
         t.appendChild(c);
       }
       const n = KX.pending();
-      $('#sync').textContent = hist && hist.offline ? '离线中,成绩会在联网后上传 · Offline: results upload when back online'
-        : n ? `${n} 个成绩等待上传 · ${n} result(s) waiting to upload` : '';
+      $('#sync').textContent = hist && hist.offline ? E('离线中,成绩会在联网后上传 · ', 'Offline: results upload when back online')
+        : n ? E(`${n} 个成绩等待上传 · `, `${n} result(s) waiting to upload`) : '';
     } finally { loading = false; }
   }
 
@@ -604,12 +607,13 @@
     $('#go').disabled = true; $('#err').textContent = '';
     try {
       const s = await KX.login($('#u').value, $('#p').value);
-      if (!s) { $('#err').textContent = '名字或密码不对 · Wrong username or password'; return; }
+      if (!s) { $('#err').textContent = E('名字或密码不对 · ', 'Wrong username or password'); return; }
       $('#p').value = '';
+      if (KX.EN_KIDS.includes(s.kid.username) !== KX.EN) { location.reload(); return; }   // the page changes language with the child
       showHome(s);
     } catch (err) {
       console.error(err);
-      $('#err').textContent = '连不上网络,请稍后再试 · Can’t connect, try again';
+      $('#err').textContent = E('连不上网络,请稍后再试 · ', 'Can’t connect, try again');
     } finally { $('#go').disabled = false; }
   });
 
@@ -625,8 +629,8 @@
     // Inside the Mac app: no download card, just the version and a "check for updates" link.
     $('#download').hidden = true;
     const line = $('#nativeLine'); line.hidden = false;
-    line.append(`J&J Learning Space for Mac · 版本 Version ${N.version}`);
-    const b = mk('button', '', '检查更新 Check for updates'); b.type = 'button';
+    line.append(`J&J Learning Space for Mac · ${E('版本 ', 'Version')} ${N.version}`);
+    const b = mk('button', '', E('检查更新 ', 'Check for updates')); b.type = 'button';
     b.onclick = () => window.webkit.messageHandlers.native.postMessage({ action: 'checkUpdate' });
     line.appendChild(b);
   } else {
@@ -635,22 +639,22 @@
       return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
       const box = $('#macVer'); box.replaceChildren();
-      if (!v) { box.appendChild(mk('b', '', '最新版本 Latest version')); return; }
-      box.append(mk('b', '', `版本 Version ${v.version}`), mk('b', '', `更新于 Updated ${fmt(v.released)}`));
+      if (!v) { box.appendChild(mk('b', '', E('最新版本 ', 'Latest version'))); return; }
+      box.append(mk('b', '', `${E('版本 ', 'Version')} ${v.version}`), mk('b', '', `${E('更新于 ', 'Updated')} ${fmt(v.released)}`));
       if (v.mac && v.mac.size) box.appendChild(mk('b', '', `${(v.mac.size / 1048576).toFixed(1)} MB`));
       if (v.mac && v.mac.url) $('#macDl').href = v.mac.url;
-      if (v.notes) { const n = $('#macNotes'); n.hidden = false; n.textContent = '更新内容 What’s new: ' + v.notes; }
-    }).catch(() => { $('#macVer').replaceChildren(mk('b', '', '最新版本 Latest version')); });
+      if (v.notes && !KX.EN) { const n = $('#macNotes'); n.hidden = false; n.textContent = '更新内容 What’s new: ' + v.notes; }
+    }).catch(() => { $('#macVer').replaceChildren(mk('b', '', E('最新版本 ', 'Latest version'))); });
 
     const how = $('#pwaHow');
     const isChrome = /Chrome\//.test(UA) && !/Edg\//.test(UA), isEdge = /Edg\//.test(UA);
     const isSafari = /Safari\//.test(UA) && !/Chrome|Chromium|CriOS|Edg/.test(UA);
     if (standalone) { $('#pwaOk').hidden = false; }
-    else if (/iPhone|iPad|iPod/.test(UA) || (isSafari && isPhone)) how.textContent = 'iPhone / iPad:Safari 里点 分享 ⬆︎ → 添加到主屏幕 · Share → Add to Home Screen';
-    else if (/Android/.test(UA)) how.textContent = 'Android:Chrome 菜单 ⋮ → 安装应用 · Menu ⋮ → Install app';
-    else if (isSafari) how.textContent = 'Safari(Mac):菜单 文件 → 添加到程序坞 · File → Add to Dock。用 Chrome 也可以。';
-    else if (isChrome || isEdge) how.textContent = '也可以:地址栏右边的 安装图标 ⊕,或 菜单 ⋮ → 投放、保存和分享 → 将网页安装为应用 · Or: the install icon ⊕ in the address bar, or menu ⋮ → Cast, save, and share → Install page as app.';
-    else how.textContent = '请用 Chrome 打开这个网页来安装 · Open this page in Chrome to install it.';
+    else if (/iPhone|iPad|iPod/.test(UA) || (isSafari && isPhone)) how.textContent = E('iPhone / iPad:Safari 里点 分享 ⬆︎ → 添加到主屏幕 · ', KX.EN ? 'iPhone / iPad: in Safari tap Share ⬆︎ → Add to Home Screen' : 'Share → Add to Home Screen');
+    else if (/Android/.test(UA)) how.textContent = E('Android:Chrome 菜单 ⋮ → 安装应用 · ', KX.EN ? 'Android: Chrome menu ⋮ → Install app' : 'Menu ⋮ → Install app');
+    else if (isSafari) how.textContent = KX.EN ? 'Safari (Mac): File → Add to Dock. Chrome works too.' : 'Safari(Mac):菜单 文件 → 添加到程序坞 · File → Add to Dock。用 Chrome 也可以。';
+    else if (isChrome || isEdge) how.textContent = E('也可以:地址栏右边的 安装图标 ⊕,或 菜单 ⋮ → 投放、保存和分享 → 将网页安装为应用 · ', 'Or: the install icon ⊕ in the address bar, or menu ⋮ → Cast, save, and share → Install page as app.');
+    else how.textContent = E('请用 Chrome 打开这个网页来安装 · ', 'Open this page in Chrome to install it.');
     let prompt = null;
     addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; $('#pwaBtn').hidden = false; });
     $('#pwaBtn').onclick = async () => {

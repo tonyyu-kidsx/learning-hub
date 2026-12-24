@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="J&amp;J">
 <link rel="icon" type="image/png" href="../../icons/favicon-64.png">
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
-<title>Joshua Daily Reading</title>
+<title>Daily Reading</title>
 <link rel="stylesheet" href="reading.css">
 </head>
 <body>
@@ -20,7 +20,7 @@
 <main id="home" class="wrap" hidden>
   <header class="hero">
     <div>
-      <h1>Joshua Daily Reading</h1>
+      <h1>Daily Reading</h1>
       <p class="muted" id="heroSub"></p>
     </div>
     <div class="levelbox" id="levelBox"></div>
@@ -59,7 +59,11 @@
   window.__lessons = {};
   window.READING_LESSON = L => { window.__lessons[L.date] = L; window.dispatchEvent(new CustomEvent('reading:lesson', { detail: L.date })); };
 </script>
-<script src="lessons/index.js"></script>
+<script>
+  // Each child has their own set of stories: only that child's list and lessons are ever loaded.
+  window.READING_SET = ((KX.session() || {}).kid || {}).username === 'clarisse' ? { dir: 'lessons-p1', start: '2026-12-24' } : { dir: 'lessons', start: '2026-12-20' };
+  document.write('<script src="' + READING_SET.dir + '/index.js"><\/script>');
+</script>
 <script src="reading.js"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
