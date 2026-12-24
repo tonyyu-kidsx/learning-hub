@@ -19,7 +19,6 @@ window.PicBook = (function () {
   // age = suggested age band, series, theme: used for grouping and filters. Add a book here after uploading its files.
   const BOOKS = [
     { id: 'moon', title: '爸爸，我要月亮', by: '艾瑞·卡尔', mins: 3, age: '2–4 岁', series: '艾瑞·卡尔', theme: '爸爸妈妈的爱' },
-    { id: 'nils', title: '晚安，尼尔斯', by: '马克斯·菲斯特', mins: 3, age: '2–4 岁', series: '名家绘本', theme: '睡前故事' },
     { id: 'pig', title: '一只很饿很饿的小猪', by: '马丁·奥尔', mins: 6, age: '4–6 岁', series: '名家绘本', theme: '好笑的故事' },
     { id: 'luck', title: '今天运气怎么这么好', by: '宫西达也', mins: 6, age: '4–6 岁', series: '宫西达也 · 大灰狼', theme: '好笑的故事' },
     { id: 'yum', title: '你看起来好像很好吃', by: '宫西达也', mins: 8, age: '4–6 岁', series: '宫西达也 · 恐龙', theme: '爸爸妈妈的爱' },
@@ -122,17 +121,24 @@ window.PicBook = (function () {
     const el = mk('div', 'pbr'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', B.title);
     const top = mk('div', 'top'), stage = mk('div', 'stage'), bar = mk('div', 'pbbar');
     const bTwo = btn('双页', '两页一起看', () => { St.two = !St.two; save(); layout(); });
-    top.append(btn(svg('x'), '关上绘本', close), mk('b', '', B.title)); if (B.spread) top.append(bTwo);
+    top.append(btn(svg('prev') + '<span>返回书架</span>', '关上绘本，回到书架', () => close(), 'quit'), mk('b', '', B.title)); if (B.spread) top.append(bTwo);
     const bFull = document.documentElement.requestFullscreen ? btn(svg('full'), '全屏', () => document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen().catch(() => {})) : null; if (bFull) top.append(bFull);
     const bPrev = btn(svg('prev'), '上一页', () => go(-1)), bNext = btn(svg('next'), '下一页', () => go(1)), bPlay = btn(svg('play'), '播放', () => toggle(), 'pl'), num = mk('span', 'n');
     bar.append(bPrev, bPlay, bNext, num);
     el.append(top, stage, bar); document.body.append(el); document.body.classList.add('pbopen');
     const audio = new Audio(at('voice.m4a')); audio.preload = 'auto';
     R = { B, words, el, stage, audio, playing: false, views: [], v: 0, hold: 0, raf: 0, cur: -1, turning: false };
+    // the Back button (browser, phone, trackpad swipe) closes the book and shows the shelf again
+    const onBack = () => { if (!(history.state && history.state.pb)) close(true); };
+    history.pushState({ pb: 1 }, ''); addEventListener('popstate', onBack);
+    let rt = 0; const onR = () => { clearTimeout(rt); rt = setTimeout(layout, 80); };
+    const onK = e => { const f = { ArrowRight: () => go(1), ArrowLeft: () => go(-1), Space: () => toggle(), Escape: () => close() }[e.code]; if (f) { e.preventDefault(); e.stopPropagation(); f(); } };
     let page = 0, sheet = null, spread = false, W = 0, H = 0;
 
-    const ratio = p => p.r || p.nr || 1.43;
+    addEventListener('resize', onR); addEventListener('keydown', onK, true);
+    const me = R, ratio = p => p.r || p.nr || 1.43;
     await Promise.all(B.pages.slice(0, 3).map((p, i) => pre(i)));
+    if (R !== me) return;          // closed while loading
     function pre(i) { const p = B.pages[i]; if (!p || p.im) return p && p.im; const g = new Image(); g.src = at(p.img); return p.im = g.decode().catch(() => {}).then(() => { if (!p.r && g.naturalWidth) p.nr = g.naturalWidth / g.naturalHeight; }); }
     const views = sp => { const n = B.pages.length; if (!sp) return B.pages.map((_, i) => [i]); const o = [[0], [1]]; for (let i = 2; i < n; i += 2) o.push(i + 1 < n ? [i, i + 1] : [i]); return o; };
 
@@ -203,7 +209,7 @@ window.PicBook = (function () {
     const vStart = v => { const s = v.map(i => B.pages[i].s).filter(x => x != null); return s.length ? Math.min(...s) : null; };
     const vEnd = v => { const s = v.map(i => B.pages[i].e).filter(x => x != null); return s.length ? Math.max(...s) : null; };
     const nextTalk = k => { for (let i = k + 1; i < R.views.length; i++) if (vStart(R.views[i]) != null) return i; return -1; };
-    const voice = on => { if (on) audio.play().catch(() => { R.playing = false; paintPlay(); }); else audio.pause(); };
+    const voice = on => { if (on) audio.play().catch(() => { if (R === me) { R.playing = false; paintPlay(); } }); else audio.pause(); };
     function arrive() {      // after the page changed: talk, or look at the picture for a moment
       clearTimeout(R.hold); if (vStart(R.views[R.v]) != null) { if (R.playing) voice(true); return; }
       voice(false); if (!R.playing) return;
@@ -241,13 +247,19 @@ window.PicBook = (function () {
     }
     function done() {
       R.playing = false; paintPlay(); if (el.querySelector('.end')) return;
-      if (R.seen.size >= B.pages.length * .9) { St.read[B.id] = (St.read[B.id] || 0) + 1; save(); if (O.api) O.api({ action: 'read', book: B.id, n: St.read[B.id] }); R.seen.clear(); }   // turned (almost) every page: one full reading const e = mk('div', 'end'), c = mk('div'); c.append(mk('h2', '', `《${B.title}》看完了`));
-      c.append(btn('再看一遍', '再看一遍', () => { e.remove(); R.v = 0; page = 0; audio.currentTime = 0; render(); toggle(true); }), btn('回到书架', '回到书架', close, 'go')); e.append(c); stage.append(e);
+      if (R.seen.size >= B.pages.length * .9) { St.read[B.id] = (St.read[B.id] || 0) + 1; save(); if (O.api) O.api({ action: 'read', book: B.id, n: St.read[B.id] }); R.seen.clear(); }   // turned (almost) every page: one full reading
+      const e = mk('div', 'end'), c = mk('div'); c.append(mk('h2', '', `《${B.title}》看完了`));
+      c.append(btn('再看一遍', '再看一遍', () => { e.remove(); R.v = 0; page = 0; audio.currentTime = 0; render(); toggle(true); }), btn('回到书架', '回到书架', () => close(), 'go')); e.append(c); stage.append(e);
     }
-    function close() { if (!R) return; clearTimeout(R.hold); cancelAnimationFrame(R.raf); audio.pause(); removeEventListener('resize', onR); removeEventListener('keydown', onK, true); if (document.fullscreenElement) document.exitFullscreen(); el.remove(); document.body.classList.remove('pbopen'); R = null; paint(); api.ready = true; }
-    let rt = 0; const onR = () => { clearTimeout(rt); rt = setTimeout(layout, 80); };
-    const onK = e => { const f = { ArrowRight: () => go(1), ArrowLeft: () => go(-1), Space: () => toggle(), Escape: close }[e.code]; if (f) { e.preventDefault(); e.stopPropagation(); f(); } };
-    addEventListener('resize', onR); addEventListener('keydown', onK, true);
+    function close(back) {
+      if (!R) return; const r = R; R = null; api.ready = true;
+      el.remove(); document.body.classList.remove('pbopen');
+      removeEventListener('popstate', onBack); removeEventListener('resize', onR); removeEventListener('keydown', onK, true);
+      clearTimeout(r.hold); cancelAnimationFrame(r.raf); audio.pause(); audio.removeAttribute('src'); audio.load();
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      if (back !== true && history.state && history.state.pb) history.back();
+      paint();
+    }
     el.addEventListener('click', e => { const w = e.target.closest('[data-w]'); if (w) { audio.currentTime = Math.max(0, words[+w.dataset.w].s / 1000 - .03); toggle(true); } else if (e.target.closest('.stage') && !e.target.closest('.end')) { const b = stage.getBoundingClientRect(), x = (e.clientX - b.left) / b.width; if (x > .8) go(1); else if (x < .2) go(-1); } });
     let sx = null; stage.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true }); stage.addEventListener('touchend', e => { if (sx == null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 50) go(d < 0 ? 1 : -1); }, { passive: true });
     R.dbg = { audio, size, pageEl, go, toggle, layout, views: () => R.views };
