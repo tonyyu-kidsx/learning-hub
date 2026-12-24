@@ -158,9 +158,8 @@
       lb.onclick = async () => {
         lb.disabled = true; lb.textContent = 'Loading…';
         try {
-          const a = await KX.journalAudio(e.day); if (!a || !a.data) { lb.textContent = 'Recording not found'; return; }
-          const bin = atob(a.data); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-          const au = mk('audio'); au.controls = true; au.src = URL.createObjectURL(new Blob([u8], { type: a.mime })); lb.replaceWith(au); au.play().catch(() => {});
+          const a = await KX.journalAudio(e.day); if (!a) { lb.textContent = 'Recording not found'; return; }
+          const au = mk('audio'); au.controls = true; au.src = a.src; lb.replaceWith(au); au.play().catch(() => {});
         } catch (er) { lb.disabled = false; lb.textContent = '▶ Listen (try again)'; }
       };
       $('#vPlay').appendChild(lb);

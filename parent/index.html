@@ -823,9 +823,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
               pb.disabled = true; pb.textContent = 'Loading…';
               try {
                 const a = await KX.parentJournalAudio(kid.username, j.day);
-                if (!a || !a.data) { pb.textContent = 'Recording not found'; return; }
-                const bin = atob(a.data); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-                const au = mk('audio'); au.controls = true; au.src = URL.createObjectURL(new Blob([u8], { type: a.mime }));
+                if (!a) { pb.textContent = 'Recording not found'; return; }
+                const au = mk('audio'); au.controls = true; au.src = a.src;
                 pb.replaceWith(au); au.play().catch(() => {});
               } catch (e) { pb.disabled = false; pb.textContent = '▶ Listen (try again)'; }
             };

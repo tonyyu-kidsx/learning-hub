@@ -458,6 +458,28 @@
   const call = (fn, args) => LIVE ? rpc(fn, args) : Promise.resolve().then(() => demo[fn](args));
   /** Parent functions: send the parent login; when it is missing or expired, ask the page to show the login screen. */
   const PTOKEN = 'kx-parent-token';
+  /* Voice journal recordings: private file storage, reached through the "journal-audio" function. */
+  async function journalFn(o) {
+    const f = new FormData(); Object.entries(o).forEach(([k, v]) => v instanceof Blob ? f.append(k, v, 'journal') : f.append(k, String(v)));
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 90000);
+    try {
+      const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/journal-audio`, { method: 'POST', signal: ctl.signal, body: f, headers: { apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` } });
+      const j = await r.json().catch(() => null);
+      if (r.status === 404 && j && j.error === 'not found') return null;
+      if (!j || !j.ok) throw new Error((j && j.error) || `journal ${r.status}`);
+      return j.result || j;
+    } finally { clearTimeout(timer); }
+  }
+  async function journalGet(o) {
+    const a = await journalFn(Object.assign({ action: 'get' }, o)); if (!a) return null;
+    const r = await fetch(a.url); if (!r.ok) throw new Error('recording ' + r.status);
+    return { src: URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: a.mime })), mime: a.mime, seconds: a.seconds };
+  }
+  function fromB64(a) {
+    if (!a || !a.data) return null;
+    const bin = atob(a.data), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return { src: URL.createObjectURL(new Blob([u8], { type: a.mime })), mime: a.mime, seconds: a.seconds };
+  }
   async function pcall(fn, args) {
     try { return await call(fn, Object.assign({ p_ptoken: ls.get(PTOKEN, null) }, args)); }
     catch (e) {
@@ -706,7 +728,7 @@
     /** Read-only share page (no login): a child's points summary from a secret link token. */
     publicSummary: token => call('public_summary', { p_share: token }),
     parentJournal: (username, from, to) => pcall('parent_journal', { p_username: username, p_from: from, p_to: to }),
-    parentJournalAudio: (username, day) => pcall('parent_journal_audio', { p_username: username, p_day: day }),
+    parentJournalAudio: async (username, day) => LIVE ? journalGet({ ptoken: ls.get(PTOKEN, null) || '', username, day }) : fromB64(await pcall('parent_journal_audio', { p_username: username, p_day: day })),
 
     /* Parent login (username + password, chosen by the parent; the database keeps only a hash). */
     parentLoggedIn: () => !!ls.get(PTOKEN, null),
@@ -729,13 +751,16 @@
     /** Voice journal: save a recording (Blob) for a day; play one back. */
     async journalSaveVoice(day, blob, seconds) {
       const s = KX.session(); if (!s) throw new Error('not logged in');
-      const b64 = await new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = bad; fr.readAsDataURL(blob); });
-      const r = await call('kid_journal_save_voice', { p_token: s.token, p_day: day, p_audio: b64, p_mime: blob.type || 'audio/mp4', p_seconds: Math.round(seconds) });
+      let r;
+      if (LIVE) r = await journalFn({ action: 'save', token: s.token, day, seconds: Math.round(seconds), audio: blob });   // the file goes to private storage, not into the database
+      else { const b64 = await new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = bad; fr.readAsDataURL(blob); });
+        r = await call('kid_journal_save_voice', { p_token: s.token, p_day: day, p_audio: b64, p_mime: blob.type || 'audio/mp4', p_seconds: Math.round(seconds) }); }
       if (r && r.points > 0) earned(r.points);
       changed();
       return r;
     },
-    journalAudio: day => { const s = KX.session(); return s ? call('kid_journal_audio', { p_token: s.token, p_day: day }) : Promise.resolve(null); },
+    /** → { src, mime, seconds } ready for an <audio>, or null */
+    journalAudio: async day => { const s = KX.session(); if (!s) return null; return LIVE ? journalGet({ token: s.token, day }) : fromB64(await call('kid_journal_audio', { p_token: s.token, p_day: day })); },
   };
   /** Points an app can give in one day (its normal daily plan), shown as "earned / this" in the progress lists.
    *  Apps without a fixed daily cap use one day's plan: Exam Papers and World Explorer = one paper / lesson,
