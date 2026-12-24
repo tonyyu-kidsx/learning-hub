@@ -128,6 +128,7 @@
     app.appendChild(row);
     app.appendChild(coach('💡', 'Focus is a skill, like a sport. A few minutes of hard, honest attention every day builds it faster than one long session once a week.'));
   }
+  if (FAST) window.FOCUS_GO = id => go(id);
   function go(id) { ({ pray, games, listen: () => listen(false), deep: () => listen(true), write })[id](); }
   function header(title, step, extra) {
     const h = mk('div', 'stephd');
@@ -462,7 +463,7 @@
     const step = deepMode ? 'deep' : 'listen';
     const src = deepMode ? L.deep : L;
     const pool = src.mcq, show = deepMode ? 3 : 5;
-    const d = D(); const st = d[step] || (d[step] = { heard: false, tries: 0, first: null });
+    const d = D(), d1 = D; const st = d[step] || (d[step] = { heard: false, tries: 0, first: null });
     app.replaceChildren();
     const c = mk('section', 'card');
     c.appendChild(header(deepMode ? 'Module 4 of 5 · Deep dive' : 'Module 3 of 5 · Listen', step, deepMode ? `🔬 ${L.deep.title}` : `🎧 ${L.subject}: ${L.title}`));
@@ -481,23 +482,29 @@
       if (d.done[step]) return summary(true);
       let set = st.set && st.set.length === show ? st.set : shuffle([...pool.keys()]).slice(0, show);
       st.set = set; st.used = st.used || set.slice(); save();
-      const sel = {};
+      const sel = st.pick || (st.pick = {});     // kept: leaving and coming back keeps the picked answers
+      const keep = () => { st.at = Date.now(); save(); clearTimeout(quiz.t); if (KX.quizProgressSave) quiz.t = setTimeout(() => KX.quizProgressSave('focus', `${today}:${step}`, { set: st.set, used: st.used, pick: st.pick, tries: st.tries, first: st.first, at: st.at }).catch(() => {}), 1000); };
+      if (!quiz.asked && KX.quizProgress) {      // another computer / the other app may be further on
+        quiz.asked = true;
+        KX.quizProgress('focus', `${today}:${step}`).then(d => { if (d && d.set && (d.at || 0) > (st.at || 0) && !d1().done[step]) { Object.assign(st, { set: d.set, used: d.used, pick: d.pick || {}, tries: d.tries || 0, first: d.first, at: d.at }); save(); quiz(); } }).catch(() => {});
+      }
       qbox.appendChild(mk('h2', '', `${show} questions${st.tries ? ` · try ${st.tries + 1}` : ''}`));
       qbox.appendChild(mk('p', 'mu', 'Answer all of them, then check. A wrong one is swapped for a new question — listen again if you need to.'));
       const cards = set.map((qi, k) => {
         const q = pool[qi]; const card = mk('div', 'q'); card.appendChild(mk('div', 'qq', `${k + 1}. ${q.q}`));
         const os = mk('div', 'opts');
         q.options.forEach((o, oi) => { const b = mk('button', 'opt', o); b.type = 'button';
-          b.onclick = () => { sel[k] = oi; os.querySelectorAll('.opt').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); chk.disabled = Object.keys(sel).length < set.length; }; os.appendChild(b); });
+          if (sel[k] === oi) b.classList.add('sel');
+          b.onclick = () => { sel[k] = oi; keep(); os.querySelectorAll('.opt').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); chk.disabled = Object.keys(sel).length < set.length; }; os.appendChild(b); });
         card.appendChild(os); qbox.appendChild(card); return card;
       });
       const chk = btn('Check answers ✓', 'big', () => {
         st.tries++;
         const wrongK = set.map((qi, k) => sel[k] === pool[qi].answer ? -1 : k).filter(k => k >= 0);
         if (st.first == null) { st.first = set.length - wrongK.length; }
-        save();
+        const picked = Object.assign({}, sel); st.pick = {}; keep();
         cards.forEach((card, k) => { const ok = !wrongK.includes(k); card.classList.add(ok ? 'right' : 'wrong'); card.querySelectorAll('.opt').forEach(x => { x.disabled = true; });
-          if (ok) card.querySelectorAll('.opt')[sel[k]].classList.add('good'); else card.querySelectorAll('.opt')[sel[k]].classList.add('badsel'); });
+          if (ok) card.querySelectorAll('.opt')[picked[k]].classList.add('good'); else card.querySelectorAll('.opt')[picked[k]].classList.add('badsel'); });
         chk.remove();
         if (!wrongK.length) {
           const pts = award(step, { correct: st.first, total: show, tries: st.tries, firstTry: st.first });
@@ -507,12 +514,12 @@
           // swap each wrong question for one he has not seen yet (or a reshuffled old one if the pool runs out)
           const fresh = shuffle([...pool.keys()].filter(i => !st.used.includes(i)));
           wrongK.forEach(k => { const nq = fresh.length ? fresh.shift() : pick([...pool.keys()].filter(i => !set.includes(i))); set[k] = nq; if (!st.used.includes(nq)) st.used.push(nq); });
-          st.set = set; save();
+          st.set = set; keep();
           qbox.appendChild(coach('🔁', `<b>${set.length - wrongK.length} of ${set.length} right.</b> The ${wrongK.length === 1 ? 'wrong question has' : `${wrongK.length} wrong questions have`} been swapped for new ${wrongK.length === 1 ? 'one' : 'ones'}. Take a breath${deepMode ? '' : ''} — you can replay the talk above before you try again.`));
           const r = mk('div', 'row'); r.appendChild(btn('Try again ▸', 'big', quiz)); qbox.appendChild(r);
         }
       });
-      chk.disabled = true; qbox.appendChild(chk);
+      chk.disabled = Object.keys(sel).length < set.length; qbox.appendChild(chk);
     }
     function summary(already) {
       if (!deepMode) {

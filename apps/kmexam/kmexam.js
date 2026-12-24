@@ -101,7 +101,9 @@
     $('#exTitle').textContent = P.title;
     show('exam'); drawDots(); drawQ();
   }
-  function keepDraft() { St.draft = { id: P.id, n: P.questions.length, a: A, cur, ms: Date.now() - t0 }; save(); }
+  let draftT = 0;
+  const pushDraft = () => { clearTimeout(draftT); if (KX.quizProgressSave) draftT = setTimeout(() => KX.quizProgressSave(APP, 'draft', St.draft || { none: true, at: Date.now() }).catch(() => {}), 1000); };
+  function keepDraft() { St.draft = { id: P.id, n: P.questions.length, a: A, cur, ms: Date.now() - t0, at: Date.now() }; save(); pushDraft(); }
   function drawDots() {
     const box = $('#dots'); box.innerHTML = '';
     A.forEach((a, i) => {
@@ -164,7 +166,7 @@
     r.tries++; r.best = Math.max(r.best, score);
     let pts = 0;
     if (!r.days[today()]) { r.days[today()] = score; pts = Math.round(score / 10 * 1.5); }
-    St.draft = null; save();
+    St.draft = null; save(); pushDraft();
     if (pts || score >= PASS) {
       KX.submit(APP, { points: pts, correct: right, total: Q.length,
         detail: { paperId: P.id, paper: P.title, subject: P.subject, score, best: r.best, minutes: mins, retake, summary: `${P.title}: ${score}%` } });
@@ -319,4 +321,15 @@
 
   renderHome();
   syncFromServer();
+  // an unfinished paper or retry list from another computer / the other app
+  (async () => {
+    if (!KX.quizProgress) return;
+    const d = await KX.quizProgress(APP, 'draft').catch(() => null);
+    if (d && (d.at || 0) > ((St.draft && St.draft.at) || 0)) { St.draft = d.none ? null : d; save(); if (!$('#home').hidden) renderHome(); }
+    for (const p of INDEX) {
+      if (St.fix[p.id] && St.fix[p.id].done) continue;
+      const f = await KX.quizProgress(APP, 'fix:' + p.id).catch(() => null);
+      if (f && f.from && (f.at || 0) > ((St.fix[p.id] && St.fix[p.id].at) || 0)) { St.fix[p.id] = f; save(); if (!$('#home').hidden) renderHome(); }
+    }
+  })();
 })();

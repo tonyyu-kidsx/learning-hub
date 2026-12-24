@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.134131",
-    "released": "2026-12-24T13:41:31+08:00",
-    "notes": "Exam Papers: points raised by 50% (up to 15 a paper)"
+    "version": "20261224.134637",
+    "released": "2026-12-24T13:46:37+08:00",
+    "notes": "Unfinished work is kept: Exam Papers drafts, Focus quiz picks and Pinyin rounds continue on any computer"
   }
 }

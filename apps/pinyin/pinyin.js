@@ -157,7 +157,8 @@ function renderHome() {
     const b = el('button', 'btn small' + (n === COUNT ? ' green' : ''), `${n} 题`); b.type = 'button';
     b.setAttribute('aria-pressed', String(n === COUNT)); b.onclick = () => pickCount(n); cp.appendChild(b);
   });
-  $('#startBtn').textContent = rounds.length ? '▶ 再练一次(还能得积分!)' : `▶ 开始今天的 ${COUNT} 题`;
+  const run = runFor(todaySet());
+  $('#startBtn').textContent = run ? `▶ 接着做(第 ${run.n + 1} / ${COUNT} 题)` : rounds.length ? '▶ 再练一次(还能得积分!)' : `▶ 开始今天的 ${COUNT} 题`;
   const wk = $('#week'); wk.innerHTML = '';
   for (let n = 6; n >= 0; n--) {
     const d = new Date(); d.setDate(d.getDate() - n);
@@ -187,9 +188,16 @@ let st = null;           // 当前一轮
 let sel = null;          // 选中的字母 {syl, idx}
 let gems = 0;
 
+let runT = 0;
+function keepRun(done) {      // the round so far, here and on the server
+  S.run = done ? null : { day: today(), n: st.results.length, results: st.results, answers: st.answers, words: st.words.map(w => w.hanzi), at: Date.now() };
+  save(); clearTimeout(runT);
+  if (KX.quizProgressSave) runT = setTimeout(() => KX.quizProgressSave('pinyin', 'run', S.run || { day: today(), none: true, at: Date.now() }).catch(() => {}), 800);
+}
+const runFor = words => { const r = S.run; return r && r.day === today() && r.n > 0 && r.n < words.length && r.words && r.words.join() === words.map(w => w.hanzi).join() ? r : null; };
 function startRound() {
-  const words = todaySet();
-  st = { words, i: 0, inputs: [], grades: null, results: [], answers: [] };
+  const words = todaySet(), r = runFor(words);
+  st = { words, i: r ? r.n : 0, inputs: [], grades: null, results: r ? r.results.slice() : [], answers: r ? r.answers.slice() : [] };
   gems = 0; $('#gemN').textContent = '0';
   show('practice');
   loadQuestion();
@@ -289,7 +297,7 @@ function check() {
   const w = st.words[st.i];
   st.grades = w.syls.map((s, k) => P.grade(st.inputs[k], s));
   const ok = st.grades.every(g => g === 'correct');
-  st.results.push(ok); st.answers.push(st.inputs.join(' '));
+  st.results.push(ok); st.answers.push(st.inputs.join(' ')); keepRun();
   sel = null;
   w.syls.forEach((s, k) => {
     const inp = $('#in' + k); inp.disabled = true; inp.classList.add(st.grades[k] === 'correct' ? 'good' : 'bad');
@@ -402,7 +410,7 @@ async function finish() {
   const q = S.wrongQueue.filter(h => !st.words.some((w, k) => w.hanzi === h && st.results[k]));
   wrong.forEach(x => { if (!q.includes(x.w.hanzi)) q.push(x.w.hanzi); });
   S.wrongQueue = q.slice(-20);
-  save();
+  save(); keepRun(true);
 
   show('result');
   $('#rTitle').textContent = percent === 100 ? '全部答对!太厉害了!' : percent >= 95 ? '超级棒!星星翻倍!' : percent >= 80 ? '很不错!继续加油!' : percent >= 60 ? '完成啦!再练练会更好' : '完成啦!明天会更好!';
@@ -451,7 +459,10 @@ async function finish() {
 if (session) {
   $('#demo').hidden = KX.LIVE;
   // shared top bar: confirm before leaving in the middle of a round
-  if (window.KXNav) KXNav.guard = () => $('#practice').hidden || !st || confirm('现在离开,这一轮不会记分哦。确定离开吗?');
+  if (window.KXNav) KXNav.guard = () => true;     // a round in progress is saved: coming back carries on
+  if (KX.quizProgress) KX.quizProgress('pinyin', 'run').then(d => {   // further on with another computer / the other app?
+    if (d && d.day === today() && (d.at || 0) > ((S.run && S.run.at) || 0)) { S.run = d.none ? null : d; save(); if (!$('#home').hidden) renderHome(); }
+  }).catch(() => {});
   $('#startBtn').onclick = startRound;
   $('#quitBtn').onclick = () => { if (confirm('现在退出,这一轮不会记分哦。确定退出吗?')) renderHome(); };
   if (!PSET.picture) document.querySelector('.piccol').hidden = true;
