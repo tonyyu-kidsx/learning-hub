@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.103717",
-    "released": "2026-12-24T10:37:17+08:00",
-    "notes": "爸爸讲故事: 故事书 / 绘本讲故事 tabs, unlock points, words above the picture"
+    "version": "20261224.104410",
+    "released": "2026-12-24T10:44:10+08:00",
+    "notes": "绘本: words above the picture, printed words highlighted in place, phone tabs"
   }
 }

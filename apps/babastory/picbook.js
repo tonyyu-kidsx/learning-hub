@@ -3,7 +3,7 @@
  * A book: book.json {title, by, secs, spread, pages:[{img, r?, text:[box]}]}.
  *   printed words (in the picture): box.print, lines [{t, y, x:[left of each character…, right], c:[[start,end]|0…]}]
  *   separate words (slide text):    box.x/y/w/h, lines [{t, c}]
- * Finishing one story of 爸爸讲故事 (heard + 4 questions right) gives one unlock; the child picks the book. */
+ * One whole paper book read (every quiz done) gives one unlock, plus bonus points (table picbook_bonus); the child picks the book. */
 window.PicBook = (function () {
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const I = { x: 'M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z', play: 'M8 5v14l11-7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z', prev: 'M15.4 6 14 4.6 6.6 12l7.4 7.4 1.4-1.4-6-6z', next: 'M8.6 6 10 4.6l7.4 7.4-7.4 7.4L8.6 18l6-6z', lock: 'M17 9V7A5 5 0 0 0 7 7v2H5v12h14V9zM9 7a3 3 0 0 1 6 0v2H9z', full: 'M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z' };
@@ -12,6 +12,8 @@ window.PicBook = (function () {
   const SEG = window.Intl && Intl.Segmenter ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
   const HOLD = 2600;            // a page without words stays this long
   let O, St;                    // options, saved state {open:[ids], two}
+
+  const V2 = ['moon', 'love', 'yum'];  // books whose words were corrected: book2.json replaces book.json
 
   /* ---------- shelf ---------- */
   // age = suggested age band, series, theme: used for grouping and filters. Add a book here after uploading its files.
@@ -46,7 +48,7 @@ window.PicBook = (function () {
   async function files(id) {                  // file name → address
     if (O.base) return f => `${O.base}/${id}/${f}`;
     let L = St.links[id];
-    if (!L || L.until < Date.now()) { const r = await O.api({ action: 'get', book: id }); if (!r || !r.ok) return null; L = St.links[id] = { until: r.until, files: r.files }; save(); }
+    if (!L || L.until < Date.now() || (V2.includes(id) && !L.files['book2.json'])) { const r = await O.api({ action: 'get', book: id }); if (!r || !r.ok) return null; L = St.links[id] = { until: r.until, files: r.files }; save(); }
     return f => L.files[f];
   }
   function sel(label, opts, val, on) {
@@ -107,7 +109,7 @@ window.PicBook = (function () {
   /* ---------- reader ---------- */
   let R = null;
   async function open(meta) {
-    let B, at; try { at = await files(meta.id); B = await (await fetch(at('book.json'))).json(); } catch (e) { O.modal('<h2>绘本没有载入</h2><p>请检查网络后再试一次。</p>', [['好的', 'gold', () => {}]]); return; }
+    let B, at; try { at = await files(meta.id); B = await (await fetch(at(V2.includes(meta.id) ? 'book2.json' : 'book.json'))).json(); } catch (e) { O.modal('<h2>绘本没有载入</h2><p>请检查网络后再试一次。</p>', [['好的', 'gold', () => {}]]); return; }
     if (O.onOpen) O.onOpen();
     // words: group characters so a whole word lights up at once
     const words = [];
