@@ -429,7 +429,7 @@
         const first = !R.done; R.done = true; R.set++;
         if (first && !NOPTS) {
           St.days[KX.dayKey()] = today() + PTS;
-          KX.submit(APP, { points: PTS, correct: k, total: set.length, detail: { book: id, section: n, title: `${b.title}: ${sec.title}`, tries: R.tries, summary: `${b.title} · ${sec.title}: all 5 right${R.tries > 1 ? ` (try ${R.tries})` : ''}` } });
+          KX.submit(APP, { once: `${id}:${n}`, points: PTS, correct: k, total: set.length, detail: { book: id, section: n, title: `${b.title}: ${sec.title}`, tries: R.tries, summary: `${b.title} · ${sec.title}: all 5 right${R.tries > 1 ? ` (try ${R.tries})` : ''}` } });
         }
         save();
         const nx = b.sections[n];

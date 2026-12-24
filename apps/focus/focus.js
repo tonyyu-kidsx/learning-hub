@@ -63,7 +63,7 @@
     // No points for warm-up alone: Prayer and Focus games are paid only when Module 3's questions are all right.
     let pts = HOLD.includes(step) ? 0 : s.points, held = 0;
     if (step === 'listen') { held = HOLD.filter(h => d.done[h]).reduce((t, h) => t + STEPS.find(x => x.id === h).points, 0); pts += held; }
-    KX.submit(APP, { points: pts, correct: extra.correct || 0, total: extra.total || 0,
+    KX.submit(APP, { once: `${today}:${step}`, points: pts, correct: extra.correct || 0, total: extra.total || 0,
       detail: Object.assign({ step, stepName: s.en, title: L && L.title, subject: L && L.subject, lesson: entry && entry.date,
         summary: `${s.en}${held ? ` (+${held} from Prayer & games)` : ''}${L ? ' · ' + L.title : ''}` }, extra) });
     return pts;

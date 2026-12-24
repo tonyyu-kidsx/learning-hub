@@ -69,7 +69,7 @@
     const pts = Math.min(st.points, KX.capLeft(APP));   // daily limit
     prog(L.date)[stepId] = Object.assign({ done: true, at: Date.now() }, extra);
     save();
-    KX.submit(APP, { points: pts, correct: extra.correct || 0, total: extra.total || 0,
+    KX.submit(APP, { once: `${L.date}:${stepId}`, points: pts, correct: extra.correct || 0, total: extra.total || 0,
       detail: { date: L.date, title: L.ref, ref: L.ref, step: stepId, stepName: st.en, tries: extra.tries || 1,
                 minutes: extra.seconds ? Math.round(extra.seconds / 6) / 10 : undefined } });
     return pts;

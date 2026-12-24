@@ -330,7 +330,7 @@
     if (whole && !secPaid(b, s)) {
       if (!NOPTS) {
         St.sec[secKey(b, s)] = true;
-        KX.submit(APP, { points: PTS, detail: { book: b.id, section: s.n, title: b.title, summary: `Finished “${b.title}”, section ${s.n} (${range(s).toLowerCase()})` } });
+        KX.submit(APP, { once: `${b.id}:${s.n}`, points: PTS, detail: { book: b.id, section: s.n, title: b.title, summary: `Finished “${b.title}”, section ${s.n} (${range(s).toLowerCase()})` } });
       }
       save(); paintHint();
       return modal(`<h2>${nx ? `Section ${s.n} finished` : `You finished ${esc(b.title)}`}</h2>${NOPTS ? '' : `<div class="pts">+${PTS} points</div>`}

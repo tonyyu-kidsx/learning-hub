@@ -157,7 +157,13 @@
   }
 
   const pad = n => String(n).padStart(2, '0');
-  const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  /* "Today" is the date in Singapore by the SERVER's clock (the nightly settle uses the same), never this device's own
+   * time zone or clock. dayKey(someDate) still formats a given date as it is (for date arithmetic). */
+  const SKEW_KEY = 'kx-clock-skew';
+  let skew = 0; try { skew = Number(localStorage.getItem(SKEW_KEY)) || 0; } catch (e) { /* ignore */ }
+  const SG_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const nowMs = () => Date.now() + skew;
+  const dayKey = d => d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : SG_DAY.format(new Date(nowMs()));
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   const ls = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -573,12 +579,14 @@
       const c = KX.cachedStatus(), a = c && c.day === day && (c.apps || []).find(x => x.app === app), m = ls.get('kx-cap:' + s.kid.username, {});
       return Math.max(0, cap - Math.max(a ? a.points : 0, m.day === day && m[app] || 0));
     },
-    async submit(app, { points, correct = 0, total = 0, detail = {} }) {
+    /** once: for points that can be earned only once (a lesson step, a chapter, a paper a day…), a fixed name for this
+     *  award. The server keeps only the first record with that name, so another computer or app cannot pay it twice. */
+    async submit(app, { points, correct = 0, total = 0, detail = {}, once = null }) {
       const s = KX.session(); if (!s) return false;
       const left = KX.capLeft(app);
       if (left !== Infinity) { points = Math.min(points, left); const k = 'kx-cap:' + s.kid.username; ls.set(k, Object.assign({}, ls.get(k, {}).day === dayKey() ? ls.get(k, {}) : {}, { day: dayKey(), [app]: RULES.from1224.cap[app] - left + points })); }
       const item = { p_token: s.token, p_app: app, p_day: dayKey(), p_points: Math.max(0, Math.round(points)),
-                     p_correct: correct, p_total: total, p_detail: detail, p_client_id: uid(), _kid: s.kid.username };
+                     p_correct: correct, p_total: total, p_detail: detail, p_client_id: once ? `${s.kid.username}:${app}:${once}` : uid(), _kid: s.kid.username };
       const box = ls.get(OUTBOX, []); box.push(item); ls.set(OUTBOX, box);
       if (item.p_points > 0) earned(item.p_points);
       changed();
@@ -921,4 +929,12 @@
   if (KX.EN) KX.RULES = Object.assign({}, KX.RULES, { text: EN_TEXT });
   window.KX = KX;
   window.addEventListener('online', () => KX.flush());
+  KX.now = nowMs;
+  // learn how far this device's clock is from the server's (for KX.dayKey / KX.now)
+  if (LIVE) (async () => {
+    try {
+      const t0 = Date.now(), srv = Number(await call('server_now', {})), t1 = Date.now();
+      if (srv > 0 && t1 - t0 < 5000) { skew = Math.round(srv - (t0 + t1) / 2); ls.set(SKEW_KEY, skew); }
+    } catch (e) { /* offline: last known difference */ }
+  })();
 })();

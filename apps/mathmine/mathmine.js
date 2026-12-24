@@ -477,12 +477,12 @@
     (St.hist[R.g] = St.hist[R.g] || []).push({ d: today(), avg: Math.round(avg * 100) / 100, acc: right.length / Math.max(1, first.length) });
     St.hist[R.g] = St.hist[R.g].slice(-40);
     const rec = dayRec();
-    let pts = 0;
-    if (!R.practice && !rec.done[R.g]) { rec.done[R.g] = true; pts = PTS; }
+    let pts = 0, base = false;
+    if (!R.practice && !rec.done[R.g]) { rec.done[R.g] = true; pts = PTS; base = true; }
     pts += bonus; rec.bonus = (rec.bonus || 0) + bonus;
-    save();
+    save(); pushProg();
     const focusStage = stageOf(R.focus.id);
-    if (pts > 0) KX.submit(APP, { points: pts, correct: right.length, total: first.length, detail: {
+    if (pts > 0) KX.submit(APP, { once: base && !bonus ? `${today()}:${R.g}` : null, points: pts, correct: right.length, total: first.length, detail: {
       mission: T[R.g].name, group: R.g, skill: R.focus.name, skillId: R.focus.id, stage: DEPTH[focusStage].name, stageIdx: focusStage,
       avg: Math.round(avg * 10) / 10, fast: counts[4], bonus, practice: R.practice } });
 
@@ -593,7 +593,7 @@
     if (!rec.done.match) { rec.done.match = true; pts = PTS; }
     save();
     const avg = M.t0s.reduce((a, b) => a + b, 0) / M.t0s.length;
-    if (pts) KX.submit(APP, { points: pts, correct: M.sets, total: M.tries, detail: { mission: 'Match-Up', group: 'match', skill: 'Mixed + − × ÷', avg: Math.round(avg / MATCH_N * 10) / 10, sets: M.sets, tries: M.tries, practice: false } });
+    if (pts) KX.submit(APP, { once: `${today()}:match`, points: pts, correct: M.sets, total: M.tries, detail: { mission: 'Match-Up', group: 'match', skill: 'Mixed + − × ÷', avg: Math.round(avg / MATCH_N * 10) / 10, sets: M.sets, tries: M.tries, practice: false } });
     snd('win'); speak(pts ? `Match-Up done! You got ${pts} points.` : 'Match-Up done!');
     $('#mMsg').innerHTML = `🏆 Match-Up done! ${MATCH_NEED} sets in ${M.tries} tr${M.tries > 1 ? 'ies' : 'y'} · ${pts ? `+${pts} ⭐ points!` : 'Points for Match-Up are already yours today.'}`;
     $('#mNext').textContent = '⛏️ Mine home'; $('#mNext').hidden = false; $('#mNext').onclick = () => { M = null; renderHome(); };
@@ -681,6 +681,26 @@
   $('#voice').onchange = e => { St.voice = e.target.checked; save(); if (!St.voice) KXVoice.stop(); };
 
   /* ---------- tunnels finished on another device (from the results table) ---------- */
+  /* Depth progress (every skill's layer, diamonds, fact boxes, history) is kept on the server too, so every
+   * computer and the Mac app dig on from the same place. Merging keeps the further-on value of each part. */
+  const progOf = () => ({ stage: St.stage, diamonds: St.diamonds || 0, facts: St.facts, hist: St.hist, seen: St.seen, at: Date.now() });
+  let progT = 0;
+  function pushProg() { clearTimeout(progT); if (KX.quizProgressSave) progT = setTimeout(() => KX.quizProgressSave(APP, 'progress', progOf()).catch(() => {}), 800); }
+  async function pullProg() {
+    if (!KX.quizProgress) return;
+    const d = await KX.quizProgress(APP, 'progress').catch(() => null); if (!d) { pushProg(); return; }
+    let changed = false, mine = false;
+    Object.entries(d.stage || {}).forEach(([id, v]) => { if (SK[id] && v > stageOf(id)) { St.stage[id] = v; changed = true; } });
+    Object.entries(St.stage).forEach(([id, v]) => { if (v > ((d.stage || {})[id] || 0)) mine = true; });
+    if ((d.diamonds || 0) > (St.diamonds || 0)) { St.diamonds = d.diamonds; changed = true; } else if ((St.diamonds || 0) > (d.diamonds || 0)) mine = true;
+    Object.entries(d.facts || {}).forEach(([k, v]) => { const m = St.facts[k]; if (v && (!m || (v.n || 0) > (m.n || 0))) { St.facts[k] = v; changed = true; } });
+    Object.entries(d.hist || {}).forEach(([g, h]) => { if (Array.isArray(h) && h.length > (St.hist[g] || []).length) { St.hist[g] = h; changed = true; } });
+    Object.keys(d.seen || {}).forEach(k => { if (!St.seen[k]) { St.seen[k] = 1; changed = true; } });
+    if (Object.keys(St.facts).some(k => !(d.facts || {})[k] || (St.facts[k].n || 0) > ((d.facts[k] || {}).n || 0))) mine = true;
+    if (changed) { save(); if (!$('#home').hidden) renderHome(); }
+    if (mine) pushProg();
+  }
+
   async function syncFromServer() {
     try {
       // this child's own points rows (KX.parentOverview needs a parent login and always failed here), in the old shape
@@ -700,4 +720,5 @@
   if (CHEAT) window.__mm = { SKILLS, hintFor, matchSet, get M() { return M; }, get R() { return R; } };   // testing only
   renderHome();
   syncFromServer();
+  pullProg();
 })();

@@ -23,6 +23,7 @@
   .kxq-check{margin-top:10px}
   .kxq-res{margin-top:10px;border-radius:12px;padding:10px 12px;font-weight:600;line-height:1.45}
   .kxq-res.ok{background:#e6f6ea;color:#1f6b33}.kxq-res.bad{background:#fdeaea;color:#a12f2f}
+  .kxq-wait{display:block;margin-top:8px;padding:8px 12px;border-radius:10px;background:#fff8e1;color:#7a5200;font-weight:600;font-size:15px}
   .kxq-model{margin-top:8px;border-left:4px solid #2f8a3a;background:#f3faf4;padding:8px 12px;border-radius:8px;color:#1d3a25;font-weight:600}
   .kxq-model b{display:block;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#2f8a3a;margin-bottom:2px}
   .kxq-round{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;background:#eef1ff;color:#3b4aa0;margin-bottom:6px}
@@ -157,7 +158,16 @@
       return card;
     }
     function openCard(it, i) {
-      const q = st.quiz, o = opt.open[it.k], res = q.res[i];
+      // the written questions this quiz was made with (kept with the quiz, also when it came from another computer)
+      const q = st.quiz, o = (Array.isArray(st.openQs) && st.openQs[it.k]) || (opt.open || [])[it.k], res = q.res[i];
+      const zh = opt.lang === 'zh';
+      if (!o) {      // the question itself is not here yet: never break the quiz, say so and keep the answers
+        const c = mk('div', 'q');
+        c.appendChild(mk('h3', '', `${i + 1}. ✍️`));
+        c.appendChild(mk('div', 'kxq-res bad', zh ? '⏳ 这道写的题现在打不开（批改助手暂时连不上）。你的答案都已保存，等一会儿回来再做。'
+          : '⏳ This written question can’t be opened right now (the marking helper isn’t reachable). Your answers are saved — come back a little later.'));
+        return c;
+      }
       const card = mk('div', 'q' + (res ? (res.ok ? ' right' : ' wrong') : ''));
       const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), document.createTextNode(o.q)); h.appendChild(mk('span', 'tag', '✍️ write'));
       card.appendChild(h);
@@ -172,13 +182,20 @@
         const chk = btn('Check ✓', 'kxq-check small', async () => {
           if (words(ta.value).length < minWords) return;
           chk.disabled = true; chk.textContent = 'Checking…'; ta.readOnly = true;
-          let r = null, by = 'ai';
+          let r = null; const by = 'ai';
+          q.ans[i] = ta.value; save();      // the answer is kept whatever happens next
           try {
             const a = await KX.ai('check-answers', { title: opt.text.title, level: opt.text.level, passage: opt.text.passage, lang: opt.lang || 'en',
               items: [{ question: o.q, key: o.key, model: o.answer, answer: ta.value }] });
             r = a && Array.isArray(a.results) && a.results[0];
           } catch (e) { r = null; }
-          if (!r) { by = 'offline'; r = offlineCheck(o, ta.value); }
+          if (!r) {      // the marker is stuck or offline: no guessing — keep the answer as a draft and check later
+            chk.disabled = false; chk.textContent = zh ? '再试一次 ✓' : 'Try checking again ✓'; ta.readOnly = false;
+            need.textContent = zh ? '⏳ 现在暂时批不了。你的答案已保存，等一会儿回来再按“检查”。'
+              : '⏳ Can’t mark this right now. Your answer is saved — come back a little later and press Check again.';
+            need.className = 'kxq-wait';
+            return;
+          }
           q.res[i] = { ok: !!r.ok, feedback: r.feedback || '', by }; q.checkedBy = by; save(); render();
         });
         const need = mk('span', 'muted', ''); need.style.marginLeft = '10px'; need.style.fontSize = '14px';
@@ -280,7 +297,7 @@
       KX.quizProgress(pid.app, pid.lesson).catch(() => null).then(d => {
         const q = d && d.quiz && d.quiz.list ? d.quiz : null;
         if (q && (!mine || (q.at || 0) > (mine.at || 0))) {
-          st.quiz = q; if (d.openQs && !(st.openQs && st.openQs.length)) st.openQs = d.openQs; opt.save();
+          st.quiz = q; if (Array.isArray(d.openQs) && d.openQs.length) st.openQs = d.openQs; opt.save();   // the written questions that belong to this quiz
           if (q.passed) { review(); return; } render(); return;
         }
         if (!mine) { list.replaceChildren(); begin(); }

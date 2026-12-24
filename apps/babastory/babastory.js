@@ -407,7 +407,7 @@
       return;
     }
     let pts = 0;
-    if (first) { R.listened = true; if (!R.pL) { R.pL = true; pts = 1; submit(APP, { points: 1, detail: { ep: n, step: 'listen', title: ep.title, summary: `听完《${ep.title}》` } }); } }
+    if (first) { R.listened = true; if (!R.pL) { R.pL = true; pts = 1; submit(APP, { once: `${n}:listen`, points: 1, detail: { ep: n, step: 'listen', title: ep.title, summary: `听完《${ep.title}》` } }); } }
     save(); paintHint();
     const S = storyOf(n);
     if (R.quiz) {
@@ -553,7 +553,7 @@
     R.round = (R.round || 0) + 1; Q.set = []; Q.results = []; keepRound(R);      // the next round starts fresh, everywhere
     if (right === 4) {
       let pts = 0;
-      if (!R.quiz) { R.quiz = true; if (!R.pQ) { R.pQ = true; pts = 4; submit(APP, { points: 4, correct: 4, total: 4, detail: { ep: ep.n, step: 'quiz', title: ep.title, tries: R.tries + 1, summary: `《${ep.title}》4 题全对${R.tries ? `（第 ${R.tries + 1} 次）` : ''}` } }); } }
+      if (!R.quiz) { R.quiz = true; if (!R.pQ) { R.pQ = true; pts = 4; submit(APP, { once: `${ep.n}:quiz`, points: 4, correct: 4, total: 4, detail: { ep: ep.n, step: 'quiz', title: ep.title, tries: R.tries + 1, summary: `《${ep.title}》4 题全对${R.tries ? `（第 ${R.tries + 1} 次）` : ''}` } }); } }
       save();
       const nextEp = S && S.episodes.find(e => !rec(e.n).quiz);
       modal(`<div class="big">🏆</div><h2>4 道题全部答对！</h2>${pts ? `<div class="pts">⭐ +4 分${NOPTS ? '（不计分）' : ''}</div>` : ''}

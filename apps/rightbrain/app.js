@@ -31,7 +31,7 @@ const Store = {
     if (!this.data.settings) this.data.settings = { voice: true };
   },
   save() { localStorage.setItem(KEY, JSON.stringify(this.data)); },
-  dayKey(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
+  dayKey(d) { return d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : KX.dayKey(); },   // today = Singapore, server clock
   peekToday() { return this.data.days[this.dayKey()]; },
   today() { const k = this.dayKey(); if (!this.data.days[k]) this.data.days[k] = { modules: {}, finished: false }; return this.data.days[k]; },
   streak() {

@@ -70,7 +70,7 @@
     if (done(L.date, stepId)) return 0;
     prog(L.date)[stepId] = Object.assign({ done: true, at: Date.now() }, extra);
     save();
-    KX.submit(APP, { points: st.points, correct: extra.correct || 0, total: extra.total || 0,
+    KX.submit(APP, { once: `${L.date}:${stepId}`, points: st.points, correct: extra.correct || 0, total: extra.total || 0,
       detail: { date: L.date, title: L.title, category: L.category, level: L.level, checkedBy: extra.checkedBy, step: stepId, stepName: st.en, tries: extra.tries || 1,
                 minutes: extra.seconds ? Math.round(extra.seconds / 6) / 10 : undefined } });
     return st.points;

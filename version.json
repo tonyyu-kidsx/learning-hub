@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.141223",
-    "released": "2026-12-24T14:12:23+08:00",
-    "notes": "Points upload: an expired login or a refused result no longer blocks later points; one upload at a time"
+    "version": "20261224.142504",
+    "released": "2026-12-24T14:25:04+08:00",
+    "notes": "Once-only points can't be paid twice on two computers; today = Singapore server time; per-paper drafts; retry list waits for one press; Speed Math progress on the server; 'can't mark now' when the AI marker is stuck"
   }
 }

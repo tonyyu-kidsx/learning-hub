@@ -68,7 +68,7 @@
   /* ---------- points ---------- */
   function award(points, detail, correct = 0, total = 0) {
     if (!points || !detail || !detail.daily) return;   // only today's set gives points; library, review and mocks are extra practice
-    KX.submit(APP, { points, correct, total, detail });
+    KX.submit(APP, { once: `${detail.daily}:${detail.dstep}`, points, correct, total, detail });
   }
 
   /* ---------- dashboard ---------- */

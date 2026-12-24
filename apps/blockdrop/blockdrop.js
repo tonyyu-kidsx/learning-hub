@@ -175,7 +175,7 @@
     St.wins++; St.best = Math.max(St.best, G.score);
     const d = St.days[today()] || (St.days[today()] = {});
     let pts = 0;
-    if (!d.won) { d.won = true; pts = POINTS; KX.submit(CFG.app, { points: POINTS, correct: 3, total: 3, detail: { game: CFG.name.replace(/^\W+/, ''), score: G.score, summary: `All 3 levels · score ${G.score}` } }); }
+    if (!d.won) { d.won = true; pts = POINTS; KX.submit(CFG.app, { once: `${today()}:won`, points: POINTS, correct: 3, total: 3, detail: { game: CFG.name.replace(/^\W+/, ''), score: G.score, summary: `All 3 levels · score ${G.score}` } }); }
     save();
     say('You beat all three levels!');
     overlay(`<h2>🏆 All 3 levels!</h2><p>Final score ${G.score}${G.score >= St.best ? ' — a new best!' : ''}</p><p>${pts ? `+${pts} ⭐ points!` : 'Today’s points are already yours — this was for fun and practice.'}</p>`,

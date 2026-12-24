@@ -19,11 +19,16 @@
   ];
   const INDEX = window.EXAM_INDEX || [];
   const KEY = KX.key(APP + '-v1');
-  const St = Object.assign({ papers: {}, tab: 'maths', draft: null }, KX.ls.get(KEY, {}));
+  const St = Object.assign({ papers: {}, tab: 'maths', drafts: {} }, KX.ls.get(KEY, {}));
+  // every unfinished paper with at least 2 answers is kept (one per paper); a handed-in paper keeps a "none" mark
+  if (St.draft) { if (St.draft.id) St.drafts[St.draft.id] = St.draft; delete St.draft; }
+  const answered = d => (d && d.a ? d.a.filter(x => x != null).length : 0);
+  const draftOf = id => { const d = St.drafts[id]; return d && !d.none && answered(d) >= MIN_KEEP ? d : null; };
   const save = () => KX.ls.set(KEY, St);
   const rec = id => St.papers[id] || (St.papers[id] = { best: 0, tries: 0, days: {} });
   const mastered = id => rec(id).best >= PASS;
   const today = () => KX.dayKey();
+  const MIN_KEEP = 2;     // an unfinished paper is kept once it has at least 2 answers
 
   /* ---------- home ---------- */
   function show(id) { ['home', 'exam', 'result', 'fix'].forEach(x => { $('#' + x).hidden = x !== id; }); scrollTo(0, 0); }
@@ -47,11 +52,11 @@
       const r = rec(p.id), m = mastered(p.id);
       const b = document.createElement('button'); b.type = 'button';
       b.className = 'paper' + (m ? ' mastered' : r.tries ? ' tried' : '');
-      const draft = St.draft && St.draft.id === p.id;
+      const draft = draftOf(p.id);
       b.innerHTML = `${m ? '<span class="lock" aria-hidden="true">🔒</span>' : ''}<span class="num">Paper ${i + 1} · ${p.count} questions</span>
         <h3>${esc(p.title)}</h3><span class="tp">${esc((p.topics || []).join(' · '))}</span>
         <span class="st">${m ? `⭐ Mastered · best ${r.best}%` : r.tries ? `Best ${r.best}% · try for ${PASS}%` : 'Not tried yet'}</span>
-        <span class="go">${m ? 'Done! Ask a parent to unlock a retake' : draft ? 'Continue ▶' : 'Start ▶'}</span>${fixLeft(p.id) ? `<span class="fixtag">✍️ Retry list: ${fixLeft(p.id)} question${fixLeft(p.id) > 1 ? 's' : ''} to do</span>` : ''}`;
+        <span class="go">${m ? 'Done! Ask a parent to unlock a retake' : draft ? `Continue ▶ (${answered(draft)} answered)` : 'Start ▶'}</span>${fixLeft(p.id) ? `<span class="fixtag">✍️ Retry list: ${fixLeft(p.id)} question${fixLeft(p.id) > 1 ? 's' : ''} to do</span>` : ''}`;
       b.onclick = () => (fixLeft(p.id) ? openFix(p.id) : m ? askPin(p) : open(p.id));
       box.appendChild(b);
     });
@@ -93,7 +98,7 @@
     let paper;
     try { paper = await load(id); } catch (e) { return modal('<h3>Can’t open this paper</h3><p class="muted">Check the internet and try again.</p>', [['OK', closeModal]]); }
     P = paper; retake = !!unlocked;
-    const d = St.draft && St.draft.id === id && St.draft.n === P.questions.length ? St.draft : null;
+    const d0 = draftOf(id), d = d0 && d0.n === P.questions.length ? d0 : null;
     A = d ? d.a.slice() : Array(P.questions.length).fill(null);
     cur = d ? d.cur : 0; t0 = Date.now() - (d ? d.ms : 0);
     const S = SUBJECTS.find(s => s.id === P.subject) || SUBJECTS[0];
@@ -102,8 +107,11 @@
     show('exam'); drawDots(); drawQ();
   }
   let draftT = 0;
-  const pushDraft = () => { clearTimeout(draftT); if (KX.quizProgressSave) draftT = setTimeout(() => KX.quizProgressSave(APP, 'draft', St.draft || { none: true, at: Date.now() }).catch(() => {}), 1000); };
-  function keepDraft() { St.draft = { id: P.id, n: P.questions.length, a: A, cur, ms: Date.now() - t0, at: Date.now() }; save(); pushDraft(); }
+  const pushDraft = () => { clearTimeout(draftT); if (KX.quizProgressSave) draftT = setTimeout(() => KX.quizProgressSave(APP, 'drafts', St.drafts).catch(() => {}), 1000); };
+  function keepDraft() {
+    if (A.filter(x => x != null).length < MIN_KEEP) return;     // just looking: nothing to keep yet
+    St.drafts[P.id] = { id: P.id, n: P.questions.length, a: A.slice(), cur, ms: Date.now() - t0, at: Date.now() }; save(); pushDraft();
+  }
   function drawDots() {
     const box = $('#dots'); box.innerHTML = '';
     A.forEach((a, i) => {
@@ -166,9 +174,9 @@
     r.tries++; r.best = Math.max(r.best, score);
     let pts = 0;
     if (!r.days[today()]) { r.days[today()] = score; pts = Math.round(score / 10 * 1.5); }
-    St.draft = null; save(); pushDraft();
+    St.drafts[P.id] = { none: true, at: Date.now() }; save(); pushDraft();
     if (pts || score >= PASS) {
-      KX.submit(APP, { points: pts, correct: right, total: Q.length,
+      KX.submit(APP, { once: `${P.id}:${today()}`, points: pts, correct: right, total: Q.length,
         detail: { paperId: P.id, paper: P.title, subject: P.subject, score, best: r.best, minutes: mins, retake, summary: `${P.title}: ${score}%` } });
     }
     const win = score >= PASS;
@@ -238,7 +246,15 @@
     }
     return out;
   }
-  async function openFix(id) {
+  const fixBusy = {};
+  async function openFix(id) {      // one press: show "loading" at once and ignore more presses until it is ready
+    if (fixBusy[id]) return;
+    fixBusy[id] = true;
+    try { await openFix1(id); } finally { fixBusy[id] = false; }
+  }
+  async function openFix1(id) {
+    show('fix'); $('#fixKick').textContent = ''; $('#fixInfo').textContent = ''; $('#fixBar').innerHTML = '';
+    $('#fixList').innerHTML = '<p class="muted">⏳ Opening your retry list…</p>';
     let f = St.fix[id];
     if (KX.quizProgress) { const d = await KX.quizProgress(APP, 'fix:' + id).catch(() => null); if (d && d.from && (d.at || 0) > ((f && f.at) || 0)) { f = St.fix[id] = d; save(); } }
     if (!f) return renderHome();
@@ -257,7 +273,7 @@
     const zh = f.subject === 'hcl';
     $('#fixTitle').textContent = f.round === 1 ? 'My retry list' : `My retry list · round ${f.round}`;
     $('#fixInfo').textContent = 'Answer a question, then press “Check ✓” to see at once if it is right. When all are checked, each wrong one gives you 2 more of the same type.';
-    if (!f.list.length) { box.innerHTML = '<p class="muted">No retry questions could be made right now. Check the internet and try again.</p>'; bar.appendChild(btnEl('Try again', '', () => { f.list = []; openFix(id); })); return; }
+    if (!f.list.length) { box.innerHTML = '<p class="muted">No retry questions could be made right now. Check the internet and try again.</p>'; bar.appendChild(btnEl('Try again', '', e => { e.target.disabled = true; e.target.textContent = '⏳ Trying…'; f.list = []; openFix(id); })); return; }
     f.list.forEach((x, i) => {
       const d = document.createElement('div'); d.className = 'fixq'; d.lang = zh ? 'zh-CN' : 'en';
       const src = f.from[x.src] || {};
@@ -324,8 +340,13 @@
   // an unfinished paper or retry list from another computer / the other app
   (async () => {
     if (!KX.quizProgress) return;
-    const d = await KX.quizProgress(APP, 'draft').catch(() => null);
-    if (d && (d.at || 0) > ((St.draft && St.draft.at) || 0)) { St.draft = d.none ? null : d; save(); if (!$('#home').hidden) renderHome(); }
+    const all = (await KX.quizProgress(APP, 'drafts').catch(() => null)) || {}, old = await KX.quizProgress(APP, 'draft').catch(() => null);
+    if (old && old.id && !old.none && (!all[old.id] || (all[old.id].at || 0) < (old.at || 0))) all[old.id] = old;   // the earlier single draft
+    let changed = false, mine = false;
+    Object.entries(all).forEach(([id, d]) => { if (d && (d.at || 0) > ((St.drafts[id] && St.drafts[id].at) || 0)) { St.drafts[id] = d; changed = true; } });
+    Object.entries(St.drafts).forEach(([id, d]) => { if (!all[id] || (all[id].at || 0) < (d.at || 0)) mine = true; });
+    if (changed) { save(); if (!$('#home').hidden) renderHome(); }
+    if (mine) pushDraft();      // this computer has drafts the server does not
     for (const p of INDEX) {
       if (St.fix[p.id] && St.fix[p.id].done) continue;
       const f = await KX.quizProgress(APP, 'fix:' + p.id).catch(() => null);

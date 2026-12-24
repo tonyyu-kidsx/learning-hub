@@ -272,7 +272,7 @@
     const r = rec(L.n); if (r[step]) return;
     r[step] = true; if (step === 'quiz') r.tries = tries; save();   // the quiz answers go to the server too, for reviewing on any computer
     const S = STEPS.find(s => s.id === step);
-    KX.submit(APP, { points: S.points, correct: extra.correct || 0, total: extra.total || 0,
+    KX.submit(APP, { once: `${L.n}:${step}`, points: S.points, correct: extra.correct || 0, total: extra.total || 0,
       detail: { lesson: L.n, title: L.title, step, stepName: S.en, tries: step === 'quiz' ? tries : undefined, answers: extra.answers, summary: `Lesson ${L.n} ${L.title}: ${S.en}` } });
   }
   function finish() {
