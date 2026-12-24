@@ -479,6 +479,6 @@
     } catch (e) { /* offline */ }
   }
   home();
-  if (window.KXBg) KXBg.mount({ style: 'teen' });
+  if (window.KXBg) KXBg.mount();
   syncFromServer();
 })();

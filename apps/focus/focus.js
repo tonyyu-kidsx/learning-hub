@@ -651,7 +651,7 @@
     app.replaceChildren(mk('div', 'card', 'Loading today’s training…'));
     L = await loadLesson();
     home();
-    if (window.KXBg) KXBg.mount({ style: 'teen' });
+    if (window.KXBg) KXBg.mount();
     await syncFromServer();
     if (!document.querySelector('.stage, .player, textarea, .clock')) home();
   })();

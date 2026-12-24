@@ -40,7 +40,15 @@
     // 孔明: bright C major, gentle bells. 雅格: D, a little darker and wider, with soft waves.
     kid:  { root: 60, scale: [0, 2, 4, 7, 9, 12, 14, 16], chords: [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, -1, 2, 7]], bell: 0.11, waves: 0.0, bpm: 60 },
     teen: { root: 62, scale: [0, 3, 5, 7, 10, 12, 15, 17], chords: [[0, 3, 7, 10], [-4, 0, 3, 7], [-7, -4, 0, 5], [-2, 2, 5, 9]], bell: 0.08, waves: 0.05, bpm: 56 },
+    // study music (bgmusic.js): one of these each day. tone = how a note sounds; arp = notes of the chord played in this order (no random melody)
+    piano:  { root: 60, scale: [0, 2, 4, 7, 9, 12, 14, 16], chords: [[0, 4, 7, 14], [-3, 0, 4, 11], [-7, -3, 0, 7], [-5, -1, 2, 9]], bell: 0.13, waves: 0, bpm: 60, tone: 'piano', pad: 0.55, rest: 0.3 },
+    harp:   { root: 65, scale: [0, 2, 4, 7, 9, 12, 14, 16], chords: [[0, 4, 7, 11], [-5, -1, 2, 6], [-3, 0, 4, 7], [-7, -3, 0, 4]], bell: 0.1, waves: 0, bpm: 66, tone: 'harp', pad: 0.6, arp: [0, 1, 2, 3, 2, 1, 2, 1] },
+    rain:   { root: 57, scale: [0, 3, 5, 7, 10, 12, 15, 17], chords: [[0, 3, 7, 14], [-4, 0, 3, 7], [-2, 2, 5, 9], [-5, -2, 2, 7]], bell: 0.1, waves: 0.05, rain: 0.05, bpm: 54, tone: 'epiano', pad: 0.5, rest: 0.45 },
+    marimba:{ root: 55, scale: [0, 2, 4, 7, 9, 12, 14, 16], chords: [[0, 4, 7, 9], [-7, -3, 0, 5], [-3, 0, 4, 7], [-5, 0, 2, 7]], bell: 0.16, waves: 0.03, bpm: 72, tone: 'marimba', pad: 0.6, arp: [0, 2, 1, 3, 0, 2, 3, 1] },
   };
+  // [multiple of the note, loudness, seconds until silent]
+  const TONES = { bell: [[1, 1, 3.2], [2, 0.25, 1.6], [3.01, 0.08, 1.06]], piano: [[1, 1, 2.6], [2, 0.42, 1.7], [3, 0.16, 1.1], [4.02, 0.07, 0.7]],
+    harp: [[1, 1, 2.1], [2, 0.3, 1.1], [3, 0.14, 0.6]], epiano: [[1, 1, 3], [2, 0.12, 2], [7, 0.05, 0.35]], marimba: [[1, 1, 0.9], [3.93, 0.2, 0.22]] };
 
   function makeReverb(ctx, seconds = 3.2) {
     const len = Math.floor(ctx.sampleRate * seconds), buf = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -70,7 +78,7 @@
           const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
           o.type = k === 0 ? 'triangle' : 'sawtooth'; o.frequency.value = midi(S.root + iv); o.detune.value = det;
           f.type = 'lowpass'; f.frequency.value = 700; f.Q.value = 0.3;
-          const peak = (k === 0 ? 0.05 : 0.022);
+          const peak = (k === 0 ? 0.05 : 0.022) * (S.pad || 1);
           g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak, at + dur * 0.35); g.gain.linearRampToValueAtTime(peak * 0.8, at + dur * 0.8);
           g.gain.linearRampToValueAtTime(0, at + dur + 1.5);
           o.connect(f); f.connect(g); g.connect(bus); o.start(at); o.stop(at + dur + 1.6);
@@ -82,12 +90,18 @@
       b.connect(bg); bg.connect(bus); b.start(at); b.stop(at + dur + 1);
     }
     function bell(note, at, amp) {
-      [[1, 1], [2, 0.25], [3.01, 0.08]].forEach(([mult, a]) => {
+      TONES[S.tone || 'bell'].forEach(([mult, a, len]) => {
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = 'sine'; o.frequency.value = midi(note) * mult;
-        g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(amp * a, at + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, at + 3.2 / mult);
-        o.connect(g); g.connect(bus); o.start(at); o.stop(at + 3.4);
+        g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(amp * a, at + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+        o.connect(g); g.connect(bus); o.start(at); o.stop(at + len + 0.2);
       });
+    }
+    function rain() {   // steady light rain
+      if (!S.rain) return;
+      const len = ctx.sampleRate * 6, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const n = ctx.createBufferSource(); n.buffer = buf; n.loop = true; const hi = ctx.createBiquadFilter(), lo = ctx.createBiquadFilter(), g = ctx.createGain(); hi.type = 'highpass'; hi.frequency.value = 500; lo.type = 'lowpass'; lo.frequency.value = 3200; g.gain.value = S.rain;
+      n.connect(hi); hi.connect(lo); lo.connect(g); g.connect(master); n.start();
     }
     function waves() {   // soft sea-like noise, rising and falling every ~8 seconds
       if (!S.waves) return;
@@ -104,8 +118,9 @@
       if (bar % 2 === 0) pad(chord, at, barLen * 2);
       // melody: a slow random walk on the scale; more rests at the start and the end
       const fadeIn = Math.min(1, (at - t0) / 25), fadeOut = Math.min(1, (t0 + seconds - at) / 20);
+      if (S.arp) { S.arp.forEach((n, k) => { if (Math.random() < 0.12) return; bell(S.root + 12 + chord[n % chord.length], at + k * beat / 2 + Math.random() * 0.02, S.bell * (k % 4 ? 0.6 : 0.85) * (0.85 + Math.random() * 0.15)); }); bar++; return; }
       for (let k = 0; k < 4; k++) {
-        if (Math.random() < 0.38 + 0.3 * (1 - Math.min(fadeIn, fadeOut))) continue;
+        if (Math.random() < (S.rest || 0.38) + 0.3 * (1 - Math.min(fadeIn, fadeOut))) continue;
         last = Math.max(0, Math.min(stepNotes.length - 1, last + [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)]));
         const off = k * beat + (Math.random() < 0.25 ? beat / 2 : 0);
         bell(stepNotes[last], at + off, S.bell * (0.7 + Math.random() * 0.3));
@@ -119,7 +134,7 @@
         t0 = ctx.currentTime + 0.1; nextBar = t0;
         master.gain.setValueAtTime(0, t0); master.gain.linearRampToValueAtTime(1, t0 + 6);
         master.gain.setValueAtTime(1, t0 + Math.max(7, seconds - 9)); master.gain.linearRampToValueAtTime(0, t0 + seconds);
-        waves();
+        waves(); rain();
         timer = setInterval(() => { while (nextBar < ctx.currentTime + 1.5 && nextBar < t0 + seconds - 2) { scheduleBar(nextBar); nextBar += barLen; } }, 200);
       },
       elapsed() { return Math.max(0, ctx.currentTime - t0); },
