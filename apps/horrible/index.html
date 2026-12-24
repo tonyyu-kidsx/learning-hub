@@ -4,56 +4,74 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="../../manifest.webmanifest">
-<meta name="theme-color" content="#1d3b12">
+<meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="J&amp;J">
 <link rel="icon" type="image/png" href="../../icons/favicon-64.png">
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
 <title>Horrible Science</title>
+<link rel="preload" href="fonts/bangers.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="horrible.css">
 </head>
 <body>
 <div id="demo" class="demo" hidden>Demo mode: progress is saved in this browser only.</div>
 
+<header class="mast" id="mast">
+  <div class="mast-in">
+    <div class="logo"><span class="l1">Horrible</span><span class="l2">Science</span></div>
+    <p class="tag" id="hello"></p>
+    <div class="stamp" id="today"></div>
+  </div>
+  <svg class="drip" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h1200v14c-18 0-22 10-34 10s-14-12-30-12-12 30-26 30-10-28-28-28-20 8-40 8-14 22-30 22-12-24-30-24-30 10-52 10-16 16-34 16-12-22-28-22-20 6-46 6-18 34-34 34-14-34-30-34-24 8-48 8-16 14-30 14-12-16-30-16-30 10-56 10-16 26-32 26-14-26-30-26-24 6-44 6-14 12-30 12-16-18-32-18-30 8-60 8-14 38-30 38-14-38-28-38-26 10-50 10-16 14-34 14-14-18-30-18-26 8-50 8-16 22-32 22-14-22-30-22-22 6-44 6-16 12-32 12-14-14-30-14-30 6-52 6-16 30-32 30-14-30-30-30-20 8-40 8-14 12-30 12-14-14-30-14z"/></svg>
+</header>
+
 <main id="library" hidden>
-  <header class="lab">
-    <div class="brand"><span class="flask" aria-hidden="true">🧪</span><div><h1>Horrible Science</h1><p id="hello"></p></div></div>
-    <div class="today" id="today"></div>
-  </header>
   <section class="next" id="nextCard" hidden></section>
-  <h2 class="shelfh">The books</h2>
+  <div class="shelfhead"><h2>The books</h2><p id="rule"></p></div>
   <div class="shelf" id="shelf"></div>
-  <p class="rule" id="rule"></p>
 </main>
 
 <main id="book" hidden>
   <nav class="trail"><button class="back" id="backLib" type="button">‹ All books</button></nav>
-  <div class="bookhead">
-    <img class="cover" id="bCover" alt="">
-    <div><p class="kick">Horrible Science</p><h1 id="bTitle"></h1><p id="bInfo"></p><button class="go" id="bGo" type="button"></button></div>
-  </div>
+  <section class="hero" id="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <img class="cover3d" id="bCover" alt="">
+    <div class="hero-txt">
+      <p class="kick">Horrible Science</p>
+      <h1 id="bTitle"></h1>
+      <div class="chips" id="bInfo"></div>
+      <button class="cta" id="bGo" type="button"></button>
+    </div>
+  </section>
   <div class="toc">
-    <figure class="cpage"><div class="pg" id="bContents"></div><figcaption>The contents page of the book</figcaption></figure>
-    <ol class="secs" id="bSecs"></ol>
+    <section class="contents">
+      <h2>Contents</h2>
+      <ol class="secs" id="bSecs"></ol>
+      <p class="legend"><span class="st done">Done</span> 6 points earned &nbsp;·&nbsp; <span class="st inc">Incomplete</span> no points yet &nbsp;·&nbsp; Listen to the end, then get all 5 questions right</p>
+    </section>
+    <figure class="realpage"><div class="pg" id="bContents"></div><figcaption>The contents page in the book</figcaption></figure>
   </div>
 </main>
 
 <main id="lesson" hidden>
   <nav class="trail"><button class="back" id="backBook2" type="button">‹ Contents</button></nav>
-  <div class="lcard">
-    <p class="kick">Today you are learning</p>
-    <h1 id="lBook"></h1>
-    <h2 id="lSec"></h2>
-    <p id="lInfo"></p>
-    <div class="lbtns"><button class="ghost" id="lHear" type="button">🔊 Hear it</button><button class="go" id="lStart" type="button">Start reading ▶</button></div>
+  <div class="lgrid">
+    <section class="lcard">
+      <span class="tape" aria-hidden="true"></span>
+      <p class="kick">Today you are learning</p>
+      <div class="lbook"><img id="lCover" alt=""><div><b id="lBook"></b><span id="lPart"></span></div></div>
+      <h1><mark id="lSec"></mark></h1>
+      <div class="chips" id="lInfo"></div>
+      <div class="lbtns"><button class="ghost" id="lHear" type="button">🔊 Hear the title</button><button class="cta" id="lStart" type="button">Start reading ▶</button></div>
+    </section>
+    <figure class="realpage"><div class="pg" id="lContents"></div><figcaption>Find it on the contents page</figcaption></figure>
   </div>
-  <figure class="cpage big"><div class="pg" id="lContents"></div></figure>
 </main>
 
 <main id="player" hidden>
   <div class="ptop">
-    <button class="back" id="backBook" type="button">‹ Contents</button>
+    <button class="back dark" id="backBook" type="button">‹ Contents</button>
     <p class="ptitle"><b id="pSec"></b><span id="pBook"></span></p>
     <span class="pno" id="pNo"></span>
   </div>
@@ -65,21 +83,26 @@
   </div>
   <div class="dock">
     <button class="play" id="playBtn" type="button" aria-label="Play">▶</button>
-    <button class="round" id="back10" type="button" aria-label="Back 10 seconds">−10 s</button>
+    <button class="round" id="back10" type="button" aria-label="Back 10 seconds">−10s</button>
     <div class="mid">
       <div class="prog"><span id="tNow">0:00</span><div class="bar" id="bar"><i class="heard" id="barHeard"></i><i class="fill" id="barFill"></i><b class="knob" id="barKnob"></b></div><span id="tAll">0:00</span></div>
       <p class="hint" id="pHint"></p>
     </div>
-    <button class="round" id="fwd10" type="button" aria-label="Forward 10 seconds">+10 s</button>
+    <button class="round" id="fwd10" type="button" aria-label="Forward 10 seconds">+10s</button>
     <button class="round speed" id="speedBtn" type="button" aria-label="Reading speed">1.0×</button>
   </div>
 </main>
 
 <main id="quiz" hidden>
   <nav class="trail"><button class="back" id="backBook3" type="button">‹ Contents</button></nav>
-  <div class="qhead"><p class="kick" id="qKick"></p><h1 id="qTitle"></h1><p id="qInfo"></p></div>
-  <ol class="qs" id="qs"></ol>
-  <div class="qbtns"><button class="ghost" id="qListen" type="button">🎧 Listen again</button><button class="go" id="qCheck" type="button">Check my answers</button></div>
+  <div class="qpaper">
+    <header class="qhead">
+      <div class="splat" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M60 6c6 0 7 14 13 15s14-10 19-6-4 15 0 20 17 0 18 7-12 9-11 15 13 10 9 16-16-2-20 3 2 17-4 19-10-10-16-8-8 15-15 14-4-14-10-16-15 8-19 3 6-14 2-19-17 0-17-7 13-8 13-14-12-11-8-16 15 3 19-2-4-17 2-20 11 9 16 7S54 6 60 6z"/></svg><span>Quiz</span></div>
+      <div><p class="kick" id="qKick"></p><h1>Horribly hard quiz</h1><h2 id="qTitle"></h2><p class="qinfo" id="qInfo"></p></div>
+    </header>
+    <ol class="qs" id="qs"></ol>
+    <div class="qbtns"><button class="ghost" id="qListen" type="button">🎧 Listen again</button><button class="cta" id="qCheck" type="button">Check my answers</button></div>
+  </div>
 </main>
 
 <div class="modal" id="modal" hidden><div class="mcard" id="mcard" role="dialog" aria-modal="true"></div></div>

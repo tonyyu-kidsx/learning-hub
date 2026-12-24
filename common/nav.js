@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261224.121006';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261224.122155';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -383,21 +383,27 @@
     const key = `kxvc:${v.id}:${v.starts_at}:${mark}`;
     if (mark && !sessionStorage.getItem(key) && mins > 0) {
       sessionStorage.setItem(key, '1');
-      toast(`📞 Mummy’s Video Call in ${mins} minute${mins === 1 ? '' : 's'}!`, 6000); vcChime();
-      if (!NAT()) try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Mummy’s Video Call', { body: `Starts in ${mins} minute${mins === 1 ? '' : 's'}` }); } catch (e) { /* not available */ }
+      toast(`📞 Mummy’s Video Call in ${mins} minute${mins === 1 ? '' : 's'}!`, 6000); if (!KX.quiet()) vcChime();
+      if (!NAT()) try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Mummy’s Video Call', { silent: KX.quiet(), body: `Starts in ${mins} minute${mins === 1 ? '' : 's'}` }); } catch (e) { /* not available */ }
     }
   }
   /* ---------- Mac app bridge: Apple notifications (Mac app 1.5.0+) ---------- */
   const NAT = () => { const n = window.KX_NATIVE; return n && n.notify && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.native; };
   const natPost = o => { const h = NAT(); if (h) try { h.postMessage(o); } catch (e) { /* old app */ } };
   /** Planned calls: Apple notifications 30, 15, 5 and 1 minutes before (they show even when the app window is closed). */
+  /** A Mac notification. In quiet hours it makes no sound (Mac app 1.6.5+; with an older app only the card on the page shows). */
+  function natNotify(o, at) {
+    const q = KX.quiet(at), can = window.KX_NATIVE && window.KX_NATIVE.sounds;
+    if (q && !can) { if (o.ring) natPost({ action: 'front' }); return; }
+    natPost({ ...o, silent: q });
+  }
   function natSchedule(invites) {
     if (!NAT()) return;
     natPost({ action: 'unschedule', prefix: 'inv-' });
     (invites || []).forEach(v => VC_ALERTS.forEach(m => {
       const at = Date.parse(v.starts_at) - m * 60000; if (at < Date.now() + 5000) return;
-      natPost({ action: 'schedule', id: `inv-${v.id}-${m}`, at, title: '📞 Mummy’s Video Call', body: `${v.title} starts in ${m} minute${m === 1 ? '' : 's'}`,
-        url: ROOT + 'apps/vcall/index.html?join=' + encodeURIComponent(v.id) });
+      natNotify({ action: 'schedule', id: `inv-${v.id}-${m}`, at, title: '📞 Mummy’s Video Call', body: `${v.title} starts in ${m} minute${m === 1 ? '' : 's'}`,
+        url: ROOT + 'apps/vcall/index.html?join=' + encodeURIComponent(v.id) }, at);
     }));
   }
   function speakOut(text, lang) {
@@ -456,10 +462,10 @@
       if (typeof KXNav.guard === 'function') KXNav.guard = null; location.href = joinUrl; };
     row.append(no, yes); box.appendChild(row); o.appendChild(box);
     document.body.appendChild(o); ringCur.el = o; yes.focus();
-    natPost({ action: 'notify', id: 'ring-' + m.id, title: '📞 ' + title, body: zh ? '点这里接听' : 'Click to answer', url: joinUrl, ring: true });
-    if (!NAT() && document.hidden) try { if ('Notification' in window && Notification.permission === 'granted') new Notification('📞 ' + title); } catch (e) { /* none */ }
+    natNotify({ action: 'notify', id: 'ring-' + m.id, title: '📞 ' + title, body: zh ? '点这里接听' : 'Click to answer', url: joinUrl, ring: true });
+    if (!NAT() && document.hidden) try { if ('Notification' in window && Notification.permission === 'granted') new Notification('📞 ' + title, { silent: KX.quiet() }); } catch (e) { /* none */ }
     let n = 0;
-    const cycle = () => { if (!ringCur) return; ringTone(); setTimeout(() => { if (ringCur) speakOut(title, zh ? 'zh-CN' : 'en-US'); }, 1400); n++; };
+    const cycle = () => { if (!ringCur || KX.quiet()) return; ringTone(); setTimeout(() => { if (ringCur) speakOut(title, zh ? 'zh-CN' : 'en-US'); }, 1400); n++; };
     cycle(); clearInterval(ringTick);
     ringTick = setInterval(() => {
       if (!ringCur) return;
@@ -476,7 +482,7 @@
     if (missed) {
       const t = c.zh ? `未接来电:${c.who}` : 'Missed call from Mummy';
       toast('📞 ' + t, 8000);
-      natPost({ action: 'notify', id: 'missed-' + c.id, title: '📞 ' + t, body: c.zh ? '可以打开“妈妈视频通话/聊天”回拨' : 'Open Mummy Videocall/Chat to call back' });
+      natNotify({ action: 'notify', id: 'missed-' + c.id, title: '📞 ' + t, body: c.zh ? '可以打开“妈妈视频通话/聊天”回拨' : 'Open Mummy Videocall/Chat to call back' });
     }
   }
 
@@ -500,26 +506,34 @@
     st.threads.forEach(t => { if (!t.unread) { natClear('chat-' + t.thread); document.querySelectorAll('.kxchat').forEach(p => { if (p.dataset.t === t.thread) p.remove(); }); } });
     const fresh = st.news.filter(m => m.id > last); if (!fresh.length) return;
     localStorage.setItem(key, String(fresh[fresh.length - 1].id));
-    const open = window.KXChat ? KXChat.viewing() : [], show = fresh.filter(m => !open.includes(m.thread)); if (!show.length) return;
-    const by = new Map(); show.forEach(m => by.set(m.thread, m));   // one notification per chat, the newest message
+    const tag = m => group(m) && m.kind === 'text' && KX.chatTags(m.body, st.members).some(([, u]) => u === st.me), tagged = fresh.some(tag);   // somebody wrote @me
+    const open = window.KXChat ? KXChat.viewing() : [], show = fresh.filter(m => !open.includes(m.thread)); if (!show.length) { if (tagged) tagChime(); return; }
+    const by = new Map(); show.forEach(m => { if (!by.has(m.thread) || tag(m) || !tag(by.get(m.thread))) by.set(m.thread, m); });   // one notification per chat: the newest message, or the newest that tags me
     by.forEach((m, thread) => {
       const who = m.host ? (zh ? '妈妈' : 'Mummy') : zh ? m.name : m.en, n = (st.threads.find(t => t.thread === thread) || {}).unread || 1;
-      const title = zh ? `${who}在 J&J Learning Space 发信息了${group(m) ? '（群聊）' : ''}` : `${who} sent a message in J&J Learning Space${group(m) ? ' (group)' : ''}`;
+      const title = tag(m) ? (zh ? `${who}在群里 @ 了你` : `${who} tagged you in the group chat`) : zh ? `${who}在 J&J Learning Space 发信息了${group(m) ? '（群聊）' : ''}` : `${who} sent a message in J&J Learning Space${group(m) ? ' (group)' : ''}`;
       const what = m.kind === 'text' ? m.body.slice(0, 140) : m.kind === 'voice' ? (zh ? `语音 ${m.seconds || ''} 秒` : `Voice message, ${m.seconds || ''} s`) : m.kind === 'image' ? (zh ? '图片' : 'Picture') : m.kind === 'draw' ? (zh ? '一幅画' : 'Drawing') : (zh ? '文件：' : 'File: ') + (m.fname || '');
       const body = n > 1 ? `${what} ${zh ? `（共 ${n} 条未读）` : `(${n} unread)`}` : what, url = ROOT + 'apps/vcall/index.html?chat=' + encodeURIComponent(thread);
       const go = () => { if (window.__kxChatOpen && window.__kxChatOpen(thread)) { pop.remove(); return; } leave(() => { location.href = url; }); };
       document.querySelectorAll('.kxchat').forEach(p => { if (p.dataset.t === thread) p.remove(); });
-      const pop = mk('div', 'kxchat'); pop.dataset.t = thread; pop.setAttribute('role', 'status');
+      const pop = mk('div', 'kxchat' + (tag(m) ? ' tag' : '')); pop.dataset.t = thread; pop.setAttribute('role', 'status');
       const b = mk('button', 'go'); b.type = 'button'; b.append(mk('b', '', title), mk('span', '', body)); b.onclick = go;
       const x = mk('button', 'x', '✕'); x.type = 'button'; x.setAttribute('aria-label', zh ? '关闭' : 'Close'); x.onclick = () => pop.remove(); pop.append(b, x);
       document.body.appendChild(pop); setTimeout(() => pop.remove(), 12000);
-      sessionStorage.setItem('kxclr:chat-' + thread, '1'); natPost({ action: 'notify', id: 'chat-' + thread, title, body, url });
-      if (!NAT() && document.visibilityState !== 'visible') try { if ('Notification' in window && Notification.permission === 'granted') { const w = new Notification(title, { body, tag: 'chat-' + thread }); w.onclick = () => { window.focus(); w.close(); go(); }; } } catch (e) { /* not available */ }
+      sessionStorage.setItem('kxclr:chat-' + thread, '1'); natNotify({ action: 'notify', id: 'chat-' + thread, title, body, url, sound: tag(m) ? 'mention' : '' });
+      if (!NAT() && document.visibilityState !== 'visible') try { if ('Notification' in window && Notification.permission === 'granted') { const w = new Notification(title, { body, tag: 'chat-' + thread, silent: true }); w.onclick = () => { window.focus(); w.close(); go(); }; } } catch (e) { /* not available */ }
     });
-    if (!NAT()) chatDing();
+    if (tagged) { if (!NAT() || !(window.KX_NATIVE && window.KX_NATIVE.sounds)) tagChime(); } else if (!NAT()) chatDing();
   }
   function natClear(id) { if (sessionStorage.getItem('kxclr:' + id) === '0') return; sessionStorage.setItem('kxclr:' + id, '0'); natPost({ action: 'clear', id }); }
+  /** The sound for “somebody tagged me”: four quick rising notes, unlike the two-note message sound. */
+  function tagChime() {
+    if (KX.quiet()) return;
+    try { const A = new (window.AudioContext || window.webkitAudioContext)(); [988, 1319, 988, 1661].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(), t = A.currentTime + i * 0.12; o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + (i === 3 ? 0.6 : 0.16)); o.connect(g); g.connect(A.destination); o.start(t); o.stop(t + 0.65); }); setTimeout(() => A.close(), 1600); } catch (e) { /* no sound */ }
+  }
   function chatDing() {
+    if (KX.quiet()) return;
     try { const A = new (window.AudioContext || window.webkitAudioContext)(); [784, 1047].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(), t = A.currentTime + i * 0.13; o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3); o.connect(g); g.connect(A.destination); o.start(t); o.stop(t + 0.32); }); setTimeout(() => A.close(), 1200); } catch (e) { /* no sound */ }
   }

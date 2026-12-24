@@ -21,11 +21,11 @@
   $('#demo').hidden = KX.LIVE;
   const root = $('#app');
   const SUBJ = [
-    { key: 'eng', name: 'English Language', code: 'K200', c: '#3b3f9e', ic: '📖' },
-    { key: 'math', name: 'Mathematics', code: 'K210', c: '#1f7a8c', ic: '📐' },
-    { key: 'sci', name: 'Science (Chemistry, Biology)', code: 'K225', c: '#2f8f4e', ic: '🧪' },
-    { key: 'hum', name: 'Humanities (Social Studies, Geography)', code: 'K229', c: '#b0582b', ic: '🌏' },
-    { key: 'nfs', name: 'Nutrition and Food Science', code: 'K235', c: '#c0397a', ic: '🥗' },
+    { key: 'eng', name: 'English Language', code: 'K200' },
+    { key: 'math', name: 'Mathematics', code: 'K210' },
+    { key: 'sci', name: 'Science (Chemistry, Biology)', code: 'K225' },
+    { key: 'hum', name: 'Humanities (Social Studies, Geography)', code: 'K229' },
+    { key: 'nfs', name: 'Nutrition and Food Science', code: 'K235' },
   ];
   const LEVEL = { 1: 'L1 · Recall', 2: 'L2 · Understanding', 3: 'L3 · Application', 4: 'L4 · Analysis' };
   const INDEX = window.G2_INDEX || [];
@@ -102,51 +102,51 @@
     guard = null; scrollTo(0, 0);
     const d = today(), P = plan(d), pts = setPts(d), nextNo = (P.find(x => !stepDone(d, x.no)) || {}).no;
     const need = KX.appNeed ? KX.appNeed(APP, d) : NEED;
-    root.innerHTML = `<header class="hero"><div><h1>Jacob SSP S3-S4 Studies</h1><p class="muted">Secondary 3 & 4 G2 · 2027 SEAB syllabus · today's set: every subject, about 40 minutes</p></div>
-      <div class="kpis"><div class="kpi"><b>${pts}/40</b><span>points today</span></div><div class="kpi"><b>${P.filter(x => stepDone(d, x.no)).length}/10</b><span>steps done</span></div></div></header>
-      <section class="card dset"><div class="row"><h2 class="sp">📋 Today's set</h2><span class="pill ${pts >= need ? 'ok' : 'warn'}">${pts >= need ? `✓ ${need}+ reached — no deduction tonight` : `Get ${need}+ points by 23:59 · under 20 loses 30, 20–24 loses 15`}</span></div>
-      <p class="muted small">Do the steps in order. Each step: read a short part of the notes, then answer the questions (press “Check ✓” after each). All right → +${STEP_PTS}. Any mistake → a few new questions until all are right.</p>
-      <div class="meter big"><i style="width:${pts / 40 * 100}%"></i><b style="left:${need / 40 * 100}%" title="${need} points"></b></div>
-      <ol class="dsteps" id="dsteps"></ol></section>
+    const ok = pts >= need, nDone = P.filter(x => stepDone(d, x.no)).length;
+    root.innerHTML = `<header class="head"><div><h1>Jacob SSP S3-S4 Studies</h1><p class="muted">Secondary 3 and 4 G2 · 2027 SEAB syllabus</p></div></header>
+      <div class="cols"><section class="list"><header><h2>Today's set</h2><p class="muted small">Do the steps in order, about 40 minutes in all. Read a short part of the notes, then answer the questions. All right gives ${STEP_PTS} points. After a mistake you get a few new questions until all are right.</p></header><ol class="dsteps" id="dsteps"></ol></section>
+      <aside class="card side"><h2>Progress today</h2><dl><dt>Points</dt><dd>${pts} / 40</dd><dt>Steps completed</dt><dd>${nDone} / 10</dd></dl>
+        <div class="meter big"><i style="width:${pts / 40 * 100}%"></i><b style="left:${need / 40 * 100}%" title="${need} points"></b></div>
+        <p class="notice${ok ? ' ok' : ''}">${ok ? `You have ${need} points or more. No deduction tonight.` : `Get at least ${need} points by 23:59. 20 to ${need - 1} points loses 15, under 20 loses 30.`}</p></aside></div>
       <div id="lib"></div>`;
     const ol = $('#dsteps');
     P.forEach(x => {
-      const S = SUBJ.find(s => s.key === x.subject), done = stepDone(d, x.no), open = done || x.no === nextNo;
-      const li = document.createElement('li'); li.className = 'dstep' + (done ? ' done' : x.no === nextNo ? ' next' : ' locked'); li.style.setProperty('--c', S.c);
-      li.innerHTML = `<span class="no">${done ? '✓' : x.no}</span><span class="sp"><b>${S.ic} ${esc(S.name.split(' (')[0])}</b><br><span class="muted small">${esc(x.topic)} · part ${x.part + 1} of 3${OPEN_SUBJ.includes(x.subject) ? ' · ✍️ 1 written' : ''}</span></span>
-        <span class="st">${done ? `+${STEP_PTS}` : x.no === nextNo ? '' : '🔒'}</span>`;
-      if (open) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + (done ? ' ghost' : ''); b.textContent = done ? 'Look again' : (SS(d, x.no).read ? 'Continue ›' : 'Start ›'); b.onclick = () => dstep(d, x); li.querySelector('.st').appendChild(b); }
+      const S = SUBJ.find(s => s.key === x.subject), done = stepDone(d, x.no), next = x.no === nextNo, going = next && SS(d, x.no).read;
+      const li = document.createElement('li'); li.className = 'dstep' + (done ? ' done' : next ? ' next' : '');
+      li.innerHTML = `<span class="no">${x.no}</span><span><b>${esc(x.topic)}</b><br><span class="muted small">${esc(S.name.split(' (')[0])} · Part ${x.part + 1} of 3${OPEN_SUBJ.includes(x.subject) ? ' · 1 written answer' : ''}</span></span>
+        <span class="st">${done ? `Completed · +${STEP_PTS}` : going ? 'In progress' : 'Not started'}</span><span class="act"></span>`;
+      if (done || next) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + (done ? ' ghost' : ''); b.textContent = done ? 'Review' : going ? 'Continue' : 'Start'; b.onclick = () => dstep(d, x); li.querySelector('.act').appendChild(b); }
       ol.appendChild(li);
     });
     if (!setDone(d)) {
-      $('#lib').innerHTML = `<section class="card muted center">🔒 The topic library, wrong-answer review and mock tests open when today's set is finished. They are extra practice (no points).</section>`;
+      $('#lib').innerHTML = `<p class="locknote">The topic library, wrong-answer review and mock tests open when today's set is completed. They are extra practice and give no points.</p>`;
       return;
     }
-    $('#lib').innerHTML = `<h2 style="margin:26px 0 4px;font:800 24px var(--read);color:var(--brand-d)">🎉 Today's set is done — extra practice (no points)</h2>
+    $('#lib').innerHTML = `<h2 style="margin:32px 0 4px">Extra practice (no points)</h2>
       <div class="tiles" id="tiles"></div><div class="tools" id="tools"></div><section class="card" id="weak"></section>`;
     library();
   }
   function library() {
     const done = INDEX.filter(t => doneTopic(t.id)).length;
     const due = dueWrong().length;
-    $('#lib').insertAdjacentHTML('afterbegin', `<p class="muted small">${done}/${INDEX.length} topics mastered · ${due} to review</p>`);
+    $('#lib h2').insertAdjacentHTML('afterend', `<p class="muted small" style="margin:0">${done}/${INDEX.length} topics mastered · ${due} to review</p>`);
     const tiles = $('#tiles');
     SUBJ.forEach(s => {
       const list = subjTopics(s.key); if (!list.length) return;
       const d = list.filter(t => doneTopic(t.id)).length, pct = Math.round(d / list.length * 100);
       const next = list.find(t => !doneTopic(t.id));
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.style.setProperty('--c', s.c);
-      b.innerHTML = `<span class="code">${s.code} · ${list.length} topics</span><h3>${s.ic} ${esc(s.name)}</h3>
-        <div class="meter"><i style="width:${pct}%"></i></div><span class="st">${pct}% complete${next ? ` · next: ${esc(next.topic)}` : ' · all topics done ✓'}</span>`;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tile';
+      b.innerHTML = `<span class="code">${s.code} · ${list.length} topics</span><h3>${esc(s.name)}</h3>
+        <div class="meter"><i style="width:${pct}%"></i></div><span class="st">${pct}% complete${next ? ` · next: ${esc(next.topic)}` : ' · all topics completed'}</span>`;
       b.onclick = () => subject(s.key);
       tiles.appendChild(b);
     });
     const tools = $('#tools');
-    const tool = (ic, h, p, btn, fn, dis) => { const c = document.createElement('div'); c.className = 'card tool'; c.innerHTML = `<span class="ic">${ic}</span><div class="sp"><h3>${h}</h3><p class="muted small" style="margin:2px 0 0">${p}</p></div>`;
+    const tool = (h, p, btn, fn, dis) => { const c = document.createElement('div'); c.className = 'card tool'; c.innerHTML = `<div><h3>${h}</h3><p class="muted small" style="margin:2px 0 0">${p}</p></div>`;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = btn; b.disabled = !!dis; b.onclick = fn; c.appendChild(b); tools.appendChild(c); };
-    tool('🔁', 'Wrong-answer review', due ? `${due} question${due > 1 ? 's' : ''} due. Get each right twice on different days to clear it.` : 'Nothing due — questions you get wrong come back here.', 'Review', review, !due);
-    tool('⏱️', 'Mock test', 'Timed, mixed topics, results by topic.', 'Start', mockSetup);
-    tool('📊', 'Progress', 'Accuracy by subject, topic and question level.', 'Open', progress);
+    tool('Wrong-answer review', due ? `${due} question${due > 1 ? 's' : ''} due. Get each right twice on different days to clear it.` : 'Nothing due — questions you get wrong come back here.', 'Review', review, !due);
+    tool('Mock test', 'Timed, mixed topics, results by topic.', 'Start', mockSetup);
+    tool('Progress', 'Accuracy by subject, topic and question level.', 'Open', progress);
     const weak = INDEX.filter(t => acc(t.id) != null && acc(t.id) < 70 && (St.stats[t.id].a >= 6)).sort((a, b) => acc(a.id) - acc(b.id)).slice(0, 5);
     $('#weak').innerHTML = `<h2>Focus areas</h2>` + (weak.length
       ? `<ul class="weak">${weak.map(t => `<li><a href="#" data-id="${t.id}">${esc(t.topic)}</a> <span class="pill bad">${acc(t.id)}%</span> <span class="muted small">${esc((SUBJ.find(s => s.key === t.subject) || {}).name)}</span></li>`).join('')}</ul>`
@@ -161,8 +161,8 @@
     const S = SUBJ.find(s => s.key === key), list = subjTopics(key);
     const strands = [...new Set(list.map(t => t.strand).filter(Boolean))];
     const tab = subjTab[key] || 'All';
-    root.innerHTML = `<div class="crumb"><button class="btn ghost small" id="b">‹ Dashboard</button><span class="muted">${S.code}</span></div>
-      <h1 style="font:800 30px var(--read);color:${S.c}">${S.ic} ${esc(S.name)}</h1>
+    root.innerHTML = `<div class="crumb"><button type="button" id="b">Home</button><span>/</span><span class="muted">${S.code}</span></div>
+      <h1>${esc(S.name)}</h1>
       <div class="tabs" id="tabs"></div><div class="topics" id="tl"></div>`;
     $('#b').onclick = home;
     const tabs = ['All', ...strands, 'Sec 3', 'Sec 4'];
@@ -194,8 +194,8 @@
         (x.part === 2 ? `<h2 style="margin-top:18px">Key terms</h2><div class="terms">${P.terms.map(t => `<div><b>${esc(t.term)}</b>${esc(t.meaning)}</div>`).join('')}</div>` : '');
       return n;
     };
-    root.innerHTML = `<div class="crumb"><button class="btn ghost small" id="bk">‹ Today's set</button><span class="muted">Step ${x.no} of 10 · ${S.code} · ${esc(P.year)}</span></div>
-      <div class="row"><h1 style="font:800 28px var(--read);color:${S.c}" class="sp">${S.ic} ${esc(P.topic)}</h1>
+    root.innerHTML = `<div class="crumb"><button type="button" id="bk">Today's set</button><span>/</span><span class="muted">Step ${x.no} of 10 · ${S.code} · ${esc(P.year)}</span></div>
+      <div class="row"><h1 class="sp">${esc(P.topic)}</h1>
       <div class="steps"><span class="${st.read ? 'ok' : 'on'}">${st.read ? '✓ ' : ''}Read part ${x.part + 1}/3</span><span class="${st.done ? 'ok' : st.read ? 'on' : ''}">${st.done ? '✓ ' : ''}Questions · +${STEP_PTS}</span></div></div>
       <div id="body"></div>`;
     $('#bk').onclick = home;
@@ -203,14 +203,14 @@
     if (!st.read) {
       body.appendChild(notes());
       const r = document.createElement('div'); r.className = 'navrow';
-      r.innerHTML = `<span class="muted small">Read carefully — the questions come from this part.</span><button class="btn big" id="go">I've read it — questions ›</button>`;
+      r.innerHTML = `<span class="muted small">The questions come from this part.</span><button class="btn big" id="go">Go to the questions</button>`;
       body.appendChild(r);
       $('#go').onclick = () => { st.read = true; save(); dstep(d, x); };
       return;
     }
     const nb = notes(); nb.hidden = true;
-    const tg = document.createElement('button'); tg.type = 'button'; tg.className = 'btn ghost small'; tg.textContent = '📖 Look at the notes again';
-    tg.onclick = () => { nb.hidden = !nb.hidden; tg.textContent = nb.hidden ? '📖 Look at the notes again' : 'Hide the notes'; };
+    const tg = document.createElement('button'); tg.type = 'button'; tg.className = 'btn ghost small'; tg.textContent = 'Show the notes';
+    tg.onclick = () => { nb.hidden = !nb.hidden; tg.textContent = nb.hidden ? 'Show the notes' : 'Hide notes'; };
     const qc = document.createElement('section'); qc.className = 'card';
     const intro = document.createElement('p'); intro.className = 'muted small';
     const qbox = document.createElement('div');
@@ -221,7 +221,7 @@
       else { intro.textContent = 'Getting your questions ready…'; open = window.KXQuiz ? await KXQuiz.openFor(st, save, { passage, title: P.topic, level, count: 2 }) : []; }
     }
     const nOpen = Math.min(1, open.length);
-    intro.textContent = `Answer 5 questions${nOpen ? ' — 4 to choose and 1 to write (a few key words are fine; the AI checks the meaning)' : ''}. Press “Check ✓” after each one. All right → +${STEP_PTS}.`;
+    intro.textContent = `Answer 5 questions${nOpen ? ' — 4 to choose and 1 to write (a few key words are fine; the AI checks the meaning)' : ''}. Press “Check ✓” after each one. All right gives ${STEP_PTS} points.`;
     const rot = P.mcq.slice(x.part * 5).concat(P.mcq.slice(0, x.part * 5));   // each part starts with different questions
     guard = () => st.done || confirm('Leave this step? Your answers so far are kept.');
     KXQuiz.mount(qbox, {
@@ -237,9 +237,9 @@
         }
         const nx = plan(d).find(y => !stepDone(d, y.no));
         const row = document.createElement('div'); row.className = 'navrow';
-        row.innerHTML = `<b class="okmsg">✓ Step ${x.no} done · +${STEP_PTS}</b>`;
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn big green';
-        b.textContent = nx ? `Next: step ${nx.no} — ${SUBJ.find(s => s.key === nx.subject).name.split(' (')[0]} ›` : '🎉 Set finished — back to the list';
+        row.innerHTML = `<b class="okmsg">Step ${x.no} completed · +${STEP_PTS} points</b>`;
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn big';
+        b.textContent = nx ? `Next: step ${nx.no} — ${SUBJ.find(s => s.key === nx.subject).name.split(' (')[0]} ›` : 'Back to the list';
         b.onclick = () => (nx ? dstep(d, nx) : home());
         row.appendChild(b); qc.appendChild(row);
       },
@@ -254,15 +254,15 @@
   }
   function header(P, step) {
     const S = SUBJ.find(s => s.key === P.subject), r = T(P.id);
-    return `<div class="crumb"><button class="btn ghost small" id="bk">‹ ${esc(S.name)}</button><span class="muted">${S.code} · ${esc(P.year)}${P.strand ? ' · ' + esc(P.strand) : ''} · ${esc(P.syllabus_version)}</span></div>
-      <div class="row"><h1 style="font:800 28px var(--read);color:var(--brand-d)" class="sp">${esc(P.topic)}</h1>
+    return `<div class="crumb"><button type="button" id="bk">${esc(S.name)}</button><span>/</span><span class="muted">${S.code} · ${esc(P.year)}${P.strand ? ' · ' + esc(P.strand) : ''} · ${esc(P.syllabus_version)}</span></div>
+      <div class="row"><h1 class="sp">${esc(P.topic)}</h1>
       <div class="steps"><span class="${r.learn ? 'ok' : step === 'learn' ? 'on' : ''}">${r.learn ? '✓ ' : ''}Learn</span><span class="${r.quiz ? 'ok' : step === 'quiz' ? 'on' : ''}">${r.quiz ? '✓ ' : ''}Practice</span></div></div>`;
   }
   function learn(P, i) {
     guard = null; scrollTo(0, 0);
     const pages = P.cards.length + 2;
     root.innerHTML = header(P, 'learn') + `<div class="pbar"><i style="width:${(i + 1) / pages * 100}%"></i></div><section class="card note" id="nb"></section>
-      <div class="navrow"><button class="btn ghost" id="pv">‹ Back</button><button class="btn" id="nx"></button></div>`;
+      <div class="navrow"><button class="btn ghost" id="pv">Back</button><button class="btn" id="nx"></button></div>`;
     $('#bk').onclick = () => subject(P.subject);
     const nb = $('#nb');
     if (i === 0) {
@@ -277,7 +277,7 @@
         (c.example ? `<div class="example"><b>Worked example</b>${esc(c.example)}</div>` : '');
     }
     $('#pv').disabled = i === 0; $('#pv').onclick = () => learn(P, i - 1);
-    $('#nx').textContent = i === pages - 1 ? (T(P.id).quiz ? 'Practise again ›' : 'Start practice ›') : 'Next ›';
+    $('#nx').textContent = i === pages - 1 ? (T(P.id).quiz ? 'Practise again' : 'Start practice') : 'Next';
     $('#nx').onclick = () => {
       if (i < pages - 1) return learn(P, i + 1);
       const r = T(P.id);
@@ -340,8 +340,8 @@
           const r = T(P.id);
           if (!r.quiz) { r.quiz = true; r.tries = tries; r.first = firstScore; save();
             award(10, { topicId: P.id, topic: P.topic, subject: P.subject, step: 'quiz', stepName: 'Learn + Practice', tries, summary: `${P.topic}: Learn + Practice 8/8${tries > 1 ? ` (try ${tries})` : ''}` }, 8, 8); }
-          $('#ck').textContent = '✓ Mastered — back to topics'; $('#ck').className = 'btn big green'; $('#ck').onclick = () => subject(P.subject);
-        } else { $('#ck').textContent = '↻ Fresh set'; $('#ck').onclick = newSet; }
+          $('#ck').textContent = '✓ Mastered — back to topics'; $('#ck').className = 'btn big'; $('#ck').onclick = () => subject(P.subject);
+        } else { $('#ck').textContent = 'Try a new set'; $('#ck').onclick = newSet; }
       };
     };
     newSet();
@@ -354,7 +354,7 @@
     const set = due.map(([qid, w]) => { const P = topics.find(t => t.id === w.topic); const q = P && P.mcq.find(x => x.id === qid); return q ? prep(q, P.id) : null; }).filter(Boolean);
     if (!set.length) return home();
     scrollTo(0, 0);
-    root.innerHTML = `<div class="crumb"><button class="btn ghost small" id="bk">‹ Dashboard</button></div><section class="card"><h2>🔁 Wrong-answer review</h2>
+    root.innerHTML = `<div class="crumb"><button type="button" id="bk">Home</button></div><section class="card"><h2>Wrong-answer review</h2>
       <p class="muted small">Questions you missed before. Right now → it comes back in a few days; right twice → cleared.</p><div id="ql"></div>
       <div class="row"><button class="btn big" id="ck">Check answers</button><span class="score" id="sc"></span></div></section>`;
     $('#bk').onclick = home;
@@ -369,7 +369,7 @@
       if (!d.review && set.length >= 5 && right === set.length) { d.review = true; pts = 2; }   // points only for a review with every answer right
       save();
       award(pts, { step: 'review', stepName: 'Review', summary: `Review ${right}/${set.length}` }, right, set.length);
-      $('#sc').textContent = `${right} / ${set.length}${pts ? ' · +2 ⭐' : ''}`;
+      $('#sc').textContent = `${right} / ${set.length}${pts ? ' · +2' : ''}`;
       $('#ck').textContent = 'Done'; $('#ck').onclick = home;
     };
   }
@@ -377,7 +377,7 @@
   /* ---------- mock test ---------- */
   function mockSetup() {
     const opts = SUBJ.filter(s => subjTopics(s.key).length).map(s => `<option value="${s.key}">${esc(s.name)}</option>`).join('');
-    $('#modalBox').innerHTML = `<h3>⏱️ Mock test</h3><label for="ms">Subject</label><select id="ms"><option value="all">Mixed — all subjects</option>${opts}</select>
+    $('#modalBox').innerHTML = `<h3>Mock test</h3><label for="ms">Subject</label><select id="ms"><option value="all">Mixed — all subjects</option>${opts}</select>
       <label for="mt">Topics</label><select id="mt"><option value="done">Topics I have mastered (or all if none yet)</option><option value="all">All topics</option></select>
       <label for="mn">Length</label><select id="mn"><option value="20">20 questions · 30 min</option><option value="10">10 questions · 15 min</option><option value="30">30 questions · 45 min</option></select>`;
     const r = document.createElement('div'); r.className = 'row'; r.style.marginTop = '16px';
@@ -399,8 +399,8 @@
     }
     if (!set.length) return home();
     const mins = Math.round(n * 1.5), t0 = Date.now(); scrollTo(0, 0);
-    root.innerHTML = `<div class="crumb"><button class="btn ghost small" id="bk">‹ Dashboard</button><span class="sp"></span><span class="timer" id="tm"></span></div>
-      <section class="card"><h2>⏱️ Mock test · ${set.length} questions</h2><p class="muted small">Answers and explanations appear when you submit (or when time runs out).</p><div id="ql"></div>
+    root.innerHTML = `<div class="crumb"><button type="button" id="bk">Home</button><span class="sp"></span><span class="timer" id="tm"></span></div>
+      <section class="card"><h2>Mock test · ${set.length} questions</h2><p class="muted small">Answers and explanations appear when you submit (or when time runs out).</p><div id="ql"></div>
       <div class="row"><button class="btn big" id="ck">Submit test</button></div></section><section class="card result" id="rs" hidden></section>`;
     drawQs($('#ql'), set, q => `${(INDEX.find(t => t.id === q.topicId) || {}).topic || ''} · ${LEVEL[q.level] || ''}`);
     guard = () => confirm('Leave the mock test? It will not be saved.');
@@ -416,7 +416,7 @@
       award(pts, { step: 'mock', stepName: 'Mock test', subject: sub, score, minutes: used, summary: `Mock test (${sub === 'all' ? 'mixed' : sub}) ${score}%` }, right, set.length);
       const by = {}; set.forEach(q => { const b = by[q.topicId] || (by[q.topicId] = [0, 0]); b[0]++; if (q.pick === q.answer) b[1]++; });
       $('#rs').hidden = false;
-      $('#rs').innerHTML = `<div class="big">${score}%</div><p>${right} / ${set.length} correct · ${used} min${pts ? ` · +${pts} ⭐` : ''}</p>
+      $('#rs').innerHTML = `<div class="big">${score}%</div><p>${right} / ${set.length} correct · ${used} min${pts ? ` · +${pts}` : ''}</p>
         <table class="bytopic"><tr><th>Topic</th><th>Score</th></tr>${Object.entries(by).map(([id, [a, r]]) => `<tr><td>${esc((INDEX.find(t => t.id === id) || {}).topic)}</td><td>${r}/${a}</td></tr>`).join('')}</table>
         <p class="muted small">Wrong answers were added to your review list. Scroll up to see the explanations.</p>`;
       $('#ck').textContent = 'Back to dashboard'; $('#ck').onclick = home;
@@ -430,10 +430,10 @@
     guard = null; scrollTo(0, 0);
     const lv = { 1: [0, 0], 2: [0, 0], 3: [0, 0], 4: [0, 0] };
     Object.values(St.stats).forEach(s => Object.entries(s.lv).forEach(([k, [a, r]]) => { if (lv[k]) { lv[k][0] += a; lv[k][1] += r; } }));
-    root.innerHTML = `<div class="crumb"><button class="btn ghost small" id="bk">‹ Dashboard</button></div><h1 style="font:800 30px var(--read);color:var(--brand-d)">📊 Progress</h1>
+    root.innerHTML = `<div class="crumb"><button type="button" id="bk">Home</button></div><h1>Progress</h1>
       <section class="card"><h2>By question level</h2><table class="bytopic"><tr><th>Level</th><th>Answered</th><th>Accuracy</th></tr>
       ${Object.entries(lv).map(([k, [a, r]]) => `<tr><td>${LEVEL[k]}</td><td>${a}</td><td>${a ? Math.round(r / a * 100) + '%' : '–'}</td></tr>`).join('')}</table></section>
-      ${SUBJ.map(s => { const list = subjTopics(s.key); if (!list.length) return ''; return `<section class="card"><h2>${s.ic} ${esc(s.name)}</h2><table class="bytopic"><tr><th>Topic</th><th>Year</th><th>Status</th><th>Accuracy</th></tr>
+      ${SUBJ.map(s => { const list = subjTopics(s.key); if (!list.length) return ''; return `<section class="card"><h2>${esc(s.name)}</h2><table class="bytopic"><tr><th>Topic</th><th>Year</th><th>Status</th><th>Accuracy</th></tr>
         ${list.map(t => { const r = T(t.id), a = acc(t.id); return `<tr><td>${esc(t.topic)}</td><td>${esc(t.year)}</td><td>${r.quiz ? `✓ mastered${r.tries > 1 ? ` (try ${r.tries})` : ''}` : r.learn ? 'learning' : '—'}</td><td>${a != null ? a + '%' : '–'}</td></tr>`; }).join('')}</table></section>`; }).join('')}
       <section class="card"><h2>Mock tests</h2>${St.mocks.length ? `<table class="bytopic"><tr><th>Date</th><th>Subject</th><th>Questions</th><th>Score</th></tr>${St.mocks.slice(-10).reverse().map(m => `<tr><td>${m.day}</td><td>${m.sub}</td><td>${m.n}</td><td>${m.score}%</td></tr>`).join('')}</table>` : '<p class="muted">No mock tests yet.</p>'}</section>`;
     $('#bk').onclick = home;
@@ -452,5 +452,6 @@
     } catch (e) { /* offline */ }
   }
   home();
+  if (window.KXBg) KXBg.mount({ style: 'teen' });
   syncFromServer();
 })();

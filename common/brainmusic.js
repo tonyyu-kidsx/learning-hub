@@ -197,5 +197,5 @@
     return { stop() { ended = true; cancelAnimationFrame(raf); clearInterval(iv); if (P) P.stop(); } };
   }
 
-  window.KXMusic = { session };
+  window.KXMusic = { session, player: Player };
 })();

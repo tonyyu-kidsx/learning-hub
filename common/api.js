@@ -642,6 +642,20 @@
     vcallCall: to => call('vcall_call', { p_token: (KX.session() || {}).token, p_to: to || [] }),
     vcallRing: () => call('vcall_ring_channel', { p_token: (KX.session() || {}).token }),
     /* ---------- chat (Mummy Videocall/Chat) ---------- */
+    /** No notification sounds (Singapore time): 雅格 and 孔明 21:30–07:00, 雅格 also 14:40–17:15. Notifications still show. */
+    quiet: (at = Date.now(), user = ((KX.session() || {}).kid || {}).username) => {
+      const m = Math.floor(at / 60000 + 480) % 1440, night = m >= 1290 || m < 420;
+      return user === 'joshuagao' ? night : user === 'jacobgao' ? night || (m >= 880 && m < 1035) : false;
+    },
+    /** Splits a chat message at its @names → [[text, username or null], …]. members: from chat_state. */
+    chatTags: (body, members) => {
+      const names = []; (members || []).forEach(u => [u.name, u.en, ...(u.host ? ['Mummy', 'Mum', '妈妈'] : [])].forEach(n => { if (n) names.push([n, u.username]); }));
+      names.sort((a, b) => b[0].length - a[0].length); if (!names.length) return [[body, null]];
+      const re = new RegExp('(^|[^A-Za-z0-9_])(@(?:' + names.map(([n]) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (/[A-Za-z]$/.test(n) ? '(?![A-Za-z])' : '')).join('|') + '))', 'gi');
+      const out = []; let at = 0, x;
+      while ((x = re.exec(body))) { const i = x.index + x[1].length, who = x[2].slice(1).toLowerCase(); if (i > at) out.push([body.slice(at, i), null]); out.push([x[2], names.find(([n]) => n.toLowerCase() === who)[1]]); at = i + x[2].length; re.lastIndex = at; }
+      if (at < body.length) out.push([body.slice(at), null]); return out;
+    },
     chatState: () => call('chat_state', { p_token: (KX.session() || {}).token }),
     chatSend: (thread, uid, body) => call('chat_send', { p_token: (KX.session() || {}).token, p_thread: thread, p_uid: uid, p_body: body }),
     chatRead: (thread, id) => call('chat_read', { p_token: (KX.session() || {}).token, p_thread: thread, p_id: id }),
@@ -817,7 +831,7 @@
       case 'focus': return FOCUS_STEPS.reduce((t, s) => t + s.points, 0);
       case 'kmexam': return 10;
       case 'kmgeo': return 10;
-      case 'horrible': return 6;   // one section heard + all 5 questions right
+      case 'horrible': return 6;   // the daily goal: one chapter heard + all 5 questions right (more chapters give 6 each, no maximum)
       case 'babastory': return 5;   // one new episode: heard +1, all 4 questions right +4
       case 'jg2': return 40;   // today's set: 10 steps × 4
       default: return 10;

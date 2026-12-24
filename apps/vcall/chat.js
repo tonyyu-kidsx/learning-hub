@@ -13,6 +13,7 @@
     file: '<path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7L9.5 17a1.7 1.7 0 0 1-2.4-2.4L14 7.7"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
     pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>',
+    at: '<circle cx="12" cy="12" r="4"/><path d="M16 8v5.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.6 7.2"/>',
     send: '<path d="M4 12l16-8-6 17-3-7z"/>', play: '<path d="M8 5l11 7-11 7z" fill="currentColor"/>', pause: '<path d="M8 5v14M16 5v14"/>',
   };
   const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
@@ -94,7 +95,7 @@
     }
     async function open(t) {
       if (cur) th(cur).draft = ta.value; if (cur !== t) stopVoice();
-      cur = t; ta.value = th(t).draft; grow(); say(''); paintTabs(); paint(true); await load(true);
+      cur = t; pop.hidden = true; atB.hidden = t !== 'group'; ta.value = th(t).draft; grow(); say(''); paintTabs(); paint(true); await load(true);
     }
     /* ---------- messages ---------- */
     async function load(bottom) {
@@ -132,7 +133,7 @@
       if (m.recalled) { r.className = 'kxc-gone'; r.textContent = mine ? L('You recalled a message', '你撤回了一条信息') : L(`${nm(m)} recalled a message`, `${nm(m)}撤回了一条信息`); return r; }
       if (!mine && cur === 'group') r.appendChild(mk('div', 'who', nm(m)));
       const b = mk('div', 'bub ' + m.kind);
-      if (m.kind === 'text') m.body.split(/(https?:\/\/[^\s<>"'，。）]+)/).forEach((s, i) => { if (i % 2) { const a = mk('a', '', s); a.href = s; a.target = '_blank'; a.rel = 'noopener noreferrer'; b.appendChild(a); } else if (s) b.appendChild(document.createTextNode(s)); });
+      if (m.kind === 'text') m.body.split(/(https?:\/\/[^\s<>"'，。）]+)/).forEach((s, i) => { if (i % 2) { const a = mk('a', '', s); a.href = s; a.target = '_blank'; a.rel = 'noopener noreferrer'; b.appendChild(a); } else if (s) (m.thread === 'group' || cur === 'group' ? KX.chatTags(s, st && st.members) : [[s, null]]).forEach(([t, u]) => b.appendChild(u ? mk('span', 'at' + (u === ME ? ' mine' : ''), t) : document.createTextNode(t))); });
       else if (m.kind === 'image' || m.kind === 'draw') { const p = tbtn('', 'ph', () => zoom(m.url)), i = mk('img'); i.alt = m.kind === 'draw' ? L('Drawing', '画') : L('Picture', '图片'); p.title = L('Open', '放大'); i.onload = () => { if (log.scrollHeight - log.scrollTop - log.clientHeight < 460) log.scrollTop = log.scrollHeight; }; i.src = m.url; p.appendChild(i); b.appendChild(p); }
       else if (m.kind === 'voice') b.appendChild(voice(m));
       else { const a = mk('a', 'fl'); a.href = m.id ? `${m.url}&download=${encodeURIComponent(m.fname || 'file')}` : m.url; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = icon('file'); const x = mk('span'); x.append(mk('b', '', m.fname || 'file'), mk('small', '', human(m.size))); a.appendChild(x); b.appendChild(a); }
@@ -202,10 +203,27 @@
     const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight + 2) + 'px'; sendB.disabled = !ta.value.trim(); };
     const sendText = () => { const v = ta.value.trim(); if (!v || !cur) return; ta.value = ''; grow(); add({ kind: 'text', body: v }); ta.focus(); };
     const sendB = ib('send', L('Send', '发送'), sendText, 'go');
-    ta.oninput = grow; ta.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); sendText(); } };
+    // @ in the group: pick who gets the special notification sound
+    const pop = mk('div', 'kxc-pop'); pop.hidden = true; pop.setAttribute('role', 'listbox'); pop.setAttribute('aria-label', L('Tag somebody', '提醒谁')); let hot = 0;
+    const label = u => ZH ? u.name : u.host ? 'Mummy' : u.en;
+    const query = () => { if (cur !== 'group') return null; const x = /(^|[^A-Za-z0-9_])@([^\s@]{0,20})$/.exec(ta.value.slice(0, ta.selectionStart)); return x ? x[2].toLowerCase() : null; };
+    const put = u => { const e = ta.selectionStart, q = query(), a = q == null ? e : e - q.length - 1, t = '@' + label(u) + ' '; ta.setRangeText((q == null && a && !/\s$/.test(ta.value.slice(0, a)) ? ' ' : '') + t, a, e, 'end'); pop.hidden = true; grow(); ta.focus(); };
+    const paintPop = () => {
+      const q = query(), all = st ? st.members.filter(u => u.username !== ME) : [], hits = q == null ? [] : all.filter(u => [u.name, u.en, u.host ? 'mummy' : ''].some(n => n && n.toLowerCase().startsWith(q)));
+      pop.hidden = !hits.length; hot = Math.min(hot, Math.max(0, hits.length - 1)); pop._hits = hits;
+      pop.replaceChildren(...hits.map((u, i) => { const b = tbtn('@' + label(u), i === hot ? 'on' : '', () => put(u)); b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(i === hot)); b.onmousedown = e => e.preventDefault(); return b; }));
+    };
+    const atB = ib('at', L('Tag somebody', '@ 提醒某人'), () => { ta.focus(); if (query() == null) { const i = ta.selectionStart; ta.setRangeText((i && !/\s$/.test(ta.value.slice(0, i)) ? ' ' : '') + '@', i, ta.selectionEnd, 'end'); grow(); } hot = 0; paintPop(); }); atB.hidden = true;
+    ta.onblur = () => setTimeout(() => { if (document.activeElement !== ta) pop.hidden = true; }, 150); ta.onclick = paintPop;
+    ta.oninput = () => { grow(); hot = 0; paintPop(); }; ta.onkeydown = e => { e.stopPropagation();
+      if (!pop.hidden && !e.isComposing && e.keyCode !== 229) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = pop._hits.length; hot = (hot + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; paintPop(); return; }
+        if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); put(pop._hits[hot]); return; }
+        if (e.key === 'Escape') { pop.hidden = true; return; }
+      } if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); sendText(); } };
     ta.onpaste = e => { const f = [...(e.clipboardData && e.clipboardData.files || [])]; if (f.length) { e.preventDefault(); files(f); } };
     I.root.ondragover = e => e.preventDefault(); I.root.ondrop = e => { e.preventDefault(); if (e.dataTransfer.files.length) files([...e.dataTransfer.files]); };
-    row.append(ib('mic', L('Voice message', '发语音'), record), ib('img', L('Picture', '发图片'), () => pick('image/*')), ib('file', L('File', '发文件'), () => pick('')), ib('pen', L('Draw', '画画'), () => pad2(b => add({ kind: 'draw', blob: b, url: URL.createObjectURL(b), size: b.size }))), ta, sendB); comp.appendChild(row); grow();
+    row.append(ib('mic', L('Voice message', '发语音'), record), ib('img', L('Picture', '发图片'), () => pick('image/*')), ib('file', L('File', '发文件'), () => pick('')), ib('pen', L('Draw', '画画'), () => pad2(b => add({ kind: 'draw', blob: b, url: URL.createObjectURL(b), size: b.size }))), atB, ta, sendB); comp.append(pop, row); grow();
 
     I.state = s => {
       const first = !st; st = s;

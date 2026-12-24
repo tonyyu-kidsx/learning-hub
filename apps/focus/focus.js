@@ -28,7 +28,7 @@
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* storage full */ } };
   const D = () => S.days[today] || (S.days[today] = { done: {}, games: {}, t: {} });
   let timers = [];
-  const clearTimers = () => { timers.forEach(t => { clearInterval(t); clearTimeout(t); }); timers = []; try { KXVoice.stop(); } catch (e) { /* none */ } };
+  const clearTimers = () => { timers.forEach(t => { clearInterval(t); clearTimeout(t); }); timers = []; if (window.KXBg) KXBg.hold(false); try { KXVoice.stop(); } catch (e) { /* none */ } };
   const later = (f, ms) => { const t = setTimeout(f, ms); timers.push(t); return t; };
   const every = (f, ms) => { const t = setInterval(f, ms); timers.push(t); return t; };
   function chime() {
@@ -458,6 +458,7 @@
   function listen(deepMode) {
     clearTimers(); window.scrollTo(0, 0);
     if (!L) return home();
+    if (window.KXBg) KXBg.hold(true);   // no music in the listening modules
     const step = deepMode ? 'deep' : 'listen';
     const src = deepMode ? L.deep : L;
     const pool = src.mcq, show = deepMode ? 3 : 5;
@@ -643,6 +644,7 @@
     app.replaceChildren(mk('div', 'card', 'Loading today’s training…'));
     L = await loadLesson();
     home();
+    if (window.KXBg) KXBg.mount({ style: 'teen' });
     await syncFromServer();
     if (!document.querySelector('.stage, .player, textarea, .clock')) home();
   })();

@@ -30,7 +30,10 @@
 .kxc svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .kxc-m .ft{display:flex;gap:10px;font-size:12px;color:var(--mu);margin:2px 4px 0;font-variant-numeric:tabular-nums}.kxc-m .ft button{padding:0 2px;font-size:12px;color:var(--mu);text-decoration:underline;text-underline-offset:2px}.kxc-m .ft button:hover{color:var(--ink)}.kxc-m .ft .bad{color:#e5484d;font-weight:600}
 .kxc-err{margin:0;padding:0 14px;color:#c0353a;font-size:13px}.kxc-err:not(:empty){padding:6px 14px}.kxc.dark .kxc-err{color:#ff9a9d}
-.kxc-comp{border-top:1px solid var(--ln);padding:8px}
+.kxc-comp{border-top:1px solid var(--ln);padding:8px;position:relative}
+.kxc-pop{position:absolute;left:8px;bottom:calc(100% + 4px);min-width:180px;background:var(--bg);border:1px solid var(--ln);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:4px;z-index:5;display:flex;flex-direction:column}
+.kxc .kxc-pop button{text-align:left;padding:9px 12px;border-radius:6px;font-weight:600}.kxc .kxc-pop button.on,.kxc .kxc-pop button:hover{background:var(--you)}
+.kxc-m .at{font-weight:700;color:var(--pri)}.kxc-m.me .at{color:inherit;text-decoration:underline;text-underline-offset:2px}.kxc-m .at.mine{background:#ffe9a8;color:#5c4300;border-radius:4px;padding:0 4px}
 .kxc-row,.kxc-rec{display:flex;align-items:flex-end;gap:2px}
 .kxc .kxc-ib{flex:none;width:38px;height:38px;border-radius:8px;display:grid;place-items:center;color:var(--mu);padding:0}.kxc-ib svg{width:22px;height:22px}.kxc .kxc-ib:hover{background:var(--you);color:var(--ink)}
 .kxc .kxc-ib.go{background:var(--pri);color:#fff;margin-left:4px}.kxc .kxc-ib.go:disabled{opacity:.4;cursor:default}
