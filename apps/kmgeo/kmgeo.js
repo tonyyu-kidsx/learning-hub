@@ -105,7 +105,10 @@
 
   // cards: 0 = intro (goals), 1..n = lesson cards, n+1 = key words
   const pages = () => 2 + L.cards.length;
-  function startLearn() { ci = 0; section('learn'); drawCard(); }
+  function startLearn() { ci = 0; $('#toQuiz').hidden = true; section('learn'); drawCard(); }
+  /* from the quiz: look at a card again, the quiz (questions and picks) waits */
+  function peek(card) { stopVoice(); qY = scrollY; ci = card; $('#toQuiz').hidden = false; section('learn'); drawCard(); scrollTo(0, 0); }
+  $('#toQuiz').onclick = () => { stopVoice(); startQuiz(true); };
   function drawCard() {
     stopVoice();
     const box = $('#cardBox'); box.innerHTML = ''; box.className = 'card scard';
@@ -173,19 +176,38 @@
   $('#prevCard').onclick = () => { if (ci > 0) { ci--; drawCard(); } };
   $('#nextCard').onclick = () => {
     if (ci < pages() - 1) { ci++; drawCard(); return; }
-    stopVoice(); if (passed(L.n)) return review(); award('learn'); startQuiz();
+    stopVoice(); if (passed(L.n)) return review(); award('learn'); startQuiz(true);
   };
   $('#backBtn').onclick = renderHome;
 
   /* ---------- quiz ---------- */
-  let set = [], tries = 0;
-  function startQuiz() { tries = 0; section('quiz'); newSet(); }
+  let set = [], tries = 0, qY = 0;
+  function startQuiz(keep) {
+    $('#toQuiz').hidden = true; section('quiz');
+    if (keep && set.n === L.n && set.length && !set.done) { scrollTo(0, qY); return; }
+    tries = 0; set = []; newSet();
+  }
+  $('#relearn').onclick = () => peek(0);
+  /* which page of the lesson helps with a question: the card sharing the most words with it (never the answer itself) */
+  const STOP = new Set('the a an and or of to in on is are was were be it its this that which what who how why when where does do did with for from at by as has have can most more than there their they them you your our we not all one some many very into about'.split(' '));
+  const toks = t => (t.toLowerCase().match(/[a-z]+/g) || []).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.replace(/(ies|es|s)$/, ''));
+  function helpCard(q) {
+    const want = new Set(toks(q.q + ' ' + q.options[q.answer] + ' ' + (q.explain || '')));
+    const score = t => { const h = new Set(toks(t)); let n = 0; want.forEach(w => { if (h.has(w)) n++; }); return n; };
+    let best = 1, bs = -1;
+    L.cards.forEach((c, i) => { const s = score(c.title + ' ' + c.text + ' ' + (c.fact || '')); if (s > bs) { bs = s; best = i + 1; } });
+    const ws = score(L.words.map(x => x.word + ' ' + x.meaning).join(' '));
+    if (ws > bs + 1) best = pages() - 1;
+    return best;
+  }
+  const cardName = k => k === pages() - 1 ? '📒 Explorer Words' : `${L.cards[k - 1].emoji} ${L.cards[k - 1].title}`;
   function newSet() {
     tries++;
     const prev = new Set(set.map(q => q.q));
     const fresh = shuffle(L.mcq.filter(q => !prev.has(q.q)));
     set = fresh.concat(shuffle(L.mcq.filter(q => prev.has(q.q)))).slice(0, 8)
-      .map(q => { const order = shuffle([0, 1, 2, 3]); return { q: q.q, options: order.map(i => q.options[i]), answer: order.indexOf(q.answer), explain: q.explain, pick: null }; });
+      .map(q => { const order = shuffle([0, 1, 2, 3]); return { q: q.q, options: order.map(i => q.options[i]), answer: order.indexOf(q.answer), explain: q.explain, pick: null, card: helpCard(q) }; });
+    set.n = L.n; qY = 0;
     const box = $('#qList'); box.innerHTML = '';
     set.forEach((q, i) => {
       const d = mk('div', 'q'); d.appendChild(mk('h3', '', `${i + 1}. ${q.q}`));
@@ -195,7 +217,12 @@
         b.onclick = () => { if (q.locked) return; q.pick = k; [...o.children].forEach((x, j) => x.setAttribute('aria-checked', String(j === k))); };
         o.appendChild(b);
       });
-      d.appendChild(o); box.appendChild(d); q.el = d;
+      const hb = mk('button', 'hintbtn', '💡 Hint'); hb.type = 'button'; hb.setAttribute('aria-expanded', 'false');
+      const hint = mk('div', 'hint'); hint.hidden = true;
+      hint.append(mk('span', '', `The answer is in the lesson card “${cardName(q.card)}”. Read it again, then come back!`));
+      const go = mk('button', 'btn small', `📖 Open card ${q.card} of ${pages() - 1}`); go.type = 'button'; go.onclick = () => peek(q.card); hint.append(go);
+      hb.onclick = () => { hint.hidden = !hint.hidden; hb.setAttribute('aria-expanded', String(!hint.hidden)); };
+      d.append(o, hb, hint); box.appendChild(d); q.el = d;
     });
     $('#qScore').textContent = tries > 1 ? `Try ${tries} — new questions!` : '';
     $('#checkBtn').textContent = 'Check my answers'; $('#checkBtn').onclick = check;
@@ -206,16 +233,16 @@
     if (miss >= 0) { set[miss].el.scrollIntoView({ block: 'center', behavior: 'smooth' }); $('#qScore').textContent = `Please answer question ${miss + 1} too.`; return; }
     let right = 0;
     set.forEach(q => {
-      q.locked = true; const bs = [...q.el.querySelectorAll('.opt')];
+      q.locked = true; q.el.querySelectorAll('.hintbtn,.hint').forEach(x => x.remove()); const bs = [...q.el.querySelectorAll('.opt')];
       bs[q.answer].classList.add('right');
       if (q.pick === q.answer) right++; else { bs[q.pick].classList.add('wrong'); q.el.appendChild(mk('div', 'ex', '💡 ' + q.explain)); }
     });
     $('#qScore').textContent = `${right} / 8 right`;
     if (right === 8) {
       const ans = set.map(q => ({ q: q.q, options: q.options, answer: q.answer, pick: q.pick }));
-      rec(L.n).answers = ans; save(); award('quiz', { correct: 8, total: 8, answers: ans }); finish();
+      set.done = true; rec(L.n).answers = ans; save(); award('quiz', { correct: 8, total: 8, answers: ans }); finish();
     }
-    else { say('Almost! Read the tips, then try new questions.'); $('#checkBtn').textContent = '↻ Try new questions'; $('#checkBtn').onclick = newSet; }
+    else { set.done = true; say('Almost! Read the tips, then try new questions.'); $('#checkBtn').textContent = '↻ Try new questions'; $('#checkBtn').onclick = newSet; }
   }
 
   /* ---------- points ---------- */

@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.131237",
-    "released": "2026-12-24T13:12:37+08:00",
-    "notes": "孔明每日一读：换成 31 篇 7–8 岁水平的短文，删掉旧文章；修好做题记录同步"
+    "version": "20261224.131618",
+    "released": "2026-12-24T13:16:18+08:00",
+    "notes": "World Explorer: go back to the lesson during the quiz, and hints that point to the right card"
   }
 }

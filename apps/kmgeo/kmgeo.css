@@ -110,3 +110,12 @@ h1,h2,h3{margin:0;line-height:1.2}
 .review{text-align:left;margin:22px auto 8px;max-width:760px}
 .review .rvh{font:800 22px/1.2 var(--fun);color:var(--sea-d);margin:0 0 10px}
 .review .opt{cursor:default}
+
+/* quiz help: back to the lesson, hints that point to a card */
+.qtools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:4px 0 6px}
+.qtools .muted{font-size:15px}
+.hintbtn{margin-top:10px;background:none;border:1px dashed var(--sun);color:#8a5600;border-radius:999px;padding:5px 14px;font:600 15px var(--ui);cursor:pointer}
+.hintbtn[aria-expanded="true"]{background:#fff6e2}
+.hint{margin-top:8px;padding:10px 14px;border-radius:12px;background:#fff6e2;border:1px solid #f3d9a4;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:16px}
+.btn.small{padding:6px 14px;font-size:15px}
+.back2quiz{display:block;margin:14px auto 0;background:var(--sun);box-shadow:0 4px 0 #c47f0b;color:#3a2600}
