@@ -25,6 +25,44 @@ window.PicBook = (function () {
     { id: 'rex', title: '我是霸王龙', by: '宫西达也', mins: 10, age: '4–6 岁', series: '宫西达也 · 恐龙', theme: '友情和善良' },
     { id: 'love', title: '最爱的，是我', by: '宫西达也', mins: 12, age: '4–6 岁', series: '宫西达也 · 恐龙', theme: '爸爸妈妈的爱' },
     { id: 'tree', title: '爱心树', by: '谢尔·希尔弗斯坦', mins: 8, age: '6 岁以上', series: '名家绘本', theme: '友情和善良' },
+    { id: 'p012', title: '世界上最好的爸爸', by: '阿兰德·丹姆', mins: 5, age: '2–4 岁', series: '小熊和爸爸', theme: '爸爸妈妈的爱' },
+    { id: 'p126', title: '我长大了', by: '阿兰德·丹姆', mins: 5, age: '2–4 岁', series: '小熊和爸爸', theme: '勇敢和成长' },
+    { id: 'p026', title: '动物绝对不应该穿衣服', by: '朱迪·巴瑞特', mins: 3, age: '2–4 岁', series: '名家绘本', theme: '好笑的故事' },
+    { id: 'p032', title: '和甘伯伯去游河', by: '约翰·伯宁罕', mins: 3, age: '2–4 岁', series: '名家绘本', theme: '友情和善良' },
+    { id: 'p095', title: '忘了说我爱你', by: '米丽娅姆·莫斯', mins: 5, age: '2–4 岁', series: '名家绘本', theme: '爸爸妈妈的爱' },
+    { id: 'p169', title: '笨拙的螃蟹', by: '露丝·盖乐薇', mins: 4, age: '2–4 岁', series: '名家绘本', theme: '勇敢和成长' },
+    { id: 'p156', title: '狼大叔的红焖鸡', by: '庆子·凯萨兹', mins: 4, age: '4–6 岁', series: '庆子·凯萨兹', theme: '好笑的故事' },
+    { id: 'p118', title: '我的幸运一天', by: '庆子·凯萨兹', mins: 7, age: '4–6 岁', series: '庆子·凯萨兹', theme: '好笑的故事' },
+    { id: 'p005', title: '三个强盗', by: '汤米·温格尔', mins: 4, age: '4–6 岁', series: '名家绘本', theme: '友情和善良' },
+    { id: 'p011', title: '不要睡觉，赛莉', by: '', mins: 4, age: '4–6 岁', series: '名家绘本', theme: '爸爸妈妈的爱' },
+    { id: 'p141', title: '有个性的羊', by: '达尼拉·楚岑思克', mins: 3, age: '4–6 岁', series: '名家绘本', theme: '勇敢和成长' },
+    { id: 'p196', title: '鳄鱼爱上长颈鹿', by: '达妮拉·库洛特', mins: 4, age: '4–6 岁', series: '名家绘本', theme: '友情和善良' },
+    { id: 'p090', title: '布鲁姆博士去游泳', by: '丹尼尔·纳波', mins: 5, age: '4–6 岁', series: '布鲁姆博士', theme: '好笑的故事' },
+    { id: 'p091', title: '布鲁姆博士搞不懂', by: '丹尼尔·纳波', mins: 5, age: '4–6 岁', series: '布鲁姆博士', theme: '好笑的故事' },
+    { id: 'p192', title: '阿文的小毯子', by: '凯文·亨克斯', mins: 6, age: '4–6 岁', series: '名家绘本', theme: '勇敢和成长' },
+    { id: 'p173', title: '纸袋公主', by: '罗伯特·蒙施', mins: 6, age: '4–6 岁', series: '名家绘本', theme: '勇敢和成长', pos: 'right' },
+    { id: 'p058', title: '妈妈心，妈妈树', by: '方素珍', mins: 7, age: '4–6 岁', series: '名家绘本', theme: '爸爸妈妈的爱' },
+    { id: 'p042', title: '大棕熊的秘密', by: '', mins: 8, age: '4–6 岁', series: '名家绘本', theme: '友情和善良' },
+    { id: 'p146', title: '汤姆去农场', by: '', mins: 7, age: '4–6 岁', series: '名家绘本', theme: '认识世界' },
+    { id: 'p154', title: '爷爷一定有办法', by: '菲比·吉尔曼', mins: 8, age: '4–6 岁', series: '名家绘本', theme: '爸爸妈妈的爱' },
+    { id: 'p024', title: '农夫去旅行', by: '克里斯迪安·提尔曼', mins: 8, age: '4–6 岁', series: '名家绘本', theme: '奇妙冒险' },
+    { id: 'p150', title: '爱打嗝的斑马', by: '大卫·麦基', mins: 9, age: '4–6 岁', series: '名家绘本', theme: '好笑的故事' },
+    { id: 'p152', title: '爱花的牛', by: '曼罗·里夫', mins: 8, age: '4–6 岁', series: '名家绘本', theme: '勇敢和成长' },
+    { id: 'p114', title: '我最佩服的火车司机', by: '拉尔夫·布茨科', mins: 10, age: '4–6 岁', series: '名家绘本', theme: '认识世界' },
+    { id: 'p165', title: '睡鼠的睡梦时光', by: '', mins: 11, age: '4–6 岁', series: '名家绘本', theme: '友情和善良' },
+    { id: 'p072', title: '小猪闹闹', by: '汉斯·比尔', mins: 11, age: '4–6 岁', series: '汉斯·比尔', theme: '奇妙冒险' },
+    { id: 'p142', title: '朱家故事', by: '安东尼·布朗', mins: 6, age: '6 岁以上', series: '名家绘本', theme: '爸爸妈妈的爱' },
+    { id: 'p008', title: '三只小猪的真实故事', by: '乔恩·谢斯卡', mins: 8, age: '6 岁以上', series: '名家绘本', theme: '好笑的故事' },
+    { id: 'p144', title: '梦是什么', by: '', mins: 8, age: '6 岁以上', series: '名家绘本', theme: '认识世界' },
+    { id: 'p057', title: '妈妈，你好吗？', by: '后藤龙二', mins: 9, age: '6 岁以上', series: '名家绘本', theme: '爸爸妈妈的爱' },
+    { id: 'p076', title: '小老鼠亚历山大', by: '伯尼·鲍斯', mins: 12, age: '6 岁以上', series: '汉斯·比尔', theme: '奇妙冒险' },
+    { id: 'p066', title: '小恩的秘密花园', by: '萨拉·斯图尔特', mins: 12, age: '6 岁以上', series: '名家绘本', theme: '勇敢和成长' },
+    { id: 'p195', title: '驴小弟变石头', by: '威廉·史塔克', mins: 15, age: '6 岁以上', series: '名家绘本', theme: '爸爸妈妈的爱' },
+    { id: 'p155', title: '爷爷变成了幽灵', by: '金·弗珀兹·艾克松', mins: 18, age: '6 岁以上', series: '名家绘本', theme: '爸爸妈妈的爱' },
+    { id: 'p102', title: '我去找回太阳', by: '克利斯提昂·约里波瓦', mins: 12, age: '6 岁以上', series: '不一样的卡梅拉', theme: '奇妙冒险' },
+    { id: 'p116', title: '我爱小黑猫', by: '克利斯提昂·约里波瓦', mins: 15, age: '6 岁以上', series: '不一样的卡梅拉', theme: '友情和善良', pos: 'right' },
+    { id: 'p123', title: '我要找到朗朗', by: '克利斯提昂·约里波瓦', mins: 23, age: '6 岁以上', series: '不一样的卡梅拉', theme: '奇妙冒险' },
+    { id: 'p107', title: '我好喜欢她', by: '克利斯提昂·约里波瓦', mins: 27, age: '6 岁以上', series: '不一样的卡梅拉', theme: '奇妙冒险' },
   ];
   const BY = [['age', '年龄'], ['series', '系列'], ['theme', '主题']];
   const STATE = [['open', '已打开'], ['read', '已读'], ['unread', '没读过'], ['lock', '还没打开']];
@@ -86,7 +124,7 @@ window.PicBook = (function () {
   function card(b, n, nx) {
     const hint = nx ? nx.text : '', pct = nx ? Math.floor((nx.total - nx.left) / nx.total * 100) : 0;
     const on = isOpen(b.id), k = mk('button', 'pbk' + (on ? '' : ' lock')); k.type = 'button';
-    const im = mk('div', 'im'), g = mk('img'); g.src = cover(b.id); g.alt = ''; g.loading = 'lazy'; im.append(g);
+    const im = mk('div', 'im'), g = mk('img'); g.src = cover(b.id); g.alt = ''; g.loading = 'lazy'; if (b.pos) g.style.objectPosition = b.pos; im.append(g);
     if (St.read[b.id]) im.append(mk('span', 'rd', '已读'));
     const ic = mk('b'); ic.innerHTML = svg(on ? 'play' : 'lock'); im.append(ic);
     if (!on) {                                // pointer (or keyboard) on a locked book: unlock button + how much unlock power there is
@@ -94,7 +132,7 @@ window.PicBook = (function () {
       if (!n) { const m = mk('i'), f = mk('i'); f.style.width = pct + '%'; m.append(f); u.append(m, mk('small', '', hint || '读完一本纸质书 +1')); } else u.append(mk('small', '', `现在可以解锁 ${n} 本`));
       im.append(u);
     }
-    k.append(im, mk('h4', '', b.title), mk('p', '', `${St.by === 'age' ? b.by : b.age} · ` + (on ? `${b.mins} 分钟` + (St.read[b.id] > 1 ? ` · 看过 ${St.read[b.id]} 遍` : '') : n ? '可以选' : '还没打开')));
+    k.append(im, mk('h4', '', b.title), mk('p', '', (St.by !== 'age' ? b.age + ' · ' : b.by ? b.by + ' · ' : '') + (on ? `${b.mins} 分钟` + (St.read[b.id] > 1 ? ` · 看过 ${St.read[b.id]} 遍` : '') : n ? '可以选' : '还没打开')));
     k.setAttribute('aria-label', b.title + (on ? '，打开看' + (St.read[b.id] ? '，已读' : '') : '，还没解锁'));
     k.onclick = () => on ? open(b) : n ? O.modal(`<h2>选《${b.title}》吗？</h2><p>打开以后，随时都可以再看。现在有 ${n} 点解锁能力值，会用掉 1 点。</p><p lang="en">You have ${n} unlock point${n > 1 ? 's' : ''}. This uses 1 point. You can read the book again any time.</p>`, [['再想想', 'ghost', () => {}], ['解锁 Unlock now', 'gold', () => unlock(b)]])
       : O.modal(`<h2>《${b.title}》还没打开</h2><p>先把爸爸讲故事里的一本书全部读完、答完题，就能选一本绘本。</p><p lang="en">You have 0 unlock points. Finish a whole story book and get every quiz right to earn 1.</p>${hint ? `<p>${hint}</p>` : ''}`, [['知道了', 'gold', () => {}]]);

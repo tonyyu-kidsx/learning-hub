@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.110158",
-    "released": "2026-12-24T11:01:58+08:00",
-    "notes": "绘本: 返回书架 always works, J&J bar stays on top while reading"
+    "version": "20261224.112207",
+    "released": "2026-12-24T11:22:07+08:00",
+    "notes": "绘本讲故事: 38 new books with their original narration (45 in all)"
   }
 }
