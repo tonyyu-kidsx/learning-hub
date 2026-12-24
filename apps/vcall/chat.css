@@ -60,3 +60,4 @@
 @media (max-width:430px){.kxc .kxc-ib{width:34px}}
 @media (min-width:761px){.cchat .kxc-row{flex-wrap:wrap}.cchat .kxc-row textarea{order:-1;flex:1 0 100%;margin-bottom:6px}.cchat .kxc-row .go{margin-left:auto}}
 .cchat .kxc-m .ph img{max-width:min(230px,58vw)}
+.kxc-m .ft .rd{white-space:nowrap}.kxc-m .ft .rd.ok{color:#1769d1;font-weight:700}.kxc.dark .kxc-m .ft .rd.ok{color:#7cc0ff}

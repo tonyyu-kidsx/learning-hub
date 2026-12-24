@@ -115,7 +115,13 @@
     function read() {
       const d = th(cur), last = d.msgs.length ? d.msgs[d.msgs.length - 1].id : 0; if (!last || last <= d.read || !seen(I)) return;
       d.read = last; const x = st && st.threads.find(y => y.thread === cur); if (x) x.unread = 0;
-      KX.chatRead(cur, last).then(() => { if (window.KXNav && KXNav.chatPull) KXNav.chatPull(); }).catch(() => { d.read = 0; });
+      KX.chatRead(cur, last).then(() => { if (x && x.reads) KXNav.chatSignal(Object.keys(x.reads)); if (window.KXNav && KXNav.chatPull) KXNav.chatPull(); }).catch(() => { d.read = 0; });
+    }
+    /* have the others seen my message? → { all, n, of } (null: nobody else in this chat) */
+    function seenBy(m) { const x = st && st.threads.find(y => y.thread === cur), v = x && x.reads && Object.values(x.reads); return v && v.length && m.id ? { n: v.filter(i => i >= m.id).length, of: v.length, who: Object.keys(x.reads).filter(u => x.reads[u] >= m.id) } : null; }
+    function receipt(m) {
+      const s = seenBy(m); if (!s) return null; const all = s.n === s.of, g = cur === 'group', e = mk('span', 'rd' + (all ? ' ok' : ''), all ? (g ? L('✓✓ Read by everyone', '✓✓ 所有人已读') : L('✓✓ Read', '✓✓ 已读')) : g && s.n ? L(`✓ Read by ${s.n} of ${s.of}`, `✓ ${s.n}/${s.of} 人已读`) : L('✓ Not read yet', '✓ 未读'));
+      if (g && s.n) e.title = L('Read by ', '已读：') + s.who.map(u => { const p = st.members.find(k => k.username === u); return p ? nm(p) : u; }).join(ZH ? '、' : ', '); return e;
     }
     function paint(bottom) {
       const d = th(cur), near = bottom || log.scrollHeight - log.scrollTop - log.clientHeight < 120, out = []; let prev = 0;
@@ -124,7 +130,7 @@
       if (!d.loaded && !d.msgs.length) out.push(mk('p', 'kxc-empty', L('Loading…', '加载中…')));
       d.msgs.concat(d.out).forEach(m => {
         const at = Date.parse(m.at); if (at - prev > 6e5) out.push(mk('div', 'kxc-when', when(m.at))); prev = at;
-        const sig = `${cur}|${m.uid}|${m.id || 0}|${m.recalled}|${m.state || ''}`; let n = nodes.get(m.uid); if (!n || n.sig !== sig) { n = bubble(m); n.sig = sig; nodes.set(m.uid, n); } out.push(n);
+        const sig = `${cur}|${m.uid}|${m.id || 0}|${m.recalled}|${m.state || ''}|${m.from === ME && m.id ? (seenBy(m) || { n: '' }).n : ''}`; let n = nodes.get(m.uid); if (!n || n.sig !== sig) { n = bubble(m); n.sig = sig; nodes.set(m.uid, n); } out.push(n);
       });
       log.replaceChildren(...out); if (near) { log.scrollTop = log.scrollHeight; }
     }
@@ -141,7 +147,7 @@
       const f = mk('div', 'ft');
       if (m.state === 'sending') f.appendChild(mk('span', '', L('Sending…', '发送中…')));
       else if (m.state === 'failed') f.append(tbtn(L('Not sent — try again', '没发出去，重试'), 'bad', () => push(m)), tbtn(L('Discard', '不发了'), '', () => { const d = th(m.thread); d.out = d.out.filter(x => x !== m); paint(); }));
-      else { f.appendChild(mk('span', '', sg(m.at, { hour: '2-digit', minute: '2-digit' }))); if (mine) f.appendChild(tbtn(L('Recall', '撤回'), '', () => recall(m))); else if (ZH) f.appendChild(tbtn('删除', '', () => recall(m))); }
+      else { f.appendChild(mk('span', '', sg(m.at, { hour: '2-digit', minute: '2-digit' }))); const rd = mine && receipt(m); if (rd) f.appendChild(rd); if (mine) f.appendChild(tbtn(L('Recall', '撤回'), '', () => recall(m))); else if (ZH) f.appendChild(tbtn('删除', '', () => recall(m))); }
       r.appendChild(f); return r;
     }
     async function recall(m) {
@@ -228,7 +234,7 @@
     I.state = s => {
       const first = !st; st = s;
       if (first) { const want = opt.thread, ok = s.threads.some(t => t.thread === want), un = s.threads.find(t => t.unread); open(ok ? want : un && !opt.lock ? un.thread : s.threads[0].thread); return; }
-      paintTabs(); const x = s.threads.find(t => t.thread === cur); if (x && x.rev !== th(cur).rev && th(cur).loaded) load(); else if (x && x.unread) { th(cur).read = 0; read(); }
+      paintTabs(); const x = s.threads.find(t => t.thread === cur); if (x && x.rev !== th(cur).rev && th(cur).loaded) load(); else if (x && th(cur).loaded && !player) { const rk = JSON.stringify(x.reads || 0); if (rk !== th(cur).rk) { th(cur).rk = rk; paint(); } } if (x && x.rev === th(cur).rev && x.unread) { th(cur).read = 0; read(); }
     };
     I.viewing = () => seen(I) ? cur : null;
     I.open = t => { if (!opt.lock && st && st.threads.some(x => x.thread === t)) open(t); else if (!st) opt.thread = t; };

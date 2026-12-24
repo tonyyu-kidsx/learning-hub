@@ -18,7 +18,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-seri
 .tun{display:flex;flex-direction:column;gap:8px;text-align:left;cursor:pointer;border:3px solid #000;padding:14px}
 .tun:hover{outline:3px solid #fff;outline-offset:-6px}
 .tun .ic{font-size:34px;line-height:1}
-.tun .nm{font:700 22px var(--pixel);text-shadow:2px 2px 0 #3f3f3f}
+.tun .nm{font:700 22px var(--pixel);text-shadow:none}
 .tun .sk{font-weight:800}
 .tun .goal{font-size:14px;color:#f3f3f3}
 .tun .st{display:flex;align-items:center;gap:8px;font-weight:800}
@@ -76,7 +76,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-seri
 /* results */
 .res{text-align:center;margin-bottom:14px}
 .loot{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:14px 0}
-.loot div{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;text-shadow:2px 2px 0 #3f3f3f}
+.loot div{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;text-shadow:none}
 .loot img{width:44px;height:44px;image-rendering:pixelated;border:3px solid #000}
 .loot b{font:700 26px var(--pixel)}
 .resline{font-size:19px;font-weight:800}
@@ -112,7 +112,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-seri
 @media (max-width:520px){.pad .btn{min-height:56px;font-size:26px}.pad .ent{font-size:32px}}
 
 /* numbers must be easy to read: no pixel font for digits */
-.qtext,.ansbox,.pad .btn,.tag,.torch .secs,.loot b,.fixlist b,.stat b,.sp .n{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace,"Apple Color Emoji","Segoe UI Emoji"!important;font-weight:900!important}
+.qtext,.ansbox,.pad .btn,.tag,.torch .secs,.loot b,.fixlist b,.stat b,.sp .n{font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif,"Apple Color Emoji"!important;font-weight:800!important;font-variant-numeric:tabular-nums}
 .qtext{letter-spacing:0}
 
 /* Match-Up */
@@ -121,8 +121,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-seri
 .mboard{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0 22%;margin:8px auto 0;max-width:560px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .mboard svg{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:2}
 .mcol{display:flex;flex-direction:column;gap:9px}
-.mq,.ma{font:900 clamp(20px,5vw,28px) "SF Mono",ui-monospace,Menlo,Consolas,monospace;padding:10px 6px;background:#3a3a3a;color:#fff;border:3px solid #000;box-shadow:inset 3px 3px 0 rgba(255,255,255,.2),inset -3px -3px 0 rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
+.mq,.ma{font:900 clamp(20px,5vw,28px) ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif,"Apple Color Emoji";padding:10px 6px;background:#3a3a3a;color:#fff;border:3px solid #000;box-shadow:inset 3px 3px 0 rgba(255,255,255,.2),inset -3px -3px 0 rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
 .ma{background:#2a4d6b}
 .mq.sel,.ma.sel{outline:4px solid #ffe066;outline-offset:-2px}
 .mq.ok,.ma.ok{background:#2f7a3f;cursor:default}
 .mq.bad,.ma.bad{background:#8b2323}
+
+/* clear reading: the texture stays as a frame, the words sit on a plain dark panel */
+.tun{background-image:linear-gradient(rgba(24,18,12,.86),rgba(24,18,12,.86)),var(--tun-tex,none)!important;box-shadow:inset 0 0 0 4px rgba(255,255,255,.14)!important;color:#fff}
+.tun .goal{font-size:15px;color:#fff}
+.stat small,.h small{color:#fff}
+.tun .ic{align-self:flex-start;background:#f3e9d2;border-radius:6px;padding:7px 9px;font-size:28px}

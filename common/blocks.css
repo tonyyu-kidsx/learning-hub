@@ -1,18 +1,16 @@
 /* J&J Learning Space — "Block Base" look for 孔明's apps (original pixel-art style; no game assets copied).
  * Loaded by common/nav.js only when the logged-in child's theme is 'blocks' (KX.THEMES); everything is scoped to
  * html.kx-blocks so other children and the parent page are never affected. Games' own drawing areas are left alone. */
-html.kx-blocks{--bk-ink:#1d2330;--bk-px:"Pixelify Sans",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --bk-card:#f3efe4;--bk-grass:#5fa83a;--bk-grass-hi:#8fd463;--bk-grass-lo:#3d7322;--bk-stone:#8b8f98;--bk-stone-hi:#b9bec8;--bk-stone-lo:#5c616c}
+html.kx-blocks{--bk-ink:#1d2330;--bk-px:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",system-ui,sans-serif;
+  --bk-card:#f3efe4;--bk-grass:#3f7f24;--bk-grass-hi:#6cae47;--bk-grass-lo:#2a5716;--bk-stone:#5d6472;--bk-stone-hi:#8a92a2;--bk-stone-lo:#414754}
 /* sky + pixel ground along the bottom */
 html.kx-blocks body{background:linear-gradient(180deg,#7cc4ff 0,#a9dcff 50%,#d8f0ff 100%) fixed!important;padding-bottom:54px}
 html.kx-blocks body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:44px;z-index:0;pointer-events:none;image-rendering:pixelated;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23866043'/%3E%3Crect width='8' height='2' fill='%235fa83a'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%235fa83a'/%3E%3Crect x='4' y='2' width='2' height='1' fill='%235fa83a'/%3E%3Crect x='0' y='0' width='1' height='1' fill='%2376c04a'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%234c8e2c'/%3E%3Crect x='6' y='0' width='1' height='1' fill='%2376c04a'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23704f36'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%239a7253'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%239a7253'/%3E%3Crect x='6' y='7' width='1' height='1' fill='%23704f36'/%3E%3C/svg%3E") repeat-x 0 0/44px 44px;
   border-top:3px solid var(--bk-ink)}
 html.kx-blocks body::before{display:none}
-/* headings in the pixel font */
-/* pixel font ONLY for page titles, buttons and tab names — stories, questions, answers, hints and typing stay in a normal,
-   easy-to-read font (the text font each app already uses) */
-html.kx-blocks h1,html.kx-blocks .hero h2,html.kx-blocks .title{font-family:var(--bk-px)!important;letter-spacing:.5px}
+/* titles, buttons and tab names: a clear rounded font (the old pixel font was hard for him to read, numbers above all) */
+html.kx-blocks h1,html.kx-blocks .hero h2,html.kx-blocks .title{font-family:var(--bk-px)!important;font-weight:800;letter-spacing:0}
 html.kx-blocks .q,html.kx-blocks .q *,html.kx-blocks .article,html.kx-blocks .article *,html.kx-blocks textarea,html.kx-blocks input,
 html.kx-blocks .opt,html.kx-blocks .opt *,html.kx-blocks .verdict,html.kx-blocks .model,html.kx-blocks .msg,html.kx-blocks .hint,html.kx-blocks .muted{letter-spacing:normal}
 /* cards = crafted blocks */
@@ -32,18 +30,18 @@ html.kx-blocks .stop.locked{background:#d8dbe1!important;border-style:dashed!imp
 html.kx-blocks .hero{background:transparent}
 /* buttons = grass blocks; ghost = stone; red = redstone */
 html.kx-blocks .btn,html.kx-blocks .big-btn,html.kx-blocks .mid-btn,html.kx-blocks button.ghost,html.kx-blocks .save{
-  font-family:var(--bk-px)!important;letter-spacing:.5px;border-radius:3px!important;border:3px solid var(--bk-ink)!important;color:#fff!important;
-  background:var(--bk-grass)!important;text-shadow:2px 2px 0 rgba(0,0,0,.45);
+  font-family:var(--bk-px)!important;font-weight:800;letter-spacing:0;border-radius:3px!important;border:3px solid var(--bk-ink)!important;color:#fff!important;
+  background:var(--bk-grass)!important;text-shadow:0 1px 1px rgba(0,0,0,.5);
   box-shadow:inset 3px 3px 0 var(--bk-grass-hi),inset -3px -3px 0 var(--bk-grass-lo),0 4px 0 rgba(29,35,48,.35)!important;filter:none!important}
 html.kx-blocks .btn:hover,html.kx-blocks .big-btn:hover,html.kx-blocks .mid-btn:hover,html.kx-blocks .save:hover{filter:brightness(1.07)!important}
 html.kx-blocks .btn:active,html.kx-blocks .big-btn:active,html.kx-blocks .mid-btn:active{transform:translateY(3px)}
 html.kx-blocks .btn.ghost,html.kx-blocks button.ghost,html.kx-blocks .mid-btn,html.kx-blocks .big-btn.alt{
   background:var(--bk-stone)!important;box-shadow:inset 3px 3px 0 var(--bk-stone-hi),inset -3px -3px 0 var(--bk-stone-lo),0 4px 0 rgba(29,35,48,.35)!important}
 html.kx-blocks .btn.red{background:#c0392b!important;box-shadow:inset 3px 3px 0 #e8705f,inset -3px -3px 0 #7d2219,0 4px 0 rgba(29,35,48,.35)!important}
-html.kx-blocks .btn.sound,html.kx-blocks .btn.gold{background:#e2a523!important;box-shadow:inset 3px 3px 0 #ffd36a,inset -3px -3px 0 #8e6206,0 4px 0 rgba(29,35,48,.35)!important}
-html.kx-blocks .btn.wa{background:#25a35a!important}
-html.kx-blocks .btn:disabled,html.kx-blocks .big-btn:disabled,html.kx-blocks .save:disabled{background:#a7acb6!important;color:#eef0f4!important;text-shadow:none;
-  box-shadow:inset 3px 3px 0 #c3c7cf,inset -3px -3px 0 #80858f!important;opacity:1}
+html.kx-blocks .btn.sound,html.kx-blocks .btn.gold{background:#f0b52e!important;color:#2b1c00!important;text-shadow:none;box-shadow:inset 3px 3px 0 #ffd36a,inset -3px -3px 0 #8e6206,0 4px 0 rgba(29,35,48,.35)!important}
+html.kx-blocks .btn.wa{background:#177a40!important}
+html.kx-blocks .btn:disabled,html.kx-blocks .big-btn:disabled,html.kx-blocks .save:disabled{background:#c9cdd5!important;color:#4a5160!important;text-shadow:none;
+  box-shadow:inset 3px 3px 0 #dfe2e8,inset -3px -3px 0 #a3a8b3!important;opacity:1}
 /* little labels, tabs, progress dots */
 html.kx-blocks .tab,html.kx-blocks .badge,html.kx-blocks .stepdots>span,html.kx-blocks .steps>span,html.kx-blocks .pill,html.kx-blocks .intro-step,
 html.kx-blocks .ideas button,html.kx-blocks .modes{border-radius:2px!important;border:2px solid var(--bk-ink)!important}
@@ -55,11 +53,11 @@ html.kx-blocks .dot{border-radius:0!important}
 html.kx-blocks .opt,html.kx-blocks .choice,html.kx-blocks .ans,html.kx-blocks .option{border-radius:3px!important;border:3px solid var(--bk-ink)!important}
 html.kx-blocks textarea,html.kx-blocks input[type=text],html.kx-blocks input:not([type]){border-radius:3px!important;border:3px solid var(--bk-ink)!important}
 /* right-brain: keep each game's board, restyle the frame */
-html.kx-blocks .title{color:#fff!important;text-shadow:3px 3px 0 var(--bk-ink)!important}
+html.kx-blocks .title{color:#0b2c4d!important;text-shadow:none!important}
 html.kx-blocks .pi-num{border-radius:2px!important;border:2px solid var(--bk-ink)}
 /* journal (孔明 only): notebook = paper block */
 html.kx-blocks .book{border-radius:4px!important;border:3px solid var(--bk-ink);background:#e2a523!important}
-html.kx-blocks .hero h1,html.kx-blocks main>h1,html.kx-blocks .wrap>h1{color:#fff;text-shadow:3px 3px 0 var(--bk-ink)}
+html.kx-blocks .hero h1,html.kx-blocks main>h1,html.kx-blocks .wrap>h1{color:#0b2c4d;text-shadow:none}
 html.kx-blocks .hero p{color:#0d3b66}
 @media (prefers-reduced-motion:reduce){html.kx-blocks .btn:active{transform:none}}
 /* lesson pages: step tabs, the story page, answer choices */

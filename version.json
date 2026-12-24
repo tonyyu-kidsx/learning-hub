@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.213424",
-    "released": "2026-12-24T21:34:24+08:00",
-    "notes": "Picture books and Horrible Science: no page loses its narration"
+    "version": "20261224.214546",
+    "released": "2026-12-24T21:45:46+08:00",
+    "notes": "Clear font for Joshua; read receipts in the chat"
   }
 }

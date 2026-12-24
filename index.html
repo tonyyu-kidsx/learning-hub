@@ -177,7 +177,7 @@
   @media (prefers-reduced-motion:reduce){.txp-bar i,.thp-bar i{transition:none}}
 
   /* ===== 孔明: Block Base theme (original pixel art — blocky crafting-game look) ===== */
-  body.blocks{--px:"Pixelify Sans",ui-monospace,SFMono-Regular,Menlo,monospace;--ink:#1d2330;background:#8fd0ff}
+  body.blocks{--px:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",system-ui,sans-serif;--ink:#1d2330;background:#8fd0ff}
   body.blocks::before{background:linear-gradient(180deg,#7cc4ff 0,#a9dcff 45%,#d8f0ff 100%)}
   body.blocks .hello,body.blocks .hello-sub,body.blocks #today{display:none}
   body.blocks .get,body.blocks .native-line{display:none}
@@ -189,22 +189,22 @@
   .bcloud{position:absolute;z-index:0;height:14px;background:#fff;box-shadow:14px -10px 0 #fff,28px 0 0 #fff,42px -5px 0 #fff;width:28px;opacity:.45;image-rendering:pixelated}
   .bground{position:absolute;left:0;right:0;bottom:0;height:66px;background-repeat:repeat-x;background-size:66px 66px;image-rendering:pixelated}
   .bavatar{width:104px;height:104px;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
-  .bkick{font:700 14px var(--px);letter-spacing:2px;color:#0d3b66;text-transform:uppercase}
-  .bname{font:700 clamp(28px,4.8vw,44px)/1.05 var(--px);color:#fff;text-shadow:3px 3px 0 #1d2330;margin:4px 0 2px}
-  .bname small{font-size:.5em;margin-left:8px;color:#fffbe6}
+  .bkick{font:800 14px var(--px);letter-spacing:.5px;color:#0d3b66;text-transform:uppercase}
+  .bname{font:700 clamp(28px,4.8vw,44px)/1.05 var(--px);color:#0b2c4d;margin:4px 0 2px}
+  .bname small{font-size:.5em;margin-left:8px;color:#0b2c4d}
   .bsub{font-weight:700;color:#0d3b66}
   .bxp{margin-top:12px;max-width:540px}
-  .bxp-top{display:flex;justify-content:space-between;font:700 14px var(--px);color:#0d3b66}
+  .bxp-top{display:flex;justify-content:space-between;font:800 16px var(--px);color:#0b2c4d;font-variant-numeric:tabular-nums}
   .bxp-bar{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;margin-top:5px;background:#1d2330;padding:3px;border-radius:3px}
   .bxp-bar i{height:12px;background:#2c3446}
   .bxp-bar i.on{background:linear-gradient(180deg,#b6ff5a,#5fc31d);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
   .bslots{display:grid;grid-template-columns:repeat(3,86px);gap:8px}
   .bslot{background:#c6ccd6;border:3px solid #1d2330;box-shadow:inset 4px 4px 0 #e9edf3,inset -4px -4px 0 #8a93a3;padding:8px 6px;text-align:center}
-  .bslot b{display:block;font:700 24px/1.05 var(--px);color:#1d2330}
-  .bslot span{font:700 11px var(--px);color:#3a4356;letter-spacing:.5px;text-transform:uppercase}
+  .bslot b{display:block;font:800 25px/1.1 var(--px);color:#1d2330}
+  .bslot span{font:700 14px var(--px);color:#1d2330}
   .bsec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 2px 0}
-  .bsec h2{margin:0;font:700 20px var(--px);color:#1d2330;text-shadow:2px 2px 0 rgba(255,255,255,.6)}
-  .bsec span{font-weight:700;color:#0d3b66;font-size:14px}
+  .bsec h2{margin:0;font:800 21px var(--px);color:#0b2c4d}
+  .bsec span{font-weight:700;color:#0b2c4d;font-size:15px}
   body.blocks .apps{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px;margin-top:12px}
   body.blocks .tile{min-height:0;border-radius:6px;padding:16px;color:#1d2330;background:#f3efe4;border:4px solid #1d2330;
         box-shadow:inset 0 -6px 0 rgba(0,0,0,.08),0 8px 0 rgba(29,35,48,.28);gap:2px;transition:transform .12s,box-shadow .12s}
@@ -217,23 +217,23 @@
         box-shadow:inset 4px 4px 0 rgba(255,255,255,.28),inset -4px -4px 0 rgba(0,0,0,.25)}
   .bblock span{filter:drop-shadow(2px 2px 0 rgba(0,0,0,.35))}
   .btop>div{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
-  .bmat{font:700 11px var(--px);letter-spacing:1.5px;text-transform:uppercase;color:#5a6274}
-  body.blocks .tile .n{font:700 22px/1.15 var(--px);color:#1d2330}
-  body.blocks .tile .en{font-size:13px;font-weight:700;color:#5a6274;opacity:1}
-  body.blocks .tile .d{font-size:14px;color:#3a4356;opacity:1;margin-top:8px}
+  .bmat{font:700 13px var(--px);color:#4a5264}
+  body.blocks .tile .n{font:800 22px/1.2 var(--px);color:#1d2330}
+  body.blocks .tile .en{font-size:14px;font-weight:700;color:#4a5264;opacity:1}
+  body.blocks .tile .d{font-size:15px;color:#2b3344;opacity:1;margin-top:8px}
   .bhp{width:100%;margin-top:auto;padding-top:2px}
-  .bhp-top{display:flex;justify-content:space-between;font:700 13px var(--px);color:#3a4356}
+  .bhp-top{display:flex;justify-content:space-between;font:800 16px var(--px);color:#1d2330;font-variant-numeric:tabular-nums}
   .bhp-bar{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:4px;background:#1d2330;padding:2px;border-radius:2px}
   .bhp-bar i{height:10px;background:#3b4356}
   .bhp-bar i.on{background:linear-gradient(180deg,#ffe066,#f2a900)}
   .bhp.done .bhp-bar i.on{background:linear-gradient(180deg,#b6ff5a,#5fc31d)}
-  .brisk{width:100%;margin-top:10px;padding:7px 10px;font:700 13px/1.35 -apple-system,system-ui,sans-serif;color:#7a1a12;background:#ffe2d9;border:3px solid #c0392b}
+  .brisk{width:100%;margin-top:10px;padding:7px 10px;font:700 14px/1.4 -apple-system,system-ui,sans-serif;color:#7a1a12;background:#ffe2d9;border:3px solid #c0392b}
   .bfoot{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:12px}
-  .bstatus{font:700 13px var(--px);color:#5a6274;letter-spacing:.5px}
-  .bstatus.ok{color:#2e7d1e}
-  .bbtn{font:700 16px var(--px);color:#fff;background:#6b7385;border:3px solid #1d2330;padding:6px 16px;letter-spacing:1px;
-        box-shadow:inset 3px 3px 0 #9aa2b3,inset -3px -3px 0 #474e5e;text-shadow:2px 2px 0 #1d2330}
-  .tile:hover .bbtn{background:#5fa83a;box-shadow:inset 3px 3px 0 #8fd463,inset -3px -3px 0 #3d7322}
+  .bstatus{font:700 15px var(--px);color:#3a4356}
+  .bstatus.ok{color:#22660f}
+  .bbtn{font:800 16px var(--px);color:#fff;background:#4a5264;border:3px solid #1d2330;padding:6px 16px;
+        box-shadow:inset 3px 3px 0 #7b8497,inset -3px -3px 0 #333a49}
+  .tile:hover .bbtn{background:#3f7f24;box-shadow:inset 3px 3px 0 #6cae47,inset -3px -3px 0 #2a5716}
   @media (max-width:760px){
     .bsky{grid-template-columns:auto 1fr;padding-bottom:80px}
     .bslots{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}
@@ -415,12 +415,6 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     $('#none').hidden = list.length > 0;
   }
   const isTrainer = kid => (KX.THEMES || {})[kid.username] === 'trainer';
-  let pxFont = false;
-  function loadPixelFont() {   // a free pixel font (Pixelify Sans, SIL Open Font License), loaded without blocking the page
-    if (pxFont) return; pxFont = true;
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.media = 'print'; l.onload = () => { l.media = 'all'; };
-    l.href = 'common/fonts/pixelify.css'; document.head.appendChild(l);
-  }
   /** Points this app loses at 23:59:59 tonight if it stays under 4 points (finished apps never lose any). */
   function atRisk(id, pts) {
     const c = KX.cachedStatus(); const a = c && (c.apps || []).find(x => x.app === id);
@@ -581,7 +575,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const cached = KX.cachedStatus();
       if (cached && cached.apps) { const per0 = {}; cached.apps.forEach(a => { per0[a.app] = a.points; }); renderApps(k, per0); } else renderApps(k);
       if (isTrainer(k)) renderTrainer(k, cached);
-      if (isBlocks(k)) { loadPixelFont(); renderBlocks(k, cached); }
+      if (isBlocks(k)) renderBlocks(k, cached);
       if (KX.pending()) await KX.flush();     // upload waiting results first so today's numbers include them
       const fresh = await KX.refreshMe();
       if (!fresh) { showLogin(E('请重新登录 ', 'Please log in again.')); return; }

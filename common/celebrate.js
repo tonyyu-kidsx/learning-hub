@@ -25,12 +25,12 @@
   .kxc-star{animation:kxcStar 1.6s ease-in-out infinite}
   /* 孔明: pixel blocks */
   .kxc.blocks .kxc-card{background:#f4e8c8;color:#1d2330;border:5px solid #1d2330;border-radius:4px;box-shadow:inset -6px -6px 0 rgba(0,0,0,.18),inset 6px 6px 0 rgba(255,255,255,.5),0 12px 0 rgba(0,0,0,.35);
-    font-family:"Pixelify Sans",ui-monospace,Menlo,monospace}
-  .kxc.blocks .kxc-t{font-size:30px;text-transform:uppercase;text-shadow:3px 3px 0 #ffcf3f}
+    font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",system-ui,sans-serif}
+  .kxc.blocks .kxc-t{font-size:30px;text-transform:uppercase;text-shadow:none}
   .kxc.blocks .kxc-s,.kxc.blocks .kxc-n{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-  .kxc.blocks .kxc-go{background:#5bbd3a;color:#fff;border:4px solid #1d2330;border-radius:3px;box-shadow:inset -4px -4px 0 rgba(0,0,0,.25),inset 4px 4px 0 rgba(255,255,255,.35);text-shadow:2px 2px 0 #1d2330;font-family:"Pixelify Sans",ui-monospace,monospace}
+  .kxc.blocks .kxc-go{background:#3f7f24;color:#fff;border:4px solid #1d2330;border-radius:3px;box-shadow:inset -4px -4px 0 rgba(0,0,0,.25),inset 4px 4px 0 rgba(255,255,255,.35);text-shadow:none;font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",system-ui,sans-serif}
   .kxc.blocks .kxc-go:hover{filter:brightness(1.08)}
-  .kxc.blocks .kxc-ring .num{font-family:"Pixelify Sans",ui-monospace,monospace}
+  .kxc.blocks .kxc-ring .num{font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",system-ui,sans-serif}
   /* 雅格: neon trainer */
   .kxc.trainer .kxc-card{background:linear-gradient(160deg,#121b3d,#0a0f24);color:#e9eeff;border:1px solid rgba(140,170,255,.35);border-radius:22px;
     box-shadow:0 0 0 1px rgba(0,209,255,.25),0 0 40px rgba(0,209,255,.35),0 0 90px rgba(155,92,255,.35)}
