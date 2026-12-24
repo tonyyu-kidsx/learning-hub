@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.142504",
-    "released": "2026-12-24T14:25:04+08:00",
-    "notes": "Once-only points can't be paid twice on two computers; today = Singapore server time; per-paper drafts; retry list waits for one press; Speed Math progress on the server; 'can't mark now' when the AI marker is stuck"
+    "version": "20261224.142726",
+    "released": "2026-12-24T14:27:26+08:00",
+    "notes": "Chinese daily reading: each step counts once"
   }
 }
