@@ -26,7 +26,7 @@
   const today = () => KX.dayKey();
 
   /* ---------- home ---------- */
-  function show(id) { ['home', 'exam', 'result'].forEach(x => { $('#' + x).hidden = x !== id; }); scrollTo(0, 0); }
+  function show(id) { ['home', 'exam', 'result', 'fix'].forEach(x => { $('#' + x).hidden = x !== id; }); scrollTo(0, 0); }
   function renderHome() {
     show('home');
     const all = INDEX.length, done = INDEX.filter(p => mastered(p.id)).length;
@@ -51,8 +51,8 @@
       b.innerHTML = `${m ? '<span class="lock" aria-hidden="true">🔒</span>' : ''}<span class="num">Paper ${i + 1} · ${p.count} questions</span>
         <h3>${esc(p.title)}</h3><span class="tp">${esc((p.topics || []).join(' · '))}</span>
         <span class="st">${m ? `⭐ Mastered · best ${r.best}%` : r.tries ? `Best ${r.best}% · try for ${PASS}%` : 'Not tried yet'}</span>
-        <span class="go">${m ? 'Done! Ask a parent to unlock a retake' : draft ? 'Continue ▶' : 'Start ▶'}</span>`;
-      b.onclick = () => (m ? askPin(p) : open(p.id));
+        <span class="go">${m ? 'Done! Ask a parent to unlock a retake' : draft ? 'Continue ▶' : 'Start ▶'}</span>${fixLeft(p.id) ? `<span class="fixtag">✍️ Retry list: ${fixLeft(p.id)} question${fixLeft(p.id) > 1 ? 's' : ''} to do</span>` : ''}`;
+      b.onclick = () => (fixLeft(p.id) ? openFix(p.id) : m ? askPin(p) : open(p.id));
       box.appendChild(b);
     });
   }
@@ -183,10 +183,120 @@
           <div class="a">${A[i] == null ? '<span class="no">(no answer)</span>' : `<span class="no">${'ABCD'[A[i]]}. ${esc(q.options[A[i]])}</span>`} → <span class="yes">${'ABCD'[q.answer]}. ${esc(q.options[q.answer])}</span></div>
           <div class="ex">💡 ${esc(q.explain)}</div></div>`).join('')
       : '<h2>✨ No mistakes at all!</h2>';
+    if (wrong.length) {      // 2 questions of the same type for every mistake
+      St.fix[P.id] = { paper: P.id, title: P.title, subject: P.subject, round: 0, list: [], hist: [], at: Date.now(),
+        from: wrong.map(([q]) => ({ q: q.q, options: q.options, answer: q.answer, explain: q.explain, section: q.section, passage: q.passage })) };
+      keepFix(P.id);
+      $('#reviewCard').insertAdjacentHTML('afterbegin', `<div class="fixsum">✍️ Your retry list: <b>${wrong.length * 2} new questions</b> — 2 of the same type for each mistake. You do not need every question right on the paper, but let’s practise the ones you missed!</div>`);
+      $('#doneBtn').textContent = '✍️ Start my retry list'; $('#doneBtn').onclick = () => openFix(P.id);
+    } else { $('#doneBtn').textContent = 'Back to papers'; $('#doneBtn').onclick = renderHome; }
     show('result');
     try { KXVoice.speak(win ? 'Excellent! You mastered this paper!' : `You scored ${score} percent.`, { lang: 'en-US' }); } catch (e) { /* ignore */ }
   }
   $('#doneBtn').onclick = renderHome;
+
+  /* ---------- the retry list: for every mistake, 2 NEW questions of the same type; when all are checked, every
+   * wrong one gives 2 more of its type, until all are right. Kept here and on the server (any computer / app). ---------- */
+  St.fix = St.fix || {};
+  const fixLeft = id => { const f = St.fix[id]; if (!f || f.done) return 0; return f.list.length ? f.list.filter(x => !x.res).length || f.list.filter(x => !x.res.ok).length * 2 : f.from.length * 2; };
+  let fixT = 0;
+  function keepFix(id) {
+    const f = St.fix[id]; if (!f) return; f.at = Date.now(); save();
+    clearTimeout(fixT); if (KX.quizProgressSave) fixT = setTimeout(() => KX.quizProgressSave(APP, 'fix:' + id, f).catch(() => {}), 1000);
+  }
+  const words = t => new Set((String(t).toLowerCase().match(/[a-z]+|[\u4e00-\u9fff]/g) || []));
+  async function pool(subject) {     // offline: questions from this subject's other papers
+    const ids = INDEX.filter(p => p.subject === subject).map(p => p.id), out = [];
+    for (const id of ids) { try { const p = await load(id); p.questions.forEach(q => { if (!q.passage) out.push(Object.assign({ paper: id }, q)); }); } catch (e) { /* skip */ } }
+    return out;
+  }
+  async function similar(f, items) {     // items: [{ q, options, answer, explain, section, passage }] → 2 new questions each
+    const pas = id => { const p = window.__exPapers[f.paper]; const x = p && (p.passages || []).find(y => y.id === id); return x ? `${x.title || ''}\n${x.text}` : ''; };
+    const out = items.map(() => []);
+    if (KX.ai) for (let i = 0; i < items.length; i += 6) {
+      const part = items.slice(i, i + 6);
+      try {
+        const r = await KX.ai('similar-questions', { subject: f.subject === 'hcl' ? 'Higher Chinese' : f.subject, level: 'Singapore Primary 2',
+          items: part.map(x => ({ question: x.q, options: x.options, answer: x.answer, explain: x.explain, section: x.section, passage: x.passage ? pas(x.passage) : '' })) }, { timeout: 90000 });
+        ((r && r.items) || []).forEach((it, k) => { out[i + k] = ((it && it.questions) || []).filter(q => q && q.q && Array.isArray(q.options) && q.options.length === 4 && q.answer >= 0 && q.answer <= 3)
+          .slice(0, 2).map(q => ({ q: q.q, options: q.options, answer: q.answer, explain: q.explain || '', passage: part[k].passage, ai: true })); });
+      } catch (e) { /* offline below */ }
+    }
+    if (out.some(x => x.length < 2)) {          // AI unavailable: the closest questions of the same section from other papers
+      const P0 = await pool(f.subject), used = new Set([...f.from, ...f.list, ...f.hist.flat()].map(x => x.q));
+      items.forEach((x, k) => {
+        if (out[k].length >= 2) return;
+        const w = words(x.q + ' ' + x.options[x.answer]);
+        const pick = P0.filter(q => !used.has(q.q) && (!x.section || q.section === x.section))
+          .map(q => { const h = words(q.q + ' ' + q.options[q.answer]); let n = 0; w.forEach(t => { if (h.has(t)) n++; }); return [n, q]; })
+          .sort((a, b) => b[0] - a[0]).slice(0, 2 - out[k].length).map(([, q]) => q);
+        pick.forEach(q => used.add(q.q));
+        out[k] = out[k].concat(pick.map(q => ({ q: q.q, options: q.options, answer: q.answer, explain: q.explain || '' })));
+      });
+    }
+    return out;
+  }
+  async function openFix(id) {
+    let f = St.fix[id];
+    if (KX.quizProgress) { const d = await KX.quizProgress(APP, 'fix:' + id).catch(() => null); if (d && d.from && (d.at || 0) > ((f && f.at) || 0)) { f = St.fix[id] = d; save(); } }
+    if (!f) return renderHome();
+    try { await load(id); } catch (e) { /* passages may be missing offline */ }
+    show('fix'); $('#fixKick').textContent = `${(SUBJECTS.find(s => s.id === f.subject) || SUBJECTS[0]).name}: ${f.title}`;
+    if (!f.list.length && !f.done) {
+      $('#fixList').innerHTML = '<p class="muted">⏳ Making your retry questions — 2 of the same type for each mistake…</p>'; $('#fixBar').innerHTML = ''; $('#fixInfo').textContent = '';
+      const made = await similar(f, f.from);
+      f.round = 1; f.list = made.flatMap((qs, k) => qs.map(q => Object.assign(q, { src: k, pick: null, res: null }))); keepFix(id);
+      if ($('#fix').hidden) return;
+    }
+    drawFix(id);
+  }
+  function drawFix(id) {
+    const f = St.fix[id], box = $('#fixList'), bar = $('#fixBar'); box.innerHTML = ''; bar.innerHTML = '';
+    const zh = f.subject === 'hcl';
+    $('#fixTitle').textContent = f.round === 1 ? 'My retry list' : `My retry list · round ${f.round}`;
+    $('#fixInfo').textContent = 'Answer a question, then press “Check ✓” to see at once if it is right. When all are checked, each wrong one gives you 2 more of the same type.';
+    if (!f.list.length) { box.innerHTML = '<p class="muted">No retry questions could be made right now. Check the internet and try again.</p>'; bar.appendChild(btnEl('Try again', '', () => { f.list = []; openFix(id); })); return; }
+    f.list.forEach((x, i) => {
+      const d = document.createElement('div'); d.className = 'fixq'; d.lang = zh ? 'zh-CN' : 'en';
+      const src = f.from[x.src] || {};
+      d.innerHTML = `<span class="from">${f.round === 1 ? `Like question: ${esc(String(src.q || '').slice(0, 60))}${String(src.q || '').length > 60 ? '…' : ''}` : 'Same type again'}</span><h3>${i + 1}. ${esc(x.q)}</h3>`;
+      const p = x.passage && window.__exPapers[f.paper] && (window.__exPapers[f.paper].passages || []).find(y => y.id === x.passage);
+      if (p) { const dt = document.createElement('details'); dt.innerHTML = `<summary>📖 Read the passage</summary><p>${esc(p.text)}</p>`; d.appendChild(dt); }
+      const o = document.createElement('div'); o.className = 'opts';
+      x.options.forEach((t, k) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(x.pick === k));
+        b.innerHTML = `<span class="k">${'ABCD'[k]}</span><span>${esc(t)}</span>`;
+        if (x.res) { b.disabled = true; if (k === x.answer) b.classList.add('good'); else if (k === x.pick) b.classList.add('bad'); }
+        else b.onclick = () => { x.pick = k; keepFix(id); [...o.children].forEach((y, j) => y.setAttribute('aria-checked', String(j === k))); chk.disabled = false; };
+        o.appendChild(b);
+      });
+      d.appendChild(o);
+      const chk = btnEl('Check ✓', 'small', () => { if (x.pick == null) return; x.res = { ok: x.pick === x.answer }; keepFix(id); drawFix(id); });
+      if (x.res) { const r = document.createElement('div'); r.className = 'res ' + (x.res.ok ? 'ok' : 'no'); r.textContent = x.res.ok ? `✓ Correct! ${x.explain || ''}` : `✗ The right answer is ${'ABCD'[x.answer]}. ${x.explain || ''}`; d.appendChild(r); }
+      else { chk.disabled = x.pick == null; chk.style.marginTop = '10px'; d.appendChild(chk); }
+      box.appendChild(d);
+    });
+    const left = f.list.filter(x => !x.res).length, wrong = f.list.filter(x => x.res && !x.res.ok);
+    if (left) { bar.innerHTML = `<p class="muted">${f.list.length - left} of ${f.list.length} checked</p>`; return; }
+    const s = document.createElement('div'); s.className = 'fixsum' + (wrong.length ? '' : ' ok');
+    if (!wrong.length) {
+      s.textContent = `✓ All ${f.list.length} right${f.round > 1 ? ` (round ${f.round})` : ''}! You fixed your mistakes on this paper.`;
+      bar.append(s, btnEl('Back to papers', 'big', renderHome));
+      if (!f.done) { f.done = true; keepFix(id); try { KXVoice.speak('Well done! You fixed all your mistakes!', { lang: 'en-US' }); } catch (e) { /* ignore */ } }
+      return;
+    }
+    s.textContent = `${f.list.length - wrong.length} of ${f.list.length} right. Next: ${wrong.length * 2} new questions — 2 of the same type for each wrong one.`;
+    bar.append(s, btnEl('↻ Start the next round', 'big', async () => {
+      bar.innerHTML = '<p class="muted">⏳ Making new questions…</p>';
+      const made = await similar(f, wrong);
+      f.hist.push(f.list); f.round++;
+      f.from = f.from.concat(wrong.map(w => ({ q: w.q, options: w.options, answer: w.answer, explain: w.explain, passage: w.passage })));
+      const base = f.from.length - wrong.length;
+      f.list = made.flatMap((qs, k) => qs.map(q => Object.assign(q, { src: base + k, pick: null, res: null }))); keepFix(id); drawFix(id); scrollTo(0, 0);
+    }));
+  }
+  function btnEl(t, cls, fn) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (cls || ''); b.textContent = t; b.onclick = fn; return b; }
+  $('#fixBack').onclick = renderHome;
 
   /* ---------- progress from other devices ---------- */
   async function syncFromServer() {

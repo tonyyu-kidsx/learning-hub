@@ -225,6 +225,7 @@
     const rot = P.mcq.slice(x.part * 5).concat(P.mcq.slice(0, x.part * 5));   // each part starts with different questions
     guard = () => st.done || confirm('Leave this step? Your answers so far are kept.');
     KXQuiz.mount(qbox, {
+      id: { app: APP, lesson: `${d}:${x.no}`, done: !!st.done },
       st, save, mcq: rot, open, first: { mcq: nOpen ? 4 : 5, open: nOpen }, minWords: 3, lang: 'en',
       text: { title: P.topic, level, passage },
       onPass: r => {
@@ -293,15 +294,15 @@
     String(text).split('\n').forEach(l => { if (l.includes('|')) tbl.push(l); else { flush(); out.push(esc(l)); } });
     flush(); return out.join('\n');
   }
-  function drawQs(box, set, tagFn) {
+  function drawQs(box, set, tagFn, onPick) {
     box.innerHTML = '';
     set.forEach((q, i) => {
       const d = document.createElement('div'); d.className = 'q';
       d.innerHTML = `<div class="tag">${i + 1} · ${esc(tagFn(q))}</div><h3>${qHTML(q.q)}</h3>`;
       const o = document.createElement('div'); o.className = 'opts'; o.setAttribute('role', 'radiogroup');
-      q.options.forEach((t, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
+      q.options.forEach((t, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(q.pick === k));
         b.innerHTML = `<span class="k">${'ABCD'[k]}</span><span>${esc(t)}</span>`;
-        b.onclick = () => { if (q.locked) return; q.pick = k; [...o.children].forEach((x, j) => x.setAttribute('aria-checked', String(j === k))); };
+        b.onclick = () => { if (q.locked) return; q.pick = k; [...o.children].forEach((x, j) => x.setAttribute('aria-checked', String(j === k))); if (onPick) onPick(); };
         o.appendChild(b); });
       d.appendChild(o); box.appendChild(d); q.el = d;
     });
@@ -317,34 +318,51 @@
   const firstMissing = set => set.findIndex(q => q.pick == null);
 
   /* ---------- practice (all 8 right, new set on a miss) ---------- */
-  function practice(P) {
+  let pqT = 0;
+  async function practice(P) {
     let tries = 0, set = [], firstScore = null;
-    const newSet = () => {
-      tries++; scrollTo(0, 0);
-      const seen = new Set(set.map(q => q.id));
-      set = shuffle(P.mcq.filter(q => !seen.has(q.id))).concat(shuffle(P.mcq.filter(q => seen.has(q.id)))).slice(0, 8).map(q => prep(q, P.id));
+    // the set being answered is kept here and on the server, so leaving (or another computer / the other app) keeps it
+    const key = `p:${P.id}`, r0 = T(P.id);
+    const keep = (done) => {
+      T(P.id).cur = { tries, firstScore, done: !!done, at: Date.now(), set: set.map(({ el, locked, ...q }) => q) }; save();
+      clearTimeout(pqT); const c = T(P.id).cur;
+      if (KX.quizProgressSave) pqT = setTimeout(() => KX.quizProgressSave(APP, key, c).catch(() => {}), 1000);
+    };
+    if (KX.quizProgress) { const d = await KX.quizProgress(APP, key).catch(() => null); if (d && d.set && (d.at || 0) > ((r0.cur && r0.cur.at) || 0)) { r0.cur = d; save(); } }
+    const newSet = (resume) => {
+      scrollTo(0, 0);
+      if (resume) { tries = resume.tries || 1; firstScore = resume.firstScore == null ? null : resume.firstScore; set = resume.set.map(q => Object.assign({}, q, { locked: false })); }
+      else {
+        tries++;
+        const seen = new Set(set.map(q => q.id));
+        set = shuffle(P.mcq.filter(q => !seen.has(q.id))).concat(shuffle(P.mcq.filter(q => seen.has(q.id)))).slice(0, 8).map(q => prep(q, P.id));
+        keep();
+      }
       root.innerHTML = header(P, 'quiz') + `<section class="card"><div class="row"><h2 class="sp">Practice${tries > 1 ? ` · try ${tries}` : ''}</h2><button class="btn ghost small" id="notes">Notes</button></div>
         <p class="muted small">Extra practice (no points). Answer all 8 — you need 8/8 to master the topic; any mistake gives you a fresh set.</p><div id="ql"></div>
         <div class="row"><button class="btn big" id="ck">Check answers</button><span class="score" id="sc"></span></div></section>`;
       $('#bk').onclick = () => subject(P.subject); $('#notes').onclick = () => learn(P, 1);
-      drawQs($('#ql'), set, q => `${LEVEL[q.level] || ''}${q.subtopic ? ' · ' + q.subtopic : ''}`);
-      guard = () => confirm('Leave this practice set?');
+      drawQs($('#ql'), set, q => `${LEVEL[q.level] || ''}${q.subtopic ? ' · ' + q.subtopic : ''}`, () => keep());
+      guard = null;      // leaving is fine: the set and the answers are kept
       $('#ck').onclick = () => {
         const m = firstMissing(set); if (m >= 0) { set[m].el.scrollIntoView({ block: 'center', behavior: 'smooth' }); $('#sc').textContent = `Answer question ${m + 1} too.`; return; }
         const right = mark(set);
         set.forEach(q => { stat(P.id, q.level, q.pick === q.answer); if (q.pick !== q.answer) St.wrong[q.id] = { topic: P.id, box: 0, due: addDays(today(), 1) }; });
         if (firstScore == null) firstScore = right;
-        save(); guard = null;
+        keep(true); guard = null;
         $('#sc').textContent = `${right} / 8`;
         if (right === 8) {
           const r = T(P.id);
           if (!r.quiz) { r.quiz = true; r.tries = tries; r.first = firstScore; save();
             award(10, { topicId: P.id, topic: P.topic, subject: P.subject, step: 'quiz', stepName: 'Learn + Practice', tries, summary: `${P.topic}: Learn + Practice 8/8${tries > 1 ? ` (try ${tries})` : ''}` }, 8, 8); }
+          delete T(P.id).cur; save(); if (KX.quizProgressSave) KX.quizProgressSave(APP, key, { done: true, at: Date.now() }).catch(() => {});
           $('#ck').textContent = '✓ Mastered — back to topics'; $('#ck').className = 'btn big'; $('#ck').onclick = () => subject(P.subject);
-        } else { $('#ck').textContent = 'Try a new set'; $('#ck').onclick = newSet; }
+        } else { $('#ck').textContent = 'Try a new set'; $('#ck').onclick = () => newSet(); }
       };
     };
-    newSet();
+    const c = T(P.id).cur;
+    if (c && c.set && c.set.length && !c.done) newSet(c);
+    else { if (c && c.done && c.set) { tries = c.tries || 0; set = c.set; firstScore = c.firstScore == null ? null : c.firstScore; } newSet(); }
   }
 
   /* ---------- wrong-answer review (spaced) ---------- */

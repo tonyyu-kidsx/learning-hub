@@ -182,10 +182,30 @@
 
   /* ---------- quiz ---------- */
   let set = [], tries = 0, qY = 0;
+  /* the set being answered is kept (this computer + the server), so leaving and coming back — here or on another
+   * computer or app — shows the same questions with the answers already picked */
+  let pushT = 0;
+  function keepCur() {
+    const r = rec(L.n); r.cur = { tries, done: !!set.done, at: Date.now(), set: set.map(({ el, locked, ...q }) => q) }; save();
+    clearTimeout(pushT); const n = L.n, c = r.cur;
+    if (KX.quizProgressSave) pushT = setTimeout(() => KX.quizProgressSave(APP, String(n), { cur: c }).catch(() => {}), 1200);
+  }
+  function restore(c) {
+    tries = c.tries || 1; set = c.set.map(q => Object.assign({}, q)); set.n = L.n;
+    if (c.done) { set.done = true; newSet(); } else drawSet();
+  }
   function startQuiz(keep) {
     $('#toQuiz').hidden = true; section('quiz');
     if (keep && set.n === L.n && set.length && !set.done) { scrollTo(0, qY); return; }
-    tries = 0; set = []; newSet();
+    const c = rec(L.n).cur, n = L.n, have = !!(c && c.set && c.set.length);
+    if (have) restore(c); else { set = []; $('#qList').innerHTML = '<p class="muted">⏳ Getting your questions…</p>'; $('#qScore').textContent = ''; }
+    const fresh = () => { if (!have && L && L.n === n && !set.length) { tries = 0; newSet(); } };
+    if (!KX.quizProgress) return fresh();
+    KX.quizProgress(APP, String(n)).then(d => {      // answered on another computer (or in the other app) more recently?
+      const s2 = d && d.cur, mine = rec(n).cur;
+      if (!s2 || !s2.set || !s2.set.length || !L || L.n !== n || $('#quiz').hidden || passed(n) || (have && (s2.at || 0) <= ((mine && mine.at) || 0))) return fresh();
+      rec(n).cur = s2; save(); restore(s2);
+    }).catch(fresh);
   }
   $('#relearn').onclick = () => peek(0);
   /* which page of the lesson helps with a question: the card sharing the most words with it (never the answer itself) */
@@ -207,14 +227,17 @@
     const fresh = shuffle(L.mcq.filter(q => !prev.has(q.q)));
     set = fresh.concat(shuffle(L.mcq.filter(q => prev.has(q.q)))).slice(0, 8)
       .map(q => { const order = shuffle([0, 1, 2, 3]); return { q: q.q, options: order.map(i => q.options[i]), answer: order.indexOf(q.answer), explain: q.explain, pick: null, card: helpCard(q) }; });
-    set.n = L.n; qY = 0;
+    set.n = L.n; qY = 0; keepCur(); drawSet(); scrollTo(0, 0);
+  }
+  function drawSet() {
     const box = $('#qList'); box.innerHTML = '';
     set.forEach((q, i) => {
       const d = mk('div', 'q'); d.appendChild(mk('h3', '', `${i + 1}. ${q.q}`));
       const o = mk('div', 'opts'); o.setAttribute('role', 'radiogroup');
       q.options.forEach((t, k) => {
         const b = mk('button', 'opt', t); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
-        b.onclick = () => { if (q.locked) return; q.pick = k; [...o.children].forEach((x, j) => x.setAttribute('aria-checked', String(j === k))); };
+        b.onclick = () => { if (q.locked) return; q.pick = k; [...o.children].forEach((x, j) => x.setAttribute('aria-checked', String(j === k))); keepCur(); };
+        b.setAttribute('aria-checked', String(q.pick === k));
         o.appendChild(b);
       });
       const hb = mk('button', 'hintbtn', '💡 Hint'); hb.type = 'button'; hb.setAttribute('aria-expanded', 'false');
@@ -226,7 +249,6 @@
     });
     $('#qScore').textContent = tries > 1 ? `Try ${tries} — new questions!` : '';
     $('#checkBtn').textContent = 'Check my answers'; $('#checkBtn').onclick = check;
-    scrollTo(0, 0);
   }
   function check() {
     const miss = set.findIndex(q => q.pick == null);
@@ -240,9 +262,9 @@
     $('#qScore').textContent = `${right} / 8 right`;
     if (right === 8) {
       const ans = set.map(q => ({ q: q.q, options: q.options, answer: q.answer, pick: q.pick }));
-      set.done = true; rec(L.n).answers = ans; save(); award('quiz', { correct: 8, total: 8, answers: ans }); finish();
+      set.done = true; rec(L.n).answers = ans; delete rec(L.n).cur; save(); award('quiz', { correct: 8, total: 8, answers: ans }); finish();
     }
-    else { set.done = true; say('Almost! Read the tips, then try new questions.'); $('#checkBtn').textContent = '↻ Try new questions'; $('#checkBtn').onclick = newSet; }
+    else { set.done = true; keepCur(); say('Almost! Read the tips, then try new questions.'); $('#checkBtn').textContent = '↻ Try new questions'; $('#checkBtn').onclick = newSet; }
   }
 
   /* ---------- points ---------- */

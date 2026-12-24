@@ -465,12 +465,27 @@
     $('#qStory').textContent = S ? `${S.title} · 阅读小问题` : '阅读小问题';
     $('#qTitle').textContent = E.title;
     paintAuto();
+    // the round being answered is kept here and on the server: leaving, or another computer / the other app, carries on
+    if (!R.quiz && !NOPTS && KX.quizProgress) {
+      const me = ep, d = await KX.quizProgress(APP, String(n)).catch(() => null);
+      if (ep !== me || $('#quiz').hidden) return;
+      if (d && d.round != null && (d.at || 0) > ((R.qp && R.qp.at) || 0)) { R.round = d.round; R.qp = d; save(); }
+    }
     startRound();
+  }
+  let qpT = 0;
+  if (PREVIEW) window.BS_DEBUG = { quiz: n => { rec(n).listened = true; return openQuiz(n); } };   // testing in preview only
+  function keepRound(R) {
+    R.qp = { round: R.round || 0, set: Q.set, results: Q.results.slice(), at: Date.now() }; save();
+    clearTimeout(qpT); const n = ep.n, d = R.qp;
+    if (KX.quizProgressSave && !NOPTS) qpT = setTimeout(() => KX.quizProgressSave(APP, String(n), d).catch(() => {}), 800);
   }
   function startRound() {
     const R = rec(ep.n), k = R.round % 3;
     Q.n = ep.n; Q.i = 0; Q.results = [];
     Q.set = shuffle([0, 1, 2, 3].map(j => k * 4 + j)).map(qi => ({ qi, order: shuffle([0, 1, 2, 3]) }));
+    const P = R.qp;
+    if (!R.quiz && P && P.set && P.set.length === 4 && P.round === (R.round || 0) && P.results.length < 4) { Q.set = P.set; Q.results = P.results.slice(); Q.i = Q.results.length; }   // carry on where it stopped
     $('#qRound').textContent = R.quiz ? '复习模式 · 不加分' : R.tries ? `第 ${R.tries + 1} 次 · 全部答对得 +4 分` : '4 道题全部答对，得 +4 分';
     renderQ();
   }
@@ -523,7 +538,7 @@
     stopQ(); opts.classList.add('done');
     const { qi, order } = Q.set[Q.i], q = ep.questions[qi];
     const ok = oi === q.answer;
-    Q.results.push(ok); paintDots();
+    Q.results.push(ok); paintDots(); if (!rec(ep.n).quiz) keepRound(rec(ep.n));
     optEls.forEach((el, p) => { const o = order[p]; if (o === q.answer) el.classList.add('right'); else if (p === pos) el.classList.add('wrong'); else el.classList.add('dim'); });
     const fb = mk('div', 'fb ' + (ok ? 'ok' : 'no'));
     fb.innerHTML = ok ? `<b>✓</b><div><strong>答对了！</strong> ${esc(q.why)}</div>`
@@ -535,7 +550,7 @@
   }
   function endRound() {
     const R = rec(ep.n), right = Q.results.filter(Boolean).length, S = storyOf(ep.n);
-    R.round = (R.round || 0) + 1;
+    R.round = (R.round || 0) + 1; Q.set = []; Q.results = []; keepRound(R);      // the next round starts fresh, everywhere
     if (right === 4) {
       let pts = 0;
       if (!R.quiz) { R.quiz = true; if (!R.pQ) { R.pQ = true; pts = 4; submit(APP, { points: 4, correct: 4, total: 4, detail: { ep: ep.n, step: 'quiz', title: ep.title, tries: R.tries + 1, summary: `《${ep.title}》4 题全对${R.tries ? `（第 ${R.tries + 1} 次）` : ''}` } }); } }

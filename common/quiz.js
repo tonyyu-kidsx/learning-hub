@@ -10,6 +10,8 @@
  *    answered; questions never used before come first. If the lesson runs out of multiple-choice questions, new ones
  *    are written by the AI about the same text; only if that fails is an older question reused.
  *  • Everything (list, option order, answers, results) is saved as it goes, so leaving the page or re-reading never loses work.
+ *    With an id, a quiz in progress is also kept on the server (table quiz_progress), so it opens the same — same
+ *    questions, same answers — on another computer or in the other app (Mac app / Chrome), whichever was used last.
  *
  *  KXQuiz.mount(box, { st, save, mcq, open, first: { mcq, open }, text: { title, level, passage }, minWords, onPass, lang })
  *    st: an object kept by the app (saved with save()); the quiz keeps its state in st.quiz.
@@ -53,7 +55,13 @@
 
   function mount(box, opt) {
     if (!styled) { const s = mk('style'); s.textContent = css; document.head.appendChild(s); styled = true; }
-    const st = opt.st, save = opt.save, minWords = opt.minWords || 2;
+    const st = opt.st, minWords = opt.minWords || 2, pid = opt.id && opt.id.app && opt.id.lesson ? opt.id : null;
+    let pushT = 0;
+    const push = () => {      // a copy on the server, a moment after the last change
+      clearTimeout(pushT); if (!pid || !window.KX || !KX.quizProgressSave) return;
+      pushT = setTimeout(() => { const q = st.quiz; if (q && q.list && !q.practice) KX.quizProgressSave(pid.app, pid.lesson, { quiz: q, openQs: st.openQs }).catch(() => {}); }, 1200);
+    };
+    const save = () => { if (st.quiz) st.quiz.at = Date.now(); opt.save(); push(); };
     const Q = st.quiz || (st.quiz = null);
     const mcqAt = (k) => (typeof k === 'string' && k[0] === 'g') ? st.quiz.gen[+k.slice(1)] : opt.mcq[k];
     const list = mk('div'); box.appendChild(list);
@@ -173,9 +181,11 @@
           if (!r) { by = 'offline'; r = offlineCheck(o, ta.value); }
           q.res[i] = { ok: !!r.ok, feedback: r.feedback || '', by }; q.checkedBy = by; save(); render();
         });
-        chk.disabled = words(ta.value).length < minWords;
-        ta.oninput = () => { q.ans[i] = ta.value; save(); chk.disabled = words(ta.value).length < minWords; };
-        card.appendChild(chk);
+        const need = mk('span', 'muted', ''); need.style.marginLeft = '10px'; need.style.fontSize = '14px';
+        const paint = () => { const n = words(ta.value).length; chk.disabled = n < minWords; need.textContent = n && n < minWords ? `Write at least ${minWords} words, then press Check.` : ''; };
+        paint();
+        ta.oninput = () => { q.ans[i] = ta.value; save(); paint(); };
+        card.append(chk, need);
       }
       return card;
     }
@@ -263,6 +273,17 @@
         if (st.quiz && st.quiz.list) { render(); return; }
         const t = mk('div', 'kxr-top'); t.append(mk('b', '', '✓ You have finished these questions'), d === undefined ? 'Your answers could not be loaded. Check the internet and open this again.' : 'Your answers are on the device where you did them. Open this lesson there once, and you can then see them here too.');
         list.appendChild(t); bar.appendChild(btn('Practise again (no points)', '', () => { bar.replaceChildren(); start(); st.quiz.practice = true; save(); render(); }));
+      });
+    } else if (pid && window.KX && KX.quizProgress) {     // a quiz in progress may have been answered elsewhere: the newest copy wins
+      const mine = st.quiz && st.quiz.list ? st.quiz : null;
+      if (mine) render(); else list.appendChild(mk('p', 'muted', '⏳ Getting your questions…'));
+      KX.quizProgress(pid.app, pid.lesson).catch(() => null).then(d => {
+        const q = d && d.quiz && d.quiz.list ? d.quiz : null;
+        if (q && (!mine || (q.at || 0) > (mine.at || 0))) {
+          st.quiz = q; if (d.openQs && !(st.openQs && st.openQs.length)) st.openQs = d.openQs; opt.save();
+          if (q.passed) { review(); return; } render(); return;
+        }
+        if (!mine) { list.replaceChildren(); begin(); }
       });
     } else begin();
     return { reset: () => { st.quiz = null; start(); render(); } };

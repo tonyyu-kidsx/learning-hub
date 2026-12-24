@@ -47,7 +47,7 @@
   <div class="navrow">
     <button class="btn ghost" id="prevBtn" type="button">‹ Back</button>
     <button class="btn" id="nextBtn" type="button">Next ›</button>
-    <button class="btn green" id="submitBtn" type="button" hidden>✓ Hand in my paper</button>
+    <button class="btn green" id="submitBtn" type="button" hidden>✓ Check my answers</button>
   </div>
 </main>
 
@@ -56,6 +56,18 @@
   <section class="card resultcard" id="resultCard"></section>
   <section class="card" id="reviewCard"></section>
   <div class="row center"><button class="btn big" id="doneBtn" type="button">Back to papers</button></div>
+</main>
+
+<!-- the retry list: 2 questions of the same type for every mistake -->
+<main id="fix" class="wrap" hidden>
+  <div class="row"><button class="btn ghost small" id="fixBack" type="button">‹ Papers</button></div>
+  <section class="card">
+    <p class="small muted" id="fixKick"></p>
+    <h2 id="fixTitle">My retry list</h2>
+    <p class="muted" id="fixInfo"></p>
+    <div id="fixList"></div>
+    <div id="fixBar" class="fixbar"></div>
+  </section>
 </main>
 
 <!-- Dialogs -->

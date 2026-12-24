@@ -81,7 +81,7 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
   const app = $('#app');
   const T = {
     en: { loading: 'Loading…', fail: 'Could not load — check the internet connection and try again.', bad: 'This link is not valid (or was replaced). Ask Mum or Dad for the new link.',
-      title: (f, c) => `⭐ ${f} · ${c} — Points`, updated: s => `Updated ${s} · Singapore time`, total: 'total points',
+      title: (f, c) => `⭐ ${f === c ? f : `${f} · ${c}`} — Points`, updated: s => `Updated ${s} · Singapore time`, total: 'total points',
       today: '☀️ Today', earned: 'Points earned', deducted: 'Points deducted', spent: 'Spent (screen time / cash)', noneYet: 'none so far', none: 'none',
       apps: 'apps', parent: 'from Parent', bonus: 'bonus', byParent: 'by Parent', notDone: 'apps not done',
       tonight: (u, m) => u === 'jacobgao' ? `At 23:59:59 tonight each app under 4 points loses ${m} points (Daily Comprehension: 10 · Focus Training under 10 points: 15 · SSP Studies 20–24 points: 15, under 20: 30).` : `At 23:59:59 tonight each app under 4 points loses ${m} points.`,
@@ -89,7 +89,7 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
       yest: '🌙 Yesterday', done: (p, d, n) => `${p}% of apps done (${d}/${n})`, dedParent: 'Deducted by Parent', lost: 'Lost (apps not done)',
       lostX: (u, m) => u === 'jacobgao' ? `apps under 4 points (−${m} each; Comprehension −10; Focus −15; SSP −15 or −30)` : `apps under 4 points (−${m} each)`, net: 'Net for the day', hist: '📜 Transactions — last 30 days' },
     zh: { loading: '加载中…', fail: '加载失败，请检查网络后再试。', bad: '这个链接无效（或已更换）。请向爸爸妈妈要新的链接。',
-      title: (f, c) => `⭐ ${c}（${f}）的积分`, updated: s => `更新于 ${s}（新加坡时间）`, total: '总积分',
+      title: (f, c) => `⭐ ${f === c ? f : `${c}（${f}）`}的积分`, updated: s => `更新于 ${s}（新加坡时间）`, total: '总积分',
       today: '☀️ 今天', earned: '得到的分数', deducted: '扣掉的分数', spent: '花掉的分数（屏幕时间 / 现金）', noneYet: '暂时没有', none: '没有',
       apps: 'app', parent: '家长奖励', bonus: '额外奖励', byParent: '家长扣分', notDone: '未完成的 app',
       tonight: (u, m) => u === 'jacobgao' ? `今晚 23:59:59，不到 4 分的 app 每个扣 ${m} 分（阅读理解扣 10 分 · 专注训练不到 10 分扣 15 分 · SSP 20–24 分扣 15 分、不到 20 分扣 30 分）。` : `今晚 23:59:59，不到 4 分的 app 每个扣 ${m} 分。`,
@@ -128,14 +128,14 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
   $('#lZh').onclick = () => setLang('zh');
 
   function paint() {
-    const d = data, x = t(), first = d.kid.display_name.split(' ')[0];
-    document.title = lang === 'zh' ? `${d.kid.chinese_name} · 积分` : `${first} (${d.kid.chinese_name}) · Points`;
+    const d = data, x = t(), first = d.kid.display_name.split(' ')[0], cn = d.kid.chinese_name || first;   // some children have no Chinese name
+    document.title = lang === 'zh' ? `${cn} · 积分` : `${cn === first ? first : `${first} (${cn})`} · Points`;
     $('#updated').textContent = x.updated(new Date().toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
-    app.replaceChildren(mk('h1', '', x.title(first, d.kid.chinese_name)));
+    app.replaceChildren(mk('h1', '', x.title(first, cn)));
 
     // 1. this child's total
     const c0 = mk('div', 'tot');
-    const nm0 = mk('div'); nm0.append(mk('div', 'n', lang === 'zh' ? d.kid.chinese_name : first), mk('div', 'cn', x.total));
+    const nm0 = mk('div'); nm0.append(mk('div', 'n', lang === 'zh' ? cn : first), mk('div', 'cn', x.total));
     c0.append(nm0, mk('b', d.total < 0 ? 'neg' : '', String(d.total)));
     app.appendChild(c0);
 

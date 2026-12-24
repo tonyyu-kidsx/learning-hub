@@ -287,8 +287,10 @@
     const list = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'];
     return list.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || '';
   }
-  function fileName(L, ext) { return `${L.date} Joshua Daily Reading - ${L.title.replace(/[\\/:*?"<>|]/g, '')}.${ext}`; }
-  function shareText(L) { return `📖 Joshua Daily Reading — “${L.title}” — ${pretty(L.date, true)}`; }
+  const APP_NAME = KX.appById('reading').name;   // “Joshua Daily Reading”, or the other child's name
+  document.title = APP_NAME; $('#home .hero h1').textContent = APP_NAME;
+  function fileName(L, ext) { return `${L.date} ${APP_NAME} - ${L.title.replace(/[\\/:*?"<>|]/g, '')}.${ext}`; }
+  function shareText(L) { return `📖 ${APP_NAME} — “${L.title}” — ${pretty(L.date, true)}`; }
 
   function stepRead(box, L) {
     const entries = wordEntries(L);
@@ -381,7 +383,7 @@
       cam.appendChild(again);
       return;
     }
-    const st = mk('div', 'note info', 'Saving the video on this computer…'); cam.appendChild(st);
+    const st = mk('div', 'note info', 'Saving the video on this device…'); cam.appendChild(st);
     let saved;
     try { saved = await saveVideo(blob, fileName(L, ext), L); }
     catch (e) { st.className = 'note bad'; st.textContent = 'Could not save the video: ' + e.message; return; }

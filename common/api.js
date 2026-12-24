@@ -10,11 +10,11 @@
     { id: 'pinyin', name: '拼音练习', en: 'Pinyin Practice', emoji: '🔤', path: 'apps/pinyin/index.html',
       desc: '每天练拼音,自己标声调', color: '#4E9A2E', only: ['joshuagao'] },
     { id: 'rightbrain', name: '孔明右脑开发', en: 'Right-Brain Training', emoji: '🧠', path: 'apps/rightbrain/index.html',
-      desc: '小游戏:看、记、画、想象 · 每个游戏 3 分', color: '#3F6FB5', only: ['joshuagao', 'guowenyu'],
-      names: { guowenyu: '右脑开发' } },
+      desc: '小游戏:看、记、画、想象 · 每个游戏 3 分', color: '#3F6FB5', only: ['joshuagao', 'guowenyu', 'clarisse'],
+      names: { guowenyu: '右脑开发', clarisse: '右脑开发' } },
     { id: 'reading', name: 'Joshua Daily Reading', en: 'Read aloud · Words · Spelling · Questions', emoji: '📖',
       path: 'apps/reading/index.html', desc: 'One story a day: read it aloud, then 3 quizzes', color: '#B5651D',
-      only: ['joshuagao'] },
+      only: ['joshuagao', 'clarisse'], names: { clarisse: 'Clarisse Daily Reading' } },
     { id: 'cnreading', name: '孔明一二年级每日一读', en: '认字 · 朗读 · 词语 · 拼音 · 阅读理解', emoji: '📗',
       path: 'apps/cnreading/index.html', desc: '每天一篇 300 字左右的短文:认字、朗读录像、再做练习', color: '#9b3d6b',
       only: ['joshuagao'] },
@@ -37,13 +37,13 @@
     { id: 'journal', name: 'Daily Journal', en: 'Write every day · 10 points', emoji: '📔', path: 'apps/journal/index.html',
       desc: 'Write about your day · read and edit old entries', color: '#8a5cc2', only: ['joshuagao', 'jacobgao'] },
     { id: 'kmgeo', name: 'World Explorer', en: 'Geography · 12 lessons', emoji: '🌍', path: 'apps/kmgeo/index.html',
-      desc: 'Learn about our world, lesson by lesson · listen, read, then 8 quiz questions', color: '#0b7a75', only: ['joshuagao'] },
+      desc: 'Learn about our world, lesson by lesson · listen, read, then 8 quiz questions', color: '#0b7a75', only: ['joshuagao', 'clarisse'] },
     { id: 'kmexam', name: 'Kongming Exam Papers', en: 'P2 Maths · English · 高级华文', emoji: '📝', path: 'apps/kmexam/index.html',
       desc: 'Primary 2 practice papers, all multiple choice · score 92% to master a paper', color: '#2f5fb3', only: ['joshuagao'] },
     { id: 'vcall', name: 'Mummy Videocall/Chat', en: 'Video call · chat · share screen · draw', emoji: '📞', path: 'apps/vcall/index.html',
       desc: 'Call Mummy, or chat with Mummy and the group: text, voice, pictures, files, drawings · no points, never a deduction', color: '#e4572e', only: ['joshuagao', 'jacobgao', 'esther'] },
     { id: 'mathmine', name: 'Speed Math Mine', en: '+ − × ÷ · beat the clock', emoji: '⛏️', path: 'apps/mathmine/index.html',
-      desc: '4 tunnels + Match-Up a day: answer fast, dig to Diamond · 3 points each', color: '#6b4a2b', only: ['joshuagao'] },
+      desc: '4 tunnels + Match-Up a day: answer fast, dig to Diamond · 3 points each', color: '#6b4a2b', only: ['joshuagao', 'clarisse'] },
     { id: 'babastory', name: '爸爸讲故事', en: '听故事 · 逐词高亮 · 4 道选择题', emoji: '🌙', path: 'apps/babastory/index.html',
       desc: '挑一个故事听,听完答 4 道题:听完新故事 +1 · 全对 +4', color: '#1f2a4d', only: ['joshuagao', 'jacobgao', 'esther'] },
     { id: 'jlibrary', name: 'Jacob Library', en: 'Classic books · listen and read along', emoji: '📚', path: 'apps/jlibrary/index.html',
@@ -586,6 +586,9 @@
     /** Every try of a finished quiz (common/quiz.js), kept so it can be looked at again on any device. */
     quizReviewSave: async (app, lesson, data) => { const s = KX.session(); return s ? call('quiz_review_save', { p_token: s.token, p_app: app, p_lesson: lesson, p_data: data }) : false; },
     quizReview: async (app, lesson) => { const s = KX.session(); return s ? call('quiz_review_get', { p_token: s.token, p_app: app, p_lesson: lesson }) : null; },
+    // a quiz still being answered, so it opens the same on every computer and app (table quiz_progress)
+    quizProgressSave: async (app, lesson, data) => { const s = KX.session(); return s ? call('quiz_progress_save', { p_token: s.token, p_app: app, p_lesson: lesson, p_data: data }) : false; },
+    quizProgress: async (app, lesson) => { const s = KX.session(); return s ? call('quiz_progress_get', { p_token: s.token, p_app: app, p_lesson: lesson }) : null; },
 
     async points() {
       const s = KX.session(); if (!s) return { today: 0, total: 0 };

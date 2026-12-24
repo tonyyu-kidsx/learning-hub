@@ -4,6 +4,7 @@
  */
 const HUB = KX.requireApp('rightbrain');   // must be logged in to J&J Learning Space
 const APP_NAME = HUB ? `${HUB.kid.chinese_name || HUB.kid.display_name}右脑开发` : '右脑开发';
+document.title = APP_NAME;
 const qs = new URLSearchParams(location.search);
 const SPEED = qs.has('fast') ? (Number(qs.get('fast')) > 1 ? Number(qs.get('fast')) : 20) : 1;
 

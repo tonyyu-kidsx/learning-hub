@@ -167,7 +167,8 @@
     if (audio) { try { audio.pause(); } catch (e) { /* ignore */ } audio = null; }
     cancelAnimationFrame(raf); raf = 0;
   }
-  let QZ = null;     // the quiz being answered: { id, n, set, pick }, kept while the child looks back at the pages
+  let QZ = null, qpT = 0;
+  const pushQP = (id, n, d) => { clearTimeout(qpT); if (KX.quizProgressSave && !NOPTS) qpT = setTimeout(() => KX.quizProgressSave(APP, `${id}:${n}`, d).catch(() => {}), 1000); };     // the quiz being answered: { id, n, set, pick }, kept while the child looks back at the pages
   async function openPlayer(id, n, opt = {}) {
     stopAll(); const me = opening; let S;
     try { S = await load(id, n); } catch (e) { modal('<h2>This section did not load</h2><p>Check the internet connection, then try again.</p>', [['OK', 'cta', () => {}]]); return; }
@@ -376,9 +377,16 @@
     if (me !== opening) return;
     const b = bookOf(id), sec = b.sections[n - 1], R = rec(id, n); X = S; B = b; cur.b = b; tint(b);
     if (!S.q.length) return renderBook(id);
+    // the set and the answers picked are kept here and on the server, so leaving (or another computer / the other app) keeps them
+    if (!R.done && KX.quizProgress && !NOPTS && !(keep && QZ && QZ.id === id && QZ.n === n)) {
+      const d = await KX.quizProgress(APP, `${id}:${n}`).catch(() => null);
+      if (me !== opening) return;
+      if (d && d.set != null && (d.at || 0) > ((R.qp && R.qp.at) || 0)) { R.set = d.set; R.qp = d; save(); }
+    }
     show('quiz');
     const set = S.q[R.set % S.q.length];
-    if (!(keep && QZ && QZ.id === id && QZ.n === n && QZ.set === R.set)) QZ = { id, n, set: R.set, pick: [] };
+    if (!(keep && QZ && QZ.id === id && QZ.n === n && QZ.set === R.set)) QZ = { id, n, set: R.set, pick: R.qp && R.qp.set === R.set ? (R.qp.pick || []).slice() : [] };
+    const keepPicks = () => { R.qp = { set: R.set, pick: QZ ? QZ.pick.slice() : [], at: Date.now() }; save(); pushQP(id, n, R.qp); };
     const pg = i => X.p[i] - b.shift;      // printed page number
     $('#qKick').textContent = `${b.title} · ${partOf(b, sec)}`;
     $('#qTitle').textContent = sec.title;
@@ -390,7 +398,7 @@
       body.appendChild(mk('p', 'qt', q[0])); const opts = mk('div', 'opts');
       q[1].forEach((o, j) => {
         const x = mk('button', 'opt'); x.type = 'button'; x.innerHTML = `<span class="ab">${'abcd'[j]})</span><span>${esc(o)}</span>`;
-        x.onclick = () => { if (li.classList.contains('checked')) return; pick[i] = j; opts.querySelectorAll('.opt').forEach((y, k) => y.classList.toggle('sel', k === j)); paintCheck(); };
+        x.onclick = () => { if (li.classList.contains('checked')) return; pick[i] = j; opts.querySelectorAll('.opt').forEach((y, k) => y.classList.toggle('sel', k === j)); paintCheck(); keepPicks(); };
         if (pick[i] === j) x.classList.add('sel');
         opts.appendChild(x);
       });
@@ -416,6 +424,7 @@
         const os = li.querySelectorAll('.opt'); os[set[i][2]].classList.add('ans'); if (!right[i]) os[pick[i]].classList.add('bad');
       });
       const k = right.filter(Boolean).length; R.tries++; save(); QZ = null;
+      setTimeout(() => { R.qp = { set: R.set, pick: [], at: Date.now() }; save(); pushQP(id, n, R.qp); }, 0);   // the next set, everywhere
       if (k === set.length) {
         const first = !R.done; R.done = true; R.set++;
         if (first && !NOPTS) {
