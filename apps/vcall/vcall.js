@@ -26,6 +26,7 @@
     stop: '<rect x="3" y="4" width="18" height="13" rx="2"/><rect x="9" y="8" width="6" height="5" rx="1"/><path d="M8 21h8"/>',
     pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>',
     clear: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    snap: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     chat: '<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
     fx: '<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
     leave: '<path d="M3 14.5c5-4.5 13-4.5 18 0l-2.2 3-4-1.2v-3c-2-.6-3.6-.6-5.6 0v3l-4 1.2z"/>'
@@ -489,8 +490,9 @@
       er.textContent = ''; er.append(mk('span', '', L('Eraser', '橡皮擦'))); er.onclick = () => { C.color = 'erase'; paintBar(); }; er.dataset.c = 'erase'; C.ui.colors.appendChild(er); }
     C.ui.clearB = btn('', 'cb', () => { C.strokes = []; redraw(); layout(); C.sig.send({ t: 'clear', from: C.id }); });
     tb(C.ui.clearB, 'clear', L('Clear', '清除'));
+    C.ui.snapB = btn('', 'cb snap', sendDrawing); tb(C.ui.snapB, 'snap', SNAP());
     C.ui.leaveB = tb(btn('', 'cb leave', leave), 'leave', L('Leave', '离开'));
-    bar.append(C.ui.micB, C.ui.camB, C.ui.shareB, C.ui.drawB, C.ui.colors, C.ui.clearB);
+    bar.append(C.ui.micB, C.ui.camB, C.ui.shareB, C.ui.drawB, C.ui.colors, C.ui.clearB); if (KX.LIVE) bar.append(C.ui.snapB);
     if (window.KX_NATIVE && window.KX_NATIVE.effects) bar.append(tb(btn('', 'cb', openEffects), 'fx', L('Effects', '镜头效果')));
     C.ui.chatB = tb(btn('', 'cb chat', () => openCallChat()), 'chat', L('Chat', '聊天')); if (KX.LIVE) bar.append(C.ui.chatB);
     bar.append(C.ui.leaveB);
@@ -681,7 +683,7 @@
     u.board.classList.toggle('white', !sharer);
     if (sharer) { if (u.sv.srcObject !== sharer.s) { u.sv.srcObject = sharer.s; playIt(u.sv); } u.sv.hidden = false; u.top.querySelector('.ctitle').textContent = ZH ? `🖥️ ${sharer.name}正在共享屏幕` : `🖥️ ${sharer.name} ${sharer.me ? 'are' : 'is'} sharing the screen`; }
     else { u.sv.srcObject = null; u.sv.hidden = true; u.top.querySelector('.ctitle').textContent = callTitle(); }
-    u.cv.classList.toggle('active', C.draw);
+    u.cv.classList.toggle('active', C.draw); u.snapB.hidden = !(C.draw || C.strokes.length);
     u.cv.classList.toggle('erasing', C.draw && C.color === 'erase');
     C.peers.forEach(p => { if (!p.tile) { p.tile = mk('div', 'tile'); const v = mk('video'); v.autoplay = true; v.playsInline = true; p.tile.append(v, mk('div', 'nm', ''), mk('div', 'st', '')); u.tiles.appendChild(p.tile); }
       const v = p.tile.querySelector('video'), s = camStream(p); if (s && v.srcObject !== s) { v.srcObject = s; playIt(v); } paintTile(p); });
@@ -746,6 +748,29 @@
     g.globalCompositeOperation = 'source-over';
   }
   function redraw() { if (!C || !C.ui) return; const cv = C.ui.cv; cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); C.strokes.forEach(drawStroke); }
+
+  /* ---------- the drawing (with the shared screen behind it) as a picture into the chat ---------- */
+  function SNAP() { return L('Send to Mummy', '发到聊天'); }
+  function snapshot() {
+    const u = C.ui, cv = u.cv, a = area(cv.width, cv.height), video = !u.sv.hidden && u.sv.videoWidth > 0;
+    const k = Math.min(1, 1600 / Math.max(a.w, a.h)), o = mk('canvas'); o.width = Math.max(1, Math.round(a.w * k)); o.height = Math.max(1, Math.round(a.h * k));
+    const g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height);
+    if (video) g.drawImage(u.sv, 0, 0, o.width, o.height);
+    g.drawImage(cv, a.x, a.y, a.w, a.h, 0, 0, o.width, o.height);
+    return new Promise(r => o.toBlob(r, video ? 'image/jpeg' : 'image/png', 0.88));
+  }
+  async function sendDrawing() {
+    const u = C.ui, b = u.snapB; if (b.disabled) return;
+    const show = (t, ms) => { tb(b, 'snap', t); clearTimeout(b._t); if (ms) b._t = setTimeout(() => tb(b, 'snap', SNAP()), ms); };
+    if (!C.strokes.length) { show(L('Draw first', '先画一画'), 2000); return; }
+    // the children: always their own chat with Mummy; Mummy: the child in the call, or the group when both are there
+    const kids = [...C.peers.values()].map(p => String(p.id || '').replace(/-[a-z0-9]+$/, '')).filter(Boolean);
+    const thread = !ZH ? 'dm:' + C.me.username : kids.length === 1 ? 'dm:' + kids[0] : 'group';
+    b.disabled = true; show(L('Sending…', '发送中…'));
+    try { const pic = await snapshot(); if (!pic) throw new Error('no picture'); await KXChat.post(thread, pic); show(L('✓ Sent', '✓ 已发送'), 2500); }
+    catch (e) { show(L('Not sent, try again', '没发出去，再试'), 4000); }
+    b.disabled = false;
+  }
 
   function leave() {
     if (ringer) ringStop(true);

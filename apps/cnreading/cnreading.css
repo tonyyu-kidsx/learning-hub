@@ -208,3 +208,11 @@ input.spell.bad{border-color:var(--bad);background:var(--bad-l)} input.spell.ok{
 .pic figcaption{font:600 17px/1.4 var(--zh);letter-spacing:0;color:var(--muted);margin-top:6px}
 .pic figcaption a{font:12px var(--ui);color:#b3a3ad;text-decoration:none}
 .pic figcaption a:hover{text-decoration:underline}
+
+/* pinyin above the hard words */
+.word rt{font:600 14px/1.1 var(--ui);color:var(--brand);letter-spacing:0;text-align:center;user-select:none}
+.nopy .story .word rt{display:none}
+.pytoggle{margin:0 0 12px}
+/* step 1: paragraphs ticked off */
+.lookbtn{display:block;margin:0 0 18px auto;font-family:var(--ui);letter-spacing:0}
+.lookbtn:disabled{color:var(--ok);border-color:transparent;background:var(--ok-l);opacity:1}

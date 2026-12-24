@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.130011",
-    "released": "2026-12-24T13:00:11+08:00",
-    "notes": "Progress from other computers now shows in Bible, 每日一读, Jacob Comprehension, Joshua Comprehension, Exam Papers, Speed Math, Daily Reading"
+    "version": "20261224.130130",
+    "released": "2026-12-24T13:01:30+08:00",
+    "notes": "孔明每日一读换成 300 字短文、去掉 AI 朗读；视频通话的画可以一键发到聊天"
   }
 }

@@ -1,11 +1,11 @@
 'use strict';
 /* 孔明一、二年级每日一读 — one Chinese story a day, five steps in order:
- *  1. 听故事   the story is read aloud (recorded narration); each word lights up while it is spoken
+ *  1. 认字     look through the story paragraph by paragraph; hard words carry their pinyin (no narration: Dad does not want the AI voice)
  *  2. 朗读     read it aloud on camera (video saved on this Mac, ≤ 7 MB, shareable to WhatsApp — same as Joshua Daily Reading);
  *              hover a dotted word for its pinyin, a picture and the English meaning
- *  3. 词语     6 words: choose the right pinyin and the right English meaning (any mistake → whole quiz again, mixed up)
+ *  3. 词语     4 words (6 in the old book stories): choose the right pinyin and the right English meaning (any mistake → whole quiz again, mixed up)
  *  4. 拼音     type the pinyin of the 6 words with tones (any mistake → all 6 again)
- *  5. 阅读理解 6 multiple-choice questions out of 12 (any mistake → again, with other questions)
+ *  5. 阅读理解 5 multiple-choice questions out of 8 (old stories 6 out of 12) (any mistake → again, with other questions)
  * Each step earns its points once per lesson (KX.CN_READING_STEPS). */
 (function () {
   const APP = 'cnreading';
@@ -13,7 +13,6 @@
   const MAX_BYTES = 7 * 1024 * 1024;           // WhatsApp-friendly video size
   const MAX_SECONDS = 20 * 60;                 // safety stop for a forgotten recording
   const CPM_MAX = 300;                         // reading faster than this (characters a minute) means the story was not read fully
-  const HEARD_MIN = 0.85;                      // share of the narration that must be heard
 
   const session = KX.requireApp(APP);
   if (!session) return;
@@ -130,8 +129,9 @@
 
   const INDEX = window.CNREADING_INDEX || [];
   const TODAY = KX.dayKey();
-  const open = d => d <= TODAY;
-  const todayLesson = () => INDEX.find(x => x.date === TODAY) || (TODAY < START ? INDEX[0] : INDEX[INDEX.length - 1]);
+  const open = d => d <= TODAY || String(d).startsWith('extra-');
+  const DAILY = INDEX.filter(x => !x.extra), EXTRA = INDEX.filter(x => x.extra);   // extra = the long stories: reading for fun, no steps, no points
+  const todayLesson = () => DAILY.find(x => x.date === TODAY) || (TODAY < START ? DAILY[0] : DAILY[DAILY.length - 1]);
 
   function loadLesson(date) {
     if (window.__cnLessons[date]) return Promise.resolve(window.__cnLessons[date]);
@@ -146,9 +146,7 @@
 
   async function syncFromServer() {
     try {
-      // this child's own points rows (KX.parentOverview needs a parent login and always failed here), in the old shape
-      const tx = await KX.transactions(START, TODAY), me = (KX.session() || { kid: {} }).kid.username;
-      const o = { results: ((tx && tx.rows) || []).filter(r => r.kind === 'app').map(r => ({ username: me, app: r.category, day: r.day, detail: r.detail || {}, created_at: r.created_at })) };
+      const o = await KX.parentOverview(START, TODAY);
       let changed = false;
       ((o && o.results) || []).forEach(r => {
         const d = r.detail || {};
@@ -194,7 +192,7 @@
 
     const months = $('#months'); months.replaceChildren();
     const byMonth = {};
-    INDEX.forEach(x => { (byMonth[x.date.slice(0, 7)] = byMonth[x.date.slice(0, 7)] || []).push(x); });
+    DAILY.forEach(x => { (byMonth[x.date.slice(0, 7)] = byMonth[x.date.slice(0, 7)] || []).push(x); });
     Object.keys(byMonth).forEach(m => {
       const sec = mk('div', 'month');
       const [y, mo] = m.split('-').map(Number);
@@ -212,6 +210,13 @@
       });
       sec.appendChild(grid); months.appendChild(sec);
     });
+    const ex = $('#extra'); ex.replaceChildren();
+    EXTRA.forEach(x => {
+      const b = mk('button', 'daybtn'); b.type = 'button';
+      b.append(mk('span', 'd', `${x.chars} 个字`), mk('span', 't zh', `${x.emoji || ''} ${x.title}`));
+      b.onclick = () => openLesson(x.date);
+      ex.appendChild(b);
+    });
   }
   function stepDots(date) {
     const w = mk('div', 'stepdots');
@@ -226,6 +231,14 @@
     let L;
     try { L = await loadLesson(date); } catch (e) { alert('对不起，这个故事打不开。'); return; }
     stopEverything();
+    if (date.startsWith('extra-')) {
+      cur = null;
+      $('#home').hidden = true; $('#lesson').hidden = false;
+      $('#lTitle').textContent = `${L.emoji || ''} ${L.title}`; $('#lMeta').textContent = `选读 · ${L.chars} 个字`;
+      $('#steps').replaceChildren();
+      const body = $('#stepBody'); body.replaceChildren(mk('p', 'muted', '这是选读的长故事，想看就看，没有练习，也不加分。'), pyToggle(body), storyArticle(L));
+      window.scrollTo(0, 0); return;
+    }
     cur = { L, step: step || (STEPS.find(s => !done(date, s.id)) || STEPS[0]).id };
     $('#home').hidden = true; $('#lesson').hidden = false;
     $('#lTitle').textContent = `${L.emoji || ''} ${L.title}`;
@@ -247,7 +260,7 @@
   function renderStep() {
     renderSteps();
     const body = $('#stepBody'); body.replaceChildren();
-    ({ listen: stepListen, read: stepRead, vocab: stepVocab, pinyin: stepPinyin, comp: stepComp })[cur.step](body, cur.L);
+    ({ listen: stepLook, read: stepRead, vocab: stepVocab, pinyin: stepPinyin, comp: stepComp })[cur.step](body, cur.L);
     window.scrollTo(0, 0);
   }
   function nextStep() {
@@ -290,97 +303,39 @@
     L.paras.forEach((p, i) => { art.appendChild(render(p, i)); if (at[i]) art.appendChild(figure(at[i])); });
   }
 
-  /* ================= step 1: listen ================= */
-  let player = null;   // { audio, raf }
-  function tokensInto(el, tok, timed) {
-    tok.forEach(([text, ms]) => {
-      const s = mk('span', 'tok', text);
-      if (ms >= 0) { s.dataset.t = ms; timed.push({ el: s, t: ms }); }
-      el.appendChild(s);
-    });
+  /* ================= pinyin above the hard words: on / off ================= */
+  const PYKEY = KX.key('cnreading-py');
+  function pyToggle(root) {
+    const on = () => KX.ls.get(PYKEY, true) !== false;
+    const b = btn('', 'ghost small pytoggle', () => { KX.ls.set(PYKEY, !on()); draw(); });
+    const draw = () => { root.classList.toggle('nopy', !on()); b.textContent = on() ? '拼音：开' : '拼音：关'; b.setAttribute('aria-pressed', String(on())); };
+    draw(); return b;
   }
-  function stepListen(box, L) {
-    box.appendChild(mk('p', 'muted', '先听老师讲故事。正在读的词会亮起来，眼睛跟着看。点一下任何一个词，就从那里开始听。把故事听完，就能得分。'));
-    const audio = new Audio(); audio.preload = 'auto'; audio.src = L.audio + '?v=' + L.ms;   // new recording = new length = no stale cached audio
-    const timed = [];
+  function storyArticle(L) {
+    const entries = wordEntries(L);
     const art = mk('article', 'article zh story');
-    const h = mk('h2', 'story-title'); tokensInto(h, L.title_tok, timed); art.appendChild(h);
-    if (L.source) art.appendChild(mk('div', 'src small muted', L.source));
-    addParas(art, L, p => { const el = mk('p'); tokensInto(el, p.tok, timed); return el; });
+    art.appendChild(mk('h2', 'story-title', L.title));
+    addParas(art, L, p => { const el = mk('p'); el.appendChild(wrapText(p.tok.map(t => t[0]).join(''), entries)); return el; });
+    attachPopups(art, entries);
+    return art;
+  }
 
-    const bar = mk('div', 'player');
-    const play = btn('▶ 播放', 'big', () => { if (audio.paused) audio.play().catch(() => note.replaceChildren(mk('div', 'note bad', '声音放不出来，请再点一次 ▶。'))); else audio.pause(); });
-    const back = btn('⟲ 5 秒', 'ghost small', () => { audio.currentTime = Math.max(0, audio.currentTime - 5); });
-    back.title = '往回 5 秒';
-    const seek = mk('input', 'seek'); seek.type = 'range'; seek.min = 0; seek.max = 1000; seek.value = 0; seek.setAttribute('aria-label', '故事进度');
-    const time = mk('span', 'ptime', '0:00 / ' + mmss(L.ms / 1000));
-    const speeds = mk('div', 'speeds');
-    [[0.8, '🐢 慢一点'], [1, '正常']].forEach(([r, label]) => {
-      const b = btn(label, 'ghost small' + (r === 1 ? ' on' : ''), () => { audio.playbackRate = r; speeds.querySelectorAll('.btn').forEach(x => x.classList.toggle('on', x === b)); });
-      speeds.appendChild(b);
+  /* ================= step 1: look at the words, one paragraph after another ================= */
+  function stepLook(box, L) {
+    const p = prog(L.date), was = done(L.date, 'listen');
+    box.append(mk('p', 'muted', '先自己看一遍。难的字上面有拼音，点一下还能看意思。每看懂一段，就点“会读了”。'), pyToggle(box));
+    const art = storyArticle(L); art.classList.add('look'); box.appendChild(art);
+    if (was) { const n = mk('div', 'note ok', '✓ 这一步已经完成了。 '); n.appendChild(btn('下一步：朗读 ▶', 'green small', nextStep)); art.before(n); return; }
+    const paras = [...art.querySelectorAll('p')];
+    // short paragraphs (dialogue) go together: a tick for about every 50 characters
+    const groups = []; let g = [], c = 0;
+    paras.forEach((el, i) => { g.push(el); c += hanzi(L.paras[i].tok.map(t => t[0]).join('')); if (c >= 50 || i === paras.length - 1) { groups.push(g); g = []; c = 0; } });
+    const seen = new Set((p.look || []).filter(k => k < groups.length));
+    groups.forEach((gr, k) => {
+      const b = btn('', 'ghost small lookbtn', () => { seen.add(k); p.look = [...seen]; save(); draw(); if (seen.size === groups.length && !done(L.date, 'listen')) celebrate(box, L, award(L, 'listen'), '字都认识啦！'); });
+      const draw = () => { const ok = seen.has(k); b.textContent = ok ? '✓ 会读了' : '会读了'; b.disabled = ok; gr.forEach(x => x.classList.toggle('known', ok)); };
+      gr[gr.length - 1].after(b); draw();
     });
-    bar.append(play, back, seek, time, speeds);
-    const note = mk('div');
-    box.append(bar, note, art);
-    if (done(L.date, 'listen')) {
-      const n = mk('div', 'note ok', '✓ 这个故事你已经听完了。可以再听一遍，也可以去下一步。');
-      n.appendChild(document.createTextNode(' ')); n.appendChild(btn('下一步：朗读 ▶', 'green small', nextStep));
-      note.appendChild(n);
-    }
-
-    const heard = new Set();
-    let lastIdx = -1, lastSec = -1;
-    const find = ms => { let lo = 0, hi = timed.length - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (timed[m].t <= ms) { r = m; lo = m + 1; } else hi = m - 1; } return r; };
-    function paint() {
-      const ms = audio.currentTime * 1000;
-      const i = find(ms);
-      if (i !== lastIdx) {
-        const a = Math.min(i, lastIdx), b = Math.max(i, lastIdx);
-        for (let k = Math.max(0, a); k <= b && k < timed.length; k++) {
-          timed[k].el.classList.toggle('past', k < i);
-          timed[k].el.classList.toggle('now', k === i);
-        }
-        if (lastIdx > i) for (let k = i + 1; k <= lastIdx; k++) timed[k].el.classList.remove('past', 'now');
-        lastIdx = i;
-        if (i >= 0 && !audio.paused) {
-          const r = timed[i].el.getBoundingClientRect();
-          if (r.top < 90 || r.bottom > window.innerHeight - 70) timed[i].el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        }
-      }
-      if (audio.duration) {
-        if (!seek.dragging) seek.value = Math.round(audio.currentTime / audio.duration * 1000);
-        time.textContent = `${mmss(audio.currentTime)} / ${mmss(audio.duration)}`;
-      }
-      const sec = Math.floor(audio.currentTime);
-      if (!audio.paused && !audio.seeking && sec !== lastSec) { heard.add(sec); lastSec = sec; }
-      player.raf = requestAnimationFrame(paint);
-    }
-    player = { audio, raf: requestAnimationFrame(paint) };
-    audio.onplay = () => { play.textContent = '⏸ 暂停'; };
-    audio.onpause = () => { play.textContent = '▶ 继续'; };
-    audio.onerror = () => { note.replaceChildren(mk('div', 'note bad', '故事的声音打不开。请检查网络，或者请爸爸妈妈帮忙。')); };
-    seek.oninput = () => { seek.dragging = true; if (audio.duration) audio.currentTime = seek.value / 1000 * audio.duration; };
-    seek.onchange = () => { seek.dragging = false; };
-    art.addEventListener('click', ev => {
-      let el = ev.target.closest('.tok'); if (!el) return;
-      while (el && el.dataset.t == null) el = el.nextElementSibling;
-      if (!el) return;
-      audio.currentTime = (+el.dataset.t) / 1000 + 0.001;
-      if (audio.paused) audio.play().catch(() => {});
-    });
-    audio.onended = () => {
-      play.textContent = '▶ 再听一遍';
-      const total = Math.max(1, Math.floor(audio.duration || L.ms / 1000));
-      const share = heard.size / total;
-      if (done(L.date, 'listen')) return;
-      if (share >= HEARD_MIN) {
-        const pts = award(L, 'listen', { seconds: total });
-        celebrate(box, L, pts, '故事听完啦！');
-      } else {
-        note.replaceChildren(mk('div', 'note bad', `你只听了故事的 ${Math.round(share * 100)}%。请从头到尾听完整个故事，就能得分。`));
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    };
   }
 
   /* ================= words: dotted words with a pop-up ================= */
@@ -400,7 +355,8 @@
       frag.appendChild(document.createTextNode(text.slice(last, m.index)));
       const i = forms.find(f => f[0] === m[0])[1];
       const e = entries[i];
-      const s = mk('span', 'word' + (e.vocab ? ' v' : ''), m[0]);
+      const s = mk('span', 'word' + (e.vocab ? ' v' : ''));
+      const rb = mk('ruby', '', m[0]); rb.appendChild(mk('rt', '', pyShow(e.py))); s.appendChild(rb);
       s.tabIndex = 0; s.dataset.i = i; s.setAttribute('role', 'button');
       s.setAttribute('aria-label', `${m[0]}：看拼音和意思`);
       frag.appendChild(s);
@@ -479,7 +435,6 @@
   function stopEverything() {
     hidePop();
     KXVoice.stop();
-    if (player) { cancelAnimationFrame(player.raf); try { player.audio.pause(); player.audio.removeAttribute('src'); player.audio.load(); } catch (e) { /* ignore */ } player = null; }
     if (rec) {
       try { if (rec.recorder && rec.recorder.state !== 'inactive') { rec.recorder.onstop = null; rec.recorder.stop(); } } catch (e) { /* ignore */ }
       if (rec.stream) rec.stream.getTracks().forEach(t => t.stop());
@@ -500,16 +455,12 @@
   function shareText(L) { return `📗 孔明一二年级每日一读 —《${L.title}》— ${pretty(L.date, true)}`; }
 
   function stepRead(box, L) {
-    const entries = wordEntries(L);
     const minSec = Math.round(L.chars / CPM_MAX * 60);
     const grid = mk('div', 'readgrid');
-    const art = mk('article', 'article zh story');
-    art.appendChild(mk('h2', 'story-title', L.title));
-    addParas(art, L, p => { const el = mk('p'); el.appendChild(wrapText(p.tok.map(t => t[0]).join(''), entries)); return el; });
-    attachPopups(art, entries);
+    const art = storyArticle(L);
     const cam = mk('aside', 'cam');
     grid.append(art, cam);
-    box.appendChild(mk('p', 'muted', '自己大声把整个故事读一遍。有点点下划线的词比较难 —— 把鼠标移到上面，可以看拼音、图片和英文意思，还可以听一听。粗体的是今天要学的 6 个词。'));
+    box.append(mk('p', 'muted', '大声把故事读一遍，读错了没关系，接着读。难的字上面有拼音，点一下还能看意思。'), pyToggle(box));
     box.appendChild(grid);
     const p = prog(L.date).read;
     renderCam(cam, L, minSec, p && p.path ? p : null);
@@ -663,7 +614,7 @@
   /* ================= step 3: words — pinyin + English ================= */
   function stepVocab(box, L) {
     const p = prog(L.date);
-    box.appendChild(mk('p', 'muted', '今天的 6 个词：给每个词选出正确的拼音和英文意思。全部做对才能得分；有一个不对，就要把整套题打乱再做一遍。'));
+    box.appendChild(mk('p', 'muted', `今天的 ${L.vocab.length} 个词：给每个词选出正确的拼音和英文意思。全部做对才能得分；有一个不对，就要把整套题打乱再做一遍。`));
     const list = mk('div', 'vgrid'); box.appendChild(list);
     const bar = mk('div', 'bar'); box.appendChild(bar);
     function build() {
@@ -685,7 +636,7 @@
         bar.replaceChildren(mk('span', 'score', `做对 ${right} / ${qs.length} 个词`));
         if (right === qs.length) {
           const pts = award(L, 'vocab', { correct: right, total: qs.length, tries: p.vocabTries });
-          celebrate(box, L, pts, p.vocabTries === 1 ? '6 个词第一次就全对！' : '6 个词全对了！');
+          celebrate(box, L, pts, p.vocabTries === 1 ? '词语第一次就全对！' : '词语全对了！');
         } else {
           bar.appendChild(btn('↻ 再做一遍', 'big', () => { build(); window.scrollTo(0, 0); }));
           bar.appendChild(mk('span', 'muted small', '先看看红色的地方，再做一遍。题目会打乱。'));
@@ -712,7 +663,7 @@
   /* ================= step 4: pinyin practice ================= */
   function stepPinyin(box, L) {
     const p = prog(L.date);
-    box.appendChild(mk('p', 'muted', '给今天的 6 个词写拼音：先打字母（v = ü），再点蓝色的字母，选声调。6 个词都要写对；有一个不对，就把 6 个词再写一遍。'));
+    box.appendChild(mk('p', 'muted', `给今天的 ${L.vocab.length} 个词写拼音：先打字母（v = ü），再点蓝色的字母，选声调。全部都要写对；有一个不对，就再写一遍。`));
     const card = mk('div', 'pycard'); box.appendChild(card);
     let order, results, i, st, sel;
     function round() { order = shuffle(L.vocab); results = []; i = 0; show(); }
@@ -758,7 +709,7 @@
         sel = null;
         syls.forEach((s, k) => { ins[k].disabled = true; ins[k].classList.add(st.graded[k] === 'correct' ? 'good' : 'bad'); hints[k].textContent = st.graded[k] === 'correct' ? '✔' : s.display; hints[k].className = 'hint show'; drawTiles(k); });
         drawPicker();
-        if (ok) { fb.textContent = `✔ ${['太棒了！', '答对啦！', '真厉害！', '完美！'][Math.floor(Math.random() * 4)]}  ${pyShow(v.py)}`; fb.className = 'fb good'; say(v.word); }
+        if (ok) { fb.textContent = `✔ ${['太棒了！', '答对啦！', '真厉害！', '完美！'][Math.floor(Math.random() * 4)]}  ${pyShow(v.py)}`; fb.className = 'fb good'; }
         else { fb.textContent = `✘ ${[...new Set(st.graded.filter(g => g !== 'correct').map(g => P.MSG[g]))].join('；')}　正确：${pyShow(v.py)}`; fb.className = 'fb bad'; }
         act.textContent = i + 1 < order.length ? '下一个 ▶' : '看结果 ▶';
         act.focus();
@@ -811,9 +762,9 @@
       card.appendChild(list);
       if (right === order.length) {
         const pts = award(L, 'pinyin', { correct: right, total: order.length, tries: p.pinyinTries });
-        celebrate(box, L, pts, p.pinyinTries === 1 ? '6 个拼音第一次就全对！' : '6 个拼音全对了！');
+        celebrate(box, L, pts, p.pinyinTries === 1 ? '拼音第一次就全对！' : '拼音全对了！');
       } else {
-        card.appendChild(mk('p', 'muted', `写对 ${right} / ${order.length} 个。看看上面的正确拼音，再把 6 个词写一遍。`));
+        card.appendChild(mk('p', 'muted', `写对 ${right} / ${order.length} 个。看看上面的正确拼音，再写一遍。`));
         const again = btn('↻ 再写一遍', 'big', () => { round(); window.scrollTo(0, 0); }); card.appendChild(again);
       }
     }
@@ -822,9 +773,10 @@
 
   /* ================= step 5: reading comprehension ================= */
   function stepComp(box, L) {
+    const ASK = L.mcq.length < 12 ? 5 : 6;
     const p = prog(L.date);
     p.seen = p.seen || {};
-    box.appendChild(mk('p', 'muted', '回答 6 个问题。全部答对才能得分；有一个不对，就会换一些新的问题再做一遍。'));
+    box.appendChild(mk('p', 'muted', `回答 ${ASK} 个问题。全部答对才能得分；有一个不对，就会换一些新的问题再做一遍。`));
     const rd = btn('📖 再看看故事', 'ghost small', () => toggleStory()); box.appendChild(rd);
     const story = mk('div', 'article zh story'); story.hidden = true; story.style.margin = '12px 0';
     addParas(story, L, t => mk('p', '', t.tok.map(x => x[0]).join(''))); box.appendChild(story);
@@ -836,7 +788,7 @@
       // least-seen questions first, never exactly the same set twice in a row
       const idx = L.mcq.map((_, k) => k);
       const order = shuffle(idx).sort((a, b) => (p.seen[a] || 0) - (p.seen[b] || 0) || (lastSet.includes(a) - lastSet.includes(b)));
-      const set = order.slice(0, 6);
+      const set = order.slice(0, ASK);
       set.forEach(k => { p.seen[k] = (p.seen[k] || 0) + 1; }); save();
       lastSet = set;
       return set;

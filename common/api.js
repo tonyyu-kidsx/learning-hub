@@ -15,8 +15,8 @@
     { id: 'reading', name: 'Joshua Daily Reading', en: 'Read aloud · Words · Spelling · Questions', emoji: '📖',
       path: 'apps/reading/index.html', desc: 'One story a day: read it aloud, then 3 quizzes', color: '#B5651D',
       only: ['joshuagao'] },
-    { id: 'cnreading', name: '孔明一二年级每日一读', en: '听故事 · 朗读 · 词语 · 拼音 · 阅读理解', emoji: '📗',
-      path: 'apps/cnreading/index.html', desc: '每天一个中文故事:先听,再读,再做 3 个练习', color: '#9b3d6b',
+    { id: 'cnreading', name: '孔明一二年级每日一读', en: '认字 · 朗读 · 词语 · 拼音 · 阅读理解', emoji: '📗',
+      path: 'apps/cnreading/index.html', desc: '每天一篇 300 字左右的短文:认字、朗读录像、再做练习', color: '#9b3d6b',
       only: ['joshuagao'] },
     { id: 'joshcomp', name: 'Joshua Comprehension', en: 'Read · 6 choose + 2 write', emoji: '📖', path: 'apps/joshcomp/index.html',
       desc: 'One story a day: read it, then answer 8 questions (2 in your own words)', color: '#d9682b', only: ['joshuagao'] },
@@ -58,7 +58,7 @@
   ];
   /** Steps of a 孔明一二年级每日一读 lesson and the points each earns (once per lesson). */
   const CN_READING_STEPS = [
-    { id: 'listen', zh: '听故事', emoji: '🎧', points: 2 }, { id: 'read', zh: '朗读', emoji: '🎥', points: 5 },
+    { id: 'listen', zh: '认字', emoji: '👀', points: 2 }, { id: 'read', zh: '朗读', emoji: '🎥', points: 5 },
     { id: 'vocab', zh: '词语', emoji: '🔤', points: 6 }, { id: 'pinyin', zh: '拼音', emoji: '✏️', points: 6 },
     { id: 'comp', zh: '阅读理解', emoji: '🤔', points: 6 },
   ];

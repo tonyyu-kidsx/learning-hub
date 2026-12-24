@@ -232,6 +232,7 @@
     };
     I.viewing = () => seen(I) ? cur : null;
     I.open = t => { if (!opt.lock && st && st.threads.some(x => x.thread === t)) open(t); else if (!st) opt.thread = t; };
+    I.refresh = t => { if (st && t === cur) load(true); };
     I.wake = () => { if (st && seen(I)) { th(cur).read = 0; read(); } };
     I.close = () => { closed = true; stopVoice(); if (rec && rec.stop) rec.stop(false); live.delete(I); I.root.remove(); };
     log.appendChild(mk('p', 'kxc-empty', L('Loading…', '加载中…')));
@@ -240,5 +241,10 @@
   }
   addEventListener('kx:chat', e => live.forEach(i => i.state(e.detail)));
   document.addEventListener('visibilitychange', () => live.forEach(i => i.wake()));
-  window.KXChat = { mount, viewing: () => [...live].map(i => i.viewing()).filter(Boolean) };
+  /** Send one picture to a chat from outside the chat box (the call's drawing). Shows at once in an open chat; resolves when it has arrived. */
+  async function post(thread, blob) {
+    const r = await KX.chatFn({ action: 'send', thread, uid: uuid(), kind: 'draw', seconds: 0, name: '', file: blob });
+    KXNav.chatSignal(r.to); live.forEach(i => i.refresh(thread));
+  }
+  window.KXChat = { mount, post, errText, viewing: () => [...live].map(i => i.viewing()).filter(Boolean) };
 })();
