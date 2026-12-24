@@ -101,10 +101,10 @@
   function home() {
     guard = null; scrollTo(0, 0);
     const d = today(), P = plan(d), pts = setPts(d), nextNo = (P.find(x => !stepDone(d, x.no)) || {}).no;
-    const need = KX.appNeed ? KX.appNeed(APP, d) : NEED, miss = KX.appMiss ? KX.appMiss(APP, d) : -10;
+    const need = KX.appNeed ? KX.appNeed(APP, d) : NEED;
     root.innerHTML = `<header class="hero"><div><h1>Jacob SSP S3-S4 Studies</h1><p class="muted">Secondary 3 & 4 G2 · 2027 SEAB syllabus · today's set: every subject, about 40 minutes</p></div>
       <div class="kpis"><div class="kpi"><b>${pts}/40</b><span>points today</span></div><div class="kpi"><b>${P.filter(x => stepDone(d, x.no)).length}/10</b><span>steps done</span></div></div></header>
-      <section class="card dset"><div class="row"><h2 class="sp">📋 Today's set</h2><span class="pill ${pts >= need ? 'ok' : 'warn'}">${pts >= need ? `✓ ${need}+ reached — no deduction tonight` : `Get ${need}+ points by 23:59 or lose ${-miss}`}</span></div>
+      <section class="card dset"><div class="row"><h2 class="sp">📋 Today's set</h2><span class="pill ${pts >= need ? 'ok' : 'warn'}">${pts >= need ? `✓ ${need}+ reached — no deduction tonight` : `Get ${need}+ points by 23:59 · under 20 loses 30, 20–24 loses 15`}</span></div>
       <p class="muted small">Do the steps in order. Each step: read a short part of the notes, then answer the questions (press “Check ✓” after each). All right → +${STEP_PTS}. Any mistake → a few new questions until all are right.</p>
       <div class="meter big"><i style="width:${pts / 40 * 100}%"></i><b style="left:${need / 40 * 100}%" title="${need} points"></b></div>
       <ol class="dsteps" id="dsteps"></ol></section>

@@ -65,12 +65,13 @@
   function award(L, stepId, extra = {}) {
     const st = STEPS.find(s => s.id === stepId);
     if (done(L.date, stepId)) return 0;
+    const pts = Math.min(st.points, KX.capLeft(APP));   // daily limit
     prog(L.date)[stepId] = Object.assign({ done: true, at: Date.now() }, extra);
     save();
-    KX.submit(APP, { points: st.points, correct: extra.correct || 0, total: extra.total || 0,
+    KX.submit(APP, { points: pts, correct: extra.correct || 0, total: extra.total || 0,
       detail: { date: L.date, title: L.title, category: L.category, step: stepId, stepName: st.en, tries: extra.tries || 1,
                 minutes: extra.seconds ? Math.round(extra.seconds / 6) / 10 : undefined } });
-    return st.points;
+    return pts;
   }
 
   /* ================= home ================= */
@@ -91,7 +92,7 @@
       if (t.dek) mid.appendChild(mk('p', 'dek', t.dek));
       mid.appendChild(stepDots(t.date));
       const n = STEPS.filter(s => done(t.date, s.id)).length;
-      card.append(mid, btn(n === 0 ? 'Start ▶' : n < STEPS.length ? 'Continue ▶' : 'Done ✓ Open', 'big', () => openLesson(t.date)));
+      card.append(mid, btn(n === 0 ? 'Start ▶' : n < STEPS.length ? 'Continue ▶' : 'Done ✓ See my answers', 'big', () => openLesson(t.date)));
       tc.appendChild(card);
     } else tc.appendChild(mk('div', 'card', 'No articles found.'));
 
@@ -130,7 +131,7 @@
     let L;
     try { L = await loadLesson(date); } catch (e) { alert('Sorry, this article could not be opened.'); return; }
     stopEverything();
-    cur = { L, step: step || (STEPS.find(s => !done(date, s.id)) || STEPS[0]).id };
+    cur = { L, step: step || (STEPS.find(s => !done(date, s.id)) || { id: 'comp' }).id };
     $('#home').hidden = true; $('#lesson').hidden = false;
     $('#lTitle').textContent = L.title;
     $('#lMeta').textContent = `${pretty(L.date, true)} · ${icon(L.category)} ${L.category} · ${L.words} words`;
@@ -161,7 +162,7 @@
   }
   function celebrate(box, L, points, text) {
     const c = mk('div', 'celebrate');
-    c.append(mk('div', 'big', points ? '🎉' : '👍'), mk('h2', '', text), mk('div', 'score', points ? `+${points} points` : 'Points for this step were already counted.'));
+    c.append(mk('div', 'big', points ? '🎉' : '👍'), mk('h2', '', text), mk('div', 'score', points ? `+${points} points` : 'No more points here today — you already have them, or you reached the most points for one day.'));
     const last = STEPS[STEPS.length - 1].id === cur.step;
     const row = mk('div', 'row'); row.style.justifyContent = 'center'; row.style.marginTop = '12px';
     row.appendChild(btn(last ? 'Back to all articles' : `Next: ${STEPS[STEPS.findIndex(s => s.id === cur.step) + 1].en} ▶`, 'big green', nextStep));
@@ -320,11 +321,12 @@
     // 2 multiple-choice ones: 6 + 2 = 8. If the AI is not available, all 8 are multiple choice.
     const text = { title: L.title, level: `Secondary school (age 15-16, Singapore), ${L.category || ''} article`, passage: L.paragraphs.join('\n\n') };
     const wait = mk('p', 'muted', '⏳ Getting your questions ready…'); qbox.appendChild(wait);
-    const open = p.quiz ? (p.openQs || []) : await KXQuiz.openFor(p, save, openOpts(L));
+    const open = p.quiz || done(L.date, 'comp') ? (p.openQs || []) : await KXQuiz.openFor(p, save, openOpts(L));
     wait.remove();
     const nOpen = Math.min(2, open.length);
-    intro.textContent = `Answer 8 questions${nOpen ? ' — 6 to choose and 2 to write a short answer (key words are fine; the AI checks the meaning)' : ''}. Press “Check ✓” on each one to see at once if it is right. When all are checked: each wrong choice question gives you 2 new ones${nOpen ? ', each wrong written question 1 new one' : ''}, until all are right.`;
+    if (!done(L.date, 'comp')) intro.textContent = `Answer 8 questions${nOpen ? ' — 6 to choose and 2 to write a short answer (key words are fine; the AI checks the meaning)' : ''}. Press “Check ✓” on each one to see at once if it is right. When all are checked: each wrong choice question gives you 2 new ones${nOpen ? ', each wrong written question 1 new one' : ''}, until all are right.`;
     KXQuiz.mount(qbox, {
+      id: { app: 'jcomp', lesson: L.date, done: done(L.date, 'comp') },
       st: p, save, mcq: L.mcq, open, first: { mcq: 8 - nOpen, open: nOpen }, minWords: 3,
       text, lang: 'en',
       onPass: r => {
@@ -341,4 +343,5 @@
   const want = new URLSearchParams(location.search).get('d');
   if (want && INDEX.some(x => x.date === want) && open(want)) openLesson(want); else renderHome();
   syncFromServer();
+  KXQuiz.backfill('jcomp', S.lessons, save);
 })();

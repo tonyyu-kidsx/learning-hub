@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.112207",
-    "released": "2026-12-24T11:22:07+08:00",
-    "notes": "绘本讲故事: 38 new books with their original narration (45 in all)"
+    "version": "20261224.115212",
+    "released": "2026-12-24T11:52:12+08:00",
+    "notes": "Finished quizzes open with every try and answer; SSP two-level deduction; daily point limits; deduction rules shown in Jacob's apps"
   }
 }

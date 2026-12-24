@@ -6,11 +6,11 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261224.112207';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261224.115212';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
-  const APP_EN = { jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
+  const APP_EN = { horrible: 'Horrible Science', jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
 
   const css = `
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
@@ -211,6 +211,8 @@
   .kxn-sum .sep{background:#e3e9f3}
   .kxn-phone{background:#eef4ff;color:#1b3a7a;border-bottom-color:#d3e2fb;font-size:12.5px}
   .kxn-phone.now{font-size:13px;padding:6px 12px}
+  .kxn-rule{all:initial;display:block;box-sizing:border-box;text-align:center;padding:6px 12px;background:#fff4e5;color:#7a3e00;border-bottom:1px solid #f3d9b4;font:500 13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;position:relative;z-index:37}
+  .kxn-rule b{font-weight:700}.kxn-rule.ok{background:#e9f7ee;color:#1f6b33;border-bottom-color:#c4e6cf}
   @media (max-width:1180px){.kxn-brand span{display:none}}
   .kxn-dl{font-size:12.5px!important;color:#1f6feb!important}
   @media (max-width:1040px){.kxn-prog .l,.kxn-pts .l,.kxn-tot .l,.kxn-stk .l,.kxn-home span,.kxn-dl span{display:none!important}}
@@ -243,7 +245,7 @@
   /** 孔明's apps get the "Block Base" pixel look (common/blocks.css). Apps that already have their own pixel style keep it. */
   function blockTheme() {
     const s = KX.session(); if (!s || (KX.THEMES || {})[s.kid.username] !== 'blocks') return;
-    if (!/\/apps\//.test(location.pathname) || /\/apps\/(pinyin|mathmine|blockdrop|vcall|babastory|jlibrary)\//.test(location.pathname)) return;   // 爸爸讲故事 keeps its own storybook look
+    if (!/\/apps\//.test(location.pathname) || /\/apps\/(pinyin|mathmine|blockdrop|vcall|babastory|jlibrary|horrible)\//.test(location.pathname)) return;   // 爸爸讲故事 keeps its own storybook look
     document.documentElement.classList.add('kx-blocks');
     const add = (href, media) => { const l = mk('link'); l.rel = 'stylesheet'; l.href = href; if (media) { l.media = 'print'; l.onload = () => { l.media = 'all'; }; } document.head.appendChild(l); };
     add(ROOT + 'common/blocks.css?v=' + WEB_VER);
@@ -271,7 +273,7 @@
   // Updates are web-only now: the Mac app is a wrapper, so there is never a Mac download to offer.
   function updateBanner() { const old = document.querySelector('.kxu'); if (old) old.remove(); }
 
-  const trainer = () => { const s = KX.session(); return !!s && (KX.THEMES || {})[s.kid.username] === 'trainer' && !/\/apps\/(vcall|babastory|jlibrary)\//.test(location.pathname); };   // the video call and 爸爸讲故事 keep their own look
+  const trainer = () => { const s = KX.session(); return !!s && (KX.THEMES || {})[s.kid.username] === 'trainer' && !/\/apps\/(vcall|babastory|jlibrary|horrible)\//.test(location.pathname); };   // the video call and 爸爸讲故事 keep their own look
   /* small line icons for the top bar */
   const IC = {
     home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
@@ -344,7 +346,7 @@
       inner.appendChild(updBtn());
     }
     bar.replaceChildren(inner);
-    paintPhone();
+    paintPhone(); paintRule(KX.cachedStatus());
     if (lastProg && !KX.isHost()) paintSum(lastProg);
     if (s && !KX.isHost()) refreshPoints();
     if (s) { vcWatch(); vcRingListen(); }
@@ -553,9 +555,24 @@
     if (lastPts != null && st.today > lastPts && !flying) bump(ptsBtn);
     lastPts = st.today; lastTot = st.total; lastStreak = st.streak || 0;
     totBtn.classList.toggle('neg', st.total < 0);
-    lastProg = st; paintProg(st); paintSum(st);
+    lastProg = st; paintProg(st); paintSum(st); paintRule(st);
     stkN.textContent = String(lastStreak); stkBtn.classList.toggle('on', lastStreak > 0);
     stkBtn.title = `Streak: ${lastStreak} day${lastStreak === 1 ? '' : 's'} in a row with 40+ points` + (st.streak_today ? ' (today counts already!)' : st.streak_need ? ` — ${Math.max(0, st.streak_need - (st.streak_pts || 0))} more points today to keep it going` : '');
+  }
+  /** 雅格: every app page says what is lost tonight when the app is not done, and how many points it has so far. */
+  let ruleEl = null;
+  function paintRule(st) {
+    const s = KX.session(), here = location.pathname, g = new URLSearchParams(location.search).get('g');
+    const app = s && s.kid.username === 'jacobgao' && KX.APPS.find(a => { const [f, q] = a.path.split('?'); return here.includes('/' + f.replace('index.html', '')) && (!q || q === 'g=' + g); });
+    if (!bar || !app || KX.isOptional(app.id)) { if (ruleEl) { ruleEl.remove(); ruleEl = null; } return; }
+    const a = st && (st.apps || []).find(x => x.app === app.id), pts = a ? a.points || 0 : null, need = KX.appNeed(app.id), user = s.kid.username;
+    const rule = app.id === 'jg2' ? 'under 20 points → −30 · 20 to 24 points → −15 · 25 or more → no deduction' : `under ${need} points today → ${String(KX.appMiss(app.id, undefined, user)).replace('-', '−')}`;
+    const cap = KX.RULES.from1224.cap[app.id];
+    if (!ruleEl || !ruleEl.isConnected) { ruleEl = mk('div', 'kxn-rule'); ruleEl.setAttribute('role', 'note'); }
+    ruleEl.classList.toggle('ok', pts != null && pts >= need);
+    ruleEl.replaceChildren(mk('b', '', pts != null && pts >= need ? '✓ Safe tonight' : '⚠️ Deduction at 23:59'), ` ${rule}${cap ? ` · most points a day: ${cap}` : ''}`);
+    if (pts != null) ruleEl.append(' · ', mk('b', '', `so far today: ${pts}`));
+    const after = sumEl && sumEl.isConnected ? sumEl : phone && phone.isConnected ? phone : bar; if (after.nextSibling !== ruleEl) after.after(ruleEl);
   }
   /** Strip under the top bar: today's points from Mum and Dad, and how yesterday went. */
   let sumEl = null;
@@ -721,7 +738,7 @@
     if (r.app === 'reading') return [d.stepName, d.title && `“${d.title}”`, d.date].filter(Boolean).join(' · ');
     if (r.app === 'jg2') return d.summary || '';
     if (r.app === 'kmgeo') return d.summary || '';
-    if (r.app === 'babastory' || r.app === 'jlibrary') return d.summary || '';
+    if (r.app === 'babastory' || r.app === 'jlibrary' || r.app === 'horrible') return d.summary || '';
     if (r.app === 'joshcomp') return [d.stepName, d.title && `“${d.title}”`, d.tries > 1 ? `${d.tries} tries` : '', d.date].filter(Boolean).join(' · ');
     if (r.app === 'kmexam') return d.summary || '';
     if (r.app === 'gridteen' || r.app === 'dropkid') return d.summary || '';

@@ -95,7 +95,7 @@
       mid.appendChild(mk('h2', '', t.title));
       mid.appendChild(stepDots(t.date));
       const n = STEPS.filter(s => done(t.date, s.id)).length;
-      card.append(mid, btn(n === 0 ? 'Start ▶' : n < STEPS.length ? 'Continue ▶' : 'Done ✓ Open', 'big', () => openLesson(t.date)));
+      card.append(mid, btn(n === 0 ? 'Start ▶' : n < STEPS.length ? 'Continue ▶' : 'Done ✓ See my answers', 'big', () => openLesson(t.date)));
       tc.appendChild(card);
     } else tc.appendChild(mk('div', 'card', 'No lessons found.'));
 
@@ -133,7 +133,7 @@
     let L;
     try { L = await loadLesson(date); } catch (e) { alert('Sorry, this lesson could not be opened.'); return; }
     stopEverything();
-    cur = { L, step: step || (STEPS.find(s => !done(date, s.id)) || STEPS[0]).id };
+    cur = { L, step: step || (STEPS.find(s => !done(date, s.id)) || { id: 'comp' }).id };
     $('#home').hidden = true; $('#lesson').hidden = false;
     $('#lTitle').textContent = L.title;
     $('#lMeta').textContent = `${pretty(L.date, true)} · ${(GENRE[L.genre] || ['', L.genre])[1]} · Level GE ${L.level.toFixed(1)}`;
@@ -591,7 +591,7 @@
     const wait = mk('p', 'muted', 'Getting your questions ready…'); box.appendChild(wait);
     const aiOn = Array.isArray(L.open) && L.open.length > 0 && await KX.aiReady();
     wait.remove();
-    box.appendChild(mk('p', 'muted', aiOn ? 'Answer 6 questions: choose the answer for 4 and write 2 in your own words (key words are enough). Press “Check ✓” on each one to see at once if it is right. Each wrong choice question gives 2 new ones and each wrong written one gives 1 new one on your retry list.' : 'Answer 4 questions. Press “Check ✓” on each one to see at once if it is right. Each wrong one gives 2 new questions on your retry list.'));
+    if (!done(L.date, 'comp')) box.appendChild(mk('p', 'muted', aiOn ? 'Answer 6 questions: choose the answer for 4 and write 2 in your own words (key words are enough). Press “Check ✓” on each one to see at once if it is right. Each wrong choice question gives 2 new ones and each wrong written one gives 1 new one on your retry list.' : 'Answer 4 questions. Press “Check ✓” on each one to see at once if it is right. Each wrong one gives 2 new questions on your retry list.'));
     const rd = btn('📖 Look at the story again', 'ghost small', () => toggle()); box.appendChild(rd);
     const story = (() => { const d = mk('div', 'article'); L.paragraphs.forEach(t => d.appendChild(mk('p', '', t))); return d; })(); story.hidden = true; story.style.margin = '12px 0'; box.appendChild(story);
     const toggle = () => { story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 Look at the story again' : 'Hide the story'; };
@@ -599,6 +599,7 @@
     // Shared quiz (common/quiz.js): a Check button on every question, a model sentence for written answers, and a
     // retry list of 2 new choice questions per wrong one and 1 new written question per wrong one — never repeating the list just done.
     KXQuiz.mount(qbox, {
+      id: { app: 'reading', lesson: L.date, done: done(L.date, 'comp'), open: L.open || [] },
       st: p, save, mcq: L.mcq, open: aiOn ? (L.open || []) : [], first: aiOn ? { mcq: 4, open: 2 } : { mcq: 4, open: 0 },
       text: { title: L.title, level: `US grade ${L.level}`, passage: L.paragraphs.join('\n\n') }, lang: 'en',
       onPass: r => {
@@ -615,5 +616,6 @@
   const want = new URLSearchParams(location.search).get('d');
   if (want && byDateOpen(want)) openLesson(want); else renderHome();
   syncFromServer();
+  KXQuiz.backfill('reading', S.lessons, save);
   function byDateOpen(d) { return INDEX.some(x => x.date === d) && open(d); }
 })();

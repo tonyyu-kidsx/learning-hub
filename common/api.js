@@ -48,6 +48,8 @@
       desc: '挑一个故事听,听完答 4 道题:听完新故事 +1 · 全对 +4', color: '#1f2a4d', only: ['joshuagao', 'jacobgao', 'esther'] },
     { id: 'jlibrary', name: 'Jacob Library', en: 'Classic books · listen and read along', emoji: '📚', path: 'apps/jlibrary/index.html',
       desc: '7 classic books in sections of up to 50 minutes · +2 points for each section finished', color: '#4a5568', only: ['jacobgao', 'esther'] },
+    { id: 'horrible', name: 'Horrible Science', en: 'Read along with the audiobook · 5 questions', emoji: '🧪', path: 'apps/horrible/index.html',
+      desc: 'One section a day from the contents page · listen and read along, then get all 5 questions right for 6 points · under 6 points a day loses 2', color: '#2d6a1f', only: ['joshuagao', 'jacobgao'] },
   ];
   /** Steps of a Daily Reading lesson and the points each earns (once per lesson). */
   const READING_STEPS = [
@@ -61,18 +63,20 @@
     { id: 'comp', zh: '阅读理解', emoji: '🤔', points: 6 },
   ];
   /** Steps of a Jacob Daily Comprehension lesson and the points each earns (once per lesson). */
-  const JCOMP_STEPS = [{ id: 'read', en: 'Read', points: 2 }, { id: 'comp', en: 'Comprehension', points: 8 }];
+  const JCOMP_STEPS = [{ id: 'read', en: 'Read', points: 1 }, { id: 'comp', en: 'Comprehension', points: 8 }];
   const JOSHCOMP_STEPS = [{ id: 'read', en: 'Read', points: 2 }, { id: 'comp', en: 'Questions', points: 8 }];
   /** Steps of a Jacob Daily Bible chapter and the points each earns (once per chapter). */
   /** Daily Focus Training (雅格): 20 points a day. Under 4 points in a day = −10 (not −2). */
   const FOCUS_STEPS = [{ id: 'pray', en: 'Prayer', points: 2 }, { id: 'games', en: 'Focus games', points: 5 }, { id: 'listen', en: 'Listen & answer', points: 5 },
     { id: 'deep', en: 'Deep dive', points: 3 }, { id: 'write', en: 'Think & write', points: 5 }];
-  const BIBLE_STEPS = [{ id: 'pray', en: 'Prayer', points: 2 }, { id: 'read', en: 'Read', points: 3 }, { id: 'comp', en: 'Questions', points: 8 }];
+  const BIBLE_STEPS = [{ id: 'pray', en: 'Prayer', points: 1 }, { id: 'read', en: 'Read', points: 2 }, { id: 'comp', en: 'Questions', points: 5 }];
   /** Points rules (the database applies them: supabase/update_4_points.sql). */
   const RULES = {
     start: '2026-12-22', starMin: 4, starBonus: 20, missed: -2,
     missedBy: { focus: -10, jcomp: -10, jg2: -10 },                                         // apps that lose more than 2 when not done
     from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 25 }, missedBy: { focus: -15, jg2: -10 }, missedKid: { joshuagao: -3 } },   // rules from 23 Dec 2026
+    from1224: { day: '2026-12-24', jg2: { full: 20, low: -30, miss: -15 }, cap: { rbteen: 17, bible: 8, jcomp: 9 } },   // from 24 Dec 2026: SSP 20–24 points −15, under 20 −30; most points a day per app (supabase update_28)
+    horrible: { from: '2026-12-25', need: 6, missed: -2 },   // Horrible Science: 6 a day or −2, for both boys (no −3 for Joshua); mirrors supabase update_26
     starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
     finishedNeed: { kmgeo: 12, kmexam: 36 },                          // apps that can be finished (then they stop counting)
     streak: [[3, 10], [7, 30], [14, 50], [30, 100]], streakEvery: [30, 100],      // streak rewards (days in a row with 40+ points)
@@ -82,9 +86,10 @@
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
       '🏁 Finished apps (all 12 World Explorer lessons, or all 36 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
-      '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. Daily Focus Training under 10 points → −15. SSP S3-S4 Studies under 25 points → −10.',
+      '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. Daily Focus Training under 10 points → −15. SSP S3-S4 Studies: 20–24 points → −15, under 20 points → −30.',
       '🧱 Falling-block games (Gravity Grid, Rainbow Block Drop) are a free bonus: clear all 3 levels for +4. Never a deduction, and not part of the Star Day count.',
-      '🎯 SSP S3-S4 Studies: one set a day, 10 steps in a fixed order (every subject, shuffled daily). Each step = short notes + questions; all right (retries count) → +4, up to 40. Get 25+ or lose 10.',
+      '🎯 SSP S3-S4 Studies: one set a day, 10 steps in a fixed order (every subject, shuffled daily). Each step = short notes + questions; all right (retries count) → +4, up to 40. Get 25 or more; 20–24 loses 15, under 20 loses 30.',
+      '🔝 Most points a day for Jacob: Right-Brain Training 17 · Daily Bible 8 · Daily Comprehension 9.',
       '🎯 Daily Focus Training pays points only for a finished quiz with every answer right (retries count). Reading alone earns nothing.',
       '🔥 Streak: every day with 40 or more points (from apps and Parent rewards, minus Parent deductions) keeps your streak going. Miss 40 and it starts again. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
@@ -201,9 +206,9 @@
     return days.length >= need ? days.sort().pop() : null;
   }
   /** Day rules per app: optional (never docked), points needed, points lost. Mirrors supabase update_16. */
-  const isOptional = (app, d = dayKey()) => app === 'vcall' || app === 'babastory' || app === 'jlibrary' || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
-  const appNeed = (app, d = dayKey()) => (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
-  const appMiss = (app, d = dayKey(), user) => { const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
+  const isOptional = (app, d = dayKey()) => app === 'vcall' || app === 'babastory' || app === 'jlibrary' || (app === 'horrible' && d < RULES.horrible.from) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
+  const appNeed = (app, d = dayKey()) => app === 'horrible' ? RULES.horrible.need : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
+  const appMiss = (app, d = dayKey(), user, points = 0) => { if (app === 'horrible') return RULES.horrible.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
     return m === RULES.missed && d >= RULES.from1223.day && RULES.from1223.missedKid[user] ? RULES.from1223.missedKid[user] : m; };   // Joshua: −3 from 23 Dec 2026
   function demoSettle(db, k) {
     db.ledger = db.ledger || []; db.settled = db.settled || {}; db.journal = db.journal || [];
@@ -217,7 +222,7 @@
       const sk = `${k.username}:${d}`; if (db.settled[sk]) continue;
       const act = k.apps.filter(a => { const f = demoFinished(db, k, a); return (!f || f >= d) && !isOptional(a, d); });
       if (act.length) {
-        act.forEach(a => { if (pts(d, a) < appNeed(a, d)) add({ day: d, kind: 'penalty', category: a, points: appMiss(a, d, k.username), note: `Not done (under ${appNeed(a, d)} points)`, detail: { points: pts(d, a), need: appNeed(a, d) }, sys_key: `pen:${sk}:${a}` }); });
+        act.forEach(a => { if (pts(d, a) < appNeed(a, d)) add({ day: d, kind: 'penalty', category: a, points: appMiss(a, d, k.username, pts(d, a)), note: `Not done (under ${appNeed(a, d)} points)`, detail: { points: pts(d, a), need: appNeed(a, d) }, sys_key: `pen:${sk}:${a}` }); });
         const have = act.filter(a => pts(d, a) >= RULES.starMin).length, need = Math.ceil(act.length * starPct(k.username) / 100);
         if (have >= need) {
           add({ day: d, kind: 'bonus', category: 'starday', points: RULES.starBonus, note: 'Star Day', detail: { have, need, apps: act.length }, sys_key: `bonus:${sk}` });
@@ -331,6 +336,8 @@
       const db = demoDb(); const u = db.sessions[p_token];
       const k = db.kids.find(x => x.username === u); return k ? pub(k) : null;
     },
+    quiz_review_save(a) { const db = demoDb(), u = db.sessions[a.p_token]; db.reviews = db.reviews || {}; const k = `${u}|${a.p_app}|${a.p_lesson}`; if (!db.reviews[k]) { db.reviews[k] = a.p_data; ls.set(DEMO, db); } return true; },
+    quiz_review_get(a) { const db = demoDb(); return (db.reviews || {})[`${db.sessions[a.p_token]}|${a.p_app}|${a.p_lesson}`] || null; },
     kid_submit(a) {
       const db = demoDb(); const u = db.sessions[a.p_token];
       if (!u) throw new Error('not logged in');
@@ -548,8 +555,16 @@
     },
 
     /** Record a result. Saved to an outbox first, so nothing is lost when offline. */
+    /** Points this app can still give today (Infinity = no daily limit). The server applies the same limit. */
+    capLeft(app) {
+      const cap = RULES.from1224.cap[app], s = KX.session(), day = dayKey(); if (!cap || !s || day < RULES.from1224.day) return Infinity;
+      const c = KX.cachedStatus(), a = c && c.day === day && (c.apps || []).find(x => x.app === app), m = ls.get('kx-cap:' + s.kid.username, {});
+      return Math.max(0, cap - Math.max(a ? a.points : 0, m.day === day && m[app] || 0));
+    },
     async submit(app, { points, correct = 0, total = 0, detail = {} }) {
       const s = KX.session(); if (!s) return false;
+      const left = KX.capLeft(app);
+      if (left !== Infinity) { points = Math.min(points, left); const k = 'kx-cap:' + s.kid.username; ls.set(k, Object.assign({}, ls.get(k, {}).day === dayKey() ? ls.get(k, {}) : {}, { day: dayKey(), [app]: RULES.from1224.cap[app] - left + points })); }
       const item = { p_token: s.token, p_app: app, p_day: dayKey(), p_points: Math.max(0, Math.round(points)),
                      p_correct: correct, p_total: total, p_detail: detail, p_client_id: uid() };
       const box = ls.get(OUTBOX, []); box.push(item); ls.set(OUTBOX, box);
@@ -567,6 +582,10 @@
       return true;
     },
     pending: () => ls.get(OUTBOX, []).length,
+
+    /** Every try of a finished quiz (common/quiz.js), kept so it can be looked at again on any device. */
+    quizReviewSave: async (app, lesson, data) => { const s = KX.session(); return s ? call('quiz_review_save', { p_token: s.token, p_app: app, p_lesson: lesson, p_data: data }) : false; },
+    quizReview: async (app, lesson) => { const s = KX.session(); return s ? call('quiz_review_get', { p_token: s.token, p_app: app, p_lesson: lesson }) : null; },
 
     async points() {
       const s = KX.session(); if (!s) return { today: 0, total: 0 };
@@ -771,7 +790,7 @@
     switch (app) {
       case 'pinyin': return Number(st.count) > 0 ? Number(st.count) : 20;                 // 1 point per word, 20 words by default
       case 'rightbrain': return 3 * (Array.isArray(st.games) && st.games.length ? st.games.length : 7);
-      case 'rbteen': return 3 * 7;
+      case 'rbteen': return RULES.from1224.cap.rbteen;   // 7 games × 3, at most 17 a day
       case 'reading': return sum(READING_STEPS);
       case 'cnreading': return sum(CN_READING_STEPS);
       case 'jcomp': return sum(JCOMP_STEPS);
@@ -785,6 +804,7 @@
       case 'focus': return FOCUS_STEPS.reduce((t, s) => t + s.points, 0);
       case 'kmexam': return 10;
       case 'kmgeo': return 10;
+      case 'horrible': return 6;   // one section heard + all 5 questions right
       case 'babastory': return 5;   // one new episode: heard +1, all 4 questions right +4
       case 'jg2': return 40;   // today's set: 10 steps × 4
       default: return 10;

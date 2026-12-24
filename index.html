@@ -318,6 +318,7 @@
     kmgeo: { g: 'linear-gradient(135deg,#6fd6c4,#0b7a75)', s: 'rgba(11,122,117,.6)', c: '#0b7a75' },
     jlibrary: { g: 'linear-gradient(135deg,#6db3f2,#1f63c4)', s: 'rgba(31,99,196,.6)', c: '#1f63c4' },
     babastory: { g: 'linear-gradient(135deg,#3a4a85,#141b33)', s: 'rgba(20,27,51,.6)', c: '#1f2a4d' },
+    horrible: { g: 'linear-gradient(135deg,#7bc043,#2d6a1f)', s: 'rgba(45,106,31,.6)', c: '#2d6a1f' },
     kmexam: { g: 'linear-gradient(135deg,#7fb2ff,#2f5fb3)', s: 'rgba(47,95,179,.6)', c: '#2f5fb3' },
     gridteen: { g: 'linear-gradient(135deg,#5ee7ff,#6b4bff)', s: 'rgba(59,47,143,.6)', c: '#3b2f8f' },
     dropkid: { g: 'linear-gradient(135deg,#ffb347,#ff5fa2)', s: 'rgba(224,69,127,.6)', c: '#e0457f' },
@@ -416,9 +417,10 @@
   function atRisk(id, pts) {
     const c = KX.cachedStatus(); const a = c && (c.apps || []).find(x => x.app === id);
     if ((a && a.done) || KX.isOptional(id) || (pts || 0) >= KX.appNeed(id)) return 0;
-    return Math.abs(a && a.miss != null ? a.miss : KX.appMiss(id));
+    return Math.abs(id === 'jg2' ? KX.appMiss(id, undefined, undefined, pts) : a && a.miss != null ? a.miss : KX.appMiss(id));
   }
   const riskText = (id, pts) => { const n = atRisk(id, pts), need = KX.appNeed(id); if (!n) return '';
+    if (id === 'jg2') return `⚠️ Get 25+ points today (${pts || 0} so far) — at 23:59, under 20 loses 30 points, 20–24 loses 15`;
     if (need > KX.RULES.starMin) return `⚠️ Get ${need}+ points today (${pts || 0} so far) — under ${need} you lose ${n} points at 23:59`;
     return pts ? `⚠️ ${need - pts} more point${need - pts > 1 ? 's' : ''} needed today — or lose ${n} points at 23:59`
                : `⚠️ Not done today — you will lose ${n} points at 23:59`; };
@@ -430,6 +432,7 @@
     cnreading: ['Bamboo', '#7cb342', '📗'], mathmine: ['Iron ore', '#9aa3ad', '⛏️'], dropkid: ['Rainbow gem', '#e0457f', '🌈'],
     kmexam: ['Gold', '#f2b632', '📝'], kmgeo: ['Grass', '#5fa83a', '🌍'], joshcomp: ['Crystal', '#2ec4c4', '📖'], journal: ['Paper', '#e8dcc0', '📔'],
     babastory: ['Night sky', '#2b3a6b', '🌙'],
+    horrible: ['Slime green', '#3f7f24', '🧪'],
   };
   const matOf = id => MATS[id] || ['Stone', '#8b8f98', '⭐'];
   // pixel texture: an 8×8 grid of slightly different shades of one colour (made here, not copied)

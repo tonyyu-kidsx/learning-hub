@@ -92,7 +92,7 @@
       if (t.blurb) mid.appendChild(mk('p', 'dek', t.blurb));
       mid.appendChild(stepDots(t.date));
       const n = STEPS.filter(s => done(t.date, s.id)).length;
-      card.append(mid, btn(n === 0 ? 'Start ▶' : n < STEPS.length ? 'Continue ▶' : 'Done ✓ Open', 'big', () => openLesson(t.date)));
+      card.append(mid, btn(n === 0 ? 'Start ▶' : n < STEPS.length ? 'Continue ▶' : 'Done ✓ See my answers', 'big', () => openLesson(t.date)));
       tc.appendChild(card);
     } else tc.appendChild(mk('div', 'card', 'No stories found.'));
 
@@ -131,7 +131,7 @@
     let L;
     try { L = await loadLesson(date); } catch (e) { alert('Sorry, this story could not be opened.'); return; }
     stopEverything();
-    cur = { L, step: step || (STEPS.find(s => !done(date, s.id)) || STEPS[0]).id };
+    cur = { L, step: step || (STEPS.find(s => !done(date, s.id)) || { id: 'comp' }).id };
     $('#home').hidden = true; $('#lesson').hidden = false;
     $('#lTitle').textContent = L.title;
     $('#lMeta').textContent = `${pretty(L.date, true)} · ${icon(L.category)} ${L.category} · Level ${Number(L.level).toFixed(1)} · ${L.words} words`;
@@ -322,7 +322,7 @@
   }
   function stepComp(box, L) {
     const p = prog(L.date);
-    box.appendChild(mk('p', 'muted', 'Answer 8 questions: choose the answer for 6, and write your own answer for 2 (a few key words are enough). Press “Check ✓” on each one to see at once if it is right. When all are checked, each wrong choice question gives 2 new ones and each wrong written question gives 1 new one on your retry list.'));
+    if (!done(L.date, 'comp')) box.appendChild(mk('p', 'muted', 'Answer 8 questions: choose the answer for 6, and write your own answer for 2 (a few key words are enough). Press “Check ✓” on each one to see at once if it is right. When all are checked, each wrong choice question gives 2 new ones and each wrong written question gives 1 new one on your retry list.'));
     const rd = btn('📖 Look at the story again', 'ghost small', () => toggle()); box.appendChild(rd);
     const story = storyView(L, false); story.hidden = true; story.style.margin = '12px 0'; box.appendChild(story);
     const toggle = () => { story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 Look at the story again' : 'Hide the story'; };
@@ -330,6 +330,7 @@
     // Shared quiz (common/quiz.js): a Check button on every question, a model sentence for written answers, and a
     // retry list of 2 new choice questions per wrong one and 1 new written question per wrong one — never repeating the list just done.
     KXQuiz.mount(qbox, {
+      id: { app: 'joshcomp', lesson: L.date, done: done(L.date, 'comp') },
       st: p, save, mcq: L.mcq, open: L.open || [], first: { mcq: 6, open: 2 },
       text: { title: L.title, level: `US grade ${L.level} (Singapore Primary 3)`, passage: L.paragraphs.join('\n\n') }, lang: 'en',
       onPass: r => {
@@ -346,4 +347,5 @@
   const want = new URLSearchParams(location.search).get('d');
   if (want && INDEX.some(x => x.date === want) && open(want)) openLesson(want); else renderHome();
   syncFromServer();
+  KXQuiz.backfill('joshcomp', S.lessons, save);
 })();

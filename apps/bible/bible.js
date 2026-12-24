@@ -64,12 +64,13 @@
   function award(L, stepId, extra = {}) {
     const st = STEPS.find(s => s.id === stepId);
     if (done(L.date, stepId)) return 0;
+    const pts = Math.min(st.points, KX.capLeft(APP));   // daily limit
     prog(L.date)[stepId] = Object.assign({ done: true, at: Date.now() }, extra);
     save();
-    KX.submit(APP, { points: st.points, correct: extra.correct || 0, total: extra.total || 0,
+    KX.submit(APP, { points: pts, correct: extra.correct || 0, total: extra.total || 0,
       detail: { date: L.date, title: L.ref, ref: L.ref, step: stepId, stepName: st.en, tries: extra.tries || 1,
                 minutes: extra.seconds ? Math.round(extra.seconds / 6) / 10 : undefined } });
-    return st.points;
+    return pts;
   }
 
   /* ================= home ================= */
@@ -160,7 +161,7 @@
   }
   function celebrate(box, L, points, text) {
     const c = mk('div', 'celebrate');
-    c.append(mk('div', 'big', points ? '🎉' : '👍'), mk('h2', '', text), mk('div', 'score', points ? `+${points} points` : 'Points for this step were already counted.'));
+    c.append(mk('div', 'big', points ? '🎉' : '👍'), mk('h2', '', text), mk('div', 'score', points ? `+${points} points` : 'No more points here today — you already have them, or you reached the most points for one day.'));
     const last = STEPS[STEPS.length - 1].id === cur.step;
     const row = mk('div', 'row'); row.style.justifyContent = 'center'; row.style.marginTop = '12px';
     row.appendChild(btn(last ? 'Back to all chapters' : `Next: ${STEPS[STEPS.findIndex(s => s.id === cur.step) + 1].en} ▶`, 'big green', nextStep));
@@ -340,8 +341,9 @@
     const open = fresh ? await KXQuiz.openFor(p, save, openOpts(L)) : (p.openQs || []);
     wait.remove();
     const nOpen = Math.min(1, open.length);
-    intro.textContent = `Answer 8 questions about today’s chapter${nOpen ? ': 7 to choose and 1 to write in your own words (key words are fine — the AI checks the meaning)' : ''}. Press “Check ✓” on each one. When all are checked, every wrong one gives you new questions on a retry list, until all are right.`;
+    if (!done(L.date, 'comp')) intro.textContent = `Answer 8 questions about today’s chapter${nOpen ? ': 7 to choose and 1 to write in your own words (key words are fine — the AI checks the meaning)' : ''}. Press “Check ✓” on each one. When all are checked, every wrong one gives you new questions on a retry list, until all are right.`;
     KXQuiz.mount(qbox, {
+      id: { app: 'bible', lesson: L.date, done: done(L.date, 'comp') },
       st: p, save, mcq: L.mcq, open, first: { mcq: 8 - nOpen, open: nOpen }, minWords: 3,
       text: { title: L.ref, level, passage }, lang: 'en',
       onPass: r => {
@@ -358,4 +360,5 @@
   const want = new URLSearchParams(location.search).get('d');
   if (want && INDEX.some(x => x.date === want) && open(want)) openLesson(want); else renderHome();
   syncFromServer();
+  KXQuiz.backfill('bible', S.lessons, save);
 })();

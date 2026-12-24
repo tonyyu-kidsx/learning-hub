@@ -368,18 +368,19 @@
       try { this.inst && this.inst.stop && this.inst.stop(); } catch (e) { console.error(e); }
       if (this.L) this.L.save();
       this.record(status, Math.round(this.real * SPEED / 1000));
-      if (status === 'done') { this.sessionPts += PTS; this.reward(() => (quit ? this.finish() : this.next())); }
+      if (status === 'done') { this.sessionPts += this.got; this.reward(() => (quit ? this.finish() : this.next())); }
       else if (quit) this.finish(); else this.next();
     },
     record(status, sec) {
       const g = GAMES[this.i], d = today();
       d.games[g.id] = { status, sec, level: St.levels[g.id] || 1, summary: this.score || '', at: Date.now() };
+      this.got = status === 'done' ? Math.min(PTS, KX.capLeft(APP)) : 0; d.games[g.id].pts = this.got;   // at most 17 points a day
       save();
-      if (status === 'done') KX.submit(APP, { points: PTS, correct: 1, total: 1, detail: { game: g.name, level: St.levels[g.id] || 1, minutes: Math.round(sec / 60), summary: this.score || '' } });
+      if (status === 'done') KX.submit(APP, { points: this.got, correct: 1, total: 1, detail: { game: g.name, level: St.levels[g.id] || 1, minutes: Math.round(sec / 60), summary: this.score || '' } });
     },
     reward(then) {
       const g = GAMES[this.i];
-      const ov = mk('div', 'overlay', `<div class="card reward"><div class="ie">⭐</div><h2>${g.name} done!</h2><div class="plus">+${PTS} points</div><p class="small">${this.score || ''}</p><button class="big-btn" id="oN">Next ▶</button></div>`);
+      const ov = mk('div', 'overlay', `<div class="card reward"><div class="ie">⭐</div><h2>${g.name} done!</h2><div class="plus">${this.got ? `+${this.got} points` : "Daily limit reached — no more points today"}</div><p class="small">${this.score || ''}</p><button class="big-btn" id="oN">Next ▶</button></div>`);
       document.body.appendChild(ov); good(); setTimeout(() => beep(1175, 0.12), 120);
       const go = () => { if (!ov.isConnected) return; ov.remove(); then(); };
       $('#oN', ov).onclick = go; $('#oN', ov).focus(); setTimeout(go, 4000);
@@ -404,7 +405,7 @@
     const rank = avg < 3 ? 'Beginner' : avg < 5 ? 'Developing' : avg < 7 ? 'Skilled' : avg < 9 ? 'Advanced' : avg < 11 ? 'Expert' : 'Master';
     $('#home').innerHTML = `<div class="home">
       <h1>🧠 雅格右脑开发</h1>
-      <p class="sub">Right-brain training · ${TOTAL_MIN} minutes a day · memory, speed, visualisation and focus.<br><b>Every finished game = ⭐ ${PTS} points.</b> Each game gets harder as you improve.</p>
+      <p class="sub">Right-brain training · ${TOTAL_MIN} minutes a day · memory, speed, visualisation and focus.<br><b>Every finished game = ⭐ ${PTS} points, up to ${KX.dailyMax(APP)} a day.</b> Each game gets harder as you improve.</p>
       ${SPEED > 1 ? `<div class="fast">⚡ Fast test mode: games are ${SPEED}× shorter</div>` : ''}
       <div class="stats"><div class="stat"><b>🔥 ${streak()}</b><span>day streak</span></div><div class="stat"><b>${avg.toFixed(1)}</b><span>average level · ${rank}</span></div>
         <div class="stat"><b>${Object.values(St.days).filter(x => x.finished).length}</b><span>days completed</span></div></div>
@@ -419,7 +420,7 @@
       <details class="notes"><summary>How the levels work</summary><ul>
         <li>Every game starts at level 1. Two right answers in a row move you up a level; two wrong answers in a row move you down. Your level is saved, so tomorrow starts where you finished.</li>
         <li>Flash Memory: more digits, shorter flashes. Schulte Table: bigger grids, tighter targets, then numbers and letters mixed. N-Back: from 1-back up to 4-back, faster. Mental Rotation: bigger shapes, less time. Flash Anzan: more and longer numbers, flashed faster. Block Path: longer paths, then backwards.</li>
-        <li>A game counts as finished when its timer runs out (⏸ pauses the timer). Skipped games earn no points. Playing again earns points again.</li></ul></details>
+        <li>A game counts as finished when its timer runs out (⏸ pauses the timer). Skipped games earn no points. Playing again earns points again, up to ${KX.dailyMax(APP)} points a day.</li></ul></details>
     </div>`;
     $('#again').onclick = () => { const t = today(); t.games = {}; t.finished = false; save(); R.start(0); };
     const c = $('#cont'); if (c) c.onclick = () => R.start(nextI);
@@ -430,8 +431,8 @@
     const d = today();
     const done = GAMES.filter(g => d.games[g.id] && d.games[g.id].status === 'done');
     $('#results').innerHTML = `<div class="home"><div class="ie">${d.finished ? '🏆' : '🌱'}</div><h1>${d.finished ? 'Training complete!' : 'That\'s all for now'}</h1>
-      <div class="ptsbig">+${fresh ? R.sessionPts : done.length * PTS} <small>points ${fresh ? 'this session' : 'today'}</small></div>
-      <div class="plan">${GAMES.map(g => { const r = d.games[g.id]; return `<div class="pi" style="--c:${g.color}"><span class="pe">${g.emoji}</span><div class="pb"><b>${g.name}</b><span>${r && r.summary ? r.summary : !r ? 'Not played' : r.status === 'skipped' ? 'Skipped' : ''}</span></div><div class="ps">${!r ? '⬜' : r.status === 'done' ? `✅ +${PTS}` : '⏭'}</div></div>`; }).join('')}</div>
+      <div class="ptsbig">+${fresh ? R.sessionPts : done.reduce((t, g) => t + (d.games[g.id].pts != null ? d.games[g.id].pts : PTS), 0)} <small>points ${fresh ? 'this session' : 'today'}</small></div>
+      <div class="plan">${GAMES.map(g => { const r = d.games[g.id]; return `<div class="pi" style="--c:${g.color}"><span class="pe">${g.emoji}</span><div class="pb"><b>${g.name}</b><span>${r && r.summary ? r.summary : !r ? 'Not played' : r.status === 'skipped' ? 'Skipped' : ''}</span></div><div class="ps">${!r ? '⬜' : r.status === 'done' ? `✅ +${r.pts != null ? r.pts : PTS}` : '⏭'}</div></div>`; }).join('')}</div>
       <button class="big-btn" id="hm">🏠 Back</button></div>`;
     $('#hm').onclick = home;
   }

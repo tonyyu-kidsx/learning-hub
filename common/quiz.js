@@ -13,6 +13,8 @@
  *
  *  KXQuiz.mount(box, { st, save, mcq, open, first: { mcq, open }, text: { title, level, passage }, minWords, onPass, lang })
  *    st: an object kept by the app (saved with save()); the quiz keeps its state in st.quiz.
+ *    id: { app, lesson, done, open } — once passed (or done on another device) the quiz opens as a REVIEW of every try:
+ *      question, which try, what was picked, right or wrong, the right answer. Kept in st.quiz.hist and in table quiz_reviews.
  *    onPass({ tries, firstRight, firstTotal, checkedBy }) is called once when a list is all right. */
 (function () {
   const css = `
@@ -24,7 +26,19 @@
   .kxq-round{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;background:#eef1ff;color:#3b4aa0;margin-bottom:6px}
   .kxq-sum{margin-top:14px;padding:14px;border-radius:14px;background:#fff8e1;border:1px solid #f1dc94;font-weight:600}
   .kxq-sum.ok{background:#e6f6ea;border-color:#9fd8ae}
-  .kxq-new{font-size:11px;font-weight:800;color:#7a5200;background:#ffe9a8;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}`;
+  .kxq-new{font-size:11px;font-weight:800;color:#7a5200;background:#ffe9a8;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+  .kxr-top{padding:14px 16px;border-radius:14px;background:#eef4ff;border:1px solid #cfdefa;color:#1d2f55;font-weight:600;line-height:1.5}
+  .kxr-top b{display:block;font-size:17px}
+  .kxr-f{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .kxr-f button{font:inherit;font-size:14px;font-weight:700;border:1px solid #c7d3ea;background:#fff;color:#33456e;border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer}
+  .kxr-f button[aria-pressed=true]{background:#2f62d9;border-color:#2f62d9;color:#fff}
+  .kxr-h{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:22px 0 8px;font-size:17px;font-weight:800;color:#1d2f55}
+  .kxr-h span{font-size:13px;border-radius:999px;padding:3px 10px;background:#fdeaea;color:#a12f2f}.kxr-h span.ok{background:#e6f6ea;color:#1f6b33}
+  .kxr-try{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;margin-bottom:6px;background:#fdeaea;color:#a12f2f}
+  .kxr-try.ok{background:#e6f6ea;color:#1f6b33}.kxr-try.na{background:#eceff5;color:#4a5672}
+  .kxr-tag{margin-left:auto;padding-left:8px;font-size:12px;font-weight:800;white-space:nowrap}
+  .kxr-me{margin-top:8px;padding:8px 12px;border-radius:8px;background:#f4f6fb;color:#1d2f55;white-space:pre-wrap;overflow-wrap:anywhere}
+  .kxr-me b{display:block;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#5a6785;margin-bottom:2px}`;
   let styled = false;
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const btn = (label, cls, fn) => { const b = mk('button', 'btn ' + (cls || ''), label); b.type = 'button'; if (fn) b.onclick = fn; return b; };
@@ -61,6 +75,7 @@
       } catch (e) { return []; }
     }
     function newRound(items) {
+      if (st.quiz.list) (st.quiz.hist = st.quiz.hist || []).push({ r: st.quiz.round, list: st.quiz.list, ans: st.quiz.ans, res: st.quiz.res });   // keep this try for the review
       st.quiz.round = (st.quiz.round || 0) + 1;
       st.quiz.list = items.map(it => it.t === 'm' ? { t: 'm', k: it.k, order: shuffle(mcqAt(it.k).options.map((_, j) => j)) } : { t: 'o', k: it.k });
       st.quiz.ans = {}; st.quiz.res = {};
@@ -175,7 +190,7 @@
       if (right === n) {
         box2.textContent = `✓ All ${n} right${q.round > 1 ? ` (after ${q.round - 1} retr${q.round > 2 ? 'ies' : 'y'})` : ' on the first try'}!`;
         bar.appendChild(box2);
-        if (!q.passed) { q.passed = true; save(); opt.onPass({ tries: q.tries, firstRight: q.firstRight, firstTotal: q.firstTotal, checkedBy: q.checkedBy || 'none' }); }
+        if (!q.passed) { q.passed = true; save(); upload(st, save, opt.id); opt.onPass({ tries: q.tries, firstRight: q.firstRight, firstTotal: q.firstTotal, checkedBy: q.checkedBy || 'none' }); }
         return;
       }
       const wm = q.list.filter((it, i) => it.t === 'm' && !q.res[i].ok).length, wo = q.list.filter((it, i) => it.t === 'o' && !q.res[i].ok).length;
@@ -185,10 +200,80 @@
       bar.appendChild(btn('↻ Start my retry list', 'big', () => { q.counted = false; retry(); }));
     }
 
-    if (!st.quiz || !st.quiz.list || !st.quiz.list.length) start();
-    render();
+    // ---- review: every try of a finished quiz ----
+    function review() {
+      list.replaceChildren(); bar.replaceChildren();
+      const q = st.quiz, opens = (st.openQs && st.openQs.length ? st.openQs : null) || (opt.id && opt.id.open) || opt.open || [];
+      const rounds = (q.hist || []).concat({ r: q.round, list: q.list, ans: q.ans, res: q.res });
+      const ord = n => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'), name = n => n === 1 ? '1st try' : `${ord(n)} try (retry ${n - 1})`;
+      const top = mk('div', 'kxr-top'); top.append(mk('b', '', q.round === 1 ? '✓ Finished — all right on the first try' : `✓ Finished — all right on the ${ord(q.round)} try`));
+      if (q.firstRight != null) top.append(`${q.firstRight} of ${q.firstTotal} right on the first try. `);
+      top.append('Here is every question from every try, with the right answers.'); list.appendChild(top);
+      const body = mk('div'), flt = mk('div', 'kxr-f'); list.append(flt, body);
+      const wrongN = rounds.reduce((t, r) => t + r.list.filter((_, i) => r.res[i] && !r.res[i].ok).length, 0);
+      const draw = only => {
+        flt.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(!!i === only)));
+        body.replaceChildren();
+        const first = rounds[0].r;
+        if (first > 1 && !only) {         // finished before every try was kept: the questions are known, the picks are not
+          const left = k => { const u = ((q.used && q.used[k]) || []).slice(); rounds.forEach(r => r.list.forEach(it => { if (it.t === k) { const x = u.lastIndexOf(it.k); if (x >= 0) u.splice(x, 1); } })); return u; };
+          const old = left('m').map(k => ({ t: 'm', k })).concat(left('o').map(k => ({ t: 'o', k })));
+          if (old.length) {
+            const h = mk('div', 'kxr-h', first === 2 ? '1st try' : `Tries 1 to ${first - 1}`); body.append(h, mk('p', 'muted', 'Your answers for this part were not saved at that time, so only the questions and the right answers are shown.'));
+            old.forEach((it, i) => { const c = card(it, i, null, null, 'answer not saved'); if (c) body.appendChild(c); });
+          }
+        }
+        rounds.forEach(r => {
+          const ok = r.list.filter((_, i) => r.res[i] && r.res[i].ok).length; if (only && ok === r.list.length) return;
+          const h = mk('div', 'kxr-h', name(r.r)); h.appendChild(mk('span', ok === r.list.length ? 'ok' : '', `${ok} of ${r.list.length} right`)); body.appendChild(h);
+          r.list.forEach((it, i) => { const res = r.res[i]; if (only && res && res.ok) return; const c = card(it, i, r.ans[i], res, name(r.r)); if (c) body.appendChild(c); });
+        });
+      };
+      function card(it, i, pick, res, label) {
+        const m = it.t === 'm' ? mcqAt(it.k) : opens[it.k]; if (!m) return null;
+        const c = mk('div', 'q' + (res ? (res.ok ? ' right' : ' wrong') : ''));
+        c.appendChild(mk('span', 'kxr-try ' + (res ? (res.ok ? 'ok' : '') : 'na'), res ? `${label} · ${res.ok ? '✓ right' : '✗ wrong'}` : label));
+        const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), document.createTextNode(m.q)); if (it.t === 'o') h.appendChild(mk('span', 'tag', '✍️ write')); c.appendChild(h);
+        if (it.t === 'm') {
+          const os = mk('div', 'opts');
+          (it.order || m.options.map((_, j) => j)).forEach((j, n) => {
+            const b = mk('div', 'opt' + (j === m.answer ? ' good' : j === pick ? ' badpick' : '')); b.style.cursor = 'default';
+            b.append(mk('span', 'k', 'ABCD'[n]), mk('span', '', m.options[j]));
+            const tag = j === m.answer ? (j === pick ? '✓ Your answer' : '✓ Right answer') : j === pick ? '✗ Your answer' : ''; if (tag) b.appendChild(mk('span', 'kxr-tag', tag));
+            os.appendChild(b);
+          });
+          c.appendChild(os); if (m.explain) c.appendChild(mk('div', 'kxq-res ' + (res && !res.ok ? 'bad' : 'ok'), m.explain));
+        } else {
+          if (res) { const me = mk('div', 'kxr-me'); me.append(mk('b', '', 'Your answer'), document.createTextNode(pick || '')); c.appendChild(me); if (res.feedback) c.appendChild(mk('div', 'kxq-res ' + (res.ok ? 'ok' : 'bad'), (res.ok ? '✓ ' : '✗ ') + res.feedback)); }
+          const md = mk('div', 'kxq-model'); md.append(mk('b', '', 'A good answer'), document.createTextNode(m.answer)); c.appendChild(md);
+        }
+        return c;
+      }
+      const fb = (t, only) => { const b = mk('button', '', t); b.type = 'button'; b.onclick = () => draw(only); flt.appendChild(b); };
+      fb('All tries', false); if (wrongN) fb(`Only my mistakes (${wrongN})`, true);
+      draw(false);
+    }
+    function begin() { if (!st.quiz || !st.quiz.list || !st.quiz.list.length) start(); render(); }
+    if (st.quiz && st.quiz.passed && st.quiz.list) { review(); upload(st, save, opt.id); }
+    else if (opt.id && opt.id.done) {      // finished on another device: get the answers from the server
+      list.appendChild(mk('p', 'muted', '⏳ Getting your answers…'));
+      (KX.quizReview ? KX.quizReview(opt.id.app, opt.id.lesson) : Promise.resolve(null)).catch(() => undefined).then(d => {
+        list.replaceChildren();
+        if (d && d.quiz && d.quiz.list) { st.quiz = Object.assign(d.quiz, { synced: true }); if (d.openQs) st.openQs = d.openQs; save(); review(); return; }
+        if (st.quiz && st.quiz.list) { render(); return; }
+        const t = mk('div', 'kxr-top'); t.append(mk('b', '', '✓ You have finished these questions'), d === undefined ? 'Your answers could not be loaded. Check the internet and open this again.' : 'Your answers are on the device where you did them. Open this lesson there once, and you can then see them here too.');
+        list.appendChild(t); bar.appendChild(btn('Practise again (no points)', '', () => { bar.replaceChildren(); start(); st.quiz.practice = true; save(); render(); }));
+      });
+    } else begin();
     return { reset: () => { st.quiz = null; start(); render(); } };
   }
+  /** Keep a finished quiz on the server, so it can be looked at on every device. */
+  function upload(st, save, id) {
+    const q = st.quiz; if (!id || !id.app || !q || !q.passed || q.synced || q.practice || !window.KX || !KX.quizReviewSave) return Promise.resolve();
+    return KX.quizReviewSave(id.app, id.lesson, { quiz: q, openQs: st.openQs }).then(ok => { if (ok) { q.synced = true; save(); } }).catch(() => {});
+  }
+  /** Lessons finished on this device before their answers were kept on the server. */
+  async function backfill(app, lessons, save) { for (const d of Object.keys(lessons || {})) { const st = lessons[d]; if (st && st.quiz && st.quiz.passed && !st.quiz.synced) await upload(st, save, { app, lesson: d }); } }
   /** Written questions made by the AI for a text (Jacob Daily Comprehension, Jacob Daily Bible). Kept in st.openQs, so the
    *  same questions stay with the lesson (and its saved quiz). Returns [] when the AI is not available — the quiz then
    *  uses only multiple-choice questions. */
@@ -208,5 +293,5 @@
       return qs;
     } catch (e) { return []; }
   }
-  window.KXQuiz = { mount, openFor };
+  window.KXQuiz = { mount, openFor, backfill };
 })();
