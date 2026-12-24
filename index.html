@@ -64,10 +64,12 @@
   .tile .d{font-weight:600;opacity:.95;margin-top:4px}
   .tile .go-pill{margin-top:auto;align-self:flex-end;background:rgba(255,255,255,.95);color:var(--c);font-weight:900;border-radius:999px;padding:8px 16px}
   .tile .go-pill{order:6}
+  .tile .d{margin-bottom:10px}
+  .tile:has(.risk) .go-pill{margin-top:10px}
   .vnote{display:block;order:6;position:relative;z-index:1;margin-top:8px;align-self:stretch;width:100%;box-sizing:border-box;background:rgba(0,0,0,.26);color:#fff;border-radius:12px;padding:7px 11px;font:800 13px/1.35 -apple-system,system-ui,sans-serif;text-align:left}
   .vnote.live{background:#fff;color:#c2410c;animation:vnp 1.4s ease-in-out infinite}.vnote.ok{background:rgba(255,255,255,.18);font-weight:700}
   @keyframes vnp{50%{transform:scale(1.02)}}
-  .tile .risk{order:5;margin-top:10px;align-self:stretch;background:rgba(0,0,0,.28);border-radius:12px;padding:7px 11px;font-weight:800;font-size:13.5px;line-height:1.3}
+  .tile .risk{order:5;margin-top:auto;align-self:stretch;background:rgba(0,0,0,.28);border-radius:12px;padding:7px 11px;font-weight:800;font-size:13.5px;line-height:1.3}
   .trisk{position:relative;z-index:1;width:100%;margin-top:10px;padding:7px 11px;border-radius:12px;font:800 12.5px/1.35 -apple-system,system-ui,sans-serif;
          color:#ffd0d6;background:rgba(255,61,127,.12);border:1px solid rgba(255,61,127,.38)}
   .tile .pts{position:absolute;right:16px;top:16px;z-index:1;background:rgba(0,0,0,.18);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}
@@ -155,13 +157,16 @@
   .torb{position:absolute;right:16px;top:44px;width:74px;height:74px;z-index:1;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--ty) 60%,transparent))}
   .torb .ic{position:absolute;inset:0;display:grid;place-items:center;font-size:30px}
   .tile .ttxt{max-width:calc(100% - 86px);display:flex;flex-direction:column;gap:3px;position:relative;z-index:1}
-  .thp{width:100%;margin-top:12px;position:relative;z-index:1}
+  .thp{width:100%;margin-top:auto;padding-top:12px;position:relative;z-index:1}
   .thp-top{display:flex;justify-content:space-between;font:700 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--tm);letter-spacing:.5px}
   .thp-top b{color:var(--tt)}
   .thp-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}
   .thp-bar i{display:block;height:100%;border-radius:inherit;background:var(--ty);box-shadow:0 0 12px var(--ty);transition:width .9s}
   .thp.done .thp-top b{color:#5dffa8}
-  .tfoot{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:auto;padding-top:12px;position:relative;z-index:1}
+  .ghost{visibility:hidden}
+  @media (max-width:760px){.ghost{display:none!important}}
+  .tfoot,.bfoot{order:8}
+  .tfoot{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:0;padding-top:12px;position:relative;z-index:1}
   .tstatus{font:800 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1.5px;color:var(--tm)}
   .tstatus.ok{color:#5dffa8}
   @media (max-width:760px){
@@ -216,7 +221,7 @@
   body.blocks .tile .n{font:700 22px/1.15 var(--px);color:#1d2330}
   body.blocks .tile .en{font-size:13px;font-weight:700;color:#5a6274;opacity:1}
   body.blocks .tile .d{font-size:14px;color:#3a4356;opacity:1;margin-top:8px}
-  .bhp{width:100%;margin-top:12px}
+  .bhp{width:100%;margin-top:auto;padding-top:2px}
   .bhp-top{display:flex;justify-content:space-between;font:700 13px var(--px);color:#3a4356}
   .bhp-bar{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:4px;background:#1d2330;padding:2px;border-radius:2px}
   .bhp-bar i{height:10px;background:#3b4356}
@@ -402,7 +407,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const rk = riskText(a.id, pts);
       const ft = mk('div', 'tfoot'); ft.append(mk('span', 'tstatus' + (done ? ' ok' : ''), a.soon ? 'COMING SOON · 即将开放' : done ? '✓ MISSION CLEAR' : KX.isOptional(a.id) ? 'BONUS GAME · NO DEDUCTION' : pts ? `${need - pts} XP TO CLEAR` : 'NOT STARTED'), mk('span', 'go-pill', a.soon ? 'LOCKED 🔒' : done ? 'PLAY AGAIN ▸' : 'START ▸'));
       b.append(top, orb, txt, hp);
-      if (rk) b.appendChild(mk('span', 'trisk', rk));
+      if (rk) b.appendChild(mk('span', 'trisk', rk)); else if (a.id !== 'vcall') b.appendChild(ghost('trisk'));
       b.appendChild(ft);
       b.dataset.app = a.id; if (a.soon) { b.disabled = true; b.classList.add('soon'); b.setAttribute('aria-label', `${a.name} — coming soon`); } else b.onclick = () => { location.href = a.path; };
       box.appendChild(b);
@@ -422,6 +427,8 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     if ((a && a.done) || KX.isOptional(id) || (pts || 0) >= KX.appNeed(id)) return 0;
     return Math.abs(id === 'jg2' ? KX.appMiss(id, undefined, undefined, pts) : a && a.miss != null ? a.miss : KX.appMiss(id));
   }
+  /** Empty line of the same height as a warning, so the bars in one row of cards stay level. */
+  const ghost = cls => { const g = mk('span', cls + ' ghost', '⚠️ Not done today — you will lose 2 points at 23:59'); g.setAttribute('aria-hidden', 'true'); return g; };
   const riskText = (id, pts) => { const n = atRisk(id, pts), need = KX.appNeed(id); if (!n) return '';
     if (id === 'jg2') return `⚠️ Get 25+ points today (${pts || 0} so far) — at 23:59, under 20 loses 30 points, 20–24 loses 15`;
     if (need > KX.RULES.starMin) return `⚠️ Get ${need}+ points today (${pts || 0} so far) — under ${need} you lose ${n} points at 23:59`;
@@ -505,7 +512,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const hp = mk('div', 'bhp' + (done ? ' done' : '')); const ht = mk('div', 'bhp-top'); ht.append(mk('span', '', '今天 Today'), mk('span', '', `⭐ ${pts} / ${mx}`));
       const hb = mk('div', 'bhp-bar'); const on = Math.min(10, Math.round(pts / mx * 10)); for (let k = 0; k < 10; k++) hb.appendChild(mk('i', k < on ? 'on' : '')); hp.append(ht, hb);
       b.append(top, mk('span', 'd', a.desc), hp);
-      const rk = riskText(a.id, pts); if (rk) b.appendChild(mk('span', 'brisk', rk));
+      const rk = riskText(a.id, pts); if (rk) b.appendChild(mk('span', 'brisk', rk)); else if (a.id !== 'vcall') b.appendChild(ghost('brisk'));
       const ft = mk('div', 'bfoot'); ft.append(mk('span', 'bstatus' + (done ? ' ok' : ''), a.soon ? 'Coming soon · 即将开放' : done ? '✓ Done · 完成' : KX.isOptional(a.id) ? 'Bonus game · no deduction' : pts ? `${KX.appNeed(a.id) - pts} more to go` : 'Not started'), mk('span', 'bbtn', done ? '再玩 ▸' : '开始 ▸'));
       b.appendChild(ft);
       b.dataset.app = a.id; if (a.soon) { b.disabled = true; b.classList.add('soon'); b.setAttribute('aria-label', `${a.name} — coming soon`); } else b.onclick = () => { location.href = a.path; };

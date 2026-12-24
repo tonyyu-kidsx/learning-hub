@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.140201",
-    "released": "2026-12-24T14:02:01+08:00",
-    "notes": "Clarisse: Daily Journal in English, 20 to 40 words"
+    "version": "20261224.140804",
+    "released": "2026-12-24T14:08:04+08:00",
+    "notes": "Top bar and home cards line up"
   }
 }
