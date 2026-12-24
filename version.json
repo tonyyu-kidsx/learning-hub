@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.104833",
-    "released": "2026-12-24T10:48:33+08:00",
-    "notes": "绘本: quitting a book always returns to the shelf; only books with their original recording"
+    "version": "20261224.110158",
+    "released": "2026-12-24T11:01:58+08:00",
+    "notes": "绘本: 返回书架 always works, J&J bar stays on top while reading"
   }
 }

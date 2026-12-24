@@ -106,9 +106,15 @@ window.PicBook = (function () {
   }
 
   /* ---------- reader ---------- */
-  let R = null;
+  let R = null, tick = 0;            // tick: every open or close cancels an opening still under way
+  const clear = () => { tick++; document.querySelectorAll('body > .pbr').forEach(x => x.remove()); document.body.classList.remove('pbopen'); };
+  const under = el => { const nav = document.querySelector('nav.kxn'); document.body.classList.add('pbopen'); el.style.top = (nav ? Math.round(nav.getBoundingClientRect().height) : 0) + 'px'; };   // J&J's bar stays on top
+  const quit = fn => btn(svg('prev') + '<span>返回书架</span>', '关上绘本，回到书架', fn, 'quit');
   async function open(meta) {
-    let B, at; try { at = await files(meta.id); B = await (await fetch(at(V2.includes(meta.id) ? 'book2.json' : 'book.json'))).json(); } catch (e) { O.modal('<h2>绘本没有载入</h2><p>请检查网络后再试一次。</p>', [['好的', 'gold', () => {}]]); return; }
+    if (R || document.querySelector('body > .pbr')) return;      // a second tap while the first is loading
+    const my = ++tick, wt = mk('div', 'pbr'), wb = mk('div', 'top'); wb.append(quit(clear), mk('b', '', meta.title || '')); wt.append(wb, mk('p', 'pbwait', '正在打开绘本…')); document.body.append(wt); under(wt);
+    let B, at; try { at = await files(meta.id); B = await (await fetch(at(V2.includes(meta.id) ? 'book2.json' : 'book.json'))).json(); } catch (e) { if (my !== tick) return; clear(); O.modal('<h2>绘本没有载入</h2><p>请检查网络后再试一次。</p>', [['好的', 'gold', () => {}]]); return; }
+    if (my !== tick) return;
     if (O.onOpen) O.onOpen();
     // words: group characters so a whole word lights up at once
     const words = [];
@@ -121,17 +127,17 @@ window.PicBook = (function () {
     const el = mk('div', 'pbr'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', B.title);
     const top = mk('div', 'top'), stage = mk('div', 'stage'), bar = mk('div', 'pbbar');
     const bTwo = btn('双页', '两页一起看', () => { St.two = !St.two; save(); layout(); });
-    top.append(btn(svg('prev') + '<span>返回书架</span>', '关上绘本，回到书架', () => close(), 'quit'), mk('b', '', B.title)); if (B.spread) top.append(bTwo);
+    top.append(quit(() => close()), mk('b', '', B.title)); if (B.spread) top.append(bTwo);
     const bFull = document.documentElement.requestFullscreen ? btn(svg('full'), '全屏', () => document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen().catch(() => {})) : null; if (bFull) top.append(bFull);
     const bPrev = btn(svg('prev'), '上一页', () => go(-1)), bNext = btn(svg('next'), '下一页', () => go(1)), bPlay = btn(svg('play'), '播放', () => toggle(), 'pl'), num = mk('span', 'n');
     bar.append(bPrev, bPlay, bNext, num);
-    el.append(top, stage, bar); document.body.append(el); document.body.classList.add('pbopen');
+    el.append(top, stage, bar); wt.remove(); document.body.append(el); under(el);
     const audio = new Audio(at('voice.m4a')); audio.preload = 'auto';
     R = { B, words, el, stage, audio, playing: false, views: [], v: 0, hold: 0, raf: 0, cur: -1, turning: false };
     // the Back button (browser, phone, trackpad swipe) closes the book and shows the shelf again
     const onBack = () => { if (!(history.state && history.state.pb)) close(true); };
     history.pushState({ pb: 1 }, ''); addEventListener('popstate', onBack);
-    let rt = 0; const onR = () => { clearTimeout(rt); rt = setTimeout(layout, 80); };
+    let rt = 0; const onR = () => { clearTimeout(rt); rt = setTimeout(() => { if (R) { under(el); layout(); } }, 80); };
     const onK = e => { const f = { ArrowRight: () => go(1), ArrowLeft: () => go(-1), Space: () => toggle(), Escape: () => close() }[e.code]; if (f) { e.preventDefault(); e.stopPropagation(); f(); } };
     let page = 0, sheet = null, spread = false, W = 0, H = 0;
 
@@ -243,7 +249,7 @@ window.PicBook = (function () {
       if (!vis) k = -1; if (k === R.cur) return; R.cur = k;
       el.querySelectorAll('.on').forEach(x => x.classList.remove('on')); stage.querySelectorAll('.hl').forEach(x => x.remove());
       if (k < 0) return;
-      el.querySelectorAll(`[data-w="${k}"]`).forEach(x => { if (x.classList.contains('ch')) { const h = mk('i', 'hl', x.dataset.t); h.style.cssText = x.style.cssText; h.style.fontSize = x.dataset.fs + 'px'; x.parentNode.append(h); } else x.classList.add('on'); });
+      el.querySelectorAll(`[data-w="${k}"]`).forEach(x => { if (x.classList.contains('ch')) { const h = mk('i', B.mark ? 'hl mark' : 'hl', B.mark ? '' : x.dataset.t); h.style.cssText = x.style.cssText; h.style.fontSize = x.dataset.fs + 'px'; x.parentNode.append(h); } else x.classList.add('on'); });
     }
     function done() {
       R.playing = false; paintPlay(); if (el.querySelector('.end')) return;
@@ -252,8 +258,7 @@ window.PicBook = (function () {
       c.append(btn('再看一遍', '再看一遍', () => { e.remove(); R.v = 0; page = 0; audio.currentTime = 0; render(); toggle(true); }), btn('回到书架', '回到书架', () => close(), 'go')); e.append(c); stage.append(e);
     }
     function close(back) {
-      if (!R) return; const r = R; R = null; api.ready = true;
-      el.remove(); document.body.classList.remove('pbopen');
+      clear(); const r = R; R = null; api.ready = true; if (!r) return;
       removeEventListener('popstate', onBack); removeEventListener('resize', onR); removeEventListener('keydown', onK, true);
       clearTimeout(r.hold); cancelAnimationFrame(r.raf); audio.pause(); audio.removeAttribute('src'); audio.load();
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
