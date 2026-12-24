@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.125258",
-    "released": "2026-12-24T12:52:58+08:00",
-    "notes": "World Explorer: progress from the server on every computer, Completed/Incomplete/Not started, no locks, see your quiz answers"
+    "version": "20261224.125610",
+    "released": "2026-12-24T12:56:10+08:00",
+    "notes": "Picture books: two pages at a time with page turning on wide screens (双页 button switches back)"
   }
 }

@@ -67,7 +67,8 @@ window.PicBook = (function () {
   const BY = [['age', '年龄'], ['series', '系列'], ['theme', '主题']];
   const STATE = [['open', '已打开'], ['read', '已读'], ['unread', '没读过'], ['lock', '还没打开']];
   function init(o) {
-    O = o; St = Object.assign({ open: [], read: {}, two: false, by: 'age', f: {}, links: {}, covers: {} }, KX.ls.get(O.key, {}));
+    O = o; St = Object.assign({ open: [], read: {}, two: true, by: 'age', f: {}, links: {}, covers: {} }, KX.ls.get(O.key, {}));
+    if (St.tv !== 2) { St.two = true; St.tv = 2; KX.ls.set(O.key, St); }      // two pages at a time is now the default on a wide screen
     if (!O.base && !O.api) return;            // looking around without a login: no picture books
     paint(); api.ready = true; if (O.api) sync();
   }
@@ -165,7 +166,7 @@ window.PicBook = (function () {
     const el = mk('div', 'pbr'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', B.title);
     const top = mk('div', 'top'), stage = mk('div', 'stage'), bar = mk('div', 'pbbar');
     const bTwo = btn('双页', '两页一起看', () => { St.two = !St.two; save(); layout(); });
-    top.append(quit(() => close()), mk('b', '', B.title)); if (B.spread) top.append(bTwo);
+    top.append(quit(() => close()), mk('b', '', B.title)); top.append(bTwo);
     const bFull = document.documentElement.requestFullscreen ? btn(svg('full'), '全屏', () => document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen().catch(() => {})) : null; if (bFull) top.append(bFull);
     const bPrev = btn(svg('prev'), '上一页', () => go(-1)), bNext = btn(svg('next'), '下一页', () => go(1)), bPlay = btn(svg('play'), '播放', () => toggle(), 'pl'), num = mk('span', 'n');
     bar.append(bPrev, bPlay, bNext, num);
@@ -184,12 +185,13 @@ window.PicBook = (function () {
     await Promise.all(B.pages.slice(0, 3).map((p, i) => pre(i)));
     if (R !== me) return;          // closed while loading
     function pre(i) { const p = B.pages[i]; if (!p || p.im) return p && p.im; const g = new Image(); g.src = at(p.img); return p.im = g.decode().catch(() => {}).then(() => { if (!p.r && g.naturalWidth) p.nr = g.naturalWidth / g.naturalHeight; }); }
-    const views = sp => { const n = B.pages.length; if (!sp) return B.pages.map((_, i) => [i]); const o = [[0], [1]]; for (let i = 2; i < n; i += 2) o.push(i + 1 < n ? [i, i + 1] : [i]); return o; };
+    // two at a time: the cover alone, then pairs (a book made from single paper pages also keeps its first inside page alone)
+    const views = sp => { const n = B.pages.length; if (!sp) return B.pages.map((_, i) => [i]); const f = B.spread ? 2 : 1, o = B.spread ? [[0], [1]] : [[0]]; for (let i = f; i < n; i += 2) o.push(i + 1 < n ? [i, i + 1] : [i]); return o; };
 
     function layout() {
       if (!R) return;
       const w = stage.clientWidth, h = stage.clientHeight;
-      bTwo.hidden = w < h * 1.2; spread = !!B.spread && !bTwo.hidden && St.two; bTwo.setAttribute('aria-pressed', spread); R.views = views(spread);
+      bTwo.hidden = w < h * 1.2; spread = !bTwo.hidden && St.two; bTwo.setAttribute('aria-pressed', spread); R.views = views(spread);
       R.v = Math.max(0, R.views.findIndex(x => x.includes(page))); render();
     }
     /* Words that are not printed in the book sit in a blank strip above the picture, never on it. */
