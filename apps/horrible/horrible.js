@@ -167,7 +167,8 @@
     if (audio) { try { audio.pause(); } catch (e) { /* ignore */ } audio = null; }
     cancelAnimationFrame(raf); raf = 0;
   }
-  async function openPlayer(id, n) {
+  let QZ = null;     // the quiz being answered: { id, n, set, pick }, kept while the child looks back at the pages
+  async function openPlayer(id, n, opt = {}) {
     stopAll(); const me = opening; let S;
     try { S = await load(id, n); } catch (e) { modal('<h2>This section did not load</h2><p>Check the internet connection, then try again.</p>', [['OK', 'cta', () => {}]]); return; }
     if (me !== opening) return;
@@ -179,8 +180,11 @@
     W = S.w.map(w => ({ p: w[0], r: [w[1] / 1e4, w[2] / 1e4, w[3] / 1e4, w[4] / 1e4], s: w[5] * 10 }));
     PT = (S.pt || S.p.map((_, i) => i ? Infinity : 0)).map(x => x * 10);
     at = -1; PG.away = false; PG.voice = 0; PG.at = 0; PG.sp = -1; $('#toVoice').hidden = true; buildSpreads(); $('#leaf').innerHTML = ''; setPage(0);
+    const fromQuiz = !!(QZ && QZ.id === id && QZ.n === n); $('#toQuiz').hidden = !fromQuiz;
+    const goPage = opt.page != null && opt.page < S.p.length ? opt.page : null;
+    if (goPage) { setPage(goPage); PG.voice = goPage; }
     const a = audio = new Audio(S.audio); a.preload = 'auto'; a.playbackRate = a.defaultPlaybackRate = St.speed;
-    const resume = R.pos || 0; let ready = false;
+    const resume = goPage != null && isFinite(PT[goPage]) ? PT[goPage] / 1000 + 2 : goPage === 0 ? 0 : R.pos || 0; let ready = false;
     a.addEventListener('loadedmetadata', () => { if (resume && resume < a.duration - 5) { a.currentTime = Math.max(0, resume - 2); lastT = a.currentTime; follow(a.currentTime * 1000); } ready = true; paintBar(); });
     const btn = $('#playBtn');
     a.addEventListener('play', () => { if (a !== audio) return; btn.textContent = '❚❚'; btn.classList.add('pause'); lastT = a.currentTime; tick(); });
@@ -347,6 +351,7 @@
     if (e.code === 'ArrowRight') flip(1);
   });
   $('#backBook').onclick = () => renderBook(B.id);
+  $('#toQuiz').onclick = () => { if (QZ) openQuiz(QZ.id, QZ.n, true); };
 
   function finish() {
     const R = R0(), b = B, sec = b.sections[X.n - 1]; cancelAnimationFrame(raf); R.pos = 0;
@@ -361,11 +366,11 @@
       return modal(`<div class="splatres"><b>✓</b></div><h2>Introduction done</h2><p>The questions start with the first chapter.</p>`, [['Contents', 'ghost', () => renderBook(b.id)], next]);
     }
     if (R.done) return modal('<h2>The end of the chapter</h2><p>You already got its questions right.</p>', [['Contents', 'ghost', () => renderBook(b.id)], next]);
-    openQuiz(b.id, X.n);
+    openQuiz(b.id, X.n, true);
   }
 
   /* ---------- 5 questions, no voice ---------- */
-  async function openQuiz(id, n) {
+  async function openQuiz(id, n, keep) {
     stopAll(); const me = opening; let S;
     try { S = await load(id, n); } catch (e) { modal('<h2>The questions did not load</h2><p>Check the internet connection, then try again.</p>', [['OK', 'cta', () => {}]]); return; }
     if (me !== opening) return;
@@ -373,32 +378,44 @@
     if (!S.q.length) return renderBook(id);
     show('quiz');
     const set = S.q[R.set % S.q.length];
+    if (!(keep && QZ && QZ.id === id && QZ.n === n && QZ.set === R.set)) QZ = { id, n, set: R.set, pick: [] };
+    const pg = i => X.p[i] - b.shift;      // printed page number
     $('#qKick').textContent = `${b.title} · ${partOf(b, sec)}`;
     $('#qTitle').textContent = sec.title;
     $('#qInfo').textContent = R.done ? 'You already got these right. Try them again for fun.'
       : `${R.tries ? `Try ${R.tries + 1}: a new set of questions. ` : ''}Get all 5 right${NOPTS ? '' : ` for +${PTS} points`}.`;
-    const ol = $('#qs'); ol.innerHTML = ''; const pick = [];
+    const ol = $('#qs'); ol.innerHTML = ''; const pick = QZ.pick;
     set.forEach((q, i) => {
       const li = mk('li', 'q'); li.appendChild(mk('span', 'qn', String(i + 1))); const body = mk('div', 'qb');
       body.appendChild(mk('p', 'qt', q[0])); const opts = mk('div', 'opts');
       q[1].forEach((o, j) => {
         const x = mk('button', 'opt'); x.type = 'button'; x.innerHTML = `<span class="ab">${'abcd'[j]})</span><span>${esc(o)}</span>`;
         x.onclick = () => { if (li.classList.contains('checked')) return; pick[i] = j; opts.querySelectorAll('.opt').forEach((y, k) => y.classList.toggle('sel', k === j)); paintCheck(); };
+        if (pick[i] === j) x.classList.add('sel');
         opts.appendChild(x);
       });
-      body.appendChild(opts); li.appendChild(body); ol.appendChild(li);
+      body.appendChild(opts);
+      if (q[3] != null) {      // 💡 which page has the answer (never the answer itself)
+        const hb = mk('button', 'hintbtn', '💡 Hint'); hb.type = 'button'; hb.setAttribute('aria-expanded', 'false');
+        const hint = mk('div', 'hint'); hint.hidden = true;
+        hint.append(mk('span', '', `The answer is on page ${pg(q[3])} of the book. Read it again, then come back!`));
+        const go = mk('button', 'cta small', `📖 Open page ${pg(q[3])}`); go.type = 'button'; go.onclick = () => openPlayer(id, n, { page: q[3] }); hint.append(go);
+        hb.onclick = () => { hint.hidden = !hint.hidden; hb.setAttribute('aria-expanded', String(!hint.hidden)); };
+        body.append(hb, hint);
+      }
+      li.appendChild(body); ol.appendChild(li);
     });
     const btn = $('#qCheck'); btn.textContent = 'Check my answers';
     const paintCheck = () => { btn.disabled = pick.filter(x => x != null).length < set.length; };
     paintCheck();
-    $('#qListen').onclick = () => openPlayer(id, n);
+    $('#qListen').onclick = () => openPlayer(id, n, { page: 0 });
     btn.onclick = () => {
       const right = set.map((q, i) => pick[i] === q[2]);
       [...ol.children].forEach((li, i) => {
-        li.classList.add('checked', right[i] ? 'right' : 'wrong');
+        li.classList.add('checked', right[i] ? 'right' : 'wrong'); li.querySelectorAll('.hintbtn,.hint').forEach(x => x.remove());
         const os = li.querySelectorAll('.opt'); os[set[i][2]].classList.add('ans'); if (!right[i]) os[pick[i]].classList.add('bad');
       });
-      const k = right.filter(Boolean).length; R.tries++; save();
+      const k = right.filter(Boolean).length; R.tries++; save(); QZ = null;
       if (k === set.length) {
         const first = !R.done; R.done = true; R.set++;
         if (first && !NOPTS) {

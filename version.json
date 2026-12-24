@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.131618",
-    "released": "2026-12-24T13:16:18+08:00",
-    "notes": "World Explorer: go back to the lesson during the quiz, and hints that point to the right card"
+    "version": "20261224.132033",
+    "released": "2026-12-24T13:20:33+08:00",
+    "notes": "Horrible Science quiz: hints that show which page has the answer, look back at the chapter and return to the quiz"
   }
 }

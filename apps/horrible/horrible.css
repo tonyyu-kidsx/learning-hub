@@ -230,3 +230,11 @@ body.on-player, html body.on-player { background: #1b1a17 !important; background
   .qpaper { padding: 22px 18px; background-image: none; }
   .qhead, .qs { padding-left: 0; }
 }
+
+/* quiz help: which page has the answer, and back to the quiz from the pages */
+.qhelp { margin-top: 6px; font-size: 15px; color: #555; }
+.hintbtn { margin-top: 10px; background: none; border: 2px dashed var(--book); color: var(--ink); border-radius: 999px; padding: 4px 14px; font: 700 14px var(--ui, system-ui); cursor: pointer; }
+.hintbtn[aria-expanded="true"] { background: #fff8d6; }
+.hint { margin-top: 8px; padding: 10px 14px; background: #fff8d6; border: 2px solid #111; border-radius: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 15px; box-shadow: 3px 3px 0 #111; }
+.cta.small { padding: 6px 14px; font-size: 14px; }
+.toquiz { margin-left: auto; background: #b8f000; color: #000; border: 2px solid #000; border-radius: 4px; padding: 7px 14px; font-family: Bangers, system-ui; font-size: 18px; letter-spacing: .5px; cursor: pointer; box-shadow: 3px 3px 0 var(--book); white-space: nowrap; }
