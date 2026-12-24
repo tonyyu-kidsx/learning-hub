@@ -78,3 +78,8 @@ button.rec:disabled{opacity:.5;cursor:default}
 #vPlay audio{width:100%;max-width:460px}
 .ent .mic{margin-left:4px}
 @media (prefers-reduced-motion:reduce){button.rec.on .dot{animation:none}}
+
+.modes[hidden],.voice[hidden],.write[hidden]{display:none}
+@media (max-width:560px){.page-hd h2{flex:1 1 100%}}
+.count .over{color:#c92a2a;font-weight:700}
+.meter i.over{background:#e03131}

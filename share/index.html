@@ -46,6 +46,17 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
 .prog .pt .ok{color:#6a4ce0;font-weight:800}
 .kx-donut-track{stroke:#ece6d6}.kx-donut-fill{stroke:#f4a300;transition:stroke-dasharray .8s}.kx-donut-fill.star{stroke:#7c5cff}.kx-donut-fill.full{stroke:#2f9e44}
 .kx-donut-mark{stroke:#1d1d1b;stroke-width:1.6;stroke-linecap:round;opacity:.5}
+.jr{background:#faf6ff;border-color:#dccdf5}
+.jnav{display:flex;gap:8px;align-items:center}
+.jnav button,.jdays button{font:inherit;font-weight:800;color:var(--ink);background:#fff;border:1px solid #dccdf5;border-radius:12px;min-height:44px;cursor:pointer}
+.jnav button{width:48px;font-size:22px;flex:none}.jnav button:disabled{opacity:.35;cursor:default}
+.jnav input{font:inherit;font-weight:700;color:var(--ink);background:#fff;border:1px solid #dccdf5;border-radius:12px;min-height:44px;padding:0 12px;flex:1;min-width:0;max-width:240px}
+.jpage{background:#fff;border:1px solid #e9dffa;border-radius:14px;padding:14px 16px;margin-top:10px}
+.jpage .jd{color:var(--muted);font-weight:700;font-size:13px}
+.jpage p{margin:6px 0 0;font-size:17px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.jpage p.none{color:var(--muted)}
+.jdays{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
+.jdays button{flex:none;padding:0 14px;font-size:14px}.jdays button.on{background:#7c5cff;border-color:#7c5cff;color:#fff}
+.jnav :focus-visible,.jdays :focus-visible{outline:3px solid #ffb703;outline-offset:2px}
 .err{background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;text-align:center;color:var(--muted)}
 @media (max-width:480px){
   .wrap,#app{gap:12px}
@@ -87,7 +98,8 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
       tonight: (u, m) => u === 'jacobgao' ? `At 23:59:59 tonight each app under 4 points loses ${m} points (Daily Comprehension: 10 · Focus Training under 10 points: 15 · SSP Studies 20–24 points: 15, under 20: 30).` : `At 23:59:59 tonight each app under 4 points loses ${m} points.`,
       prog: 'Apps done today', progY: 'Apps done yesterday', progX: (d, n) => `${d} of ${n} apps have 4+ points`, star: (p, k) => `Star Day: ${p}% (${k} apps) → +20`, starOk: '⭐ Star Day reached — +20 tonight!', starOkY: '⭐ Star Day — +20',
       yest: '🌙 Yesterday', done: (p, d, n) => `${p}% of apps done (${d}/${n})`, dedParent: 'Deducted by Parent', lost: 'Lost (apps not done)',
-      lostX: (u, m) => u === 'jacobgao' ? `apps under 4 points (−${m} each; Comprehension −10; Focus −15; SSP −15 or −30)` : `apps under 4 points (−${m} each)`, net: 'Net for the day', hist: '📜 Transactions — last 30 days' },
+      lostX: (u, m) => u === 'jacobgao' ? `apps under 4 points (−${m} each; Comprehension −10; Focus −15; SSP −15 or −30)` : `apps under 4 points (−${m} each)`, net: 'Net for the day', hist: '📜 Transactions — last 30 days',
+      jr: '📔 Daily Journal', jn: n => `${n} entr${n === 1 ? 'y' : 'ies'}`, jw: n => `${n} words`, jnone: 'No journal on this day.', jprev: 'Day before', jnext: 'Day after', jpick: 'Choose a day', jall: 'Days with a journal' },
     zh: { loading: '加载中…', fail: '加载失败，请检查网络后再试。', bad: '这个链接无效（或已更换）。请向爸爸妈妈要新的链接。',
       title: (f, c) => `⭐ ${f === c ? f : `${c}（${f}）`}的积分`, updated: s => `更新于 ${s}（新加坡时间）`, total: '总积分',
       today: '☀️ 今天', earned: '得到的分数', deducted: '扣掉的分数', spent: '花掉的分数（屏幕时间 / 现金）', noneYet: '暂时没有', none: '没有',
@@ -95,7 +107,8 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
       tonight: (u, m) => u === 'jacobgao' ? `今晚 23:59:59，不到 4 分的 app 每个扣 ${m} 分（阅读理解扣 10 分 · 专注训练不到 10 分扣 15 分 · SSP 20–24 分扣 15 分、不到 20 分扣 30 分）。` : `今晚 23:59:59，不到 4 分的 app 每个扣 ${m} 分。`,
       prog: '今天完成的 app', progY: '昨天完成的 app', progX: (d, n) => `${n} 个 app 里有 ${d} 个拿到 4 分以上`, star: (p, k) => `Star Day：${p}%（${k} 个 app）→ +20`, starOk: '⭐ 已达到 Star Day，今晚 +20！', starOkY: '⭐ Star Day，+20',
       yest: '🌙 昨天', done: (p, d, n) => `完成了 ${p}% 的 app（${d}/${n}）`, dedParent: '家长扣的分数', lost: '未完成 app 扣的分数',
-      lostX: (u, m) => u === 'jacobgao' ? `不到 4 分的 app（每个 −${m}；阅读理解 −10；专注训练 −15；SSP −15 或 −30）` : `不到 4 分的 app（每个 −${m}）`, net: '当天净得分', hist: '📜 最近 30 天积分记录' },
+      lostX: (u, m) => u === 'jacobgao' ? `不到 4 分的 app（每个 −${m}；阅读理解 −10；专注训练 −15；SSP −15 或 −30）` : `不到 4 分的 app（每个 −${m}）`, net: '当天净得分', hist: '📜 最近 30 天积分记录',
+      jr: '📔 每日日记', jn: n => `共 ${n} 篇`, jw: n => `${n} 个词`, jnone: '这一天没有日记。', jprev: '前一天', jnext: '后一天', jpick: '选择日期', jall: '有日记的日子' },
   };
   let lang = localStorage.getItem('kx-share-lang') === 'zh' ? 'zh' : 'en';   // English by default
   let data = null;
@@ -115,6 +128,31 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
     const tx = mk('div', 'pt'); tx.append(mk('b', '', big ? x.prog : x.progY), mk('span', '', x.progX(D.done || 0, D.total || 0)));
     if (D.total) tx.appendChild(mk('span', (D.done || 0) >= need ? 'ok' : '', (D.done || 0) >= need ? (big ? x.starOk : x.starOkY) : x.star(sp, need)));
     b.appendChild(tx); return b;
+  }
+
+  let jDay = null;   // the journal day being read; kept when the page refreshes itself
+  function journalBox(list, today) {
+    const x = t(), sec = mk('section', 'jr'), h = mk('h2'); h.append(mk('span', '', x.jr), mk('small', '', x.jn(list.length))); sec.appendChild(h);
+    const first = list.length ? list[list.length - 1].day : today;
+    const add = (k, n) => { const v = new Date(k + 'T12:00'); v.setDate(v.getDate() + n); return KX.dayKey(v); };
+    const nav = mk('div', 'jnav'), prev = mk('button', '', '‹'), next = mk('button', '', '›'), pick = mk('input');
+    prev.type = next.type = 'button'; prev.setAttribute('aria-label', x.jprev); next.setAttribute('aria-label', x.jnext);
+    pick.type = 'date'; pick.min = first; pick.max = today; pick.setAttribute('aria-label', x.jpick);
+    nav.append(prev, pick, next);
+    const chips = mk('div', 'jdays'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', x.jall);
+    list.forEach(e => { const b = mk('button', '', day(e.day)); b.type = 'button'; b.dataset.day = e.day; b.onclick = () => go(e.day); chips.appendChild(b); });
+    const page = mk('div', 'jpage'); page.setAttribute('aria-live', 'polite');
+    function go(k) {
+      jDay = k; pick.value = k; prev.disabled = k <= first; next.disabled = k >= today;
+      chips.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.day === k); b.setAttribute('aria-pressed', String(b.dataset.day === k)); });
+      const e = list.find(j => j.day === k);
+      page.replaceChildren(mk('div', 'jd', e ? `${day(k)} · ${x.jw(e.words)}` : day(k)), mk('p', e ? '' : 'none', e ? e.body : x.jnone));
+    }
+    prev.onclick = () => go(add(jDay, -1)); next.onclick = () => go(add(jDay, 1));
+    pick.onchange = () => { if (pick.value && pick.value >= first && pick.value <= today) go(pick.value); else pick.value = jDay; };
+    sec.append(nav, page); if (list.length) sec.appendChild(chips);
+    go(jDay && jDay >= first && jDay <= today ? jDay : list.length ? list[0].day : today);
+    return sec;
   }
 
   function setLang(l, keep) {
@@ -161,6 +199,9 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
     cy.appendChild(cell(x.net, Y.net || 0, (Y.net || 0) < 0 ? 'neg' : 'pos'));
     sy.append(progBox(Y, d.kid.username, false), cy);
     app.appendChild(sy);
+
+    // journal, one day at a time (only for a child whose link includes it)
+    if (d.journal) app.appendChild(journalBox(d.journal, Td.day));
 
     // 4. last 30 days of transactions
     const sh = mk('section'); const h4 = mk('h2'); h4.append(mk('span', '', x.hist), mk('small', '', `${day(d.from)} – ${day(d.to)}`)); sh.appendChild(h4);

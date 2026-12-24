@@ -35,7 +35,7 @@
     { id: 'focus', name: 'Daily Focus Training', en: 'Pray · focus games · listen · think', emoji: '🎯', path: 'apps/focus/index.html',
       desc: '25–30 minutes a day: train your focus, then listen to a 5-minute lesson and answer', color: '#e0457f', only: ['jacobgao'] },
     { id: 'journal', name: 'Daily Journal', en: 'Write every day · 10 points', emoji: '📔', path: 'apps/journal/index.html',
-      desc: 'Write about your day · read and edit old entries', color: '#8a5cc2', only: ['joshuagao', 'jacobgao'] },
+      desc: 'Write about your day · read and edit old entries', color: '#8a5cc2', only: ['joshuagao', 'jacobgao', 'clarisse'] },
     { id: 'kmgeo', name: 'World Explorer', en: 'Geography · 12 lessons', emoji: '🌍', path: 'apps/kmgeo/index.html',
       desc: 'Learn about our world, lesson by lesson · listen, read, then 8 quiz questions', color: '#0b7a75', only: ['joshuagao', 'clarisse'] },
     { id: 'kmexam', name: 'Kongming Exam Papers', en: 'P2 Maths · English · 高级华文', emoji: '📝', path: 'apps/kmexam/index.html',
@@ -100,7 +100,7 @@
       '🕛 Every night at 23:59:59 (Singapore time) the day is counted: −3 (Joshua) / −2 (Jacob) for each app under 4 points, Star Day bonus and streak rewards. Your total can go below zero.',
     ],
   };
-  const JOURNAL_MIN = { jacobgao: 80, joshuagao: 30 };
+  const JOURNAL_MIN = { jacobgao: 80, joshuagao: 30, clarisse: 20 }, JOURNAL_MAX = { clarisse: 40 };   // a child with a maximum types only: no recordings, English words only (kids.settings.journal)
   /** Look of the home page and the points effect per child ('trainer' = 雅格's creature-trainer theme, original artwork). */
   const THEMES = { jacobgao: 'trainer', joshuagao: 'blocks' };
   /** Daily no-phone times (24-hour clock) shown in the top bar. */
@@ -134,6 +134,7 @@
     '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → −3.',
     '🌟 Star Day: get 4 or more points in at least 70% of your apps in one day → +20 bonus.',
     '🔥 Streak: every day with 40 or more points keeps your streak going. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
+    '📔 Daily Journal: 20 to 40 English words a day → +10. Journal streak: every 7th day in a row +15 · every 30th day +50 more.',
     '🏁 When all 12 World Explorer lessons are finished, that app no longer counts — no deduction.',
     '🕛 Every night at 23:59:59 (Singapore time) the day is counted. Your total can go below zero.',
   ];
@@ -514,7 +515,7 @@
   const OUTBOX = 'kx-outbox-v1';
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isOptional, appNeed, appMiss, dailyMax, THEMES, RULES, JOURNAL_MIN, NO_PHONE, ADJUST, countWords,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isOptional, appNeed, appMiss, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },

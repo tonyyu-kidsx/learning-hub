@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.135356",
-    "released": "2026-12-24T13:53:56+08:00",
-    "notes": "Clarisse: her own easier Daily Reading stories, and every screen in English"
+    "version": "20261224.140201",
+    "released": "2026-12-24T14:02:01+08:00",
+    "notes": "Clarisse: Daily Journal in English, 20 to 40 words"
   }
 }

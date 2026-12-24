@@ -15,6 +15,8 @@
   const DRAFT = `journal-draft:${user}`;
   const today = KX.dayKey();
   let min = (KX.JOURNAL_MIN || {})[user] || 30;
+  const max = (KX.JOURNAL_MAX || {})[user] || 0;   // set = short English journal: typing only, no recordings
+  const NOT_EN = /[^\P{L}\p{Script=Latin}]/u;   // a letter that is not A–Z / é / ñ
   let entries = [], day = today, saved = '', busy = false;
   let voiceMax = user === 'jacobgao' ? 180 : 60;
   const voiceMin = () => Math.floor(voiceMax * 0.75);
@@ -25,16 +27,18 @@
     'What happened at school today?', 'Something with a classmate or teacher', 'My class or training outside school today',
     'What I talked about at home with Dad, Mum or Carina', 'Something I saw outside today', 'My mood today',
     'What I gained or learned today', 'A goal for tomorrow',
+  ] : max ? [
+    'What did I do today?', 'Something I played', 'Something I ate', 'My family', 'My friends', 'How I feel today', 'What I learned today',
   ] : [
     'What happened at school today? (学校里发生了什么)', 'My classmates and teachers (同学和老师)', 'My class or training outside (课外班 / 训练)',
     'What I said at home with Dad, Mum or Carina (在家里说了什么)', 'Something I saw outside (在外面看到的事)',
     'My mood today (今天的心情)', 'What I learned today (今天的收获)',
   ];
   $('#sub').innerHTML = '';
-  $('#sub').append('Write about your day — at least ', mk('b', '', `${min} words`), user === 'joshuagao' ? ' (Chinese characters and English words both count). ' : '. ', 'Your first entry each day earns ', mk('b', '', '10 points'), '.');
+  $('#sub').append(max ? 'Write about your day in English — ' : 'Write about your day — at least ', mk('b', '', max ? `${min} to ${max} words` : `${min} words`), user === 'joshuagao' ? ' (Chinese characters and English words both count). ' : '. ', 'Your first entry each day earns ', mk('b', '', '10 points'), '.');
 
   const tip = document.createElement('p'); tip.className = 'tipline';
-  tip.textContent = user === 'jacobgao'
+  tip.textContent = max ? 'Not sure what to write? Tap an idea to start.' : user === 'jacobgao'
     ? 'Not sure what to write? Anything from your day works: school, classmates and teachers, your classes or training outside, what you talked about at home with Dad, Mum or Carina, something you saw outside, your mood, or what you gained today. Tap an idea to start.'
     : 'Not sure what to write? 写今天发生的任何事: school, classmates and teachers, your class or training outside, what you said at home with Dad, Mum or Carina, something you saw outside, your mood, or what you learned today. Tap an idea to start.';
   document.querySelector('#ideas').before(tip);
@@ -49,11 +53,13 @@
     const pct = Math.min(100, Math.round(w / min * 100));
     const bar = $('#bar'); bar.style.width = pct + '%'; bar.classList.toggle('full', w >= min);
     const c = $('#count'); c.replaceChildren();
-    c.append(mk('b', '', String(w)), ` / ${min} words `);
-    c.appendChild(w >= min ? mk('span', 'ok', '✓ enough to save') : mk('span', '', `— ${min - w} more to go`));
+    const over = max && w > max, foreign = max && NOT_EN.test(body.value);
+    c.append(mk('b', '', String(w)), max ? ` words (${min} to ${max}) ` : ` / ${min} words `);
+    bar.classList.toggle('over', !!over);
+    c.appendChild(foreign ? mk('span', 'over', '— please write in English only') : over ? mk('span', 'over', `— too long: take out ${w - max} word${w - max === 1 ? '' : 's'}`) : w >= min ? mk('span', 'ok', '✓ enough to save') : mk('span', '', `— ${min - w} more to go`));
     const changed = body.value !== saved;
     const cur = entries.find(e => e.day === day);
-    save.disabled = busy || (w < min && !(cur && cur.has_audio && w > 0)) || !changed;
+    save.disabled = busy || over || foreign || (w < min && !(cur && cur.has_audio && w > 0)) || !changed;
     save.textContent = !entries.some(e => e.day === day) ? (day === today ? 'Save (+10 points)' : 'Save') : changed ? 'Save changes' : 'Saved ✓';
     if (day === today) try { localStorage.setItem(DRAFT, JSON.stringify({ day, body: body.value })); } catch (e) { /* storage full */ }
   }
@@ -107,7 +113,7 @@
 
   save.onclick = async () => {
     const w = KX.countWords(body.value);
-    if (w < min) return;
+    if (w < min || (max && (w > max || NOT_EN.test(body.value)))) return;
     busy = true; paintCount();
     const msg = $('#msg'); msg.className = 'msg'; msg.textContent = 'Saving…';
     try {
@@ -128,13 +134,15 @@
       console.warn(e); busy = false; paintCount();
       msg.className = 'msg err';
       const m = String(e && e.message || e);
-      msg.textContent = /too short/.test(m) ? `Please write at least ${min} words.` : /only for today/.test(m) ? 'You can only start a new entry for today.' : 'Not saved — check the internet connection and try again. Your writing is kept on this computer.';
+      msg.textContent = /too short/.test(m) ? `Please write at least ${min} words.` : /too long/.test(m) && max ? `Please write no more than ${max} words.` : /english only/.test(m) ? 'Please write in English only.' : /only for today/.test(m) ? 'You can only start a new entry for today.' : 'Not saved — check the internet connection and try again. Your writing is kept on this computer.';
     }
   };
   window.addEventListener('beforeunload', e => { if ((body.value !== saved && day !== today) || rec) { e.preventDefault(); e.returnValue = ''; } });
 
   /* ---------- Write / Record ---------- */
+  if (max) { document.querySelector('.modes').hidden = true; $('#voice').hidden = true; }
   function setMode(m) {
+    if (max) m = 'write';
     $('#write').hidden = m !== 'write'; $('#voice').hidden = m !== 'voice';
     [['#mWrite', 'write'], ['#mVoice', 'voice']].forEach(([id, k]) => { $(id).classList.toggle('on', m === k); $(id).setAttribute('aria-selected', String(m === k)); });
     $('#mVoice').textContent = `🎙️ Record (${voiceMax >= 120 ? voiceMax / 60 + ' min' : voiceMax === 60 ? '1 min' : voiceMax + ' s'})`;
@@ -183,6 +191,7 @@
     vs.textContent = !e && day === today ? 'Save recording (+10 points)' : 'Save recording';
   }
   async function startRec() {
+    if (max) return;
     const mime = pickMime();
     if (mime === null || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msgErr('Recording is not supported here. Please use the J&J Mac app or Chrome.'); return; }
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
