@@ -30,7 +30,8 @@
   const doneN = b => b.sections.filter(s => peek(b.id, s.n).done).length;
   const nextSec = b => b.sections.find(s => !peek(b.id, s.n).done);
   const open = (b, s) => s.n === 1 || !!peek(b.id, s.n - 1).done || !!peek(b.id, s.n).done;
-  const secLabel = (b, s) => s.n === 1 && /intro/i.test(s.title) ? 'Introduction' : `Section ${s.n} of ${b.sections.length}`;
+  const secLabel = (b, s) => `Section ${s.n} of ${b.sections.length}`;
+  const secName = (b, s) => /^introduction$/i.test(s.title) ? 'Introduction' : `${secLabel(b, s)}: ${s.title}`;
   const today = () => St.days[KX.dayKey()] || 0;
 
   /* sections already passed on another computer */
@@ -48,7 +49,9 @@
     } catch (e) { /* offline */ }
   }
 
-  function show(x) { ['library', 'book', 'lesson', 'player', 'quiz'].forEach(v => { $('#' + v).hidden = v !== x; }); document.body.className = 'on-' + x; scrollTo(0, 0); }
+  function show(x) { ['library', 'book', 'lesson', 'player', 'quiz'].forEach(v => { $('#' + v).hidden = v !== x; document.body.classList.toggle('on-' + v, v === x); }); document.body.classList.add('hs'); scrollTo(0, 0); if (x === 'player') fit(); }
+  const fit = () => { const p = $('#player'); if (!p.hidden) p.style.height = (innerHeight - p.getBoundingClientRect().top) + 'px'; };
+  addEventListener('resize', fit);
   function modal(html, btns) {
     const c = $('#mcard'); c.innerHTML = html; const row = mk('div', 'mbtns');
     btns.forEach(([t, cls, fn]) => { const b = mk('button', cls, t); b.type = 'button'; b.onclick = () => { $('#modal').hidden = true; fn(); }; row.appendChild(b); });
@@ -73,13 +76,13 @@
     const first = /^[\x20-\x7e]+$/.test(nm) ? nm.split(' ')[0].replace(/^./, c => c.toUpperCase()) : '';
     $('#hello').textContent = `${first ? first + ', p' : 'P'}ick a book and read along with the voice. One section at a time, in the order of the contents page.`;
     const t = today();
-    $('#today').innerHTML = NOPTS ? '<b>Mummy’s account</b><span>no points</span>'
+    $('#today').innerHTML = NOPTS ? `<b>${PREVIEW ? 'Preview' : 'Mummy’s account'}</b><span>no points</span>`
       : `<b>${t} / ${PTS}</b><span>${t >= PTS ? 'Today is done ✓' : 'points today'}</span><i style="--p:${Math.min(100, t / PTS * 100)}%"></i>`;
     const b0 = St.recent.map(bookOf).find(b => b && nextSec(b)) || null, card = $('#nextCard');
     card.hidden = !b0; card.innerHTML = '';
     if (b0) {
       const s = nextSec(b0), x = mk('button', 'nx'); x.type = 'button';
-      x.innerHTML = `<img src="${b0.cover}" alt=""><div><span class="kick">Next for you</span><strong>${esc(b0.title)}</strong><em>${esc(secLabel(b0, s))}: ${esc(s.title)} · ${mins(s.secs)}</em></div><span class="gobtn">Go ▶</span>`;
+      x.innerHTML = `<img src="${b0.cover}" alt=""><div><span class="kick">Next for you</span><strong>${esc(b0.title)}</strong><em>${esc(secName(b0, s))} · ${mins(s.secs)}</em></div><span class="gobtn">Go ▶</span>`;
       x.onclick = () => openLesson(b0.id, s.n); card.appendChild(x);
     }
     const sh = $('#shelf'); sh.innerHTML = '';
@@ -119,7 +122,7 @@
     stopAll(); const b = bookOf(id), s = b.sections[n - 1]; cur.b = b; show('lesson');
     St.recent = [id, ...St.recent.filter(x => x !== id)].slice(0, 10); save();
     $('#lBook').textContent = `Horrible Science: ${b.title}`;
-    $('#lSec').textContent = `${secLabel(b, s)}: ${s.title}`;
+    $('#lSec').textContent = secName(b, s);
     $('#lInfo').textContent = `Pages ${s.from}–${s.to} · about ${mins(s.secs)} of listening · then 5 questions`;
     const pg = pageEl($('#lContents'), img(b, b.contents), b.ratio); mark(pg, s.row, 'row now');
     const hear = () => { if (clip) clip.pause(); if (!b.announce) return; clip = new Audio(b.announce); clip.play().catch(() => {}); };
@@ -151,7 +154,7 @@
     try { S = await load(id, n); } catch (e) { modal('<h2>This section did not load</h2><p>Check the internet connection, then try again.</p>', [['OK', 'go', () => {}]]); return; }
     if (me !== opening) return;
     const b = bookOf(id), sec = b.sections[n - 1], R = rec(id, n); X = S; B = b; cur.b = b; show('player');
-    $('#pBook').textContent = b.title; $('#pSec').textContent = `${secLabel(b, sec)}: ${sec.title}`;
+    $('#pBook').textContent = b.title; $('#pSec').textContent = secName(b, sec);
     const len = Math.ceil(S.secs) + 1;
     if (!R.heard || R.heard.length !== len) R.heard = (R.listened ? '1' : '0').repeat(len);
     W = S.w.map(w => ({ p: w[0], r: [w[1] / 1e4, w[2] / 1e4, w[3] / 1e4, w[4] / 1e4], s: w[5] * 10 }));
@@ -323,5 +326,6 @@
   }
   $('#backBook3').onclick = () => renderBook(cur.b.id);
 
+  if (PREVIEW) window.HS_DEBUG = { at: ms => { if (audio) audio.pause(); at = -1; highlight(ms); }, open: openPlayer, quiz: openQuiz };   // for testing in preview only
   renderLibrary(); syncFromServer();
 })();

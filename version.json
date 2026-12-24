@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.115212",
-    "released": "2026-12-24T11:52:12+08:00",
-    "notes": "Finished quizzes open with every try and answer; SSP two-level deduction; daily point limits; deduction rules shown in Jacob's apps"
+    "version": "20261224.120615",
+    "released": "2026-12-24T12:06:15+08:00",
+    "notes": "Horrible Science: read along with 8 audiobooks, one section at a time, 5 questions"
   }
 }
