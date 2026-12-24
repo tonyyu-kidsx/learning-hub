@@ -106,7 +106,7 @@
       { id: 'exam', label: 'Good exam result' }, { id: 'mustdo', label: 'Daily must-do list' },
       { id: 'competition', label: 'Good competition result' }, { id: 'selflearn', label: 'Learned something new on his own' },
       { id: 'chores', label: 'Housework / chores' }, { id: 'piano', label: 'Piano practice' },
-      { id: 'reading', label: 'Reading books' }, { id: 'rubik', label: "Rubik's cube" },
+      { id: 'reading', label: 'Reading books' }, { id: 'rubik', label: "Rubik's Cube" },
       { id: 'mumclass', label: 'Class with Mum' }, { id: 'cycling', label: 'Cycling (1 km = 10 points)', unit: 'km', per: 10 },
       { id: 'other', label: 'Other' },
     ],

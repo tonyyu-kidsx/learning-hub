@@ -1,0 +1,234 @@
+'use strict';
+/* 绘本讲故事 — picture books made from the family's own slides + narration.
+ * A book: book.json {title, by, secs, spread, pages:[{img, r?, text:[box]}]}.
+ *   printed words (in the picture): box.print, lines [{t, y, x:[left of each character…, right], c:[[start,end]|0…]}]
+ *   separate words (slide text):    box.x/y/w/h, lines [{t, c}]
+ * Finishing one story of 爸爸讲故事 (heard + 4 questions right) gives one unlock; the child picks the book. */
+window.PicBook = (function () {
+  const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const I = { x: 'M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z', play: 'M8 5v14l11-7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z', prev: 'M15.4 6 14 4.6 6.6 12l7.4 7.4 1.4-1.4-6-6z', next: 'M8.6 6 10 4.6l7.4 7.4-7.4 7.4L8.6 18l6-6z', lock: 'M17 9V7A5 5 0 0 0 7 7v2H5v12h14V9zM9 7a3 3 0 0 1 6 0v2H9z', full: 'M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z' };
+  const svg = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+  const btn = (html, label, fn, cls) => { const b = mk('button', cls); b.type = 'button'; b.innerHTML = html; b.setAttribute('aria-label', label); b.title = label; b.onclick = fn; return b; };
+  const SEG = window.Intl && Intl.Segmenter ? new Intl.Segmenter('zh', { granularity: 'word' }) : null;
+  const HOLD = 2600;            // a page without words stays this long
+  let O, St;                    // options, saved state {open:[ids], two}
+
+  /* ---------- shelf ---------- */
+  // age = suggested age band, series, theme: used for grouping and filters. Add a book here after uploading its files.
+  const BOOKS = [
+    { id: 'moon', title: '爸爸，我要月亮', by: '艾瑞·卡尔', mins: 3, age: '2–4 岁', series: '艾瑞·卡尔', theme: '爸爸妈妈的爱' },
+    { id: 'nils', title: '晚安，尼尔斯', by: '马克斯·菲斯特', mins: 3, age: '2–4 岁', series: '名家绘本', theme: '睡前故事' },
+    { id: 'pig', title: '一只很饿很饿的小猪', by: '马丁·奥尔', mins: 6, age: '4–6 岁', series: '名家绘本', theme: '好笑的故事' },
+    { id: 'luck', title: '今天运气怎么这么好', by: '宫西达也', mins: 6, age: '4–6 岁', series: '宫西达也 · 大灰狼', theme: '好笑的故事' },
+    { id: 'yum', title: '你看起来好像很好吃', by: '宫西达也', mins: 8, age: '4–6 岁', series: '宫西达也 · 恐龙', theme: '爸爸妈妈的爱' },
+    { id: 'rex', title: '我是霸王龙', by: '宫西达也', mins: 10, age: '4–6 岁', series: '宫西达也 · 恐龙', theme: '友情和善良' },
+    { id: 'love', title: '最爱的，是我', by: '宫西达也', mins: 12, age: '4–6 岁', series: '宫西达也 · 恐龙', theme: '爸爸妈妈的爱' },
+    { id: 'tree', title: '爱心树', by: '谢尔·希尔弗斯坦', mins: 8, age: '6 岁以上', series: '名家绘本', theme: '友情和善良' },
+  ];
+  const BY = [['age', '年龄'], ['series', '系列'], ['theme', '主题']];
+  const STATE = [['open', '已打开'], ['read', '已读'], ['unread', '没读过'], ['lock', '还没打开']];
+  function init(o) {
+    O = o; St = Object.assign({ open: [], read: {}, two: false, by: 'age', f: {}, links: {}, covers: {} }, KX.ls.get(O.key, {}));
+    if (!O.base && !O.api) return;            // looking around without a login: no picture books
+    paint(); api.ready = true; if (O.api) sync();
+  }
+  const save = () => KX.ls.set(O.key, St);
+  const isOpen = id => St.all || St.open.includes(id);
+  const left = () => Math.max(0, (O.api ? St.fin || 0 : O.finished()) - St.open.length);
+  const cover = id => O.base ? `${O.base}/${id}/00.jpg` : St.covers[id] || '';
+  async function sync() {
+    const r = await O.api({ action: 'state' }); if (!r || !r.ok) return;
+    St.fin = r.finished; St.all = r.all; St.open = r.open.map(x => x.id);
+    r.open.forEach(x => { const n = St.read[x.id] || 0; if (n > x.reads) O.api({ action: 'read', book: x.id, n }); else if (x.reads) St.read[x.id] = x.reads; });
+    if (!(St.cUntil > Date.now()) || Object.keys(r.covers).some(k => !St.covers[k])) { St.covers = r.covers; St.cUntil = Date.now() + 6 * 864e5; }   // keep the same links so the browser cache is used
+    save(); if (!R) paint();
+  }
+  async function files(id) {                  // file name → address
+    if (O.base) return f => `${O.base}/${id}/${f}`;
+    let L = St.links[id];
+    if (!L || L.until < Date.now()) { const r = await O.api({ action: 'get', book: id }); if (!r || !r.ok) return null; L = St.links[id] = { until: r.until, files: r.files }; save(); }
+    return f => L.files[f];
+  }
+  function sel(label, opts, val, on) {
+    const l = mk('label', 'pbsel' + (val ? ' on' : '')), x = mk('select'); l.append(mk('span', '', label), x);
+    [['', '全部'], ...opts].forEach(([v, t]) => { const p = mk('option', '', t); p.value = v; x.append(p); });
+    x.value = val || ''; x.setAttribute('aria-label', label); x.onchange = () => on(x.value); return l;
+  }
+  function paint() {
+    if (!O.base && !O.api) return;
+    let w = document.getElementById('pbShelf');
+    if (!w) { w = mk('section', 'wrap pbwrap'); w.id = 'pbShelf'; O.after.insertAdjacentElement('afterend', w); }
+    const n = left(), hint = O.next && O.next(); w.innerHTML = '';
+    const h = mk('div', 'pbhead'); h.append(mk('h2', '', '绘本讲故事'), mk('p', '', '把一本纸质书全部读完、答完题，就能选一本绘本打开。打开的绘本可以一直看。'));
+    if (!St.all) h.append(mk('span', 'tix' + (n ? ' have' : ''), n ? `可以打开 ${n} 本` : hint || '先去读完一本书'));
+    const bar = mk('div', 'pbfil'), seg = mk('div', 'pbseg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', '排列');
+    BY.forEach(([k, t]) => { const b = mk('button', St.by === k ? 'on' : '', '按' + t); b.type = 'button'; b.setAttribute('aria-pressed', St.by === k); b.onclick = () => { St.by = k; save(); paint(); }; seg.append(b); });
+    const set = k => v => { St.f[k] = v; save(); paint(); };
+    bar.append(seg, ...BY.map(([k, t]) => sel(t, [...new Set(BOOKS.map(b => b[k]))].map(v => [v, v]), St.f[k], set(k))), sel('进度', STATE, St.f.state, set('state')));
+    const inState = b => ({ open: isOpen(b.id), read: !!St.read[b.id], unread: isOpen(b.id) && !St.read[b.id], lock: !isOpen(b.id) })[St.f.state];
+    const L = BOOKS.filter(b => BY.every(([k]) => !St.f[k] || b[k] === St.f[k]) && (!St.f.state || inState(b)));
+    if (Object.values(St.f).some(Boolean)) { const c = mk('button', 'pbclr', '清除筛选'); c.type = 'button'; c.onclick = () => { St.f = {}; save(); paint(); }; bar.append(c); }
+    w.append(h, bar);
+    if (!L.length) w.append(mk('p', 'pbnone', '没有符合的绘本，换一个条件试试。'));
+    const groups = mk('div', 'pbgroups');
+    [...new Set(BOOKS.map(b => b[St.by]))].forEach(g => {
+      const G = L.filter(b => b[St.by] === g); if (!G.length) return;
+      const s = mk('div', 'pbg'), row = mk('div', 'pbrow'), t = mk('h3', 'pbgh', g); t.append(mk('small', '', ` ${G.length} 本`)); s.append(t, row); groups.append(s);
+      G.forEach(b => row.append(card(b, n, hint)));
+    });
+    w.append(groups);
+  }
+  function card(b, n, hint) {
+    const on = isOpen(b.id), k = mk('button', 'pbk' + (on ? '' : ' lock')); k.type = 'button';
+    const im = mk('div', 'im'), g = mk('img'); g.src = cover(b.id); g.alt = ''; g.loading = 'lazy'; im.append(g);
+    if (St.read[b.id]) im.append(mk('span', 'rd', '已读'));
+    const ic = mk('b'); ic.innerHTML = svg(on ? 'play' : 'lock'); im.append(ic);
+    k.append(im, mk('h4', '', b.title), mk('p', '', `${St.by === 'age' ? b.by : b.age} · ` + (on ? `${b.mins} 分钟` + (St.read[b.id] > 1 ? ` · 看过 ${St.read[b.id]} 遍` : '') : n ? '可以选' : '还没打开')));
+    k.setAttribute('aria-label', b.title + (on ? '，打开看' + (St.read[b.id] ? '，已读' : '') : '，还没解锁'));
+    k.onclick = () => on ? open(b) : n ? O.modal(`<h2>选《${b.title}》吗？</h2><p>打开以后，随时都可以再看。你现在可以打开 ${n} 本。</p>`, [['再想想', 'ghost', () => {}], ['就选这本', 'gold', () => unlock(b)]])
+      : O.modal(`<h2>《${b.title}》还没打开</h2><p>先把爸爸讲故事里的一本书全部读完、答完题，就能选一本绘本。</p>${hint ? `<p>${hint}</p>` : ''}`, [['知道了', 'gold', () => {}]]);
+    return k;
+  }
+  async function unlock(b) {
+    if (O.api) { const r = await O.api({ action: 'open', book: b.id }); if (!r || !r.ok) { O.modal('<h2>还不能打开</h2><p>请检查网络，或者先读完一本书再来。</p>', [['好的', 'gold', () => {}]]); sync(); return; } }
+    if (!St.open.includes(b.id)) St.open.push(b.id); save(); paint(); open(b);
+  }
+
+  /* ---------- reader ---------- */
+  let R = null;
+  async function open(meta) {
+    let B, at; try { at = await files(meta.id); B = await (await fetch(at('book.json'))).json(); } catch (e) { O.modal('<h2>绘本没有载入</h2><p>请检查网络后再试一次。</p>', [['好的', 'gold', () => {}]]); return; }
+    if (O.onOpen) O.onOpen();
+    // words: group characters so a whole word lights up at once
+    const words = [];
+    B.pages.forEach((p, pi) => p.text.forEach((box, bi) => box.lines.forEach((l, li) => {
+      const ch = [...l.t]; const groups = []; l.w = [];
+      if (SEG) for (const s of SEG.segment(l.t)) groups.push([s.index, s.index + s.segment.length]); else ch.forEach((_, i) => groups.push([i, i + 1]));
+      groups.forEach(([a, b]) => { const t = l.c.slice(a, b).filter(Boolean); if (t.length) { l.w.push([a, b, words.length]); words.push({ s: t[0][0], e: t[t.length - 1][1], p: pi, bi, li, a, b }); } });
+    })));
+    B.pages.forEach((p, i) => { const w = words.filter(x => x.p === i); p.s = w.length ? w[0].s : null; p.e = w.length ? w[w.length - 1].e : null; });
+    const el = mk('div', 'pbr'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', B.title);
+    const top = mk('div', 'top'), stage = mk('div', 'stage'), bar = mk('div', 'pbbar');
+    const bTwo = btn('双页', '两页一起看', () => { St.two = !St.two; save(); layout(); });
+    top.append(btn(svg('x'), '关上绘本', close), mk('b', '', B.title)); if (B.spread) top.append(bTwo);
+    const bFull = document.documentElement.requestFullscreen ? btn(svg('full'), '全屏', () => document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen().catch(() => {})) : null; if (bFull) top.append(bFull);
+    const bPrev = btn(svg('prev'), '上一页', () => go(-1)), bNext = btn(svg('next'), '下一页', () => go(1)), bPlay = btn(svg('play'), '播放', () => toggle(), 'pl'), num = mk('span', 'n');
+    bar.append(bPrev, bPlay, bNext, num);
+    el.append(top, stage, bar); document.body.append(el); document.body.classList.add('pbopen');
+    const audio = new Audio(at('voice.m4a')); audio.preload = 'auto';
+    R = { B, words, el, stage, audio, playing: false, views: [], v: 0, hold: 0, raf: 0, cur: -1, turning: false };
+    let page = 0, sheet = null, spread = false, W = 0, H = 0;
+
+    const ratio = p => p.r || p.nr || 1.43;
+    await Promise.all(B.pages.slice(0, 3).map((p, i) => pre(i)));
+    function pre(i) { const p = B.pages[i]; if (!p || p.im) return p && p.im; const g = new Image(); g.src = at(p.img); return p.im = g.decode().catch(() => {}).then(() => { if (!p.r && g.naturalWidth) p.nr = g.naturalWidth / g.naturalHeight; }); }
+    const views = sp => { const n = B.pages.length; if (!sp) return B.pages.map((_, i) => [i]); const o = [[0], [1]]; for (let i = 2; i < n; i += 2) o.push(i + 1 < n ? [i, i + 1] : [i]); return o; };
+
+    function layout() {
+      if (!R) return;
+      const w = stage.clientWidth, h = stage.clientHeight;
+      bTwo.hidden = w < h * 1.2; spread = !!B.spread && !bTwo.hidden && St.two; bTwo.setAttribute('aria-pressed', spread); R.views = views(spread);
+      R.v = Math.max(0, R.views.findIndex(x => x.includes(page))); render();
+    }
+    function size(view) { const w = stage.clientWidth - 12, h = stage.clientHeight - 10, r = ratio(B.pages[view[0]]), n = view.length; H = Math.min(h, w / (r * n)); W = H * r; return [W, H]; }
+    function pageEl(i, w, h, side) {
+      const p = B.pages[i], e = mk('div', 'pg ' + side); e.style.width = w + 'px'; e.style.height = h + 'px'; e.dataset.p = i;
+      const g = mk('img'); g.src = at(p.img); g.alt = ''; e.append(g);
+      p.text.forEach((box, bi) => {
+        if (box.print) box.lines.forEach((l, li) => {
+          const lh = box.lh || (box.lines.length > 1 ? .037 : .04);
+          l.w.forEach(([a, b, wi]) => { const c = mk('i', 'ch'); c.dataset.w = wi; Object.assign(c.style, { left: l.x[a] * 100 + '%', width: (l.x[b] - l.x[a]) * 100 + '%', top: (l.y - lh / 2) * 100 + '%', height: lh * 100 + '%' }); c.dataset.t = [...l.t].slice(a, b).join(''); c.dataset.fs = (l.x[b] - l.x[a]) * w / (b - a) * 1.02; e.append(c); });
+        }); else {
+          const m = Math.max(...box.lines.map(l => [...l.t].reduce((s, c) => s + (/[“”]/.test(c) ? .5 : 1), 0))), n = box.lines.length;
+          // as big as the slide's own box allows, always inside the page
+          const x = box.fs ? box.x : Math.min(box.x, .92 - Math.min(.86, m * .03)), fs = box.fs ? box.fs * w : Math.min(w * .046, box.w * 1.06 * w / m, (.97 - x) * w / m, Math.max(box.h, .06 * n) * h / n / 1.3);
+          const t = mk('div', 'tb' + (box.wh ? ' wh' : '') + (box.bg ? ' bg' : '')); t.style.cssText = `left:${x * 100}%;font-size:${Math.max(fs, w * (box.fs ? .016 : .026))}px`;
+          const y = Math.min(box.y, .97 - n * 1.36 * Math.max(fs, w * (box.fs ? .016 : .026)) / h); t.style.top = Math.max(.02, y) * 100 + '%';
+          if (box.bg) t.style.setProperty('--bg', box.bg);
+          box.lines.forEach(l => { const d = mk('div'); fill(d, l); t.append(d); }); e.append(t);
+        }
+      });
+      return e;
+    }
+    function fill(d, l) { let k = 0; const ch = [...l.t]; l.w.forEach(([a, b, wi]) => { if (a > k) d.append(ch.slice(k, a).join('')); const s = mk('span', '', ch.slice(a, b).join('')); s.dataset.w = wi; d.append(s); k = b; }); if (k < ch.length) d.append(ch.slice(k).join('')); }
+    function build(view) { const [w, h] = size(view), s = mk('div', 'sheet'); view.forEach((i, k) => s.append(pageEl(i, w, h, view.length < 2 ? 'one' : k ? 'r' : 'l'))); return s; }
+    function render() {
+      stage.innerHTML = ''; sheet = build(R.views[R.v]); stage.append(sheet); R.cur = -1; page = R.views[R.v][0]; R.views[R.v].forEach(i => (R.seen = R.seen || new Set()).add(i));
+      const last = R.views[R.v]; num.textContent = `${last[last.length - 1] + 1} / ${B.pages.length}`;
+      bPrev.disabled = R.v === 0; bNext.disabled = R.v === R.views.length - 1;
+      [1, 2, 3].forEach(k => pre(last[last.length - 1] + k)); paintWord();
+    }
+    /* turn a leaf: 700 ms, then the plain new view */
+    function turn(to) {
+      const from = R.v; if (to === from || !R.views[to]) return; const fwd = to > from, A = R.views[from], Z = R.views[to];
+      const oldS = sheet, newS = build(Z); R.v = to; page = Z[0];
+      const token = R.tk = {}; const pair = A.length === 2 && Z.length === 2;
+      stage.innerHTML = '';
+      if (pair) {
+        const under = mk('div', 'sheet'); const [aL, aR] = [...oldS.children], [zL, zR] = [...newS.children]; const leaf = mk('div', 'leaf');
+        leaf.style.cssText = `left:${W}px;width:${W}px;height:${H}px;transform-origin:0 50%`;
+        if (fwd) { under.append(aL, zR); zL.classList.add('bk'); leaf.append(aR, zL); } else { under.append(zL, aR); aL.classList.add('bk'); leaf.append(zR, aL); leaf.style.transform = 'rotateY(-180deg)'; }
+        under.append(leaf); stage.append(under); leaf.getBoundingClientRect(); leaf.style.transform = fwd ? 'rotateY(-180deg)' : 'rotateY(0deg)';
+      } else {
+        const over = fwd ? oldS : newS; stage.append(fwd ? newS : oldS, over); over.style.zIndex = 5;
+        over.style.transformOrigin = '0 50%'; const T0 = 'translate(-50%,-50%) rotateY(0deg)', T1 = 'translate(-50%,-50%) rotateY(-105deg)';
+        over.style.transform = fwd ? T0 : T1; over.style.transition = 'transform .6s cubic-bezier(.45,.05,.35,1),opacity .6s ease-in'; over.style.opacity = fwd ? 1 : 0; over.getBoundingClientRect(); over.style.transform = fwd ? T1 : T0; over.style.opacity = fwd ? 0 : 1;
+      }
+      sheet = newS; R.turning = true;
+      setTimeout(() => { if (R && R.tk === token) { R.turning = false; render(); } }, pair ? 720 : 620);
+    }
+    const vStart = v => { const s = v.map(i => B.pages[i].s).filter(x => x != null); return s.length ? Math.min(...s) : null; };
+    const vEnd = v => { const s = v.map(i => B.pages[i].e).filter(x => x != null); return s.length ? Math.max(...s) : null; };
+    const nextTalk = k => { for (let i = k + 1; i < R.views.length; i++) if (vStart(R.views[i]) != null) return i; return -1; };
+    const voice = on => { if (on) audio.play().catch(() => { R.playing = false; paintPlay(); }); else audio.pause(); };
+    function arrive() {      // after the page changed: talk, or look at the picture for a moment
+      clearTimeout(R.hold); if (vStart(R.views[R.v]) != null) { if (R.playing) voice(true); return; }
+      voice(false); if (!R.playing) return;
+      R.hold = setTimeout(() => { if (!R || !R.playing) return; if (R.v + 1 < R.views.length) { turn(R.v + 1); seekHere(); arrive(); } else done(); }, HOLD);
+    }
+    function seekHere() { const s = vStart(R.views[R.v]); if (s != null && Math.abs(audio.currentTime * 1000 - s) > 900) audio.currentTime = Math.max(0, s / 1000 - .35); }
+    function go(d) { const to = R.v + d; if (!R.views[to]) return; turn(to); const s = vStart(R.views[R.v]); if (s != null) audio.currentTime = Math.max(0, s / 1000 - .35); arrive(); }
+    function toggle(on) { R.playing = on == null ? !R.playing : on; paintPlay(); if (R.playing) { const v = R.views[R.v], e = vEnd(v), t = audio.currentTime * 1000; if (e != null && (t > e + 900 || t < vStart(v) - 900)) seekHere(); arrive(); loop(); } else { voice(false); clearTimeout(R.hold); } }
+    function paintPlay() { bPlay.innerHTML = svg(R.playing ? 'pause' : 'play'); bPlay.setAttribute('aria-label', R.playing ? '暂停' : '播放'); }
+    function loop() {
+      cancelAnimationFrame(R.raf);
+      const f = () => {
+        if (!R || !R.playing) return;
+        if (!audio.paused && !R.turning) {
+          const ms = audio.currentTime * 1000, e = vEnd(R.views[R.v]), nt = nextTalk(R.v); paintWord(ms);
+          if (e != null && ms > e + 250) {
+            if (nt < 0) { if (ms > e + 900 || audio.ended) { voice(false); if (R.v + 1 < R.views.length) { turn(R.v + 1); arrive(); } else done(); } }
+            else if (nt > R.v + 1) { voice(false); R.hold = setTimeout(() => { if (R && R.playing) { turn(R.v + 1); arrive(); } }, 350); }
+            else if (ms > vStart(R.views[nt]) - 750) turn(nt);
+          } else if (nt === R.v + 1 && ms >= vStart(R.views[nt]) - 60) turn(nt);
+        }
+        R.raf = requestAnimationFrame(f);
+      };
+      R.raf = requestAnimationFrame(f);
+    }
+    function paintWord(ms) {
+      if (ms == null) ms = audio.currentTime * 1000;
+      let k = -1; for (let i = 0; i < words.length && words[i].s <= ms + 60; i++) k = i;
+      if (k >= 0 && ms > words[k].e + 700) k = -1;
+      const vis = k >= 0 && R.views[R.v].includes(words[k].p);
+      if (!vis) k = -1; if (k === R.cur) return; R.cur = k;
+      el.querySelectorAll('.on').forEach(x => x.classList.remove('on')); stage.querySelectorAll('.hl').forEach(x => x.remove());
+      if (k < 0) return;
+      el.querySelectorAll(`[data-w="${k}"]`).forEach(x => { if (x.classList.contains('ch')) { const h = mk('i', 'hl', x.dataset.t); h.style.cssText = x.style.cssText; h.style.fontSize = x.dataset.fs + 'px'; x.parentNode.append(h); } else x.classList.add('on'); });
+    }
+    function done() {
+      R.playing = false; paintPlay(); if (el.querySelector('.end')) return;
+      if (R.seen.size >= B.pages.length * .9) { St.read[B.id] = (St.read[B.id] || 0) + 1; save(); if (O.api) O.api({ action: 'read', book: B.id, n: St.read[B.id] }); R.seen.clear(); }   // turned (almost) every page: one full reading const e = mk('div', 'end'), c = mk('div'); c.append(mk('h2', '', `《${B.title}》看完了`));
+      c.append(btn('再看一遍', '再看一遍', () => { e.remove(); R.v = 0; page = 0; audio.currentTime = 0; render(); toggle(true); }), btn('回到书架', '回到书架', close, 'go')); e.append(c); stage.append(e);
+    }
+    function close() { if (!R) return; clearTimeout(R.hold); cancelAnimationFrame(R.raf); audio.pause(); removeEventListener('resize', onR); removeEventListener('keydown', onK, true); if (document.fullscreenElement) document.exitFullscreen(); el.remove(); document.body.classList.remove('pbopen'); R = null; paint(); api.ready = true; }
+    let rt = 0; const onR = () => { clearTimeout(rt); rt = setTimeout(layout, 80); };
+    const onK = e => { const f = { ArrowRight: () => go(1), ArrowLeft: () => go(-1), Space: () => toggle(), Escape: close }[e.code]; if (f) { e.preventDefault(); e.stopPropagation(); f(); } };
+    addEventListener('resize', onR); addEventListener('keydown', onK, true);
+    el.addEventListener('click', e => { const w = e.target.closest('[data-w]'); if (w) { audio.currentTime = Math.max(0, words[+w.dataset.w].s / 1000 - .03); toggle(true); } else if (e.target.closest('.stage') && !e.target.closest('.end')) { const b = stage.getBoundingClientRect(), x = (e.clientX - b.left) / b.width; if (x > .8) go(1); else if (x < .2) go(-1); } });
+    let sx = null; stage.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true }); stage.addEventListener('touchend', e => { if (sx == null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 50) go(d < 0 ? 1 : -1); }, { passive: true });
+    R.dbg = { audio, pageEl, go, toggle, layout, views: () => R.views };
+    layout(); toggle(true);
+  }
+  const api = { init, paint, open, get r() { return R; } }; return api;
+})();

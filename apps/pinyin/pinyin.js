@@ -63,7 +63,12 @@ const P = (() => {
 })();
 
 const FOCUS = ['x', 's', 'sh', 'y', 'in', 'ing', 'ou', 'iu', 'ui', 'ue', 'j', 'z', 'zh', 'ian', 'uan', 'ong', 'iong', 'uang', 'iang', 'q', 'ch', 'c'];
-const BANK = window.WORDS.map(([hanzi, py, picture, english]) => {
+// 每日生词:从 2026-12-24 起每天一个,学过的词会留在词库里,以后继续练到
+const NEW = window.NEW_WORDS || [];
+const newIdx = key => Math.round((Date.parse(key + 'T00:00:00Z') - Date.UTC(2026, 11, 24)) / 864e5);
+const newOn = key => { const n = newIdx(key); return n >= 0 && NEW.length ? NEW[n % NEW.length] : null; };
+const NEW_TODAY = newOn(KX.dayKey());
+const BANK = [...window.WORDS, ...NEW.slice(0, Math.max(0, newIdx(KX.dayKey()) + 1))].map(([hanzi, py, picture, english]) => {
   const syls = py.split(' ').map(P.syl);
   const tags = new Set(); syls.forEach(s => s.tags.forEach(t => tags.add(t)));
   return { hanzi, chars: [...hanzi], syls, picture, english, tags, display: syls.map(s => s.display).join(' ') };
@@ -112,14 +117,18 @@ if (S.countPick && S.countPick.day === today() && COUNT_OPTIONS.includes(S.count
 function pickCount(n) { COUNT = n; S.countPick = { day: today(), n }; save(); renderHome(); }
 function dateBack(n) { const d = new Date(); d.setDate(d.getDate() - n); return KX.dayKey(d); }
 function todaySet() {
-  const k = today();
+  const k = today(); let dirty = false;
   if (!(S.daySets[k] && S.daySets[k].length === COUNT && S.daySets[k].every(h => BY[h]))) {
     const recent = new Set(); [1, 2, 3].forEach(n => (S.daySets[dateBack(n)] || []).forEach(h => recent.add(h)));
     S.daySets[k] = planDay(k + ':' + (session ? session.kid.username : ''), recent, S.wrongQueue);
+    dirty = true;
     const keep = new Set([...Array(14)].map((_, n) => dateBack(n)));
     for (const d in S.daySets) if (!keep.has(d)) delete S.daySets[d];
-    save();
   }
+  // 今日生词是第 1 题,昨天的生词是第 2 题(复习);总题数不变
+  const must = [NEW_TODAY, newOn(dateBack(1))].filter(Boolean).map(w => w[0]);
+  if (must.some((h, i) => S.daySets[k][i] !== h)) { S.daySets[k] = [...must, ...S.daySets[k].filter(h => !must.includes(h))].slice(0, COUNT); dirty = true; }
+  if (dirty) save();
   return S.daySets[k].map(h => BY[h]);
 }
 
@@ -139,6 +148,7 @@ function renderHome() {
   const rounds = S.days[today()] || [];
   $('#homeRounds').textContent = rounds.length;
   $('#homeBest').textContent = rounds.length ? Math.max(...rounds.map(r => r.correct)) + '/' + COUNT : '–';
+  renderNewWord();
   const tags = new Set(); todaySet().forEach(w => w.tags.forEach(t => tags.add(t)));
   $('#chips').innerHTML = '';
   FOCUS.forEach(t => $('#chips').appendChild(el('span', 'chip' + (tags.has(t) ? ' on' : ''), t)));
@@ -161,6 +171,17 @@ function renderHome() {
   }
 }
 
+function renderNewWord() {
+  const box = $('#newWord'); box.hidden = !NEW_TODAY; if (!NEW_TODAY) return;
+  const w = BY[NEW_TODAY[0]], rb = $('#nwRuby'); rb.innerHTML = '';
+  w.chars.forEach((ch, i) => { const c = el('span', 'nw-c'); c.append(el('span', 'nw-py', w.syls[i].display), el('span', 'nw-hz', ch)); rb.append(c); });
+  $('#nwPic').textContent = w.picture; $('#nwEn').textContent = w.english;
+  const s = $('#nwSen'); s.innerHTML = '';
+  NEW_TODAY[4].split(w.hanzi).forEach((t, i) => { if (i) s.append(el('b', '', w.hanzi)); s.append(t); });
+  $('#nwSay').onclick = () => say(w);
+  $('#nwSaySen').onclick = () => KXVoice.speak(NEW_TODAY[4], { lang: 'zh-CN', rate: 0.85 });
+}
+
 /* ================= 练习 ================= */
 let st = null;           // 当前一轮
 let sel = null;          // 选中的字母 {syl, idx}
@@ -177,7 +198,7 @@ function startRound() {
 function loadQuestion() {
   const w = st.words[st.i];
   st.inputs = w.syls.map(() => ''); st.grades = null; sel = null;
-  $('#qNo').textContent = `第 ${st.i + 1} / ${st.words.length} 题`;
+  $('#qNo').textContent = `第 ${st.i + 1} / ${st.words.length} 题` + (NEW_TODAY && w.hanzi === NEW_TODAY[0] ? ' · 🌟 今日生词' : '');
   $('#xp').style.width = `${st.i / st.words.length * 100}%`;
   $('#starN').textContent = st.results.filter(Boolean).length;
   $('#pic').textContent = w.picture;

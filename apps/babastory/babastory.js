@@ -165,6 +165,7 @@
       $('#shelfSub').textContent = `${n} 本书 · 点一本书，挑里面的故事`;
     }
     $('#empty').hidden = n > 0;
+    if (window.PicBook && PicBook.ready) PicBook.paint();
   }
   let qTimer = 0;
   $('#q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(renderLibrary, 200); });
@@ -501,7 +502,7 @@
     const qSay = mk('button', 'say', '🔊'); qSay.type = 'button'; qSay.setAttribute('aria-label', '听题目');
     qq.append(h, qSay); card.appendChild(qq);
     const opts = mk('div', 'opts'); card.appendChild(opts);
-    const segs = [{ from: q.lines[0].at, to: q.lines[0].to, toks: qToks, btn: qSay }];
+    const qSeg = [{ from: q.lines[0].at, to: q.lines[0].to, toks: qToks, btn: qSay }];   // the question only: answers are read when their own 🔊 is pressed
     const optEls = [];
     order.forEach((oi, pos) => {
       const L = q.lines[oi + 1];
@@ -510,13 +511,12 @@
       const sy = mk('button', 'say', '🔊'); sy.type = 'button'; sy.setAttribute('aria-label', '听这个答案');
       o.append(k, t, sy); opts.appendChild(o); optEls.push(o);
       const seg = { from: L.at, to: L.to, toks, btn: sy };
-      segs.push(seg);
       sy.onclick = ev => { ev.stopPropagation(); playSegs(q.audio, [seg]); };
       const pick = () => answer(pos, oi, optEls, opts);
       o.onclick = pick; o.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } };
     });
-    qSay.onclick = () => playSegs(q.audio, segs);
-    if (St.auto) setTimeout(() => { if (!$('#quiz').hidden && Q.set[Q.i] && Q.set[Q.i].qi === qi) playSegs(q.audio, segs); }, 350);
+    qSay.onclick = () => playSegs(q.audio, qSeg);
+    if (St.auto) setTimeout(() => { if (!$('#quiz').hidden && Q.set[Q.i] && Q.set[Q.i].qi === qi) playSegs(q.audio, qSeg); }, 350);
   }
   function answer(pos, oi, optEls, opts) {
     if (opts.classList.contains('done')) return;
@@ -566,5 +566,15 @@
   $('#backLib').onclick = () => curStory ? renderBook(curStory.cat.id) : renderLibrary();
   addEventListener('pagehide', () => { if (audio && !audio.paused) audio.pause(); });
   renderLibrary();
+  /* 绘本讲故事 (picbook.js): files are in private storage; the server checks the unlocks */
+  const picApi = KX.LIVE && !PREVIEW && KX.session() && KX.session().token ? async b => {
+    const c = window.KX_CONFIG || {}, ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+    try { return await (await fetch(`${c.supabaseUrl.replace(/\/$/, '')}/functions/v1/picbook`, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', apikey: c.supabaseAnonKey, Authorization: `Bearer ${c.supabaseAnonKey}` }, body: JSON.stringify(Object.assign({ token: KX.session().token }, b)) })).json(); }
+    catch (e) { return null; } finally { clearTimeout(t); }
+  } : null;
+  if (window.PicBook) PicBook.init({ after: $('#continueWrap'), key: KEY + ':pic', modal, onOpen: stopAll, api: picApi,
+    base: PREVIEW && location.hostname === '127.0.0.1' ? '/_pic' : '',      // local testing only
+    finished: () => LIB.filter(c => c.stories.every(x => storyState(x) === 'done')).length,   // whole paper books, every quiz done
+    next: () => { const o = LIB.map(c => { const e = bookEps(c); return [c.name, e.filter(x => epState(x.n) !== 'done').length, e.length]; }).filter(x => x[1] && x[1] < x[2]).sort((a, b) => a[1] - b[1])[0]; return o ? `《${o[0]}》还差 ${o[1]} 段就读完了` : ''; } });
   syncFromServer();
 })();
