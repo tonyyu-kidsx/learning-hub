@@ -1,5 +1,5 @@
 'use strict';
-/* Mummy’s Video Call — Esther (host) and 雅格 / 孔明. All times are Singapore time (SGT, UTC+8).
+/* Mummy Videocall/Chat (the chat is in chat.js) — Esther (host) and 雅格 / 孔明. All times are Singapore time (SGT, UTC+8).
  *  • Mummy’s side is in Chinese, the children’s side in English.
  *  • Planned calls: Mummy sends / changes / deletes invites; children join from 15 minutes before the start until 3 hours
  *    after it (the database checks this — later Mummy must change the time or send a new invite).
@@ -26,6 +26,7 @@
     stop: '<rect x="3" y="4" width="18" height="13" rx="2"/><rect x="9" y="8" width="6" height="5" rx="1"/><path d="M8 21h8"/>',
     pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>',
     clear: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    chat: '<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
     fx: '<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
     leave: '<path d="M3 14.5c5-4.5 13-4.5 18 0l-2.2 3-4-1.2v-3c-2-.6-3.6-.6-5.6 0v3l-4 1.2z"/>'
   };
@@ -36,7 +37,7 @@
   const ZH = KX.isHost();                       // Mummy’s side is in Chinese
   const L = (en, zh) => (ZH ? zh : en);
   document.documentElement.lang = ZH ? 'zh-CN' : 'en';
-  document.title = L('Mummy’s Video Call', '妈妈视频通话');
+  document.title = L('Mummy Videocall/Chat', '妈妈视频通话/聊天');
   const pad = n => String(n).padStart(2, '0');
   // Singapore time helpers (no daylight saving: always UTC+8)
   const sgParts = (ms = Date.now()) => { const d = new Date(ms + 8 * 36e5); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes() }; };
@@ -59,6 +60,32 @@
       : L('Could not connect — check the internet and try again.', '连接失败,请检查网络后再试。'); };
   const STATUS = { upcoming: ['📅', L('Upcoming', '未开始')], open: ['🔴', L('Open now', '可以进入')], expired: ['⌛', L('Expired', '已过期')] };
   let data = null, refreshT = 0;
+  /* ---------- two tabs: Video call | Chat ---------- */
+  const tabsEl = $('#vtabs'), chatEl = $('#chat'); let tab = 'call', chat = null, unread = 0;
+  const badge = (b, n) => { const o = b.querySelector('.kxc-n'); if (o) o.remove(); if (n) b.appendChild(mk('i', 'kxc-n', n > 99 ? '99+' : String(n))); };
+  function paintTabs() {
+    tabsEl.replaceChildren(...[['call', L('Video call', '视频通话')], ['chat', L('Chat', '聊天')]].map(([id, t]) => {
+      const b = mk('button', tab === id ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(tab === id)); b.onclick = () => showTab(id); if (id === 'chat' && tab !== 'chat') badge(b, unread); return b; }));
+  }
+  function showTab(id, thread) {
+    tab = id; tabsEl.hidden = false; list.hidden = id !== 'call'; chatEl.hidden = id !== 'chat';
+    if (id === 'chat') { chatEl.style.setProperty('--chat-top', Math.round(chatEl.getBoundingClientRect().top + scrollY) + 'px'); if (!chat) chat = KXChat.mount(chatEl, { thread }); else if (thread) chat.open(thread); else chat.wake(); }
+    paintTabs();
+  }
+  addEventListener('kx:chat', e => { unread = e.detail.threads.reduce((t, x) => t + x.unread, 0); if (C && C.ui) callBadge(e.detail); else if (!tabsEl.hidden) paintTabs(); });
+  /** A notification was tapped while this page is open: show that chat here (true = done). */
+  window.__kxChatOpen = thread => { if (C && C.ui) { const mine = !ZH && thread === 'group'; if (mine) return true; openCallChat(true, thread); return true; } if (tabsEl.hidden) return false; showTab('chat', thread); return true; };
+  // in the call: the children write only to Mummy; Mummy chooses 雅格, 孔明 or the group
+  function openCallChat(on, thread) {
+    const u = C.ui; if (!u.chatP) { u.chatP = mk('div', 'cchat'); u.main.appendChild(u.chatP); }
+    if (on == null) on = !u.chat; u.chatP.hidden = !on;
+    if (on && !u.chat) { const inCall = [...C.peers.values()].map(p => String(p.id || '').replace(/-[a-z0-9]+$/, '')).filter(Boolean);
+      u.chat = KXChat.mount(u.chatP, { dark: true, lock: !ZH, thread: !ZH ? 'dm:' + C.me.username : thread || (inCall.length === 1 ? 'dm:' + inCall[0] : 'group'),
+        mic: () => { const s = new MediaStream(C.local.getAudioTracks().map(t => t.clone())); s.getTracks().forEach(t => { t.enabled = true; }); return s; } }); }
+    else if (on && thread) u.chat.open(thread); else if (!on && u.chat) { u.chat.close(); u.chat = null; }
+    u.chatB.classList.toggle('on', on); if (on) badge(u.chatB, 0); layout();
+  }
+  function callBadge(s) { badge(C.ui.chatB, C.ui.chat ? 0 : s.threads.reduce((t, x) => t + (ZH || x.thread !== 'group' ? x.unread : 0), 0)); }
 
   /* =========================================================== lists */
   async function load() {
@@ -76,7 +103,7 @@
   let editing = null;
   function host() {
     clearInterval(refreshT); refreshT = setInterval(() => { if (!C) load(); }, 60000);
-    list.replaceChildren(head('📞 妈妈视频通话', '可以直接呼叫孩子,也可以预约通话。时间都是新加坡时间。预约的通话,孩子可以在开始前 15 分钟到开始后 3 小时内进入。'));
+    list.replaceChildren(head('📞 视频通话', '可以直接呼叫孩子,也可以预约通话。时间都是新加坡时间。预约的通话,孩子可以在开始前 15 分钟到开始后 3 小时内进入。'));
     // call now
     const now = mk('section', 'card callnow');
     now.appendChild(mk('h2', '', '📞 现在呼叫'));
@@ -136,7 +163,7 @@
   // ---------- children — English ----------
   function kid() {
     clearInterval(refreshT); refreshT = setInterval(() => { if (!C) load(); }, 30000);
-    list.replaceChildren(head('📞 Mummy’s Video Call', 'Call Mummy any time, or join a call Mummy has planned. No points and never a deduction.'));
+    list.replaceChildren(head('📞 Video call with Mummy', 'Call Mummy any time, or join a call Mummy has planned. No points and never a deduction.'));
     const now = mk('section', 'card callnow');
     now.append(mk('h2', '', '📞 Call Mummy now'), mk('p', 'muted small', 'Mummy’s phone or computer rings (when J&J is open there). If she doesn’t answer in 60 seconds, try again later.'));
     now.appendChild(btn('📞 Call Mummy', 'primary big', () => callNow([])));
@@ -328,6 +355,7 @@
     let j;
     try { j = await KX.vcallJoin(id); } catch (e) { ringStop(true); alert(errText(e)); load(); return; }
     clearInterval(refreshT);
+    if (chat) { chat.close(); chat = null; } tabsEl.hidden = chatEl.hidden = true;
     list.hidden = true; callEl.hidden = false; document.body.classList.add('incall');
     callEl.style.top = '0';   // the meeting fills the whole window, like a meeting app
     callEl.replaceChildren(mk('div', 'connecting', L('📷 Turning on your camera and microphone…', '📷 正在打开摄像头和麦克风…')));
@@ -464,9 +492,10 @@
     C.ui.leaveB = tb(btn('', 'cb leave', leave), 'leave', L('Leave', '离开'));
     bar.append(C.ui.micB, C.ui.camB, C.ui.shareB, C.ui.drawB, C.ui.colors, C.ui.clearB);
     if (window.KX_NATIVE && window.KX_NATIVE.effects) bar.append(tb(btn('', 'cb', openEffects), 'fx', L('Effects', '镜头效果')));
+    C.ui.chatB = tb(btn('', 'cb chat', () => openCallChat()), 'chat', L('Chat', '聊天')); if (KX.LIVE) bar.append(C.ui.chatB);
     bar.append(C.ui.leaveB);
     setTimeout(checkEffects, 1500);
-    const main = mk('div', 'cmain'); main.append(stage, tiles);
+    const main = mk('div', 'cmain'); main.append(stage, tiles); C.ui.main = main;
     callEl.replaceChildren(top, main, bar);
     // my own tile
     C.selfTile = mk('div', 'tile me'); const v = mk('video'); v.autoplay = true; v.playsInline = true; v.muted = true; v.srcObject = C.local;
@@ -722,6 +751,7 @@
     if (ringer) ringStop(true);
     window.__vcInCall = false;
     if (C) {
+      if (C.ui && C.ui.chat) C.ui.chat.close();
       facesOff();
       bye(); clearInterval(C.helloT); clearInterval(C.clock); clearInterval(C.lockT);
       if (C.screen) C.screen.getTracks().forEach(t => t.stop());
@@ -733,13 +763,14 @@
       removeEventListener('beforeunload', bye);
       C = null;
     }
-    callEl.hidden = true; callEl.replaceChildren(); list.hidden = false; document.body.classList.remove('incall');
+    callEl.hidden = true; callEl.replaceChildren(); showTab(tab); document.body.classList.remove('incall');
     history.replaceState(null, '', location.pathname);
     load();
   }
   if (window.KXNav) KXNav.guard = () => !C || confirm(L('Leave the video call?', '要挂断视频通话吗?'));
 
   /* =========================================================== start */
-  const want = new URLSearchParams(location.search).get('join');
+  const qs = new URLSearchParams(location.search), want = qs.get('join');
+  if (!KX.LIVE) tabsEl.hidden = true; else showTab(qs.get('chat') && !want ? 'chat' : 'call', qs.get('chat') || undefined);
   load().then(() => { if (want) join(want); });
 })();

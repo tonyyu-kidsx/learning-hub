@@ -40,8 +40,8 @@
       desc: 'Learn about our world, lesson by lesson · listen, read, then 8 quiz questions', color: '#0b7a75', only: ['joshuagao'] },
     { id: 'kmexam', name: 'Kongming Exam Papers', en: 'P2 Maths · English · 高级华文', emoji: '📝', path: 'apps/kmexam/index.html',
       desc: 'Primary 2 practice papers, all multiple choice · score 92% to master a paper', color: '#2f5fb3', only: ['joshuagao'] },
-    { id: 'vcall', name: 'Mummy’s Video Call', en: 'Video call · share screen · draw', emoji: '📞', path: 'apps/vcall/index.html',
-      desc: 'Join Mummy’s video call at the invited time · no points, never a deduction', color: '#e4572e', only: ['joshuagao', 'jacobgao', 'esther'] },
+    { id: 'vcall', name: 'Mummy Videocall/Chat', en: 'Video call · chat · share screen · draw', emoji: '📞', path: 'apps/vcall/index.html',
+      desc: 'Call Mummy, or chat with Mummy and the group: text, voice, pictures, files, drawings · no points, never a deduction', color: '#e4572e', only: ['joshuagao', 'jacobgao', 'esther'] },
     { id: 'mathmine', name: 'Speed Math Mine', en: '+ − × ÷ · beat the clock', emoji: '⛏️', path: 'apps/mathmine/index.html',
       desc: '4 tunnels + Match-Up a day: answer fast, dig to Diamond · 3 points each', color: '#6b4a2b', only: ['joshuagao'] },
     { id: 'babastory', name: '爸爸讲故事', en: '听故事 · 逐词高亮 · 4 道选择题', emoji: '🌙', path: 'apps/babastory/index.html',
@@ -93,7 +93,7 @@
       '🎯 Daily Focus Training pays points only for a finished quiz with every answer right (retries count). Reading alone earns nothing.',
       '🔥 Streak: every day with 40 or more points (from apps and Parent rewards, minus Parent deductions) keeps your streak going. Miss 40 and it starts again. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
-      '📞 Mummy’s Video Call: no points and never a deduction — just join when Mummy invites you.',
+      '📞 Mummy Videocall/Chat: no points and never a deduction — call or write to Mummy any time.',
       '🌙 爸爸讲故事: a bonus app — each new story +1, all 4 questions right +4. Never a deduction, and not part of the Star Day count.',
       '🎁 Mum and Dad can add reward points or take points away.',
       '💵 Spend points: 10 points = $1 · 1 point = 2 minutes of screen time.',
@@ -641,6 +641,19 @@
     vcallJoin: id => call('vcall_join', { p_token: (KX.session() || {}).token, p_id: id }),
     vcallCall: to => call('vcall_call', { p_token: (KX.session() || {}).token, p_to: to || [] }),
     vcallRing: () => call('vcall_ring_channel', { p_token: (KX.session() || {}).token }),
+    /* ---------- chat (Mummy Videocall/Chat) ---------- */
+    chatState: () => call('chat_state', { p_token: (KX.session() || {}).token }),
+    chatSend: (thread, uid, body) => call('chat_send', { p_token: (KX.session() || {}).token, p_thread: thread, p_uid: uid, p_body: body }),
+    chatRead: (thread, id) => call('chat_read', { p_token: (KX.session() || {}).token, p_thread: thread, p_id: id }),
+    /** Lists messages (with links to the private files), sends a picture / voice / drawing / file, recalls a message: function "chat". */
+    async chatFn(o) {
+      const f = new FormData(); f.append('token', (KX.session() || {}).token || ''); Object.entries(o).forEach(([k, v]) => v instanceof Blob ? f.append(k, v, 'file') : f.append(k, String(v)));
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), o.file ? 180000 : 30000);
+      try {
+        const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/chat`, { method: 'POST', signal: ctl.signal, body: f, headers: { apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` } });
+        const j = await r.json().catch(() => null); if (!j || !j.ok) throw new Error((j && j.error) || 'chat ' + r.status); return j;
+      } finally { clearTimeout(timer); }
+    },
     /** A live message channel (Supabase Realtime broadcast; demo mode: other tabs of this browser).
      *  channel(name, onMsg) → { send(msg), close(), onopen } — used for call set-up and for ringing. */
     channel(name, onMsg) {

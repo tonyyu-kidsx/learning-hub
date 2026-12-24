@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261224.120615';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261224.121006';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -62,6 +62,10 @@
   .kxring button{all:unset;cursor:pointer;border-radius:999px;padding:14px 30px;font:900 18px -apple-system,system-ui,sans-serif;color:#fff}
   .kxring .yes{background:#22a559}.kxring .no{background:#e5484d}
   .kxring button:focus-visible{outline:3px solid #2f9bff;outline-offset:3px}
+  .kxchat{all:initial;position:fixed;right:16px;top:70px;z-index:1300;width:min(360px,calc(100vw - 32px));display:flex;background:#fff;color:#1d2129;border:1px solid #d6dbe3;border-left:4px solid #0a6cff;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.2);font:14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif}
+  .kxchat+.kxchat{top:160px}.kxchat+.kxchat+.kxchat{top:250px}
+  .kxchat button{all:unset;cursor:pointer;box-sizing:border-box}.kxchat .go{flex:1;min-width:0;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.kxchat b{font-weight:650}.kxchat span{color:#475467;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+  .kxchat .x{padding:10px 12px;color:#667085}.kxchat button:focus-visible{outline:2px solid #0a6cff;outline-offset:-3px;border-radius:6px}
   .kxn-toast{all:initial;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:80;background:#24214a;color:#fff;padding:10px 18px;border-radius:12px;font:700 15px -apple-system,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)}
   .kxn-out i{font-style:normal}
   .kxn-pts.bump,.kxn-float.bump{animation:kxnb .5s}
@@ -349,7 +353,7 @@
     paintPhone(); paintRule(KX.cachedStatus());
     if (lastProg && !KX.isHost()) paintSum(lastProg);
     if (s && !KX.isHost()) refreshPoints();
-    if (s) { vcWatch(); vcRingListen(); }
+    if (s) { vcWatch(); vcRingListen(); chatWatch(); }
   }
 
   /* ---------- Mummy's Video Call reminders (children): banner + sound 30, 15, 5 and 1 minutes before, and while it is open ---------- */
@@ -417,6 +421,7 @@
     ringRc = KX.channel('vcring-' + ch.c, m => onRing(m, ch));
   }
   function onRing(m, me) {
+    if (m && m.t === 'chat') { if (Array.isArray(m.to) && m.to.includes(me.u)) chatPull(); return; }
     if (!m || !m.id) return;
     if (m.t === 'ring' && Array.isArray(m.to) && m.to.includes(me.u)) {
       if (ringDone.has(m.id)) return;
@@ -471,8 +476,52 @@
     if (missed) {
       const t = c.zh ? `未接来电:${c.who}` : 'Missed call from Mummy';
       toast('📞 ' + t, 8000);
-      natPost({ action: 'notify', id: 'missed-' + c.id, title: '📞 ' + t, body: c.zh ? '可以打开“妈妈视频通话”回拨' : 'Open Mummy’s Video Call to call back' });
+      natPost({ action: 'notify', id: 'missed-' + c.id, title: '📞 ' + t, body: c.zh ? '可以打开“妈妈视频通话/聊天”回拨' : 'Open Mummy Videocall/Chat to call back' });
     }
+  }
+
+  /* ---------- Chat: new messages from Mummy, 雅格 or 孔明 (notification on every page) ----------
+   * The live channel only says “look now”; what arrived, and from whom, always comes from the database. */
+  let chatT = 0, chatBusy = false, chatAgain = false; const ZH_ = () => KX.isHost();
+  function chatWatch() {
+    const s = KX.session(); clearInterval(chatT); if (!KX.LIVE || !s || !(s.kid.apps || []).includes('vcall')) return;
+    chatPull(); chatT = setInterval(chatPull, 30000);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && chatT) chatPull(); });
+  function chatSignal(to) { if (ringRc && to && to.length) ringRc.send({ t: 'chat', to }); }
+  async function chatPull() {
+    if (chatBusy) { chatAgain = true; return; } chatBusy = true;
+    try { const st = await KX.chatState(); if (KX.session() && KX.session().kid.username === st.me) { window.dispatchEvent(new CustomEvent('kx:chat', { detail: st })); chatNews(st); } }
+    catch (e) { /* offline: next time */ }
+    finally { chatBusy = false; if (chatAgain) { chatAgain = false; chatPull(); } }
+  }
+  function chatNews(st) {
+    const key = 'kxchat:' + st.me, last = +(localStorage.getItem(key) || 0), zh = ZH_(), group = m => m.thread === 'group';
+    st.threads.forEach(t => { if (!t.unread) { natClear('chat-' + t.thread); document.querySelectorAll('.kxchat').forEach(p => { if (p.dataset.t === t.thread) p.remove(); }); } });
+    const fresh = st.news.filter(m => m.id > last); if (!fresh.length) return;
+    localStorage.setItem(key, String(fresh[fresh.length - 1].id));
+    const open = window.KXChat ? KXChat.viewing() : [], show = fresh.filter(m => !open.includes(m.thread)); if (!show.length) return;
+    const by = new Map(); show.forEach(m => by.set(m.thread, m));   // one notification per chat, the newest message
+    by.forEach((m, thread) => {
+      const who = m.host ? (zh ? '妈妈' : 'Mummy') : zh ? m.name : m.en, n = (st.threads.find(t => t.thread === thread) || {}).unread || 1;
+      const title = zh ? `${who}在 J&J Learning Space 发信息了${group(m) ? '（群聊）' : ''}` : `${who} sent a message in J&J Learning Space${group(m) ? ' (group)' : ''}`;
+      const what = m.kind === 'text' ? m.body.slice(0, 140) : m.kind === 'voice' ? (zh ? `语音 ${m.seconds || ''} 秒` : `Voice message, ${m.seconds || ''} s`) : m.kind === 'image' ? (zh ? '图片' : 'Picture') : m.kind === 'draw' ? (zh ? '一幅画' : 'Drawing') : (zh ? '文件：' : 'File: ') + (m.fname || '');
+      const body = n > 1 ? `${what} ${zh ? `（共 ${n} 条未读）` : `(${n} unread)`}` : what, url = ROOT + 'apps/vcall/index.html?chat=' + encodeURIComponent(thread);
+      const go = () => { if (window.__kxChatOpen && window.__kxChatOpen(thread)) { pop.remove(); return; } leave(() => { location.href = url; }); };
+      document.querySelectorAll('.kxchat').forEach(p => { if (p.dataset.t === thread) p.remove(); });
+      const pop = mk('div', 'kxchat'); pop.dataset.t = thread; pop.setAttribute('role', 'status');
+      const b = mk('button', 'go'); b.type = 'button'; b.append(mk('b', '', title), mk('span', '', body)); b.onclick = go;
+      const x = mk('button', 'x', '✕'); x.type = 'button'; x.setAttribute('aria-label', zh ? '关闭' : 'Close'); x.onclick = () => pop.remove(); pop.append(b, x);
+      document.body.appendChild(pop); setTimeout(() => pop.remove(), 12000);
+      sessionStorage.setItem('kxclr:chat-' + thread, '1'); natPost({ action: 'notify', id: 'chat-' + thread, title, body, url });
+      if (!NAT() && document.visibilityState !== 'visible') try { if ('Notification' in window && Notification.permission === 'granted') { const w = new Notification(title, { body, tag: 'chat-' + thread }); w.onclick = () => { window.focus(); w.close(); go(); }; } } catch (e) { /* not available */ }
+    });
+    if (!NAT()) chatDing();
+  }
+  function natClear(id) { if (sessionStorage.getItem('kxclr:' + id) === '0') return; sessionStorage.setItem('kxclr:' + id, '0'); natPost({ action: 'clear', id }); }
+  function chatDing() {
+    try { const A = new (window.AudioContext || window.webkitAudioContext)(); [784, 1047].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(), t = A.currentTime + i * 0.13; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3); o.connect(g); g.connect(A.destination); o.start(t); o.stop(t + 0.32); }); setTimeout(() => A.close(), 1200); } catch (e) { /* no sound */ }
   }
 
   function vcChime() {
@@ -806,7 +855,7 @@
     window.addEventListener('load', () => navigator.serviceWorker.register(ROOT + 'sw.js', { scope: ROOT }).catch(() => {}));
   }
 
-  const KXNav = { render, refreshPoints, openHistory, flyStar, guard: null, HOME };
+  const KXNav = { chatPull, chatSignal, render, refreshPoints, openHistory, flyStar, guard: null, HOME };
   window.KXNav = KXNav;
   if (document.body) build(); else document.addEventListener('DOMContentLoaded', build);
 })();

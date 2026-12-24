@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.3",
-  "released": "2026-12-23T00:22:41+08:00",
-  "notes": "Updates now install by themselves on every account, including children's accounts without admin rights (no more browser download).",
+  "version": "1.6.4",
+  "released": "2026-12-24T12:10:06+08:00",
+  "notes": "Mummy Videocall/Chat: text, voice, pictures, files, drawings, recall, notifications",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.3/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.4/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "5f9bccce910d8f0828cc148395d0b44220fcbbb384b5c6bb7779ea6b89ef5b92",
-    "size": 580024,
-    "notes": "Updates now install by themselves on every account, including children's accounts without admin rights (no more browser download).",
+    "sha256": "17662fd44846d8b3e93c3d493a881b7226b7f022539828009283f63f3348c1a9",
+    "size": 583625,
+    "notes": "Mummy Videocall/Chat: text, voice, pictures, files, drawings, recall, notifications",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.120615",
-    "released": "2026-12-24T12:06:15+08:00",
-    "notes": "Horrible Science: read along with 8 audiobooks, one section at a time, 5 questions"
+    "version": "20261224.121006",
+    "released": "2026-12-24T12:10:06+08:00",
+    "notes": "Mummy Videocall/Chat: text, voice, pictures, files, drawings, recall, notifications"
   }
 }
