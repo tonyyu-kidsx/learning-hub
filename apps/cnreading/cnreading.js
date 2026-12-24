@@ -3,13 +3,13 @@
  *  1. 认字     look through the story paragraph by paragraph; hard words carry their pinyin (no narration: Dad does not want the AI voice)
  *  2. 朗读     read it aloud on camera (video saved on this Mac, ≤ 7 MB, shareable to WhatsApp — same as Joshua Daily Reading);
  *              hover a dotted word for its pinyin, a picture and the English meaning
- *  3. 词语     4 words (6 in the old book stories): choose the right pinyin and the right English meaning (any mistake → whole quiz again, mixed up)
+ *  3. 词语     5 words: choose the right pinyin and the right English meaning (any mistake → whole quiz again, mixed up)
  *  4. 拼音     type the pinyin of the 6 words with tones (any mistake → all 6 again)
- *  5. 阅读理解 5 multiple-choice questions out of 8 (old stories 6 out of 12) (any mistake → again, with other questions)
+ *  5. 阅读理解 6 multiple-choice questions, 3 of them asking for thinking (any mistake → again, with other questions)
  * Each step earns its points once per lesson (KX.CN_READING_STEPS). */
 (function () {
   const APP = 'cnreading';
-  const START = '2026-12-21';
+  const START = '2026-12-24';
   const MAX_BYTES = 7 * 1024 * 1024;           // WhatsApp-friendly video size
   const MAX_SECONDS = 20 * 60;                 // safety stop for a forgotten recording
   const CPM_MAX = 300;                         // reading faster than this (characters a minute) means the story was not read fully
@@ -129,8 +129,8 @@
 
   const INDEX = window.CNREADING_INDEX || [];
   const TODAY = KX.dayKey();
-  const open = d => d <= TODAY || String(d).startsWith('extra-');
-  const DAILY = INDEX.filter(x => !x.extra), EXTRA = INDEX.filter(x => x.extra);   // extra = the long stories: reading for fun, no steps, no points
+  const open = d => d <= TODAY;
+  const DAILY = INDEX;
   const todayLesson = () => DAILY.find(x => x.date === TODAY) || (TODAY < START ? DAILY[0] : DAILY[DAILY.length - 1]);
 
   function loadLesson(date) {
@@ -146,7 +146,9 @@
 
   async function syncFromServer() {
     try {
-      const o = await KX.parentOverview(START, TODAY);
+      // this child's own points rows (KX.parentOverview needs a parent login and always failed here), in the old shape
+      const tx = await KX.transactions(START, TODAY), me = (KX.session() || { kid: {} }).kid.username;
+      const o = { results: ((tx && tx.rows) || []).filter(r => r.kind === 'app').map(r => ({ username: me, app: r.category, day: r.day, detail: r.detail || {}, created_at: r.created_at })) };
       let changed = false;
       ((o && o.results) || []).forEach(r => {
         const d = r.detail || {};
@@ -210,13 +212,6 @@
       });
       sec.appendChild(grid); months.appendChild(sec);
     });
-    const ex = $('#extra'); ex.replaceChildren();
-    EXTRA.forEach(x => {
-      const b = mk('button', 'daybtn'); b.type = 'button';
-      b.append(mk('span', 'd', `${x.chars} 个字`), mk('span', 't zh', `${x.emoji || ''} ${x.title}`));
-      b.onclick = () => openLesson(x.date);
-      ex.appendChild(b);
-    });
   }
   function stepDots(date) {
     const w = mk('div', 'stepdots');
@@ -231,14 +226,6 @@
     let L;
     try { L = await loadLesson(date); } catch (e) { alert('对不起，这个故事打不开。'); return; }
     stopEverything();
-    if (date.startsWith('extra-')) {
-      cur = null;
-      $('#home').hidden = true; $('#lesson').hidden = false;
-      $('#lTitle').textContent = `${L.emoji || ''} ${L.title}`; $('#lMeta').textContent = `选读 · ${L.chars} 个字`;
-      $('#steps').replaceChildren();
-      const body = $('#stepBody'); body.replaceChildren(mk('p', 'muted', '这是选读的长故事，想看就看，没有练习，也不加分。'), pyToggle(body), storyArticle(L));
-      window.scrollTo(0, 0); return;
-    }
     cur = { L, step: step || (STEPS.find(s => !done(date, s.id)) || STEPS[0]).id };
     $('#home').hidden = true; $('#lesson').hidden = false;
     $('#lTitle').textContent = `${L.emoji || ''} ${L.title}`;
@@ -773,7 +760,7 @@
 
   /* ================= step 5: reading comprehension ================= */
   function stepComp(box, L) {
-    const ASK = L.mcq.length < 12 ? 5 : 6;
+    const ASK = 6, THINK = 3;   // half of the questions ask for thinking (marked in the new stories)
     const p = prog(L.date);
     p.seen = p.seen || {};
     box.appendChild(mk('p', 'muted', `回答 ${ASK} 个问题。全部答对才能得分；有一个不对，就会换一些新的问题再做一遍。`));
@@ -788,7 +775,8 @@
       // least-seen questions first, never exactly the same set twice in a row
       const idx = L.mcq.map((_, k) => k);
       const order = shuffle(idx).sort((a, b) => (p.seen[a] || 0) - (p.seen[b] || 0) || (lastSet.includes(a) - lastSet.includes(b)));
-      const set = order.slice(0, ASK);
+      const deep = order.filter(k => L.mcq[k].think).slice(0, THINK);
+      const set = shuffle([...deep, ...order.filter(k => !deep.includes(k) && !L.mcq[k].think).slice(0, ASK - deep.length)]);
       set.forEach(k => { p.seen[k] = (p.seen[k] || 0) + 1; }); save();
       lastSet = set;
       return set;
