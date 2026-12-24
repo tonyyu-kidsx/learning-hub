@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.123452",
-    "released": "2026-12-24T12:34:52+08:00",
-    "notes": "Horrible Science: two-page book view with page turning on wide screens, missed words now highlighted, no highlight on paragraphs under 60% matched"
+    "version": "20261224.125258",
+    "released": "2026-12-24T12:52:58+08:00",
+    "notes": "World Explorer: progress from the server on every computer, Completed/Incomplete/Not started, no locks, see your quiz answers"
   }
 }

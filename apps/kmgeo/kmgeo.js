@@ -1,7 +1,9 @@
 'use strict';
 /* World Explorer — 12 geography lessons for Joshua (8), all English.
  * Each lesson: picture cards read aloud with word-by-word highlighting → Explorer Quiz (8 of 14 questions;
- * any wrong answer = a new set, until all 8 are right) → passport stamp. Lessons open one after another.
+ * any wrong answer = a new set, until all 8 are right) → passport stamp. Any lesson can be opened (no locks); each shows
+ * Completed / Incomplete / Not started, and a completed lesson shows the answers chosen in its quiz.
+ * Progress comes from the server (KX.transactions), so it is the same on every computer.
  * Points (once per lesson): Learn 2 + Quiz 8.  Content: lessons/index.js (GEO_INDEX) + lessons/NN.js (GEO_LESSON). */
 (function () {
   const APP = 'kmgeo';
@@ -18,7 +20,8 @@
   const save = () => KX.ls.set(KEY, St);
   const rec = n => St.done[n] || (St.done[n] = {});
   const passed = n => !!rec(n).quiz;
-  const unlocked = n => n === 1 || passed(n - 1);
+  const state = n => passed(n) ? 'done' : (rec(n).learn || rec(n).opened) ? 'inc' : 'new';
+  const LABEL = { done: 'Completed', inc: 'Incomplete', new: 'Not started' };
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const say = t => { try { KXVoice.speak(t, { lang: 'en-US' }); } catch (e) { /* ignore */ } };
 
@@ -32,12 +35,13 @@
     const box = $('#journey'); box.innerHTML = '';
     const next = INDEX.find(l => !passed(l.n));
     INDEX.forEach(l => {
-      const open = unlocked(l.n), ok = passed(l.n);
-      const b = mk('button', 'stop' + (ok ? ' done' : open ? '' : ' locked') + (next && next.n === l.n ? ' next' : '')); b.type = 'button';
+      const k = state(l.n), ok = k === 'done';
+      const b = mk('button', 'stop' + (ok ? ' done' : '') + (next && next.n === l.n ? ' next' : '')); b.type = 'button';
       b.innerHTML = `${ok ? '<span class="stamp">STAMP<br>✓</span>' : ''}<span class="n">Lesson ${l.n}</span><span class="em">${l.emoji}</span>
         <h3>${esc(l.title)}</h3><span class="tg">${esc(l.tagline)}</span>
-        <span class="st">${ok ? '✓ Stamp earned · tap to review' : open ? (rec(l.n).learn ? 'Quiz time ▶' : 'Start lesson ▶') : `🔒 Finish Lesson ${l.n - 1} first`}</span>`;
-      if (open) b.onclick = () => openLesson(l.n); else b.disabled = true;
+        <span class="lstate ${k}">${LABEL[k]}</span>
+        <span class="st">${ok ? 'Tap to see your answers' : rec(l.n).learn ? 'Lesson read · quiz next ▶' : k === 'inc' ? 'Carry on ▶' : 'Start lesson ▶'}</span>`;
+      b.onclick = () => openLesson(l.n);
       box.appendChild(b);
     });
   }
@@ -59,13 +63,45 @@
     show('lesson');
     $('#lNum').textContent = `Lesson ${L.n} of ${INDEX.length}`;
     $('#lTitle').textContent = `${L.emoji} ${L.title}`;
-    if (rec(L.n).learn && !passed(L.n)) startQuiz(); else startLearn();
+    if (!rec(L.n).opened) { rec(L.n).opened = true; save(); }
+    if (passed(L.n)) review(); else if (rec(L.n).learn) startQuiz(); else startLearn();
   }
   function drawSteps(on) {
     const r = rec(L.n);
     $('#steps').innerHTML = STEPS.map(s => `<span class="${r[s.id] ? 'ok' : s.id === on ? 'on' : ''}">${r[s.id] ? '✓ ' : ''}${s.en}</span>`).join('');
   }
   function section(id) { ['learn', 'quiz', 'done'].forEach(x => { $('#' + x).hidden = x !== id; }); drawSteps(id); }
+
+  /* ---------- a completed lesson: the answers chosen in its quiz ---------- */
+  function review() {
+    stopVoice(); section('done'); const r = rec(L.n), box = $('#stampCard'); box.innerHTML = '';
+    box.insertAdjacentHTML('beforeend', `<div class="bigstamp"><div><span>${L.emoji}</span>LESSON ${L.n}</div></div>
+      <h2>Completed: ${esc(L.title)}</h2><p class="muted">${r.tries ? (r.tries === 1 ? 'All 8 right on the first try.' : `All 8 right on try ${r.tries}.`) : 'All 8 right.'}</p>`);
+    const list = mk('div', 'review');
+    if (r.answers && r.answers.length) {
+      list.appendChild(mk('h3', 'rvh', 'Your answers'));
+      r.answers.forEach((q, i) => {
+        const d = mk('div', 'q'); d.appendChild(mk('h3', '', `${i + 1}. ${q.q}`)); const o = mk('div', 'opts');
+        q.options.forEach((t, k) => { const b = mk('div', 'opt' + (k === q.answer ? ' right' : k === q.pick ? ' wrong' : ''), (k === q.pick ? '👉 ' : '') + t); o.appendChild(b); });
+        d.appendChild(o); list.appendChild(d);
+      });
+    } else {
+      list.appendChild(mk('h3', 'rvh', 'The quiz questions and answers'));
+      list.appendChild(mk('p', 'muted', 'This lesson was finished before answers were saved, so here are all its questions with the right answers in green.'));
+      L.mcq.forEach((q, i) => {
+        const d = mk('div', 'q'); d.appendChild(mk('h3', '', `${i + 1}. ${q.q}`)); const o = mk('div', 'opts');
+        q.options.forEach((t, k) => o.appendChild(mk('div', 'opt' + (k === q.answer ? ' right' : ''), t)));
+        d.appendChild(o); list.appendChild(d);
+      });
+    }
+    box.appendChild(list);
+    const row = mk('div', 'row'); row.style.justifyContent = 'center';
+    const a = mk('button', 'btn ghost big', '📖 Read the lesson again'); a.type = 'button'; a.onclick = startLearn; row.appendChild(a);
+    const nx = INDEX.find(l => l.n > L.n && !passed(l.n)) || INDEX.find(l => !passed(l.n));
+    if (nx) { const b = mk('button', 'btn big', `${rec(nx.n).learn ? 'Quiz' : 'Next'}: ${nx.emoji} ${nx.title} ›`); b.type = 'button'; b.onclick = () => openLesson(nx.n); row.appendChild(b); }
+    const h = mk('button', 'btn ghost big', 'Back to the map'); h.type = 'button'; h.onclick = renderHome; row.appendChild(h);
+    box.appendChild(row);
+  }
 
   // cards: 0 = intro (goals), 1..n = lesson cards, n+1 = key words
   const pages = () => 2 + L.cards.length;
@@ -110,7 +146,7 @@
       speakText = text;
     }
     $('#prevCard').disabled = ci === 0;
-    $('#nextCard').textContent = ci === pages() - 1 ? (rec(L.n).learn ? 'Go to the quiz ›' : '✓ I learned it! Quiz ›') : 'Next ›';
+    $('#nextCard').textContent = ci === pages() - 1 ? (passed(L.n) ? 'See my answers ›' : rec(L.n).learn ? 'Go to the quiz ›' : '✓ I learned it! Quiz ›') : 'Next ›';
     $('#listenBtn').textContent = '🔊 Listen';
     $('#listenBtn').onclick = () => (speaking ? stopVoice() : speak(speakText));
   }
@@ -137,7 +173,7 @@
   $('#prevCard').onclick = () => { if (ci > 0) { ci--; drawCard(); } };
   $('#nextCard').onclick = () => {
     if (ci < pages() - 1) { ci++; drawCard(); return; }
-    stopVoice(); award('learn'); startQuiz();
+    stopVoice(); if (passed(L.n)) return review(); award('learn'); startQuiz();
   };
   $('#backBtn').onclick = renderHome;
 
@@ -175,17 +211,20 @@
       if (q.pick === q.answer) right++; else { bs[q.pick].classList.add('wrong'); q.el.appendChild(mk('div', 'ex', '💡 ' + q.explain)); }
     });
     $('#qScore').textContent = `${right} / 8 right`;
-    if (right === 8) { award('quiz', { correct: 8, total: 8 }); finish(); }
+    if (right === 8) {
+      const ans = set.map(q => ({ q: q.q, options: q.options, answer: q.answer, pick: q.pick }));
+      rec(L.n).answers = ans; save(); award('quiz', { correct: 8, total: 8, answers: ans }); finish();
+    }
     else { say('Almost! Read the tips, then try new questions.'); $('#checkBtn').textContent = '↻ Try new questions'; $('#checkBtn').onclick = newSet; }
   }
 
   /* ---------- points ---------- */
   function award(step, extra = {}) {
     const r = rec(L.n); if (r[step]) return;
-    r[step] = true; if (step === 'quiz') r.tries = tries; save();
+    r[step] = true; if (step === 'quiz') r.tries = tries; save();   // the quiz answers go to the server too, for reviewing on any computer
     const S = STEPS.find(s => s.id === step);
     KX.submit(APP, { points: S.points, correct: extra.correct || 0, total: extra.total || 0,
-      detail: { lesson: L.n, title: L.title, step, stepName: S.en, tries: step === 'quiz' ? tries : undefined, summary: `Lesson ${L.n} ${L.title}: ${S.en}` } });
+      detail: { lesson: L.n, title: L.title, step, stepName: S.en, tries: step === 'quiz' ? tries : undefined, answers: extra.answers, summary: `Lesson ${L.n} ${L.title}: ${S.en}` } });
   }
   function finish() {
     section('done');
@@ -196,6 +235,7 @@
     const row = mk('div', 'row'); row.style.justifyContent = 'center';
     if (nx) { const b = mk('button', 'btn big', `Next: ${nx.emoji} ${nx.title} ›`); b.type = 'button'; b.onclick = () => openLesson(nx.n); row.appendChild(b); }
     else { $('#stampCard').insertAdjacentHTML('beforeend', '<h2>🏆 You finished the whole World Explorer course!</h2>'); }
+    const v = mk('button', 'btn ghost big', 'See my answers'); v.type = 'button'; v.onclick = review; row.appendChild(v);
     const h = mk('button', 'btn ghost big', 'Back to the map'); h.type = 'button'; h.onclick = renderHome; row.appendChild(h);
     $('#stampCard').appendChild(row);
     say(`Stamp earned! Well done, explorer!`);
@@ -206,12 +246,13 @@
   /* ---------- progress from other devices ---------- */
   async function syncFromServer() {
     try {
-      const o = await KX.parentOverview('2026-12-01', KX.dayKey());
+      const o = await KX.transactions('2026-12-01', KX.dayKey());     // this child's own points rows (works on a child's login)
       let changed = false;
-      ((o && o.results) || []).forEach(x => {
+      ((o && o.rows) || []).forEach(x => {
         const d = x.detail || {};
-        if (x.username !== HUB.kid.username || x.app !== APP || !d.lesson || !d.step) return;
+        if (x.category !== APP || !d.lesson || !d.step) return;
         const r = rec(d.lesson); if (!r[d.step]) { r[d.step] = true; changed = true; }
+        if (d.step === 'quiz') { if (d.tries && !r.tries) { r.tries = d.tries; changed = true; } if (d.answers && !r.answers) { r.answers = d.answers; changed = true; } }
       });
       if (changed) { save(); if (!$('#home').hidden) renderHome(); }
     } catch (e) { /* offline */ }

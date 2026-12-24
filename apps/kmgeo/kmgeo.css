@@ -101,3 +101,12 @@ h1,h2,h3{margin:0;line-height:1.2}
 .stampcard h2{font:800 30px/1.2 var(--fun);color:var(--sea-d)}
 .pts{display:inline-block;background:#fff4d6;border:1px solid #f0d488;border-radius:999px;padding:6px 18px;font-weight:800;margin:10px 0}
 @media (max-width:720px){.scard{grid-template-columns:1fr}.scard .txt{font-size:20px}.opts{grid-template-columns:1fr}.hero{grid-template-columns:auto 1fr}.passport{grid-column:1/-1}}
+
+/* lesson state on the map, and the answers review */
+.lstate{display:inline-block;align-self:flex-start;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800;letter-spacing:.02em;margin-top:6px}
+.lstate.done{background:var(--ok);color:#fff}
+.lstate.inc{background:#ffe08a;color:#6b4a00}
+.lstate.new{background:#eef1f3;color:var(--muted)}
+.review{text-align:left;margin:22px auto 8px;max-width:760px}
+.review .rvh{font:800 22px/1.2 var(--fun);color:var(--sea-d);margin:0 0 10px}
+.review .opt{cursor:default}
