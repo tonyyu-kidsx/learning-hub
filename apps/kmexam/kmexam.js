@@ -2,7 +2,7 @@
 /* Kongming Exam Papers — Primary 2 practice papers (Maths, English, Higher Chinese), all multiple choice.
  * Pick a paper → answer every question (one at a time, can go back) → hand in → score + review of mistakes.
  * A paper scored 92% or more is "mastered": it is locked and needs the parent PIN to be done again.
- * Points: round(score ÷ 10) (0–10), once per paper per day, added to the day's total like every other app.
+ * Points: round(score ÷ 10 × 1.5) (0–15; raised by 50% on 24 Dec 2026), once per paper per day, added to the day's total like every other app.
  * Papers: papers/index.js sets window.EXAM_INDEX; papers/<id>.js call EXAM_PAPER({...}). */
 (function () {
   const APP = 'kmexam', PASS = 92, PIN = '2356';
@@ -163,7 +163,7 @@
     const r = rec(P.id), was = r.best;
     r.tries++; r.best = Math.max(r.best, score);
     let pts = 0;
-    if (!r.days[today()]) { r.days[today()] = score; pts = Math.round(score / 10); }
+    if (!r.days[today()]) { r.days[today()] = score; pts = Math.round(score / 10 * 1.5); }
     St.draft = null; save();
     if (pts || score >= PASS) {
       KX.submit(APP, { points: pts, correct: right, total: Q.length,

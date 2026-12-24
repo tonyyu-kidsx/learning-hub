@@ -832,7 +832,7 @@
       case 'vcall': return 0;
       case 'jlibrary': return 2;   // one section of up to 50 minutes
       case 'focus': return FOCUS_STEPS.reduce((t, s) => t + s.points, 0);
-      case 'kmexam': return 10;
+      case 'kmexam': return 15;      // a paper: round(score ÷ 10 × 1.5), raised by 50% on 24 Dec 2026
       case 'kmgeo': return 10;
       case 'horrible': return 6;   // the daily goal: one chapter heard + all 5 questions right (more chapters give 6 each, no maximum)
       case 'babastory': return 5;   // one new episode: heard +1, all 4 questions right +4
