@@ -96,7 +96,7 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
       today: '☀️ Today', earned: 'Points earned', deducted: 'Points deducted', spent: 'Spent (screen time / cash)', noneYet: 'none so far', none: 'none',
       apps: 'apps', parent: 'from Parent', bonus: 'bonus', byParent: 'by Parent', notDone: 'apps not done',
       tonight: (u, m) => u === 'jacobgao' ? `At 23:59:59 tonight each app under 4 points loses ${m} points (Daily Comprehension: 10 · Focus Training under 10 points: 15 · SSP Studies 20–24 points: 15, under 20: 30).` : `At 23:59:59 tonight each app under 4 points loses ${m} points.`,
-      prog: 'Apps done today', progY: 'Apps done yesterday', progX: (d, n) => `${d} of ${n} apps have 4+ points`, star: (p, k) => `Star Day: ${p}% (${k} apps) → +20`, starOk: '⭐ Star Day reached — +20 tonight!', starOkY: '⭐ Star Day — +20',
+      prog: 'Apps done today', progY: 'Apps done yesterday', progX: (d, n) => `${d} of ${n} apps finished`, star: (h, k) => `Star Day: ${h} of ${k} apps have 4+ points → +20`, starOk: '⭐ Star Day reached — +20 tonight!', starOkY: '⭐ Star Day — +20',
       yest: '🌙 Yesterday', done: (p, d, n) => `${p}% of apps done (${d}/${n})`, dedParent: 'Deducted by Parent', lost: 'Lost (apps not done)',
       lostX: (u, m) => u === 'jacobgao' ? `apps under 4 points (−${m} each; Comprehension −10; Focus −15; SSP −15 or −30)` : `apps under 4 points (−${m} each)`, net: 'Net for the day', hist: '📜 Transactions — last 30 days',
       jr: '📔 Daily Journal', jn: n => `${n} entr${n === 1 ? 'y' : 'ies'}`, jw: n => `${n} words`, jnone: 'No journal on this day.', jprev: 'Day before', jnext: 'Day after', jpick: 'Choose a day', jall: 'Days with a journal' },
@@ -105,7 +105,7 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
       today: '☀️ 今天', earned: '得到的分数', deducted: '扣掉的分数', spent: '花掉的分数（屏幕时间 / 现金）', noneYet: '暂时没有', none: '没有',
       apps: 'app', parent: '家长奖励', bonus: '额外奖励', byParent: '家长扣分', notDone: '未完成的 app',
       tonight: (u, m) => u === 'jacobgao' ? `今晚 23:59:59，不到 4 分的 app 每个扣 ${m} 分（阅读理解扣 10 分 · 专注训练不到 10 分扣 15 分 · SSP 20–24 分扣 15 分、不到 20 分扣 30 分）。` : `今晚 23:59:59，不到 4 分的 app 每个扣 ${m} 分。`,
-      prog: '今天完成的 app', progY: '昨天完成的 app', progX: (d, n) => `${n} 个 app 里有 ${d} 个拿到 4 分以上`, star: (p, k) => `Star Day：${p}%（${k} 个 app）→ +20`, starOk: '⭐ 已达到 Star Day，今晚 +20！', starOkY: '⭐ Star Day，+20',
+      prog: '今天完成的 app', progY: '昨天完成的 app', progX: (d, n) => `${n} 个 app 里有 ${d} 个全部做完`, star: (h, k) => `Star Day：${k} 个 app 要拿到 4 分以上，现在 ${h} 个 → +20`, starOk: '⭐ 已达到 Star Day，今晚 +20！', starOkY: '⭐ Star Day，+20',
       yest: '🌙 昨天', done: (p, d, n) => `完成了 ${p}% 的 app（${d}/${n}）`, dedParent: '家长扣的分数', lost: '未完成 app 扣的分数',
       lostX: (u, m) => u === 'jacobgao' ? `不到 4 分的 app（每个 −${m}；阅读理解 −10；专注训练 −15；SSP −15 或 −30）` : `不到 4 分的 app（每个 −${m}）`, net: '当天净得分', hist: '📜 最近 30 天积分记录',
       jr: '📔 每日日记', jn: n => `共 ${n} 篇`, jw: n => `${n} 个词`, jnone: '这一天没有日记。', jprev: '前一天', jnext: '后一天', jpick: '选择日期', jall: '有日记的日子' },
@@ -123,10 +123,10 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
     w.append(KX.donut(pct, { size, stroke: size < 80 ? 7 : 10, mark, label }), mk('span', 'pc', `${pct}%`)); return w;
   }
   function progBox(D, u, big) {
-    const x = t(), sp = starPctOf(u), need = Math.ceil((D.total || 0) * sp / 100), pct = D.pct || 0;
-    const b = mk('div', 'prog'); b.appendChild(ring(pct, big ? 96 : 64, sp, `${pct}%`));
+    const x = t(), sp = starPctOf(u), need = D.star_need != null ? D.star_need : Math.ceil((D.total || 0) * sp / 100), have = D.star_have != null ? D.star_have : D.done || 0, pct = D.pct || 0;
+    const b = mk('div', 'prog'); b.appendChild(ring(pct, big ? 96 : 64, null, `${pct}%`));
     const tx = mk('div', 'pt'); tx.append(mk('b', '', big ? x.prog : x.progY), mk('span', '', x.progX(D.done || 0, D.total || 0)));
-    if (D.total) tx.appendChild(mk('span', (D.done || 0) >= need ? 'ok' : '', (D.done || 0) >= need ? (big ? x.starOk : x.starOkY) : x.star(sp, need)));
+    if (D.total) tx.appendChild(mk('span', have >= need ? 'ok' : '', have >= need ? (big ? x.starOk : x.starOkY) : x.star(have, need)));
     b.appendChild(tx); return b;
   }
 

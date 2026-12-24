@@ -395,7 +395,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     const box = $('#apps'); box.replaceChildren();
     list.forEach((a, i) => {
       const [icon, type, col] = typeOf(a.id);
-      const pts = (perApp && perApp[a.id]) || 0, mx = KX.dailyMax(a.id, kid.settings), need = KX.appNeed(a.id), done = pts >= need;
+      const pts = (perApp && perApp[a.id]) || 0, mx = KX.dailyMax(a.id, kid.settings), need = KX.appNeed(a.id), done = pts >= need && KX.doneToday(a.id, pts);
       const b = mk('button', 'tile'); b.type = 'button'; b.style.setProperty('--ty', col);
       b.setAttribute('aria-label', `${a.name} — ${type.toLowerCase()} mission, ${pts} of ${mx} XP today${done ? ', done' : ''}`);
       const top = mk('div', 'ttop'); const ty = mk('span', 'ttype'); ty.append(icon, ' ', type); top.append(ty, mk('span', 'tno', `#${String(i + 1).padStart(3, '0')}`));
@@ -405,7 +405,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const hb = mk('div', 'thp-bar'); const hi = mk('i'); hi.style.width = '0%'; hb.appendChild(hi); hp.append(ht, hb);
       requestAnimationFrame(() => requestAnimationFrame(() => { hi.style.width = `${Math.min(100, pts / mx * 100)}%`; }));
       const rk = riskText(a.id, pts);
-      const ft = mk('div', 'tfoot'); ft.append(mk('span', 'tstatus' + (done ? ' ok' : ''), a.soon ? 'COMING SOON · 即将开放' : done ? '✓ MISSION CLEAR' : KX.isOptional(a.id) ? 'BONUS GAME · NO DEDUCTION' : pts ? `${need - pts} XP TO CLEAR` : 'NOT STARTED'), mk('span', 'go-pill', a.soon ? 'LOCKED 🔒' : done ? 'PLAY AGAIN ▸' : 'START ▸'));
+      const ft = mk('div', 'tfoot'); ft.append(mk('span', 'tstatus' + (done ? ' ok' : ''), a.soon ? 'COMING SOON · 即将开放' : done ? '✓ MISSION CLEAR' : KX.isOptional(a.id) ? 'BONUS GAME · NO DEDUCTION' : pts >= need ? 'KEEP GOING · NOT FINISHED' : pts ? `${need - pts} XP TO CLEAR` : 'NOT STARTED'), mk('span', 'go-pill', a.soon ? 'LOCKED 🔒' : done ? 'PLAY AGAIN ▸' : 'START ▸'));
       b.append(top, orb, txt, hp);
       if (rk) b.appendChild(mk('span', 'trisk', rk)); else if (a.id !== 'vcall') b.appendChild(ghost('trisk'));
       b.appendChild(ft);
@@ -502,7 +502,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     const box = $('#apps'); box.replaceChildren();
     list.forEach((a, i) => {
       const [mat, col, icon] = matOf(a.id);
-      const pts = (perApp && perApp[a.id]) || 0, mx = KX.dailyMax(a.id, kid.settings), need = KX.appNeed(a.id), done = pts >= need;
+      const pts = (perApp && perApp[a.id]) || 0, mx = KX.dailyMax(a.id, kid.settings), need = KX.appNeed(a.id), done = pts >= need && KX.doneToday(a.id, pts);
       const b = mk('button', 'tile'); b.type = 'button';
       b.setAttribute('aria-label', `${a.name} — ${pts} of ${mx} points today${done ? ', done' : ''}`);
       const top = mk('div', 'btop');
@@ -513,7 +513,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const hb = mk('div', 'bhp-bar'); const on = Math.min(10, Math.round(pts / mx * 10)); for (let k = 0; k < 10; k++) hb.appendChild(mk('i', k < on ? 'on' : '')); hp.append(ht, hb);
       b.append(top, mk('span', 'd', a.desc), hp);
       const rk = riskText(a.id, pts); if (rk) b.appendChild(mk('span', 'brisk', rk)); else if (a.id !== 'vcall') b.appendChild(ghost('brisk'));
-      const ft = mk('div', 'bfoot'); ft.append(mk('span', 'bstatus' + (done ? ' ok' : ''), a.soon ? 'Coming soon · 即将开放' : done ? '✓ Done · 完成' : KX.isOptional(a.id) ? 'Bonus game · no deduction' : pts ? `${KX.appNeed(a.id) - pts} more to go` : 'Not started'), mk('span', 'bbtn', done ? '再玩 ▸' : '开始 ▸'));
+      const ft = mk('div', 'bfoot'); ft.append(mk('span', 'bstatus' + (done ? ' ok' : ''), a.soon ? 'Coming soon · 即将开放' : done ? '✓ Done · 完成' : KX.isOptional(a.id) ? 'Bonus game · no deduction' : pts >= need ? '还没做完 · Keep going' : pts ? `${need - pts} more to go` : 'Not started'), mk('span', 'bbtn', done ? '再玩 ▸' : '开始 ▸'));
       b.appendChild(ft);
       b.dataset.app = a.id; if (a.soon) { b.disabled = true; b.classList.add('soon'); b.setAttribute('aria-label', `${a.name} — coming soon`); } else b.onclick = () => { location.href = a.path; };
       box.appendChild(b);

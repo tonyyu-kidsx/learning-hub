@@ -156,7 +156,7 @@
       sub: `${st.star_have} of your apps have 4+ points today. That's a Star Day — +20 bonus points tonight at 23:59!`,
       note: 'Legendary work. Keep finishing the rest for an even bigger day.', button: 'Awesome!' });
     else if (p.total && p.pct >= 70) { const left = Math.max(0, (st.star_need || 0) - (st.star_have || 0));
-      out.push({ kind: 'pct', pct: p.pct, title: `${p.pct}% done today!`, sub: `${p.done} of ${p.total} apps finished with 4+ points. You're on fire!`,
+      out.push({ kind: 'pct', pct: p.pct, title: `${p.pct}% done today!`, sub: `${p.done} of ${p.total} apps finished. You're on fire!`,
         note: left ? `Just ${left} more app${left > 1 ? 's' : ''} for a Star Day (+20)!` : 'Keep going!', button: 'Keep going!' }); }
     if ((st.streak || 0) >= 3) { const n = st.streak, [d, r] = nextStreakReward(n);
       out.push({ kind: 'streak', days: n, title: `${n}-day streak!`,

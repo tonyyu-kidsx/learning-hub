@@ -86,7 +86,8 @@
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
       '🏁 Finished apps (all 12 World Explorer lessons, or all 36 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
-      '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. Daily Focus Training under 10 points → −15. SSP S3-S4 Studies: 20–24 points → −15, under 20 points → −30.',
+      '⭕ Progress chart: Pinyin, Daily Reading, Comprehension, World Explorer, Speed Math and Journal count only when every step is finished. Other apps count from 4 points.',
+      '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. Daily Focus Training under 10 points → −15. SSP S3-S4 Studies: 20–24 points → −15, under 20 points → −30.',
       '🧱 Falling-block games (Gravity Grid, Rainbow Block Drop) are a free bonus: clear all 3 levels for +4. Never a deduction, and not part of the Star Day count.',
       '🎯 SSP S3-S4 Studies: one set a day, 10 steps in a fixed order (every subject, shuffled daily). Each step = short notes + questions; all right (retries count) → +4, up to 40. Get 25 or more; 20–24 loses 15, under 20 loses 30.',
       '🔝 Most points a day for Jacob: Right-Brain Training 17 · Daily Bible 8 · Daily Comprehension 9.',
@@ -131,7 +132,8 @@
   const EN_KIDS = ['clarisse'];
   const EN_TEXT = [
     '⭐ Every app gives points — each time you earn some, a star flies to your score.',
-    '✅ An app is done when it has 4 or more points that day. ⚠️ Every app with fewer than 4 points → −3.',
+    '⭕ Progress chart: Daily Reading, World Explorer, Speed Math and Journal count only when every step is finished. Other apps count from 4 points.',
+    '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → −3.',
     '🌟 Star Day: get 4 or more points in at least 70% of your apps in one day → +20 bonus.',
     '🔥 Streak: every day with 40 or more points keeps your streak going. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
     '📔 Daily Journal: 20 to 40 English words a day → +10. Journal streak: every 7th day in a row +15 · every 30th day +50 more.',
@@ -262,9 +264,9 @@
   function demoDay(db, k, d, mine, led) {
     const act = k.apps.filter(a => { const f = demoFinished(db, k, a); return (!f || f >= d) && !isOptional(a, d); });
     const pts = a => mine.filter(r => r.day === d && r.app === a).reduce((t, r) => t + r.points, 0);
-    const done = act.filter(a => pts(a) >= RULES.starMin).length;
+    const done = act.filter(a => completeFrom(mine, a, d)).length, have = act.filter(a => pts(a) >= RULES.starMin).length;
     const appPts = mine.filter(r => r.day === d).reduce((t, r) => t + r.points, 0);
-    return { day: d, pct: act.length ? Math.round(done / act.length * 100) : 0, done, total: act.length, app_points: appPts,
+    return { day: d, pct: act.length ? Math.round(done / act.length * 100) : 0, done, total: act.length, star_have: have, star_need: Math.ceil(act.length * starPct(k.username) / 100), app_points: appPts,
              reward: kindSum(led, d, ['reward']), deduct: kindSum(led, d, ['deduct']), redeem: kindSum(led, d, ['redeem']),
              missed: kindSum(led, d, ['penalty']), lost: kindSum(led, d, ['penalty', 'deduct']), bonus: kindSum(led, d, ['bonus', 'streak']),
              net: appPts + led.filter(x => x.day === d).reduce((t, x) => t + x.points, 0) };
@@ -272,7 +274,7 @@
   function demoStatus(db, k, day) {
     demoSettle(db, k); ls.set(DEMO, db);
     const mine = db.results.filter(r => r.username === k.username), led = db.ledger.filter(x => x.username === k.username);
-    const apps = k.apps.map(a => { const f = demoFinished(db, k, a); return { app: a, points: mine.filter(r => r.day === day && r.app === a).reduce((s, r) => s + r.points, 0), done: !!f && f < day,
+    const apps = k.apps.map(a => { const f = demoFinished(db, k, a); return { app: a, points: mine.filter(r => r.day === day && r.app === a).reduce((s, r) => s + r.points, 0), done: !!f && f < day, complete: completeFrom(mine, a, day),
       optional: isOptional(a, day), need: appNeed(a, day), miss: appMiss(a, day, k.username) }; });
     const act = apps.filter(a => !a.done && !a.optional);
     const starHave = act.filter(a => a.points >= RULES.starMin).length, starNeed = Math.ceil(act.length * starPct(k.username) / 100);
@@ -375,6 +377,7 @@
       db.kids.forEach(k => { status[k.username] = demoStatus(db, k, dayKey()); totals[k.username] = status[k.username].total; });
       return { kids: db.kids.map(pub), results: db.results.filter(r => r.day >= p_from && r.day <= p_to),
                ledger: (db.ledger || []).filter(x => x.day >= p_from && x.day <= p_to), totals, status,
+               complete: [].concat(...db.kids.map(k => { const m = db.results.filter(r => r.username === k.username); return [...new Set(m.filter(r => r.day >= p_from && r.day <= p_to).map(r => r.app + '|' + r.day))].map(s => s.split('|')).filter(([a, d]) => completeFrom(m, a, d)).map(([a, d]) => ({ username: k.username, app: a, day: d })); })),
                finished: [].concat(...db.kids.map(k => k.apps.map(a => ({ username: k.username, app: a, day: demoFinished(db, k, a) })).filter(f => f.day))) };
     },
     kid_points({ p_token, p_day }) {
@@ -522,7 +525,7 @@
   let flushing = null;
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isOptional, appNeed, appMiss, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isOptional, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },
@@ -892,10 +895,28 @@
       default: return 10;
     }
   }
-  /** Today's app progress: an app is complete with 4+ points; finished apps (🏁) are left out. */
+  /** Apps with several steps: they count in the progress chart only when every step is done (the server says so: 'complete').
+   *  All other apps: 4+ points (拼音 and the journal give points only when finished). Deductions and Star Day stay at 4+ points. */
+  function isComplete(a) {
+    const full = ['reading', 'cnreading', 'joshcomp', 'jcomp', 'kmgeo', 'mathmine'];
+    return full.includes(a.app) && a.complete != null ? !!a.complete : a.points >= RULES.starMin;
+  }
+  /** The same rule from result rows (demo mode). Mirrors app_complete() in supabase/update_33_progress_full.sql. */
+  function completeFrom(rows, app, d) {
+    const mine = rows.filter(r => r.app === app && r.day <= d), now = mine.filter(r => r.day === d);
+    if (now.reduce((t, r) => t + r.points, 0) < RULES.starMin) return false;
+    const x = r => r.detail || {}, steps = { reading: 4, cnreading: 5, joshcomp: 2, jcomp: 2 }[app];
+    if (steps) return now.some(t => new Set(mine.filter(r => x(r).date === x(t).date && x(r).step).map(r => x(r).step)).size >= steps);
+    if (app === 'kmgeo') return now.some(r => x(r).step === 'quiz' && r.points > 0);
+    if (app === 'mathmine') return new Set(now.filter(r => !x(r).practice).map(r => x(r).group).filter(Boolean)).size >= 5;
+    return true;
+  }
+  /** Is this app done today for the logged-in child? (home page cards) */
+  function doneToday(app, points) { const c = KX.cachedStatus(), a = c && (c.apps || []).find(x => x.app === app); return isComplete({ app, points: points || 0, complete: a ? !!a.complete : false }); }
+  /** Today's app progress: share of today's apps that are done; finished apps (🏁) are left out. */
   function progressOf(apps) {
     const act = (apps || []).filter(a => !a.done && !a.optional && !isOptional(a.app));
-    const doneN = act.filter(a => a.points >= RULES.starMin).length;
+    const doneN = act.filter(isComplete).length;
     return { done: doneN, total: act.length, pct: act.length ? Math.round(doneN / act.length * 100) : 0 };
   }
   /** Progress ring (SVG). size in px; mark = Star Day share (70 / 80) drawn as a small tick. */

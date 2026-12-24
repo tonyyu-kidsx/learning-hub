@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261224.142726';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261224.144924';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -667,14 +667,13 @@
     sumEl.replaceChildren(inner);
   }
 
-  /** Today's progress ring: share of today's apps with 4+ points (finished apps left out). */
+  /** Today's progress ring: share of today's apps that are fully done (finished apps left out). */
   function paintProg(st) {
     if (!progBtn) return;
     const p = st && st.apps ? KX.progressOf(st.apps) : null;
-    const mark = st && st.star_pct || null;
-    progBtn.replaceChildren(KX.donut(p ? p.pct : 0, { size: 30, stroke: 4, mark, label: p ? `${p.pct}% of today's apps done` : 'Today’s apps' }),
+    progBtn.replaceChildren(KX.donut(p ? p.pct : 0, { size: 30, stroke: 4, label: p ? `${p.pct}% of today's apps done` : 'Today’s apps' }),
       mk('span', 'n', p ? `${p.pct}%` : '–'), mk('span', 'l', p ? `${p.done}/${p.total} apps` : 'apps'));
-    const lab = p ? `Today’s apps: ${p.done} of ${p.total} have 4+ points (${p.pct}%)` + (mark ? ` · Star Day at ${mark}%` : '') : 'Today’s apps';
+    const lab = p ? `Today’s apps: ${p.done} of ${p.total} fully done (${p.pct}%)` : 'Today’s apps';
     progBtn.title = lab; progBtn.setAttribute('aria-label', lab + ' — open details');
     progBtn.classList.toggle('full', !!p && p.total > 0 && p.done === p.total);
   }
@@ -854,7 +853,7 @@
         if (a.done) { apps.appendChild(mk('span', 'fin', `${nm} 🏁 finished`)); return; }
         const mx = KX.dailyMax(a.app, s.kid.settings);
         if (a.optional) { apps.appendChild(mk('span', a.points ? 'ok' : '', `${nm} ${a.points}/${mx} · bonus`)); return; }
-        apps.appendChild(mk('span', a.points >= KX.RULES.starMin ? 'ok' : a.points === 0 ? 'zero' : '', `${nm} ${a.points}/${mx}${a.points >= KX.RULES.starMin ? ' ✓' : ''}`));
+        apps.appendChild(mk('span', KX.isComplete(a) ? 'ok' : a.points === 0 ? 'zero' : '', `${nm} ${a.points}/${mx}${KX.isComplete(a) ? ' ✓' : ''}`));
       });
       const need = st.star_need, have = st.star_have || 0;
       apps.appendChild(mk('span', st.today_star ? 'ok' : 'goal', st.today_star ? `🌟 Today is a Star Day! (${have} apps with 4+)`

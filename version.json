@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.142726",
-    "released": "2026-12-24T14:27:26+08:00",
-    "notes": "Chinese daily reading: each step counts once"
+    "version": "20261224.144924",
+    "released": "2026-12-24T14:49:24+08:00",
+    "notes": "Progress chart counts an app only when every step is done"
   }
 }
