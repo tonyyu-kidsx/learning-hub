@@ -57,10 +57,10 @@ window.PicBook = (function () {
   function paint() {
     if (!O.base && !O.api) return;
     let w = document.getElementById('pbShelf');
-    if (!w) { w = mk('section', 'wrap pbwrap'); w.id = 'pbShelf'; O.after.insertAdjacentElement('afterend', w); }
-    const n = left(), hint = O.next && O.next(); w.innerHTML = '';
-    const h = mk('div', 'pbhead'); h.append(mk('h2', '', '绘本讲故事'), mk('p', '', '把一本纸质书全部读完、答完题，就能选一本绘本打开。打开的绘本可以一直看。'));
-    if (!St.all) h.append(mk('span', 'tix' + (n ? ' have' : ''), n ? `可以打开 ${n} 本` : hint || '先去读完一本书'));
+    if (!w) { w = mk('section', 'wrap pbwrap'); w.id = 'pbShelf'; O.into.append(w); }
+    const n = left(), nx = O.next && O.next(), hint = nx ? nx.text : ''; w.innerHTML = '';
+    const h = mk('div', 'pbhead'); h.append(mk('h2', '', '绘本讲故事'));
+    if (!St.all) h.append(mk('span', 'tix' + (n ? ' have' : ''), n ? `解锁能力值 ${n} · 可以解锁 ${n} 本` : hint || '先去读完一本书'));
     const bar = mk('div', 'pbfil'), seg = mk('div', 'pbseg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', '排列');
     BY.forEach(([k, t]) => { const b = mk('button', St.by === k ? 'on' : '', '按' + t); b.type = 'button'; b.setAttribute('aria-pressed', St.by === k); b.onclick = () => { St.by = k; save(); paint(); }; seg.append(b); });
     const set = k => v => { St.f[k] = v; save(); paint(); };
@@ -68,25 +68,35 @@ window.PicBook = (function () {
     const inState = b => ({ open: isOpen(b.id), read: !!St.read[b.id], unread: isOpen(b.id) && !St.read[b.id], lock: !isOpen(b.id) })[St.f.state];
     const L = BOOKS.filter(b => BY.every(([k]) => !St.f[k] || b[k] === St.f[k]) && (!St.f.state || inState(b)));
     if (Object.values(St.f).some(Boolean)) { const c = mk('button', 'pbclr', '清除筛选'); c.type = 'button'; c.onclick = () => { St.f = {}; save(); paint(); }; bar.append(c); }
-    w.append(h, bar);
+    if (!St.all) {
+      const how = mk('div', 'pbhow'), ic = mk('span'), t = mk('div'); ic.innerHTML = svg('lock');
+      t.append(mk('p', '', '怎样解锁：在“故事书”里把一整本书读完，并且每个故事的题都答对，解锁能力值就加 1。用 1 点能力值可以解锁一本绘本，解锁后想看几遍都可以。'));
+      const en = mk('p', '', 'How to unlock: finish a whole book in “故事书” (Story Books) and get every quiz right to earn 1 unlock point. Each point unlocks one picture book, and you can read it as many times as you like.'); en.lang = 'en'; t.append(en); how.append(ic, t); w.append(h, how, bar);
+    } else w.append(h, bar);
     if (!L.length) w.append(mk('p', 'pbnone', '没有符合的绘本，换一个条件试试。'));
     const groups = mk('div', 'pbgroups');
     [...new Set(BOOKS.map(b => b[St.by]))].forEach(g => {
       const G = L.filter(b => b[St.by] === g); if (!G.length) return;
       const s = mk('div', 'pbg'), row = mk('div', 'pbrow'), t = mk('h3', 'pbgh', g); t.append(mk('small', '', ` ${G.length} 本`)); s.append(t, row); groups.append(s);
-      G.forEach(b => row.append(card(b, n, hint)));
+      G.forEach(b => row.append(card(b, n, nx)));
     });
-    w.append(groups);
+    w.append(groups); if (O.onPaint) O.onPaint(St.all ? null : n);
   }
-  function card(b, n, hint) {
+  function card(b, n, nx) {
+    const hint = nx ? nx.text : '', pct = nx ? Math.floor((nx.total - nx.left) / nx.total * 100) : 0;
     const on = isOpen(b.id), k = mk('button', 'pbk' + (on ? '' : ' lock')); k.type = 'button';
     const im = mk('div', 'im'), g = mk('img'); g.src = cover(b.id); g.alt = ''; g.loading = 'lazy'; im.append(g);
     if (St.read[b.id]) im.append(mk('span', 'rd', '已读'));
     const ic = mk('b'); ic.innerHTML = svg(on ? 'play' : 'lock'); im.append(ic);
+    if (!on) {                                // pointer (or keyboard) on a locked book: unlock button + how much unlock power there is
+      const u = mk('div', 'pbun' + (n ? ' can' : '')); u.append(mk('strong', '', 'Unlock now'), mk('span', '', `解锁能力值 Points: ${n}`));
+      if (!n) { const m = mk('i'), f = mk('i'); f.style.width = pct + '%'; m.append(f); u.append(m, mk('small', '', hint || '读完一本纸质书 +1')); } else u.append(mk('small', '', `现在可以解锁 ${n} 本`));
+      im.append(u);
+    }
     k.append(im, mk('h4', '', b.title), mk('p', '', `${St.by === 'age' ? b.by : b.age} · ` + (on ? `${b.mins} 分钟` + (St.read[b.id] > 1 ? ` · 看过 ${St.read[b.id]} 遍` : '') : n ? '可以选' : '还没打开')));
     k.setAttribute('aria-label', b.title + (on ? '，打开看' + (St.read[b.id] ? '，已读' : '') : '，还没解锁'));
-    k.onclick = () => on ? open(b) : n ? O.modal(`<h2>选《${b.title}》吗？</h2><p>打开以后，随时都可以再看。你现在可以打开 ${n} 本。</p>`, [['再想想', 'ghost', () => {}], ['就选这本', 'gold', () => unlock(b)]])
-      : O.modal(`<h2>《${b.title}》还没打开</h2><p>先把爸爸讲故事里的一本书全部读完、答完题，就能选一本绘本。</p>${hint ? `<p>${hint}</p>` : ''}`, [['知道了', 'gold', () => {}]]);
+    k.onclick = () => on ? open(b) : n ? O.modal(`<h2>选《${b.title}》吗？</h2><p>打开以后，随时都可以再看。现在有 ${n} 点解锁能力值，会用掉 1 点。</p><p lang="en">You have ${n} unlock point${n > 1 ? 's' : ''}. This uses 1 point. You can read the book again any time.</p>`, [['再想想', 'ghost', () => {}], ['解锁 Unlock now', 'gold', () => unlock(b)]])
+      : O.modal(`<h2>《${b.title}》还没打开</h2><p>先把爸爸讲故事里的一本书全部读完、答完题，就能选一本绘本。</p><p lang="en">You have 0 unlock points. Finish a whole story book and get every quiz right to earn 1.</p>${hint ? `<p>${hint}</p>` : ''}`, [['知道了', 'gold', () => {}]]);
     return k;
   }
   async function unlock(b) {
@@ -130,14 +140,25 @@ window.PicBook = (function () {
       bTwo.hidden = w < h * 1.2; spread = !!B.spread && !bTwo.hidden && St.two; bTwo.setAttribute('aria-pressed', spread); R.views = views(spread);
       R.v = Math.max(0, R.views.findIndex(x => x.includes(page))); render();
     }
-    function size(view) { const w = stage.clientWidth - 12, h = stage.clientHeight - 10, r = ratio(B.pages[view[0]]), n = view.length; H = Math.min(h, w / (r * n)); W = H * r; return [W, H]; }
+    /* Words that are not printed in the book sit in a blank strip above the picture, never on it. */
+    const strip = i => B.pages[i].text.filter(b => !b.print && !b.keep).map(b => b.lines.reduce((n, l) => n + [...l.t].length, 0));
+    function band(i, w) { const P = strip(i); if (!P.length) return [0, 0]; const fs = Math.max(w * .0245, 15), per = Math.max(4, Math.floor(w * .92 / fs) - 1); return [P.reduce((n, c) => n + Math.ceil(c / per), 0) * fs * 1.5 + fs * 1.3, fs]; }
+    function size(view) {
+      const w = stage.clientWidth - 12, h = stage.clientHeight - 10, r = ratio(B.pages[view[0]]), n = view.length; W = Math.min(w / n, h * r);
+      const tall = x => x / r + Math.max(...view.map(i => band(i, x)[0]));
+      for (let k = 0; k < 60 && tall(W) > h; k++) W *= .985;
+      H = tall(W); return [W, H];
+    }
     function pageEl(i, w, h, side) {
       const p = B.pages[i], e = mk('div', 'pg ' + side); e.style.width = w + 'px'; e.style.height = h + 'px'; e.dataset.p = i;
-      const g = mk('img'); g.src = at(p.img); g.alt = ''; e.append(g);
+      const bh = Math.max(0, h - w / ratio(p)), art = mk('div', 'art'), g = mk('img'); g.src = at(p.img); g.alt = ''; art.append(g);
+      const [, bfs] = band(i, w), sb = bfs ? mk('div', 'ban') : null; if (sb) { sb.style.cssText = `height:${bh}px;font-size:${bfs}px`; e.append(sb); }
+      art.style.cssText = bfs ? `top:${bh}px` : ''; e.append(art); if (bfs) h -= bh;
       p.text.forEach((box, bi) => {
+        if (!box.print && !box.keep) { const d = mk('p'); box.lines.forEach(l => fill(d, l)); sb.append(d); return; }
         if (box.print) box.lines.forEach((l, li) => {
           const lh = box.lh || (box.lines.length > 1 ? .037 : .04);
-          l.w.forEach(([a, b, wi]) => { const c = mk('i', 'ch'); c.dataset.w = wi; Object.assign(c.style, { left: l.x[a] * 100 + '%', width: (l.x[b] - l.x[a]) * 100 + '%', top: (l.y - lh / 2) * 100 + '%', height: lh * 100 + '%' }); c.dataset.t = [...l.t].slice(a, b).join(''); c.dataset.fs = (l.x[b] - l.x[a]) * w / (b - a) * 1.02; e.append(c); });
+          l.w.forEach(([a, b, wi]) => { const c = mk('i', 'ch'); c.dataset.w = wi; Object.assign(c.style, { left: l.x[a] * 100 + '%', width: (l.x[b] - l.x[a]) * 100 + '%', top: (l.y - lh / 2) * 100 + '%', height: lh * 100 + '%' }); c.dataset.t = [...l.t].slice(a, b).join(''); c.dataset.fs = (l.x[b] - l.x[a]) * w / (b - a) * 1.02; art.append(c); });
         }); else {
           const m = Math.max(...box.lines.map(l => [...l.t].reduce((s, c) => s + (/[“”]/.test(c) ? .5 : 1), 0))), n = box.lines.length;
           // as big as the slide's own box allows, always inside the page
@@ -145,7 +166,7 @@ window.PicBook = (function () {
           const t = mk('div', 'tb' + (box.wh ? ' wh' : '') + (box.bg ? ' bg' : '')); t.style.cssText = `left:${x * 100}%;font-size:${Math.max(fs, w * (box.fs ? .016 : .026))}px`;
           const y = Math.min(box.y, .97 - n * 1.36 * Math.max(fs, w * (box.fs ? .016 : .026)) / h); t.style.top = Math.max(.02, y) * 100 + '%';
           if (box.bg) t.style.setProperty('--bg', box.bg);
-          box.lines.forEach(l => { const d = mk('div'); fill(d, l); t.append(d); }); e.append(t);
+          box.lines.forEach(l => { const d = mk('div'); fill(d, l); t.append(d); }); art.append(t);
         }
       });
       return e;
@@ -227,7 +248,7 @@ window.PicBook = (function () {
     addEventListener('resize', onR); addEventListener('keydown', onK, true);
     el.addEventListener('click', e => { const w = e.target.closest('[data-w]'); if (w) { audio.currentTime = Math.max(0, words[+w.dataset.w].s / 1000 - .03); toggle(true); } else if (e.target.closest('.stage') && !e.target.closest('.end')) { const b = stage.getBoundingClientRect(), x = (e.clientX - b.left) / b.width; if (x > .8) go(1); else if (x < .2) go(-1); } });
     let sx = null; stage.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true }); stage.addEventListener('touchend', e => { if (sx == null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 50) go(d < 0 ? 1 : -1); }, { passive: true });
-    R.dbg = { audio, pageEl, go, toggle, layout, views: () => R.views };
+    R.dbg = { audio, size, pageEl, go, toggle, layout, views: () => R.views };
     layout(); toggle(true);
   }
   const api = { init, paint, open, get r() { return R; } }; return api;

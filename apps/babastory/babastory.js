@@ -572,9 +572,13 @@
     try { return await (await fetch(`${c.supabaseUrl.replace(/\/$/, '')}/functions/v1/picbook`, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', apikey: c.supabaseAnonKey, Authorization: `Bearer ${c.supabaseAnonKey}` }, body: JSON.stringify(Object.assign({ token: KX.session().token }, b)) })).json(); }
     catch (e) { return null; } finally { clearTimeout(t); }
   } : null;
-  if (window.PicBook) PicBook.init({ after: $('#continueWrap'), key: KEY + ':pic', modal, onOpen: stopAll, api: picApi,
-    base: PREVIEW && location.hostname === '127.0.0.1' ? '/_pic' : '',      // local testing only
+  const PB_BASE = PREVIEW && location.hostname === '127.0.0.1' ? '/_pic' : '';      // local testing only
+  function tab(pic) { $('#tabStory').hidden = pic; $('#tabPic').hidden = !pic; $('#tStory').setAttribute('aria-selected', String(!pic)); $('#tPic').setAttribute('aria-selected', String(pic)); }
+  $('#tStory').onclick = () => tab(false); $('#tPic').onclick = () => tab(true);
+  $('#bigTabs').hidden = !(window.PicBook && (picApi || PB_BASE));
+  if (window.PicBook) PicBook.init({ into: $('#tabPic'), key: KEY + ':pic', modal, onOpen: stopAll, api: picApi,
+    base: PB_BASE, onPaint: n => { $('#tPicN').hidden = n == null; $('#tPicN').textContent = `能力值 ${n}`; $('#tPic').title = n ? `Unlock now：可以解锁 ${n} 本` : '读完一本纸质书，解锁能力值 +1'; },
     finished: () => LIB.filter(c => c.stories.every(x => storyState(x) === 'done')).length,   // whole paper books, every quiz done
-    next: () => { const o = LIB.map(c => { const e = bookEps(c); return [c.name, e.filter(x => epState(x.n) !== 'done').length, e.length]; }).filter(x => x[1] && x[1] < x[2]).sort((a, b) => a[1] - b[1])[0]; return o ? `《${o[0]}》还差 ${o[1]} 段就读完了` : ''; } });
+    next: () => { const o = LIB.map(c => { const e = bookEps(c); return [c.name, e.filter(x => epState(x.n) !== 'done').length, e.length]; }).filter(x => x[1] && x[1] < x[2]).sort((a, b) => a[1] - b[1])[0]; return o ? { left: o[1], total: o[2], text: `《${o[0]}》还差 ${o[1]} 段就读完了` } : null; } });
   syncFromServer();
 })();

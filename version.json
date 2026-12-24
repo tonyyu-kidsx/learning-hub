@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.103144",
-    "released": "2026-12-24T10:31:44+08:00",
-    "notes": "日记录音改存到私有文件存储，不再放在数据库里。"
+    "version": "20261224.103717",
+    "released": "2026-12-24T10:37:17+08:00",
+    "notes": "爸爸讲故事: 故事书 / 绘本讲故事 tabs, unlock points, words above the picture"
   }
 }
