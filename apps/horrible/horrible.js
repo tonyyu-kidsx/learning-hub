@@ -177,10 +177,11 @@
     R.opened = true; save();
     $('#pBook').textContent = `${b.title} · ${partOf(b, sec)}`; $('#pSec').textContent = secName(sec);
     const len = Math.ceil(S.secs) + 1;
+    if (S.cut && R.heard && Math.abs(R.heard.length - S.cut[1] - len) < 3) { R.heard = (R.heard.slice(0, S.cut[0]) + R.heard.slice(S.cut[0] + Math.round(S.cut[1]))).slice(0, len).padEnd(len, '0'); if (R.pos > S.cut[0]) R.pos = Math.max(S.cut[0], R.pos - S.cut[1]); }   // a repeated stretch was cut out: keep what was heard
     if (!R.heard || R.heard.length !== len) R.heard = (R.listened ? '1' : '0').repeat(len);
     W = S.w.map(w => ({ p: w[0], r: [w[1] / 1e4, w[2] / 1e4, w[3] / 1e4, w[4] / 1e4], s: w[5] * 10 }));
-    PT = (S.pt || S.p.map((_, i) => i ? Infinity : 0)).map(x => x * 10);
-    at = -1; PG.away = false; PG.voice = 0; PG.at = 0; PG.sp = -1; $('#toVoice').hidden = true; buildSpreads(); $('#leaf').innerHTML = ''; setPage(0);
+    PT = (S.pt || S.p.map((_, i) => i ? Infinity : 0)).map(x => x >= 1e8 ? Infinity : x * 10);      // Infinity: a page the recording leaves out, never turned to by itself
+    at = -1; PG.away = false; PG.voice = pageAt(0); PG.at = PG.voice; PG.sp = -1; $('#toVoice').hidden = true; buildSpreads(); $('#leaf').innerHTML = ''; setPage(PG.voice);
     const fromQuiz = !!(QZ && QZ.id === id && QZ.n === n); $('#toQuiz').hidden = !fromQuiz;
     const goPage = opt.page != null && opt.page < S.p.length ? opt.page : null;
     if (goPage) { setPage(goPage); PG.voice = goPage; }
@@ -336,6 +337,7 @@
     $('#pHint').innerHTML = R.done ? 'Finished. Tap any word to listen from there.'
       : R.listened ? (sec.intro ? 'Listened ✓' : 'Listened ✓ Now answer the 5 questions.')
       : `<b>${Math.round(heardOf(R) * 100)}%</b> listened · ${sec.intro ? 'no questions for the Introduction' : `then 5 questions${NOPTS ? '' : ` for <b>+${PTS}</b>`}`}`;
+    if (X.note) $('#pHint').innerHTML += `<br>${X.note}`;
   }
   $('#bar').addEventListener('click', e => { if (!audio || !audio.duration) return; const r = e.currentTarget.getBoundingClientRect(); seek(Math.max(0, (e.clientX - r.left) / r.width * audio.duration)); });
   $('#playBtn').onclick = () => { if (!audio) return; if (audio.paused) audio.play(); else audio.pause(); };

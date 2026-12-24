@@ -13,7 +13,7 @@ window.PicBook = (function () {
   const HOLD = 2600;            // a page without words stays this long
   let O, St;                    // options, saved state {open:[ids], two}
 
-  const V2 = ['moon', 'love', 'yum'];  // books whose words were corrected: book2.json replaces book.json
+  const DATA = 'book3.json';    // the words, and which part of the narration belongs to every page (page.a)
 
   /* ---------- shelf ---------- */
   // age = suggested age band, series, theme: used for grouping and filters. Add a book here after uploading its files.
@@ -86,7 +86,7 @@ window.PicBook = (function () {
   async function files(id) {                  // file name → address
     if (O.base) return f => `${O.base}/${id}/${f}`;
     let L = St.links[id];
-    if (!L || L.until < Date.now() || (V2.includes(id) && !L.files['book2.json'])) { const r = await O.api({ action: 'get', book: id }); if (!r || !r.ok) return null; L = St.links[id] = { until: r.until, files: r.files }; save(); }
+    if (!L || L.until < Date.now() || !L.files[DATA]) { const r = await O.api({ action: 'get', book: id }); if (!r || !r.ok) return null; L = St.links[id] = { until: r.until, files: r.files }; save(); }
     return f => L.files[f];
   }
   function sel(label, opts, val, on) {
@@ -152,7 +152,7 @@ window.PicBook = (function () {
   async function open(meta) {
     if (R || document.querySelector('body > .pbr')) return;      // a second tap while the first is loading
     const my = ++tick, wt = mk('div', 'pbr'), wb = mk('div', 'top'); wb.append(quit(clear), mk('b', '', meta.title || '')); wt.append(wb, mk('p', 'pbwait', '正在打开绘本…')); document.body.append(wt); under(wt);
-    let B, at; try { at = await files(meta.id); B = await (await fetch(at(V2.includes(meta.id) ? 'book2.json' : 'book.json'))).json(); } catch (e) { if (my !== tick) return; clear(); O.modal('<h2>绘本没有载入</h2><p>请检查网络后再试一次。</p>', [['好的', 'gold', () => {}]]); return; }
+    let B, at; try { at = await files(meta.id); B = await (await fetch(at(DATA))).json(); } catch (e) { if (my !== tick) return; clear(); O.modal('<h2>绘本没有载入</h2><p>请检查网络后再试一次。</p>', [['好的', 'gold', () => {}]]); return; }
     if (my !== tick) return;
     if (O.onOpen) O.onOpen();
     // words: group characters so a whole word lights up at once
@@ -162,7 +162,7 @@ window.PicBook = (function () {
       if (SEG) for (const s of SEG.segment(l.t)) groups.push([s.index, s.index + s.segment.length]); else ch.forEach((_, i) => groups.push([i, i + 1]));
       groups.forEach(([a, b]) => { const t = l.c.slice(a, b).filter(Boolean); if (t.length) { l.w.push([a, b, words.length]); words.push({ s: t[0][0], e: t[t.length - 1][1], p: pi, bi, li, a, b }); } });
     })));
-    B.pages.forEach((p, i) => { const w = words.filter(x => x.p === i); p.s = w.length ? w[0].s : null; p.e = w.length ? w[w.length - 1].e : null; });
+    B.pages.forEach((p, i) => { const w = words.filter(x => x.p === i); p.s = w.length ? w[0].s : null; p.e = w.length ? w[w.length - 1].e : null; if (p.a) [p.s, p.e] = p.a; });
     const el = mk('div', 'pbr'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', B.title);
     const top = mk('div', 'top'), stage = mk('div', 'stage'), bar = mk('div', 'pbbar');
     const bTwo = btn('双页', '两页一起看', () => { St.two = !St.two; save(); layout(); });
@@ -171,7 +171,7 @@ window.PicBook = (function () {
     const bPrev = btn(svg('prev'), '上一页', () => go(-1)), bNext = btn(svg('next'), '下一页', () => go(1)), bPlay = btn(svg('play'), '播放', () => toggle(), 'pl'), num = mk('span', 'n');
     bar.append(bPrev, bPlay, bNext, num);
     el.append(top, stage, bar); wt.remove(); document.body.append(el); under(el);
-    const audio = new Audio(at('voice.m4a')); audio.preload = 'auto';
+    const audio = new Audio(at(B.voice || 'voice.m4a')); audio.preload = 'auto';
     R = { B, words, el, stage, audio, playing: false, views: [], v: 0, hold: 0, raf: 0, cur: -1, turning: false };
     // the Back button (browser, phone, trackpad swipe) closes the book and shows the shelf again
     const onBack = () => { if (!(history.state && history.state.pb)) close(true); };
@@ -255,25 +255,40 @@ window.PicBook = (function () {
     const vStart = v => { const s = v.map(i => B.pages[i].s).filter(x => x != null); return s.length ? Math.min(...s) : null; };
     const vEnd = v => { const s = v.map(i => B.pages[i].e).filter(x => x != null); return s.length ? Math.max(...s) : null; };
     const nextTalk = k => { for (let i = k + 1; i < R.views.length; i++) if (vStart(R.views[i]) != null) return i; return -1; };
-    const voice = on => { if (on) audio.play().catch(() => { if (R === me) { R.playing = false; paintPlay(); } }); else audio.pause(); };
-    function arrive() {      // after the page changed: talk, or look at the picture for a moment
-      clearTimeout(R.hold); if (vStart(R.views[R.v]) != null) { if (R.playing) voice(true); return; }
-      voice(false); if (!R.playing) return;
-      R.hold = setTimeout(() => { if (!R || !R.playing) return; if (R.v + 1 < R.views.length) { turn(R.v + 1); seekHere(); arrive(); } else done(); }, HOLD);
+    const prevTalk = k => { for (let i = k - 1; i >= 0; i--) if (vStart(R.views[i]) != null) return i; return -1; };
+    const voice = on => { if (on) audio.play().catch(e => { if (R === me && !(e && e.name === 'AbortError')) { R.playing = false; paintPlay(); } }); else audio.pause(); };
+    /* The voice is never skipped: while the book plays by itself the recording only pauses, it does not jump.
+     * Pictures without words between two talking pages: a long quiet stretch (music) plays on and is shared among them;
+     * a short one waits while each picture is shown for a moment. */
+    function quiet(v) {      // the recording between the talking pages around picture v
+      const a = prevTalk(v), b = nextTalk(v), from = a < 0 ? 0 : vEnd(R.views[a]) + 300; if (b < 0) return null;
+      const to = vStart(R.views[b]) - 400, n = b - a - 1, k = v - a - 1; return { from, to, n, start: from + (to - from) * k / n, end: from + (to - from) * (k + 1) / n, long: to - from >= n * HOLD };
     }
-    function seekHere() { const s = vStart(R.views[R.v]); if (s != null && Math.abs(audio.currentTime * 1000 - s) > 900) audio.currentTime = Math.max(0, s / 1000 - .35); }
-    function go(d) { const to = R.v + d; if (!R.views[to]) return; turn(to); const s = vStart(R.views[R.v]); if (s != null) audio.currentTime = Math.max(0, s / 1000 - .35); arrive(); }
-    function toggle(on) { R.playing = on == null ? !R.playing : on; paintPlay(); if (R.playing) { const v = R.views[R.v], e = vEnd(v), t = audio.currentTime * 1000; if (e != null && (t > e + 900 || t < vStart(v) - 900)) seekHere(); arrive(); loop(); } else { voice(false); clearTimeout(R.hold); } }
+    function arrive() {      // after the page changed: talk, or look at the picture for a moment
+      clearTimeout(R.hold); R.flipAt = null; if (vStart(R.views[R.v]) != null) { if (R.playing) voice(true); return; }
+      const q = quiet(R.v);
+      if (q && q.long) { const t = audio.currentTime * 1000; if (t < q.start - 1500 || t > q.end) audio.currentTime = q.start / 1000; R.flipAt = q.end; if (R.playing) voice(true); return; }
+      voice(false); if (!R.playing) return;
+      R.hold = setTimeout(() => { if (!R || !R.playing) return; if (R.v + 1 < R.views.length) { turn(R.v + 1); inPlace(); arrive(); } else done(); }, HOLD);
+    }
+    function seekHere() { const s = vStart(R.views[R.v]); if (s != null) audio.currentTime = Math.max(0, s / 1000 - .35); }
+    function inPlace() {     // jump only if the recording is really somewhere else (the child turned pages)
+      const v = R.v, s = vStart(R.views[v]); if (s == null) return; const t = audio.currentTime * 1000, a = prevTalk(v), b = nextTalk(v);
+      if (t < (a < 0 ? 0 : Math.min(s - 900, vEnd(R.views[a]))) || t > (b < 0 ? vEnd(R.views[v]) + 900 : vStart(R.views[b]))) seekHere();
+    }
+    function go(d) { const to = R.v + d; if (!R.views[to]) return; turn(to); seekHere(); arrive(); }
+    function toggle(on) { R.playing = on == null ? !R.playing : on; paintPlay(); if (R.playing) { inPlace(); arrive(); loop(); } else { voice(false); clearTimeout(R.hold); } }
     function paintPlay() { bPlay.innerHTML = svg(R.playing ? 'pause' : 'play'); bPlay.setAttribute('aria-label', R.playing ? '暂停' : '播放'); }
     function loop() {
       cancelAnimationFrame(R.raf);
       const f = () => {
         if (!R || !R.playing) return;
-        if (!audio.paused && !R.turning) {
+        if (R.flipAt != null && !R.turning && (audio.currentTime * 1000 >= R.flipAt || audio.ended)) { turn(R.v + 1); arrive(); }
+        else if (!audio.paused && !R.turning) {
           const ms = audio.currentTime * 1000, e = vEnd(R.views[R.v]), nt = nextTalk(R.v); paintWord(ms);
-          if (e != null && ms > e + 250) {
+          if (e != null && (ms > e + 250 || audio.ended)) {
             if (nt < 0) { if (ms > e + 900 || audio.ended) { voice(false); if (R.v + 1 < R.views.length) { turn(R.v + 1); arrive(); } else done(); } }
-            else if (nt > R.v + 1) { voice(false); R.hold = setTimeout(() => { if (R && R.playing) { turn(R.v + 1); arrive(); } }, 350); }
+            else if (nt > R.v + 1) { turn(R.v + 1); arrive(); }
             else if (ms > vStart(R.views[nt]) - 750) turn(nt);
           } else if (nt === R.v + 1 && ms >= vStart(R.views[nt]) - 60) turn(nt);
         }

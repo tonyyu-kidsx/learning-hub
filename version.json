@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.144924",
-    "released": "2026-12-24T14:49:24+08:00",
-    "notes": "Progress chart counts an app only when every step is done"
+    "version": "20261224.213424",
+    "released": "2026-12-24T21:34:24+08:00",
+    "notes": "Picture books and Horrible Science: no page loses its narration"
   }
 }

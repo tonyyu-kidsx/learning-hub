@@ -177,8 +177,8 @@ body.on-player, html body.on-player { background: #1b1a17 !important; background
 .bar .heard { background: #4c4a3f; }
 .bar .fill { background: var(--slime); }
 .bar .knob { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); box-shadow: 0 0 0 2px var(--slime); }
-.hint { margin: 6px 0 0; font-size: 13px; color: #d8d2bf; }
-.hint b { color: var(--slime); }
+#pHint { margin: 6px 0 0; font-size: 13px; color: #d8d2bf; }
+#pHint b { color: var(--slime); }
 
 /* ---------- quiz: like the "Horribly hard quiz" pages ---------- */
 .qpaper { max-width: 820px; margin: 0 auto; background: #fff; border: var(--line); border-radius: 6px; box-shadow: var(--pop); padding: 30px 34px 34px; position: relative; background-image: linear-gradient(90deg, transparent 46px, rgba(216,49,42,.35) 46px, rgba(216,49,42,.35) 48px, transparent 48px); }
@@ -235,6 +235,8 @@ body.on-player, html body.on-player { background: #1b1a17 !important; background
 .qhelp { margin-top: 6px; font-size: 15px; color: #555; }
 .hintbtn { margin-top: 10px; background: none; border: 2px dashed var(--book); color: var(--ink); border-radius: 999px; padding: 4px 14px; font: 700 14px var(--ui, system-ui); cursor: pointer; }
 .hintbtn[aria-expanded="true"] { background: #fff8d6; }
-.hint { margin-top: 8px; padding: 10px 14px; background: #fff8d6; border: 2px solid #111; border-radius: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 15px; box-shadow: 3px 3px 0 #111; }
+.hint:not(#pHint) { margin-top: 8px; padding: 10px 14px; background: #fff8d6; border: 2px solid #111; border-radius: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 15px; box-shadow: 3px 3px 0 #111; }
 .cta.small { padding: 6px 14px; font-size: 14px; }
 .toquiz { margin-left: auto; background: #b8f000; color: #000; border: 2px solid #000; border-radius: 4px; padding: 7px 14px; font-family: Bangers, system-ui; font-size: 18px; letter-spacing: .5px; cursor: pointer; box-shadow: 3px 3px 0 var(--book); white-space: nowrap; }
+
+@media (max-width: 620px) { .dock { flex-wrap: wrap; justify-content: center; gap: 8px 14px; padding: 10px 14px 12px; } .mid { order: -1; flex: 1 0 100%; } #pHint { margin-top: 4px; text-align: center; } .play { width: 50px; height: 50px; } }   /* phone: the bar gets its own row */
