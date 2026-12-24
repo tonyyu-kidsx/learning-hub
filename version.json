@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.122528",
-    "released": "2026-12-24T12:25:28+08:00",
-    "notes": "Horrible Science: new book-style design, open any chapter, no questions for introductions, no highlight on pages the narrator doesn't read"
+    "version": "20261224.123452",
+    "released": "2026-12-24T12:34:52+08:00",
+    "notes": "Horrible Science: two-page book view with page turning on wide screens, missed words now highlighted, no highlight on paragraphs under 60% matched"
   }
 }

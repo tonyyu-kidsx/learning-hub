@@ -161,7 +161,7 @@
     });
   }
   let audio = null, X = null, B = null, W = [], PT = [], at = -1, raf = 0, lastT = 0, saveAt = 0, opening = 0;
-  const PG = { at: 0, voice: 0, away: false };
+  const PG = { at: 0, voice: 0, sp: -1, away: false };
   function stopAll() {
     opening++; if (clip) { clip.pause(); clip = null; }
     if (audio) { try { audio.pause(); } catch (e) { /* ignore */ } audio = null; }
@@ -178,7 +178,7 @@
     if (!R.heard || R.heard.length !== len) R.heard = (R.listened ? '1' : '0').repeat(len);
     W = S.w.map(w => ({ p: w[0], r: [w[1] / 1e4, w[2] / 1e4, w[3] / 1e4, w[4] / 1e4], s: w[5] * 10 }));
     PT = (S.pt || S.p.map((_, i) => i ? Infinity : 0)).map(x => x * 10);
-    at = -1; PG.away = false; PG.voice = 0; PG.at = 0; $('#toVoice').hidden = true; setPage(0);
+    at = -1; PG.away = false; PG.voice = 0; PG.at = 0; PG.sp = -1; $('#toVoice').hidden = true; buildSpreads(); $('#leaf').innerHTML = ''; setPage(0);
     const a = audio = new Audio(S.audio); a.preload = 'auto'; a.playbackRate = a.defaultPlaybackRate = St.speed;
     const resume = R.pos || 0; let ready = false;
     a.addEventListener('loadedmetadata', () => { if (resume && resume < a.duration - 5) { a.currentTime = Math.max(0, resume - 2); lastT = a.currentTime; follow(a.currentTime * 1000); } ready = true; paintBar(); });
@@ -191,21 +191,79 @@
     paintBar(); paintHint();
     a.play().catch(() => { /* needs a tap */ });
   }
-  let pageBox = null;
+  /* pages: one at a time on a narrow screen; on a wide one (a laptop) two facing pages like an open book (even page
+   * numbers on the left), and a paper page turns over the spine to the next spread */
+  const BOX = {};                       // page index → its picture box on screen (.hl = its word box)
+  let SP = [], wideMode = false;
+  const isWide = () => innerWidth >= 900 && innerWidth > innerHeight * 1.15;
+  function buildSpreads() {
+    SP = []; const at = {};
+    X.p.forEach((p, i) => {
+      const n = p - B.shift, k = Math.floor(n / 2);
+      if (!(k in at)) { at[k] = SP.length; SP.push({ l: null, r: null }); }
+      SP[at[k]][((n % 2) + 2) % 2 ? 'r' : 'l'] = i;
+    });
+  }
+  const spreadOf = i => SP.findIndex(s => s.l === i || s.r === i);
+  const shown = i => wideMode ? !!SP[PG.sp] && (SP[PG.sp].l === i || SP[PG.sp].r === i) : PG.at === i;
+  function sizes() {                    // the page size that fits the stage
+    const st = $('#stage'), w = st.clientWidth - 140, h = st.clientHeight - 36;
+    const ph = Math.max(160, Math.min(h, w / (wideMode ? 2 : 1) * B.ratio)); return [ph / B.ratio, ph];
+  }
+  function pageBox(i, wh) {
+    const box = mk('div', 'pg'); box.style.width = wh[0] + 'px'; box.style.height = wh[1] + 'px';
+    if (i == null) { box.classList.add('blank'); return box; }
+    const im = mk('img'); im.src = img(B, X.p[i]); im.alt = ''; im.draggable = false; box.appendChild(im);
+    const hl = mk('i', 'hi'); hl.hidden = true; box.appendChild(hl); box.hl = hl; box.dataset.i = i; BOX[i] = box; return box;
+  }
+  function draw(dir) {                  // put the page or spread on screen; dir: turn forwards (1) or back (-1)
+    const leaf = $('#leaf'), wh = sizes(), old = leaf.firstChild;
+    Object.keys(BOX).forEach(k => delete BOX[k]);
+    const view = mk('div', wideMode ? 'spread' : 'single');
+    if (wideMode) { const s = SP[PG.sp]; view.append(pageBox(s.l, wh), pageBox(s.r, wh)); } else view.append(pageBox(PG.at, wh));
+    leaf.innerHTML = ''; leaf.appendChild(view); at = -1;
+    if (!dir) return;
+    if (wideMode && old && old.classList.contains('spread')) turnOver(view, old, dir, wh);
+    else view.classList.add(dir > 0 ? 'inL' : 'inR');
+  }
+  /* the turning page: its front is the page being turned, its back the page that lands on the other side */
+  function turnOver(view, old, dir, wh) {
+    const [oL, oR] = old.children, [nL, nR] = view.children;
+    const face = (src, cls) => { const f = mk('div', 'face ' + cls), c = src.cloneNode(true); c.querySelectorAll('.hi').forEach(h => h.remove()); f.appendChild(c); return f; };
+    const under = mk('div', 'under ' + (dir > 0 ? 'l' : 'r')), card = mk('div', 'turn ' + (dir > 0 ? 'fwd' : 'back'));
+    under.appendChild(face(dir > 0 ? oL : oR, 'flat'));   // the old page where the turning page lands, until it is covered
+    card.append(face(dir > 0 ? oR : oL, 'front'), face(dir > 0 ? nL : nR, 'backf'));
+    [under, card].forEach(e => Object.assign(e.style, { width: wh[0] + 'px', height: wh[1] + 'px' }));
+    view.append(under, card);
+    card.addEventListener('animationend', () => { card.remove(); under.remove(); }, { once: true });
+  }
+  function label() {
+    if (wideMode) {
+      const s = SP[PG.sp], ns = [s.l, s.r].filter(x => x != null).map(x => X.p[x] - B.shift);
+      $('#pNo').textContent = `${ns.length > 1 ? 'Pages ' + ns.join('–') : 'Page ' + ns[0]} · ${PG.sp + 1} of ${SP.length}`;
+      $('#prevPage').disabled = PG.sp === 0; $('#nextPage').disabled = PG.sp === SP.length - 1;
+      const nx = SP[PG.sp + 1]; if (nx) [nx.l, nx.r].forEach(x => { if (x != null) { const pre = new Image(); pre.src = img(B, X.p[x]); } });
+    } else {
+      const i = PG.at; $('#pNo').textContent = `Page ${X.p[i] - B.shift} · ${i + 1} of ${X.p.length}`;
+      $('#prevPage').disabled = i === 0; $('#nextPage').disabled = i === X.p.length - 1;
+      if (X.p[i + 1]) { const pre = new Image(); pre.src = img(B, X.p[i + 1]); }
+    }
+  }
   function setPage(i, turn) {
     i = Math.max(0, Math.min(X.p.length - 1, i));
-    const dir = i >= PG.at ? 1 : -1; PG.at = i;
-    const leaf = $('#leaf');
-    if (turn) { leaf.classList.remove('turnL', 'turnR'); void leaf.offsetWidth; leaf.classList.add(dir > 0 ? 'turnL' : 'turnR'); }
-    pageBox = pageEl($('#pPage'), img(B, X.p[i]), B.ratio);
-    const hi = mk('i', 'hi'); hi.hidden = true; pageBox.appendChild(hi); pageBox.hl = hi;
-    $('#pNo').textContent = `Page ${X.p[i] - B.shift} · ${i + 1} of ${X.p.length}`;
-    $('#prevPage').disabled = i === 0; $('#nextPage').disabled = i === X.p.length - 1;
-    if (X.p[i + 1]) { const pre = new Image(); pre.src = img(B, X.p[i + 1]); }
-    at = -1;
+    const was = wideMode; wideMode = isWide();
+    const sp = wideMode ? spreadOf(i) : -1, dir = i > PG.at ? 1 : i < PG.at ? -1 : 0;
+    const same = was === wideMode && $('#leaf').firstChild && (wideMode ? sp === PG.sp : i === PG.at);
+    PG.at = i; PG.sp = sp;
+    if (!same) draw(turn ? dir : 0);
+    label();
   }
+  addEventListener('resize', () => {
+    if (!X || $('#player').hidden || !$('#leaf').firstChild) return;
+    wideMode = isWide(); PG.sp = wideMode ? spreadOf(PG.at) : -1; draw(0); label(); if (audio) follow(audio.currentTime * 1000);
+  });
   function place(w) {
-    const h = pageBox.hl, pad = 0.005, r = w.r;
+    const box = BOX[w.p]; if (!box) return; const h = box.hl, pad = 0.005, r = w.r;
     Object.assign(h.style, { left: (r[0] - pad) * 100 + '%', top: (r[1] - pad) * 100 + '%', width: (r[2] + 2 * pad) * 100 + '%', height: (r[3] + 2 * pad) * 100 + '%' });
     h.hidden = false;
   }
@@ -235,16 +293,18 @@
   function follow(ms) {
     const p = pageAt(ms);
     if (p !== PG.voice) { PG.voice = p; if (!PG.away) setPage(p, true); }
-    if (PG.away) { $('#toVoice').hidden = PG.at === PG.voice; if (PG.at === PG.voice) PG.away = false; }
+    if (PG.away) { const back = shown(PG.voice); $('#toVoice').hidden = back; if (back) PG.away = false; }
     let i = wordAt(ms);
-    if (i >= 0 && (W[i].p !== PG.at ||PG.at !== PG.voice || (ms - W[i].s > 2500 && (!W[i + 1] || W[i + 1].s - W[i].s > 2500)))) i = -2;
-    if (i === at) return; at = i;
-    if (i < 0) { if (pageBox) pageBox.hl.hidden = true; return; }
-    place(W[i]);
+    if (i >= 0 && (W[i].p !== PG.voice || !shown(W[i].p) || (ms - W[i].s > 2500 && (!W[i + 1] || W[i + 1].s - W[i].s > 2500)))) i = -2;
+    if (i === at) return;
+    if (at >= 0 && W[at] && BOX[W[at].p]) BOX[W[at].p].hl.hidden = true;
+    at = i; if (i >= 0) place(W[i]);
   }
   function flip(d) {
-    if (!X) return; const t = PG.at + d; if (t < 0 || t >= X.p.length) return;
-    setPage(t, true); PG.away = !!audio && !audio.paused && t !== PG.voice; $('#toVoice').hidden = !PG.away;
+    if (!X) return; let t;
+    if (wideMode) { const s = SP[PG.sp + d]; if (!s) return; t = s.l != null ? s.l : s.r; }
+    else { t = PG.at + d; if (t < 0 || t >= X.p.length) return; }
+    setPage(t, true); PG.away = !!audio && !audio.paused && !shown(PG.voice); $('#toVoice').hidden = !PG.away;
   }
   $('#prevPage').onclick = () => flip(-1);
   $('#nextPage').onclick = () => flip(1);
@@ -252,9 +312,10 @@
   const noSkip = () => { $('#pHint').innerHTML = 'The first time, listen <b>from start to finish</b>. You can go back, but not skip ahead.'; };
   function seek(sec) { if (!canJump(sec)) { noSkip(); return false; } audio.currentTime = sec; lastT = sec; PG.away = false; $('#toVoice').hidden = true; PG.voice = -1; follow(sec * 1000); paintBar(); return true; }
   $('#leaf').addEventListener('click', e => {        // tap a word to listen from there
-    if (!audio || !pageBox) return; const r = pageBox.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    const box = e.target.closest('.pg'); if (!audio || !box || box.dataset.i == null || e.target.closest('.turn,.under')) return;
+    const pi = +box.dataset.i, r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
     let best = null, bd = 0.0004;
-    W.forEach(w => { if (w.p !== PG.at) return; const cx = w.r[0] + w.r[2] / 2, cy = w.r[1] + w.r[3] / 2, d = (cx - x) ** 2 + ((cy - y) * 1.3) ** 2; if (d < bd) { bd = d; best = w; } });
+    W.forEach(w => { if (w.p !== pi) return; const cx = w.r[0] + w.r[2] / 2, cy = w.r[1] + w.r[3] / 2, d = (cx - x) ** 2 + ((cy - y) * 1.3) ** 2; if (d < bd) { bd = d; best = w; } });
     if (best && seek(Math.max(0, best.s / 1000 - 0.05)) && audio.paused) audio.play();
   });
   function paintBar() {
@@ -358,6 +419,6 @@
   }
   $('#backBook3').onclick = () => renderBook(cur.b.id);
 
-  if (PREVIEW) window.HS_DEBUG = { at: ms => { if (audio) audio.pause(); follow(ms); }, open: openPlayer, quiz: openQuiz, book: renderBook, lesson: openLesson };   // testing in preview only
+  if (PREVIEW) window.HS_DEBUG = { all: () => W.forEach(w => { if (BOX[w.p]) { const m = mark(BOX[w.p], w.r, 'dbg'); m.style.cssText += ';position:absolute;background:rgba(0,170,255,.28);border-radius:3px'; } }), at: ms => { if (audio) audio.pause(); follow(ms); }, open: openPlayer, quiz: openQuiz, book: renderBook, lesson: openLesson };   // testing in preview only
   renderLibrary(); syncFromServer();
 })();
