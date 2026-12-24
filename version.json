@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.140804",
-    "released": "2026-12-24T14:08:04+08:00",
-    "notes": "Top bar and home cards line up"
+    "version": "20261224.141223",
+    "released": "2026-12-24T14:12:23+08:00",
+    "notes": "Points upload: an expired login or a refused result no longer blocks later points; one upload at a time"
   }
 }

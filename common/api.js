@@ -512,7 +512,8 @@
 
   /* ---------- Kid session ---------- */
   const SESSION = 'kx-session-v1';
-  const OUTBOX = 'kx-outbox-v1';
+  const OUTBOX = 'kx-outbox-v1', OUTBOX_HELD = 'kx-outbox-held';
+  let flushing = null;
 
   const KX = {
     APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isOptional, appNeed, appMiss, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
@@ -577,20 +578,52 @@
       const left = KX.capLeft(app);
       if (left !== Infinity) { points = Math.min(points, left); const k = 'kx-cap:' + s.kid.username; ls.set(k, Object.assign({}, ls.get(k, {}).day === dayKey() ? ls.get(k, {}) : {}, { day: dayKey(), [app]: RULES.from1224.cap[app] - left + points })); }
       const item = { p_token: s.token, p_app: app, p_day: dayKey(), p_points: Math.max(0, Math.round(points)),
-                     p_correct: correct, p_total: total, p_detail: detail, p_client_id: uid() };
+                     p_correct: correct, p_total: total, p_detail: detail, p_client_id: uid(), _kid: s.kid.username };
       const box = ls.get(OUTBOX, []); box.push(item); ls.set(OUTBOX, box);
       if (item.p_points > 0) earned(item.p_points);
       changed();
       return KX.flush();
     },
-    async flush() {
-      let box = ls.get(OUTBOX, []);
-      while (box.length) {
-        try { await call('kid_submit', box[0]); } catch (e) { console.warn('upload later', e); return false; }
-        box = ls.get(OUTBOX, []).slice(1); ls.set(OUTBOX, box);
-        changed();
-      }
-      return true;
+    /* Upload waiting results, one upload at a time. A result whose login is no longer valid gets this child's
+     * current login; one the server refuses for good is set aside (kx-outbox-held) so it never blocks the
+     * results after it. Results are removed by their id, never by position. */
+    flush() {
+      if (flushing) return flushing;
+      flushing = (async () => {
+        const s = KX.session();
+        if (s) {    // results held because their login had ended: send them again with this child's new login
+          const held = ls.get(OUTBOX_HELD, []), back = held.filter(o => o._why === 'login' && o._kid === s.kid.username);
+          if (back.length) {
+            ls.set(OUTBOX_HELD, held.filter(o => !back.includes(o)));
+            ls.set(OUTBOX, back.map(o => { const x = Object.assign({}, o, { p_token: s.token }); delete x._why; return x; }).concat(ls.get(OUTBOX, [])));
+          }
+        }
+        const drop = (o, why) => {
+          ls.set(OUTBOX, ls.get(OUTBOX, []).filter(x => x.p_client_id !== o.p_client_id));
+          if (why) { const h = ls.get(OUTBOX_HELD, []); h.push(Object.assign({}, o, { _why: why, _at: Date.now() })); ls.set(OUTBOX_HELD, h.slice(-200)); }
+          changed();
+        };
+        let tries = 0;
+        for (;;) {
+          const box = ls.get(OUTBOX, []); if (!box.length) return true;
+          if (++tries > 500) return false;
+          const o = box[0], send = Object.assign({}, o); delete send._kid;
+          try { await call('kid_submit', send); drop(o); }
+          catch (e) {
+            const m = String((e && e.message) || e), now = KX.session();
+            if (/not logged in/.test(m)) {
+              if (now && o._kid === now.kid.username && o.p_token !== now.token) {   // same child, newer login: use it
+                ls.set(OUTBOX, ls.get(OUTBOX, []).map(x => x.p_client_id === o.p_client_id ? Object.assign({}, x, { p_token: now.token }) : x));
+                continue;
+              }
+              drop(o, 'login'); continue;            // kept aside; sent again when this child logs in
+            }
+            if (/kid_submit: 4\d\d/.test(m)) { console.warn('result refused', m); drop(o, 'refused'); continue; }
+            console.warn('upload later', e); return false;   // offline / server busy: try again later
+          }
+        }
+      })().finally(() => { flushing = null; });
+      return flushing;
     },
     pending: () => ls.get(OUTBOX, []).length,
 
