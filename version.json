@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261224.125610",
-    "released": "2026-12-24T12:56:10+08:00",
-    "notes": "Picture books: two pages at a time with page turning on wide screens (双页 button switches back)"
+    "version": "20261224.130011",
+    "released": "2026-12-24T13:00:11+08:00",
+    "notes": "Progress from other computers now shows in Bible, 每日一读, Jacob Comprehension, Joshua Comprehension, Exam Papers, Speed Math, Daily Reading"
   }
 }

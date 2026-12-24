@@ -683,7 +683,9 @@
   /* ---------- tunnels finished on another device (from the results table) ---------- */
   async function syncFromServer() {
     try {
-      const o = await KX.parentOverview(START, today());
+      // this child's own points rows (KX.parentOverview needs a parent login and always failed here), in the old shape
+      const tx = await KX.transactions(START, today()), me = (KX.session() || { kid: {} }).kid.username;
+      const o = { results: ((tx && tx.rows) || []).filter(r => r.kind === 'app').map(r => ({ username: me, app: r.category, day: r.day, detail: r.detail || {}, created_at: r.created_at })) };
       let changed = false;
       ((o && o.results) || []).forEach(r => {
         const d = r.detail || {};
