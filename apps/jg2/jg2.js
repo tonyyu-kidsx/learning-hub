@@ -294,11 +294,19 @@
     String(text).split('\n').forEach(l => { if (l.includes('|')) tbl.push(l); else { flush(); out.push(esc(l)); } });
     flush(); return out.join('\n');
   }
+  // listening questions: a recording to play; the words can be read after the answers are checked
+  function recording(q) {
+    const w = document.createElement('div'); w.className = 'listen'; const a = document.createElement('audio'); a.controls = true; a.preload = 'none'; a.src = `audio/${q.la}.m4a`; a.setAttribute('aria-label', 'Recording');
+    const hold = v => { if (window.KXBg) KXBg.hold(v); };
+    a.onplay = () => { document.querySelectorAll('.listen audio').forEach(x => { if (x !== a) x.pause(); }); hold(true); }; a.onpause = a.onended = () => { if (![...document.querySelectorAll('.listen audio')].some(x => !x.paused)) hold(false); };
+    a.onerror = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = 'Listen'; b.onclick = () => KXVoice.speak(q.listen.replace(/^(Man|Woman): /gm, ''), { lang: 'en-GB' }); a.replaceWith(b); };
+    const t = document.createElement('small'); t.textContent = 'Listen first, then answer. In the exam you hear Section A twice and Section B once.'; w.append(a, t); return w;
+  }
   function drawQs(box, set, tagFn, onPick) {
     box.innerHTML = '';
     set.forEach((q, i) => {
       const d = document.createElement('div'); d.className = 'q';
-      d.innerHTML = `<div class="tag">${i + 1} · ${esc(tagFn(q))}</div><h3>${qHTML(q.q)}</h3>`;
+      d.innerHTML = `<div class="tag">${i + 1} · ${esc(tagFn(q))}</div><h3>${qHTML(q.q)}</h3>`; if (q.la) d.appendChild(recording(q));
       const o = document.createElement('div'); o.className = 'opts'; o.setAttribute('role', 'radiogroup');
       q.options.forEach((t, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(q.pick === k));
         b.innerHTML = `<span class="k">${'ABCD'[k]}</span><span>${esc(t)}</span>`;
@@ -312,7 +320,8 @@
     let right = 0;
     set.forEach(q => { q.locked = true; const bs = q.el.querySelectorAll('.opt'); bs[q.answer].classList.add('right');
       if (q.pick === q.answer) right++; else { if (q.pick != null) bs[q.pick].classList.add('wrong'); }
-      const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = (q.pick === q.answer ? '✓ ' : '✗ ') + q.explain; q.el.appendChild(ex); });
+      const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = (q.pick === q.answer ? '✓ ' : '✗ ') + q.explain; q.el.appendChild(ex);
+      if (q.listen) { const t = document.createElement('details'); t.className = 'script'; t.innerHTML = `<summary>Read the recording</summary><p>${esc(q.listen)}</p>`; q.el.appendChild(t); } });
     return right;
   }
   const firstMissing = set => set.findIndex(q => q.pick == null);

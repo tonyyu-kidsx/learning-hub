@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261224.214546';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261224.222852';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -249,7 +249,7 @@
   /** 孔明's apps get the "Block Base" pixel look (common/blocks.css). Apps that already have their own pixel style keep it. */
   function blockTheme() {
     const s = KX.session(); if (!s || (KX.THEMES || {})[s.kid.username] !== 'blocks') return;
-    if (!/\/apps\//.test(location.pathname) || /\/apps\/(pinyin|mathmine|blockdrop|vcall|babastory|jlibrary|horrible)\//.test(location.pathname)) return;   // 爸爸讲故事 keeps its own storybook look
+    if (!/\/apps\//.test(location.pathname) || /\/apps\/(pinyin|mathmine|blockdrop|vcall|babastory|jlibrary|horrible|kmgeo)\//.test(location.pathname)) return;   // 爸爸讲故事 keeps its own storybook look, World Explorer its atlas look
     document.documentElement.classList.add('kx-blocks');
     const add = (href, media) => { const l = mk('link'); l.rel = 'stylesheet'; l.href = href; if (media) { l.media = 'print'; l.onload = () => { l.media = 'all'; }; } document.head.appendChild(l); };
     add(ROOT + 'common/blocks.css?v=' + WEB_VER);

@@ -1,5 +1,5 @@
 'use strict';
-/* Kongming Exam Papers — Primary 2 practice papers (Maths, English, Higher Chinese), all multiple choice.
+/* Kongming Exam Papers — practice papers (Maths P3, English P2-P3, Higher Chinese P2), all multiple choice.
  * Pick a paper → answer every question (one at a time, can go back) → hand in → score + review of mistakes.
  * A paper scored 92% or more is "mastered": it is locked and needs the parent PIN to be done again.
  * Points: round(score ÷ 10 × 1.5) (0–15; raised by 50% on 24 Dec 2026), once per paper per day, added to the day's total like every other app.
@@ -23,7 +23,8 @@
   // every unfinished paper with at least 2 answers is kept (one per paper); a handed-in paper keeps a "none" mark
   if (St.draft) { if (St.draft.id) St.drafts[St.draft.id] = St.draft; delete St.draft; }
   const answered = d => (d && d.a ? d.a.filter(x => x != null).length : 0);
-  const draftOf = id => { const d = St.drafts[id]; return d && !d.none && answered(d) >= MIN_KEEP ? d : null; };
+  const verOf = id => (INDEX.find(p => p.id === id) || {}).v;
+  const draftOf = id => { const d = St.drafts[id]; return d && !d.none && answered(d) >= MIN_KEEP && d.v === verOf(id) ? d : null; };     // answers to an older version of the paper do not fit the new questions
   const save = () => KX.ls.set(KEY, St);
   const rec = id => St.papers[id] || (St.papers[id] = { best: 0, tries: 0, days: {} });
   const mastered = id => rec(id).best >= PASS;
@@ -110,7 +111,7 @@
   const pushDraft = () => { clearTimeout(draftT); if (KX.quizProgressSave) draftT = setTimeout(() => KX.quizProgressSave(APP, 'drafts', St.drafts).catch(() => {}), 1000); };
   function keepDraft() {
     if (A.filter(x => x != null).length < MIN_KEEP) return;     // just looking: nothing to keep yet
-    St.drafts[P.id] = { id: P.id, n: P.questions.length, a: A.slice(), cur, ms: Date.now() - t0, at: Date.now() }; save(); pushDraft();
+    St.drafts[P.id] = { id: P.id, v: verOf(P.id), n: P.questions.length, a: A.slice(), cur, ms: Date.now() - t0, at: Date.now() }; save(); pushDraft();
   }
   function drawDots() {
     const box = $('#dots'); box.innerHTML = '';
@@ -226,7 +227,7 @@
     if (KX.ai) for (let i = 0; i < items.length; i += 6) {
       const part = items.slice(i, i + 6);
       try {
-        const r = await KX.ai('similar-questions', { subject: f.subject === 'hcl' ? 'Higher Chinese' : f.subject, level: 'Singapore Primary 2',
+        const r = await KX.ai('similar-questions', { subject: f.subject === 'hcl' ? 'Higher Chinese' : f.subject, level: f.subject === 'maths' ? 'Singapore Primary 3' : f.subject === 'english' ? 'Singapore Primary 2 to 3' : 'Singapore Primary 2',
           items: part.map(x => ({ question: x.q, options: x.options, answer: x.answer, explain: x.explain, section: x.section, passage: x.passage ? pas(x.passage) : '' })) }, { timeout: 90000 });
         ((r && r.items) || []).forEach((it, k) => { out[i + k] = ((it && it.questions) || []).filter(q => q && q.q && Array.isArray(q.options) && q.options.length === 4 && q.answer >= 0 && q.answer <= 3)
           .slice(0, 2).map(q => ({ q: q.q, options: q.options, answer: q.answer, explain: q.explain || '', passage: part[k].passage, ai: true })); });

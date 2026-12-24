@@ -25,26 +25,32 @@
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const say = t => { try { KXVoice.speak(t, { lang: 'en-US' }); } catch (e) { /* ignore */ } };
 
-  function show(id) { ['home', 'lesson'].forEach(x => { $('#' + x).hidden = x !== id; }); scrollTo(0, 0); }
+  let pic = null, topG = null;      // the moving map of a lesson card; the globe on the home page
+  function openAtlas(cc) { stopVoice(); show('atlas'); Atlas.mount($('#atlasBox')); Atlas.fit(); Atlas.g.size(); if (cc) Atlas.open(cc); else Atlas.world(); }
+  $('#goAtlas').onclick = () => openAtlas(); $('#atlasBack').onclick = () => renderHome();
+  function show(id) { if (pic) { pic.stop(); pic = null; } if (id !== 'home' && topG) { topG.destroy(); topG = null; } if (id !== 'atlas') Atlas.leave(); ['home', 'atlas', 'lesson'].forEach(x => { $('#' + x).hidden = x !== id; }); scrollTo(0, 0); }
 
   /* ---------- home ---------- */
   function renderHome() {
     stopVoice(); show('home');
-    const stamps = INDEX.filter(l => passed(l.n)).length;
-    $('#passport').innerHTML = `🛂 Passport<b>${stamps} / ${INDEX.length}</b>stamps`;
+    const fin = INDEX.filter(l => passed(l.n)).length, next = INDEX.find(l => !passed(l.n));
+    $('#passport').textContent = `${fin} of ${INDEX.length} lessons complete`; $('#progBar').style.width = `${fin / INDEX.length * 100}%`;
+    if (!topG) { $('#topGlobe').innerHTML = ''; const c = mk('canvas', 'gcv'); $('#topGlobe').appendChild(c); topG = new Globe(c, { bare: true, idleSpin: true, scroll: true, lon: 104, lat: 14, onTap: f => { if (f && f.cc) openAtlas(f.cc); } }); topG.set({ pts: [{ at: [103.82, 1.35], t: 'Singapore', star: 1 }] }); }
+    const go = $('#goNext'), nw = next && state(next.n) === 'new';
+    $('#topLine').textContent = next ? `${nw ? 'Next' : 'You are on'}: lesson ${next.n}, ${next.title}.` : 'You have completed the whole course.';
+    go.textContent = next ? (nw ? `Start lesson ${next.n}` : `Continue lesson ${next.n}`) : 'Review the lessons'; go.onclick = () => openLesson((next || INDEX[0]).n);
+    $('#atlasCount').textContent = Atlas.seen() ? `You have visited ${Atlas.seen()}.` : '';
     const box = $('#journey'); box.innerHTML = '';
-    const next = INDEX.find(l => !passed(l.n));
     INDEX.forEach(l => {
-      const k = state(l.n), ok = k === 'done';
-      const b = mk('button', 'stop' + (ok ? ' done' : '') + (next && next.n === l.n ? ' next' : '')); b.type = 'button';
-      b.innerHTML = `${ok ? '<span class="stamp">STAMP<br>✓</span>' : ''}<span class="n">Lesson ${l.n}</span><span class="em">${l.emoji}</span>
-        <h3>${esc(l.title)}</h3><span class="tg">${esc(l.tagline)}</span>
-        <span class="lstate ${k}">${LABEL[k]}</span>
-        <span class="st">${ok ? 'Tap to see your answers' : rec(l.n).learn ? 'Lesson read · quiz next ▶' : k === 'inc' ? 'Carry on ▶' : 'Start lesson ▶'}</span>`;
-      b.onclick = () => openLesson(l.n);
-      box.appendChild(b);
+      const k = state(l.n), b = mk('button', `lrow ${k}${next && next.n === l.n ? ' next' : ''}`); b.type = 'button';
+      const th = mk('span', 'lth'), cv = mk('canvas'); th.appendChild(cv); const tx = mk('span', 'ltx'); tx.append(mk('small', '', `Lesson ${l.n}`), mk('b', '', l.title), mk('span', '', l.tagline));
+      const st = mk('span', 'lst', k === 'done' ? 'Completed' : k === 'new' ? 'Not started' : rec(l.n).learn ? 'Quiz next' : 'In progress'); b.append(th, tx, st);
+      b.onclick = () => openLesson(l.n); box.appendChild(b);
+      const [card, step] = THUMB[l.n] || [1, 0], sc = [].concat((GEO.SC[l.n] || {})[card] || [])[step];
+      if (sc) { const { go: v, say: _s, labels, names, pts, lines, ...draw } = sc; const g = new Globe(cv, { still: true, bare: true, lon: v.lon, lat: v.lat, zoom: v.zoom, onReady: () => { if (v.flat) g.k = 0; g.set({ ...draw, lines, pts: (pts || []).map(p => ({ ...p, t: '' })) }); g.fade = 1; g.draw(); } }); }
     });
   }
+  const THUMB = { 1: [0, 0], 2: [7, 0], 3: [0, 1], 4: [1, 0], 5: [4, 0], 6: [4, 0], 7: [3, 0], 8: [2, 0], 9: [1, 0], 10: [2, 0], 11: [2, 0], 12: [0, 0] };   // the map picture of each lesson: [card, step]
 
   /* ---------- loading ---------- */
   function load(n) {
@@ -62,7 +68,7 @@
     try { L = await load(n); } catch (e) { alert('Could not open this lesson. Check the internet and try again.'); return; }
     show('lesson');
     $('#lNum').textContent = `Lesson ${L.n} of ${INDEX.length}`;
-    $('#lTitle').textContent = `${L.emoji} ${L.title}`;
+    $('#lTitle').textContent = L.title;
     if (!rec(L.n).opened) { rec(L.n).opened = true; save(); }
     if (passed(L.n)) review(); else if (rec(L.n).learn) startQuiz(); else startLearn();
   }
@@ -70,19 +76,18 @@
     const r = rec(L.n);
     $('#steps').innerHTML = STEPS.map(s => `<span class="${r[s.id] ? 'ok' : s.id === on ? 'on' : ''}">${r[s.id] ? '✓ ' : ''}${s.en}</span>`).join('');
   }
-  function section(id) { ['learn', 'quiz', 'done'].forEach(x => { $('#' + x).hidden = x !== id; }); drawSteps(id); }
+  function section(id) { if (id !== 'learn' && pic) { pic.stop(); pic = null; } ['learn', 'quiz', 'done'].forEach(x => { $('#' + x).hidden = x !== id; }); drawSteps(id); }
 
   /* ---------- a completed lesson: the answers chosen in its quiz ---------- */
   function review() {
     stopVoice(); section('done'); const r = rec(L.n), box = $('#stampCard'); box.innerHTML = '';
-    box.insertAdjacentHTML('beforeend', `<div class="bigstamp"><div><span>${L.emoji}</span>LESSON ${L.n}</div></div>
-      <h2>Completed: ${esc(L.title)}</h2><p class="muted">${r.tries ? (r.tries === 1 ? 'All 8 right on the first try.' : `All 8 right on try ${r.tries}.`) : 'All 8 right.'}</p>`);
+    box.insertAdjacentHTML('beforeend', `<h2>Lesson ${L.n} complete: ${esc(L.title)}</h2><p class="muted">${r.tries ? (r.tries === 1 ? 'All 8 right on the first try.' : `All 8 right on try ${r.tries}.`) : 'All 8 right.'}</p>`);
     const list = mk('div', 'review');
     if (r.answers && r.answers.length) {
       list.appendChild(mk('h3', 'rvh', 'Your answers'));
       r.answers.forEach((q, i) => {
         const d = mk('div', 'q'); d.appendChild(mk('h3', '', `${i + 1}. ${q.q}`)); const o = mk('div', 'opts');
-        q.options.forEach((t, k) => { const b = mk('div', 'opt' + (k === q.answer ? ' right' : k === q.pick ? ' wrong' : ''), (k === q.pick ? '👉 ' : '') + t); o.appendChild(b); });
+        q.options.forEach((t, k) => { const b = mk('div', 'opt' + (k === q.answer ? ' right' : k === q.pick ? ' wrong' : ''), t + (k === q.pick ? ' (your answer)' : '')); o.appendChild(b); });
         d.appendChild(o); list.appendChild(d);
       });
     } else {
@@ -96,10 +101,10 @@
     }
     box.appendChild(list);
     const row = mk('div', 'row'); row.style.justifyContent = 'center';
-    const a = mk('button', 'btn ghost big', '📖 Read the lesson again'); a.type = 'button'; a.onclick = startLearn; row.appendChild(a);
+    const a = mk('button', 'btn ghost big', 'Read the lesson again'); a.type = 'button'; a.onclick = startLearn; row.appendChild(a);
     const nx = INDEX.find(l => l.n > L.n && !passed(l.n)) || INDEX.find(l => !passed(l.n));
-    if (nx) { const b = mk('button', 'btn big', `${rec(nx.n).learn ? 'Quiz' : 'Next'}: ${nx.emoji} ${nx.title} ›`); b.type = 'button'; b.onclick = () => openLesson(nx.n); row.appendChild(b); }
-    const h = mk('button', 'btn ghost big', 'Back to the map'); h.type = 'button'; h.onclick = renderHome; row.appendChild(h);
+    if (nx) { const b = mk('button', 'btn big', `${rec(nx.n).learn ? 'Quiz' : 'Next'}: ${nx.title}`); b.type = 'button'; b.onclick = () => openLesson(nx.n); row.appendChild(b); }
+    const h = mk('button', 'btn ghost big', 'Back to the lessons'); h.type = 'button'; h.onclick = renderHome; row.appendChild(h);
     box.appendChild(row);
   }
 
@@ -111,54 +116,48 @@
   $('#toQuiz').onclick = () => { stopVoice(); startQuiz(true); };
   function drawCard() {
     stopVoice();
-    const box = $('#cardBox'); box.innerHTML = ''; box.className = 'card scard';
-    $('#cardBar').style.width = `${(ci + 1) / pages() * 100}%`;
-    let speakText = '';
+    if (pic) { pic.stop(); pic = null; } const box = $('#cardBox'); box.innerHTML = ''; box.className = 'scard';
+    const pg = $('#pager'); pg.innerHTML = ''; for (let i = 0; i < pages(); i++) { const t = i === 0 ? 'What you will learn' : i === pages() - 1 ? 'Key words' : L.cards[i - 1].title; const b = mk('button', i === ci ? 'on' : i < ci ? 'ok' : '', String(i + 1)); b.type = 'button'; b.title = t; b.setAttribute('aria-label', `Page ${i + 1}: ${t}`); if (i === ci) b.setAttribute('aria-current', 'page'); b.onclick = () => { ci = i; drawCard(); }; pg.appendChild(b); }
+    const d = mk('div', 'stx'), listen = mk('button', 'btn ghost small', 'Listen'); listen.type = 'button'; listen.id = 'listenBtn'; let speakText = '';
+    const media = mk('div', 'media'); let sc = null;
     if (ci === 0) {
-      box.classList.add('noimg');
-      const d = mk('div');
-      d.innerHTML = `<div class="em">${L.emoji}</div><h2>${esc(L.title)}</h2><p class="txt">${esc(L.tagline)}</p><h3>In this lesson you will learn:</h3>`;
-      const ul = mk('ul', 'goals'); L.goals.forEach(g => ul.appendChild(mk('li', '', g))); d.appendChild(ul);
-      box.appendChild(d);
+      d.append(mk('h2', '', 'What you will learn'), listen); const ul = mk('ul', 'goals'); L.goals.forEach(g => ul.appendChild(mk('li', '', g))); d.appendChild(ul);
+      sc = (GEO.SC[L.n] || {})[(THUMB[L.n] || [0])[0]]; if (Array.isArray(sc)) sc = sc[THUMB[L.n][1]]; if (sc) sc = { ...sc, say: L.tagline };
       speakText = `${L.title}. ${L.tagline}. In this lesson you will learn: ${L.goals.join('. ')}.`;
     } else if (ci === pages() - 1) {
-      box.classList.add('noimg');
-      const d = mk('div'); d.innerHTML = `<div class="em">📒</div><h2>Explorer Words</h2><p class="muted">Remember these words — they help you in the quiz!</p>`;
-      const w = mk('div', 'words'); L.words.forEach(x => { const c = mk('div'); c.innerHTML = `<b>${esc(x.word)}</b>${esc(x.meaning)}`; w.appendChild(c); }); d.appendChild(w);
-      box.appendChild(d);
+      box.classList.add('noimg'); d.append(mk('h2', '', 'Key words'), listen);
+      const w = mk('dl', 'words'); L.words.forEach(x => { const c = mk('div'); c.append(mk('dt', '', x.word), mk('dd', '', x.meaning)); w.appendChild(c); }); d.appendChild(w);
       speakText = L.words.map(x => `${x.word}: ${x.meaning}.`).join(' ');
     } else {
-      const c = L.cards[ci - 1];
-      if (!c.img) box.classList.add('noimg');
-      const d = mk('div');
-      d.innerHTML = `<div class="em">${c.emoji}</div><h2>${esc(c.title)}</h2>`;
-      const p = mk('p', 'txt'); d.appendChild(p);
+      const c = L.cards[ci - 1]; sc = (GEO.SC[L.n] || {})[ci - 1]; d.append(mk('h2', '', c.title), listen); const p = mk('p', 'txt'); d.appendChild(p);
       // wrap words for highlighting; remember each word's character range in the spoken text
       const text = c.text; let at = 0;
       text.split(/(\s+)/).forEach(tok => {
         if (/^\s+$/.test(tok) || !tok) { p.appendChild(document.createTextNode(tok)); at += tok.length; return; }
         const s = mk('span', 'w', tok); s.dataset.a = at; s.dataset.b = at + tok.length; p.appendChild(s); at += tok.length;
       });
-      if (c.fact) { const f = mk('div', 'fact'); f.innerHTML = `<b>💡 Did you know?</b> ${esc(c.fact)}`; d.appendChild(f); }
-      box.appendChild(d);
+      if (c.fact) { const f = mk('div', 'fact'); f.append(mk('b', '', 'Did you know?'), mk('span', '', c.fact)); d.appendChild(f); }
       if (c.img) {
-        const fig = mk('figure', 'pic'); const im = new Image(); im.alt = c.img.caption; im.loading = 'lazy'; im.src = c.img.src;
-        im.onerror = () => { fig.remove(); box.classList.add('noimg'); };
-        fig.append(im, mk('figcaption', '', c.img.caption)); box.appendChild(fig);
+        const fig = mk('figure', 'pic'), im = new Image(); im.alt = c.img.caption; im.src = c.img.src; const cap = mk('figcaption', '', c.img.caption); fig.append(im, cap);
+        if (sc) {      // map and photo share one place: two tabs
+          const tabs = mk('div', 'mtabs'), show2 = k => { [...tabs.children].forEach((x, i) => x.setAttribute('aria-pressed', String(i === k))); media.querySelector('.gbox').hidden = k === 1; fig.hidden = k === 0; };
+          ['Map', 'Photo'].forEach((t, i) => { const b = mk('button', '', t); b.type = 'button'; b.onclick = () => show2(i); tabs.appendChild(b); }); media.append(tabs, fig); setTimeout(() => { if (media.querySelector('.gbox')) show2(0); }); im.onerror = () => { fig.remove(); tabs.remove(); };
+        } else { media.append(fig); im.onerror = () => { media.remove(); box.classList.add('noimg'); }; }
       }
       speakText = text;
     }
+    box.append(...(sc || media.children.length ? [media] : []), d); if (!sc && !media.children.length) box.classList.add('noimg'); if (sc) pic = Atlas.player(media, sc);
     $('#prevCard').disabled = ci === 0;
-    $('#nextCard').textContent = ci === pages() - 1 ? (passed(L.n) ? 'See my answers ›' : rec(L.n).learn ? 'Go to the quiz ›' : '✓ I learned it! Quiz ›') : 'Next ›';
-    $('#listenBtn').textContent = '🔊 Listen';
+    $('#nextCard').textContent = ci === pages() - 1 ? (passed(L.n) ? 'See my answers' : 'Go to the quiz') : 'Next';
+    $('#listenBtn').textContent = 'Listen';
     $('#listenBtn').onclick = () => (speaking ? stopVoice() : speak(speakText));
   }
 
   /* read aloud with word highlighting (real word events when the voice gives them, estimated timing otherwise) */
   let speaking = false, timers = [], token = 0;
-  function stopVoice() { token++; speaking = false; timers.forEach(clearTimeout); timers = []; try { KXVoice.stop(); } catch (e) { /* ignore */ } document.querySelectorAll('.w.hl').forEach(x => x.classList.remove('hl')); const b = $('#listenBtn'); if (b) b.textContent = '🔊 Listen'; }
+  function stopVoice() { token++; speaking = false; timers.forEach(clearTimeout); timers = []; try { KXVoice.stop(); } catch (e) { /* ignore */ } document.querySelectorAll('.w.hl').forEach(x => x.classList.remove('hl')); const b = $('#listenBtn'); if (b) b.textContent = 'Listen'; }
   function speak(text) {
-    stopVoice(); const tok = token; speaking = true; $('#listenBtn').textContent = '⏸ Stop';
+    stopVoice(); const tok = token; speaking = true; $('#listenBtn').textContent = 'Stop';
     const spans = [...document.querySelectorAll('#cardBox .w')];
     const light = s => { spans.forEach(x => x.classList.remove('hl')); if (s) s.classList.add('hl'); };
     let got = false;
@@ -170,7 +169,7 @@
     };
     KXVoice.speak(text, { lang: 'en-US', rate: 0.95,
       onWord: at => { if (tok !== token) return; got = true; light(spans.find(s => at >= +s.dataset.a && at < +s.dataset.b) || spans.find(s => +s.dataset.a >= at)); },
-      onEnd: () => { if (tok !== token) return; speaking = false; light(null); $('#listenBtn').textContent = '🔊 Listen again'; } });
+      onEnd: () => { if (tok !== token) return; speaking = false; light(null); $('#listenBtn').textContent = 'Listen again'; } });
     if (spans.length) { if (!KXVoice.wordEvents) estimate(); else timers.push(setTimeout(() => { if (!got && tok === token) estimate(); }, 1400)); }
   }
   $('#prevCard').onclick = () => { if (ci > 0) { ci--; drawCard(); } };
@@ -198,7 +197,7 @@
     $('#toQuiz').hidden = true; section('quiz');
     if (keep && set.n === L.n && set.length && !set.done) { scrollTo(0, qY); return; }
     const c = rec(L.n).cur, n = L.n, have = !!(c && c.set && c.set.length);
-    if (have) restore(c); else { set = []; $('#qList').innerHTML = '<p class="muted">⏳ Getting your questions…</p>'; $('#qScore').textContent = ''; }
+    if (have) restore(c); else { set = []; $('#qList').innerHTML = '<p class="muted">Getting your questions…</p>'; $('#qScore').textContent = ''; }
     const fresh = () => { if (!have && L && L.n === n && !set.length) { tries = 0; newSet(); } };
     if (!KX.quizProgress) return fresh();
     KX.quizProgress(APP, String(n)).then(d => {      // answered on another computer (or in the other app) more recently?
@@ -220,7 +219,7 @@
     if (ws > bs + 1) best = pages() - 1;
     return best;
   }
-  const cardName = k => k === pages() - 1 ? '📒 Explorer Words' : `${L.cards[k - 1].emoji} ${L.cards[k - 1].title}`;
+  const cardName = k => k === pages() - 1 ? 'Key words' : L.cards[k - 1].title;
   function newSet() {
     tries++;
     const prev = new Set(set.map(q => q.q));
@@ -240,14 +239,14 @@
         b.setAttribute('aria-checked', String(q.pick === k));
         o.appendChild(b);
       });
-      const hb = mk('button', 'hintbtn', '💡 Hint'); hb.type = 'button'; hb.setAttribute('aria-expanded', 'false');
+      const hb = mk('button', 'hintbtn', 'Hint'); hb.type = 'button'; hb.setAttribute('aria-expanded', 'false');
       const hint = mk('div', 'hint'); hint.hidden = true;
-      hint.append(mk('span', '', `The answer is in the lesson card “${cardName(q.card)}”. Read it again, then come back!`));
-      const go = mk('button', 'btn small', `📖 Open card ${q.card} of ${pages() - 1}`); go.type = 'button'; go.onclick = () => peek(q.card); hint.append(go);
+      hint.append(mk('span', '', `The answer is on the lesson page “${cardName(q.card)}”.`));
+      const go = mk('button', 'btn small', `Open page ${q.card + 1}`); go.type = 'button'; go.onclick = () => peek(q.card); hint.append(go);
       hb.onclick = () => { hint.hidden = !hint.hidden; hb.setAttribute('aria-expanded', String(!hint.hidden)); };
       d.append(o, hb, hint); box.appendChild(d); q.el = d;
     });
-    $('#qScore').textContent = tries > 1 ? `Try ${tries} — new questions!` : '';
+    $('#qScore').textContent = tries > 1 ? `Try ${tries}: new questions` : '';
     $('#checkBtn').textContent = 'Check my answers'; $('#checkBtn').onclick = check;
   }
   function check() {
@@ -257,14 +256,14 @@
     set.forEach(q => {
       q.locked = true; q.el.querySelectorAll('.hintbtn,.hint').forEach(x => x.remove()); const bs = [...q.el.querySelectorAll('.opt')];
       bs[q.answer].classList.add('right');
-      if (q.pick === q.answer) right++; else { bs[q.pick].classList.add('wrong'); q.el.appendChild(mk('div', 'ex', '💡 ' + q.explain)); }
+      if (q.pick === q.answer) right++; else { bs[q.pick].classList.add('wrong'); q.el.appendChild(mk('div', 'ex', q.explain)); }
     });
     $('#qScore').textContent = `${right} / 8 right`;
     if (right === 8) {
       const ans = set.map(q => ({ q: q.q, options: q.options, answer: q.answer, pick: q.pick }));
       set.done = true; rec(L.n).answers = ans; delete rec(L.n).cur; save(); award('quiz', { correct: 8, total: 8, answers: ans }); finish();
     }
-    else { set.done = true; keepCur(); say('Almost! Read the tips, then try new questions.'); $('#checkBtn').textContent = '↻ Try new questions'; $('#checkBtn').onclick = newSet; }
+    else { set.done = true; keepCur(); say('Almost! Read the tips, then try new questions.'); $('#checkBtn').textContent = 'Try new questions'; $('#checkBtn').onclick = newSet; }
   }
 
   /* ---------- points ---------- */
@@ -278,18 +277,18 @@
   function finish() {
     section('done');
     const nx = INDEX.find(l => l.n === L.n + 1);
-    $('#stampCard').innerHTML = `<div class="bigstamp"><div><span>${L.emoji}</span>LESSON ${L.n}</div></div>
-      <h2>Stamp earned: ${esc(L.title)}!</h2><div class="pts">+${STEPS.reduce((s, x) => s + x.points, 0)} ⭐ for this lesson</div>
-      <p class="muted">${tries === 1 ? 'All 8 right on the first try — amazing explorer!' : `You got them all right on try ${tries}. Never giving up — that’s a real explorer!`}</p>`;
+    $('#stampCard').innerHTML = `<h2>Lesson ${L.n} complete: ${esc(L.title)}</h2><div class="pts">+${STEPS.reduce((s, x) => s + x.points, 0)} points for this lesson</div>
+      <p class="muted">${tries === 1 ? 'All 8 answers right on the first try. Excellent work!' : `All 8 answers right on try ${tries}. You kept going, and it worked.`}</p>`;
     const row = mk('div', 'row'); row.style.justifyContent = 'center';
-    if (nx) { const b = mk('button', 'btn big', `Next: ${nx.emoji} ${nx.title} ›`); b.type = 'button'; b.onclick = () => openLesson(nx.n); row.appendChild(b); }
-    else { $('#stampCard').insertAdjacentHTML('beforeend', '<h2>🏆 You finished the whole World Explorer course!</h2>'); }
+    if (nx) { const b = mk('button', 'btn big', `Next: ${nx.title}`); b.type = 'button'; b.onclick = () => openLesson(nx.n); row.appendChild(b); }
+    else { $('#stampCard').insertAdjacentHTML('beforeend', '<h2>You finished the whole World Explorer course!</h2>'); }
     const v = mk('button', 'btn ghost big', 'See my answers'); v.type = 'button'; v.onclick = review; row.appendChild(v);
-    const h = mk('button', 'btn ghost big', 'Back to the map'); h.type = 'button'; h.onclick = renderHome; row.appendChild(h);
+    const h = mk('button', 'btn ghost big', 'Back to the lessons'); h.type = 'button'; h.onclick = renderHome; row.appendChild(h);
     $('#stampCard').appendChild(row);
-    say(`Stamp earned! Well done, explorer!`);
+    say('Lesson complete. Well done!');
   }
 
+  addEventListener('keydown', e => { if ($('#lesson').hidden || $('#learn').hidden || /INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'ArrowRight' && ci < pages() - 1) $('#nextCard').click(); if (e.key === 'ArrowLeft') $('#prevCard').click(); });
   if (window.KXNav) KXNav.guard = () => { stopVoice(); return true; };
 
   /* ---------- progress from other devices ---------- */

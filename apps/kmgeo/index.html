@@ -1,62 +1,73 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-look="plain">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="../../manifest.webmanifest">
-<meta name="theme-color" content="#0b7a75">
+<meta name="theme-color" content="#0b2239">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="J&amp;J">
 <link rel="icon" type="image/png" href="../../icons/favicon-64.png">
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
 <title>World Explorer</title>
-<link rel="stylesheet" href="kmgeo.css">
+<link rel="stylesheet" href="kmgeo.css?v=29">
 </head>
 <body>
 <div id="demo" class="demo" hidden>Demo mode — data is saved only in this browser.</div>
 
-<!-- Home: the journey -->
-<main id="home" class="wrap" hidden>
-  <header class="hero">
-    <div class="globe" aria-hidden="true">🌍</div>
-    <div>
+<!-- Home -->
+<main id="home" class="wrap wide" hidden>
+  <header class="top">
+    <div class="toptx">
       <h1>World Explorer</h1>
-      <p>Hi Explorer! Travel through 12 lessons and learn all about our amazing world. Finish a lesson's quiz to earn its passport stamp.</p>
+      <p id="topLine"></p>
+      <button class="btn big" id="goNext" type="button">Start</button>
     </div>
-    <div class="passport" id="passport"></div>
+    <div class="topcv" id="topGlobe" aria-hidden="true"></div>
+    <div class="toplas">
+      <h2>Atlas</h2>
+      <p>195 countries, with capitals, cities and photos.</p>
+      <p class="cnt" id="atlasCount"></p>
+      <button class="btn light" id="goAtlas" type="button">Open the atlas</button>
+    </div>
   </header>
+  <div class="sech"><h2>Course</h2><div class="prog"><span id="passport"></span><i><b id="progBar"></b></i></div></div>
   <section class="journey" id="journey" aria-label="Lessons"></section>
+</main>
+
+<!-- Atlas -->
+<main id="atlas" class="wrap wide" hidden>
+  <div class="ltop"><button class="btn ghost small" id="atlasBack" type="button">All lessons</button><div class="ltitle"><b>Atlas</b></div></div>
+  <section class="atlas" id="atlasBox"></section>
 </main>
 
 <!-- One lesson -->
 <main id="lesson" class="wrap" hidden>
   <div class="ltop">
-    <button class="btn ghost small" id="backBtn" type="button">‹ Map</button>
+    <button class="btn ghost small" id="backBtn" type="button">All lessons</button>
     <div class="ltitle"><small id="lNum"></small><b id="lTitle"></b></div>
     <div class="steps" id="steps"></div>
   </div>
 
   <!-- learn -->
   <section id="learn">
-    <div class="bar"><i id="cardBar"></i></div>
-    <article class="card scard" id="cardBox"></article>
+    <article class="scard" id="cardBox"></article>
     <div class="navrow">
-      <button class="btn ghost" id="prevCard" type="button">‹ Back</button>
-      <button class="btn sound" id="listenBtn" type="button">🔊 Listen</button>
-      <button class="btn" id="nextCard" type="button">Next ›</button>
+      <button class="btn ghost" id="prevCard" type="button">Back</button>
+      <nav class="pager" id="pager" aria-label="Pages of this lesson"></nav>
+      <button class="btn" id="nextCard" type="button">Next</button>
     </div>
-    <button class="btn back2quiz" id="toQuiz" type="button" hidden>↩ Back to my quiz</button>
+    <button class="btn back2quiz" id="toQuiz" type="button" hidden>Back to my quiz</button>
   </section>
 
   <!-- quiz -->
   <section id="quiz" hidden>
     <div class="card">
-      <h2>🧭 Explorer Quiz</h2>
-      <p class="muted">Answer all 8 questions. Get every one right to win the stamp. If one is wrong, you get new questions — you can do it!</p>
-      <div class="qtools"><button class="btn ghost" id="relearn" type="button">📖 Look at the lesson again</button><span class="muted">Stuck? Tap <b>💡 Hint</b> under a question to find the card that helps.</span></div>
+      <div class="qhead"><h2>Quiz</h2><button class="btn ghost small" id="relearn" type="button">Read the lesson again</button></div>
+      <p class="muted">Answer all 8 questions. When every answer is right, the lesson is complete. If one is wrong, you get a new set.</p>
       <div id="qList"></div>
-      <div class="row"><button class="btn big" id="checkBtn" type="button">Check my answers</button><span id="qScore" class="score"></span></div>
+      <div class="row"><button class="btn big" id="checkBtn" type="button">Check my answers</button><span id="qScore" class="score" aria-live="polite"></span></div>
     </div>
   </section>
 
@@ -72,6 +83,10 @@
 <script src="../../common/nav.js"></script>
 <script>window.__geo = {}; window.GEO_LESSON = L => { window.__geo[L.n] = L; };</script>
 <script src="lessons/index.js"></script>
+<script src="atlas/data.js"></script>
+<script src="scenes.js"></script>
+<script src="globe.js"></script>
+<script src="atlas.js"></script>
 <script src="kmgeo.js"></script>
 </body>
 </html>
