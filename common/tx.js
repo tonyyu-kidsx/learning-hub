@@ -73,7 +73,7 @@
   const appName = id => { const a = KX.APPS.find(x => x.id === id); if (!a) return id;
     const u = who || ((KX.session() || {}).kid || {}).username, own = a.names && a.names[u];
     if (own && (!Z(lang) || /[一-鿿]/.test(own))) return `${a.emoji} ${own}`;
-    if (Z(lang)) return `${a.emoji} ${APP_ZH[id] || a.name}`;
+    if (Z(lang)) { const z = APP_ZH[id] || a.name; return `${a.emoji} ${['jacobgao', 'joshuagao'].includes(u) ? z : z.replace(/孔明|雅格/, '').trim()}`; }   // family names only for the two brothers
     return `${a.emoji} ${a.en && /[一-鿿]/.test(a.name) && !/[一-鿿]/.test(a.en) ? a.en : a.name}`; };
   /** Title and one-line description of a transaction, in English. */
   function describe(r) {

@@ -207,6 +207,7 @@
     { e: '🎁', t: 'Give yourself', d: 'Ask Jesus to help you live for him and love others in the year ahead.' },
   ];
   const HOME = ((KX.session() || {}).kid || {}).username === 'joshuagao';   // Joshua's own family is named only for Joshua
+  if (HOME) { document.title = 'Joshua Daily Bible Studies'; document.getElementById('own').textContent = 'Joshua '; }
   if (!HOME) {
     PRAYERS.splice(2, 1, { e: '👨‍👩‍👧', t: 'My parents', d: 'Thank God for them. Ask him to help them today.' });
     PRAYERS.splice(4, 2, { e: '🧑‍🏫', t: 'My teachers and friends', d: 'Ask God to bless them, and to help you be a good friend.' }, { e: '🌏', t: 'People who need help', d: 'Pray for someone who is sick, sad or alone.' });

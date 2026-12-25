@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.224157",
-    "released": "2026-12-25T22:41:57+08:00",
-    "notes": "Parent page: always opens with matching files on the phone, status beside the count, lock area only for the chosen child. New week plan: choose tasks and days."
+    "version": "20261225.225129",
+    "released": "2026-12-25T22:51:29+08:00",
+    "notes": "Shared apps: general titles and words for every child except Jacob and Joshua. Joshua Comprehension at his own level from 28 Dec."
   }
 }

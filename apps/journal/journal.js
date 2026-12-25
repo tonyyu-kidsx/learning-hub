@@ -177,7 +177,7 @@
   function paintVoice() {
     const e = entries.find(x => x.day === day);
     const canRecord = day === today || !!e;
-    $('#vTip').textContent = `Tell the story of your day in your own voice — school, classmates and teachers, your class or training, home with Dad, Mum and Carina, something you saw, your mood, what you learned. Record up to ${mmss(voiceMax)} (at least ${mmss(voiceMin())}).` + (e && e.has_audio ? ' Recording again replaces your saved recording.' : '');
+    $('#vTip').textContent = `Tell the story of your day in your own voice — school, classmates and teachers, your class or training, ${['jacobgao', 'joshuagao'].includes(user) ? 'home with Dad, Mum and Carina' : 'your family'}, something you saw, your mood, what you learned. Record up to ${mmss(voiceMax)} (at least ${mmss(voiceMin())}).` + (e && e.has_audio ? ' Recording again replaces your saved recording.' : '');
     $('#vMax').textContent = mmss(voiceMax);
     $('#vTime').textContent = mmss(secs);
     const bar = $('#vBar'); bar.style.width = Math.min(100, secs / voiceMax * 100) + '%'; bar.classList.toggle('full', secs >= voiceMin());

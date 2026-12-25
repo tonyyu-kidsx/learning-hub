@@ -344,6 +344,7 @@
   }
 
   /* ================= start ================= */
+  if (((KX.session() || {}).kid || {}).username === 'joshuagao') document.title = $('#appName').textContent = 'Joshua Comprehension';   // the other children see the general name
   $('#demo').hidden = KX.LIVE;
   $('#backBtn').onclick = () => renderHome();
   const want = new URLSearchParams(location.search).get('d');
