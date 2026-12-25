@@ -29,7 +29,7 @@
     { id: 'bible', name: 'Jacob Daily Bible', en: 'Pray · Read · 8 questions', emoji: '✝️', path: 'apps/bible/index.html',
       desc: 'One chapter a day, Genesis to Revelation: 3 minutes of prayer, read along, then 8 questions', color: '#7a4e1d', only: ['jacobgao'] },
     { id: 'jbible', name: 'Daily Bible Studies', en: 'Pray · Story · 6 questions', emoji: '✝️', path: 'apps/jbible/index.html',
-      desc: 'One Bible story a day in Primary 3–4 English: prayer, read along, then 6 questions', color: '#7b4fa3', only: ['joshuagao'] },
+      desc: 'One Bible story a day in Primary 3–4 English: prayer, read along, then 6 questions', color: '#7b4fa3', only: ['joshuagao', 'clarisse'] },
     { id: 'gridteen', name: 'Gravity Grid', en: 'Falling blocks · 3 levels', emoji: '🧱', path: 'apps/blockdrop/index.html?g=teen',
       desc: '3 levels × 3 minutes, faster each time · beat all 3 for 10 points', color: '#3b2f8f', only: ['jacobgao'] },
     { id: 'dropkid', name: 'Rainbow Block Drop', en: 'Falling blocks · 3 levels', emoji: '🌈', path: 'apps/blockdrop/index.html?g=kid',
@@ -86,7 +86,7 @@
     missedBy: { focus: -10, jcomp: -10, jg2: -10 },                                         // apps that lose more than 2 when not done
     from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 25 }, missedBy: { focus: -15, jg2: -10 }, missedKid: { joshuagao: -3, clarisse: -3, april: -3 } },   // rules from 23 Dec 2026
     from1224: { day: '2026-12-24', jg2: { full: 20, low: -30, miss: -15 }, cap: { rbteen: 17, bible: 8, jcomp: 9 } },   // from 24 Dec 2026: SSP 20–24 points −15, under 20 −30; most points a day per app (supabase update_28)
-    horrible: { from: '2026-12-25', need: 6, missed: -2 },   // Horrible Science: 6 a day or −2, for both boys (no −3 for Joshua); mirrors supabase update_26
+    horrible: { need: 6, missed: 0 },   // Horrible Science: 6 points a chapter, never a deduction (25 Dec 2026)
     jbible: { from: '2026-12-26' }, engstar: { from: '2026-12-26' }, jwrite: { from: '2026-12-27', days: [1, 5, 0], missed: -15 },   // supabase update_37: English Star counts from 26 Dec; Jacob's writing is due Mon, Fri, Sun
     starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
     finishedNeed: { kmgeo: 12, kmexam: 36 },                          // apps that can be finished (then they stop counting)
@@ -251,7 +251,7 @@
     return days.length >= need ? days.sort().pop() : null;
   }
   /** Day rules per app: optional (never docked), points needed, points lost. Mirrors supabase update_16. */
-  const isOptional = (app, d = dayKey()) => app === 'vcall' || app === 'babastory' || app === 'jlibrary' || (app === 'horrible' && d < RULES.horrible.from) || (app === 'engstar' && d < RULES.engstar.from) || (app === 'jbible' && d < RULES.jbible.from)
+  const isOptional = (app, d = dayKey()) => app === 'vcall' || app === 'babastory' || app === 'jlibrary' || app === 'horrible' || (app === 'engstar' && d < RULES.engstar.from) || (app === 'jbible' && d < RULES.jbible.from)
     || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
   const appNeed = (app, d = dayKey()) => app === 'horrible' ? RULES.horrible.need : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
   const appMiss = (app, d = dayKey(), user, points = 0) => { if (app === 'horrible') return RULES.horrible.missed; if (app === 'jwrite') return RULES.jwrite.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;

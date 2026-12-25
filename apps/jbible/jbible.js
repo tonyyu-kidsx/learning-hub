@@ -206,6 +206,12 @@
     { e: '🌏', t: 'People who are sad or alone', d: 'Ask God to comfort them, and to show you someone you can be kind to today.' },
     { e: '🎁', t: 'Give yourself', d: 'Ask Jesus to help you live for him and love others in the year ahead.' },
   ];
+  const HOME = ((KX.session() || {}).kid || {}).username === 'joshuagao';   // Joshua's own family is named only for Joshua
+  if (!HOME) {
+    PRAYERS.splice(2, 1, { e: '👨‍👩‍👧', t: 'My parents', d: 'Thank God for them. Ask him to help them today.' });
+    PRAYERS.splice(4, 2, { e: '🧑‍🏫', t: 'My teachers and friends', d: 'Ask God to bless them, and to help you be a good friend.' }, { e: '🌏', t: 'People who need help', d: 'Pray for someone who is sick, sad or alone.' });
+    XMAS.splice(2, 2, { e: '👨‍👩‍👧', t: 'My parents', d: 'Thank God for them, and for being together at Christmas.' }, { e: '🏠', t: 'My whole family', d: 'Ask God to fill their Christmas with peace and joy.' });
+  }
   function stepPray(box, L) {
     const wrap = mk('div', 'card pray');
     wrap.appendChild(mk('h2', '', '🙏 3 minutes of prayer'));
@@ -291,7 +297,7 @@
     const wc = mk('div', 'card'), wg = mk('div', 'words'); wc.append(mk('h3', '', '🔤 New words'), wg);
     L.words.forEach(([w, d]) => { const c = mk('div', 'wcard'), b = mk('b', '', w), sb = mk('button', 'say', '🔊'); sb.type = 'button'; sb.setAttribute('aria-label', `Hear ${w}`); sb.onclick = () => say(w); b.appendChild(sb); c.append(b, mk('span', '', d)); wg.appendChild(c); });
     const kv = mk('div', 'card kv'), kb = btn('🔊 Hear it', 'ghost small', () => say(L.key[1])); kv.append(mk('div', 'small muted', '📖 Bible verse · try to say it three times'), mk('q', '', L.key[1]), mk('p', 'small muted', `${L.key[0]} · World English Bible`), kb);
-    const th = mk('div', 'card'); th.append(mk('h3', '', '💬 Think and talk'), mk('p', '', L.think), mk('p', 'small muted', 'Talk about it with Dad or Mum. You do not need to write anything.'));
+    const th = mk('div', 'card'); th.append(mk('h3', '', '💬 Think and talk'), mk('p', '', HOME ? L.think : L.think.replace('Tell Dad, Mum or Jacob.', 'Tell someone in your family.')), mk('p', 'small muted', 'Talk about it with your family. You do not need to write anything.'));
     ex.append(wc, kv, th); box.appendChild(ex);
 
     let pos = 0, playing = false, heard = done(L.date, 'read');
@@ -367,6 +373,7 @@
   }
 
   /* ================= start ================= */
+  if (((KX.session() || {}).kid || {}).username !== 'joshuagao') { document.title = 'Daily Bible Studies'; $('.hero h1').textContent = '✝️ Daily Bible Studies'; }
   $('#demo').hidden = KX.LIVE; KXFeast.page();
   $('#backBtn').onclick = () => renderHome();
   const want = new URLSearchParams(location.search).get('d');

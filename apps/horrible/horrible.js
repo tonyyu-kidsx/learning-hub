@@ -3,7 +3,7 @@
  * and the pages turn by themselves. Any section can be opened, in any order, and as many a day as you like.
  * Points: listen to a section to the end, then get all 5 questions right (no voice) = 6, once per section. A wrong answer
  * brings a new set of 5. Listening alone = no points ("Incomplete"). The Introduction has no questions: listening finishes it.
- * The daily goal is 6 points (under 6 loses 2); there is no daily maximum.
+ * A bonus app: never a deduction; there is no daily maximum.
  * books/index.js (HS_LIB: books → sections) · one section: books/<book>/NN.js (HS_SEC: p = page numbers, pt = when each page
  * comes up (1/100 s), w = [page index, x, y, w, h in 1/10000 of the page, start in 1/100 s], q = question sets).
  * Built by content-tools/horrible (align.py → build.py). */
@@ -108,7 +108,7 @@
         <b>${esc(b.title)}</b><span class="meter"><i style="width:${n / all * 100}%"></i></span><em>${n ? `${n} of ${all} done` : `${all} sections · ${Math.round(b.sections.reduce((t, s) => t + s.secs, 0) / 360) / 10} h`}</em>`;
       x.onclick = () => renderBook(b.id); sh.appendChild(x);
     });
-    $('#rule').textContent = NOPTS ? '' : `Listen to a chapter to the end and get all 5 questions right: +${PTS} points for each chapter. Read as many as you like. Get at least ${GOAL} a day, or lose 2.`;
+    $('#rule').textContent = NOPTS ? '' : `Listen to a chapter to the end and get all 5 questions right: +${PTS} points for each chapter. Read as many as you like. No points are ever lost here.`;
   }
   const go = (b, s) => { const R = peek(b.id, s.n); return R.listened && !R.done && !s.intro ? openQuiz(b.id, s.n) : openLesson(b.id, s.n); };
 
