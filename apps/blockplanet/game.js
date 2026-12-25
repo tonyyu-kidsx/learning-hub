@@ -5,7 +5,7 @@
   const s0 = KX.session(); if (!s0) { location.href = '../../index.html'; return; }
   if (KX.LIVE === false) $('#demo').hidden = false;
   const touch = matchMedia('(pointer:coarse)').matches || /[?&]touch/.test(location.search), OPT = Object.assign({ far: 0, m: .5, s: .8, look: 1, inv: false, step: true, sh: true, bob: true, fov: 72, diff: 'normal', read: true, book: true }, KX.ls.get(KX.key('blockplanet-opt'), {})), saveOpt = () => KX.ls.set(KX.key('blockplanet-opt'), OPT);
-  const JAC = J.JAC, NAME = JAC ? 'Dig, Build, Ride' : 'Joshua Minecraft'; document.title = NAME; $('#logo').setAttribute('aria-label', NAME); if (JAC) { $('#wbBtn').hidden = true; document.querySelector('link[rel=icon]').href = '../../icons/jacob-ride.svg'; const im = new Image(); im.src = '../../icons/jacob-ride.svg'; im.alt = NAME; im.className = 'ownicon'; $('#logo').replaceWith(im); }
+  const JAC = J.JAC, NAME = JAC ? '雅格的世界' : 'Joshua Minecraft'; document.title = NAME; $('#logo').setAttribute('aria-label', NAME); if (JAC) { $('#wbBtn').hidden = true; document.querySelector('link[rel=icon]').href = '../../icons/jacob-ride.svg'; const im = new Image(); im.src = '../../icons/jacob-ride.svg'; im.alt = NAME; im.className = 'ownicon'; $('#logo').replaceWith(im); }
   let G = null, Rd = null, last = 0, planets = [], raf = 0;
 
   /* ---------- time ---------- */
