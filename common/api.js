@@ -1016,6 +1016,17 @@
       } catch (e) { return null; } finally { clearTimeout(t); }
     },
 
+    /** Mr Jack goes through a marked composition (Supabase function "writing-teacher"): mode 'plan' or 'reply'; null when he cannot be reached. */
+    async writingTeacher(mode, input, { timeout = 90000 } = {}) {
+      const s = KX.session(); if (!LIVE || !s || !s.token) return null;
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
+      try {
+        const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/writing-teacher`, { method: 'POST', signal: ctl.signal,
+          headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify({ token: s.token, mode, input }) });
+        const j = await r.json(); return r.ok && j.ok ? j.result : null;
+      } catch (e) { return null; } finally { clearTimeout(t); }
+    },
+
     /** Ask the shared AI helper (Supabase function "ai"). Tasks: check-answers, hint, writing-feedback,
      *  make-questions, explain-mistake. Resolves to the task's result, or null when AI is not available
      *  (offline, demo mode, not set up, error) — callers keep an offline fallback. */

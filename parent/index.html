@@ -289,10 +289,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261225.235801"></script>
-<script src="../common/api.js?v=20261225.235801"></script>
-<script src="../common/tx.js?v=20261225.235801"></script>
-<script src="../common/speed.js?v=20261225.235801"></script>
+<script src="../common/config.js?v=20261226.062018"></script>
+<script src="../common/api.js?v=20261226.062018"></script>
+<script src="../common/tx.js?v=20261226.062018"></script>
+<script src="../common/speed.js?v=20261226.062018"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -411,7 +411,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     }
     if (r.app === 'engstar' || r.app === 'jwrite') { const d = r.detail || {};
     if (r.app === 'engstar') return [{ lesson: 'Lesson', review: 'Mixed review', test: 'Weekly revision test', writing: 'Writing' }[d.step], d.step !== 'review' && d.step !== 'test' && d.title, d.writing && { read: 'read the models', write: 'first version', rewrite: 'rewritten' }[d.writing], r.total ? `${r.correct}/${r.total} right first time` : '', d.rating].filter(Boolean).join(' · ');
-    if (r.app === 'jwrite') return [d.title && `“${d.title}”`, `${d.score}/100`, d.first !== d.score ? `first version ${d.first}` : '', d.versions ? `${d.versions} versions` : ''].filter(Boolean).join(' · ');
+    if (r.app === 'jwrite') return [d.title && `“${d.title}”`, `${d.score}/100`, d.first !== d.score ? `first version ${d.first}` : '', d.versions ? `${d.versions} versions` : '', d.talked ? `Mr Jack explained ${d.talked} changes` : ''].filter(Boolean).join(' · ');
     }
     if (r.app === 'jg2') { const d = r.detail || {}; return [d.summary, d.minutes ? `${d.minutes} min` : ''].filter(Boolean).join(' · '); }
     if (r.app === 'joshcomp') {
@@ -758,7 +758,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
           row.appendChild(mk('div', 't', new Date(r.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
           const mid = mk('div'); mid.appendChild(mk('div', '', APPN[r.app] || r.app)); mid.appendChild(mk('div', 'd', detailText(r)));
           const D = r.detail || {};
-          if (r.app === 'jwrite' && D.text) { const x = mk('details', 'comp'); x.appendChild(mk('summary', '', '📄 Read the composition')); x.append(mk('b', '', `Final version · ${D.score}/100${D.words ? ` · ${D.words} words` : ''}`), mk('p', '', D.text)); if (D.draft && D.draft !== D.text) x.append(mk('b', '', `First version · ${D.first}/100`), mk('p', '', D.draft)); mid.appendChild(x); }
+          if (r.app === 'jwrite' && D.text) { const x = mk('details', 'comp'); x.appendChild(mk('summary', '', '📄 Read the composition')); x.append(mk('b', '', `Final version · ${D.score}/100${D.words ? ` · ${D.words} words` : ''}`), mk('p', '', D.text)); if (D.draft && D.draft !== D.text) x.append(mk('b', '', `First version · ${D.first}/100`), mk('p', '', D.draft)); if ((D.learned || []).length) { const u = mk('ul'); D.learned.forEach(q => u.appendChild(mk('li', '', q))); x.append(mk('b', '', 'What he learned with Mr Jack'), u); } mid.appendChild(x); }
           row.append(mid, mk('div', 'p', r.points ? `+${r.points}` : '0'));
         }
         list.appendChild(row);
@@ -1121,7 +1121,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261225.235801';
+  const PAGE_VER = '20261226.062018';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
