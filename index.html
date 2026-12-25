@@ -246,12 +246,12 @@
     .tile{min-height:160px;padding:18px}
     .tile .e{font-size:44px}.tile .n{font-size:24px}
   }
-  /* 雅格 and 孔明: apps that lose points when not done (MUST) and free apps (OPTIONAL) have their own frame and a small label on it */
-  body .tile.k-must{--k:#e0283c;--kt:#fff}body .tile.k-opt{--k:#0f8f78;--kt:#fff}
-  body.trainer .tile.k-must{--k:#ff5468;--kt:#22040a}body.trainer .tile.k-opt{--k:#2fd3ae;--kt:#03231c}
-  body .tile:is(.k-must,.k-opt){overflow:visible;border-color:var(--k)!important}
-  body.trainer .tile:is(.k-must,.k-opt){border-width:2px}body.trainer .tile:is(.k-must,.k-opt)::before{display:none}
-  body .tile:is(.k-must,.k-opt)::after{border-radius:inherit!important}body .tile:is(.k-must,.k-opt)>.kf-art{border-radius:inherit;overflow:hidden}
+  /* 雅格 and 孔明: apps that lose points when not done (red MUST, green DONE once done today) and free apps (blue OPTIONAL) have their own frame and a small label on it */
+  body .tile.k-must{--k:#e0283c;--kt:#fff}body .tile.k-opt{--k:#2a62c9;--kt:#fff}body .tile.k-done{--k:#1b8539;--kt:#fff}
+  body.trainer .tile.k-must{--k:#ff5468;--kt:#22040a}body.trainer .tile.k-opt{--k:#6db3ff;--kt:#04182e}body.trainer .tile.k-done{--k:#45e070;--kt:#04240d}
+  body .tile:is(.k-must,.k-opt,.k-done){overflow:visible;border-color:var(--k)!important}
+  body.trainer .tile:is(.k-must,.k-opt,.k-done){border-width:2px}body.trainer .tile:is(.k-must,.k-opt,.k-done)::before{display:none}
+  body .tile:is(.k-must,.k-opt,.k-done)::after{border-radius:inherit!important}body .tile:is(.k-must,.k-opt,.k-done)>.kf-art{border-radius:inherit;overflow:hidden}
   .tile>.ktag{position:absolute!important;z-index:3!important;top:-12px;left:18px;background:var(--k);color:var(--kt);font:800 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.8px;padding:5px 9px;border-radius:999px;pointer-events:none}
   body.blocks .tile>.ktag{border-radius:3px;top:-14px}
   body:is(.trainer,.blocks) .apps{row-gap:26px;padding-top:6px}
@@ -540,16 +540,19 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
 
   function renderApps(kid, perApp) {
     if (KXHome.hold()) return;   // a card is being dragged
-    drawApps(kid, perApp); KXFeast.tile($('#apps')); markApps(kid); KXHome.attach($('#apps'), kid.username, () => renderApps(kid, perApp));
+    { const c = KX.cachedStatus(); perApp = Object.assign({}, perApp);      // writing or a paper due today: what counts is that piece, also when it was done earlier
+      ['jwrite', 'kmexam'].forEach(id => { const a = c && (c.apps || []).find(x => x.app === id); if (a && a.need != null && !KX.isOptional(id)) perApp[id] = a.points; }); }
+    drawApps(kid, perApp); KXFeast.tile($('#apps')); markApps(kid, perApp); KXHome.attach($('#apps'), kid.username, () => renderApps(kid, perApp));
   }
-  /** MUST = loses points tonight when not done; OPTIONAL = never loses points (also finished apps, and writing on days when none is due). */
-  function markApps(kid) {
+  /** MUST = loses points tonight when not done (DONE = finished for today); OPTIONAL = never loses points (also finished apps, and writing on days when none is due). */
+  function markApps(kid, perApp) {
     if (!(KX.THEMES || {})[kid.username]) return;
     const c = KX.cachedStatus();
     document.querySelectorAll('#apps > .tile[data-app]').forEach(t => {
       const id = t.dataset.app, a = c && (c.apps || []).find(x => x.app === id), opt = KX.isOptional(id) || !!(a && a.done);
-      t.classList.add(opt ? 'k-opt' : 'k-must'); t.appendChild(mk('span', 'ktag', opt ? 'OPTIONAL' : 'MUST'));
-      t.setAttribute('aria-label', `${t.getAttribute('aria-label') || ''}, ${opt ? 'optional' : 'must do today'}`);
+      const pts = (perApp && perApp[id]) || 0, ok = !opt && pts >= KX.appNeed(id) && KX.doneToday(id, pts);
+      t.classList.add(opt ? 'k-opt' : ok ? 'k-done' : 'k-must'); t.appendChild(mk('span', 'ktag', opt ? 'OPTIONAL' : ok ? '✓ DONE' : 'MUST'));
+      t.setAttribute('aria-label', `${t.getAttribute('aria-label') || ''}, ${opt ? 'optional' : ok ? 'done today' : 'must do today'}`);
     });
   }
   function drawApps(kid, perApp) {

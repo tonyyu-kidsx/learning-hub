@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.152144",
-    "released": "2026-12-25T15:21:44+08:00",
-    "notes": "Pinyin: every round is saved and carries on"
+    "version": "20261225.152514",
+    "released": "2026-12-25T15:25:14+08:00",
+    "notes": "Home: finished must-do apps turn green with DONE"
   }
 }
