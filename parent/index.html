@@ -289,10 +289,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261225.225129"></script>
-<script src="../common/api.js?v=20261225.225129"></script>
-<script src="../common/tx.js?v=20261225.225129"></script>
-<script src="../common/speed.js?v=20261225.225129"></script>
+<script src="../common/config.js?v=20261225.231036"></script>
+<script src="../common/api.js?v=20261225.231036"></script>
+<script src="../common/tx.js?v=20261225.231036"></script>
+<script src="../common/speed.js?v=20261225.231036"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -488,7 +488,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const chips = mk('div', 'chips'); chips.appendChild(mk('span', 'lab', `⚠️ Loses points if not done (${p.total})`));
     const tag = (a, e) => { e.dataset.app = a.app; return e; }, now = mk('div', 'herenow'); now.dataset.kid = kid.username; now.setAttribute('role', 'status'); if (day === KX.dayKey() && ['jacobgao', 'joshuagao'].includes(kid.username)) txt.firstChild.append(now);
     apps.filter(a => !a.optional).forEach(a => chips.appendChild(tag(a, mk('span', a.done ? 'fin' : KX.isComplete(a) ? 'ok' : a.points ? 'part' : 'zero',
-      `${appOf(a.app, kid.username) || a.app} ${a.done ? '🏁' : `${a.points}/${KX.dailyMax(a.app, kid.settings)}${KX.isComplete(a) ? ' ✓' : ''}`}`))));
+      `${appOf(a.app, kid.username) || a.app} ${a.done ? '🏁' : `${a.points}/${KX.dailyMax(a.app, kid.settings, kid.username)}${KX.isComplete(a) ? ' ✓' : ''}`}`))));
     txt.appendChild(chips);
     const opt = apps.filter(a => a.optional);
     if (opt.length) {
@@ -498,6 +498,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       txt.appendChild(oc);
     }
     apps.filter(a => !a.optional).forEach(a => { const pl = KX.planOf(a.app, day, kid.username), pt = pl && pl.state === 'due' && KX.planText(pl, kid.username), e = pt && chips.querySelector(`[data-app="${a.app}"]`); if (e) e.append(` · ${pt}`); });
+    const wk = KX.weekStrip && KX.weekStrip(kid.username, day); if (wk) { wk.style.margin = '12px 0 0'; txt.appendChild(wk); }
     box.append(ring, txt); paintHere(box);
     return box;
   }
@@ -966,7 +967,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const rl = mk('article', 'kid');
     rl.appendChild(mk('h3', '', 'How points work (the children see the same rules)'));
     const ul = mk('ul'); ul.className = 'rules'; KX.RULES.text.forEach(t => ul.appendChild(mk('li', '', t))); rl.appendChild(ul);
-    rl.appendChild(mk('p', 'note', 'Every night at 23:59:59 Singapore time the day is counted automatically (from 22 Dec 2026): −3 (Joshua, from 23 Dec) / −2 (Jacob) for each app under 4 points (Jacob: Comprehension −10, Focus −15, SSP −15 or −30, English Writing −15 on Monday, Friday and Sunday; Joshua: 爸爸讲故事 −2 when no new story was finished), the Star Day bonus and streak rewards. Star Day needs 4+ points in at least 70% of Joshua’s apps and 80% of Jacob’s apps. Finished apps (all 12 World Explorer lessons, all 36 Exam Papers at 92%+) stop counting automatically, and a notice appears at the top of this page.'));
+    rl.appendChild(mk('p', 'note', 'Every night at 23:59:59 Singapore time the day is counted automatically (from 22 Dec 2026): −3 (Joshua, from 23 Dec) / −2 (Jacob) for each app under 4 points (Jacob: Comprehension −10, SSP or Focus Training −15 when neither is done, English Writing −15 on Monday, Friday and Sunday; Joshua: 爸爸讲故事 −2 when no new story was finished), the Star Day bonus and streak rewards. Star Day needs 4+ points in at least 70% of Joshua’s apps and 80% of Jacob’s apps. Finished apps (all 12 World Explorer lessons, all 36 Exam Papers at 92%+) stop counting automatically, and a notice appears at the top of this page.'));
     box.appendChild(rl);
   }
 
@@ -1111,7 +1112,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261225.225129';
+  const PAGE_VER = '20261225.231036';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

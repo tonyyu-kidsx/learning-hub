@@ -23,6 +23,7 @@
   const CAT = {
     'Fables & Folk Tales': '🦊', 'School & Family': '🏫', 'Amazing Animals': '🐾', 'Adventure & Mystery': '🔍',
     'Science & How Things Work': '🔬', 'Places, People & History': '🌏', 'Singapore Life & Values': '🇸🇬', 'Story time': '🧸', 'Real world': '🌱',
+    'Space': '🚀', 'How things are made': '🏭', 'World history': '🏺', 'Human body': '🫀', 'Money and work': '💰', 'Nature and weather': '🌦️', 'Art and music': '🎨', 'Inventions': '💡', 'Sport': '🏅', 'Peoples and places': '🌏', 'Food and farming': '🌾', 'Cities and transport': '🚇',
   };
   const icon = c => CAT[c] || '📖';
 
@@ -37,7 +38,8 @@
   const INDEX = window.JOSH_INDEX || [];
   const TODAY = KX.dayKey();
   const open = d => d <= TODAY;
-  const todayLesson = () => INDEX.find(x => x.date === TODAY) || (TODAY < START ? INDEX[0] : INDEX[INDEX.length - 1]);
+  const ROTA = !P1 && session.kid.username === 'joshuagao' && TODAY >= '2026-12-26', turn = d => !ROTA || d < '2026-12-26' || KX.rotaApp(d) === APP;   // his Comprehension days are set by the plan
+  const todayLesson = () => ROTA ? INDEX.find(x => x.date === TODAY && turn(TODAY)) || null : INDEX.find(x => x.date === TODAY) || (TODAY < START ? INDEX[0] : INDEX[INDEX.length - 1]);
 
   function loadLesson(date) {
     if (window.__joLessons[date]) return Promise.resolve(window.__joLessons[date]);
@@ -81,7 +83,7 @@
     stopEverything();
     $('#lesson').hidden = true; $('#home').hidden = false; window.scrollTo(0, 0);
     $('#heroSub').textContent = `Hi ${session.kid.display_name.split(' ')[0]}! Today is ${pretty(TODAY, true)}.`;
-    const streak = (() => { let n = 0; const d = new Date(); if (!allDone(KX.dayKey(d))) d.setDate(d.getDate() - 1); while (allDone(KX.dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n; })();
+    const streak = (() => { let n = 0; const d = new Date(); if (!allDone(KX.dayKey(d))) d.setDate(d.getDate() - 1); while (allDone(KX.dayKey(d)) || (KX.dayKey(d) >= '2026-12-26' && !turn(KX.dayKey(d)))) { if (allDone(KX.dayKey(d))) n++; d.setDate(d.getDate() - 1); } return n; })();
     $('#levelBox').replaceChildren(mk('span', 'small muted', 'Streak'), mk('b', '', `🔥 ${streak}`));
     const t = todayLesson();
     const tc = $('#todayCard'); tc.replaceChildren();
@@ -96,11 +98,14 @@
       const n = STEPS.filter(s => done(t.date, s.id)).length;
       card.append(mid, btn(n === 0 ? 'Start ▶' : n < STEPS.length ? 'Continue ▶' : 'Done ✓ See my answers', 'big', () => openLesson(t.date)));
       tc.appendChild(card);
+      if (ROTA && !t.fresh) { t.fresh = 1; KXQuiz.pack(APP, t.date, prog(t.date), save).then(L => { if (!L) return; ['title', 'category', 'blurb', 'level', 'words'].forEach(k => { if (L[k] != null) t[k] = L[k]; }); if (!$('#home').hidden) renderHome(); }).catch(() => { t.fresh = 0; }); }
+    } else if (ROTA) { const c = mk('div', 'card'), d = new Date(), who = KX.APPS.find(a => a.id === KX.rotaApp(TODAY)); let nx = ''; for (let i = 0; i < 14 && !nx; i++) { d.setDate(d.getDate() + 1); if (turn(KX.dayKey(d))) nx = KX.dayKey(d); }
+      c.append(mk('h2', '', who ? `Today is the day for ${who.name}` : 'No English app today: a rest day'), mk('p', '', `Your next Comprehension story opens on ${pretty(nx, true)}.`)); tc.appendChild(c);
     } else tc.appendChild(mk('div', 'card', 'No stories found.'));
 
     const months = $('#months'); months.replaceChildren();
     const byMonth = {};
-    INDEX.forEach(x => { (byMonth[x.date.slice(0, 7)] = byMonth[x.date.slice(0, 7)] || []).push(x); });
+    INDEX.filter(x => turn(x.date)).forEach(x => { (byMonth[x.date.slice(0, 7)] = byMonth[x.date.slice(0, 7)] || []).push(x); });
     Object.keys(byMonth).forEach(m => {
       const [y, mo] = m.split('-').map(Number);
       const anyOpen = byMonth[m].some(x => open(x.date));
@@ -110,7 +115,7 @@
       byMonth[m].forEach(x => {
         const b = mk('button', 'daybtn' + (allDone(x.date) ? ' done' : '') + (x.date === TODAY ? ' today' : '')); b.type = 'button';
         b.disabled = !open(x.date);
-        b.append(mk('span', 'd', `${icon(x.category)} ${pretty(x.date)}`), mk('span', 't', open(x.date) ? x.title : '🔒 opens on this day'));
+        b.append(mk('span', 'd', `${icon(x.category)} ${pretty(x.date)}`), mk('span', 't', open(x.date) ? (ROTA && x.date >= '2026-12-26' && prog(x.date).name) || x.title : '🔒 opens on this day'));
         const dots = mk('span', 'dots'); STEPS.forEach(s => dots.appendChild(mk('span', 'dot' + (done(x.date, s.id) ? ' on' : ''))));
         b.appendChild(dots);
         b.setAttribute('aria-label', `${pretty(x.date)}: ${open(x.date) ? x.title : 'locked'}, ${STEPS.filter(s => done(x.date, s.id)).length} of ${STEPS.length} steps done`);
@@ -134,6 +139,7 @@
     try { L = (!P1 && await KXQuiz.pack('joshcomp', date, prog(date), save)) || await loadLesson(date); } catch (e) { alert('Sorry, this story could not be opened.'); return; }
     stopEverything();
     cur = { L, step: step || (STEPS.find(s => !done(date, s.id)) || { id: 'comp' }).id };
+    if (ROTA && prog(date).name !== L.title) { prog(date).name = L.title; save(); }
     $('#home').hidden = true; $('#lesson').hidden = false;
     $('#lTitle').textContent = L.title;
     $('#lMeta').textContent = `${pretty(L.date, true)} · ${icon(L.category)} ${L.category} · Level ${Number(L.level).toFixed(1)} · ${L.words} words`;

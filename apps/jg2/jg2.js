@@ -6,11 +6,11 @@
  * Points: Learn 2 + Practice 8 once per topic · review session (5+ questions) 2 once a day · mock test
  * round(score/10) once a day. Content: topics/index.js (G2_INDEX) + topics/<id>.js (G2_TOPIC). */
 /* Since 22 Dec 2026: TODAY'S SET is the main path. Every day 10 steps in a fixed order — each subject twice, the order of
- * subjects shuffled each day (round 1 = all 5 subjects, round 2 = all 5 again), so 25 points always means every subject.
+ * subjects shuffled each day (round 1 = all 5 subjects, round 2 = all 5 again), so all 40 points always mean every subject.
  * A step = one part of a topic's notes (a topic has 3 parts; each subject moves on through its topics day by day) + questions
  * with instant feedback (4 multiple choice; Science, Humanities and Nutrition also 1 written answer checked by the AI). Any
  * wrong answer → a retry list (2 new MCQs per wrong MCQ, a new written question per wrong one) until all right → +4.
- * 10 × 4 = 40 a day; from 23 Dec under 25 → −10 at 23:59. Topic library, review and mocks open after the set, no points. */
+ * 10 × 4 = 40 a day; the goal is 15 (SSP or Focus Training, one a day). Topic library, review and mocks open after the set, no points. */
 (function () {
   const APP = 'jg2';
   const HUB = KX.requireApp(APP);
@@ -75,7 +75,7 @@
   let guard = null;
   if (window.KXNav) KXNav.guard = () => !guard || guard();
   /* ---------- today's set ---------- */
-  const DAY0 = '2026-12-22', STEP_PTS = 4, NEED = 25, OPEN_SUBJ = ['sci', 'hum', 'nfs'];
+  const DAY0 = '2026-12-22', STEP_PTS = 4, NEED = 15, OPEN_SUBJ = ['sci', 'hum', 'nfs'];
   const dayNo = d => Math.max(0, Math.round((new Date(d + 'T12:00:00') - new Date(DAY0 + 'T12:00:00')) / 864e5));
   function plan(d) {
     let seed = Number(d.replace(/-/g, '')) % 2147483647;

@@ -448,10 +448,9 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
   /** Empty line of the same height as a warning, so the bars in one row of cards stay level. */
   const ghost = cls => { const g = mk('span', cls + ' ghost', '⚠️ Not done today — you will lose 2 points at 23:59'); g.setAttribute('aria-hidden', 'true'); return g; };
   const riskText = (id, pts) => { const n = atRisk(id, pts), need = KX.appNeed(id); if (!n) return ''; const pl = KX.planOf(id), pt = pl && KX.planText(pl, (KX.session() || { kid: {} }).kid.username);
-    if (pl && pl.state === 'due' && pt) return `⚠️ ${pt}${need > KX.RULES.starMin ? ` (${need}+ points)` : ''}, or lose ${n} points at 23:59`;
+    if (pl && pl.state === 'due' && pt) return `⚠️ ${pt}${need > KX.RULES.starMin && (pl.choices || []).length < 2 ? ` (${need}+ points)` : ''}, or lose ${n} points at 23:59`;
     if (id === 'kmexam') { const x = KX.examNext(); return `⚠️ ${x ? KX.EXAM_SUBJECTS[x.subject] + ' paper' : 'Exam paper'} due today: hand it in by 23:59 or lose ${n} points`; }
     if (id === 'jwrite') return `⚠️ Writing due today: reach 60 marks by 23:59 or lose ${n} points`;
-    if (id === 'jg2' && need === 25) return `⚠️ Get 25+ points today (${pts || 0} so far) — at 23:59, under 20 loses 30 points, 20–24 loses 15`;
     if (need > KX.RULES.starMin) return `⚠️ Get ${need}+ points today (${pts || 0} so far) — under ${need} you lose ${n} points at 23:59`;
     return pts ? `⚠️ ${need - pts} more point${need - pts > 1 ? 's' : ''} needed today — or lose ${n} point${n === 1 ? '' : 's'} at 23:59`
                : `⚠️ Not done today — you will lose ${n} point${n === 1 ? '' : 's'} at 23:59`; };
@@ -547,6 +546,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     if (KXHome.hold()) return;   // a card is being dragged
     { const c = KX.cachedStatus(); perApp = Object.assign({}, perApp);      // writing or a paper due today: what counts is that piece, also when it was done earlier
       ['jwrite', 'kmexam'].forEach(id => { const a = c && (c.apps || []).find(x => x.app === id); if (a && a.need != null && !KX.isOptional(id)) perApp[id] = a.points; }); }
+    { const old = $('#homeView .kxwk'), w = KX.weekStrip && KX.weekStrip(kid.username); if (old) old.remove(); if (w) $('#apps').before(w); }
     drawApps(kid, perApp); KXFeast.tile($('#apps')); markApps(kid, perApp); KXHome.attach($('#apps'), kid.username, () => renderApps(kid, perApp));
   }
   /** MUST = loses points tonight when not done (DONE = finished for today); OPTIONAL = never loses points (also finished apps, and writing on days when none is due). */
@@ -557,7 +557,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const id = t.dataset.app, a = c && (c.apps || []).find(x => x.app === id), opt = KX.isOptional(id) || !!(a && a.done);
       const pts = (perApp && perApp[id]) || 0, ok = !opt && pts >= KX.appNeed(id) && KX.doneToday(id, pts);
       const pl = KX.planOf(id), two = pl && pl.state === 'due' && (pl.choices || []).length > 1; if (two) { t.classList.add('k-must'); t.appendChild(mk('span', 'ktag', 'CHOOSE 1')); t.setAttribute('aria-label', `${t.getAttribute('aria-label') || ''}, choose one of two today`); return; }
-      t.classList.add(opt ? 'k-opt' : ok ? 'k-done' : 'k-must'); t.appendChild(mk('span', 'ktag', opt ? (id === 'jlibrary' && (KX.session() || { kid: {} }).kid.username === 'jacobgao' ? 'WEEKLY' : pl && pl.state === 'open' ? 'THIS WEEK' : 'OPTIONAL') : ok ? '✓ DONE' : 'MUST'));
+      t.classList.add(opt ? 'k-opt' : ok ? 'k-done' : 'k-must'); t.appendChild(mk('span', 'ktag', opt ? (id === 'jlibrary' && (KX.session() || { kid: {} }).kid.username === 'jacobgao' ? 'WEEKLY' : pl && pl.state === 'open' ? 'THIS WEEK' : pl && pl.kind === 'rota' && pl.state !== 'extra' ? 'NOT TODAY' : 'OPTIONAL') : ok ? '✓ DONE' : 'MUST'));
       t.setAttribute('aria-label', `${t.getAttribute('aria-label') || ''}, ${opt ? 'optional' : ok ? 'done today' : 'must do today'}`);
     });
   }

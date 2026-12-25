@@ -44,7 +44,7 @@
       desc: 'Syllabus-aligned notes and MCQs: English, Maths, Science, Humanities, NFS · review and mock tests', color: '#3b3f9e', only: ['jacobgao'] },
     { id: 'focus', name: 'Daily Focus Training', en: 'Pray · focus games · listen · think', emoji: '🎯', path: 'apps/focus/index.html',
       desc: '25–30 minutes a day: train your focus, then listen to a 5-minute lesson and answer', color: '#e0457f', only: ['jacobgao'] },
-    { id: 'journal', name: 'Daily Journal', en: 'Write every day · 10 points', emoji: '📔', path: 'apps/journal/index.html',
+    { id: 'journal', name: 'Daily Journal', en: 'Write every day', emoji: '📔', path: 'apps/journal/index.html',
       desc: 'Write about your day · read and edit old entries', color: '#8a5cc2', only: ['joshuagao', 'jacobgao', 'clarisse', 'april'] },
     { id: 'kmgeo', name: 'World Explorer', en: 'Geography · 12 lessons', emoji: '🌍', path: 'apps/kmgeo/index.html',
       desc: 'Learn about our world, lesson by lesson · listen, read, then 8 quiz questions', color: '#0b7a75', only: ['joshuagao', 'clarisse', 'april'] },
@@ -106,14 +106,14 @@
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
       '🏁 Finished apps (all 12 World Explorer lessons, or all 36 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
-      '⭕ Progress chart: Pinyin, Daily Reading, Comprehension, World Explorer, Speed Math, Journal, Daily English Star and Daily Bible Studies count only when every step is finished. Other apps count from 4 points (Focus Training from 10, SSP Studies from 25).',
-      '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. Daily Focus Training under 10 points → −15. SSP S3-S4 Studies: 20–24 points → −15, under 20 points → −30.',
-      '⭐ Daily English Star (Joshua): lesson 6 · mixed review 4 · one writing step 5. On Saturday (or Sunday) the 35-minute revision test, up to 10 points, replaces the lesson and the review. Under 4 points → −3, from 25 December.',
+      '⭕ Progress chart: Pinyin, Daily Reading, Comprehension, World Explorer, Speed Math, Journal, Daily English Star and Daily Bible Studies count only when every step is finished. Other apps count from 4 points (Focus Training from 10, SSP Studies from 15).',
+      '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. One of SSP (15 points) or Focus Training (10 points) every day; neither done → −15 once.',
+      '⭐ Daily English Star (Joshua): lesson 6 · mixed review 4 · one writing step 5. After every 3 lessons a 35-minute revision test, up to 10 points, replaces the lesson and the review. Under 4 points on its day → −3.',
       '✝️ Daily Bible Studies (Joshua): prayer 1 · story 2 · questions 5. Under 4 points → −3, from 25 December.',
       '📝 孔明 Exam Papers (Joshua): one paper every Tuesday and Friday, chosen for you, with the subjects in turn: Maths, English, Higher Chinese. You may do it up to a week early. Not handed in with 4 or more points by the end of its day → −3. No deduction on other days. Mum and Dad can change the subject or the day, or add a paper.',
       '🖋️ Jacob English Writing: due every Monday, Friday and Sunday, and it may be written early. Score 60–69 → 12 · 70–79 → 13 · 80–89 → 14 · 90 or more → 15 points. Not at 60 by the end of the due day → −15. No deduction on other days. First piece: Sunday 27 December.',
       '🧱 Falling-block games (Gravity Grid, Rainbow Block Drop) are a free bonus: clear all 3 levels for +4. Never a deduction, and not part of the Star Day count.',
-      '🎯 SSP S3-S4 Studies: one set a day, 10 steps in a fixed order (every subject, shuffled daily). Each step = short notes + questions; all right (retries count) → +4, up to 40. Get 25 or more; 20–24 loses 15, under 20 loses 30.',
+      '🎯 SSP S3-S4 Studies: one set a day, 10 steps in a fixed order (every subject, shuffled daily). Each step = short notes + questions; all right (retries count) → +4, up to 40. The goal is 15 points.',
       '🔝 Most points a day for Jacob: Right-Brain Training 17 · Daily Bible 8 · Daily Comprehension 9. In Right-Brain Training only games really played earn points; Box Breathing is a warm-up without points.',
       '⏱ Right-brain speed games (Joshua: Number Hunt · Jacob: Schulte Table and Mental Rotation) have a target time: the average of your three best times until 3 January 2027, then 5% faster every Monday. Slower than the target = no points, but you can try again.',
       '🎯 Daily Focus Training pays points only for a finished quiz with every answer right (retries count). Reading alone earns nothing.',
@@ -123,14 +123,15 @@
       '🎈 Free apps, never a deduction and not part of the Star Day count: Beat Leap, Minecraft, Joshua Minecraft and Jacob’s “雅格的世界” (they cost 1 point a minute), Horrible Science (+6 a chapter), Jacob Library (+2 a section; its weekly plan is below), 爸爸讲故事 (Jacob), Videocall/Chat and the falling-block games.',
       '🌙 爸爸讲故事: each new story heard to the end +1, all 4 questions right +4. Joshua: at least one new story every day, or −2 (from 25 December). Jacob: a bonus app, never a deduction.',
       '📚 Jacob Library (Jacob): every week, Monday to Sunday, finish at least 3 chapters of one book. Not done by Sunday 23:59 → −10. First week: 28 December to 3 January.',
-      '📅 28 December to 3 January, a trial week. Jacob: one of SSP or Focus Training each day (each at most 4 days), SSP target 8 points; Journal on 2 days, not on writing days. Joshua: Daily Reading or Comprehension on 4 days, Chinese reading on 3 days, English Star is free choice, right-brain training with 3 games he picks. They choose the days; an app only counts when just enough days are left.',
+      '📅 The plan. Joshua: one English app a day, Monday to Friday, in turn: Daily Reading, Comprehension, Daily English Star. The day is set for him; the others cost nothing that day. Chinese reading on Wednesday, Saturday and Sunday. Jacob: SSP (15 points) or Focus Training every day, his choice; the Journal every day, 40 words, +14 points. 28 December to 3 January: Joshua’s right-brain training with 3 games he picks.',
       '🎁 Mum and Dad can add reward points or take points away.',
       '🚗 Daddy\'s Drive 爸爸接送 (Jacob): each one-way trip costs 30 points.',
       '💵 Spend points: 10 points = $1 · 1 point = 1 minute of screen time (from 25 December).',
-      '🕛 Every night at 23:59:59 (Singapore time) the day is counted: −3 (Joshua) / −2 (Jacob) for each app under 4 points (Jacob: Comprehension −10, Focus −15, SSP −15 or −30, English Writing −15 on its days), Star Day bonus and streak rewards. Your total can go below zero.',
+      '🕛 Every night at 23:59:59 (Singapore time) the day is counted: −3 (Joshua) / −2 (Jacob) for each app under 4 points (Jacob: Comprehension −10, SSP or Focus −15 when neither is done, English Writing −15 on its days), Star Day bonus and streak rewards. Your total can go below zero.',
     ],
   };
-  const JOURNAL_MIN = { jacobgao: 80, joshuagao: 30, clarisse: 20, april: 20 }, JOURNAL_MAX = { clarisse: 40, april: 40 };   // a child with a maximum types only: no recordings, English words only (kids.settings.journal)
+  const JOURNAL_PTS = { jacobgao: 14 };   // 10 for everyone else
+  const JOURNAL_MIN = { jacobgao: 40, joshuagao: 30, clarisse: 20, april: 20 }, JOURNAL_MAX = { clarisse: 40, april: 40 };   // a child with a maximum types only: no recordings, English words only (kids.settings.journal)
   /** Look of the home page and the points effect per child ('trainer' = 雅格's creature-trainer theme, original artwork). */
   const THEMES = { jacobgao: 'trainer', joshuagao: 'blocks' };
   /** Daily no-phone times (24-hour clock) shown in the top bar. */
@@ -289,7 +290,8 @@
   const PAUSED = { joshuagao: ['minecraft'], jacobgao: ['minecraft'] }, isPaused = (app, u) => (PAUSED[u === undefined ? ((KX.session() || {}).kid || {}).username : u] || []).includes(app);
   /* The week's plan (server: week_plan, app_plan): which apps are due today when the child picks the days or one of two apps.
      Child: today's plan comes with the points status. Parent page: setPlans() with the days of the overview. */
-  const WEEK = { from: '2026-12-28', to: '2027-01-03', need: { jg2: 8 }, miss: { jg2: -15 }, pick: { joshuagao: 3 } }, inWeek = d => d >= WEEK.from && d <= WEEK.to;
+  const WEEK = { from: '2026-12-28', to: '2027-01-03', pick: { joshuagao: 3 } }, inWeek = d => d >= WEEK.from && d <= WEEK.to;
+  const SSP = { from: '2026-12-25', need: 15, miss: -15 };   // one of SSP or Focus Training a day; SSP counts from 15 points
   let PLANS = null;
   const setPlans = rows => { PLANS = {}; (rows || []).forEach(x => { PLANS[`${x.username}|${x.app}|${x.day}`] = x.plan; }); };
   function planOf(app, d = dayKey(), u) {
@@ -300,6 +302,9 @@
   /** One short line for a card or a chip. */
   function planText(p, u) {
     if (!p) return ''; const nm = id => { const a = APPS.find(x => x.id === id) || { name: id }; return id === 'jg2' ? 'SSP' : id === 'focus' ? 'Focus Training' : (a.names || {})[u] || a.name; }, ch = p.choices || [], wk = `${p.have} of ${p.days} days done this week`;
+    if (p.kind === 'rota') { const nx = p.next ? new Date(p.next + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+      return p.state === 'later' || p.state === 'rest' ? (nx ? `Next turn: ${nx}` : 'Not today') : p.state === 'extra' ? '✓ Extra practice done' : ''; }
+    if (p.kind === 'daily' && p.state === 'done') return '✓ That is all for SSP and Focus today';
     switch (p.state) {
       case 'free': return p.note || 'Free choice';
       case 'skip': return 'Not needed today';
@@ -307,15 +312,29 @@
       case 'open': return `${wk}, you pick the days`;
       case 'other': return `Not needed today: ${nm(p.other)} is done`;
       case 'turn': return `Today it is ${nm(ch[0])}’s turn`;
-      case 'due': return ch.length > 1 ? `Choose one today: ${ch.map(nm).join(' or ')}` : p.days < 7 ? `Needed today: ${wk}` : p.note || '';
+      case 'due': return ch.length > 1 ? `Choose one today: ${ch.map(a => nm(a) + (appNeed(a) > RULES.starMin ? ` (${appNeed(a)}+ points)` : '')).join(' or ')}` : p.days < 7 ? `Needed today: ${wk}` : p.note || '';
       default: return p.group.length > 1 ? 'Your choice for today' : p.days < 7 ? wk : '';
     }
   }
+  /** This week's timetable (Joshua): which of the English apps, and Chinese reading, has its turn on which day. */
+  function weekStrip(u, d = dayKey()) {
+    const en = planOf('reading', d, u), cn = planOf('cnreading', d, u), rows = [['English', en], ['中文', cn]].filter(r => r[1] && r[1].kind === 'rota' && r[1].week); if (!rows.length) return null;
+    const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, SH = { reading: ['📖', 'Reading'], joshcomp: ['🤔', 'Compre'], engstar: ['⭐', 'Star'], cnreading: ['📕', '每日一读'] };
+    if (!document.getElementById('kx-wk')) { const s = mk('style'); s.id = 'kx-wk'; s.textContent = `.kxwk{margin:0 0 26px;border:1px solid rgba(110,130,150,.45);border-radius:14px;padding:12px 14px;background:rgba(130,150,170,.10);color:inherit}.kxwk b.t{display:block;font:800 15px/1.3 Inter,system-ui,sans-serif;margin:0 0 8px}.kxwk .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.kxwk .d{border:1px solid rgba(110,130,150,.35);border-radius:10px;padding:6px 3px;text-align:center;font:600 12px/1.3 Inter,system-ui,sans-serif;min-width:0;min-height:74px}.kxwk .d.now{border:2px solid #e0283c;padding:5px 2px}.kxwk .d.now.ok{border-color:#1b8539}.kxwk .d.past{opacity:.62}.kxwk .w{display:block;font-weight:800;margin-bottom:3px}.kxwk .a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kxwk .a i{font-style:normal;display:block;font-size:17px;line-height:1.25}.kxwk .r{opacity:.65;font-weight:500}@media(max-width:560px){.kxwk{padding:10px 8px}.kxwk .g{gap:3px}.kxwk .d{font-size:9.5px;border-radius:7px;padding:5px 1px}.kxwk .d.now{padding:4px 0}}body.blocks .kxwk,body.blocks .kxwk .d{border-radius:4px}`; document.head.append(s); }
+    const box = mk('section', 'kxwk'), g = mk('div', 'g'), m = parseDay(d), mon = new Date(m); mon.setDate(m.getDate() - (m.getDay() + 6) % 7); box.append(mk('b', 't', 'Reading plan this week: one English app a day'), g);
+    for (let i = 0; i < 7; i++) { const x = new Date(mon); x.setDate(mon.getDate() + i); const k = dayKey(x), c = mk('div', 'd' + (k === d ? ' now' : k < d ? ' past' : '')), L = rows.map(r => r[1].week.find(w => w.day === k)).filter(Boolean); c.append(mk('span', 'w', x.toLocaleDateString('en-GB', { weekday: 'short' })));
+      L.forEach(w => { const a = mk('span', 'a'); a.append(mk('i', '', w.done ? '✅' : SH[w.app][0]), SH[w.app][1]); c.append(a); }); if (!L.length) c.append(mk('span', 'r', 'Rest')); if (L.length && L.every(w => w.done)) c.classList.add('ok');
+      c.setAttribute('aria-label', `${x.toLocaleDateString('en-GB', { weekday: 'long' })}: ${L.length ? L.map(w => SH[w.app][1] + (w.done ? ', done' : '')).join(' and ') : 'rest'}`); c.setAttribute('role', 'img'); g.append(c); }
+    return box;
+  }
+  const parseDay = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+  /** The English app whose turn it is on a day (the same rule as the database: Monday to Friday in turn from 28 Dec 2026), or null. */
+  function rotaApp(d) { if (d < '2026-12-28') return null; const e = parseDay(d); if (!(e.getDay() % 6)) return null; let n = 0; for (const x = parseDay('2026-12-28'); x < e; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) n++; return ['reading', 'joshcomp', 'engstar'][n % 3]; }
   const isOptional = (app, d = dayKey(), u) => { const p = planOf(app, d, u); return p ? !!p.optional : optionalRule(app, d, u); };
   const optionalRule = (app, d = dayKey(), u) => app === 'vcall' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'beatleap' || app === 'blockplanet' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
     || (app === 'kmexam' && d >= RULES.kmexam.from && !examDue(d)) || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
-  const appNeed = (app, d = dayKey()) => inWeek(d) && WEEK.need[app] ? WEEK.need[app] : app === 'horrible' ? RULES.horrible.need : app === 'babastory' ? RULES.babastory.need : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
-  const appMiss = (app, d = dayKey(), user, points = 0) => { if (inWeek(d) && WEEK.miss[app]) return WEEK.miss[app]; if (app === 'horrible') return RULES.horrible.missed; if (app === 'babastory' && (user || ((KX.session() || {}).kid || {}).username) === RULES.babastory.kid) return RULES.babastory.missed; if (d >= RULES.from1225.day && RULES.from1225.missedKid[user]) return RULES.from1225.missedKid[user]; if (app === 'jwrite') return RULES.jwrite.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
+  const appNeed = (app, d = dayKey()) => app === 'jg2' && d >= SSP.from ? SSP.need : app === 'horrible' ? RULES.horrible.need : app === 'babastory' ? RULES.babastory.need : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
+  const appMiss = (app, d = dayKey(), user, points = 0) => { if (app === 'jg2' && d >= SSP.from) return SSP.miss; if (app === 'horrible') return RULES.horrible.missed; if (app === 'babastory' && (user || ((KX.session() || {}).kid || {}).username) === RULES.babastory.kid) return RULES.babastory.missed; if (d >= RULES.from1225.day && RULES.from1225.missedKid[user]) return RULES.from1225.missedKid[user]; if (app === 'jwrite') return RULES.jwrite.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
     return m === RULES.missed && d >= RULES.from1223.day && RULES.from1223.missedKid[user] ? RULES.from1223.missedKid[user] : m; };   // Joshua: −3 from 23 Dec 2026
   function demoSettle(db, k) {
     db.ledger = db.ledger || []; db.settled = db.settled || {}; db.journal = db.journal || [];
@@ -516,7 +535,7 @@
     },
     kid_journal_list({ p_token }) {
       const db = demoDb(); const u = db.sessions[p_token]; if (!u) return null; db.journal = db.journal || [];
-      return { min: JOURNAL_MIN[u] || 30, voice_secs: u === 'jacobgao' ? 180 : 60, today: dayKey(),
+      return { min: JOURNAL_MIN[u] || 30, voice_secs: u === 'jacobgao' ? 90 : 60, today: dayKey(),
                entries: db.journal.filter(j => j.username === u).sort((a, b) => b.day.localeCompare(a.day)) };
     },
     kid_journal_save({ p_token, p_day, p_body }) {
@@ -530,7 +549,7 @@
       else db.journal.push({ username: u, day: p_day, body: p_body, words: w, created_at: now, updated_at: now });
       let points = 0;
       if (!old && !db.results.some(r => r.client_id === `journal:${u}:${p_day}`)) {
-        db.results.push({ username: u, app: 'journal', day: p_day, points: 10, correct: w, total: m, detail: { summary: `Journal entry · ${w} words`, words: w }, client_id: `journal:${u}:${p_day}`, created_at: now });
+        db.results.push({ username: u, app: 'journal', day: p_day, points: JOURNAL_PTS[u] || 10, correct: w, total: m, detail: { summary: `Journal entry · ${w} words`, words: w }, client_id: `journal:${u}:${p_day}`, created_at: now });
         points = 10;
       }
       ls.set(DEMO, db);
@@ -600,7 +619,7 @@
       else db.journal.push({ username: u, day: p_day, body: '', words: 0, has_audio: true, seconds: sec, created_at: now, updated_at: now });
       let points = 0;
       if (!old && !db.results.some(r => r.client_id === `journal:${u}:${p_day}`)) {
-        db.results.push({ username: u, app: 'journal', day: p_day, points: 10, correct: 0, total: 0, detail: { summary: `Voice journal · ${sec} s` }, client_id: `journal:${u}:${p_day}`, created_at: now });
+        db.results.push({ username: u, app: 'journal', day: p_day, points: JOURNAL_PTS[u] || 10, correct: 0, total: 0, detail: { summary: `Voice journal · ${sec} s` }, client_id: `journal:${u}:${p_day}`, created_at: now });
         points = 10;
       }
       ls.set(DEMO, db);
@@ -666,7 +685,7 @@
   let flushing = null;
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, JBIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isPaused, isOptional, planOf, planText, setPlans, WEEK, inWeek, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, JBIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isPaused, isOptional, planOf, planText, setPlans, weekStrip, rotaApp, WEEK, inWeek, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },
@@ -1075,7 +1094,7 @@
   /** Points an app can give in one day (its normal daily plan), shown as "earned / this" in the progress lists.
    *  Apps without a fixed daily cap use one day's plan: Exam Papers and World Explorer = one paper / lesson,
    *  SSP Studies = today's set (10 steps × 4). Bonuses (e.g. Speed Math 💎 +2) can go above it. */
-  function dailyMax(app, settings) {
+  function dailyMax(app, settings, u) {
     const st = (settings && settings[app]) || {};
     const sum = steps => steps.reduce((t, s) => t + s.points, 0);
     switch (app) {
@@ -1090,7 +1109,7 @@
       case 'jbible': return sum(JBIBLE_STEPS);
       case 'mathmine': return 5 * 3;
       case 'dropkid': case 'gridteen': return 4;
-      case 'journal': return 10;
+      case 'journal': return JOURNAL_PTS[u || ((KX.session() || {}).kid || {}).username] || 10;
       case 'vcall': case 'beatleap': case 'blockplanet': case 'minecraft': return 0;
       case 'jlibrary': return 2;   // one section of up to 50 minutes
       case 'focus': return FOCUS_STEPS.reduce((t, s) => t + s.points, 0);

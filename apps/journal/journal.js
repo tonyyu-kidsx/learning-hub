@@ -1,8 +1,8 @@
 'use strict';
-/* Daily Journal — 孔明 (30 words) and 雅格 (80 words). English UI.
+/* Daily Journal — 孔明 (30 words) and 雅格 (40 words). English UI.
  * Or a voice journal instead of typing: 孔明 up to 1 minute, 雅格 up to 3 minutes (at least 75% of that). Typing is the default.
  * Words: every Chinese character counts as one word, and every English word counts as one (KX.countWords, same as the database).
- * First save of the day: +10 points (given by the database). Old entries can be read and edited any time.
+ * First save of the day: +10 points, 雅格 +14 (given by the database). Old entries can be read and edited any time.
  * Journal streak rewards (database, after each day): every 7th day in a row +15, every 30th day +50 more. */
 (function () {
   const APP = 'journal';
@@ -18,7 +18,7 @@
   const max = (KX.JOURNAL_MAX || {})[user] || 0;   // set = short English journal: typing only, no recordings
   const NOT_EN = /[^\P{L}\p{Script=Latin}]/u;   // a letter that is not A–Z / é / ñ
   let entries = [], day = today, saved = '', busy = false;
-  let voiceMax = user === 'jacobgao' ? 180 : 60;
+  let voiceMax = user === 'jacobgao' ? 90 : 60; const PTS = KX.dailyMax('journal');
   const voiceMin = () => Math.floor(voiceMax * 0.75);
   const mmss = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
 
@@ -35,7 +35,7 @@
     'My mood today (今天的心情)', 'What I learned today (今天的收获)',
   ];
   $('#sub').innerHTML = '';
-  $('#sub').append(max ? 'Write about your day in English — ' : 'Write about your day — at least ', mk('b', '', max ? `${min} to ${max} words` : `${min} words`), user === 'joshuagao' ? ' (Chinese characters and English words both count). ' : '. ', 'Your first entry each day earns ', mk('b', '', '10 points'), '.');
+  $('#sub').append(max ? 'Write about your day in English — ' : 'Write about your day — at least ', mk('b', '', max ? `${min} to ${max} words` : `${min} words`), user === 'joshuagao' ? ' (Chinese characters and English words both count). ' : '. ', 'Your first entry each day earns ', mk('b', '', `${PTS} points`), '.');
 
   const tip = document.createElement('p'); tip.className = 'tipline';
   tip.textContent = max ? 'Not sure what to write? Tap an idea to start.' : user === 'jacobgao'
@@ -60,7 +60,7 @@
     const changed = body.value !== saved;
     const cur = entries.find(e => e.day === day);
     save.disabled = busy || over || foreign || (w < min && !(cur && cur.has_audio && w > 0)) || !changed;
-    save.textContent = !entries.some(e => e.day === day) ? (day === today ? 'Save (+10 points)' : 'Save') : changed ? 'Save changes' : 'Saved ✓';
+    save.textContent = !entries.some(e => e.day === day) ? (day === today ? `Save (+${PTS} points)` : 'Save') : changed ? 'Save changes' : 'Saved ✓';
     if (day === today) try { localStorage.setItem(DRAFT, JSON.stringify({ day, body: body.value })); } catch (e) { /* storage full */ }
   }
   body.addEventListener('input', paintCount);
@@ -75,7 +75,7 @@
     body.value = text;
     $('#pgDate').textContent = d === today ? `Today · ${pretty(d)}` : pretty(d);
     const b = $('#pgBadge'); b.className = 'badge' + (e ? ' done' : '');
-    b.textContent = e ? (d === today ? '✓ Done today · +10 points earned' : `✓ ${[e.words ? `${e.words} words` : '', e.has_audio ? `🎙️ ${mmss(e.seconds || 0)}` : ''].filter(Boolean).join(' · ')}`) : '✏️ Not written yet';
+    b.textContent = e ? (d === today ? `✓ Done today · +${PTS} points earned` : `✓ ${[e.words ? `${e.words} words` : '', e.has_audio ? `🎙️ ${mmss(e.seconds || 0)}` : ''].filter(Boolean).join(' · ')}`) : '✏️ Not written yet';
     resetVoice();
     setMode(e && e.has_audio && !e.body ? 'voice' : 'write');
     $('#back').hidden = d === today;
@@ -188,7 +188,7 @@
     c.textContent = rec ? (secs < voiceMin() ? `Keep going — ${mmss(voiceMin() - secs)} more to reach ${mmss(voiceMin())}` : '✓ Long enough — keep talking or press Stop')
       : blob ? (secs >= voiceMin() ? '✓ Ready to save' : `Too short — record at least ${mmss(voiceMin())}`) : '';
     const vs = $('#vSave'); vs.disabled = busy || !blob || rec || secs < voiceMin();
-    vs.textContent = !e && day === today ? 'Save recording (+10 points)' : 'Save recording';
+    vs.textContent = !e && day === today ? `Save recording (+${PTS} points)` : 'Save recording';
   }
   async function startRec() {
     if (max) return;

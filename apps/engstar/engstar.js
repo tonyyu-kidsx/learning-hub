@@ -48,11 +48,13 @@
     return UNITS.slice().sort((a, b) => 'wlm'.indexOf(level(a.id)) - 'wlm'.indexOf(level(b.id)) || rate(a.id) - rate(b.id) || String((S.u[a.id] || {}).t).localeCompare(String((S.u[b.id] || {}).t)))[0].id;
   }
   const weekend = DOW === 6 ? TODAY : DOW === 0 ? add(TODAY, -1) : '';
-  const testDue = () => !!weekend && UNITS.filter(u => taught(u.id)).length >= 3 && !S.tests.some(t => t.week === weekend);
+  const ROTA = (KX.session() || { kid: {} }).kid.username === 'joshuagao';   // his turn comes every third weekday, so the test follows the lessons, not the weekend
+  const taughtN = () => UNITS.filter(u => taught(u.id)).length;
+  const testDue = () => ROTA ? taughtN() >= 3 && (() => { const l = S.tests[S.tests.length - 1]; return !l || taughtN() - (l.u || 0) >= 3 || l.d <= add(TODAY, -21); })() : !!weekend && UNITS.filter(u => taught(u.id)).length >= 3 && !S.tests.some(t => t.week === weekend);
   function today() {
     const d = S.day; if (d && d.d === TODAY) return d;
     const n = { d: TODAY };
-    if (testDue()) n.test = { week: weekend };
+    if (testDue()) n.test = { week: ROTA ? TODAY : weekend };
     else if (d && d.lesson && !d.lesson.done) n.lesson = d.lesson;           // an unfinished lesson waits for the next day
     else n.lesson = { u: nextUnit(), st: {} };
     if (!n.test && UNITS.some(u => taught(u.id))) n.review = { st: {} };
@@ -115,7 +117,7 @@
     if (d.review) row('🔁', 'Mixed review', `8 questions from earlier lessons · ${PTS.review} points`, d.review.done, d.review.st.quiz ? 'Continue ▶' : 'Start ▶', reviewPage, PTS.review);
     const w = mission(), ws = wstep(w); row('✍️', `Writing: ${w.t}`, `${['Step 1: read two model compositions aloud', 'Step 2: plan and write', 'Step 3: type it again with the corrections'][ws]} · ${PTS.writing} points`, false, d.w ? 'Next step ▶' : 'Start ▶', () => writePage(w)); if (d.w) c.lastChild.querySelector('small').textContent += ' · today’s writing is done, this is extra';
     root.appendChild(c);
-    if (!d.test) root.appendChild(mk('p', 'muted small', 'Every Saturday there is a 35-minute revision test (Sunday if you miss it). It starts after your first 3 lessons.'));
+    if (!d.test) root.appendChild(mk('p', 'muted small', ROTA ? 'After every 3 lessons there is a 35-minute revision test instead of the lesson.' : 'Every Saturday there is a 35-minute revision test (Sunday if you miss it). It starts after your first 3 lessons.'));
     const p = mk('section', 'card'); p.append(mk('h2', '', 'My English map'), mk('p', 'muted small', 'Green: mastered · Yellow: learning · Red: needs practice, it will come back in your lessons. Tap a part you have learnt to read it again or practise.'));
     STRANDS.forEach(s => { const b = mk('div', 'es-strand'), us = UNITS.filter(u => u.s === s); b.appendChild(mk('h3', '', `${SN[s] || s} · ${us.filter(u => level(u.id) === 'm').length} of ${us.length} mastered`)); const g = mk('div', 'es-chips');
       us.forEach(u => { const l = level(u.id), e = mk(l === 'n' ? 'span' : 'button', 'es-chip ' + LV[l][0], `${l === 'm' ? '⭐ ' : ''}${u.t}`); e.title = LV[l][1]; if (l !== 'n') { e.type = 'button'; e.setAttribute('aria-label', `${u.t}: ${LV[l][1]}`); e.onclick = () => partPage(u); } g.appendChild(e); }); b.appendChild(g); p.appendChild(b); });
@@ -152,7 +154,7 @@
     t.keys.forEach((k, i) => { const m = Q[k], q = mk('div', 'q'), ex = extra(m, i ? Q[t.keys[i - 1]] : null, false); if (ex) q.appendChild(ex); const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), fmt(m.q)); q.appendChild(h); const os = mk('div', 'opts');
       t.ord[i].forEach((j, x) => { const b = mk('button', 'opt' + (t.ans[i] === j ? ' sel' : '')); b.type = 'button'; b.setAttribute('aria-pressed', String(t.ans[i] === j)); b.append(mk('span', 'k', 'ABCD'[x]), mk('span', '', m.options[j])); b.onclick = () => { t.ans[i] = j; save(); os.querySelectorAll('.opt').forEach(y => { y.classList.toggle('sel', y === b); y.setAttribute('aria-pressed', String(y === b)); }); paint(); }; os.appendChild(b); }); q.appendChild(os); root.appendChild(q); });
     const finish = () => { clearInterval(tick); t.done = true; t.n = t.keys.length; t.right = t.keys.filter((k, i) => t.ans[i] === Q[k].answer).length; t.points = Math.round(t.right / t.n * PTS.test); t.keys.forEach((k, i) => note(k, t.ans[i] === Q[k].answer, 1)); const by = {}; t.keys.forEach((k, i) => { const b = by[Q[k].u] = by[Q[k].u] || [0, 0]; b[1]++; if (t.ans[i] === Q[k].answer) b[0]++; }); t.by = by;
-      S.tests.push({ week: t.week, d: TODAY, right: t.right, n: t.n }); save(); award(`T:${t.week}`, 'test', t.points, { correct: t.right, total: t.n, detail: { title: 'Weekly revision test', weak: Object.keys(by).filter(u => by[u][0] / by[u][1] < .7).map(u => U[u].t).slice(0, 8) } }); testPage(); };
+      S.tests.push({ u: taughtN(), week: t.week, d: TODAY, right: t.right, n: t.n }); save(); award(`T:${t.week}`, 'test', t.points, { correct: t.right, total: t.n, detail: { title: 'Weekly revision test', weak: Object.keys(by).filter(u => by[u][0] / by[u][1] < .7).map(u => U[u].t).slice(0, 8) } }); testPage(); };
     root.appendChild(btn('✓ Hand in my test', 'big', () => { const miss = t.keys.length - Object.keys(t.ans).length; if (!miss || confirm(`${miss} question${miss > 1 ? 's are' : ' is'} not answered yet. Hand in anyway?`)) finish(); }));
     const clock = () => { const s = Math.max(0, Math.round((t.end - Date.now()) / 1000)); left.textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; bar.classList.toggle('low', s < 300); if (!s) finish(); }; paint(); clock(); if (!t.done) tick = setInterval(clock, 1000);
   }
