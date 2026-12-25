@@ -58,7 +58,7 @@
     { id: 'jlibrary', name: 'Jacob Library', en: 'Classic books · listen and read along', emoji: '📚', path: 'apps/jlibrary/index.html',
       desc: '7 classic books in sections of up to 50 minutes · +2 points for each section finished', color: '#4a5568', only: ['jacobgao', 'esther'] },
     { id: 'horrible', name: 'Horrible Science', en: 'Read along with the audiobook · 5 questions', emoji: '🧪', path: 'apps/horrible/index.html',
-      desc: 'One section a day from the contents page · listen and read along, then get all 5 questions right for 6 points · under 6 points a day loses 2', color: '#2d6a1f', only: ['joshuagao', 'jacobgao', 'april'] },
+      desc: 'One section a day from the contents page · listen and read along, then get all 5 questions right for 6 points · never a deduction', color: '#2d6a1f', only: ['joshuagao', 'jacobgao', 'april'] },
     { id: 'engstar', name: 'Daily English Star', en: 'Grammar · editing · listening · writing', emoji: '⭐', path: 'apps/engstar/index.html',
       desc: 'Primary 1 to 4 English, step by step: a short lesson, a mixed review and one writing step a day', color: '#2f62d9', only: ['joshuagao', 'april'] },
     { id: 'jwrite', name: 'Jacob English Writing', en: 'Compositions with teacher marking', emoji: '🖋️', path: 'apps/jwrite/index.html',
@@ -89,6 +89,7 @@
     start: '2026-12-22', starMin: 4, starBonus: 20, missed: -2,
     missedBy: { focus: -10, jcomp: -10, jg2: -10 },                                         // apps that lose more than 2 when not done
     from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 25 }, missedBy: { focus: -15, jg2: -10 }, missedKid: { joshuagao: -3, clarisse: -3, april: -3 } },   // rules from 23 Dec 2026
+    from1225: { day: '2026-12-25', missedKid: { clarisse: -1, april: -1 } },   // supabase update_40: 1 point for each app not done
     from1224: { day: '2026-12-24', jg2: { full: 20, low: -30, miss: -15 }, cap: { rbteen: 17, bible: 8, jcomp: 9 } },   // from 24 Dec 2026: SSP 20–24 points −15, under 20 −30; most points a day per app (supabase update_28)
     horrible: { need: 6, missed: 0 },   // Horrible Science: 6 points a chapter, never a deduction (25 Dec 2026)
     jbible: { from: '2026-12-26' }, engstar: { from: '2026-12-26' }, jwrite: { from: '2026-12-27', days: [1, 5, 0], missed: -15 },   // supabase update_37: English Star counts from 26 Dec; Jacob's writing is due Mon, Fri, Sun
@@ -152,7 +153,7 @@
   const EN_TEXT = [
     '⭐ Every app gives points — each time you earn some, a star flies to your score.',
     '⭕ Progress chart: Daily Reading, World Explorer, Speed Math and Journal count only when every step is finished. Other apps count from 4 points.',
-    '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → −3.',
+    '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → −1.',
     '🌟 Star Day: get 4 or more points in at least 70% of your apps in one day → +20 bonus.',
     '🔥 Streak: every day with 40 or more points keeps your streak going. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
     '📔 Daily Journal: 20 to 40 English words a day → +10. Journal streak: every 7th day in a row +15 · every 30th day +50 more.',
@@ -164,7 +165,7 @@
   const APRIL_TEXT = [
     EN_TEXT[0],
     '⭕ Progress chart: Pinyin, Daily Comprehension, World Explorer, Journal and Daily English Star count only when every step is finished. Other apps count from 4 points.',
-    '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → −3. Horrible Science: under 6 points → −2.',
+    '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → −1. Horrible Science: a bonus app, never a deduction.',
     EN_TEXT[3], EN_TEXT[4], EN_TEXT[5], EN_TEXT[6],
     '⭐ Daily English Star: lesson 6 · mixed review 4 · one writing step 5. On Saturday (or Sunday) the 35-minute revision test, up to 10 points, replaces the lesson and the review. It counts from 26 December.',
     '📞 Videocall/Chat with Joshua: no points and never a deduction.',
@@ -259,7 +260,7 @@
   const isOptional = (app, d = dayKey()) => app === 'vcall' || app === 'babastory' || app === 'jlibrary' || app === 'beatleap' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < RULES.engstar.from) || (app === 'jbible' && d < RULES.jbible.from)
     || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
   const appNeed = (app, d = dayKey()) => app === 'horrible' ? RULES.horrible.need : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
-  const appMiss = (app, d = dayKey(), user, points = 0) => { if (app === 'horrible') return RULES.horrible.missed; if (app === 'jwrite') return RULES.jwrite.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
+  const appMiss = (app, d = dayKey(), user, points = 0) => { if (app === 'horrible') return RULES.horrible.missed; if (d >= RULES.from1225.day && RULES.from1225.missedKid[user]) return RULES.from1225.missedKid[user]; if (app === 'jwrite') return RULES.jwrite.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
     return m === RULES.missed && d >= RULES.from1223.day && RULES.from1223.missedKid[user] ? RULES.from1223.missedKid[user] : m; };   // Joshua: −3 from 23 Dec 2026
   function demoSettle(db, k) {
     db.ledger = db.ledger || []; db.settled = db.settled || {}; db.journal = db.journal || [];
@@ -474,6 +475,12 @@
       const db = demoDb(); db.ledger = db.ledger || []; const old = db.ledger.find(x => x.detail && x.detail.key === p_key); if (old) return { ok: true, id: old.id };
       const id = Math.max(0, ...db.ledger.map(x => x.id || 0)) + 1;
       db.ledger.push({ id, username: p_share === 'demo-jacob' ? 'jacobgao' : 'joshuagao', day: dayKey(), kind: 'deduct', category: 'family', points: -p_points, note: p_note, detail: { key: p_key }, sys_key: null, created_at: new Date().toISOString() });
+      ls.set(DEMO, db); return { ok: true, id };
+    },
+    family_reward({ p_share, p_points, p_note, p_key }) {
+      const db = demoDb(); db.ledger = db.ledger || []; const old = db.ledger.find(x => x.detail && x.detail.key === p_key); if (old) return { ok: true, id: old.id };
+      const id = Math.max(0, ...db.ledger.map(x => x.id || 0)) + 1;
+      db.ledger.push({ id, username: p_share === 'demo-jacob' ? 'jacobgao' : 'joshuagao', day: dayKey(), kind: 'reward', category: 'family', points: p_points, note: p_note, detail: { key: p_key }, sys_key: null, created_at: new Date().toISOString() });
       ls.set(DEMO, db); return { ok: true, id };
     },
     family_deduct_undo({ p_id }) { const db = demoDb(); db.ledger = (db.ledger || []).filter(x => x.id !== p_id); ls.set(DEMO, db); return { ok: true }; },
@@ -908,6 +915,7 @@
     publicSummary: token => call('public_summary', { p_share: token }),
     /** Clarisse's and April's family pages: take points away (the same key is never taken twice) / undo it. */
     familyDeduct: (token, points, note, key) => call('family_deduct', { p_share: token, p_points: points, p_note: note, p_key: key }),
+    familyReward: (token, points, note, key) => call('family_reward', { p_share: token, p_points: points, p_note: note, p_key: key }),
     familyDeductUndo: (token, id) => call('family_deduct_undo', { p_share: token, p_id: id }),
     parentJournal: (username, from, to) => pcall('parent_journal', { p_username: username, p_from: from, p_to: to }),
     parentJournalAudio: async (username, day) => LIVE ? journalGet({ ptoken: ls.get(PTOKEN, null) || '', username, day }) : fromB64(await pcall('parent_journal_audio', { p_username: username, p_day: day })),

@@ -436,8 +436,8 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     if (id === 'jwrite') return `⚠️ Writing due today: reach 60 marks by 23:59 or lose ${n} points`;
     if (id === 'jg2') return `⚠️ Get 25+ points today (${pts || 0} so far) — at 23:59, under 20 loses 30 points, 20–24 loses 15`;
     if (need > KX.RULES.starMin) return `⚠️ Get ${need}+ points today (${pts || 0} so far) — under ${need} you lose ${n} points at 23:59`;
-    return pts ? `⚠️ ${need - pts} more point${need - pts > 1 ? 's' : ''} needed today — or lose ${n} points at 23:59`
-               : `⚠️ Not done today — you will lose ${n} points at 23:59`; };
+    return pts ? `⚠️ ${need - pts} more point${need - pts > 1 ? 's' : ''} needed today — or lose ${n} point${n === 1 ? '' : 's'} at 23:59`
+               : `⚠️ Not done today — you will lose ${n} point${n === 1 ? '' : 's'} at 23:59`; };
 
 
   /* ---------- 孔明: Block Base (original pixel art; no game logos, characters or textures copied) ---------- */

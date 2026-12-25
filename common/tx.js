@@ -87,7 +87,7 @@
       case 'bonus': return ['🌟 Star Day 奖励', d.need ? `${d.have}/${d.apps} 个 app 得到 4 分以上（需要 ${d.need} 个）` : 'app 得到 4 分以上'];
       case 'penalty': return [`⚠️ 未完成：${appName(r.category)}`, `当天 ${d.points != null ? d.points : 0} 分 — 需要 ${d.need || 4} 分才算完成`];
       case 'streak': return r.category === 'journal' ? ['📔 日记连续奖励', `连续 ${d.days || ''} 天`] : (r.category === 'days40' ? ['🔥 连续奖励', `连续 ${d.days || ''} 天每天 40 分以上`] : ['🔥 Star Day 连续奖励', `连续 ${d.days || ''} 个 Star Day`]);
-      case 'reward': return [`🎁 奖励：${catLabel('reward', r.category)}`, [r.note, d.amount && d.unit ? `${d.amount} ${d.unit === 'km' ? '公里' : d.unit}` : ''].filter(Boolean).join(' · ')];
+      case 'reward': if (r.category === 'family') return ['🎁 家长加分', r.note || '']; return [`🎁 奖励：${catLabel('reward', r.category)}`, [r.note, d.amount && d.unit ? `${d.amount} ${d.unit === 'km' ? '公里' : d.unit}` : ''].filter(Boolean).join(' · ')];
       case 'deduct': if (r.category === 'family') return ['➖ 家长扣分', r.note || ''];
         return [`➖ 扣分：${catLabel('deduct', r.category)}`, r.note || ''];
       case 'redeem':
@@ -107,7 +107,7 @@
       case 'bonus': return ['🌟 Star Day bonus', d.need ? `${d.have} of ${d.apps} apps got 4+ points (needed ${d.need})` : 'Apps got 4+ points'];
       case 'penalty': return [`⚠️ App not done: ${appName(r.category)}`, `${d.points != null ? d.points : 0} points that day — needed ${d.need || 4} to count as done`];
       case 'streak': return r.category === 'journal' ? ['📔 Journal streak', `${(d.days || '')} days in a row`] : r.category === 'days40' ? ['🔥 Streak reward', `${(d.days || '')} days in a row with 40+ points`] : ['🔥 Star Day streak', `${(d.days || '')} Star Days in a row`];
-      case 'reward': return [`🎁 Reward: ${catLabel('reward', r.category)}`, [r.note, d.amount && d.unit ? `${d.amount} ${d.unit}` : ''].filter(Boolean).join(' · ')];
+      case 'reward': if (r.category === 'family') return ['🎁 Reward from parent', r.note || '']; return [`🎁 Reward: ${catLabel('reward', r.category)}`, [r.note, d.amount && d.unit ? `${d.amount} ${d.unit}` : ''].filter(Boolean).join(' · ')];
       case 'deduct': if (r.category === 'family') return ['➖ Points deducted by parent', r.note || ''];
         return [`➖ Deduction: ${catLabel('deduct', r.category)}`, r.note || ''];
       case 'redeem':
@@ -215,7 +215,7 @@
         mid.append(n); if (desc) mid.appendChild(mk('div', 'kxt-d', desc));
         const p = mk('div', 'kxt-p ' + (r.points < 0 ? 'neg' : 'pos'), signed(r.points));
         if (opt.onDelete && r.id && ['reward', 'deduct', 'redeem'].includes(r.kind) && r.category !== 'gametime' && (!opt.canDelete || opt.canDelete(r))) {
-          const x = mk('button', 'kxt-x', Z(lang) ? '撤销' : 'Undo'); x.type = 'button'; x.title = Z(lang) ? '删除这一条（扣错了）' : 'Remove this entry (made by mistake)';
+          const x = mk('button', 'kxt-x', Z(lang) ? '撤销' : 'Undo'); x.type = 'button'; x.title = Z(lang) ? '删除这一条（按错了）' : 'Remove this entry (made by mistake)';
           x.onclick = async () => { if (!confirm(Z(lang) ? `删除“${title}”（${signed(r.points)}）？` : `Remove “${title}” (${signed(r.points)})?`)) return; x.disabled = true; try { await opt.onDelete(r); draw(); } catch (e) { x.disabled = false; alert(Z(lang) ? '没有删除，请检查网络。' : 'Could not remove — check the connection.'); } };
           p.appendChild(x);
         }
