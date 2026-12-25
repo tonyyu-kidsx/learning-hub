@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.164532",
-    "released": "2026-12-25T16:45:32+08:00",
-    "notes": "Armour: four clear places, a Wear armour button and the C key"
+    "version": "20261225.165201",
+    "released": "2026-12-25T16:52:01+08:00",
+    "notes": "U places blocks; Settings; family characters; crafting by hand; 5 words for 10 minutes"
   }
 }
