@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.212342",
-    "released": "2026-12-25T21:23:42+08:00",
-    "notes": "The parent page shows which app each child has open now"
+    "version": "20261225.212552",
+    "released": "2026-12-25T21:25:52+08:00",
+    "notes": "Parent page: the lock area is much lower"
   }
 }
