@@ -28,6 +28,8 @@
       desc: 'One article a day: read it, then answer 8 questions', color: '#0F6E8C', only: ['jacobgao'] },
     { id: 'bible', name: 'Jacob Daily Bible', en: 'Pray · Read · 8 questions', emoji: '✝️', path: 'apps/bible/index.html',
       desc: 'One chapter a day, Genesis to Revelation: 3 minutes of prayer, read along, then 8 questions', color: '#7a4e1d', only: ['jacobgao'] },
+    { id: 'chess', name: 'Chess Journey', en: 'Lesson · puzzles · one game', emoji: '♞', path: 'apps/chess/index.html',
+      desc: 'A short lesson, eight puzzles and one game a day, chosen for your level · up to 10 points, never a deduction', color: '#24525e', only: ['jacobgao'] },
     { id: 'jbible', name: 'Daily Bible Studies', en: 'Pray · Story · 6 questions', emoji: '✝️', path: 'apps/jbible/index.html',
       desc: 'One Bible story a day in Primary 3–4 English: prayer, read along, then 6 questions', color: '#7b4fa3', only: ['joshuagao', 'clarisse', 'natalie'] },
     { id: 'gridteen', name: 'Gravity Grid', en: 'Falling blocks · 3 levels', emoji: '🧱', path: 'apps/blockdrop/index.html?g=teen',
@@ -257,7 +259,7 @@
     const seed = { kids: [
       { username: 'esther', display_name: 'Esther', chinese_name: '', pw: null, apps: ['vcall'], settings: { role: 'host' } },
       { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'beatleap', 'blockplanet', 'kmexam', 'kmgeo', 'joshcomp', 'engstar', 'jbible', 'journal', 'vcall'] },
-      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'beatleap', 'jg2', 'journal', 'focus', 'jwrite', 'vcall', 'jlibrary', 'blockplanet'] },
+      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'beatleap', 'jg2', 'journal', 'focus', 'jwrite', 'vcall', 'jlibrary', 'blockplanet', 'chess'] },
     ], sessions: {}, results: [], ledger: [], settled: {}, journal: [] };
     ls.set(DEMO, seed);
     return seed;
@@ -363,7 +365,7 @@
   /** The English app whose turn it is on a day (the same rule as the database: Monday to Friday in turn from 28 Dec 2026), or null. */
   function rotaApp(d) { if (d < '2026-12-28') return null; const e = parseDay(d); if (!(e.getDay() % 6)) return null; let n = 0; for (const x = parseDay('2026-12-28'); x < e; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) n++; return ['reading', 'joshcomp', 'engstar'][n % 3]; }
   const isOptional = (app, d = dayKey(), u) => { const p = planOf(app, d, u); return p ? !!p.optional : optionalRule(app, d, u); };
-  const optionalRule = (app, d = dayKey(), u) => app === 'vcall' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'beatleap' || app === 'blockplanet' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
+  const optionalRule = (app, d = dayKey(), u) => app === 'vcall' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'chess' || app === 'beatleap' || app === 'blockplanet' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
     || (app === 'kmexam' && d >= RULES.kmexam.from && !examDue(d)) || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
   const appNeed = (app, d = dayKey()) => app === 'jg2' && d >= SSP.from ? SSP.need : app === 'horrible' ? RULES.horrible.need : app === 'babastory' ? RULES.babastory.need : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
   const NO_LOSS = ['natalie'];   // only earns points: no nightly deduction (kids.settings.no_loss)
@@ -1148,6 +1150,7 @@
       case 'dropkid': case 'gridteen': return 4;
       case 'journal': return JOURNAL_PTS[u || ((KX.session() || {}).kid || {}).username] || 10;
       case 'vcall': case 'beatleap': case 'blockplanet': case 'minecraft': return 0;
+      case 'chess': return 10;   // lesson 3, puzzles 3, game 4
       case 'jlibrary': return 2;   // one section of up to 50 minutes
       case 'focus': return FOCUS_STEPS.reduce((t, s) => t + s.points, 0);
       case 'kmexam': return 15;      // a paper: round(score ÷ 10 × 1.5), raised by 50% on 24 Dec 2026

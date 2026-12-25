@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.233742",
-    "released": "2026-12-25T23:37:42+08:00",
-    "notes": "Calls: missed calls of the last 7 days are listed with a call-back button. April is in Joshua's call list only within 72 hours after calling."
+    "version": "20261225.234043",
+    "released": "2026-12-25T23:40:43+08:00",
+    "notes": "New for Jacob: Chess Journey. A level test, then every day a short lesson, eight puzzles and one game with a review, chosen for his level."
   }
 }
