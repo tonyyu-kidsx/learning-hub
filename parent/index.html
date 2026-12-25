@@ -201,7 +201,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 #games button{min-height:28px!important;height:28px;min-width:66px!important;padding:0 10px!important;border-radius:8px!important;font-size:12.5px!important;line-height:1!important}@media(pointer:coarse){#games button{min-height:34px!important;height:34px}}
 .herenow{margin-top:8px;font-size:13px;font-weight:700;color:#5b6478}.herenow:empty{display:none}.herenow.on{color:#0b6b4f}
 .prog .chips span.here{background:#0f7a5a!important;color:#fff!important;box-shadow:0 0 0 3px #a7ecd0}.prog .chips .hb{margin-left:7px;padding:1px 8px;border-radius:999px;background:#fff;color:#0b5c44;font-size:11px;white-space:nowrap}.prog .chips .hb::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#12b981;animation:hereP 1.4s ease-in-out infinite}@keyframes hereP{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.prog .chips .hb::before{animation:none}}
-.chips.optl{margin-top:10px}.chips.optl span:not(.lab){background:#fff4e0;color:#8a5a12}.chips.optl span.got{background:#ffe2ad;color:#6f4300}
+.er-ge{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:6px 18px;align-items:center;margin:8px 0 12px}.er-ge .er-c{grid-column:span 2}@media(max-width:560px){.er-ge{display:block}}.er-now{display:grid;gap:2px}.er-now b{font-size:44px;line-height:1.1}.er-now small{font-size:13px;color:#5b6478}.eread p{margin:6px 0;font-size:14px;line-height:1.65}.eread .er-h{font-size:17px;font-weight:700}.eread .er-t,.eread .note{color:#5b6478;font-size:13px}.er-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;font-size:14px;margin-top:8px}.er-g ul{margin:4px 0 0;padding-left:18px;line-height:1.6}.er-tip{background:#eef5ff;border-radius:10px;padding:9px 12px}.er-c{margin:14px 0 0}.er-c figcaption{font-size:13px;font-weight:700}.er-c svg{display:block;width:100%;max-width:560px;height:auto}.er-b{outline:none;cursor:pointer}.er-b:hover>rect,.er-b:focus-visible>rect{fill:#2a78d614}.er-say{font-size:13px;color:#5b6478;min-height:20px}.chips.optl{margin-top:10px}.chips.optl span:not(.lab){background:#fff4e0;color:#8a5a12}.chips.optl span.got{background:#ffe2ad;color:#6f4300}
 .comp{margin-top:6px;font-size:14px}.comp summary{cursor:pointer;font-weight:700;color:var(--blue);padding:6px 0}.comp p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 12px;line-height:1.55}
 .exl,.exadd{margin-top:16px}.exadd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#f6f8fc;border-radius:14px;padding:14px}.exadd h3{flex-basis:100%;margin:0}
 .exl h3{margin:14px 0 4px}.exr{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.exd{font-weight:700}.exd small{display:block;color:var(--red);font-weight:700}
@@ -213,6 +213,27 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .auth-card{grid-column:2;align-self:center;justify-self:start;width:min(400px,calc(100% - 48px))!important;margin:0 clamp(24px,7vw,96px)!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important;color:#12303f}
 .auth-card h2{font-size:clamp(28px,3vw,38px)!important;letter-spacing:-.02em;margin:0 0 8px!important}.auth-card input{border-radius:6px!important;border:1.5px solid #8fa3ad!important;height:52px!important}.auth-card{border-radius:0!important}.auth-card .btn.go{text-align:center;justify-content:center;background:#12303f;border-radius:6px;height:54px;width:100%;font-size:17px}
 @media (max-width:820px){.auth{grid-template-columns:1fr;background:#fff url(../icons/login-shelf.svg) center top/100% auto no-repeat!important;background-size:100% auto!important}.auth-card{grid-column:1;justify-self:center;margin:0!important;width:100%!important;max-width:none;align-self:end;padding:26px 22px 60px!important}}
+
+/* ---- compact layout: everything about one child on one screen ---- */
+.in,main{max-width:1360px}
+.top{padding:10px 20px 0;gap:18px}.who{flex:1;padding:0;display:flex;gap:8px;justify-content:center}.who button{padding:5px 12px 5px 6px;border-radius:12px;gap:9px;min-height:44px}.who .av{width:32px;height:32px;font-size:14px}.who .nm{font-size:15px}.who .sub{font-size:12.5px;white-space:nowrap}
+.sub2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 20px 0 10px}.tabs{margin:0;padding:0}.sub2 .bar{gap:8px;flex-wrap:nowrap}.sub2 .seg button{height:32px;padding:0 11px}.sub2 .bar input{height:40px}
+main{padding:14px 20px 40px;gap:12px}
+.alerts{margin-bottom:0}.gm{margin:0;gap:12px}
+.kid.cols{padding:0;border:0;background:none;box-shadow:none;gap:12px;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);align-items:start}
+.col{display:grid;gap:12px;align-content:start}
+.col>*,.col .fcs{margin:0;border-radius:14px}.col .fcs{padding:12px 16px;gap:8px}
+.col h3{color:var(--ink);font-size:15px}.col .prog{padding:12px 16px}.col .prog .chips{margin-top:5px}.dayp{margin-left:10px;color:var(--green);font-weight:700}.dayp.neg{color:var(--red)}
+.col .week{padding:12px 16px}.col .week h2{font-size:15px}.col .wk{height:128px;margin-top:6px}.col .bars{height:82px}
+.dsum{gap:8px}.col .res{padding-top:6px;gap:8px;grid-template-columns:62px minmax(0,1fr) auto}.col .res .t,.col .res .d{font-size:13px}.col .res .p{font-size:16px}.col .list{gap:6px;max-height:460px;overflow:auto}
+.wa summary{cursor:pointer;font-weight:700;font-size:15px}.wa[open] summary{margin-bottom:8px}.wa textarea{margin-bottom:8px}
+.eread .er-ge{grid-template-columns:auto minmax(0,1fr) minmax(0,1.1fr);gap:8px 20px;margin:0}.eread .er-ge .er-c{grid-column:auto;margin:0}.er-now{max-width:104px}.er-now b{font-size:40px}.er-now small{font-size:12.5px}.eread p{margin:0}.er-g{margin:0}.er-say{font-size:12.5px;line-height:1.4}
+.fcs-chart svg{max-height:170px}
+@media(max-width:1020px){.kid.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.top{flex-wrap:wrap;padding:10px 12px 0;gap:8px}.top-r{margin-left:auto}.who{order:3;flex-basis:100%;display:grid;grid-template-columns:1fr 1fr}.who .sub{display:block!important;font-size:12px}.sub2{flex-direction:column;align-items:stretch;gap:6px;padding:4px 12px 8px}.sub2 .bar input{width:132px;flex:none}.sub2 .seg{flex:1}.sub2 .seg button{flex:1;padding:0 6px}main{padding:10px 12px 32px}.eread .er-ge{display:grid;grid-template-columns:minmax(0,1fr)}.er-now{max-width:none}.col .prog{flex-direction:row;align-items:flex-start;gap:12px}.prog .ring{width:58px;height:58px}.prog .ring svg{width:58px;height:58px}.prog .ring b{font-size:14px}}
+.col .herenow:not(.on){display:none}
+.pts-grid .kid{align-content:start}.kid .rules{align-self:start}.pts-grid{gap:12px;align-items:start}.pts-grid .kid,#settings .kid,#journals .kid,#exams .kid{padding:16px;gap:12px}
+@media(max-width:760px){.col .prog{display:block}.col .prog .ring{float:left;margin:0 12px 4px 0}.col .prog .chips{clear:both}.col .prog .chips span{font-size:12px;padding:3px 8px}}
 </style>
 </head>
 <body>
@@ -234,12 +255,12 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 <header>
   <div class="top in">
     <div class="brand"><img src="../icons/favicon-64.png" alt=""><span>J&amp;J <b>Parents</b></span></div>
+    <div class="who" id="who" role="tablist" aria-label="Child"></div>
     <div class="top-r"><span class="status" id="status"></span>
       <button id="bRefresh" class="ic" title="Refresh" aria-label="Refresh">↻</button>
       <button id="bLogout" class="ghost" hidden>Log out</button></div>
   </div>
-  <div class="in">
-    <div class="who" id="who" role="tablist" aria-label="Child"></div>
+  <div class="in sub2">
     <nav class="tabs" aria-label="Sections">
       <button id="tResults" class="on" aria-pressed="true">Today</button>
       <button id="tPoints" aria-pressed="false">Points</button>
@@ -247,14 +268,14 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
       <button id="tExams" aria-pressed="false" hidden>Exam papers</button>
       <button id="tSettings" aria-pressed="false">Settings</button>
     </nav>
-  </div>
-</header>
-<main>
-  <section class="gm" id="games" aria-label="Games now" hidden></section>
   <div class="bar" id="dayBar">
     <div class="seg"><button id="bPrev" aria-label="Previous day">‹</button><button id="bToday" class="on">Today</button><button id="bYest">Yesterday</button><button id="bNext" aria-label="Next day">›</button></div>
     <input type="date" id="day" aria-label="Pick a day">
   </div>
+  </div>
+</header>
+<main>
+  <section class="gm" id="games" aria-label="Games now" hidden></section>
   <div id="alerts" class="alerts" aria-live="polite"></div>
   <section class="kids" id="settings" hidden></section>
   <section class="pts-grid" id="points" hidden></section>
@@ -530,6 +551,48 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
   /* ---------- Right-brain speed targets (common/speed.js): what the child sees today and from next Monday ---------- */
   const speedCache = {};
+  /* ---- English reading: the teacher's report of the day and the last 7 days ---- */
+  let readD = null, readAt = 0;
+  async function loadReading() { if (KX.LIVE && !KX.parentLoggedIn()) return; try { readD = await KX.parentReading(); readAt = Date.now(); document.querySelectorAll('.eread').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid), n = k && readingBlock(k); if (n) e.replaceWith(n); }); } catch (e) { /* asked again in a minute */ } }
+  setInterval(() => { if (!document.hidden && Date.now() - readAt > 55000) loadReading(); }, 60000);
+  const SKILL = { detail: '找细节', inference: '推断', vocabulary: '词义', main_idea: '主旨', purpose: '写作用意', cause: '因果', sequence: '顺序', written: '书面回答' };
+  function readingBlock(kid) {
+    if (!['jacobgao', 'joshuagao'].includes(kid.username)) return null;
+    const box = mk('section', 'fcs eread'), R = (readD || []).find(x => x.username === kid.username), young = kid.username === 'joshuagao'; box.dataset.kid = kid.username; box.lang = 'zh';
+    const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '📖 英文阅读表现'), mk('span', 'note', young ? 'Daily Reading' : 'Daily Comprehension')); box.append(hd);
+    let topRow = null;
+    if (R && (R.ge || []).length) {
+      const G = R.ge.filter(g => g.day <= day), z = G[G.length - 1];
+      if (z) {
+        const a = G[0], df = +(z.ge - a.ge).toFixed(1), top = mk('div', 'er-ge'), num = mk('div', 'er-now'); num.append(mk('small', '', '现在的 GE 水平'), mk('b', '', z.ge.toFixed(1)), mk('small', '', z.n < 3 ? `依据 ${z.n} 次阅读理解，还不够 3 次` : '依据最近 3 次阅读理解'));
+        const W = 420, H = 130, l = 34, pr = 34, t = 20, b = 24, v = G.map(g => g.ge), lo = Math.floor(Math.min(...v) - .5), hi = Math.ceil(Math.max(...v) + .5), T0 = Date.parse(a.day), T1 = Math.max(Date.parse(z.day), T0 + 864e5), x = g => l + 8 + (W - l - pr - 8) * (Date.parse(g.day) - T0) / (T1 - T0), y = n => t + (H - t - b) * (1 - (n - lo) / (hi - lo)), dm = d => `${+d.slice(8)}/${+d.slice(5, 7)}`, say = g => `${dm(g.day)}：GE ${g.ge.toFixed(1)}（文章 GE ${g.text}，第一次答对 ${g.pct}%）`;
+        const f = mk('figure', 'er-c'); f.style.margin = '0'; f.append(mk('figcaption', '', G.length < 2 ? 'GE 进步曲线' : `GE 进步曲线 · ${df > 0 ? `比 ${dm(a.day)} 高 ${df}` : df < 0 ? `比 ${dm(a.day)} 低 ${-df}` : `和 ${dm(a.day)} 一样`}`));
+        const p = mk('div'); p.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="GE 进步曲线">${[lo, (lo + hi) / 2, hi].map(n => `<line x1="${l}" x2="${W}" y1="${y(n)}" y2="${y(n)}" stroke="#e2e8f0"/><text x="${l - 6}" y="${y(n) + 4}" text-anchor="end" font-size="11" fill="#5b6478">${n}</text>`).join('')}<path d="${G.map((g, i) => `${i ? 'L' : 'M'}${x(g)} ${y(g.ge)}`).join('')}" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>${G.map((g, i) => `<g class="er-b" tabindex="0" data-i="${i}" aria-label="${say(g)}"><circle cx="${x(g)}" cy="${y(g.ge)}" r="${G.length > 40 ? 7 : 14}" fill="transparent"/><circle cx="${x(g)}" cy="${y(g.ge)}" r="4" fill="#2a78d6" stroke="#fff" stroke-width="2"/></g>`).join('')}<text x="${x(z) + 8}" y="${y(z.ge) + 4}" font-size="12" font-weight="700" fill="#1f2937">${z.ge.toFixed(1)}</text><text x="${x(a)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#5b6478">${dm(a.day)}</text>${G.length > 1 ? `<text x="${x(z)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#5b6478">${dm(z.day)}</text>` : ''}</svg>`;
+        const s = mk('div', 'er-say', '估算值：文章难度加上第一次答对的比例，不是正式考试成绩。'); s.setAttribute('role', 'status'); p.querySelectorAll('.er-b').forEach(e => ['pointerenter', 'focus', 'click'].forEach(k => e.addEventListener(k, () => { s.textContent = say(G[+e.dataset.i]); })));
+        f.append(p, s); top.append(num, f); box.append(top); topRow = top;
+      }
+    }
+    if (!R) { box.append(mk('p', 'note', readAt ? '还没有阅读记录。' : '正在读取…')); return box; }
+    const rep = (R.reports || []).find(r => r.day === day), wk = (R.week || []).find(w => w.day === day), isToday = day === KX.dayKey(), w = isToday ? '今天' : '这一天';
+    if (rep) {
+      box.append(mk('p', 'er-h', rep.headline), mk('p', 'er-t', `《${rep.title}》 · 下一篇文章的难度 GE ${rep.level}${rep.level > rep.from ? `（提高 ${(rep.level - rep.from).toFixed(1)}）` : rep.level < rep.from ? `（先降低 ${(rep.from - rep.level).toFixed(1)}）` : "（不变）"}`), mk('p', '', rep.summary));
+      const g = mk('div', 'er-g'), col = (t, a) => { const d = mk('div'); d.append(mk('b', '', t)); const u = mk('ul'); a.forEach(x => u.append(mk('li', '', x))); d.append(u); g.append(d); };
+      col(`做得好 · ${SKILL[rep.strong_skill] || ''}`, rep.strengths || []); col(`要加强 · ${SKILL[rep.weak_skill] || ''}`, rep.work_on || []); box.append(g);
+      if (rep.tip) { const p = mk('p', 'er-tip'); p.append(mk('b', '', '今天可以这样帮：'), document.createTextNode(rep.tip)); box.append(p); }
+    } else box.append(mk('p', 'note', wk && wk.total ? `${w}的题目已做完，AI 分析会在几分钟内出现。` : wk && wk.read ? `${w}只读了文章，还没做完理解题。做完后会有 AI 分析。` : `${w}还没有做英文阅读。`));
+    // the last 7 days: right at the first try
+    const D = R.week || [], names = '日一二三四五六', ch = mk('figure', 'er-c'), W = 420, H = 168, l = 34, b = 40, t = 22, bw = 24, pw = (W - l - 6) / 7, y = v => t + (H - t - b) * (1 - v / 100);
+    const pct = x => x.total ? Math.round(100 * x.right / x.total) : null, got = D.filter(x => x.total), avg = got.length ? Math.round(got.reduce((a, x) => a + pct(x), 0) / got.length) : null;
+    const says = x => x.total ? `第一次答对 ${x.right}/${x.total}（${pct(x)}%）${x.tries > 1 ? `，共做 ${x.tries} 轮` : ''}${x.minutes ? `，阅读 ${x.minutes} 分钟` : ''}` : x.read ? `读了文章${x.minutes ? ` ${x.minutes} 分钟` : ''}，没做完题` : '没有阅读';
+    ch.append(mk('figcaption', '', `最近 7 天：第一次就答对的比例${avg != null ? ` · 平均 ${avg}%` : ''} · 阅读 ${D.filter(x => x.read || x.total).length} 天`));
+    const pl = mk('div', 'er-p'); pl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="最近 7 天阅读">${[0, 50, 100].map(v => `<line x1="${l}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e2e8f0"/><text x="${l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5b6478">${v}%</text>`).join('')}${D.map((x, i) => {
+      const cx = l + pw * i + pw / 2, p = pct(x), dt = new Date(x.day + 'T12:00'), top = y(p || 0), h = y(0) - top, r = Math.min(4, h);
+      return `<g class="er-b" tabindex="0" data-i="${i}" aria-label="${x.day}：${says(x)}"><rect x="${cx - pw / 2}" y="0" width="${pw}" height="${H}" fill="transparent"/>${p != null ? `${p ? `<path d="M${cx - bw / 2} ${y(0)}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}z" fill="#2a78d6"/>` : ''}<text x="${cx}" y="${top - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2937">${p}%</text>` : `<text x="${cx}" y="${y(0) - 7}" text-anchor="middle" font-size="11" fill="#5b6478">${x.read ? '只读' : '未读'}</text>`}<text x="${cx}" y="${H - 22}" text-anchor="middle" font-size="12" font-weight="${x.day === day ? 700 : 400}" fill="#1f2937">周${names[dt.getDay()]}</text><text x="${cx}" y="${H - 7}" text-anchor="middle" font-size="11" fill="#5b6478">${dt.getDate()}/${dt.getMonth() + 1}</text></g>`; }).join('')}</svg>`;
+    const tip = mk('div', 'er-say'); tip.setAttribute('role', 'status'); const say = i => { const x = D[i]; tip.textContent = `${x.day.slice(5).replace('-', '/')} ${x.title ? `《${x.title}》 ` : ''}${says(x)}`; };
+    pl.querySelectorAll('.er-b').forEach(e => { ['pointerenter', 'focus', 'click'].forEach(v => e.addEventListener(v, () => say(+e.dataset.i))); });
+    ch.append(pl, tip); tip.textContent = '点一根柱子看那天的详情。'; (topRow || box).append(ch); if (rep && rep.week) box.append(mk('p', 'er-w', rep.week));
+    return box;
+  }
   function speedBlock(kid) {
     const app = (kid.apps || []).includes('rbteen') ? 'rbteen' : (kid.apps || []).includes('rightbrain') && kid.username === 'joshuagao' ? 'rightbrain' : null; if (!app || day !== KX.dayKey()) return null;
     const box = mk('div', 'fcs'), hd = mk('div', 'fcs-h'), g = mk('div', 'fcs-grid'), ck = kid.username;
@@ -613,6 +676,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     return w;
   }
 
+  const weekEl = $('#weekSec'); let waOpen = false;
   function render() {
     paintWho(); renderAlerts();
     const box = $('#kids'); box.innerHTML = '';
@@ -627,10 +691,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const a = mk('div'); const ab = mk('b', '', String(pts)); ab.style.color = COLORS[ki % 4]; a.appendChild(ab); a.appendChild(mk('small', '', `Points · ${pretty(day)}`));
       const tot = data.totals[kid.username] || 0; const t = mk('div'); const tb = mk('b', '', String(tot)); tb.style.color = tot < 0 ? 'var(--red)' : 'var(--ink)'; t.appendChild(tb); t.appendChild(mk('small', '', 'Total'));
       big.append(a, t); h.append(nm, big); c.appendChild(h);
-      c.appendChild(progressBlock(kid, rows));
-      const sumB = day === KX.dayKey() && summaryBlock(kid); if (sumB) c.appendChild(sumB);
-      const sp = speedBlock(kid); if (sp) c.appendChild(sp);
-      if ((kid.apps || []).includes('focus')) c.appendChild(focusBlock(kid, rows));
+      const A = mk('div', 'col'), B = mk('div', 'col'); c.classList.add('cols'); h.remove(); c.append(A, B);
+      const pg = progressBlock(kid, rows); pg.querySelector('.pt').append(mk('span', 'dayp' + (pts < 0 ? ' neg' : ''), `${pts > 0 ? '+' : ''}${pts} points`)); A.appendChild(pg);
+      const sumB = day === KX.dayKey() && summaryBlock(kid); if (sumB) B.appendChild(sumB);
+      const er = readingBlock(kid); if (er) A.appendChild(er);
+      const sp = speedBlock(kid); if (sp) setTimeout(() => B.appendChild(sp));
+      if ((kid.apps || []).includes('focus')) A.appendChild(focusBlock(kid, rows));
 
       // results
       const rl = mk('div'); rl.appendChild(mk('h3', '', `Practice on ${pretty(day)}`));
@@ -655,10 +721,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         }
         list.appendChild(row);
       });
-      rl.appendChild(list); c.appendChild(rl);
+      rl.className = 'fcs'; rl.appendChild(list); B.append(rl, weekEl);
 
       // WhatsApp
-      const wa = mk('div', 'wa'); wa.appendChild(mk('h3', '', 'WhatsApp message'));
+      const wa = mk('details', 'wa fcs'); wa.appendChild(mk('summary', '', '💬 WhatsApp message')); wa.open = waOpen; wa.ontoggle = () => { waOpen = wa.open; };
       const ta = mk('textarea'); ta.value = summary(kid, rows, led, data.totals[kid.username] || 0, (data.status || {})[kid.username]); ta.setAttribute('aria-label', `WhatsApp message for ${kid.display_name}`);
       const btns = mk('div', 'btns');
       const copy = mk('button', 'btn', 'Copy');
@@ -666,7 +732,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const go = mk('a', 'btn wa-go', 'Open WhatsApp'); go.target = '_blank'; go.rel = 'noopener';
       const setHref = () => { go.href = 'https://wa.me/?text=' + encodeURIComponent(ta.value); };
       ta.oninput = setHref; setHref();
-      btns.append(go, copy); wa.append(ta, btns); c.appendChild(wa);
+      btns.append(go, copy); wa.append(ta, btns); B.appendChild(wa);
       box.appendChild(c);
     });
 
@@ -983,7 +1049,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (!data) {
       try { const c = JSON.parse(localStorage.getItem(OVC) || 'null'); if (c && c.from === from && c.to === to && c.data) { data = c.data; render(); } } catch (e) { /* bad cache */ }
     }
-    loadGames(); status(data ? 'Updating…' : 'Loading…');
+    loadGames(); if (Date.now() - readAt > 20000) loadReading(); status(data ? 'Updating…' : 'Loading…');
     try {
       const fresh = await KX.parentOverview(from, to);
       if (n !== loadN) return;                 // a newer request (another day picked) is on its way

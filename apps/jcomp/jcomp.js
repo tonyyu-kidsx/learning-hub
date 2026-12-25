@@ -131,12 +131,12 @@
   async function openLesson(date, step) {
     if (!open(date)) return;
     let L;
-    try { L = await loadLesson(date); } catch (e) { alert('Sorry, this article could not be opened.'); return; }
+    try { L = await KXQuiz.pack('jcomp', date, prog(date), save) || await loadLesson(date); } catch (e) { alert('Sorry, this article could not be opened.'); return; }
     stopEverything();
     cur = { L, step: step || (STEPS.find(s => !done(date, s.id)) || { id: 'comp' }).id };
     $('#home').hidden = true; $('#lesson').hidden = false;
     $('#lTitle').textContent = L.title;
-    $('#lMeta').textContent = `${pretty(L.date, true)} · ${icon(L.category)} ${L.category} · ${L.words} words`;
+    $('#lMeta').textContent = `${pretty(L.date, true)} · ${icon(L.category)} ${L.category} · ${L.words} words${L.level ? ` · GE ${L.level.toFixed(1)}` : ''}`;
     renderStep();
   }
   const unlocked = (date, i) => STEPS.slice(0, i).every(s => done(date, s.id));
@@ -281,11 +281,18 @@
 
   /* ================= step 1: read ================= */
   const openOpts = L => ({ passage: L.paragraphs.join('\n\n'), title: L.title, level: `Secondary school (age 15-16, Singapore), ${L.category || ''} article`, count: 4 });
+  /** The prepared lesson brings its own written questions; for a library lesson the AI writes them. */
+  async function writtenFor(p, L) {
+    if (!(L.made && L.open && L.open.length)) return KXQuiz.openFor(p, save, openOpts(L));
+    if (!(await KX.aiReady())) return [];
+    p.openQs = L.open.map(o => Object.assign({}, o, { ai: true })); save(); return p.openQs;
+  }
   function stepRead(box, L) {
-    if (!prog(L.date).quiz && !done(L.date, 'comp')) KXQuiz.openFor(prog(L.date), save, openOpts(L));   // written questions get ready while he reads
+    if (!prog(L.date).quiz && !done(L.date, 'comp') && !L.made) KXQuiz.openFor(prog(L.date), save, openOpts(L));   // written questions get ready while he reads
     const minSec = Math.round(L.words / WPM_MAX * 60);
     box.appendChild(mk('p', 'muted', 'Read the whole article carefully. Words with dots may be new — point at them to see a picture and a simple explanation. When you have finished, press the button at the end.'));
     const art = article(L, true); attachPopups(art, L.glossary); box.appendChild(art);
+    if (L.why) box.appendChild(mk('p', 'note', `💡 Why it matters: ${L.why}`));
     const end = mk('div', 'readend');
     box.appendChild(end);
     if (done(L.date, 'read')) {
@@ -323,7 +330,7 @@
     // 2 multiple-choice ones: 6 + 2 = 8. If the AI is not available, all 8 are multiple choice.
     const text = { title: L.title, level: `Secondary school (age 15-16, Singapore), ${L.category || ''} article`, passage: L.paragraphs.join('\n\n') };
     const wait = mk('p', 'muted', '⏳ Getting your questions ready…'); qbox.appendChild(wait);
-    const open = p.quiz || done(L.date, 'comp') ? (p.openQs || []) : await KXQuiz.openFor(p, save, openOpts(L));
+    const open = p.quiz || done(L.date, 'comp') ? (p.openQs || []) : await writtenFor(p, L);
     wait.remove();
     const nOpen = Math.min(2, open.length);
     if (!done(L.date, 'comp')) intro.textContent = `Answer 8 questions${nOpen ? ' — 6 to choose and 2 to write a short answer (key words are fine; the AI checks the meaning)' : ''}. Press “Check ✓” on each one to see at once if it is right. When all are checked: each wrong choice question gives you 2 new ones${nOpen ? ', each wrong written question 1 new one' : ''}, until all are right.`;

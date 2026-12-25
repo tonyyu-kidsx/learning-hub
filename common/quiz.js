@@ -75,7 +75,8 @@
     function useCount(kind) { const u = {}; ((st.quiz && st.quiz.used && st.quiz.used[kind]) || []).forEach(k => { u[k] = (u[k] || 0) + 1; }); return u; }
     function pickFrom(poolKeys, n, exclude, kind) {
       const u = useCount(kind);
-      return shuffle(poolKeys.filter(k => !exclude.includes(k))).sort((a, b) => (u[a] || 0) - (u[b] || 0)).slice(0, n);
+      const long = k => { const m = kind === 'm' && mcqAt(k); return m && m.options.every((o, i) => i === m.answer || o.length < m.options[m.answer].length) ? 1 : 0; };   // the longest option should not give the answer away
+      return shuffle(poolKeys.filter(k => !exclude.includes(k))).sort((a, b) => (u[a] || 0) - (u[b] || 0) || long(a) - long(b)).slice(0, n);
     }
     async function moreMcqs(n) {   // ask the AI for new multiple-choice questions about the same text
       if (!n || !opt.text || !window.KX || !KX.ai) return [];
@@ -335,5 +336,21 @@
       return qs;
     } catch (e) { return []; }
   }
-  window.KXQuiz = { mount, openFor, backfill };
+  /** The lesson the reading teacher prepared for this child (function reading-coach), or null: then the library lesson is used.
+   *  A lesson that was started keeps its own version, on every later visit. */
+  async function pack(app, date, st, save) {
+    if (!window.KX || !KX.readingPack || date < '2026-12-26' || st.src === 'lib') return null;
+    const K = KX.key(app + '-packs'), box = KX.ls.get(K, {}); if (box[date]) return box[date];
+    let err = null;
+    for (let i = 0; i < 2; i++) {
+      try {
+        const d = await Promise.race([KX.readingPack(app, date), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 7000))]);
+        if (d && Array.isArray(d.paragraphs) && Array.isArray(d.mcq) && d.mcq.length) { box[date] = d; Object.keys(box).sort().slice(0, -6).forEach(k => delete box[k]); KX.ls.set(K, box); st.src = 'ai'; save(); return d; }
+        err = null; break;
+      } catch (e) { err = e; }
+    }
+    if (st.src === 'ai') throw err || new Error('lesson');
+    st.src = 'lib'; save(); return null;
+  }
+  window.KXQuiz = { mount, openFor, backfill, pack };
 })();
