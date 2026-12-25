@@ -519,7 +519,7 @@
       library_week() { return demo.library_db(); }, library_done(a) { return demo.library_db(a); },
       parent_reading() {
         const back = n => { const d = new Date(dayKey() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
-        return [['jacobgao', 'jcomp', 9.2, 8, [8, null, 7, 6, 0, 7, 7]], ['joshuagao', 'reading', 4.2, 6, [6, 4, null, 1, 3, 5, null]]].map(([username, app, text, total, r]) => ({ username, app, library: app === 'jcomp' ? demo.library_db() : null,
+        return [['jacobgao', 'jcomp', 9.2, 8, [8, null, 7, 6, 0, 7, 7]], ['joshuagao', 'reading', 4.2, 6, [6, 4, null, 1, 3, 5, null]]].map(([username, app, text, total, r]) => ({ username, app, library: app === 'jcomp' ? demo.library_db() : null, chess: app === 'jcomp' ? [5, 5, 5.1, 5.3, 5.2, 5.4, 5.6].map((g, i) => ({ day: back(12 - 2 * i), g, steps: 3, ok: 6, n: 8, game: 'won' })) : null,
           week: r.map((right, i) => ({ day: back(6 - i), read: right != null, right, total: right == null ? null : total, tries: 2, minutes: 6.5, title: 'Sample lesson' })),
           ge: r.map((v, i) => v != null ? { day: back(6 - i), ge: +(text + Math.max(-1.5, (100 * v / total - 75) / 25)).toFixed(1), n: Math.min(3, i + 1), text, pct: Math.round(100 * v / total) } : null).filter(Boolean),
           reports: [{ day: back(0), lesson: back(0), title: 'Sample lesson', headline: '示例：主旨抓得准，推断要多练', summary: '这是演示数据。孩子读完了文章，第一次就答对了大部分题目。', strengths: ['能说出文章的主旨。'], work_on: ['推断题要回到原文找依据。'], week: '这是演示数据：7 天里读了 5 天。', tip: '请孩子用自己的话讲讲文章里最有意思的一件事。', strong_skill: 'main_idea', weak_skill: 'inference', from: text, level: +(text + .1).toFixed(1) }] }));

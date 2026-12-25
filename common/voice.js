@@ -54,7 +54,7 @@ window.KXVoice = (function () {
   const BASE = window.KX_VOICE_BASE || 'https://tonyyu-kidsx.github.io/learning-hub-audio3/v/', app = (location.pathname.match(/\/apps\/([^/]+)\//) || [])[1];
   if (!app) return;
   const old = { speak: KXVoice.speak, stop: KXVoice.stop }, oldEvents = Object.getOwnPropertyDescriptor(KXVoice, 'wordEvents').get;
-  const MORE = window.KX_VOICE_MORE || 'https://tonyyu-kidsx.github.io/learning-hub-horrible1/v/', MORE_APPS = ['bible', 'focus', 'blockplanet'], more = {};   // the first site is full: newer clips are on this one (content-tools/voice/put2.py)
+  const MORE = window.KX_VOICE_MORE || 'https://tonyyu-kidsx.github.io/learning-hub-horrible1/v/', MORE_APPS = ['bible', 'focus', 'blockplanet', 'chess'], more = {};   // the first site is full: newer clips are on this one (content-tools/voice/put2.py)
   let list = null, el = null, seq = 0, raf = 0, clip = false;
   const get = base => fetch(`${base}list/${app}.json?d=${Math.floor(Date.now() / 36e5)}`).then(r => (r.ok ? r.json() : null)).catch(() => null);
   const ready = Promise.all([get(BASE), MORE_APPS.includes(app) ? get(MORE) : null]).then(([a, b]) => { list = { ...(b || {}), ...(a || {}) }; Object.keys(b || {}).forEach(i => { if (!a || !a[i]) more[i] = 1; }); });
