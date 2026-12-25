@@ -62,7 +62,7 @@
   const oneMin = r => { const a = Number((r.detail || {}).amount); return a > 0 && Math.ceil(a) === Math.abs(r.points); };   // how this record was charged (older ones: 2 minutes a point)
   const screenMin = x => x.kind === 'redeem' && x.category === 'screen' ? Number((x.detail || {}).amount) || Math.abs(x.points) * 2 : 0;
 
-  const CAT_ZH = { exam: '考试成绩好', mustdo: '每日必做清单', competition: '比赛成绩好', selflearn: '主动学习新东西', chores: '做家务',
+  const CAT_ZH = { drive: '爸爸接送', exam: '考试成绩好', mustdo: '每日必做清单', competition: '比赛成绩好', selflearn: '主动学习新东西', chores: '做家务',
     piano: '练琴', reading: '读书', rubik: '魔方', mumclass: '跟妈妈上课', cycling: '骑自行车', other: '其他',
     rude: '行为不当（如没礼貌、对爸爸妈妈不尊重）', phone: '没按时交手机', absent: '上课或训练缺勤' };
   const APP_ZH = { jbible: '每日圣经学习', engstar: '每日英文之星', jwrite: '雅格英文写作', pinyin: '拼音练习', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', reading: '英文阅读', cnreading: '孔明一二年级每日一读',
@@ -89,7 +89,7 @@
       case 'streak': return r.category === 'journal' ? ['📔 日记连续奖励', `连续 ${d.days || ''} 天`] : (r.category === 'days40' ? ['🔥 连续奖励', `连续 ${d.days || ''} 天每天 40 分以上`] : ['🔥 Star Day 连续奖励', `连续 ${d.days || ''} 个 Star Day`]);
       case 'reward': if (r.category === 'family') return ['🎁 家长加分', r.note || '']; return [`🎁 奖励：${catLabel('reward', r.category)}`, [r.note, d.amount && d.unit ? `${d.amount} ${d.unit === 'km' ? '公里' : d.unit}` : ''].filter(Boolean).join(' · ')];
       case 'deduct': if (r.category === 'family') return ['➖ 家长扣分', r.note || ''];
-        return [`➖ 扣分：${catLabel('deduct', r.category)}`, r.note || ''];
+        return [`➖ 扣分：${catLabel('deduct', r.category)}`, [d.unit === 'trips' ? `单程 ${d.amount} 次` : '', r.note].filter(Boolean).join(' · ')];
       case 'redeem':
         if (r.category === 'gametime') return [`🎮 游戏时间：${mins(d.amount || Math.abs(r.points))}`, `1 分 = 1 分钟 · ${appName(d.app || 'beatleap')}`];
         if (r.category === 'screen') return [`📱 屏幕时间：${mins(d.amount || Math.abs(r.points) * 2)}`, [oneMin(r) ? '1 分钟 = 1 分' : '2 分钟 = 1 分', r.note].filter(Boolean).join(' · ')];
@@ -109,7 +109,7 @@
       case 'streak': return r.category === 'journal' ? ['📔 Journal streak', `${(d.days || '')} days in a row`] : r.category === 'days40' ? ['🔥 Streak reward', `${(d.days || '')} days in a row with 40+ points`] : ['🔥 Star Day streak', `${(d.days || '')} Star Days in a row`];
       case 'reward': if (r.category === 'family') return ['🎁 Reward from parent', r.note || '']; return [`🎁 Reward: ${catLabel('reward', r.category)}`, [r.note, d.amount && d.unit ? `${d.amount} ${d.unit}` : ''].filter(Boolean).join(' · ')];
       case 'deduct': if (r.category === 'family') return ['➖ Points deducted by parent', r.note || ''];
-        return [`➖ Deduction: ${catLabel('deduct', r.category)}`, r.note || ''];
+        return [`➖ Deduction: ${catLabel('deduct', r.category)}`, [d.unit === 'trips' ? `${d.amount} one-way trip${d.amount === 1 ? '' : 's'}` : '', r.note].filter(Boolean).join(' · ')];
       case 'redeem':
         if (r.category === 'gametime') return [`🎮 Game time: ${mins(d.amount || Math.abs(r.points))}`, `1 point = 1 minute · ${appName(d.app || 'beatleap')}`];
         if (r.category === 'screen') return [`📱 Screen time used: ${d.amount ? mins(d.amount) : `${Math.abs(r.points) * 2} min`}`,

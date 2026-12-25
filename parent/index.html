@@ -773,21 +773,21 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const KL = { redeem: 'Redeem', reward: 'Reward +', deduct: 'Deduct −' };   // Redeem → Screen time preselected (used most)
       // rewards given most often to each child come first; the first one is preselected
       const FIRST = { joshuagao: ['rubik'], jacobgao: ['mumclass', 'cycling'] }[kid.username] || [];
-      const catsFor = k => { const L = KX.ADJUST[k]; if (k !== 'reward') return L; const top = FIRST.map(id => L.find(x => x.id === id)).filter(Boolean); return [...top, ...L.filter(x => !top.includes(x))]; };
+      const catsFor = k => { const L = KX.ADJUST[k].filter(x => !x.only || x.only.includes(kid.username)); if (k !== 'reward') return L; const top = FIRST.map(id => L.find(x => x.id === id)).filter(Boolean); return [...top, ...L.filter(x => !top.includes(x))]; };
       let kind = 'redeem', cat = catsFor('redeem')[0];
-      const pointsOf = () => { const v = parseFloat(amt.value); if (!(v > 0)) return 0; return cat.per ? Math.ceil(v * cat.per) : Math.round(v); };
+      const pointsOf = () => { const v = parseFloat(amt.value); if (!(v > 0) || (cat.unit === 'trips' && v % 1)) return 0; return cat.per ? Math.ceil(v * cat.per) : Math.round(v); };
       function paintForm() {
         kinds.replaceChildren(); cats.replaceChildren();
         Object.keys(KL).forEach(k => { const b = mk('button', k + (k === kind ? ' on' : ''), KL[k]); b.type = 'button'; b.setAttribute('aria-pressed', String(k === kind)); b.onclick = () => { kind = k; cat = catsFor(k)[0]; amt.value = ''; paintForm(); }; kinds.appendChild(b); });
-        catsFor(kind).forEach(x => { const b = mk('button', x === cat ? 'on' : '', x.label); b.type = 'button'; b.setAttribute('aria-pressed', String(x === cat)); b.onclick = () => { cat = x; amt.value = ''; paintForm(); }; cats.appendChild(b); });
-        amtT.textContent = cat.unit === '$' ? 'Dollars ($)' : cat.unit === 'km' ? 'Kilometres' : cat.unit === 'minutes' ? 'Minutes' : 'Points';
-        amt.placeholder = cat.unit === '$' ? 'e.g. 5' : cat.unit === 'km' ? 'e.g. 3' : cat.unit === 'minutes' ? 'e.g. 30' : 'e.g. 20';
+        catsFor(kind).forEach(x => { const b = mk('button', x === cat ? 'on' : '', x.label); b.type = 'button'; b.setAttribute('aria-pressed', String(x === cat)); b.onclick = () => { cat = x; amt.value = x.unit === 'trips' ? '1' : ''; paintForm(); }; cats.appendChild(b); });
+        amtT.textContent = cat.unit === '$' ? 'Dollars ($)' : cat.unit === 'trips' ? 'One-way trips' : cat.unit === 'km' ? 'Kilometres' : cat.unit === 'minutes' ? 'Minutes' : 'Points';
+        amt.placeholder = cat.unit === '$' ? 'e.g. 5' : cat.unit === 'trips' ? 'e.g. 1' : cat.unit === 'km' ? 'e.g. 3' : cat.unit === 'minutes' ? 'e.g. 30' : 'e.g. 20';
         paintPrev();
       }
       function paintPrev() {
         const p = pointsOf(); const sign = kind === 'reward' ? 1 : -1;
         prev.className = 'adj-prev ' + (p ? (sign > 0 ? 'pos' : 'neg') : '');
-        prev.textContent = p ? `${sign > 0 ? '+' : '−'}${p} points` + (cat.unit === '$' ? ` for $${amt.value}` : cat.unit === 'km' ? ` for ${amt.value} km` : cat.unit === 'minutes' ? ` for ${amt.value} min` : '') : 'Enter an amount';
+        prev.textContent = p ? `${sign > 0 ? '+' : '−'}${p} points` + (cat.unit === '$' ? ` for $${amt.value}` : cat.unit === 'trips' ? ` for ${+amt.value} one-way trip${+amt.value === 1 ? '' : 's'}` : cat.unit === 'km' ? ` for ${amt.value} km` : cat.unit === 'minutes' ? ` for ${amt.value} min` : '') : 'Enter an amount';
         save.disabled = !p;
       }
       amt.oninput = paintPrev;

@@ -121,6 +121,7 @@
       '🎈 Free apps, never a deduction and not part of the Star Day count: Geometry Dash and Minecraft (they cost 1 point a minute), Horrible Science (+6 a chapter), Jacob Library (+2 a section), 爸爸讲故事 (Jacob), Videocall/Chat and the falling-block games.',
       '🌙 爸爸讲故事: each new story heard to the end +1, all 4 questions right +4. Joshua: at least one new story every day, or −2 (from 25 December). Jacob: a bonus app, never a deduction.',
       '🎁 Mum and Dad can add reward points or take points away.',
+      '🚗 Daddy\'s Drive 爸爸接送 (Jacob): each one-way trip costs 30 points.',
       '💵 Spend points: 10 points = $1 · 1 point = 1 minute of screen time (from 25 December).',
       '🕛 Every night at 23:59:59 (Singapore time) the day is counted: −3 (Joshua) / −2 (Jacob) for each app under 4 points (Jacob: Comprehension −10, Focus −15, SSP −15 or −30, English Writing −15 on its days), Star Day bonus and streak rewards. Your total can go below zero.',
     ],
@@ -142,7 +143,8 @@
     ],
     deduct: [
       { id: 'rude', label: 'Misbehaviour (e.g. no manners, rude to Dad or Mum)' }, { id: 'phone', label: 'Phone not handed in on time' },
-      { id: 'absent', label: 'Missed a class or training' }, { id: 'other', label: 'Other' },
+      { id: 'absent', label: 'Missed a class or training' },
+      { id: 'drive', label: "Daddy's Drive 爸爸接送 (one way = 30 points)", unit: 'trips', per: 30, only: ['jacobgao'] }, { id: 'other', label: 'Other' },
     ],
     redeem: [
       { id: 'screen', label: 'Screen time (1 minute = 1 point)', unit: 'minutes', per: 1 },   // first = preselected (used most)
