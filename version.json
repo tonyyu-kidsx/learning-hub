@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.105705",
-    "released": "2026-12-25T10:57:05+08:00",
-    "notes": "Beat Leap: a new jump-to-the-beat game. 1 point = 1 minute of play time"
+    "version": "20261225.110203",
+    "released": "2026-12-25T11:02:03+08:00",
+    "notes": "The jumping game is now called Geometry Dash. Jacob's Bible: Genesis 5 on 26 December"
   }
 }

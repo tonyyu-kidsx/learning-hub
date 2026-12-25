@@ -1,5 +1,5 @@
 'use strict';
-/* Beat Leap: everything that is drawn. All shapes are our own and are drawn with canvas; nothing is loaded. */
+/* Geometry Dash: everything that is drawn. All shapes are our own and are drawn with canvas; nothing is loaded. */
 window.BLDraw = (function () {
   const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
   const PAL = ['#7dff4d', '#22d3ff', '#ffd93d', '#ff5fa8', '#ff8a2a', '#b98cff', '#ff4d4d', '#ffffff', '#3b82ff', '#19e3b1', '#c9d2e3', '#20264d'];

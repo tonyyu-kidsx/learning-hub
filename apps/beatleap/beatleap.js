@@ -1,5 +1,5 @@
 'use strict';
-/* Beat Leap — a rhythm jumping game for 雅格 and 孔明: 5 original levels, each with its own music.
+/* Geometry Dash — a rhythm jumping game for 雅格 and 孔明: 5 original levels, each with its own music.
  * Playing time is unlocked with the child's own points: 1 point = 1 minute (server: game_time_*). Only time inside a running level counts;
  * menus and pauses are free. Never a deduction, no points to win. Progress: this device + quiz_progress (app 'beatleap', lesson 'save').
  * Tests, demo mode only: ?robot plays by itself, ?mute makes no sound. */
@@ -67,7 +67,7 @@
     const L = run.L, first = !run.practice && !cleared(L.id); run.state = 'won'; run.winT = 0; sfx('won'); view.flash(.4);
     if (run.practice) P.prac[L.id] = 100; else { P.best[L.id] = 100; P.stars[L.id] = (P.stars[L.id] || 0) | run.s.coins; }
     if (!ROBOT) save(true); pay();
-    if (first && !ROBOT) KX.submit(APP, { once: `clear:${L.id}`, points: 0, correct: bits(run.s.coins), total: 3, detail: { game: 'Beat Leap', summary: `Cleared level ${L.id}: ${L.name} · ${P.att[L.id]} ${P.att[L.id] === 1 ? 'try' : 'tries'}` } });
+    if (first && !ROBOT) KX.submit(APP, { once: `clear:${L.id}`, points: 0, correct: bits(run.s.coins), total: 3, detail: { game: 'Geometry Dash', summary: `Cleared level ${L.id}: ${L.name} · ${P.att[L.id]} ${P.att[L.id] === 1 ? 'try' : 'tries'}` } });
   }
   /** A fair place to start again: at least 3.4 blocks (a third of a second or more) before anything must be pressed. */
   function fair(s) { if ((s.mode === 'cube' || s.mode === 'ball') && !s.ground) return false; const q = S.clone(s), b = S.bot(run.L), fly = s.mode === 'ship' || s.mode === 'wave'; q.buf = false; for (let i = 0; i < 3.4 / S.DS; i++) { S.step(run.L, q, fly ? b(q) : false); if (q.dead) return false; } return true; }

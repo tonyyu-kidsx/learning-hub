@@ -1,5 +1,5 @@
 'use strict';
-/* Beat Leap: the five levels. Each is written along its own music (46 bars): a section is [way of moving, beats, notes].
+/* Geometry Dash: the five levels. Each is written along its own music (46 bars): a section is [way of moving, beats, notes].
  * Cube notes, with their length in beats — . rest 1 · s one spike 1 · d two spikes 1 · k step up, spike, down 3 · u stairs 5 · p pillars 5 · o ring over
  * spikes 2 · m two rings 3 · j spring over a tower 2 · J spring to a high road 5 · n low roof (do not jump) 2 · G upside down 7 · * star 1 · + star over a ring 2
  * Rocket notes: where the opening is, every 2 beats (0-9; a c after it = a star). Ball: x change side, - stay, one a beat. Dart: u up, d down, one every half beat (turned round at the edge). */

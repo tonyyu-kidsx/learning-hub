@@ -32,7 +32,7 @@
       desc: 'One Bible story a day in Primary 3–4 English: prayer, read along, then 6 questions', color: '#7b4fa3', only: ['joshuagao', 'clarisse'] },
     { id: 'gridteen', name: 'Gravity Grid', en: 'Falling blocks · 3 levels', emoji: '🧱', path: 'apps/blockdrop/index.html?g=teen',
       desc: '3 levels × 3 minutes, faster each time · beat all 3 for 10 points', color: '#3b2f8f', only: ['jacobgao'] },
-    { id: 'beatleap', name: 'Beat Leap', en: 'Jump to the beat · 5 levels', emoji: '🟩', path: 'apps/beatleap/index.html',
+    { id: 'beatleap', name: 'Geometry Dash', en: 'Jump to the beat · 5 levels', emoji: '🟩', path: 'apps/beatleap/index.html',
       desc: 'Jump, fly and roll to the music. Unlock play time with your points: 1 point = 1 minute', color: '#5a2fd6', only: ['joshuagao', 'jacobgao'] },
     { id: 'dropkid', name: 'Rainbow Block Drop', en: 'Falling blocks · 3 levels', emoji: '🌈', path: 'apps/blockdrop/index.html?g=kid',
       desc: '3 levels × 3 minutes · beat all 3 for 10 points', color: '#e0457f', only: ['joshuagao'] },
@@ -678,7 +678,7 @@
     quizReview: async (app, lesson) => { const s = KX.session(); return s ? call('quiz_review_get', { p_token: s.token, p_app: app, p_lesson: lesson }) : null; },
     // a quiz still being answered, so it opens the same on every computer and app (table quiz_progress)
     quizProgressSave: async (app, lesson, data) => { const s = KX.session(); return s ? call('quiz_progress_save', { p_token: s.token, p_app: app, p_lesson: lesson, p_data: data }) : false; },
-    /** Beat Leap: playing time bought with points, 1 point = 1 minute. get / buy(minutes, key: the same key is never charged twice) / use(seconds) → { secs, total } */
+    /** Geometry Dash: playing time bought with points, 1 point = 1 minute. get / buy(minutes, key: the same key is never charged twice) / use(seconds) → { secs, total } */
     gameTime: {
       get: async () => { const s = KX.session(); return call('game_time_get', { p_token: s.token }); },
       buy: async (n, key) => { const s = KX.session(); return call('game_time_buy', { p_token: s.token, p_minutes: n, p_key: key }); },

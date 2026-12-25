@@ -1,5 +1,5 @@
 'use strict';
-/* Jacob Daily Bible — one chapter a day, Genesis 1 (21 Dec 2026) to Revelation 22 (23 Mar 2030), World English Bible.
+/* Jacob Daily Bible — one chapter a day, Genesis 1 (21 Dec 2026) to Revelation 22 (24 Mar 2030; one day later for each special day), World English Bible.
  *  1. Prayer: 3 minutes with prompts (studies, sport, Dad, Mum and Joshua, the family's safety, Grandma, Aunt Jiaxin)
  *  2. Read: the chapter, read aloud verse by verse with the spoken word highlighted
  *  3. Questions: 8 multiple-choice out of 14; any mistake → a different set, until all 8 are right
@@ -34,7 +34,12 @@
   const INDEX = window.BIBLE_INDEX || [];
   // Special days: another lesson takes the place of that day's normal one (content-tools/christmas)
   const SPECIAL = { '2026-12-25': { ref: 'Christmas: The Birth of Jesus', testament: 'New', verses: 35, file: 'christmas-2026' } };
-  INDEX.forEach(x => { if (SPECIAL[x.date]) Object.assign(x, SPECIAL[x.date]); });
+  // The chapter of a special day is not lost: it comes the next day, and every later chapter moves on by one day too.
+  // The dates written in the chapter files and in index.js are the plan without special days.
+  const moved = d => { const days = Object.keys(SPECIAL).sort(); let t = Date.parse(d + 'T00:00:00Z'); const k = () => new Date(t).toISOString().slice(0, 10);
+    days.forEach(x => { if (k() >= x) t += 864e5; }); return k(); };
+  INDEX.forEach(x => { x.date = moved(x.date); });
+  Object.keys(SPECIAL).forEach(d => { const i = INDEX.findIndex(x => x.date > d); INDEX.splice(i < 0 ? INDEX.length : i, 0, Object.assign({ date: d }, SPECIAL[d])); });
   Object.keys(SPECIAL).forEach(d => { const p = S.lessons[d]; if (p && p.sp !== SPECIAL[d].file && !(p.comp && p.comp.done)) { delete p.quiz; delete p.openQs; } prog(d).sp = SPECIAL[d].file; });   // no questions left over from the normal lesson
   const TODAY = KX.dayKey();
   const open = d => d <= TODAY;
@@ -46,7 +51,11 @@
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
       s.src = `chapters/${x.file || String(x.n).padStart(4, '0')}.js`;
-      s.onload = () => window.__bChapters[date] ? resolve(window.__bChapters[date]) : reject(new Error('empty'));
+      s.onload = () => {
+        const all = window.__bChapters;
+        if (!x.file) { const c = Object.values(all).find(v => v.n === x.n && !v.special); if (c) { if (all[c.date] === c) delete all[c.date]; c.date = date; all[date] = c; } }
+        all[date] ? resolve(all[date]) : reject(new Error('empty'));
+      };
       s.onerror = () => reject(new Error('not found'));
       document.head.appendChild(s);
     });
@@ -85,7 +94,7 @@
     $('#lesson').hidden = true; $('#home').hidden = false; window.scrollTo(0, 0);
     $('#heroSub').textContent = `Hi ${session.kid.display_name.split(' ')[0]}! Today is ${pretty(TODAY, true)}.`;
     const streak = (() => { let n = 0; const d = new Date(); if (!allDone(KX.dayKey(d))) d.setDate(d.getDate() - 1); while (allDone(KX.dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n; })();
-    const read = INDEX.filter(x => allDone(x.date)).length;
+    const read = INDEX.filter(x => !x.file && allDone(x.date)).length;
     $('#levelBox').replaceChildren(mk('span', 'small muted', 'Streak'), mk('b', '', `🔥 ${streak}`), mk('span', 'small muted', `${read} / 1189 chapters`));
     const t = todayLesson();
     const tc = $('#todayCard'); tc.replaceChildren();
