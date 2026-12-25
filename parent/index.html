@@ -481,13 +481,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
 
   /* ---------- Games now: what the two boys are playing, for how long, and lock it at once ---------- */
-  let gamesD = null, gamesN = 0; const gamesErr = {}, spell = s => s < 60 ? 'under 1 min' : s < 3600 ? `${Math.floor(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.floor(s % 3600 / 60)} min`;
+  let gamesD = null, gamesN = 0, gamesAt = Date.now(); const stale = () => Date.now() - gamesAt > 20000; const gamesErr = {}, spell = s => s < 60 ? 'under 1 min' : s < 3600 ? `${Math.floor(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.floor(s % 3600 / 60)} min`;
   function paintGames() {
     const box = $('#games'); box.hidden = !gamesD; if (!gamesD) { box.replaceChildren(); return; } const act = document.activeElement, keep = act && box.contains(act) ? act.dataset.k : '';
     box.replaceChildren(...gamesD.slice().sort((x, y) => x.username < y.username ? 1 : -1).map(k => {
       const first = k.username === 'jacobgao' ? 'Jacob' : 'Joshua', live = k.games.find(g => g.playing && !g.locked), all = k.games.length && k.games.every(g => g.locked), nm = g => appOf(g.app, k.username) || (KX.APPS.find(x => x.id === g.app) || {}).name || g.app;
-      const a = mk('article', live ? 'live' : ''), h = mk('header'), t = mk('div'), set = (b, key, apps, on) => { b.type = 'button'; b.dataset.k = k.username + key; b.onclick = () => setLock(k.username, apps, on, b); return b; };
-      t.append(mk('h2', '', first), mk('span', 'sum', `${k.used} ${k.used === 1 ? 'unlock' : 'unlocks'} · ${k.spent} points`), mk('span', 'now', live ? `● Playing ${nm(live)} for ${spell(live.session)}` : all ? '🔒 All games locked' : 'Not playing now')); h.append(t, set(mk('button', all ? 'on' : '', all ? 'Unlock all' : 'Lock all'), '*', k.games.map(g => g.app), !all)); a.append(h);
+      const a = mk('article', live || k.now && !stale() ? 'live' : ''), h = mk('header'), t = mk('div'), set = (b, key, apps, on) => { b.type = 'button'; b.dataset.k = k.username + key; b.onclick = () => setLock(k.username, apps, on, b); return b; };
+      t.append(mk('h2', '', first), mk('span', 'sum', `${k.used} ${k.used === 1 ? 'unlock' : 'unlocks'} · ${k.spent} points`), mk('span', 'now', stale() ? 'No connection now. Trying again…' : live ? `● Playing ${nm(live)} for ${spell(live.session)}` : k.now ? `● Doing ${nm(k.now)} · ${spell(k.now.secs)}` : `Not in any app now${all ? ' · 🔒 games locked' : ''}`)); h.append(t, set(mk('button', all ? 'on' : '', all ? 'Unlock all' : 'Lock all'), '*', k.games.map(g => g.app), !all)); a.append(h);
       k.games.forEach(g => { const r = mk('div', 'g'), d = mk('div'), b = set(mk('button', g.locked ? 'on' : '', g.locked ? 'Unlock' : 'Lock'), g.app, [g.app], !g.locked); b.setAttribute('aria-label', `${g.locked ? 'Unlock' : 'Lock'} ${nm(g)} for ${first}`); d.append(mk('b', '', nm(g)), mk('span', '', `${g.locked ? '🔒 ' : ''}${g.today ? `${spell(g.today)} today` : 'not played'}${g.left != null ? ` · ${Math.floor(g.left / 60)} min left` : ''}`)); r.append(d, b); a.append(r); });
       if (k.games.some(g => g.app === 'blockplanet')) a.title = 'Last unlock of the day: 9:45 pm'; if (gamesErr[k.username]) a.append(mk('div', 'err', gamesErr[k.username])); return a;
     })); if (keep) { const b = [...box.querySelectorAll('button')].find(x => x.dataset.k === keep); if (b) b.focus({ preventScroll: true }); }
@@ -497,12 +497,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     (root || document).querySelectorAll('.herenow').forEach(e => {
       const k = (gamesD || []).find(x => x.username === e.dataset.kid), n = k && k.now, first = e.dataset.kid === 'jacobgao' ? 'Jacob' : 'Joshua', box = e.closest('.prog'); let hit = false;
       box.querySelectorAll('[data-app]').forEach(t => { const on = !!n && t.dataset.app === n.app; hit = hit || on; t.classList.toggle('here', on); const b = t.querySelector('.hb'); if (b && !on) b.remove(); if (on) (b || t.appendChild(mk('b', 'hb'))).textContent = `${first} is here`; });
-      e.classList.toggle('on', !!n); const nm = n && (appOf(n.app, e.dataset.kid) || (KX.APPS.find(x => x.id === n.app) || {}).name || n.app), s = !gamesD ? '' : n ? `${first} is doing ${nm} now · ${spell(n.secs)}` : `${first} is not in any app now`; if (e.textContent !== s) e.textContent = s;
+      e.classList.toggle('on', !!n); const nm = n && (appOf(n.app, e.dataset.kid) || (KX.APPS.find(x => x.id === n.app) || {}).name || n.app), s = !gamesD ? '' : stale() ? 'No connection now. Trying again…' : n ? `${first} is doing ${nm} now · ${spell(n.secs)}` : `${first} is not in any app now`; if (e.textContent !== s) e.textContent = s;
     });
   }
-  async function loadGames() { if (KX.LIVE && !KX.parentLoggedIn()) { gamesD = null; return paintGames(); } const n = ++gamesN; try { const r = await KX.parentGames(); if (n === gamesN) { gamesD = r; paintGames(); paintHere(); } } catch (e) { /* asked again soon */ } }
+  async function loadGames() { if (KX.LIVE && !KX.parentLoggedIn()) { gamesD = null; return paintGames(); } const n = ++gamesN; try { const r = await KX.parentGames(); if (n === gamesN) { gamesD = r; gamesAt = Date.now(); paintGames(); paintHere(); } } catch (e) { if (stale()) { paintGames(); paintHere(); } /* asked again soon */ } }
   async function setLock(u, apps, on, b) { b.disabled = true; b.textContent = on ? 'Locking…' : 'Opening…'; const n = ++gamesN; delete gamesErr[u]; try { const r = await KX.parentGames(u, apps, on); if (n === gamesN) gamesD = r; } catch (e) { gamesErr[u] = 'Not saved. Check the connection and try again.'; } paintGames(); }
-  setInterval(() => { if (!document.hidden && !$('#games button:disabled')) loadGames(); }, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden) loadGames(); });
+  setInterval(() => { if (!document.hidden && !$('#games button:disabled')) loadGames(); }, 3000); document.addEventListener('visibilitychange', () => { if (!document.hidden) loadGames(); });
 
   /** Today's points from parents + yesterday's summary (the same strip the child sees under the top bar). */
   function summaryBlock(kid) {

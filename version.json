@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.215716",
-    "released": "2026-12-25T21:57:16+08:00",
-    "notes": "Block game: cars, taxis, buses and trains move around the island; every MRT line on the map"
+    "version": "20261225.220224",
+    "released": "2026-12-25T22:02:24+08:00",
+    "notes": "Joshua can find Jacob with one key in a world for two; the parent page shows live what both children are doing"
   }
 }

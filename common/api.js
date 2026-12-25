@@ -219,7 +219,7 @@
     const timer = setTimeout(() => ctl.abort(), 12000);
     try {
       const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/${fn}`, {
-        method: 'POST', signal: ctl.signal,
+        method: 'POST', keepalive: fn === 'kid_here', signal: ctl.signal,
         headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey,
                    Authorization: `Bearer ${cfg.supabaseAnonKey}` },
         body: JSON.stringify(args || {}),
