@@ -12,11 +12,30 @@
 
   /* ---------- progress ---------- */
   const KEY = KX.key(APP + '-v1'), blank = () => ({ best: {}, prac: {}, stars: {}, att: {}, kit: { i: 0, a: 0, b: 1 }, vol: { m: .8, s: .7 }, sel: 1, at: 0 });
-  const P = Object.assign(blank(), KX.ls.get(KEY, {})); let saveT = 0, synced = false;   // nothing is written over the server's copy before it has been read and joined with this device's
-  const bits = n => (n & 1) + (n >> 1 & 1) + (n >> 2 & 1), num = L => L.no || L.id, idx = id => Math.max(0, LV.findIndex(l => l.id === id)), allStars = () => Object.values(P.stars).reduce((t, n) => t + bits(n || 0), 0), cleared = id => (P.best[id] || 0) >= 100;
-  if (!LV.some(l => l.id === P.sel)) P.sel = (LV.find(l => !cleared(l.id)) || LV[0]).id;
-  function save(now) { P.at = Date.now(); KX.ls.set(KEY, P); clearTimeout(saveT); saveT = setTimeout(async () => { if (!synced) await sync(); if (synced) KX.quizProgressSave(APP, 'save', P).catch(() => { /* next time */ }); }, now ? 0 : 4000); }
-  async function sync() { try { const o = await KX.quizProgress(APP, 'save'); synced = true; if (!o || !o.best) return; [...new Set(['best', 'prac', 'att', 'stars'].flatMap(k => Object.keys(o[k] || {})))].forEach(id => { ['best', 'prac', 'att'].forEach(k => { P[k][id] = Math.max(P[k][id] || 0, (o[k] || {})[id] || 0); }); P.stars[id] = (P.stars[id] || 0) | ((o.stars || {})[id] || 0); }); if ((o.at || 0) > (P.at || 0)) { P.kit = o.kit || P.kit; if (LV.some(l => l.id === o.sel)) P.sel = o.sel; } KX.ls.set(KEY, P); if (!run) { world = null; menu(); } } catch (e) { /* offline: this device's progress */ } }
+  const P = Object.assign(blank(), KX.ls.get(KEY, {})); let saveT = 0, savedText = '', synced = false;   // nothing is written over the server's copy before it has been read and joined with this device's
+  const bits = n => (n & 1) + (n >> 1 & 1) + (n >> 2 & 1), num = L => L.no || L.id, idx = id => Math.max(0, LV.findIndex(l => l.id === id)), allStars = () => [...new Set([1, 2, 3, 4, 5, ...LV.map(l => l.id)])].reduce((t, id) => t + bits(P.stars[id] || 0), 0), cleared = id => (P.best[id] || 0) >= 100;
+  const saved = t => { savedText = t; const e = $('#savedAt'); if (e) e.textContent = t; };
+  const joinIn = (to, o) => { let more = false; ['best', 'prac', 'att'].forEach(k => { const v = (o[k] || 0); if (v > (P[k][to] || 0)) { P[k][to] = v; more = true; } }); const z = (P.stars[to] || 0) | (o.stars || 0); if (z !== (P.stars[to] || 0)) { P.stars[to] = z; more = true; } return more; };
+  const of = (d, id) => ({ best: (d.best || {})[id], prac: (d.prac || {})[id], att: (d.att || {})[id], stars: (d.stars || {})[id] }), idsOf = d => [...new Set(['best', 'prac', 'att', 'stars'].flatMap(k => Object.keys(d[k] || {})))];
+  /** A level that was exchanged for a newer one keeps its number, so what was reached there counts for that number. */
+  const home = id => { id = Number(id); if (!MASTER || LV.some(l => l.id === id)) return id; const n = id > 100 && id <= 600 ? id - 100 : id > 1000 && id <= 1500 ? id - 1000 : 0; return n ? LV[n - 1].id : id; };
+  const carry = () => idsOf(P).forEach(id => { const t = home(id); if (t !== Number(id)) joinIn(t, of(P, id)); });
+  carry(); if (!LV.some(l => l.id === P.sel)) P.sel = LV.some(l => l.id === home(P.sel)) ? home(P.sel) : (LV.find(l => !cleared(l.id)) || LV[0]).id;
+  /** Every change is on this device at once, and on the server within 3 seconds (the server joins what several devices send: a level never goes down). */
+  function save(now) { P.at = Date.now(); KX.ls.set(KEY, P); saved('Saving…'); if (now) { clearTimeout(saveT); saveT = 0; } if (!saveT) saveT = setTimeout(push, now ? 0 : 3000); }
+  async function push() {
+    saveT = 0; if (!synced) await sync(true);
+    try { if (!synced) throw new Error('offline'); await KX.quizProgressSave(APP, 'save', P); if (!saveT) saved('✓ Saved'); }
+    catch (e) { saved('Saved on this Mac · waiting for internet'); if (!saveT) saveT = setTimeout(push, 20000); }
+  }
+  async function sync(quiet) {
+    let o; try { o = await KX.quizProgress(APP, 'save'); } catch (e) { if (!quiet) { saved('Saved on this Mac · waiting for internet'); if (!saveT) saveT = setTimeout(push, 20000); } return; }   // offline: this device's progress
+    synced = true; o = o && o.best ? o : blank(); const ahead = idsOf(P).some(id => { const a = of(P, id), b = of(o, id); return (a.best || 0) > (b.best || 0) || (a.prac || 0) > (b.prac || 0) || (a.att || 0) > (b.att || 0) || ((a.stars || 0) & ~(b.stars || 0)); });
+    idsOf(o).forEach(id => joinIn(id, of(o, id))); carry(); if ((o.at || 0) > (P.at || 0)) { P.kit = o.kit || P.kit; if (LV.some(l => l.id === home(o.sel))) P.sel = home(o.sel); P.at = o.at; }
+    KX.ls.set(KEY, P); if (!run && $('#veil').hidden) { world = null; menu(); } if (quiet) return; if (ahead) save(true); else saved('✓ Saved');
+  }
+  /** Leaving in the middle of a level: how far it went counts too. */
+  function reached() { if (!run || !run.s || run.s.won || (run.state !== 'play' && run.state !== 'pause')) return; const k = run.practice ? 'prac' : 'best', id = run.L.id, p = Math.min(99, pct()); if (p > (P[k][id] || 0)) { P[k][id] = p; KX.ls.set(KEY, P); } }
 
   /* ---------- playing time ---------- */
   const OWE = KX.key(APP + '-owe'); let secs = null, points = 0, owe = Number(KX.ls.get(OWE, 0)) || 0, sending = null;
@@ -66,7 +85,7 @@
   function died() {
     run.state = 'dead'; run.wait = .95; stopSong(); sfx('dead'); view.boom(run.s.x, run.s.y + .5, P.kit); const L = run.L, p = Math.min(99, pct()), kind = run.practice ? 'prac' : 'best';
     if (run.practice && run.cps.length) { const c = run.cps[run.cps.length - 1]; if (run.s.x - c.x < 5 && ++c.bad >= 4) run.cps.pop(); }
-    if (p > (P[kind][L.id] || 0)) { P[kind][L.id] = p; if (!run.practice) { toast(`New best! ${p}%`); run.wait = 1.5; } save(); }
+    if (p > (P[kind][L.id] || 0)) { P[kind][L.id] = p; if (!run.practice) { toast(`New best! ${p}%`); run.wait = 1.5; } } save();
   }
   function won() {
     const L = run.L, first = !run.practice && !cleared(L.id); run.state = 'won'; run.winT = 0; sfx('won'); view.flash(.4);
@@ -106,7 +125,7 @@
     panel(`<h2>${pr ? 'Practice complete!' : 'Level complete!'}</h2><p>${L.name}</p>${pr ? '<p>Now try it in one go, without checkpoints.</p>' : `<p class="big" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<span style="color:${i < n ? '#ffd84d' : 'rgba(255,255,255,.2)'}">★</span>`).join('')}</p>`}<div class="stats"><div><b>${pr ? run.tries : P.att[L.id]}</b><span>attempts</span></div><div><b>${run.jumps}</b><span>jumps</span></div><div><b>${mmss(run.sec)}</b><span>played</span></div></div>`,
       [pr ? ['▶ Play it for real', 'green', () => begin(L, false)] : nx ? [MASTER ? `▶ Level ${num(nx)}` : '▶ ' + nx.name, 'green', () => begin(nx, false)] : ['↺ Again', 'green', () => begin(L, false)], !pr && nx ? ['↺ Again', 'blue', () => begin(L, false)] : null, ['Levels', 'dark', leave]].filter(Boolean));
   }
-  function leave() { stopSong(); closePanel(); if (run) { save(true); pay(); } run = null; hold = false; holds.clear(); $('#game').hidden = true; place(false); $('#menu').hidden = false; document.body.style.overflow = ''; fromGame = true; menu(); fromGame = false; loadTime(); backKick(); }
+  function leave() { stopSong(); closePanel(); if (run) { reached(); save(true); pay(); } run = null; hold = false; holds.clear(); $('#game').hidden = true; place(false); $('#menu').hidden = false; document.body.style.overflow = ''; fromGame = true; menu(); fromGame = false; loadTime(); backKick(); }
   let toastT = 0; function toast(t) { const e = $('#toast'); clearTimeout(toastT); e.hidden = !t; e.textContent = t; if (t && t !== 'Loading…') { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; toastT = setTimeout(() => { e.hidden = true; }, 1500); } }
 
   /* ---------- hands ---------- */
@@ -119,7 +138,7 @@
   });
   addEventListener('keyup', e => up(e.code)); addEventListener('blur', () => { holds.clear(); hold = false; });
   $('#pauseBtn').onclick = pausePanel; $('#cpAdd').onclick = () => checkpoint(); $('#cpDel').onclick = () => { if (run) run.cps.pop(); };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (run && run.state === 'play') pausePanel(); pay(); if (saveT) save(true); } }); addEventListener('pagehide', () => { KX.ls.set(OWE, owe); stopSong(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (run && run.state === 'play') pausePanel(); pay(); if (run) reached(); if (saveT || run) save(true); } else if (!run) sync(); }); addEventListener('pagehide', () => { reached(); KX.ls.set(OWE, owe); stopSong(); });
 
   /* ---------- panels ---------- */
   let panelX = null, before = null;
@@ -158,13 +177,27 @@
     for (let i = 0; i * WORLD < LV.length; i++) { const set = LV.slice(i * WORLD, (i + 1) * WORLD), n = set.filter(l => cleared(l.id)).length, b = mk('button', i === world ? 'on' : '', `${num(set[0])}–${num(set[set.length - 1])}`); b.append(mk('small', '', n === set.length ? '✓ all' : `${n}/${set.length}`)); b.setAttribute('aria-pressed', i === world); b.style.setProperty('--h', set[0].col[0][0]); b.onclick = () => { world = i; P.sel = (set.find(l => !cleared(l.id)) || set[0]).id; bg = null; $('#cards').textContent = ''; menu(); }; w.appendChild(b); if (i === world) on = b; }
     w.scrollLeft = on.offsetLeft - w.offsetLeft - (w.clientWidth - on.clientWidth) / 2; return LV.slice(world * WORLD, (world + 1) * WORLD);
   }
+  /** 雅格: how far he is, over all levels */
+  function progress() {
+    const w = $('#prog'); w.hidden = !MASTER; if (!MASTER) return; const n = LV.filter(l => cleared(l.id)).length, going = LV.filter(l => P.best[l.id] && !cleared(l.id)).length;
+    w.innerHTML = `<div><b>${n}</b> / ${LV.length} levels cleared</div><div><b>${going}</b> in progress</div><div><b>★ ${allStars()}</b></div>`;
+    const b = mk('button', 'b dark', 'All my levels'); b.onclick = list; w.append(b, Object.assign(mk('span', 'sv', savedText), { id: 'savedAt' }));
+  }
+  function list() {
+    const row = (id, no, name, go) => { const b = P.best[id] || 0, e = mk('button', 'pr' + (b >= 100 ? ' done' : '')); e.type = 'button'; e.style.setProperty('--p', b + '%'); e.append(mk('b', '', no), mk('span', 'nm', name), mk('span', 'st', '★'.repeat(bits(P.stars[id] || 0))), mk('span', 'at', `${P.att[id] || 0} ${P.att[id] === 1 ? 'try' : 'tries'}`), mk('strong', '', b + '%')); if (go) e.onclick = go; else e.disabled = true; return e; };
+    const p = panel('<h2>All my levels</h2><div class="list"></div>', [['Done', 'gold', closePanel]], closePanel), box = p.querySelector('.list'), mine = LV.filter(l => P.best[l.id] || P.att[l.id]);
+    mine.forEach(l => box.appendChild(row(l.id, num(l), l.name, () => { P.sel = l.id; world = null; bg = null; closePanel(); $('#cards').textContent = ''; menu(); })));
+    if (!mine.length) box.appendChild(mk('p', '', 'No level played yet.'));
+    const old = BLLevels.filter(l => P.best[l.id]); if (old.length) { box.appendChild(mk('h3', '', 'My first five levels')); old.forEach(l => box.appendChild(row(l.id, l.id, l.name))); }
+  }
   function menu() {
     const box = $('#cards'), keep = box.scrollLeft, first = !box.children.length; box.textContent = ''; $('#dots').textContent = '';
+    progress(); $('#dots').classList.toggle('tiles', MASTER);
     worlds().forEach(L => {
       const n = P.stars[L.id] || 0, b = P.best[L.id] || 0, r = P.prac[L.id] || 0, x = mk('article', 'lv' + (L.id === P.sel ? ' sel' : '')); x.style.setProperty('--h', L.col[0][0]); x.dataset.id = L.id;
-      x.innerHTML = `<div class="hd">${D.face(L.look || L.id)}<div><h2>${L.name}</h2><div class="tag">Level ${num(L)} · ${L.face} · ${Math.round(L.bpm)} BPM</div></div></div><div class="st" aria-label="${bits(n)} of 3 stars">${[0, 1, 2].map(i => `<i class="${i < bits(n) ? 'on' : ''}">★</i>`).join('')}</div><div class="pb">Normal<div><i style="width:${b}%"></i><b>${b}%</b></div></div><div class="pb p">Practice<div><i style="width:${r}%"></i><b>${r}%</b></div></div>`;
+      x.innerHTML = `<div class="hd">${D.face(L.look || L.id)}<div><h2>${L.name}</h2><div class="tag">Level ${num(L)} · ${L.face} · ${Math.round(L.bpm)} BPM</div></div></div><div class="st" aria-label="${bits(n)} of 3 stars">${[0, 1, 2].map(i => `<i class="${i < bits(n) ? 'on' : ''}">★</i>`).join('')}</div><div class="pb">Normal<div><i style="width:${b}%"></i><b>${b}%</b></div></div><div class="tag">${P.att[L.id] ? `${P.att[L.id]} ${P.att[L.id] === 1 ? 'try' : 'tries'}` : 'Not played yet'}</div><div class="pb p">Practice<div><i style="width:${r}%"></i><b>${r}%</b></div></div>`;
       const go = mk('div', 'go'), a = mk('button', 'b green', '▶ Play'), c = mk('button', 'b blue', 'Practice'); a.onclick = () => begin(L, false); c.onclick = () => begin(L, true); go.append(a, c); x.appendChild(go); x.addEventListener('pointerdown', () => select(L.id)); box.appendChild(x);
-      const d = mk('button', L.id === P.sel ? 'on' : ''); d.setAttribute('aria-label', L.name); d.onclick = () => { select(L.id); box.scrollTo({ left: x.offsetLeft - box.offsetLeft - (box.clientWidth - x.clientWidth) / 2, behavior: 'smooth' }); }; $('#dots').appendChild(d);
+      const d = mk('button', L.id === P.sel ? 'on' : ''); d.setAttribute('aria-label', `Level ${num(L)}, ${L.name}: ${b}%, ${bits(n)} of 3 stars`); if (MASTER) { d.className += b >= 100 ? ' done' : b ? ' part' : ''; d.style.setProperty('--p', b + '%'); d.append(mk('b', '', num(L)), mk('span', '', b >= 100 ? '✓ 100%' : b ? b + '%' : '–'), mk('i', '', '★'.repeat(bits(n)) || ' ')); } d.onclick = () => { select(L.id); box.scrollTo({ left: x.offsetLeft - box.offsetLeft - (box.clientWidth - x.clientWidth) / 2, behavior: 'smooth' }); }; $('#dots').appendChild(d);
     });
     paint($('#kitPic'), P.kit); showTime(); const s = box.querySelector('.sel'); box.scrollLeft = (first || !run && fromGame) && s ? s.offsetLeft - box.offsetLeft - (box.clientWidth - s.clientWidth) / 2 : keep;
   }

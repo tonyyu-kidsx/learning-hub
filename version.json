@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.120638",
-    "released": "2026-12-25T12:06:38+08:00",
-    "notes": "Minecraft for Jacob: the normal Minecraft with its launcher, 1 point = 1 minute"
+    "version": "20261225.122029",
+    "released": "2026-12-25T12:20:29+08:00",
+    "notes": "Geometry Dash: every level's progress is shown and kept safe"
   }
 }
