@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.180141",
-    "released": "2026-12-25T18:01:41+08:00",
-    "notes": "Block game: new things for riding and exploring, new look, velodrome removed"
+    "version": "20261225.181210",
+    "released": "2026-12-25T18:12:10+08:00",
+    "notes": "Block game: make new worlds for two players"
   }
 }

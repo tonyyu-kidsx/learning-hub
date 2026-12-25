@@ -5,10 +5,13 @@
   const F = Math.floor, at = (x, y, z) => y << 8 | (z & 15) << 4 | x & 15, U = () => KX.session().kid.username;
   const MATE = J.JAC ? 'Joshua' : 'Jacob', LOOK = J.PEOPLE[J.JAC ? 'joshua' : 'jacob'];
   const D = J.Duo = { mate: MATE, kind: J.JAC ? 'joshua' : 'jacob' };
-  D.world = mode => ({ id: 'duo-' + mode, name: `World with ${MATE}`, mode, duo: true, seed: 0, t: Date.now(), day: 1 });
+  /** Every world for two has its own key: "adv-…" or "build-…". r = one line of the server's list. */
+  D.world = r => ({ id: 'duo-' + r.key, key: r.key, name: r.name || `World with ${MATE}`, mode: r.key.split('-')[0], duo: true, seed: 0, by: r.by, made: Number(r.made) || 0, t: Number(r.t) || 0, day: 1 + F((Number(r.time) || 0) / 1200) });
+  D.list = async () => (await KX.duo.list()).map(D.world);
+  D.make = async (mode, name) => { const key = mode + '-' + Date.now().toString(36), now = Date.now(); await KX.duo.make(key, Math.random() * 1e9 | 0, name); return D.world({ key, name, by: U(), made: now, t: now }); };
   /** Everything the server has of this world, in the shape game.js opens. */
   D.open = async w => {
-    const r = await KX.duo.open(w.mode, Math.random() * 1e9 | 0), o = { head: r.head || null, edits: new Map(), be: {}, regs: {}, sent: {}, room: r.meta.room }; w.seed = Number(r.meta.seed);
+    const r = await KX.duo.open(w.key, Math.random() * 1e9 | 0), o = { head: r.head || null, edits: new Map(), be: {}, regs: {}, sent: {}, room: r.meta.room }; w.seed = Number(r.meta.seed);
     for (const n in r.regs) { const q = r.regs[n]; for (const k in q.c) { const [x, z] = k.split(',').map(Number); o.edits.set(J.ckey(x, z), J.dec(q.c[k])); } Object.assign(o.be, q.be || {}); }
     if (r.time) o.time = r.time.t; return o;
   };
@@ -44,7 +47,7 @@
   };
   /** The saver: same shape as J.Save.run, but into the shared world. Only places this child changed are sent. */
   D.saver = G => {
-    const dirty = new Set(), mode = G.w.mode; let busy = false, timer = 0, fails = 0;
+    const dirty = new Set(), mode = G.w.key; let busy = false, timer = 0, fails = 0;
     const pack = n => { const [rx, rz] = n.split('_').map(Number), c = {}, be = {}; for (let z = rz * 4; z < rz * 4 + 4; z++) for (let x = rx * 4; x < rx * 4 + 4; x++) { const e = G.W.edits.get(J.ckey(x, z)); if (e && e.size) c[x + ',' + z] = J.enc(e); } for (const k in G.be) { const [x, , z] = k.split(',').map(Number); if (J.reg(x >> 4, z >> 4) === n) be[k] = G.be[k]; } return { t: Date.now(), c, be }; };
     return { touch: (x, z) => dirty.add(J.reg(x, z)), get waiting() { return dirty.size > 0; }, local: async () => {},
       async push() { if (busy) return; busy = true; J.Save.status('Saving…'); const list = [...dirty]; try { for (const n of list) { dirty.delete(n); try { await KX.duo.save(mode, 'r' + n, pack(n)); } catch (e) { dirty.add(n); throw e; } } await KX.duo.save(mode, 'head', G.head()); await KX.duo.save(mode, 'time', { t: Math.round(G.time) }); fails = 0; J.Save.status('✓ Saved'); } catch (e) { fails++; J.Save.status('Waiting for internet to save'); } finally { busy = false; } },
