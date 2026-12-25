@@ -92,7 +92,7 @@
     from1225: { day: '2026-12-25', missedKid: { clarisse: -1, april: -1 } },   // supabase update_40: 1 point for each app not done
     from1224: { day: '2026-12-24', jg2: { full: 20, low: -30, miss: -15 }, cap: { rbteen: 17, bible: 8, jcomp: 9 } },   // from 24 Dec 2026: SSP 20–24 points −15, under 20 −30; most points a day per app (supabase update_28)
     horrible: { need: 6, missed: 0 },   // Horrible Science: 6 points a chapter, never a deduction (25 Dec 2026)
-    jbible: { from: '2026-12-26' }, engstar: { from: '2026-12-26' }, jwrite: { from: '2026-12-27', days: [1, 5, 0], missed: -15 },   // supabase update_37: English Star counts from 26 Dec; Jacob's writing is due Mon, Fri, Sun
+    jbible: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, engstar: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, jwrite: { from: '2026-12-27', days: [1, 5, 0], missed: -15 },   // supabase update_37: English Star counts from 26 Dec; Jacob's writing is due Mon, Fri, Sun
     starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
     finishedNeed: { kmgeo: 12, kmexam: 36 },                          // apps that can be finished (then they stop counting)
     streak: [[3, 10], [7, 30], [14, 50], [30, 100]], streakEvery: [30, 100],      // streak rewards (days in a row with 40+ points)
@@ -102,10 +102,10 @@
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
       '🏁 Finished apps (all 12 World Explorer lessons, or all 36 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
-      '⭕ Progress chart: Pinyin, Daily Reading, Comprehension, World Explorer, Speed Math, Journal, Daily English Star and Daily Bible Studies count only when every step is finished. Other apps count from 4 points.',
+      '⭕ Progress chart: Pinyin, Daily Reading, Comprehension, World Explorer, Speed Math, Journal, Daily English Star and Daily Bible Studies count only when every step is finished. Other apps count from 4 points (Focus Training from 10, SSP Studies from 25).',
       '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. Daily Focus Training under 10 points → −15. SSP S3-S4 Studies: 20–24 points → −15, under 20 points → −30.',
-      '⭐ Daily English Star (Joshua): lesson 6 · mixed review 4 · one writing step 5. On Saturday (or Sunday) the 35-minute revision test, up to 10 points, replaces the lesson and the review. Under 4 points → −3, from 26 December.',
-      '✝️ Daily Bible Studies (Joshua): prayer 1 · story 2 · questions 5. Under 4 points → −3, from 26 December.',
+      '⭐ Daily English Star (Joshua): lesson 6 · mixed review 4 · one writing step 5. On Saturday (or Sunday) the 35-minute revision test, up to 10 points, replaces the lesson and the review. Under 4 points → −3, from 25 December.',
+      '✝️ Daily Bible Studies (Joshua): prayer 1 · story 2 · questions 5. Under 4 points → −3, from 25 December.',
       '🖋️ Jacob English Writing: due every Monday, Friday and Sunday, and it may be written early. Score 60–69 → 12 · 70–79 → 13 · 80–89 → 14 · 90 or more → 15 points. Not at 60 by the end of the due day → −15. No deduction on other days. First piece: Sunday 27 December.',
       '🧱 Falling-block games (Gravity Grid, Rainbow Block Drop) are a free bonus: clear all 3 levels for +4. Never a deduction, and not part of the Star Day count.',
       '🎯 SSP S3-S4 Studies: one set a day, 10 steps in a fixed order (every subject, shuffled daily). Each step = short notes + questions; all right (retries count) → +4, up to 40. Get 25 or more; 20–24 loses 15, under 20 loses 30.',
@@ -115,10 +115,11 @@
       '🔥 Streak: every day with 40 or more points (from apps and Parent rewards, minus Parent deductions) keeps your streak going. Miss 40 and it starts again. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
       '📞 Mummy Videocall/Chat: no points and never a deduction — call or write to Mummy any time.',
+      '🎈 Free apps, never a deduction and not part of the Star Day count: Geometry Dash and Minecraft (they cost 1 point a minute), Horrible Science (+6 a chapter), Jacob Library (+2 a section), 爸爸讲故事, Videocall/Chat and the falling-block games.',
       '🌙 爸爸讲故事: a bonus app — each new story +1, all 4 questions right +4. Never a deduction, and not part of the Star Day count.',
       '🎁 Mum and Dad can add reward points or take points away.',
       '💵 Spend points: 10 points = $1 · 1 point = 1 minute of screen time (from 25 December).',
-      '🕛 Every night at 23:59:59 (Singapore time) the day is counted: −3 (Joshua) / −2 (Jacob) for each app under 4 points, Star Day bonus and streak rewards. Your total can go below zero.',
+      '🕛 Every night at 23:59:59 (Singapore time) the day is counted: −3 (Joshua) / −2 (Jacob) for each app under 4 points (Jacob: Comprehension −10, Focus −15, SSP −15 or −30, English Writing −15 on its days), Star Day bonus and streak rewards. Your total can go below zero.',
     ],
   };
   const JOURNAL_MIN = { jacobgao: 80, joshuagao: 30, clarisse: 20, april: 20 }, JOURNAL_MAX = { clarisse: 40, april: 40 };   // a child with a maximum types only: no recordings, English words only (kids.settings.journal)
@@ -257,7 +258,8 @@
     return days.length >= need ? days.sort().pop() : null;
   }
   /** Day rules per app: optional (never docked), points needed, points lost. Mirrors supabase update_16. */
-  const isOptional = (app, d = dayKey()) => app === 'vcall' || app === 'babastory' || app === 'jlibrary' || app === 'beatleap' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < RULES.engstar.from) || (app === 'jbible' && d < RULES.jbible.from)
+  const startOf = (app, u) => (RULES[app].fromKid || {})[u === undefined ? ((KX.session() || {}).kid || {}).username : u] || RULES[app].from;   // the first day it counts for this child
+  const isOptional = (app, d = dayKey(), u) => app === 'vcall' || app === 'babastory' || app === 'jlibrary' || app === 'beatleap' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
     || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
   const appNeed = (app, d = dayKey()) => app === 'horrible' ? RULES.horrible.need : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
   const appMiss = (app, d = dayKey(), user, points = 0) => { if (app === 'horrible') return RULES.horrible.missed; if (d >= RULES.from1225.day && RULES.from1225.missedKid[user]) return RULES.from1225.missedKid[user]; if (app === 'jwrite') return RULES.jwrite.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
@@ -272,7 +274,7 @@
     const jday = d => db.journal.some(j => j.username === k.username && j.day === d);
     for (let d = RULES.start; d < dayKey(); d = addDays(d, 1)) {
       const sk = `${k.username}:${d}`; if (db.settled[sk]) continue;
-      const act = k.apps.filter(a => { const f = demoFinished(db, k, a); return (!f || f >= d) && !isOptional(a, d); });
+      const act = k.apps.filter(a => { const f = demoFinished(db, k, a); return (!f || f >= d) && !isOptional(a, d, k.username); });
       if (act.length) {
         act.forEach(a => { if (pts(d, a) < appNeed(a, d)) add({ day: d, kind: 'penalty', category: a, points: appMiss(a, d, k.username, pts(d, a)), note: `Not done (under ${appNeed(a, d)} points)`, detail: { points: pts(d, a), need: appNeed(a, d) }, sys_key: `pen:${sk}:${a}` }); });
         const have = act.filter(a => pts(d, a) >= RULES.starMin).length, need = Math.ceil(act.length * starPct(k.username) / 100);
@@ -295,7 +297,7 @@
   }
   const kindSum = (led, d, kinds) => led.filter(x => x.day === d && kinds.includes(x.kind)).reduce((t, x) => t + x.points, 0);
   function demoDay(db, k, d, mine, led) {
-    const act = k.apps.filter(a => { const f = demoFinished(db, k, a); return (!f || f >= d) && !isOptional(a, d); });
+    const act = k.apps.filter(a => { const f = demoFinished(db, k, a); return (!f || f >= d) && !isOptional(a, d, k.username); });
     const pts = a => mine.filter(r => r.day === d && r.app === a).reduce((t, r) => t + r.points, 0);
     const done = act.filter(a => completeFrom(mine, a, d)).length, have = act.filter(a => pts(a) >= RULES.starMin).length;
     const appPts = mine.filter(r => r.day === d).reduce((t, r) => t + r.points, 0);
@@ -308,7 +310,7 @@
     demoSettle(db, k); ls.set(DEMO, db);
     const mine = db.results.filter(r => r.username === k.username), led = db.ledger.filter(x => x.username === k.username);
     const apps = k.apps.map(a => { const f = demoFinished(db, k, a); return { app: a, points: mine.filter(r => r.day === day && r.app === a).reduce((s, r) => s + r.points, 0), done: !!f && f < day, complete: completeFrom(mine, a, day),
-      optional: isOptional(a, day), need: appNeed(a, day), miss: appMiss(a, day, k.username) }; });
+      optional: isOptional(a, day, k.username), need: appNeed(a, day), miss: appMiss(a, day, k.username) }; });
     const act = apps.filter(a => !a.done && !a.optional);
     const starHave = act.filter(a => a.points >= RULES.starMin).length, starNeed = Math.ceil(act.length * starPct(k.username) / 100);
     const todayStar = act.length > 0 && starHave >= starNeed;
@@ -988,12 +990,12 @@
    *  All other apps: 4+ points (拼音 and the journal give points only when finished). Deductions and Star Day stay at 4+ points. */
   function isComplete(a) {
     const full = ['reading', 'cnreading', 'joshcomp', 'jcomp', 'kmgeo', 'mathmine', 'engstar', 'jbible'];
-    return full.includes(a.app) && a.complete != null ? !!a.complete : a.points >= RULES.starMin;
+    return full.includes(a.app) && a.complete != null ? !!a.complete : a.points >= Math.max(RULES.starMin, appNeed(a.app));   // Focus needs 10 and SSP 25: below that they still lose points
   }
   /** The same rule from result rows (demo mode). Mirrors app_complete() in supabase/update_33_progress_full.sql. */
   function completeFrom(rows, app, d) {
     const mine = rows.filter(r => r.app === app && r.day <= d), now = mine.filter(r => r.day === d);
-    if (now.reduce((t, r) => t + r.points, 0) < RULES.starMin) return false;
+    if (now.reduce((t, r) => t + r.points, 0) < Math.max(RULES.starMin, appNeed(app, d))) return false;
     const x = r => r.detail || {}, steps = { reading: 4, cnreading: 5, joshcomp: 2, jcomp: 2, jbible: 3 }[app];
     if (steps) return now.some(t => new Set(mine.filter(r => x(r).date === x(t).date && x(r).step).map(r => x(r).step)).size >= steps);
     if (app === 'kmgeo') return now.some(r => x(r).step === 'quiz' && r.points > 0);

@@ -27,15 +27,16 @@
     return out;
   }
 
-  function make(app) {
-    const K = KX.key('speed-' + app); let S = Object.assign({ rows: [] }, KX.ls.get(K, {}));
+  /** get(from, to) → { rows }: only for the parent page, which reads another child's results and keeps nothing on the computer. */
+  function make(app, get) {
+    const K = get ? '' : KX.key('speed-' + app); let S = Object.assign({ rows: [] }, get ? {} : KX.ls.get(K, {}));
     const at = (k, day) => { const b = bases(S.rows)[k]; return b ? r1(Math.max(Math.min(b, FLOOR[k] || 0), b * Math.pow(1 - RATE, weeks(day)))) : null; };
     return {
       /** Past results of this app, from any computer. */
       async load() {
-        try { const t = await KX.transactions('2026-12-18', KX.dayKey()); if (!t || !t.rows) return false;
+        try { const t = await (get || KX.transactions)('2026-12-18', KX.dayKey()); if (!t || !t.rows) return false;
           const rows = t.rows.filter(r => r.kind === 'app' && r.category === app && r.detail && (r.detail.times || (r.day <= '2026-12-25' && /Best: /.test(r.detail.summary || '')))).sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)).map(r => ({ times: r.detail.times, summary: r.detail.times ? undefined : r.detail.summary }));
-          if (rows.length >= S.rows.length) { S.rows = rows; KX.ls.set(K, S); } return true;
+          if (rows.length >= S.rows.length) { S.rows = rows; if (!get) KX.ls.set(K, S); } return true;
         } catch (e) { return false; }      // offline: the times known on this computer
       },
       add(times) { S.rows.push({ times }); KX.ls.set(K, S); },
