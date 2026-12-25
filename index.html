@@ -546,7 +546,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     if (KXHome.hold()) return;   // a card is being dragged
     { const c = KX.cachedStatus(); perApp = Object.assign({}, perApp);      // writing or a paper due today: what counts is that piece, also when it was done earlier
       ['jwrite', 'kmexam'].forEach(id => { const a = c && (c.apps || []).find(x => x.app === id); if (a && a.need != null && !KX.isOptional(id)) perApp[id] = a.points; }); }
-    { const old = $('#homeView .kxwk'), w = KX.weekStrip && KX.weekStrip(kid.username); if (old) old.remove(); if (w) $('#apps').before(w); }
+    { const old = $('#homeView .kxpb'), w = KX.planBox && KX.planBox(kid.username, id => { const t = $(`#apps [data-app="${id}"]`); if (t) t.click(); else location.href = KX.appById(id).path; }); if (old) old.remove(); if (w) $('#apps').before(w); }
     drawApps(kid, perApp); KXFeast.tile($('#apps')); markApps(kid, perApp); KXHome.attach($('#apps'), kid.username, () => renderApps(kid, perApp));
   }
   /** MUST = loses points tonight when not done (DONE = finished for today); OPTIONAL = never loses points (also finished apps, and writing on days when none is due). */
@@ -557,6 +557,8 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const id = t.dataset.app, a = c && (c.apps || []).find(x => x.app === id), opt = KX.isOptional(id) || !!(a && a.done);
       const pts = (perApp && perApp[id]) || 0, ok = !opt && pts >= KX.appNeed(id) && KX.doneToday(id, pts);
       const pl = KX.planOf(id), two = pl && pl.state === 'due' && (pl.choices || []).length > 1; if (two) { t.classList.add('k-must'); t.appendChild(mk('span', 'ktag', 'CHOOSE 1')); t.setAttribute('aria-label', `${t.getAttribute('aria-label') || ''}, choose one of two today`); return; }
+      const plan = pl && ['daily', 'rota'].includes(pl.kind) || (pl && (pl.group || []).length > 1), say = !plan ? '' : pl.state === 'done' ? '✓ DONE' : pl.state === 'other' ? 'NOT NEEDED' : '';   // one of two, or taking turns
+      if (say) { t.classList.add(pl.state === 'done' ? 'k-done' : 'k-opt'); t.appendChild(mk('span', 'ktag', say)); t.setAttribute('aria-label', `${t.getAttribute('aria-label') || ''}, ${pl.state === 'done' ? 'done today' : 'not needed today'}`); return; }
       t.classList.add(opt ? 'k-opt' : ok ? 'k-done' : 'k-must'); t.appendChild(mk('span', 'ktag', opt ? (id === 'jlibrary' && (KX.session() || { kid: {} }).kid.username === 'jacobgao' ? 'WEEKLY' : pl && pl.state === 'open' ? 'THIS WEEK' : pl && pl.kind === 'rota' && pl.state !== 'extra' ? 'NOT TODAY' : 'OPTIONAL') : ok ? '✓ DONE' : 'MUST'));
       t.setAttribute('aria-label', `${t.getAttribute('aria-label') || ''}, ${opt ? 'optional' : ok ? 'done today' : 'must do today'}`);
     });

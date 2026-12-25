@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.233028",
-    "released": "2026-12-25T23:30:28+08:00",
-    "notes": "Chat: round videos are up to 7 seconds in HD and grow while they play."
+    "version": "20261225.233214",
+    "released": "2026-12-25T23:32:14+08:00",
+    "notes": "Home page: a clear box says today's rule. Jacob: SSP or Focus Training, one is enough. Joshua: whose turn it is today, and the whole week."
   }
 }

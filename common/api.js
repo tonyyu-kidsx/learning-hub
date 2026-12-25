@@ -339,6 +339,26 @@
       c.setAttribute('aria-label', `${x.toLocaleDateString('en-GB', { weekday: 'long' })}: ${L.length ? L.map(w => SH[w.app][1] + (w.done ? ', done' : '')).join(' and ') : 'rest'}`); c.setAttribute('role', 'img'); g.append(c); }
     return box;
   }
+  /** Landing page: today's rule in plain words. Jacob: SSP or Focus Training. Joshua: whose turn it is today, and the week. go(id) opens an app. */
+  function planBox(u, go, d = dayKey()) {
+    const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, name = id => { const a = appsFor(u).find(x => x.id === id) || { name: id }; return id === 'jg2' ? 'SSP Studies' : id === 'focus' ? 'Focus Training' : a.name; };
+    const st = KX.cachedStatus(), ptsOf = id => { const a = st && (st.apps || []).find(x => x.app === id && (!x.day || x.day === d)); return a ? a.points || 0 : 0; }, day = k => new Date(k + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+    if (!document.getElementById('kx-pb')) { const s = mk('style'); s.id = 'kx-pb'; s.textContent = `.kxpb{margin:0 0 22px;border:1px solid rgba(110,130,150,.45);border-radius:14px;padding:14px 16px;background:rgba(130,150,170,.10);color:inherit;font:500 15.5px/1.45 Inter,system-ui,sans-serif}.kxpb h3{font:800 18px/1.3 Inter,system-ui,sans-serif;margin:0 0 4px;color:inherit}.kxpb p{margin:0 0 10px;font:inherit;color:inherit}.kxpb p:last-child{margin:0}.kxpb .c{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 10px}.kxpb .c button{flex:1 1 200px;min-width:0;text-align:left;border:2px solid #e0283c;border-radius:12px;padding:10px 14px;background:#fff;color:#1b2430;font:700 16px/1.35 Inter,system-ui,sans-serif;cursor:pointer}.kxpb .c button small{display:block;font-weight:600;font-size:14px;color:#44505f}.kxpb .c button.ok{border-color:#1b8539;background:#e9f7ed}.kxpb .c button.no{border-color:#c3cbd4;background:#f2f4f6;color:#56616e}.kxpb .c button:focus-visible{outline:3px solid #0a6cff;outline-offset:2px}.kxpb .c b.or{font-weight:800}.kxpb .kxwk{margin:4px 0 0;border:0;padding:0;background:none}@media(max-width:520px){.kxpb{padding:12px 10px}.kxpb .kxwk .g{gap:3px}.kxpb .kxwk .d{padding:5px 0;font-size:10.5px;letter-spacing:-.02em}}`; document.head.appendChild(s); }
+    const chip = (id, cls, sub) => { const b = mk('button', cls, name(id)); b.type = 'button'; b.append(mk('small', '', sub)); b.onclick = () => go(id); return b; };
+    const pair = planOf('jg2', d, u), box = mk('section', 'kxpb');
+    if (pair && (pair.group || []).length === 2 && pair.group.includes('focus')) {
+      const G = ['jg2', 'focus'], miss = Math.abs(appMiss('jg2', d, u)), done = G.find(id => (planOf(id, d, u) || {}).state === 'done' || ptsOf(id) >= appNeed(id, d)); box.append(mk('h3', '', done ? `✓ ${name(done)} is done for today` : 'Choose one today: SSP Studies or Focus Training'));
+      const c = mk('div', 'c'); G.forEach((id, i) => { if (i) c.append(mk('b', 'or', 'or')); const n = appNeed(id, d), p = ptsOf(id); c.append(chip(id, p >= n || id === done ? 'ok' : done ? 'no' : '', p >= n || id === done ? (p >= n ? `✓ Done · ${p} points` : '✓ Done') : done ? 'Not needed today' : `${n} points finish it · you have ${p}`)); });
+      box.append(c, mk('p', '', done ? `You do not need ${name(G.find(x => x !== done))} today. Nothing is lost tonight for these two.` : `One is enough: when one is finished, you do not need the other. If neither is finished by 23:59, you lose ${miss} points, once.`)); return box;
+    }
+    const en = planOf('reading', d, u), cn = planOf('cnreading', d, u); if (!en || en.kind !== 'rota') return null;
+    const must = [en, cn].filter(p => p && p.kind === 'rota' && p.today).map(p => p.today), ok = id => (planOf(id, d, u) || {}).state === 'done' || ptsOf(id) >= appNeed(id, d), left = must.filter(id => !ok(id));
+    box.append(mk('h3', '', !must.length ? 'No reading app today' : !left.length ? '✓ Today’s reading is done' : `Your turn today: ${left.map(name).join(' and ')}`));
+    if (must.length) { const c = mk('div', 'c'); must.forEach(id => c.append(chip(id, ok(id) ? 'ok' : '', ok(id) ? '✓ Done' : 'Do this one today'))); box.append(c); }
+    const rest = (en.group || []).filter(id => id !== en.today), nxt = (en.group || []).map(id => [(planOf(id, d, u) || {}).next, id]).filter(x => x[0]).sort()[0], lose = Math.abs(appMiss('reading', d, u));
+    box.append(mk('p', '', `${en.today ? `You do one English app a day, and they take turns. ${rest.map(name).join(' and ')} rest today, so you lose nothing for them.` : `The three English apps rest today.${nxt ? ` Next: ${name(nxt[1])} on ${day(nxt[0])}.` : ''}`}${cn && cn.kind === 'rota' && !cn.today && cn.next ? ` ${name('cnreading')} is next on ${day(cn.next)}.` : ''}${left.length ? ` Not done by 23:59: −${lose} points${left.length > 1 ? ' for each' : ''}.` : ''}`));
+    const w = weekStrip(u, d); if (w) { const t = w.querySelector('.t'); if (t) t.textContent = 'This week'; box.append(w); } return box;
+  }
   const parseDay = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
   /** The English app whose turn it is on a day (the same rule as the database: Monday to Friday in turn from 28 Dec 2026), or null. */
   function rotaApp(d) { if (d < '2026-12-28') return null; const e = parseDay(d); if (!(e.getDay() % 6)) return null; let n = 0; for (const x = parseDay('2026-12-28'); x < e; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) n++; return ['reading', 'joshcomp', 'engstar'][n % 3]; }
@@ -698,7 +718,7 @@
   let flushing = null;
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, JBIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isPaused, isOptional, planOf, planText, setPlans, weekStrip, rotaApp, WEEK, inWeek, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, JBIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isPaused, isOptional, planOf, planText, setPlans, weekStrip, planBox, rotaApp, WEEK, inWeek, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },
