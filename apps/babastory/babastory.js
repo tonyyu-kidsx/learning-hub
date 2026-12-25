@@ -596,5 +596,6 @@
     base: PB_BASE, onPaint: n => { $('#tPicN').hidden = n == null; $('#tPicN').textContent = `能力值 ${n}`; $('#tPic').title = n ? `Unlock now：可以解锁 ${n} 本` : '读完一本纸质书，解锁能力值 +1'; },
     finished: () => LIB.filter(c => c.stories.every(x => storyState(x) === 'done')).length,   // whole paper books, every quiz done
     next: () => { const o = LIB.map(c => { const e = bookEps(c); return [c.name, e.filter(x => epState(x.n) !== 'done').length, e.length]; }).filter(x => x[1] && x[1] < x[2]).sort((a, b) => a[1] - b[1])[0]; return o ? { left: o[1], total: o[2], text: `《${o[0]}》还差 ${o[1]} 段就读完了` } : null; } });
-  syncFromServer();
+  const syncing = syncFromServer();
+  { const n = new URLSearchParams(location.search).get('ep'), s = n && storyOf(n); if (s) { history.replaceState(null, '', location.pathname); Promise.race([syncing, new Promise(r => setTimeout(r, 4000))]).then(() => { if ($('#library').hidden) return; renderStory(s.id); openPlayer(n); }); } }   // today's suggestion opens its story
 })();

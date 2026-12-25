@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261226.062018';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261226.062417';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -303,7 +303,7 @@
     const s = KX.session(); if (!s || s.kid.username !== 'jacobgao' || !(s.kid.apps || []).includes('jlibrary') || !KX.libraryWeek || /\/(apps|parent)\//.test(location.pathname)) return;
     const show = w => {
       const p = KX.libraryPlan(w); if (!p) return; const card = document.querySelector('[data-app="jlibrary"] .tstatus'); if (card) card.textContent = p.left ? `THIS WEEK: ${w.have} OF ${w.need} CHAPTERS` : '✓ WEEKLY READING DONE';
-      const k = 'kx-lib-told', id = KX.dayKey() + ':' + w.have; if (!p.behind || KX.ls.get(k, '') === id || document.getElementById('kx-lib')) return;
+      const k = 'kx-lib-told', id = KX.dayKey() + ':' + w.have; if (!p.behind || KX.ls.get(k, '') === id || document.getElementById('kx-lib') || document.getElementById('kx-read')) return;
       const b = mk('div'); b.id = 'kx-lib'; b.setAttribute('role', 'status'); b.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9990;width:min(560px,calc(100vw - 24px));background:#16263d;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.35);font:600 15px/1.45 Inter,system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center';
       const t = mk('span'); t.style.cssText = 'flex:1 1 260px'; t.textContent = `📚 ${p.last ? 'Last day!' : 'Reading plan:'} ${w.have} of ${w.need} chapters${w.title ? ` of ${w.title}` : ''} this week. ${p.left} more by Sunday 23:59${w.counts ? `, or lose ${-w.miss} points` : ''}.`;
       const go = mk('a', '', 'Read now'), no = mk('button', '', 'Later'); go.href = ROOT + 'apps/jlibrary/index.html'; no.type = 'button';
@@ -313,8 +313,40 @@
     KX.libraryWeek().then(w => w && show(w)).catch(() => {});
   }
 
+  /* ---------- Today's reading: after one hour of use in a day one book is suggested, on the home page only, so never in the middle of an app ----------
+   * Joshua: a story of 爸爸讲故事 (one he has begun, else a new one of Primary 1-2, another every day). Jacob: the next chapter in Jacob Library (this week's book first). */
+  function readWatch() {
+    const s = KX.session(), who = s && s.kid.username, app = { joshuagao: 'babastory', jacobgao: 'jlibrary' }[who]; if (!app || !(s.kid.apps || []).includes(app) || /\/parent\//.test(location.pathname)) return;
+    const K = KX.key('read-today'), get = () => { const d = KX.ls.get(K, null); return d && d.d === KX.dayKey() ? d : { d: KX.dayKey(), s: 0 }; }; let busy = false;
+    const src = f => new Promise((ok, no) => { const e = document.createElement('script'); e.src = ROOT + f; e.onload = ok; e.onerror = no; document.head.append(e); });
+    const turn = n => { const d = Math.floor(Date.parse(KX.dayKey() + 'T12:00:00Z') / 864e5); return (d * 7) % n; };
+    async function pick() {
+      if (app === 'babastory') {
+        if (!window.BABASTORY_LIBRARY) await src('apps/babastory/stories/index.js'); const E = (KX.ls.get(KX.key('babastory-v1'), {}) || {}).eps || {};
+        try { const r = await KX.transactions('2026-12-01', KX.dayKey()); (r && r.rows || []).forEach(x => { if (x.category === app && x.detail && x.detail.ep) E[x.detail.ep] = { listened: true }; }); } catch (e) { /* this computer's record is enough */ }
+        const done = e => !!(E[e.n] && (E[e.n].listened || E[e.n].quiz)), begun = e => done(e) || !!(E[e.n] && /1/.test(E[e.n].heard || '')), all = BABASTORY_LIBRARY.flatMap(c => c.stories.map(x => ({ c, x })));
+        const going = all.filter(o => o.x.episodes.some(begun) && !o.x.episodes.every(done)), fresh = all.filter(o => !o.x.episodes.some(begun)), easy = fresh.filter(o => o.c.grade <= 2 || /寓言|童话/.test(o.c.kind)), from = going.length ? going : easy.length ? easy : fresh; if (!from.length) return null;
+        const o = from[turn(from.length)], e = o.x.episodes.find(q => !done(q)); return { url: `apps/babastory/index.html?ep=${encodeURIComponent(e.n)}`, pic: o.x.cover ? ROOT + 'apps/babastory/' + o.x.cover : '', emoji: o.x.emoji || '🌙', tone: o.x.tone, top: '今日推荐', title: `《${e.title}》`, text: going.length ? `你已经听了一部分，接着听吧。${e.summary || ''}` : e.summary || o.x.blurb, meta: `爸爸讲故事 · ${o.c.name} · ${Math.max(1, Math.round(e.secs / 60))} 分钟`, go: '现在听', no: '等一会儿' };
+      }
+      if (!window.JLIB) await src('apps/jlibrary/books/index.js'); const st = KX.ls.get(KX.key('jlibrary-v1'), {}) || {}, ch = st.ch || {}; let w = null; try { w = await KX.libraryWeek(); } catch (e) { /* offline */ }
+      const next = b => b.sections.flatMap(x => x.chapters).find(c => !(ch[b.id + '/' + c.n] || {}).done && !(w && w.chapters || []).some(g => g.book === b.id && g.n === c.n)), by = i => JLIB.find(b => b.id === i), open = JLIB.filter(next); if (!open.length) return null;
+      const now = [w && w.book, ...(st.recent || [])].map(by).find(b => b && next(b)), b = now || open[turn(open.length)], c = next(b);
+      return { url: `apps/jlibrary/index.html?book=${b.id}&ch=${c.n}`, pic: '', emoji: b.title, tone: b.tone, top: 'Today’s reading', title: b.title, text: `Chapter ${c.n}${c.title ? `: ${c.title}` : ''}. ${now ? 'Carry on where you stopped.' : b.blurb}`, meta: `Jacob Library · ${Math.max(1, Math.round(c.secs / 60))} min`, go: 'Read now', no: 'Later' };
+    }
+    function card(p) {
+      const old = document.getElementById('kx-lib'); if (old) old.remove(); const b = mk('div'); b.id = 'kx-read'; b.setAttribute('role', 'status'); if (app === 'babastory') b.lang = 'zh';
+      const css = mk('style'); css.textContent = '#kx-read{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9991;width:min(600px,calc(100vw - 24px));box-sizing:border-box;background:#fffdf6;color:#26221a;border-radius:18px;padding:14px;box-shadow:0 18px 50px rgba(20,18,10,.4);display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 16px;font:500 15.5px/1.5 Inter,system-ui,sans-serif;animation:kxrd .35s ease-out}#kx-read .p{grid-row:1/4;padding:6px;box-sizing:border-box;width:104px;height:132px;border-radius:12px;display:grid;place-items:center;font-size:34px;line-height:1.2;text-align:center;overflow:hidden;color:#fff}#kx-read img{width:100%;height:100%;object-fit:cover;display:block}#kx-read small{color:#6d6350;font-weight:600;font-size:13.5px}#kx-read h2{margin:0;font:800 20px/1.3 Inter,system-ui,sans-serif;color:#26221a}#kx-read p{margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}#kx-read .r{display:flex;gap:10px;margin-top:8px}#kx-read .r>*{min-height:44px;padding:0 18px;border-radius:12px;border:0;display:inline-flex;align-items:center;text-decoration:none;font:700 15.5px Inter,system-ui,sans-serif;cursor:pointer;background:#ece5d3;color:#26221a}#kx-read .r a{background:#1f6b4a;color:#fff}@keyframes kxrd{from{opacity:0;transform:translate(-50%,24px)}}@media(max-width:480px){#kx-read{grid-template-columns:72px minmax(0,1fr)}#kx-read .p{width:72px;height:96px;font-size:24px}}@media(prefers-reduced-motion:reduce){#kx-read{animation:none}}';
+      const pic = mk('div', 'p', p.emoji), t = mk('div'), tx = mk('p', '', p.text), r = mk('div', 'r'), go = mk('a', '', p.go), no = mk('button', '', p.no); if (/[A-Za-z]/.test(p.emoji)) pic.style.font = '700 15px/1.25 Georgia,serif'; else if (p.pic) pic.style.padding = 0; pic.style.background = p.tone || '#1f4e79'; if (p.pic) { const i = new Image(); i.alt = ''; i.onload = () => pic.replaceChildren(i); i.src = p.pic; }
+      t.append(mk('small', '', `${p.top} · ${p.meta}`), mk('h2', '', p.title)); go.href = ROOT + p.url; no.type = 'button';
+      go.onclick = () => { const d = get(); d.ok = 1; KX.ls.set(K, d); }; no.onclick = () => { const d = get(); d.later = (d.later || 0) + 1; d.at = d.s; if (d.later >= 2) d.ok = 1; KX.ls.set(K, d); b.remove(); };   // "later" asks once more, half an hour of use later
+      r.append(go, no); b.append(css, pic, t, tx, r); document.body.append(b);
+    }
+    const STEP = 15, look = async add => { if (document.hidden) return; const d = get(); if (add) { d.s += STEP; KX.ls.set(K, d); } if (busy || d.ok || !onHome() || !KX.session() || d.s < 3600 || (d.later && d.s < d.at + 1800) || document.getElementById('kx-read') || (KX.quiet && KX.quiet())) return; busy = true; try { const p = await pick(); if (p && onHome()) card(p); } catch (e) { /* no internet: the next look tries again */ } busy = false; };
+    setInterval(() => look(true), STEP * 1000); setTimeout(() => look(false), 2500);
+  }
+
   function build() {
-    blockTheme(); hereWatch(); lockWatch(); libraryWatch();
+    blockTheme(); hereWatch(); lockWatch(); libraryWatch(); readWatch();
     const st = mk('style'); st.textContent = css; document.head.appendChild(st);
     bar = mk('nav', 'kxn'); bar.setAttribute('aria-label', 'J&J Learning Space');
     document.body.prepend(bar);

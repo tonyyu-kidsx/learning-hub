@@ -371,5 +371,7 @@
   }
   addEventListener('pagehide', () => { if (audio && !audio.paused) audio.pause(); });
   renderLibrary();
-  syncFromServer(); syncWeek(); addEventListener('online', syncWeek);
+  const syncing = syncFromServer(); syncWeek();
+  { const q = new URLSearchParams(location.search), b = q.get('book'), n = +q.get('ch'); if (b && bookOf(b) && chMeta(bookOf(b), n)) { history.replaceState(null, '', location.pathname); Promise.race([syncing, new Promise(r => setTimeout(r, 4000))]).then(() => { if (!$('#library').hidden) openPlayer(b, n); }); } }   // today's suggestion opens its chapter
+  addEventListener('online', syncWeek);
 })();
