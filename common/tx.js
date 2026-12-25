@@ -66,7 +66,7 @@
     piano: '练琴', reading: '读书', rubik: '魔方', mumclass: '跟妈妈上课', cycling: '骑自行车', other: '其他',
     rude: '行为不当（如没礼貌、对爸爸妈妈不尊重）', phone: '没按时交手机', absent: '上课或训练缺勤' };
   const APP_ZH = { jbible: '每日圣经学习', engstar: '每日英文之星', jwrite: '雅格英文写作', pinyin: '拼音练习', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', reading: '英文阅读', cnreading: '孔明一二年级每日一读',
-    jcomp: '英文阅读理解', joshcomp: '英文阅读理解', mathmine: '速算', bible: '每日圣经', gridteen: '方块游戏', dropkid: '方块游戏', beatleap: '节拍跳跃', minecraft: 'Minecraft 时间', blockplanet: 'Joshua Minecraft',
+    jcomp: '英文阅读理解', joshcomp: '英文阅读理解', mathmine: '速算', bible: '每日圣经', gridteen: '方块游戏', dropkid: '方块游戏', beatleap: '节拍跳跃', minecraft: 'Minecraft 时间', blockplanet: '方块世界',
     kmexam: '孔明 Exam Papers', kmgeo: '世界地理', babastory: '爸爸讲故事', jlibrary: '雅格图书馆', horrible: '可怕的科学', jg2: 'SSP 学习', journal: '每日日记', focus: '每日专注训练' };
   const catLabel = (kind, id) => { if (Z(lang) && CAT_ZH[id]) return CAT_ZH[id]; const c = ((KX.ADJUST || {})[kind] || []).find(x => x.id === id); return c ? c.label.replace(/ \(.*\)$/, '') : id; };
   let who = '';   // whose rows these are: some apps have another name for one child

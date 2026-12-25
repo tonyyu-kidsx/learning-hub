@@ -2,6 +2,8 @@
 /* Joshua's Block Planet — blocks, items, recipes. All code, textures and sounds are our own.
  * BLOCK NUMBERS ARE SAVED IN WORLDS: never change or reuse an id, only add new ones. */
 window.JM = {};
+/** Jacob's own world: his family and places, and no word lessons. */
+window.JM.JAC = typeof KX !== 'undefined' && ((KX.session() || {}).kid || {}).username === 'jacobgao';
 (function (J) {
   const blocks = J.blocks = [], items = J.items = {}, K = J.K = {};
   const six = t => typeof t === 'string' ? [t, t, t, t, t, t] : t.length === 2 ? [t[1], t[1], t[0], t[0], t[1], t[1]] : t.length === 3 ? [t[2], t[2], t[0], t[1], t[2], t[2]] : t;   // [top+bottom, side] · [top, bottom, side] · all six
@@ -72,6 +74,9 @@ window.JM = {};
 
   B(97, 'enchanter', 'Enchanting Table', ['ench_top', 'obsidian', 'ench_side'], Object.assign(st(5, 1), { light: 7 }));
 
+  // the town
+  B(98, 'white_wall', 'White Wall', 'white_wall', st(1.5)); B(99, 'rink', 'Blue Track', 'rink', st(1.5)); B(100, 'road', 'Road', 'road', st(1.5)); B(101, 'track', 'Red Track', 'track', st(1.5)); B(102, 'promenade', 'Promenade', 'promenade', st(1.5)); B(103, 'bus_green', 'Green Panel', 'bus_green', st(1.5));
+
   let next = 256;
   const I = (key, name, o) => { const it = Object.assign({ id: next++, key, name, tex: key, stack: 64 }, o); items[it.id] = it; K[key] = it.id; return it; };
   I('stick', 'Stick', { fuel: 5 }); I('coal', 'Coal', { fuel: 80 }); I('charcoal', 'Charcoal', { fuel: 80 }); I('iron_ingot', 'Iron Ingot'); I('gold_ingot', 'Gold Ingot'); I('diamond', 'Diamond'); I('redstone', 'Ember Dust'); I('lapis', 'Lapis'); I('emerald', 'Emerald');
@@ -107,6 +112,8 @@ window.JM = {};
   // newer things: only ever add at the end, the numbers are saved in worlds
   I('shield', 'Shield', { stack: 1, dur: 336, shield: true }); I('fishing_rod', 'Fishing Rod', { stack: 1, dur: 64 }); F('fish', 'Raw Fish', 2, .4); F('cooked_fish', 'Cooked Fish', 5, 6);
   R('shield', 1, 'PIP/PPP/ P ', { P, I: 'iron_ingot' }); R('fishing_rod', 1, '  S/ SX/S X', { S, X: 'string' }); R('enchanter', 1, ' B /DOD/OOO', { B: 'book', D: 'diamond', O: 'obsidian' });
+  I('bike', 'Bike', { stack: 1, ride: 'bike' }); I('skates', 'Speed Skates', { stack: 1, ride: 'skates' }); R('bike', 1, ' L /III/S S', { L: 'leather', I: 'iron_ingot', S: 'string' }); R('skates', 1, 'L L/I I', { L: 'leather', I: 'iron_ingot' });
+  R('white_wall', 4, 'SW/WS', { S: 'smooth_stone', W: 'white_wool' }); R('road', 4, 'SC/CS', { S: 'smooth_stone', C: 'coal' }); R('rink', 4, 'SB/BS', { S: 'smooth_stone', B: 'blue_wool' }); R('track', 4, 'SR/RS', { S: 'smooth_stone', R: 'red_wool' }); R('promenade', 4, 'SO/OS', { S: 'smooth_stone', O: 'orange_wool' }); R('bus_green', 4, 'SG/GS', { S: 'smooth_stone', G: 'green_wool' });
   J.smelt = {}; Object.entries({ fish: 'cooked_fish', iron_ore: 'iron_ingot', gold_ore: 'gold_ingot', cobble: 'stone', stone: 'smooth_stone', sand: 'glass', clay_ball: 'brick', porkchop: 'cooked_porkchop', beef: 'steak', chicken: 'cooked_chicken', mutton: 'cooked_mutton', oak_log: 'charcoal', birch_log: 'charcoal', spruce_log: 'charcoal', cactus: 'green_wool' }).forEach(([a, b]) => { if (a !== 'cactus') J.smelt[K[a]] = K[b]; });
   /** What the crafting grid (w×w array of ids or null) makes. */
   J.craft = function (g, w) {

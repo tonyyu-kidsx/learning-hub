@@ -268,6 +268,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   const $ = s => document.querySelector(s);
   const COLORS = ['#2563eb', '#7c3aed', '#c98a00', '#b23a3a'];
   const APPN = { jbible: 'Daily Bible Studies', beatleap: 'Beat Leap', minecraft: 'Minecraft', blockplanet: 'Joshua Minecraft', engstar: 'Daily English Star', jwrite: 'Jacob English Writing', jlibrary: 'Jacob Library', pinyin: 'Pinyin Practice', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', jcomp: 'Jacob Daily Comprehension', joshcomp: 'Joshua Comprehension', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读', mathmine: 'Speed Math Mine', bible: 'Jacob Daily Bible', gridteen: 'Gravity Grid', dropkid: 'Rainbow Block Drop', kmexam: '孔明 Exam Papers', kmgeo: 'World Explorer', babastory: '爸爸讲故事', jg2: 'Jacob SSP S3-S4 Studies', journal: 'Daily Journal', focus: 'Daily Focus Training' };
+  const appOf = (id, u) => ((KX.APPS.find(x => x.id === id) || {}).names || {})[u] && id === 'blockplanet' ? KX.APPS.find(x => x.id === id).names[u] : APPN[id];   // the block world has its own name for each child
   KX.APPS.forEach(a => { if (!APPN[a.id]) APPN[a.id] = a.name; });   // a new app always has a name here
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const back = n => { const d = new Date(); d.setDate(d.getDate() - n); return KX.dayKey(d); };
@@ -452,13 +453,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     // 1. apps that lose points when not done (these are the "of x")  2. optional apps, in another colour, never counted
     const chips = mk('div', 'chips'); chips.appendChild(mk('span', 'lab', `⚠️ Loses points if not done (${p.total})`));
     apps.filter(a => !a.optional).forEach(a => chips.appendChild(mk('span', a.done ? 'fin' : KX.isComplete(a) ? 'ok' : a.points ? 'part' : 'zero',
-      `${APPN[a.app] || a.app} ${a.done ? '🏁' : `${a.points}/${KX.dailyMax(a.app, kid.settings)}${KX.isComplete(a) ? ' ✓' : ''}`}`)));
+      `${appOf(a.app, kid.username) || a.app} ${a.done ? '🏁' : `${a.points}/${KX.dailyMax(a.app, kid.settings)}${KX.isComplete(a) ? ' ✓' : ''}`}`)));
     txt.appendChild(chips);
     const opt = apps.filter(a => a.optional);
     if (opt.length) {
       const next = a => { const d = new Date(day + 'T12:00:00Z'); for (let i = 0; i < 7; i++) { d.setUTCDate(d.getUTCDate() + 1); const k = d.toISOString().slice(0, 10); if (!KX.isOptional(a, k, kid.username)) return new Date(k + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); } return ''; };
       const oc = mk('div', 'chips optl'); oc.appendChild(mk('span', 'lab', `🎈 Optional, no points lost (${opt.length})`));
-      opt.forEach(a => { const n = next(a.app); oc.appendChild(mk('span', a.points ? 'got' : '', `${APPN[a.app] || (KX.APPS.find(x => x.id === a.app) || {}).name || a.app}${a.points ? ` +${a.points}` : ''}${n ? ` · counts from ${n}` : ''}`)); });
+      opt.forEach(a => { const n = next(a.app); oc.appendChild(mk('span', a.points ? 'got' : '', `${appOf(a.app, kid.username) || (KX.APPS.find(x => x.id === a.app) || {}).name || a.app}${a.points ? ` +${a.points}` : ''}${n ? ` · counts from ${n}` : ''}`)); });
       txt.appendChild(oc);
     }
     box.append(ring, txt);
@@ -683,12 +684,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
           cb.disabled = true;
           try {
             await KX.parentSetApps(kid.username, next); kid.apps = next;
-            say(`Saved ✓ — ${first} now has ${next.length ? next.map(x => APPN[x]).join(' + ') : 'no apps'}.`);
+            say(`Saved ✓ — ${first} now has ${next.length ? next.map(x => appOf(x, kid.username)).join(' + ') : 'no apps'}.`);
             Object.keys(blocks).forEach(id => markBlock(id));
           } catch (e) { cb.checked = !cb.checked; say('Not saved — check the connection.', true); }
           cb.disabled = false;
         };
-        lab.append(cb, document.createTextNode(`${app.emoji} ${APPN[app.id] || app.en}${KX.isPaused(app.id, kid.username) ? ' (put away for now, stays locked on the Mac)' : ''}`)); apps.appendChild(lab);
+        lab.append(cb, document.createTextNode(`${app.emoji} ${appOf(app.id, kid.username) || app.en}${KX.isPaused(app.id, kid.username) ? ' (put away for now, stays locked on the Mac)' : ''}`)); apps.appendChild(lab);
       });
       ap.appendChild(apps); c.appendChild(ap);
 
