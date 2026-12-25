@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.5",
-  "released": "2026-12-24T12:21:55+08:00",
-  "notes": "SSP new look, background music in SSP and Focus, tagging in chat, quiet hours",
+  "version": "1.6.6",
+  "released": "2026-12-25T10:19:44+08:00",
+  "notes": "New versions install by themselves on the home page, never during questions or recordings",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.5/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.6/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "ac6891f27b1cf50c60f625f75b777d8796b61d0ebaa29655d42c3a31a95f8aef",
-    "size": 654644,
-    "notes": "SSP new look, background music in SSP and Focus, tagging in chat, quiet hours",
+    "sha256": "dbebbe6252e4c508e22ff557aa48641e84ba858276c9d33c56c32306d2e9cb69",
+    "size": 665120,
+    "notes": "New versions install by themselves on the home page, never during questions or recordings",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.101159",
-    "released": "2026-12-25T10:11:59+08:00",
-    "notes": "Home page: main apps in the top row, drag cards to reorder, check for Mac app updates from the top bar"
+    "version": "20261225.101944",
+    "released": "2026-12-25T10:19:44+08:00",
+    "notes": "New versions install by themselves on the home page, never during questions or recordings"
   }
 }

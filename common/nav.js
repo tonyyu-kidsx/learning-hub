@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.101159';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.101944';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -271,6 +271,7 @@
     window.addEventListener('kx:native', updateBanner);
     updateBanner();
     checkWeb();
+    if (onHome()) { setInterval(checkWeb, 5 * 60000); let lw = Date.now(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lw > 60000) { lw = Date.now(); checkWeb(); } }); }
     const was = sessionStorage.getItem('kx-updated');
     if (was) { sessionStorage.removeItem('kx-updated'); setTimeout(() => toast(WEB_VER >= was ? `🎉 Update complete — you have the newest version (${WEB_VER}).` : 'Almost there — the new files are still arriving. Tap Update again in a minute.', 3500), 300); }
   }
@@ -566,24 +567,40 @@
     newest = await latest();
     if (!isNewer(newest)) return;
     if (upd) { upd.classList.add('new'); upd.innerHTML = ic('upd') + '<span>Update ●</span>'; upd.title = 'A new version is ready — tap to update'; upd.setAttribute('aria-label', upd.title); }
-    // ask once per version per app session (the Update button keeps glowing after "Later")
-    if (sessionStorage.getItem('kx-asked') === newest) return;
-    sessionStorage.setItem('kx-asked', newest);
-    askUpdate();
+    autoUpdate();
+  }
+  /* A new website installs itself: on the home page, when nothing else is going on. Inside an app (questions, recordings, calls)
+   * nothing pops up: it happens when the child is back on the home page. The login stays. */
+  const onHome = () => !/\/(apps|parent|share)\//.test(location.pathname);
+  /** true = nothing would be interrupted now (the Mac app asks this too before it updates itself). */
+  window.KXIdle = () => {
+    if (!onHome() || document.visibilityState !== 'visible' || document.querySelector('.kxw,.kxring,[role="dialog"],[role="alertdialog"],.kxho-fly')) return false;
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value) return false;   // typing a name or password
+    return ![...document.querySelectorAll('input[type=password]')].some(x => x.value && x.offsetParent);
+  };
+  let autoT = null;
+  async function autoUpdate() {
+    clearTimeout(autoT); if (!onHome() || !isNewer(newest)) return;
+    const again = ms => { autoT = setTimeout(autoUpdate, ms); };
+    if (!KXIdle()) { again(4000); return; }
+    // the new files must really be there (they can arrive a few minutes after version.json), and never try in a circle
+    let t = null; try { t = JSON.parse(sessionStorage.getItem('kx-auto') || 'null'); } catch (e) { /* none */ }
+    if (t && t.v === newest && (t.n >= 4 || Date.now() - t.at < 180000)) { if (t.n < 4) again(60000); return; }
+    try { const js = await (await fetch(ROOT + 'common/nav.js?t=' + Date.now(), { cache: 'no-store' })).text(); if (!js.includes(`WEB_VER = '${newest}'`)) { again(60000); return; } } catch (e) { again(60000); return; }
+    if (!KXIdle()) { again(4000); return; }
+    sessionStorage.setItem('kx-auto', JSON.stringify({ v: newest, n: t && t.v === newest ? t.n + 1 : 1, at: Date.now() }));
+    const [w, b] = dialog(), left = mk('p', '', ''); let n = 5;
+    b.append(mk('h3', '', KX.EN ? '🎉 New version' : '🎉 有新版本 New version'), mk('p', '', KX.EN ? 'It updates by itself now. It takes a few seconds, and you stay logged in.' : '现在自动升级，只要几秒钟，不用重新登录。 Updating by itself — you stay logged in.'), left);
+    const row = mk('div', 'kxw-row'), go = mk('button', 'kxw-go', KX.EN ? 'Update now' : '马上升级 Update now'); go.type = 'button'; row.appendChild(go); b.appendChild(row); go.focus();
+    const start = () => { clearInterval(tm); w.remove(); doUpdate(); };
+    const say = () => { left.textContent = KX.EN ? `Starting in ${n}…` : `${n} 秒后开始 Starting in ${n}…`; }; say();
+    const tm = setInterval(() => { if (!w.isConnected) { clearInterval(tm); return; } if (document.querySelector('.kxring')) { clearInterval(tm); w.remove(); sessionStorage.removeItem('kx-auto'); again(4000); return; } n--; if (n <= 0) start(); else say(); }, 1000);
+    go.onclick = start;
   }
   function dialog() {
     const old = document.querySelector('.kxw'); if (old) old.remove();
     const w = mk('div', 'kxw'), b = mk('div', 'kxw-b'); w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
     w.appendChild(b); document.body.appendChild(w); return [w, b];
-  }
-  function askUpdate() {
-    const [w, b] = dialog();
-    b.append(mk('h3', '', '🎉 New version available'), mk('p', '', 'New lessons and fixes are ready. Updating takes a few seconds.'));
-    const row = mk('div', 'kxw-row'), go = mk('button', 'kxw-go', '⟳ Update'), no = mk('button', 'kxw-no', 'Later');
-    go.type = no.type = 'button'; row.append(go, no); b.appendChild(row);
-    go.onclick = () => { w.remove(); leave(doUpdate); };
-    no.onclick = () => w.remove();
-    go.focus();
   }
   async function doUpdate() {
     if (upd) { upd.disabled = true; upd.innerHTML = ic('upd') + '<span>Checking…</span>'; }
