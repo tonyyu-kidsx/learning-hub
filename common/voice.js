@@ -90,6 +90,6 @@ window.KXVoice = (function () {
   };
   KXVoice.stop = () => { halt(); return old.stop.call(KXVoice); };
   Object.defineProperty(KXVoice, 'wordEvents', { get: () => clip || !list || oldEvents.call(KXVoice) });
-  KXVoice.has = (text, lang = 'en') => !!(list && list[vid(lang, text)]); KXVoice.ready = ready;
+  KXVoice.has = (text, lang = 'en') => !!(list && list[vid(lang, text)]); KXVoice.ready = ready; KXVoice.vid = vid;
 })();
 if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); } catch (e) { /* warm up */ } }

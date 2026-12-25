@@ -499,7 +499,7 @@
     },
     game_time_get(a) { const db = demoDb(), u = db.sessions[a.p_token]; if (!u) throw new Error('not logged in');
       const sum = l => (l || []).filter(x => x.username === u || x.kid === u).reduce((t, x) => t + x.points, 0); return { secs: (db.glock || {})[u + '|beatleap'] ? 0 : (db.game || {})[u] || 0, total: sum(db.results) + sum(db.ledger) }; },
-    game_time_buy(a) { const o = demo.game_time_get(a), db = demoDb(), u = db.sessions[a.p_token]; if (o.total < a.p_minutes) throw new Error('not enough points');
+    game_time_buy(a) { const o = demo.game_time_get(a), db = demoDb(), u = db.sessions[a.p_token]; if (o.total < 30) throw new Error('need 30 points'); if (o.total < a.p_minutes) throw new Error('not enough points');
       db.ledger.push({ id: uid(), username: u, day: dayKey(), kind: 'redeem', category: 'gametime', points: -a.p_minutes, note: '', detail: { app: 'beatleap', amount: a.p_minutes }, created_at: new Date().toISOString() });
       db.game = db.game || {}; db.game[u] = (db.game[u] || 0) + a.p_minutes * 60; ls.set(DEMO, db); return demo.game_time_get(a); },
     game_time_use(a) { const db = demoDb(), u = db.sessions[a.p_token]; db.game = db.game || {}; db.game[u] = Math.max(0, (db.game[u] || 0) - a.p_secs); ls.set(DEMO, db); return demo.game_time_get(a); },
@@ -525,7 +525,7 @@
           reports: [{ day: back(0), lesson: back(0), title: 'Sample lesson', headline: '示例：主旨抓得准，推断要多练', summary: '这是演示数据。孩子读完了文章，第一次就答对了大部分题目。', strengths: ['能说出文章的主旨。'], work_on: ['推断题要回到原文找依据。'], week: '这是演示数据：7 天里读了 5 天。', tip: '请孩子用自己的话讲讲文章里最有意思的一件事。', strong_skill: 'main_idea', weak_skill: 'inference', from: text, level: +(text + .1).toFixed(1) }] }));
       },
       parent_games(a) { const db = demoDb(); if (a.p_username) { db.glock = db.glock || {}; a.p_apps.forEach(x => { db.glock[a.p_username + '|' + x] = a.p_on; (db.glockAt = db.glockAt || {})[a.p_username + '|' + x] = Date.now(); }); ls.set(DEMO, db); } return ['jacobgao', 'joshuagao'].map(u => ({ username: u, now: (h => h && Date.now() - h.seen < 40000 ? { app: h.app, secs: Math.round((Date.now() - h.from) / 1000) } : null)((db.here || {})[u]), ...demo.gstate(db, u), games: ['blockplanet', 'beatleap'].map(app => { const g = (db.gplay || {})[u + '|' + app] || {}; return { app, locked: !!(db.glock || {})[u + '|' + app], today: Math.round(g.secs || 0), playing: Date.now() - (g.seen || 0) < 14000, session: Math.round(((g.seen || 0) - (g.from || 0)) / 1000), seen: g.seen, left: ((app === 'beatleap' ? db.game : db.play) || {})[u] || 0 }; }) })); },
-    play_time_buy(a) { const o = demo.play_time_get(a), db = demoDb(), u = db.sessions[a.p_token]; if (o.total < a.p_minutes) throw new Error('not enough points');
+    play_time_buy(a) { const o = demo.play_time_get(a), db = demoDb(), u = db.sessions[a.p_token]; if (o.total < 30) throw new Error('need 30 points'); if (o.total < a.p_minutes) throw new Error('not enough points');
       db.ledger.push({ id: uid(), username: u, day: dayKey(), kind: 'redeem', category: 'gametime', points: -a.p_minutes, note: '', detail: { app: a.p_app, amount: a.p_minutes }, created_at: new Date().toISOString() });
       db.play = db.play || {}; db.play[u] = (db.play[u] || 0) + a.p_minutes * 60; ls.set(DEMO, db); return demo.play_time_get(a); },
     play_time_quiz(a) { const db = demoDb(), u = db.sessions[a.p_token]; db.pq = (db.pq || []); const n = db.pq.filter(x => x.u === u && x.day === dayKey()).length; if (!a.p_key) return { left: 3 - n }; if (n >= 3) throw new Error('no more today'); db.pq.push({ u, day: dayKey() }); db.play = db.play || {}; db.play[u] = (db.play[u] || 0) + 600; ls.set(DEMO, db); return { ...demo.play_time_get(a), left: 2 - n }; },
@@ -1011,6 +1011,17 @@
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
       try {
         const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/mark-writing`, { method: 'POST', signal: ctl.signal,
+          headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify({ token: s.token, input }) });
+        const j = await r.json(); return r.ok && j.ok ? j.result : null;
+      } catch (e) { return null; } finally { clearTimeout(t); }
+    },
+
+    /** Natalie in the block game answers (Supabase function "game-friend"); null when she cannot be reached. */
+    async gameFriend(input, { timeout = 20000 } = {}) {
+      const s = KX.session(); if (!LIVE || !s || !s.token) return null;
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
+      try {
+        const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/game-friend`, { method: 'POST', signal: ctl.signal,
           headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify({ token: s.token, input }) });
         const j = await r.json(); return r.ok && j.ok ? j.result : null;
       } catch (e) { return null; } finally { clearTimeout(t); }

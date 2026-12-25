@@ -33,6 +33,10 @@
   window.KXLock = {
     get locked() { return locked; }, get night() { return night; }, clock: () => Date.now(), toNight,
     start(id, hooks) { app = id; on = hooks; beat(); setInterval(() => { if (!document.hidden) beat(); }, 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); }); },
+    /** Below 30 points no game can be unlocked (the server says so too): the child is told to earn first. */
+    MIN: 30, need: points => `You need at least 30 points to unlock a game. Do a learning app and earn ${30 - points} more!`,
+    after: rest => rest < 30 ? ' Then you need to earn points before you can unlock again.' : '',
+    async earn() { try { await on.stop(); } catch (e) { /* saved on this computer */ } home(); },
     /** A purchase was refused because of the lock: ask at once. */
     check: beat,
     /** Before points are used. From the fourth unlock of the day on: a reminder and fifteen seconds to think. True = go on. */

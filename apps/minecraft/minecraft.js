@@ -15,18 +15,19 @@
     $('#msg').textContent = !N ? 'Open J&J Learning Space on your Mac to play.' : !can ? 'Please update the Mac app first: tap “Check Mac app update” at the top.' : installed === false ? `${NAME} is not installed on this Mac. Please ask Dad.` : secs === 0 ? 'Unlock some time first.' : '';
     $('#play').disabled = !can || installed === false || !(secs > 0);
     $('#pts').textContent = secs == null ? '' : `You have ${pl(points, 'point')}.`;
-    const max = Math.min(120, Math.max(0, points)), box = $('#mins'), list = [10, 20, 30, 60]; if (max > 0 && max < 10) list[0] = max;
+    const poor = secs != null && points < 30, max = poor ? 0 : Math.min(120, points), box = $('#mins'), list = [10, 20, 30, 60];
     if (n > max) n = 0;
     box.replaceChildren(...list.map(m => { const b = document.createElement('button'), s = document.createElement('small'); b.type = 'button'; s.textContent = m === 1 ? 'minute' : 'minutes'; b.append(String(m), s); b.disabled = m > max || busy; b.className = m === n ? 'on' : ''; b.setAttribute('aria-pressed', m === n); b.onclick = () => { n = m; key = newKey(); paint(); }; return b; }));
-    $('#buy').disabled = !n || busy; $('#buy').textContent = busy ? 'One moment…' : n ? `Unlock ${n} min for ${pl(n, 'point')}` : 'Unlock';
-    $('#sum').textContent = secs == null ? 'Checking your points…' : max < 1 ? 'You need at least 1 point. Finish a learning app to earn some!' : n ? `You will have ${pl(points - n, 'point')} left.` : 'How many minutes?';
+    box.hidden = poor; $('#buy').disabled = !poor && (!n || busy); $('#buy').textContent = poor ? 'Earn points' : busy ? 'One moment…' : n ? `Unlock ${n} min for ${pl(n, 'point')}` : 'Unlock';
+    $('#sum').textContent = secs == null ? 'Checking your points…' : poor ? `You need at least 30 points to unlock time. Do a learning app and earn ${30 - points} more!` : n ? `You will have ${pl(points - n, 'point')} left.${points - n < 30 ? ' Then you need to earn points before you can unlock again.' : ''}` : 'How many minutes?';
   }
   const take = r => { secs = r.secs; points = r.total; paint(); };
   async function load() { try { take(await KX.playTime.get()); } catch (e) { $('#sum').textContent = 'No connection. Please try again.'; } if (can) KXNav.playSync(); }
   $('#buy').onclick = async () => {
+    if (secs != null && points < 30) { location.href = '../../index.html'; return; }
     if (!n || busy) return; busy = true; paint(); let bad = '';
     try { take(await KX.playTime.buy(n, key)); n = 0; if (can) await KXNav.playSync(); KXNav.refreshPoints(); }
-    catch (e) { bad = /not enough/.test(e.message || '') ? 'You do not have enough points.' : 'No connection. You can tap Unlock again: you will not pay twice.'; }
+    catch (e) { bad = /not enough|need 30/.test(e.message || '') ? 'You do not have enough points.' : 'No connection. You can tap Unlock again: you will not pay twice.'; }
     busy = false; paint(); if (bad) $('#sum').textContent = bad;
   };
   $('#play').onclick = async () => { await KXNav.playSync(); KXNav.playPost({ action: 'playStart' }); };
