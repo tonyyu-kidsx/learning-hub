@@ -422,6 +422,8 @@
       db.ledger.push({ id: uid(), username: u, day: dayKey(), kind: 'redeem', category: 'gametime', points: -a.p_minutes, note: '', detail: { app: 'beatleap', amount: a.p_minutes }, created_at: new Date().toISOString() });
       db.game = db.game || {}; db.game[u] = (db.game[u] || 0) + a.p_minutes * 60; ls.set(DEMO, db); return demo.game_time_get(a); },
     game_time_use(a) { const db = demoDb(), u = db.sessions[a.p_token]; db.game = db.game || {}; db.game[u] = Math.max(0, (db.game[u] || 0) - a.p_secs); ls.set(DEMO, db); return demo.game_time_get(a); },
+    duo_open(a) { const w = ls.get('kx-duo-' + a.p_mode, null) || { meta: { seed: a.p_seed, room: 'demo-' + a.p_mode }, regs: {}, heads: {}, time: null }; ls.set('kx-duo-' + a.p_mode, w); return { meta: w.meta, head: w.heads[demoDb().sessions[a.p_token]] || null, time: w.time, regs: w.regs }; },
+    duo_save(a) { const w = ls.get('kx-duo-' + a.p_mode, null); if (!w) throw new Error('not open'); if (a.p_key === 'head') w.heads[demoDb().sessions[a.p_token]] = a.p_v; else if (a.p_key === 'time') w.time = a.p_v; else w.regs[a.p_key.slice(1)] = a.p_v; ls.set('kx-duo-' + a.p_mode, w); return true; },
     play_time_get(a) { const db = demoDb(), u = db.sessions[a.p_token], t = demo.game_time_get(a); return { secs: (db.play || {})[u] || 0, total: t.total }; },
     play_time_buy(a) { const o = demo.play_time_get(a), db = demoDb(), u = db.sessions[a.p_token]; if (o.total < a.p_minutes) throw new Error('not enough points');
       db.ledger.push({ id: uid(), username: u, day: dayKey(), kind: 'redeem', category: 'gametime', points: -a.p_minutes, note: '', detail: { app: a.p_app, amount: a.p_minutes }, created_at: new Date().toISOString() });
@@ -747,6 +749,11 @@
       get: async () => call('play_time_get', { p_token: KX.session().token, p_app: 'minecraft' }),
       buy: async (n, key) => call('play_time_buy', { p_token: KX.session().token, p_app: 'minecraft', p_minutes: n, p_key: key }),
       use: async n => call('play_time_use', { p_token: KX.session().token, p_app: 'minecraft', p_secs: n }),
+    },
+    /** The world the two brothers share (blockplanet/duo.js). */
+    duo: {
+      open: async (mode, seed) => call('duo_open', { p_token: KX.session().token, p_mode: mode, p_seed: seed }),
+      save: async (mode, key, v) => call('duo_save', { p_token: KX.session().token, p_mode: mode, p_key: key, p_v: v }),
     },
     /** Joshua's Block Planet: its own bought time, counted by the game itself. */
     planetTime: {
