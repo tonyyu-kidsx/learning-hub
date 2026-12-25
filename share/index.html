@@ -101,7 +101,7 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
   const T = {
     en: { loading: 'Loading…', fail: 'Could not load — check the internet connection and try again.', bad: 'This link is not valid (or was replaced). Ask Mum or Dad for the new link.',
       title: (f, c) => `⭐ ${f === c ? f : `${f} · ${c}`} — Points`, updated: s => `Updated ${s} · Singapore time`, total: 'total points',
-      today: '☀️ Today', earned: 'Points earned', deducted: 'Points deducted', spent: 'Spent (screen time / cash)', noneYet: 'none so far', none: 'none',
+      today: '☀️ Today', earned: 'Points earned', deducted: 'Points deducted', spent: 'Spent (screen time / cash)', noneYet: 'none so far', none: 'none', free: 'Only points earned: an app not done never takes points away.',
       apps: 'apps', parent: 'from Parent', bonus: 'bonus', byParent: 'by Parent', notDone: 'apps not done',
       tonight: (u, m) => u === 'jacobgao' ? `At 23:59:59 tonight each app under 4 points loses ${m} points (Daily Comprehension: 10 · Focus Training under 10 points: 15 · SSP Studies 20–24 points: 15, under 20: 30 · English Writing not passed on Monday, Friday or Sunday: 15).` : `At 23:59:59 tonight each app under 4 points loses ${m} point${m === 1 ? '' : 's'}.`,
       prog: 'Apps done today', progY: 'Apps done yesterday', progX: (d, n) => `${d} of ${n} apps finished`, star: (h, k) => `Star Day: ${h} of ${k} apps have 4+ points → +20`, starOk: '⭐ Star Day reached — +20 tonight!', starOkY: '⭐ Star Day — +20',
@@ -114,6 +114,7 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
       title: (f, c) => `⭐ ${f === c ? f : `${c}（${f}）`}的积分`, updated: s => `更新于 ${s}（新加坡时间）`, total: '总积分',
       today: '☀️ 今天', earned: '得到的分数', deducted: '扣掉的分数', spent: '花掉的分数（屏幕时间 / 现金）', noneYet: '暂时没有', none: '没有',
       apps: 'app', parent: '家长奖励', bonus: '额外奖励', byParent: '家长扣分', notDone: '未完成的 app',
+      free: '只加分：没做的 app 不会扣分。',
       tonight: (u, m) => u === 'jacobgao' ? `今晚 23:59:59，不到 4 分的 app 每个扣 ${m} 分（阅读理解扣 10 分 · 专注训练不到 10 分扣 15 分 · SSP 20–24 分扣 15 分、不到 20 分扣 30 分 · 周一、五、日英文写作没到 60 分扣 15 分）。` : `今晚 23:59:59，不到 4 分的 app 每个扣 ${m} 分。`,
       prog: '今天完成的 app', progY: '昨天完成的 app', progX: (d, n) => `${n} 个 app 里有 ${d} 个全部做完`, star: (h, k) => `Star Day：${k} 个 app 要拿到 4 分以上，现在 ${h} 个 → +20`, starOk: '⭐ 已达到 Star Day，今晚 +20！', starOkY: '⭐ Star Day，+20',
       yest: '🌙 昨天', done: (p, d, n) => `完成了 ${p}% 的 app（${d}/${n}）`, dedParent: '家长扣的分数', lost: '未完成 app 扣的分数',
@@ -207,6 +208,7 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
     c0.append(nm0, mk('b', d.total < 0 ? 'neg' : '', String(d.total)));
     app.appendChild(c0);
 
+    const free = !!d.no_loss;   // a child who only earns points: nothing about deductions
     if (d.can_deduct) app.append(pointBox(true), pointBox(false));
 
     // 2. today
@@ -215,9 +217,9 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
     const st = mk('section', 'today'); const h2 = mk('h2'); h2.append(mk('span', '', x.today), mk('small', '', day(Td.day))); st.appendChild(h2);
     const ct = mk('div', 'cells');
     ct.append(cell(x.earned, earnedT, 'pos', [`${x.apps} ${sg(Td.app_points || 0)}`, Td.reward ? `${x.parent} ${sg(Td.reward)}` : '', Td.bonus ? `${x.bonus} ${sg(Td.bonus)}` : ''].filter(Boolean).join(' · ')),
-              cell(x.deducted, deductT, deductT ? 'neg' : '', [Td.deduct ? `${x.byParent} ${sg(Td.deduct)}` : '', Td.missed ? `${x.notDone} ${sg(Td.missed)}` : ''].filter(Boolean).join(' · ') || x.noneYet));
+              free && !deductT ? '' : cell(x.deducted, deductT, deductT ? 'neg' : '', [Td.deduct ? `${x.byParent} ${sg(Td.deduct)}` : '', Td.missed ? `${x.notDone} ${sg(Td.missed)}` : ''].filter(Boolean).join(' · ') || x.noneYet));
     if (Td.redeem) ct.appendChild(cell(x.spent, Td.redeem, 'neg'));
-    st.append(progBox(Td, d.kid.username, true), ct, mk('p', 'note', x.tonight(d.kid.username, missFor(d.kid.username, Td.day))));
+    st.append(progBox(Td, d.kid.username, true), ct, mk('p', 'note', free ? x.free : x.tonight(d.kid.username, missFor(d.kid.username, Td.day))));
     app.appendChild(st);
 
     // 3. yesterday
@@ -225,8 +227,8 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
     const sy = mk('section', 'yest'); const h3 = mk('h2'); h3.append(mk('span', '', x.yest), mk('small', '', day(Y.day))); sy.appendChild(h3);
     const cy = mk('div', 'cells');
     cy.append(cell(x.earned, earnedY, 'pos', [`${x.apps} ${sg(Y.app_points || 0)}`, Y.reward ? `${x.parent} ${sg(Y.reward)}` : '', Y.bonus ? `${x.bonus} ${sg(Y.bonus)}` : ''].filter(Boolean).join(' · ')),
-              cell(x.dedParent, Y.deduct || 0, Y.deduct ? 'neg' : ''),
-              cell(x.lost, Y.missed || 0, Y.missed ? 'neg' : '', Y.missed ? x.lostX(d.kid.username, missFor(d.kid.username, Y.day)) : x.none));
+              free && !Y.deduct ? '' : cell(x.dedParent, Y.deduct || 0, Y.deduct ? 'neg' : ''),
+              free && !Y.missed ? '' : cell(x.lost, Y.missed || 0, Y.missed ? 'neg' : '', Y.missed ? x.lostX(d.kid.username, missFor(d.kid.username, Y.day)) : x.none));
     if (Y.redeem) cy.appendChild(cell(x.spent, Y.redeem, 'neg'));
     cy.appendChild(cell(x.net, Y.net || 0, (Y.net || 0) < 0 ? 'neg' : 'pos'));
     sy.append(progBox(Y, d.kid.username, false), cy);

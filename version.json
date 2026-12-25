@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.232354",
-    "released": "2026-12-25T23:23:54+08:00",
-    "notes": "Natalie: Joshua's stories, Daily Bible Studies, Daily Journal and calls and chat with Joshua. The chat camera is there for every child."
+    "version": "20261225.232728",
+    "released": "2026-12-25T23:27:28+08:00",
+    "notes": "Natalie only earns points: no nightly deduction, and her family link shows points without the reward and deduct boxes."
   }
 }
