@@ -1,5 +1,5 @@
 'use strict';
-/* Kongming Exam Papers — practice papers (Maths P3, English P2-P3, Higher Chinese P2), all multiple choice.
+/* 孔明 Exam Papers — practice papers (Maths P3, English P2-P3, Higher Chinese P2), all multiple choice.
  * Pick a paper → answer every question (one at a time, can go back) → hand in → score + review of mistakes.
  * A paper scored 92% or more is "mastered": it is locked and needs the parent PIN to be done again.
  * Points: round(score ÷ 10 × 1.5) (0–15; raised by 50% on 24 Dec 2026), once per paper per day, added to the day's total like every other app.

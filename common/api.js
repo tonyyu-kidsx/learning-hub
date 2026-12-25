@@ -46,7 +46,7 @@
       desc: 'Write about your day · read and edit old entries', color: '#8a5cc2', only: ['joshuagao', 'jacobgao', 'clarisse', 'april'] },
     { id: 'kmgeo', name: 'World Explorer', en: 'Geography · 12 lessons', emoji: '🌍', path: 'apps/kmgeo/index.html',
       desc: 'Learn about our world, lesson by lesson · listen, read, then 8 quiz questions', color: '#0b7a75', only: ['joshuagao', 'clarisse', 'april'] },
-    { id: 'kmexam', name: 'Kongming Exam Papers', en: 'P3 Maths · P2–P3 English · 高级华文', emoji: '📝', path: 'apps/kmexam/index.html',
+    { id: 'kmexam', name: '孔明 Exam Papers', en: 'P3 Maths · P2–P3 English · 高级华文', emoji: '📝', path: 'apps/kmexam/index.html',
       desc: 'Practice papers, all multiple choice · score 92% to master a paper', color: '#2f5fb3', only: ['joshuagao'] },
     { id: 'vcall', name: 'Mummy Videocall/Chat', en: 'Video call · chat · share screen · draw', emoji: '📞', path: 'apps/vcall/index.html',
       desc: 'Call Mummy, or chat with Mummy and the group: text, voice, pictures, files, drawings · no points, never a deduction', color: '#e4572e', only: ['joshuagao', 'jacobgao', 'esther', 'april'],
