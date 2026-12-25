@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.143205",
-    "released": "2026-12-25T14:32:05+08:00",
-    "notes": "Bible and Focus voices up to 30 April 2027"
+    "version": "20261225.143722",
+    "released": "2026-12-25T14:37:22+08:00",
+    "notes": "Parent page: apps that lose points and optional apps shown separately"
   }
 }

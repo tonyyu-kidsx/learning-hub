@@ -1005,7 +1005,7 @@
   function doneToday(app, points) { const c = KX.cachedStatus(), a = c && (c.apps || []).find(x => x.app === app); return isComplete({ app, points: points || 0, complete: a ? !!a.complete : false }); }
   /** Today's app progress: share of today's apps that are done; finished apps (🏁) are left out. */
   function progressOf(apps) {
-    const act = (apps || []).filter(a => !a.done && !a.optional && !isOptional(a.app));
+    const act = (apps || []).filter(a => !a.done && !(a.optional != null ? a.optional : isOptional(a.app)));
     const doneN = act.filter(isComplete).length;
     return { done: doneN, total: act.length, pct: act.length ? Math.round(doneN / act.length * 100) : 0 };
   }

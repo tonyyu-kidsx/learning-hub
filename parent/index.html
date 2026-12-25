@@ -188,6 +188,8 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .rules{font-size:14px;color:var(--muted)}.rules ul{margin:6px 0 0;padding-left:18px}
 @media (prefers-reduced-motion:no-preference){.bars i{transition:height .4s}}
 @media (max-width:640px){.prog{flex-direction:column;align-items:flex-start}.bar input{flex:1}.top{padding:10px 12px 0}.who{padding:12px 12px 0;grid-template-columns:1fr 1fr}.who button{padding:8px 10px;gap:8px}.who .av{width:32px;height:32px;font-size:14px}.who .sub,.who .pc{display:none}.status{display:none}main{padding:14px 12px 40px;gap:14px}.kid,.week{padding:16px}.big b{font-size:28px}.big{gap:12px}.res{grid-template-columns:64px minmax(0,1fr) auto}}
+.chips .lab{flex-basis:100%;background:none!important;padding:0!important;color:#475569!important;font-weight:700}
+.chips.optl{margin-top:10px}.chips.optl span:not(.lab){background:#fff4e0;color:#8a5a12}.chips.optl span.got{background:#ffe2ad;color:#6f4300}
 </style>
 </head>
 <body>
@@ -414,7 +416,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   function progressBlock(kid, rows) {
     const fin = {}; (data.finished || []).forEach(f => { if (f.username === kid.username) fin[f.app] = f.day; });
     const full = new Set((data.complete || []).filter(c => c.username === kid.username && c.day === day).map(c => c.app));
-    const apps = (kid.apps || []).map(a => ({ app: a, complete: data.complete ? full.has(a) : undefined, points: rows.filter(r => r.app === a).reduce((t, r) => t + r.points, 0), done: !!fin[a] && fin[a] < day, optional: KX.isOptional(a, day) }));
+    const writeNow = day === KX.dayKey() && (((data.status || {})[kid.username] || {}).apps || []).find(x => x.app === 'jwrite');   // a piece due today may have been written earlier
+    const apps = (kid.apps || []).map(a => ({ app: a, complete: data.complete ? full.has(a) : undefined, points: a === 'jwrite' && writeNow && !KX.isOptional(a, day) ? writeNow.points : rows.filter(r => r.app === a).reduce((t, r) => t + r.points, 0), done: !!fin[a] && fin[a] < day, optional: KX.isOptional(a, day) }));
     const p = KX.progressOf(apps);
     const mark = (kid.settings && kid.settings.points && kid.settings.points.star_pct) || KX.RULES.starPct[kid.username] || KX.RULES.starPctDefault;
     const need = Math.ceil(p.total * mark / 100), have = apps.filter(a => !a.done && !a.optional && a.points >= KX.RULES.starMin).length;
@@ -424,10 +427,18 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const txt = mk('div', 'ptxt');
     txt.appendChild(mk('div', 'pt', `${p.done} of ${p.total} apps fully done`));
     txt.appendChild(mk('div', 'ps', have >= need && p.total ? `🌟 Star Day reached (needs ${need} · ${mark}%)` : `Star Day needs ${need} apps with 4+ points (${mark}%) — ${Math.max(0, need - have)} more`));
-    const chips = mk('div', 'chips');
+    // 1. apps that lose points when not done (these are the "of x")  2. optional apps, in another colour, never counted
+    const chips = mk('div', 'chips'); chips.appendChild(mk('span', 'lab', `⚠️ Loses points if not done (${p.total})`));
     apps.filter(a => !a.optional).forEach(a => chips.appendChild(mk('span', a.done ? 'fin' : KX.isComplete(a) ? 'ok' : a.points ? 'part' : 'zero',
       `${APPN[a.app] || a.app} ${a.done ? '🏁' : `${a.points}/${KX.dailyMax(a.app, kid.settings)}${KX.isComplete(a) ? ' ✓' : ''}`}`)));
     txt.appendChild(chips);
+    const opt = apps.filter(a => a.optional);
+    if (opt.length) {
+      const next = a => { const d = new Date(day + 'T12:00:00Z'); for (let i = 0; i < 7; i++) { d.setUTCDate(d.getUTCDate() + 1); const k = d.toISOString().slice(0, 10); if (!KX.isOptional(a, k)) return new Date(k + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); } return ''; };
+      const oc = mk('div', 'chips optl'); oc.appendChild(mk('span', 'lab', `🎈 Optional, no points lost (${opt.length})`));
+      opt.forEach(a => { const n = next(a.app); oc.appendChild(mk('span', a.points ? 'got' : '', `${APPN[a.app] || (KX.APPS.find(x => x.id === a.app) || {}).name || a.app}${a.points ? ` +${a.points}` : ''}${n ? ` · counts from ${n}` : ''}`)); });
+      txt.appendChild(oc);
+    }
     box.append(ring, txt);
     return box;
   }
