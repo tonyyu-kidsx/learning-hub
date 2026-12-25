@@ -193,7 +193,16 @@
     notifyCard();
     list.appendChild(mk('p', 'muted small center', 'Keep J&J open and you will see a reminder 30, 15, 5 and 1 minutes before a planned call.'));
   }
+  /** Missed calls of the last 7 days: on top of the page, each with a call-back button. */
+  function missedCard() {
+    const M = data.missed || []; if (!M.length) return; const fresh = new Set(KX.missedNew(M).map(m => m.id)); if (tab === 'call' && document.visibilityState === 'visible') KX.missedSeen(M);
+    const c = mk('section', 'card missed'); c.append(mk('h2', '', L('Missed calls', '未接来电')), mk('p', 'muted small', L('The last 7 days', '最近 7 天')));
+    M.forEach(m => { const nm = ZH ? m.name : m.host ? 'Mummy' : m.en, it = mk('div', 'inv' + (fresh.has(m.id) ? ' open' : '')), l = mk('div', 'grow'); l.append(mk('div', 'when', nm), mk('div', 'muted small', nice(m.at)));
+      const b = btn(L('Call back', '回拨'), 'small', () => (m.host ? callNow([]) : callNow([m.username], ZH ? undefined : m.en))); b.setAttribute('aria-label', L(`Call ${nm} back`, `回拨${nm}`)); it.append(l, b); c.append(it); });
+    const h = list.querySelector('.hero'); if (h) h.after(c); else list.prepend(c);
+  }
   function notifyCard() {
+    missedCard();
     if (window.KX_NATIVE || !('Notification' in window) || Notification.permission !== 'default') return;
     const n = mk('section', 'card note'); n.append(mk('span', '', L('🔔 Get call rings and reminders as notifications on this computer (while J&J is open).', '🔔 在这台电脑上用通知提醒来电和预约(J&J 打开时)。')),
       btn(L('Turn on notifications', '打开通知'), 'small', async () => { try { await Notification.requestPermission(); } catch (e) { /* ignore */ } n.remove(); }));

@@ -595,8 +595,10 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const r = await KX.vcallList(); if (!r) return;
       const host = r.host, inv = (r.invites || []).filter(v => v.status !== 'expired').sort((a, b) => a.starts_at.localeCompare(b.starts_at));
       vcNext = inv[0] || null;
+      const miss = KX.missedNew(r.missed);
       document.querySelectorAll('[data-app="vcall"]').forEach(b => {
         b.querySelectorAll('.vnote:not(.vchat)').forEach(x => x.remove());
+        if (miss.length) { const m0 = miss[0], nm = host ? m0.name : m0.host ? 'Mummy' : m0.en; b.appendChild(mk('span', 'vnote live', host ? `📞 ${miss.length} 个未接来电 · ${nm}` : `📞 ${miss.length > 1 ? miss.length + ' missed calls · last from ' : 'Missed call from '}${nm}`)); }
         const n = mk('span', 'vnote' + (vcNext && vcNext.status === 'open' ? ' live' : ''));
         n.textContent = host ? (vcNext ? (vcNext.status === 'open' ? `🔴 可以进入 — ${vcNext.title}` : `📅 下次预约:${sgt(vcNext.starts_at)}(新加坡时间)`) : '没有预约 — 点这里直接呼叫或预约')
           : vcNext ? (vcNext.status === 'open' ? `🔴 Open now — ${vcNext.title} · tap to join` : `📅 Next: ${sgt(vcNext.starts_at)} (SGT)`) : KX.palOnly() ? `📞 Tap to call ${KX.palOnly()}` : '📞 Tap to call Mummy · no call planned';

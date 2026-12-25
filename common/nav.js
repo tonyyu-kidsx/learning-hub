@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.233214';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.233742';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -517,7 +517,7 @@
     const row = mk('div', 'row');
     const no = mk('button', 'no', zh ? '拒绝' : 'Decline'); no.type = 'button';
     const yes = mk('button', 'yes', zh ? '接听' : 'Answer'); yes.type = 'button';
-    no.onclick = () => { ringRc.send({ t: 'decline', id: m.id, by: me.u }); ringDone.add(m.id); endRing(false); };
+    no.onclick = () => { ringRc.send({ t: 'decline', id: m.id, by: me.u }); KX.vcallDecline(m.id).catch(() => {}); ringDone.add(m.id); endRing(false); };
     yes.onclick = () => { ringRc.send({ t: 'accept', id: m.id, by: me.u }); ringDone.add(m.id); endRing(false);
       if (typeof KXNav.guard === 'function') KXNav.guard = null; location.href = joinUrl; };
     row.append(no, yes); box.appendChild(row); o.appendChild(box);

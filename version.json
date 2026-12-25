@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.233214",
-    "released": "2026-12-25T23:32:14+08:00",
-    "notes": "Home page: a clear box says today's rule. Jacob: SSP or Focus Training, one is enough. Joshua: whose turn it is today, and the whole week."
+    "version": "20261225.233742",
+    "released": "2026-12-25T23:37:42+08:00",
+    "notes": "Calls: missed calls of the last 7 days are listed with a call-back button. April is in Joshua's call list only within 72 hours after calling."
   }
 }

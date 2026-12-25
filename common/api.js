@@ -460,9 +460,9 @@
       const kidsOf = v => db.kids.filter(k => v.invitees.includes(k.username)).map(k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name }));
       const js = v => Object.assign({}, v, { status: vcStatus(v.starts_at), invitees: kidsOf(v), host: 'Esther',
         opens_at: new Date(Date.parse(v.starts_at) - 9e5).toISOString(), closes_at: new Date(Date.parse(v.starts_at) + 108e5).toISOString() });
-      if (host) return { host: true, kids: db.kids.filter(k => k.apps.includes('vcall') && k.username !== me.username).map(k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name })),
+      if (host) return { host: true, missed: ls.get('demo-missed', []), kids: db.kids.filter(k => k.apps.includes('vcall') && k.username !== me.username).map(k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name })),
         invites: V.filter(v => !v.direct).sort((a, b) => b.starts_at.localeCompare(a.starts_at)).map(js) };
-      return { host: false, invites: V.filter(v => !v.direct && v.invitees.includes(me.username) && Date.parse(v.starts_at) > Date.now() - 27 * 36e5).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).map(js) };
+      return { host: false, missed: ls.get('demo-missed', []), pals: ls.get('demo-pals', []), mummy: !(me.settings && me.settings.pal), invites: V.filter(v => !v.direct && v.invitees.includes(me.username) && Date.parse(v.starts_at) > Date.now() - 27 * 36e5).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).map(js) };
     },
     vcall_save({ p_token, p_id, p_title, p_starts_at, p_invitees }) {
       const db = demoDb(); db.vcall = db.vcall || [];
@@ -923,6 +923,10 @@
     vcallSave: (id, title, startsAt, invitees) => call('vcall_save', { p_token: (KX.session() || {}).token, p_id: id || null, p_title: title, p_starts_at: startsAt, p_invitees: invitees }),
     vcallDelete: id => call('vcall_delete', { p_token: (KX.session() || {}).token, p_id: id }),
     vcallJoin: id => call('vcall_join', { p_token: (KX.session() || {}).token, p_id: id }),
+    vcallDecline: id => call('vcall_decline', { p_token: (KX.session() || {}).token, p_id: id }),
+    /** Missed calls of the last 7 days that this person has not looked at yet on this device. */
+    missedNew: list => { const s = KX.session(), t = s && ls.get('kx-missed-seen:' + s.kid.username, ''); return (list || []).filter(m => !t || m.at > t); },
+    missedSeen: list => { const s = KX.session(); if (s && list && list.length) ls.set('kx-missed-seen:' + s.kid.username, list[0].at); },
     vcallCall: to => call('vcall_call', { p_token: (KX.session() || {}).token, p_to: to || [] }),
     vcallRing: () => call('vcall_ring_channel', { p_token: (KX.session() || {}).token }),
     /* ---------- chat (Mummy Videocall/Chat) ---------- */
