@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.193849",
-    "released": "2026-12-25T19:38:49+08:00",
-    "notes": "Parents see what is being played and can lock games; 15 seconds to think after 3 unlocks"
+    "version": "20261225.195603",
+    "released": "2026-12-25T19:56:03+08:00",
+    "notes": "Island game: shows who can be hurt; family and friends never"
   }
 }
