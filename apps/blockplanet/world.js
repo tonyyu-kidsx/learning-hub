@@ -24,9 +24,10 @@
   J.World = function (seed) {
     const W = { seed, chunks: new Map(), edits: new Map(), tiles: new Map(), sched: [], onEdit: null, onFall: null, onBreak: null }, N = [1, 2, 3, 4, 5, 6, 7, 8].map(i => Noise(seed * 31 + i * 7919 | 0)), fb = (n, x, y) => n.n2(x, y) + n.n2(x * 2.03, y * 2.03) * .5 + n.n2(x * 4.1, y * 4.1) * .25;
     const cols = new Map(), TB = 28;
-    /** Lay the town (town.js) into this world; the land rises or falls gently to meet it. */
-    W.town = null; W.setTown = (cx, cz) => { W.town = J.Town(cx, cz); cols.clear(); };
-    const inTown = (cx, cz) => { const t = W.town; return !!t && cx >= t.cx0 && cz >= t.cz0 && cx < t.cx0 + J.Town.W && cz < t.cz0 + J.Town.D; };
+    /** Lay the areas of town.js into this world; the land rises or falls gently to meet them. */
+    W.areas = []; W.town = null; W.addArea = (cx, cz, sg) => { const a = J.Town(cx, cz, sg); W.areas.unshift(a); W.town = { places: W.areas.flatMap(t => t.places), courses: W.areas.flatMap(t => t.courses), people: W.areas.flatMap(t => t.people), acts: new Map(W.areas.flatMap(t => [...t.acts])) }; cols.clear(); return a; };
+    W.areaAt = (x, z, m = 0) => W.areas.find(q => x >= q.X0 - m && z >= q.Z0 - m && x < q.X0 + q.w + m && z < q.Z0 + q.d + m);
+    const inTown = (cx, cz) => W.areaAt(cx * 16, cz * 16);
     /** Height, kind of land and warmth of the 16×16 columns of a chunk. */
     function column(cx, cz) {
       const k = key(cx, cz); let c = cols.get(k); if (c) return c; if (cols.size > 1500) { let n = 500; for (const q of cols.keys()) { cols.delete(q); if (!--n) break; } }
@@ -36,22 +37,22 @@
         const t = fb(N[5], X / 520, Z / 520) * .9 - m * .15, w = fb(N[6], X / 400, Z / 400), land = sm(-.28, .02, cont);
         let h = 44 + land * 22 + Math.max(0, cont) * 5 + hill * 4 * (.4 + land * .6) + det * 1.2 + m * land * (ridge * ridge * 38 + hill * 9 - 4);
         const riv = Math.abs(N[7].n2(X / 260, Z / 260)), rk = (1 - sm(.02, .075, riv)) * land * (1 - m); h = h * (1 - rk) + 57 * rk;
-        if (W.town) { const q = W.town, d = Math.hypot(Math.max(q.X0 - X, 0, X - q.X0 - q.w + 1), Math.max(q.Z0 - Z, 0, Z - q.Z0 - q.d + 1)); if (d < TB) h = q.H + (h - q.H) * sm(0, TB, d); }
+        let own = null; for (const q of W.areas) { const d = Math.hypot(Math.max(q.X0 - X, 0, X - q.X0 - q.w + 1), Math.max(q.Z0 - Z, 0, Z - q.Z0 - q.d + 1)); if (d < TB) { if (q.ground && !d) own = q.ground(X - q.X0, Z - q.Z0); const to = q.ground ? 53 : q.H; h = own ? own[0] : to + (h - to) * sm(0, TB, d); } }
         h = Math.max(20, Math.min(114, Math.round(h)));
         c.h[i] = h; c.t[i] = t; c.w[i] = w; c.open[i] = N[4].n2(X / 60 + 300, Z / 60) > .42 ? 1 : 0;
         // 0 sea · 1 beach · 2 plains · 3 forest · 4 birch forest · 5 desert · 6 snow · 7 mountain · 8 flower field
         c.b[i] = h < SEA - 1 ? 0 : h <= SEA + 1 && t > -.3 ? 1 : t < -.34 ? 6 : h > 88 ? 7 : t > .3 && w < .12 ? 5 : w > .12 ? (N[6].n2(X / 150 + 90, Z / 150) > .12 ? 4 : 3) : N[6].n2(X / 120, Z / 120 + 70) > .3 ? 8 : 2;
       }
-      if (inTown(cx, cz)) { c.b.fill(2); c.open.fill(0); c.t.fill(.05); c.w.fill(0); }
+      const ar = inTown(cx, cz); if (ar && ar.ground) { c.open.fill(0); c.t.fill(.05); c.w.fill(0); for (let i = 0; i < 256; i++) c.b[i] = ar.ground(cx * 16 + (i & 15) - ar.X0, cz * 16 + (i >> 4) - ar.Z0)[1]; } else if (ar) { c.b.fill(2); c.open.fill(0); c.t.fill(.05); c.w.fill(0); }
       cols.set(k, c); return c;
     }
     W.column = column;
     W.land = (x, z) => { const c = column(x >> 4, z >> 4), i = (z & 15) << 4 | x & 15; return { h: c.h[i], b: c.b[i], t: c.t[i] }; };
     const DENS = [0, 0, .5, 6, 5, .35, 2.2, .6, .4];
     function trees(cx, cz) {
-      const c = column(cx, cz); if (inTown(cx, cz)) return []; if (c.trees) return c.trees; const r = rng(Math.imul(cx, 341873128) ^ Math.imul(cz, 132897987) ^ seed), out = [], mid = c.b[136]; let n = DENS[mid] || 0; n = (n | 0) + (r() < n % 1 ? 1 : 0);
+      const c = column(cx, cz); if (c.trees) return c.trees; const ar = inTown(cx, cz); if (ar && !ar.ground) return c.trees = []; if (c.trees) return c.trees; const r = rng(Math.imul(cx, 341873128) ^ Math.imul(cz, 132897987) ^ seed), out = [], mid = c.b[136]; let n = DENS[mid] || 0; n = (n | 0) + (r() < n % 1 ? 1 : 0);
       for (let k = 0; k < n; k++) { const x = r() * 16 | 0, z = r() * 16 | 0, i = z << 4 | x, b = c.b[i], h = c.h[i], q = r(); if (h <= SEA || b < 2 || c.open[i] || out.some(o => Math.abs(o.x - x) < 3 && Math.abs(o.z - z) < 3)) continue; out.push({ x, z, y: h + 1, kind: b === 5 ? 3 : b === 6 || b === 7 ? 2 : b === 4 ? 1 : q < .16 ? 1 : 0, s: r() * 1e9 | 0 }); }
-      return c.trees = out;
+      return c.trees = ar ? out.filter(t => ar.free(cx * 16 + t.x - ar.X0, cz * 16 + t.z - ar.Z0)) : out;
     }
     /** Are there trees to chop close by? */
     W.near = (x, z) => { let n = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) n += trees((x >> 4) + a, (z >> 4) + b).filter(t => t.kind < 3).length; return n > 5; };
@@ -89,7 +90,7 @@
         if (h === SEA && (g === K.sand || g === K.grass) && r() < .1) { const x = i & 15, z = i >> 4; if (x > 0 && id[j - 1] === K.water || x < 15 && id[j + 1] === K.water || z > 0 && id[j - 16] === K.water || z < 15 && id[j + 16] === K.water) { const n = 1 + r() * 3 | 0; for (let y = 1; y <= n; y++) id[j + y * 256] = K.sugar_cane; } } }
       // trees, also those of the chunks around whose leaves reach in here
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) for (const t of trees(cx + dx, cz + dz)) W.treeBlocks(t.kind, t.s, (ox, oy, oz, b, log) => { const x = dx * 16 + t.x + ox, z = dz * 16 + t.z + oz, y = t.y + oy; if (x < 0 || z < 0 || x > 15 || z > 15 || y >= CH) return; const j = at(x, y, z), o = id[j]; if (!o || BL[o].soft || log && BL[o].leaves) id[j] = b; if (log && oy === 0 && id[j - 256] === K.grass) id[j - 256] = K.dirt; });
-      if (inTown(cx, cz)) { const q = W.town; for (let y = q.H - 9; y < CH; y++) id.fill(y > q.H ? 0 : y === q.H ? K.grass : y > q.H - 4 ? K.dirt : 1, y << 8, (y + 1) << 8); const m = q.map.get((cz - q.cz0) * 64 + cx - q.cx0); if (m) for (const [j, v] of m) { id[j] = v & 255; me[j] = v >> 8; } }
+      const ar = inTown(cx, cz); if (ar) { const q = ar; if (q.ground) q.paint(cx, cz, id, me, C); else for (let y = q.H - 9; y < CH; y++) id.fill(y > q.H ? 0 : y === q.H ? K.grass : y > q.H - 4 ? K.dirt : 1, y << 8, (y + 1) << 8); const m = q.map.get((cz - q.cz0) * 64 + cx - q.cx0); if (m) for (const [j, v] of m) { id[j] = v & 255; me[j] = v >> 8; } }
       const e = W.edits.get(key(cx, cz)); if (e) for (const [j, v] of e) { id[j] = v & 255; me[j] = v >> 8; }
       let t = CH - 1; while (t > 0) { let any = false; for (let i = t << 8, n = i + 256; i < n; i++) if (id[i]) { any = true; break; } if (any) break; t--; } c.top = t;
       for (let i = 0; i < 256; i++) { const t = C.t[i], w = C.w[i], a = sm(-.5, .5, t), b = sm(-.4, .5, w); c.tint[i * 3] = (.38 + a * .17 - b * .07) * 255; c.tint[i * 3 + 1] = (.64 + b * .05) * 255; c.tint[i * 3 + 2] = (.24 - a * .04 + b * .06) * 255; }

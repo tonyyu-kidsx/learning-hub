@@ -2,23 +2,23 @@
 /* A small town for each child, drawn with our own blocks: places they know, tracks to race on, people to meet.
  * Local places: x east, z south, y above the ground (0 = the ground itself). The town is part of the land; what a child changes there is saved like everywhere else. */
 (function (J) {
-  const K = J.K, TW = 192, TD = 176, H = 66, JAC = J.JAC;
+  const K = J.K, H = 66, JAC = J.JAC;
   const F35 = { A: '757 5 5', B: '65656', C: '34443', D: '65556', E: '74647', F: '74644', G: '34553', H: '55755', I: '72227', J: '11152', K: '55655', L: '44447', M: '57755', N: '65555', O: '25552', P: '65644', Q: '25563', R: '65655', S: '34216', T: '72222', U: '55557', V: '55552', W: '55775', X: '55255', Y: '55222', Z: '71247', 0: '75557', 1: '26227', 2: '61247', 3: '61216', 4: '55711', 5: '74616', 6: '34757', 7: '71222', 8: '75757', 9: '75716' }; F35.A = '25755';
   const WIDE = { M: [5, [17, 27, 21, 17, 17]], W: [5, [17, 17, 21, 27, 17]], N: [4, [9, 13, 11, 9, 9]] };
-  J.Town = function (cx0, cz0) {
-    const X0 = cx0 * 16, Z0 = cz0 * 16, map = new Map(), T = { cx0, cz0, X0, Z0, H, w: TW, d: TD, places: [], courses: [], people: [], acts: new Map(), map };
-    const set = (x, y, z, id, m) => { if (x < 0 || z < 0 || x >= TW || z >= TD) return; const k = (z >> 4) * 64 + (x >> 4); let c = map.get(k); if (!c) map.set(k, c = new Map()); c.set((y + H) << 8 | (z & 15) << 4 | x & 15, id | (m || 0) << 8); };
+  J.Town = function (cx0, cz0, sg) {
+    const TW = sg ? 640 : 192, TD = sg ? 416 : 176; let ox = 0, oz = 0; const X0 = cx0 * 16, Z0 = cz0 * 16, map = new Map(), T = { cx0, cz0, X0, Z0, H, w: TW, d: TD, places: [], courses: [], people: [], acts: new Map(), map };
+    const set = (x, y, z, id, m) => { x += ox; z += oz; if (x < 0 || z < 0 || x >= TW || z >= TD) return; const k = (z >> 4) * 64 + (x >> 4); let c = map.get(k); if (!c) map.set(k, c = new Map()); c.set((y + H) << 8 | (z & 15) << 4 | x & 15, id | (m || 0) << 8); };
     const fill = (x0, y0, z0, x1, y1, z1, id, m) => { for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) set(x, y, z, id, m); };
     const shell = (x0, y0, z0, x1, y1, z1, id) => { fill(x0, y0, z0, x1, y1, z0, id); fill(x0, y0, z1, x1, y1, z1, id); fill(x0, y0, z0, x0, y1, z1, id); fill(x1, y0, z0, x1, y1, z1, id); };
     /** Letters on a wall. face 1: read from the south, -1: read from the north. (x, y) is the middle of the bottom line. */
     const text = (x, y, z, s, id, face = 1, back) => { const G = [...s].map(c => WIDE[c] || (F35[c] ? [3, [...F35[c]].map(Number)] : [2, [0, 0, 0, 0, 0]])), w = G.reduce((a, g) => a + g[0] + 1, -1), x0 = x - face * (w >> 1); if (back) { const a = x0 - face, b = x0 + face * w; fill(Math.min(a, b), y - 1, z, Math.max(a, b), y + 5, z, back); } let o = 0; for (const [n, rows] of G) { rows.forEach((v, r) => { for (let q = 0; q < n; q++) if (v >> n - 1 - q & 1) set(x0 + face * (o + q), y + 4 - r, z + (back ? face : 0), id); }); o += n + 1; } };
     /** Everything in an oval band: f(x, z, distance from the middle line, in the bend?) */
     const oval = (cx, cz, a, r, up, f) => { const ex = up ? r : a + r, ez = up ? a + r : r; for (let z = cz - ez; z <= cz + ez; z++) for (let x = cx - ex; x <= cx + ex; x++) { const u = up ? z - cz : x - cx, v = up ? x - cx : z - cz, e = Math.max(0, Math.abs(u) - a), d = Math.hypot(e, v); if (d <= r) f(x, z, d, e > 0); } };
-    const place = (name, x, z, r, y = 1, yaw = 0) => T.places.push({ name, x: X0 + x + .5, y: H + y, z: Z0 + z + .5, r, yaw });
+    const place = (name, x, z, r, y = 1, yaw = 0) => T.places.push({ name, x: X0 + ox + x + .5, y: H + y, z: Z0 + oz + z + .5, r, yaw, area: T });
     /** A lap: start at the south side (or east side when up), then round the bends. */
-    const lap = (id, name, how, laps, cx, cz, a, r, up, y = 1) => { const p = up ? [[r, 0], [r, a], [0, a + r], [-r, a], [-r, 0], [-r, -a], [0, -a - r], [r, -a]] : [[0, r], [-a, r], [-a - r, 0], [-a, -r], [0, -r], [a, -r], [a + r, 0], [a, r]]; T.courses.push({ id, name, how, laps, pts: p.map(([x, z]) => [X0 + cx + x + .5, Z0 + cz + z + .5]), y: H + y }); };
-    const folk = (kind, x, z, y = 1, yaw = 0) => T.people.push({ kind, x: X0 + x + .5, y: H + y, z: Z0 + z + .5, yaw });
-    const act = (x, y, z, name, what) => T.acts.set(`${X0 + x},${H + y},${Z0 + z}`, { name, what });
+    const lap = (id, name, how, laps, cx, cz, a, r, up, y = 1) => { const p = up ? [[r, 0], [r, a], [0, a + r], [-r, a], [-r, 0], [-r, -a], [0, -a - r], [r, -a]] : [[0, r], [-a, r], [-a - r, 0], [-a, -r], [0, -r], [a, -r], [a + r, 0], [a, r]]; T.courses.push({ id, name, how, laps, pts: p.map(([x, z]) => [X0 + ox + cx + x + .5, Z0 + oz + cz + z + .5]), y: H + y }); };
+    const folk = (kind, x, z, y = 1, yaw = 0, go) => { if (J.PEOPLE[kind]) T.people.push({ kind, x: X0 + ox + x + .5, y: H + y, z: Z0 + oz + z + .5, yaw, go }); };
+    const act = (x, y, z, name, what) => T.acts.set(`${X0 + ox + x},${H + y},${Z0 + oz + z}`, { name, what });
     const lamp = (x, z) => { fill(x, 1, z, x, 4, z, K.oak_fence); set(x, 5, z, K.glowstone); };
     const tree = (x, z, h = 5) => { for (let y = h - 2; y <= h + 1; y++) { const r = y < h ? 2 : 1; for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if (!(Math.abs(i) === r && Math.abs(j) === r)) set(x + i, y, z + j, K.oak_leaves, 1); } fill(x, 1, z, x, h - 1, z, K.oak_log); };
     const palm = (x, z, h = 7) => { fill(x, 1, z, x, h, z, K.birch_log); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { for (let i = 1; i <= 3; i++) set(x + a * i, h + (i < 3 ? 1 : 0), z + b * i, K.oak_leaves, 1); } set(x, h + 1, z, K.oak_leaves, 1); };
@@ -30,57 +30,134 @@
 
     // roads for both towns
     const road = (z, x0 = 0, x1 = TW - 1) => { fill(x0, 0, z - 2, x1, 0, z - 1, K.smooth_stone); fill(x0, 0, z, x1, 0, z + 5, K.road); fill(x0, 0, z + 6, x1, 0, z + 7, K.smooth_stone); for (let x = x0; x <= x1; x++) if (x % 6 < 3) { set(x, 0, z + 2, K.white_wall); } for (let x = x0 + 8; x <= x1; x += 24) { lamp(x, z - 2); lamp(x + 12, z + 7); } };
-    road(84);
 
-    if (JAC) {
+    /* ---------- Singapore, much smaller than the real one: places keep their side of the island and their neighbours ---------- */
+    function island() {
+      const COAST = [[20, 300], [45, 225], [90, 165], [125, 95], [175, 50], [225, 16], [310, 12], [375, 50], [440, 62], [510, 88], [580, 130], [620, 170], [622, 260], [616, 338], [540, 346], [470, 342], [400, 344], [340, 350], [270, 340], [200, 330], [140, 342], [85, 344], [40, 338]];
+      const LOOP = [[470, 322], [400, 322], [340, 330], [270, 318], [200, 308], [140, 318], [90, 318], [60, 295], [75, 235], [115, 190], [150, 112], [200, 104], [265, 105], [340, 80], [430, 85], [500, 110], [575, 140], [603, 185], [601, 250], [598, 312], [540, 325], [470, 322]];
+      const ROADS = [LOOP, [[115, 190], [180, 240], [250, 262], [286, 250], [345, 250], [398, 285], [400, 322]], [[340, 80], [385, 140], [385, 240], [398, 285]], [[340, 330], [327, 376]]];
+      T.lines = [
+        { name: 'East–West line', col: [.1, .6, .3], pts: [[94, 284, 'Tuas Link'], [150, 255, 'Jurong East'], [250, 240, 'Queenstown'], [305, 236, 'Redhill'], [365, 240, 'Tiong Bahru'], [404, 296, 'Marina Bay'], [470, 286, 'Stadium'], [545, 273, 'East Coast'], [583, 212, 'Changi Airport']] },
+        { name: 'North–South line', col: [.82, .2, .16], pts: [[150, 255, 'Jurong East'], [172, 128, 'Kranji'], [262, 124, 'Woodlands South'], [305, 112], [365, 160, 'Thomson'], [400, 215], [404, 296, 'Marina Bay'], [340, 311, 'HarbourFront']] },
+      ];
+      const segs = (P, kind) => { let s = 0; const o = []; for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], l = Math.hypot(c - a, d - b); o.push({ a, b, u: (c - a) / l, v: (d - b) / l, l, s, kind }); s += l; } return o; }, RS = ROADS.flatMap(p => segs(p, 'road')), MS = T.lines.flatMap(l => segs(l.pts, 'mrt'));
+      T.lines.forEach(l => { l.segs = segs(l.pts); l.len = l.segs.reduce((a, q) => a + q.l, 0); l.stops = []; let s = 0; l.pts.forEach((p, i) => { if (p[2]) l.stops.push({ s, name: p[2] }); if (l.segs[i]) s += l.segs[i].l; }); l.at = s => { s = Math.max(0, Math.min(l.len, s)); const q = l.segs.find(q => s <= q.s + q.l) || l.segs[l.segs.length - 1], t = s - q.s; return [X0 + q.a + q.u * t + .5, Z0 + q.b + q.v * t + .5, q.u, q.v]; }; });
+      const away = (q, x, z) => { const t = Math.max(0, Math.min(q.l, (x - q.a) * q.u + (z - q.b) * q.v)); return [Math.hypot(x - q.a - q.u * t, z - q.b - q.v * t), q.s + t]; };
+      const CS = segs([...COAST, COAST[0]]), inside = (x, z) => { let o = false; for (let i = 0, j = COAST.length - 1; i < COAST.length; j = i++) { const [a, b] = COAST[i], [c, d] = COAST[j]; if (b > z !== d > z && x < (c - a) * (z - b) / (d - b) + a) o = !o; } return o; };
+      const plots = [], plot = (x0, z0, x1, z1) => plots.push([x0, z0, x1, z1]);
+      const shore = (x, z) => { let m = 99; for (const q of CS) { const d = away(q, x, z)[0]; if (d < m) m = d; } if (!inside(x, z)) m = -m; const e = Math.hypot((x - 325) / 58, (z - 388) / 17); return Math.max(m, (1 - e) * 17); };
+      /** Height and kind of land of one column (local places). */
+      T.ground = (x, z) => { const d = shore(x, z); if (d < 0) return [Math.round(61 - Math.min(9, -d * .7)), 0]; if (d < 5) return [Math.round(62 + d * .8), 1]; const r = Math.hypot((x - 318) / 25, (z - 141) / 17); if (r < 1) return [Math.round(66 - 9 * Math.min(1, (1 - r) * 3)), r < .9 ? 0 : 2]; const h = Math.hypot(x - 236, z - 168) / 34; if (h < 1) return [Math.round(H + 19 * (Math.cos(h * Math.PI) + 1) / 2), 3]; return [H, 2]; };
+      T.free = (x, z) => !plots.some(([a, b, c, d]) => x >= a - 3 && z >= b - 3 && x <= c + 3 && z <= d + 3) && ![...RS, ...MS].some(q => away(q, x, z)[0] < 8);
+      /** Roads and railway, chunk by chunk. */
+      T.paint = (cx, cz, id, me, C) => { const x0 = cx * 16 - X0, z0 = cz * 16 - Z0, near = L => L.filter(q => away(q, x0 + 8, z0 + 8)[0] < 18), R1 = near(RS), M1 = near(MS); if (!R1.length && !M1.length) return; const put = (x, y, z, b) => { const j = y << 8 | z << 4 | x; id[j] = b; me[j] = 0; };
+        for (let z = 0; z < 16; z++) for (let x = 0; x < 16; x++) { const X = x0 + x, Z = z0 + z; let r = [99, 0], m = [99, 0]; for (const q of R1) { const d = away(q, X, Z); if (d[0] < r[0]) r = d; } for (const q of M1) { const d = away(q, X, Z); if (d[0] < m[0]) m = d; } const h = C.h[z << 4 | x];
+          if (r[0] < 4.7) { for (let y = H + 1; y < H + 7; y++) put(x, y, z, 0); put(x, H, z, r[0] < 3.4 ? r[0] < .55 && r[1] % 6 < 3 ? K.white_wall : K.road : K.smooth_stone); put(x, H - 1, z, K.smooth_stone); if (r[0] > 4 && h < 62) put(x, H + 1, z, K.oak_fence); else if (r[0] > 4 && r[1] % 26 < .9 && h >= 62) { for (let y = 1; y < 5; y++) put(x, H + y, z, K.oak_fence); put(x, H + 5, z, K.glowstone); } }
+          if (m[0] < 2.8) { for (let y = H + 8; y < H + 14; y++) put(x, y, z, 0); put(x, H + 7, z, m[0] < 1 && m[1] % 3 < 1 ? K.stone_bricks : K.smooth_stone); if (m[0] > 1.9) put(x, H + 8, z, K.white_wall); if (m[0] < .9 && m[1] % 16 < 1.4 && r[0] > 4.7) for (let y = h + 1; y < H + 7; y++) put(x, y, z, K.stone_bricks); } } };
+      /** Build one of the known places with its old middle (a, b) moved to (x, z). */
+      const at = (x, z, a, b, w, d, ...k) => { plot(x - w, z - d, x + w, z + d); ox = 0; oz = 0; fill(x - w, 1, z - d, x + w, 3, z + d, 0); ox = x - a; oz = z - b; all(...k); ox = oz = 0; };
+      at(470, 240, 100, 42, 51, 37, 'stadium'); at(545, 226, 25, 42, 20, 37, 'velo'); at(265, 60, 172, 42, 17, 35, 'sports'); at(250, 285, 27, 109, 21, 15, 'alexis'); at(369, 290, 69, 112, 18, 16, 'church'); at(558, 297, 110, 112, 28, 17, 'skateJ'); at(315, 285, 35, 45, 26, 30, 'primary', 'field'); at(203, 272, 88, 40, 17, 19, 'pool'); at(362, 190, 24, 103, 13, 9, 'kindle');
+      T.places = T.places.filter(p => !/^Singapore Sports School|^Kindle/.test(p.name)); place('Singapore Sports School, Woodlands', 266, 47, 24); place('Kindle Mind, Thomson Road', 362, 178, 16, 1, Math.PI); T.places.forEach(p => { if (/Alexis/.test(p.name)) p.name = 'Alexis Condominium, Alexandra Road'; if (/Matthew/.test(p.name)) p.name = "St Matthew's Church, Tiong Bahru"; });
+      // Ms Tan's class on the ground floor of the first Alexis tower
+      const a = 231, b = 274; fill(a + 1, 0, b + 1, a + 14, 0, b + 12, K.birch_planks); fill(a + 4, 2, b + 12, a + 11, 3, b + 12, K.green_wool); for (let z = b + 4; z <= b + 8; z += 2) for (const x of [a + 3, a + 7]) { set(x, 1, z, K.oak_slab); set(x, 1, z - 1, K.oak_stairs, 1); } for (let z = b + 3; z < b + 10; z += 2) { set(a + 1, 1, z, K.bookshelf); if (!JAC) act(a + 1, 1, z, 'Books', 'words'); } folk('mstan', a + 9, b + 10, 1, Math.PI);
+      // stations: a high platform with a roof, and a gate on the ground
+      const seen = new Set(); T.stations = []; T.lines.forEach(l => l.pts.forEach(([x, z, n]) => { if (!n || seen.has(n)) return; seen.add(n); fill(x - 8, 7, z - 6, x + 8, 7, z + 6, K.smooth_stone); fill(x - 8, 8, z - 6, x + 8, 12, z + 6, 0); for (const i of [-8, 8]) for (const j of [-6, 6]) fill(x + i, 1, z + j, x + i, 12, z + j, K.white_wall); fill(x - 9, 13, z - 7, x + 9, 13, z + 7, K.white_wall); fill(x - 6, 13, z - 4, x + 6, 13, z + 4, K.glass); for (const i of [-5, 5]) for (const j of [-5, 5]) set(x + i, 12, z + j, K.glowstone); text(x, 14, z + 7, 'MRT', K.white_wall, 1, K.track); text(x, 14, z - 7, 'MRT', K.white_wall, -1, K.track);
+        const gz = z + 5; plot(x - 9, z - 7, x + 9, z + 9); fill(x - 4, 0, gz - 1, x + 4, 0, gz + 4, K.smooth_stone); fill(x - 3, 1, gz, x + 3, 3, gz, K.track); fill(x - 1, 2, gz, x + 1, 2, gz, K.white_wall); for (let i = -3; i <= 3; i++) for (let y = 1; y <= 3; y++) act(x + i, y, gz, n, 'mrt:' + n); T.stations.push({ name: n, x: X0 + x + .5, y: H + 1, z: Z0 + gz + 3.5 }); place(n + ' MRT', x, gz + 3, 9); }));
+      // Marina Bay, homes, the airport
+      plot(412, 300, 452, 316); [[414, 9], [426, 13], [438, 11]].forEach(([x, f]) => block(x, 302, x + 9, 312, f, K.white_wall, K.rink)); place('Marina Bay', 430, 318, 14, 1);
+      for (const [x, z, f, t] of [[100, 226, 9, K.track], [126, 285, 11, K.rink], [176, 200, 8, K.promenade], [420, 150, 10, K.bus_green], [440, 172, 12, K.track], [470, 122, 9, K.rink], [455, 140, 11, K.promenade], [300, 190, 8, K.track], [205, 135, 9, K.bus_green]]) { plot(x, z, x + 14, z + 9); block(x, z, x + 14, z + 9, f, K.white_wall, t); door(x + 6, x + 8, z + 9); }
+      plot(500, 148, 592, 186); fill(500, 0, 176, 592, 0, 185, K.road); for (let x = 504; x < 590; x += 8) fill(x, 0, 180, x + 3, 0, 181, K.white_wall); block(532, 150, 566, 164, 2, K.white_wall, K.rink, 5); fill(512, 1, 156, 516, 18, 160, K.white_wall); fill(510, 19, 154, 518, 22, 162, K.glass); fill(509, 23, 153, 519, 23, 163, K.white_wall); const plane = (x, z) => { fill(x, 2, z, x + 16, 4, z + 2, K.white_wall); fill(x + 6, 3, z - 7, x + 9, 3, z + 9, K.white_wall); fill(x, 5, z + 1, x + 2, 8, z + 1, K.rink); fill(x + 15, 4, z, x + 16, 4, z + 2, K.glass); for (const [i, j] of [[3, 1], [12, 1]]) set(x + i, 1, z + j, K.black_wool); }; plane(522, 178); text(549, 11, 164, 'CHANGI', K.rink, 1, K.white_wall); place('Changi Airport', 549, 170, 30, 1);
+      // Sentosa: an island of its own, with a bridge and cable cars
+      plot(275, 372, 375, 404); for (const [x, z] of [[284, 384], [296, 378], [306, 396], [346, 378], [358, 392], [368, 384], [340, 398]]) palm(x, z); text(325, 2, 390, 'SENTOSA', K.red_wool, -1); for (const [x, c] of [[290, K.red_wool], [350, K.yellow_wool], [362, K.blue_wool]]) { fill(x, 1, 388, x, 3, 388, K.oak_fence); fill(x - 2, 4, 386, x + 2, 4, 390, c); } for (const z of [336, 376]) { fill(304, 1, z, 304, 17, z, K.iron_block); fill(302, 17, z - 1, 306, 17, z + 1, K.iron_block); } fill(304, 18, 336, 304, 18, 376, K.oak_fence); for (const [z, c] of [[346, K.red_wool], [357, K.blue_wool], [368, K.yellow_wool]]) { fill(303, 13, z - 1, 305, 16, z + 1, c); fill(303, 14, z - 1, 305, 15, z + 1, K.glass); set(304, 14, z, 0); set(304, 17, z, K.oak_fence); } place('Sentosa', 325, 380, 40, 1, 0);
+      place('Bukit Timah hill', 236, 168, 26, 20); place('Reservoir', 345, 141, 22, 1, Math.PI / 2); place('East Coast Park', 520, 332, 20, 1); place('Jurong', 122, 262, 26); place('Tuas', 72, 310, 24); place('Kranji', 158, 118, 20); place('Punggol', 470, 104, 22); place('Woodlands', 230, 100, 20);
+      // once round the island on the road
+      const pts = []; let left = 0; for (const q of segs(LOOP)) { let t = left; while (t < q.l) { pts.push([X0 + q.a + q.u * t + .5, Z0 + q.b + q.v * t + .5]); t += 46; } left = t - q.l; } if (Math.hypot(pts[pts.length - 1][0] - pts[0][0], pts[pts.length - 1][1] - pts[0][1]) < 14) pts.pop(); T.courses.push({ id: 'round', name: 'Round Singapore', how: 'bike', laps: 1, pts, y: H + 1 }); T.km = segs(LOOP).reduce((a, q) => a + q.l, 0); folk('bikecoach', 474, 315, 1, 0, 'round'); T.coast = COAST; T.loop = LOOP; T.home = [250, 267];
+      T.spawn = [X0 + 250.5, H + 1.05, Z0 + 267.5];
+    }
+    const B = {};
+    B.velo = () => {
       // velodrome: wooden, steeper towards the outside in the bends
       oval(25, 42, 16, 19, true, (x, z, d, bend) => { if (d < 9) set(x, 0, z, d > 8 ? K.rink : K.smooth_stone); else if (d <= 16) { const h = bend ? Math.floor((d - 9) / 2.4) : 0; fill(x, 0, z, x, h, z, K.birch_planks); if (Math.abs(d - 10) < .5) set(x, h, z, K.rink); if (Math.abs(d - 12.5) < .5) set(x, h, z, K.track); } else if (d <= 17.2) fill(x, 1, z, x, bend ? 4 : 2, z, K.white_wall); }); fill(41, 1, 41, 43, 3, 43, 0); fill(41, 0, 40, 44, 0, 44, K.smooth_stone);
       for (let z = 14; z <= 70; z += 8) { for (const x of [7, 43]) fill(x, 1, z, x, 11, z, K.stone_bricks); for (let x = 7; x <= 43; x++) set(x, 12 + Math.round(3 * Math.sin((x - 7) / 36 * Math.PI)), z, x % 6 === 1 ? K.glowstone : K.white_wall); } text(25, 5, 78, 'VELODROME', K.black_wool, 1, K.white_wall); place('Velodrome', 40, 42, 26, 1, Math.PI / 2); lap('velo', 'Velodrome', 'bike', 3, 25, 42, 16, 12, true, 1); folk('bikecoach', 25, 50, 1);
+    };
+    B.stadium = () => {
       // stadium, running track, and the promenade round it
       oval(100, 42, 14, 36, false, (x, z, d) => { const gate = Math.abs(x - 100) < 4 && z > 42; if (d < 11) set(x, 0, z, K.grass); else if (d <= 18) set(x, 0, z, [12.7, 15.3].some(q => Math.abs(d - q) < .5) ? K.white_wall : K.track); else if (d < 20) set(x, 0, z, K.smooth_stone); else if (d <= 28) { if (gate) { fill(x, 0, z, x, 0, z, K.smooth_stone); } else { const h = Math.floor(d - 19); fill(x, 0, z, x, h - 1, z, K.stone_bricks); set(x, h, z, (Math.floor(d) % 3 ? K.red_wool : K.white_wall)); } } else if (d <= 29.4) { if (!gate) fill(x, 1, z, x, 12, z, (x + z) % 5 ? K.white_wall : K.glass); } else if (d >= 31) set(x, 0, z, d < 31.8 || d > 35.2 ? K.white_wall : K.promenade); else set(x, 0, z, K.smooth_stone); if (d > 23 && d <= 29.4) { const y = 13 + Math.round((29.4 - d) * .7); set(x, y, z, K.white_wall); } });
       for (let i = -2; i <= 2; i++) for (const [x, s] of [[82, 1], [118, -1]]) { set(x, 3, 42 + i, K.white_wall); if (Math.abs(i) === 2) fill(x, 1, 42 + i, x, 3, 42 + i, K.white_wall); void s; } text(100, 14, 72, 'STADIUM', K.red_wool, 1, K.white_wall); place('Stadium', 100, 58, 27, 1); lap('run', 'Stadium', 'run', 1, 100, 42, 14, 14, false, 1); folk('runcoach', 92, 62, 1);
       text(140, 2, 76, '100PLUS', K.rink, 1, K.white_wall); place('100PLUS Promenade', 100, 75, 38, 1, Math.PI / 2); lap('prom', '100PLUS Promenade', 'any', 1, 100, 42, 14, 33, false, 1);
+    };
+    B.sports = () => {
       // sports school: hall, sprint track, pool
       block(156, 8, 188, 24, 3, K.white_wall, K.rink); door(170, 174, 24); text(172, 14, 25, 'SPORTS', K.rink, 1, K.white_wall); text(172, 8, 25, 'SCHOOL', K.rink, 1, K.white_wall); fill(158, 0, 30, 186, 0, 38, K.track); for (let z = 30; z <= 38; z += 2) fill(158, 0, z, 186, 0, z, K.white_wall); pool(160, 46, 184, 56, 3); for (let z = 49; z < 56; z += 3) for (let x = 160; x <= 184; x += 2) set(x, -3, z, K.rink); fill(156, 0, 62, 188, 0, 76, K.grass); for (let x = 158; x < 188; x += 6) tree(x, 68); place('Singapore Sports School', 172, 28, 20); folk('schoolcoach', 166, 28);
+    };
+    B.mrt = () => {
       // MRT: a line on pillars, a station, a train
       fill(0, 7, 78, TW - 1, 7, 82, K.smooth_stone); for (let x = 6; x < TW; x += 16) fill(x, 1, 80, x + 1, 6, 80, K.stone_bricks); fill(0, 8, 78, TW - 1, 8, 78, K.white_wall); fill(0, 8, 82, TW - 1, 8, 82, K.white_wall);
       fill(60, 7, 78, 88, 7, 83, K.smooth_stone); fill(62, 8, 82, 86, 8, 82, 0); for (let x = 60; x <= 88; x += 7) fill(x, 8, 83, x, 13, 83, K.white_wall); fill(59, 14, 77, 89, 14, 84, K.white_wall); text(74, 16, 84, 'MRT', K.white_wall, 1, K.track); fill(62, 8, 78, 86, 11, 80, K.white_wall); fill(63, 10, 80, 85, 10, 80, K.glass); fill(62, 9, 80, 86, 9, 80, K.track); for (const x of [66, 74, 82]) { fill(x, 8, 80, x + 1, 10, 80, K.iron_block); act(x, 8, 80, 'MRT train', 'ride'); act(x, 9, 80, 'MRT train', 'ride'); act(x + 1, 8, 80, 'MRT train', 'ride'); act(x + 1, 9, 80, 'MRT train', 'ride'); act(x, 10, 80, 'MRT train', 'ride'); act(x + 1, 10, 80, 'MRT train', 'ride'); } for (let i = 0; i < 8; i++) { fill(89 + i, 0, 83, 89 + i, 6 - i, 83, K.smooth_stone); set(89 + i, 7 - i, 83, K.stone_brick_stairs, 3); fill(89 + i, 8 - i, 83, 89 + i, 11, 83, 0); } fill(89, 8, 82, 90, 9, 82, K.white_wall); place('MRT station', 74, 82, 10, 8);
+    };
+    B.bus = () => {
       // the green bus and its stop
       const bus = (x, z) => { fill(x, 1, z, x + 9, 1, z + 2, K.road); fill(x, 2, z, x + 9, 4, z + 2, K.bus_green); fill(x + 1, 3, z, x + 8, 3, z + 2, K.glass); fill(x + 9, 3, z, x + 9, 3, z + 2, K.glass); fill(x + 1, 2, z + 1, x + 8, 3, z + 1, 0); for (const i of [x + 1, x + 7]) for (const j of [z, z + 2]) set(i, 1, j, K.black_wool); set(x + 9, 2, z, K.glowstone); set(x + 9, 2, z + 2, K.glowstone); for (let i = x; i < x + 10; i++) for (let y = 1; y < 5; y++) for (const j of [z, z + 2]) act(i, y, j, 'Green bus', 'ride'); }; bus(112, 86); fill(112, 1, 92, 119, 1, 92, K.oak_slab); for (const x of [111, 120]) fill(x, 1, 93, x, 3, 93, K.iron_block); fill(110, 4, 90, 121, 4, 93, K.bus_green); place('Bus stop', 116, 91, 6);
+    };
+    B.alexis = () => {
       // home
       for (const x of [8, 32]) { fill(x, 0, 98, x + 15, 0, 111, K.smooth_stone); block(x, 98, x + 15, 111, 7, K.white_wall, K.sandstone); for (let f = 1; f < 7; f++) { fill(x + 3, f * 4, 96, x + 12, f * 4, 97, K.smooth_stone); fill(x + 3, f * 4 + 1, 96, x + 12, f * 4 + 1, 96, K.glass); } door(x + 6, x + 9, 98); fill(x + 13, 1, 109, x + 13, 28, 109, K.ladder, 0); fill(x + 13, 28, 109, x + 13, 28, 109, 0); for (let f = 1; f <= 6; f++) set(x + 13, f * 4, 109, K.ladder, 0); fill(x + 2, 1, 108, x + 3, 1, 108, K.bookshelf); }
       fill(24, 0, 96, 31, 0, 120, K.smooth_stone); pool(14, 116, 40, 123, 3); for (const x of [10, 46]) palm(x, 118); text(27, 8, 95, 'ALEXIS', K.sandstone, -1, K.spruce_planks); fill(15, 1, 95, 15, 6, 95, K.spruce_planks); fill(39, 1, 95, 39, 6, 95, K.spruce_planks); place('Alexis Condominium', 27, 93, 18, 1, Math.PI); T.home = [27, 93];
+    };
+    B.church = () => {
       // church
       fill(60, 0, 98, 78, 0, 126, K.spruce_planks); fill(60, 1, 98, 78, 9, 126, 0); shell(60, 1, 98, 78, 8, 126, K.white_wall); for (let i = 0; i <= 9; i++) { fill(60 + i - 0, 9 + i, 98, 60 + i, 9 + i, 126, K.bricks); fill(78 - i, 9 + i, 98, 78 - i, 9 + i, 126, K.bricks); for (const z of [98, 126]) fill(60 + i, 9 + i, z, 78 - i, 9 + i, z, K.white_wall); fill(60 + i, 9 + i, 98, 60 + i, 9 + i, 126, K.bricks); fill(78 - i, 9 + i, 98, 78 - i, 9 + i, 126, K.bricks); } for (let z = 102; z < 124; z += 4) for (const x of [60, 78]) { fill(x, 3, z, x, 6, z + 1, K.glass); set(x, 7, z, K.blue_wool); set(x, 2, z, K.yellow_wool); } door(67, 71, 98, 4);
       fill(69, 19, 98, 69, 24, 98, K.gold_block); fill(67, 22, 98, 71, 22, 98, K.gold_block); fill(69, 3, 126, 69, 8, 126, K.oak_planks); fill(67, 6, 126, 71, 6, 126, K.oak_planks); fill(68, 1, 100, 70, 1, 122, 0); fill(68, 0, 98, 70, 0, 122, K.red_wool); for (let z = 104; z <= 116; z += 3) { fill(62, 1, z, 66, 1, z, K.oak_stairs, 0); fill(72, 1, z, 76, 1, z, K.oak_stairs, 0); } fill(64, 1, 121, 74, 1, 125, K.smooth_stone); fill(67, 2, 124, 71, 2, 124, K.white_wool); set(69, 2, 121, K.bookshelf); act(69, 2, 121, 'Bible', 'bible'); for (const x of [65, 73]) set(x, 2, 124, K.lantern); for (const z of [104, 112, 120]) for (const x of [64, 74]) set(x, 9, z, K.glowstone); text(69, 11, 97, 'ST', K.black_wool, -1); text(69, 0, 94, '', K.stone, -1); fill(52, 1, 95, 58, 1, 95, K.stone_bricks); place("St Matthew's Church", 69, 94, 18, 1, Math.PI);
+    };
+    B.skateJ = () => {
       // speed skating
       rink(110, 112); text(110, 3, 96, 'SWIFT', K.rink, -1, K.white_wall); place('Swift Skating', 110, 124, 26); lap('skate', 'Swift Skating', 'skates', 2, 110, 112, 12, 10, false); folk('skatecoach', 110, 112);
+    };
+    B.sentosa = () => {
       // Sentosa: beach, sea, island, cable car
       fill(4, 0, 134, 187, 0, 171, K.sand); fill(8, -4, 142, 183, -4, 167, K.sand); fill(8, -3, 142, 183, 0, 167, K.water); oval(150, 155, 14, 8, false, (x, z, d) => fill(x, -3, z, x, d < 6 ? 1 : 0, z, K.sand)); for (const [x, z] of [[12, 137], [30, 138], [52, 137], [76, 138], [128, 137], [168, 138], [142, 153], [150, 157], [160, 153]]) palm(x, z, x > 140 && z > 150 ? 8 : 7); fill(120, 1, 153, 129, 1, 156, K.spruce_slab); fill(112, 1, 138, 114, 1, 154, K.spruce_slab); fill(112, 1, 153, 130, 1, 155, K.spruce_slab); text(60, 2, 136, 'SENTOSA', K.red_wool, -1); for (const x of [96, 136, 176]) { fill(x, 1, 133, x, 16, 133, K.iron_block); fill(x - 1, 16, 132, x + 1, 16, 134, K.iron_block); } fill(96, 17, 133, 176, 17, 133, K.oak_fence); for (const [x, c] of [[108, K.red_wool], [122, K.yellow_wool], [150, K.blue_wool], [164, K.red_wool]]) { fill(x - 1, 12, 132, x + 1, 15, 134, c); fill(x - 1, 13, 132, x + 1, 14, 134, K.glass); fill(x, 13, 133, x, 14, 133, 0); set(x, 16, 133, K.oak_fence); } for (const [x, c] of [[24, K.red_wool], [40, K.yellow_wool], [70, K.blue_wool]]) { fill(x, 1, 139, x, 3, 139, K.oak_fence); fill(x - 2, 4, 137, x + 2, 4, 141, c); } fill(6, 0, 130, 185, 0, 132, K.sandstone); place('Sentosa', 60, 131, 45, 1, Math.PI);
       fill(51, 0, 92, 55, 0, 133, K.smooth_stone); fill(84, 0, 92, 87, 0, 133, K.smooth_stone); for (let z = 98; z < 130; z += 7) { tree(53, z); } for (const [x, z] of [[146, 98], [156, 104], [166, 98], [176, 104], [150, 114], [164, 116], [180, 118]]) tree(x, z); for (let i = 0; i < 40; i++) set(142 + (i * 37 % 44), 1, 96 + (i * 23 % 28), [K.poppy, K.dandelion, K.cornflower][i % 3]);
-    } else {
+    };
+    B.primary = () => {
       // primary school: classrooms, hall, flag, field
       block(10, 16, 60, 28, 3, K.white_wall, K.rink); for (let x = 12; x < 60; x += 8) fill(x, 1, 29, x, 12, 29, K.track); door(33, 36, 28); text(35, 14, 29, 'ALEXANDRA', K.rink, 1, K.white_wall); text(35, 20, 29, 'PRIMARY', K.track, 1, K.white_wall); fill(10, 0, 30, 60, 0, 40, K.smooth_stone); fill(40, 1, 34, 40, 9, 34, K.iron_block); fill(41, 9, 34, 44, 9, 34, K.red_wool); fill(41, 8, 34, 44, 8, 34, K.white_wall);
+    };
+    B.tan = () => {
       // Ms Tan's classroom
       fill(12, 1, 17, 30, 3, 27, 0); fill(31, 1, 17, 31, 3, 27, K.white_wall); door(31, 31, 24, 2); fill(31, 1, 23, 31, 2, 24, 0); fill(12, 0, 17, 30, 0, 27, K.birch_planks); fill(16, 2, 17, 26, 3, 17, K.green_wool); fill(15, 1, 17, 27, 1, 17, K.spruce_planks); for (let z = 21; z <= 25; z += 2) for (let x = 14; x <= 28; x += 3) { set(x, 1, z, K.oak_slab); set(x, 1, z + 1, K.oak_stairs, 0); } for (let z = 19; z < 27; z += 2) set(12, 1, z, K.bookshelf); for (const x of [16, 22, 28]) set(x, 4, 22, K.glowstone); for (const z of [18, 26]) act(12, 1, z, 'Books', 'words'); act(12, 1, 19, 'Books', 'words'); act(12, 1, 21, 'Books', 'words'); act(12, 1, 23, 'Books', 'words'); act(12, 1, 25, 'Books', 'words'); folk('mstan', 21, 19);
+    };
+    B.field = () => {
       fill(12, 0, 44, 58, 0, 74, K.grass); oval(35, 59, 10, 13, false, (x, z, d) => { if (d >= 9) set(x, 0, z, Math.abs(d - 11) < .5 ? K.white_wall : K.track); }); place('Alexandra Primary School', 35, 38, 26); lap('run', 'School track', 'run', 1, 35, 59, 10, 11, false); T.home = [35, 80];
+    };
+    B.pool = () => {
       // swimming pool
-      pool(76, 40, 100, 54, 3); for (const z of [43, 46, 49, 52]) for (let x = 76; x <= 100; x++) set(x, -3, z, K.rink); fill(72, 0, 34, 104, 0, 38, K.smooth_stone); for (const z of [41, 44, 47, 50, 53]) { set(74, 1, z, K.rink); } block(74, 22, 102, 32, 1, K.white_wall, K.rink, 5); door(86, 90, 32); text(88, 7, 32, 'SWIM', K.white_wall, 1, K.rink); for (const x of [72, 104]) for (const z of [42, 50]) { fill(x, 1, z, x, 3, z, K.oak_fence); fill(x - 1, 4, z - 1, x + 1, 4, z + 1, x > 80 ? K.yellow_wool : K.orange_wool); } folk('swimcoach', 88, 37); place('Swimming pool', 88, 57, 18); T.courses.push({ id: 'swim', name: 'Swimming', how: 'swim', laps: 1, y: H - .5, pts: [[78, 47], [98, 47]].map(([x, z]) => [X0 + x + .5, Z0 + z + .5]) });
+      pool(76, 40, 100, 54, 3); for (const z of [43, 46, 49, 52]) for (let x = 76; x <= 100; x++) set(x, -3, z, K.rink); fill(72, 0, 34, 104, 0, 38, K.smooth_stone); for (const z of [41, 44, 47, 50, 53]) { set(74, 1, z, K.rink); } block(74, 22, 102, 32, 1, K.white_wall, K.rink, 5); door(86, 90, 32); text(88, 7, 32, 'SWIM', K.white_wall, 1, K.rink); for (const x of [72, 104]) for (const z of [42, 50]) { fill(x, 1, z, x, 3, z, K.oak_fence); fill(x - 1, 4, z - 1, x + 1, 4, z + 1, x > 80 ? K.yellow_wool : K.orange_wool); } folk('swimcoach', 88, 37); place('Swimming pool', 88, 57, 18); T.courses.push({ id: 'swim', name: 'Swimming', how: 'swim', laps: 1, y: H - .5, pts: [[78, 47], [98, 47]].map(([x, z]) => [X0 + ox + x + .5, Z0 + oz + z + .5]) });
+    };
+    B.skateK = () => {
       // speed skating
       rink(150, 48); text(150, 3, 65, 'SWIFT', K.rink, 1, K.white_wall); text(150, 9, 65, 'SKATING', K.track, 1, K.white_wall); fill(136, 1, 65, 136, 8, 65, K.iron_block); fill(164, 1, 65, 164, 8, 65, K.iron_block); fill(148, 1, 65, 152, 4, 65, 0); place('Swift Skating', 150, 62, 26); lap('skate', 'Swift Skating', 'skates', 2, 150, 48, 12, 10, false); folk('skatecoach', 150, 48);
+    };
+    B.kindle = () => {
       // Kindle Mind on Thomson Road
       block(12, 96, 36, 110, 2, K.orange_wool, K.white_wall); door(22, 26, 96); text(24, 14, 95, 'KINDLE', K.yellow_wool, -1, K.blue_wool); text(24, 8, 95, 'MIND', K.yellow_wool, -1, K.blue_wool); for (const [x, z] of [[16, 101], [21, 101], [27, 101], [32, 101], [16, 106], [32, 106]]) { set(x, 1, z, K.birch_slab); set(x, 1, z + 1, K.birch_stairs, 0); } fill(14, 1, 109, 18, 2, 109, K.bookshelf); fill(20, 2, 110, 28, 3, 110, K.white_wall); folk('mindteacher', 24, 106); place('Kindle Mind, Thomson Road', 24, 93, 16, 1, Math.PI); text(60, 2, 94, 'THOMSON', K.white_wall, -1, K.green_wool); text(60, 8, 94, 'ROAD', K.white_wall, -1, K.green_wool);
+    };
+    B.park = () => {
       // the park and its bike path
       oval(118, 134, 34, 29, false, (x, z, d) => { if (d >= 24 && d <= 28) set(x, 0, z, d < 24.8 || d > 27.2 ? K.white_wall : K.road); else if (d < 9) { if (d < 7.6) { set(x, -3, z, K.sand); fill(x, -2, z, x, 0, z, K.water); } else set(x, 0, z, K.sand); } }); for (const [x, z] of [[84, 122], [92, 140], [100, 118], [112, 116], [126, 117], [140, 120], [150, 128], [152, 144], [138, 150], [120, 152], [102, 150], [88, 150]]) tree(x, z); for (let i = 0; i < 60; i++) { const x = 84 + (i * 37 % 70), z = 116 + (i * 23 % 36); if (Math.hypot(Math.max(0, Math.abs(x - 118) - 34), z - 134) > 10) set(x, 1, z, [K.poppy, K.dandelion, K.cornflower][i % 3]); } place('Bike park', 118, 162, 58, 1, Math.PI / 2); lap('bike', 'Bike park', 'bike', 1, 118, 134, 34, 26, false); folk('bikecoach', 118, 154); fill(112, 0, 92, 116, 0, 106, K.smooth_stone);
+    };
+    B.homes = () => {
       // homes along the road
       [[40, K.sandstone, K.bricks], [170, K.white_wall, K.track]].forEach(([x, w, t]) => { block(x, 100, x + 12, 110, 2, w, t); door(x + 5, x + 7, 100); });
-    }
+    };
+    const all = (...k) => k.forEach(n => B[n]());
+    if (sg) { island(); return T; }
+    road(84); if (JAC) all('velo', 'stadium', 'sports', 'mrt', 'bus', 'alexis', 'church', 'skateJ', 'sentosa'); else all('primary', 'tan', 'field', 'pool', 'skateK', 'kindle', 'park', 'homes');
     T.spawn = [X0 + T.home[0] + .5, H + 1.05, Z0 + T.home[1] + .5]; return T;
   };
-  J.Town.W = TW >> 4; J.Town.D = TD >> 4; J.Town.H = H;
-  /** A free place for the town: near the start, mostly dry land, and never where the child has already built. */
-  J.Town.find = function (W, x, z, taken) {
-    const cx = x >> 4, cz = z >> 4, w = TW >> 4, d = TD >> 4, M = 3, ok = (a, b) => { if (cx >= a - M && cx < a + w + M && cz >= b - M && cz < b + d + M) return false; for (let i = -M; i < w + M; i++) for (let j = -M; j < d + M; j++) if (W.edits.has(J.ckey(a + i, b + j))) return false; return !taken.some(([p, q]) => p >> 4 >= a - M && p >> 4 < a + w + M && q >> 4 >= b - M && q >> 4 < b + d + M); };
-    let best = null, top = -1; for (let r = 1; r < 12; r++) { for (let k = 0; k < 12; k++) { const t = k / 12 * 6.283, a = Math.round(cx + Math.cos(t) * (9 + r * 3) - w / 2), b = Math.round(cz + Math.sin(t) * (9 + r * 3) - d / 2); if (!ok(a, b)) continue; let n = 0; for (let i = 1; i < 6; i++) for (let j = 1; j < 6; j++) { const l = W.land((a + i * 2) * 16, (b + j * 2) * 16); if (l.h > J.SEA && l.h < 84) n++; } if (n > top) { top = n; best = [a, b]; } } if (top >= 18) break; } return best || [cx + 40, cz + 40];
+  J.Town.H = H;
+  /** A free place for an area of w × d chunks: never where the child has already been building. */
+  J.Town.find = function (W, x, z, w, d, taken) {
+    const cx = x >> 4, cz = z >> 4, M = 3, ok = (a, b) => { const hit = (p, q) => p >= a - M && p < a + w + M && q >= b - M && q < b + d + M; if (hit(cx, cz) || taken.some(([p, q]) => hit(p >> 4, q >> 4)) || W.areas.some(t => t.cx0 < a + w + M && a - M < t.cx0 + (t.w >> 4) && t.cz0 < b + d + M && b - M < t.cz0 + (t.d >> 4))) return false; for (const k of W.edits.keys()) { const p = Math.floor(k / 65536) - 32768, q = k % 65536 - 32768; if (hit(p, q)) return false; } return true; };
+    for (let r = Math.min(w, d) / 2 + 5; r < 160; r += 3) for (let k = 0; k < 16; k++) { const t = k / 16 * 6.283, a = Math.round(cx + Math.cos(t) * r - w / 2), b = Math.round(cz + Math.sin(t) * r - d / 2); if (ok(a, b)) return [a, b]; } return [cx + 200, cz + 200];
   };
 })(window.JM);
