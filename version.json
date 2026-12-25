@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.165201",
-    "released": "2026-12-25T16:52:01+08:00",
-    "notes": "U places blocks; Settings; family characters; crafting by hand; 5 words for 10 minutes"
+    "version": "20261225.165612",
+    "released": "2026-12-25T16:56:12+08:00",
+    "notes": "New login page and top bar; repair tools, throw a whole stack, Control to run; word quiz time in the records"
   }
 }

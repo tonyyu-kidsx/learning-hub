@@ -196,12 +196,17 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .exc{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.exr select,.exr input,.exadd select,.exadd input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:600 15px Inter,sans-serif;background:#fff;color:var(--ink)}
 .extag{border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px}.extag.ok{background:#e0f3e6;color:#1f6837}.extag.no{background:#fbe6e6;color:#a32626}
 @media (max-width:640px){.exr{grid-template-columns:minmax(0,1fr) auto}.exd{grid-column:1/-1}.exd small{display:inline;margin-left:8px}.exc{grid-column:1/-1}.tabs{overflow-x:auto}.tabs button{flex:none;white-space:nowrap}}
+/* parent login: same wall of books and plain form as the children's page */
+.auth{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);place-items:stretch!important;padding:0!important;background:#fff url(../icons/login-shelf.svg) left center/52.4% 100% no-repeat!important}.auth[hidden]{display:none!important}
+.auth-card{grid-column:2;align-self:center;justify-self:start;width:min(400px,calc(100% - 48px))!important;margin:0 clamp(24px,7vw,96px)!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important;color:#12303f}
+.auth-card h2{font-size:clamp(28px,3vw,38px)!important;letter-spacing:-.02em;margin:0 0 8px!important}.auth-card input{border-radius:6px!important;border:1.5px solid #8fa3ad!important;height:52px!important}.auth-card{border-radius:0!important}.auth-card .btn.go{text-align:center;justify-content:center;background:#12303f;border-radius:6px;height:54px;width:100%;font-size:17px}
+@media (max-width:820px){.auth{grid-template-columns:1fr;background:#fff url(../icons/login-shelf.svg) center top/100% auto no-repeat!important;background-size:100% auto!important}.auth-card{grid-column:1;justify-self:center;margin:0!important;width:100%!important;max-width:none;align-self:end;padding:26px 22px 60px!important}}
 </style>
 </head>
 <body>
 <div class="auth" id="auth" hidden>
   <form class="auth-card" id="authForm" autocomplete="on">
-    <h2 id="authTitle">🔒 Parent login</h2>
+    <h2 id="authTitle">Parent login</h2>
     <p id="authText" class="note"></p>
     <label for="aUser">Username</label>
     <input id="aUser" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required>
@@ -979,7 +984,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     authMode = !st.set && st.setup_open ? 'setup' : st.set ? 'login' : 'closed';
     $('#aConfirmRow').hidden = authMode !== 'setup';
     $('#aPass').autocomplete = authMode === 'setup' ? 'new-password' : 'current-password';
-    $('#authTitle').textContent = authMode === 'setup' ? '🔑 Set up the parent login' : '🔒 Parent login';
+    $('#authTitle').textContent = authMode === 'setup' ? 'Set up the parent login' : 'Parent login';
     $('#authText').textContent = authMode === 'setup'
       ? 'Choose a username and a password (at least 8 characters) for this page. Only you will know it — it is saved as a secure hash. This set-up screen works once.'
       : authMode === 'closed'

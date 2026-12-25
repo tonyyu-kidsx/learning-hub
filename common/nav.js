@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.165201';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.165612';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -224,7 +224,26 @@
   @media (max-width:920px){.kxn-dl span{display:none!important}}
   @media (max-width:820px){.kxn-upd span,.kxn-out span{display:none}.kxn a,.kxn button{padding:0 8px}}
   @media (max-width:640px){.kxn-in{padding:0 10px;gap:5px}.kxn-date{display:none}.kxn-stk{display:none!important}}
-  @media (max-width:430px){.kxn-tot{display:none!important}}`;
+  @media (max-width:430px){.kxn-tot{display:none!important}}
+  /* ---------- Flat bar: words and numbers on one line, thin rules between the groups, one colour that asks for a click ---------- */
+  .kxn{color:#12303f;border-bottom:1px solid #cfd9dd;box-shadow:none}
+  .kxn-in{min-height:56px;gap:0}
+  .kxn a,.kxn button,.kxn-prog,.kxn-pts,.kxn-tot,.kxn-stk,.kxn-stk.on,.kxn-prog.full,.kxn-tot.neg{background:transparent!important;border-color:transparent;border-radius:6px;color:#12303f!important;min-height:40px;font-size:14px}
+  .kxn a:hover,.kxn button:hover,.kxn-prog:hover,.kxn-pts:hover,.kxn-tot:hover,.kxn-stk:hover{background:#e9eff1!important;border-color:transparent!important}
+  .kxn a:focus-visible,.kxn button:focus-visible{outline:3px solid #e8622c;outline-offset:-2px}
+  .kxn svg.i{stroke:#4d6470;width:16px;height:16px}
+  .kxn-brand{font-size:16px;letter-spacing:-.01em;margin-right:10px}.kxn-brand b{width:32px;height:32px;border-radius:4px;background:#12303f;font-size:12px}
+  .kxn-name{font-size:15px;color:#12303f}.kxn-date{font-size:12px;color:#4d6470}
+  .kxn-who{padding-right:14px;margin-right:6px;border-right:1px solid #cfd9dd}
+  .kxn-prog .n,.kxn-pts .n,.kxn-tot .n,.kxn-stk .n{font-size:16px;color:#12303f}.kxn-prog .l,.kxn-pts .l,.kxn-tot .l,.kxn-stk .l{font-size:12.5px;color:#4d6470}
+  .kxn-tot.neg .n{color:#a8321f}.kxn-prog.full .n{color:#1c6a4a}
+  .kxn-stk{margin-right:6px}.kxn .kxn-out{margin-left:2px}
+  .kxn .kxn-dl{color:#1c6a61!important}
+  .kxn .kxn-upd.new{background:#e8622c!important;border-color:#e8622c!important;color:#1d0d04!important;box-shadow:none;padding:0 14px}.kxn .kxn-upd.new:hover{background:#f07a48!important}.kxn .kxn-upd.new svg.i{stroke:#1d0d04}
+  .kxn .kxn-out:hover{background:#f7e9e5!important}
+  .kx-donut-track{stroke:#cfd9dd}.kx-donut-fill,.kx-donut-fill.star{stroke:#2f8f83}.kx-donut-fill.full{stroke:#1c6a4a}.kx-donut-mark{stroke:#12303f}
+  .kxn-sum{background:#eef2f3;border-bottom-color:#cfd9dd;color:#33505d;font-size:13px}.kxn-sum .grp,.kxn-sum .grp.kxn-td,.kxn-sum .grp.kxn-yd{background:transparent;border:0;border-radius:0;padding:2px 0}.kxn-sum .t{color:#12303f}.kxn-sum .c{background:transparent;border:0;padding:0 6px}.kxn-sum button{color:#1c6a61}.kxn-sum .sep{background:#b9c7cd}
+  @media (max-width:640px){.kxn-in{gap:0;padding:0 8px}.kxn-brand{margin-right:2px}.kxn-who{padding-right:8px;margin-right:2px}}`;
 
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const pad = n => String(n).padStart(2, '0');

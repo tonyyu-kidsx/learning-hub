@@ -25,24 +25,25 @@
   button,input{font:inherit;color:inherit}
   .demo{background:#7c5cff;color:#fff;text-align:center;font-size:13px;padding:4px 10px}
 
-  /* login */
-  .login-wrap{display:grid;place-items:center;padding:clamp(24px,6vh,64px) 16px 18px}
-  .macdl{display:inline-block;margin-top:14px;font-size:13px;font-weight:600;color:#1f6feb;text-decoration:none;padding:4px 10px;border-radius:8px}
-  .macdl:hover{background:#eaf1fd}
-  .login{width:min(420px,100%);background:#fff;border-radius:28px;padding:30px 26px 26px;box-shadow:0 20px 60px rgba(60,40,140,.12);border:1px solid var(--line)}
-  .logo{width:68px;height:68px;border-radius:22px;margin:0 auto 12px;display:grid;place-items:center;font-size:22px;letter-spacing:-.5px;font-weight:900;color:#fff;
-        background:linear-gradient(135deg,var(--violet),var(--pink));box-shadow:0 10px 24px rgba(124,92,255,.35)}
-  .login h1{margin:0;text-align:center;font-size:26px;font-weight:900;letter-spacing:1px}
-  .login .sub{margin:2px 0 18px;text-align:center;color:var(--muted);font-weight:600}
-  .login label{display:block;font-weight:800;margin:14px 0 6px}
-  .login input{width:100%;height:54px;border-radius:16px;border:2px solid var(--line);padding:0 16px;font-size:18px;font-weight:700;background:#fbfaff;outline:none}
-  .login input:focus{border-color:var(--violet);background:#fff;box-shadow:0 0 0 4px rgba(124,92,255,.15)}
-  .err{color:#d1314f;font-weight:800;min-height:24px;margin-top:10px;text-align:center}
-  .go{width:100%;height:58px;margin-top:6px;border:0;border-radius:18px;cursor:pointer;font-size:20px;font-weight:900;color:#fff;
-      background:linear-gradient(135deg,var(--violet),var(--pink));box-shadow:0 6px 0 #5a3fd6;transition:transform .08s}
-  .go:active{transform:translateY(3px);box-shadow:0 3px 0 #5a3fd6}
-  .go:disabled{opacity:.6;cursor:default}
-  .go:focus-visible,.login input:focus-visible,.tile:focus-visible,.tchip:focus-visible{outline:3px solid #ffb703;outline-offset:3px}
+  /* login: a full wall of books on one side, a plain form on the other */
+  .login-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:calc(100vh - 56px);background:#fff}
+  .shelf{background:#12303f url(icons/login-shelf.svg) center/cover}
+  .lside{display:flex;flex-direction:column;justify-content:center;padding:40px clamp(24px,7vw,96px)}
+  .login{width:min(400px,100%)}
+  .login h1{margin:0;font-size:clamp(30px,3.4vw,42px);line-height:1.12;font-weight:800;letter-spacing:-.02em;color:#12303f}
+  .login .sub{margin:10px 0 30px;color:#4d6470;font-size:17px}
+  .login label{display:block;font-weight:600;font-size:15px;color:#12303f;margin:20px 0 6px}
+  .login input{width:100%;height:52px;border-radius:6px;border:1.5px solid #8fa3ad;padding:0 14px;font-size:18px;background:#fff;color:#12303f;outline:none}
+  .login input:focus{border-color:#12303f;box-shadow:0 0 0 3px rgba(47,143,131,.35)}
+  .err{color:#a8321f;font-weight:600;min-height:24px;margin-top:12px}
+  .go{width:100%;height:54px;margin-top:6px;border:0;border-radius:6px;cursor:pointer;font-size:18px;font-weight:700;color:#fff;background:#12303f}
+  .go:hover{background:#1d4a60}.go:active{background:#0b2230}.go:disabled{opacity:.6;cursor:default}
+  .macdl{margin-top:22px;font-size:15px;font-weight:600;color:#1c6a61;text-underline-offset:3px}
+  .go:focus-visible,.login input:focus-visible,.tile:focus-visible,.tchip:focus-visible{outline:3px solid #e8622c;outline-offset:3px}
+  body:has(#loginView:not([hidden])){background:#fff}body:has(#loginView:not([hidden]))::before{display:none}
+  body:has(#loginView:not([hidden])) .get{max-width:none;background:#eef2f3;padding:36px 18px 44px}body:has(#loginView:not([hidden])) .get>*{max-width:1080px;margin-left:auto;margin-right:auto}
+  body:has(#loginView:not([hidden])) .kx-foot{margin-top:0}
+  @media (max-width:820px){.login-wrap{grid-template-columns:1fr;min-height:0}.shelf{height:150px;background-position:center 23%}.lside{padding:28px 22px 36px}.login{margin:0 auto}.login .sub{margin-bottom:14px}}
 
   /* home */
   .home{max-width:1080px;margin:0 auto;padding:26px 18px 50px}
@@ -265,8 +266,9 @@
 
 <main>
   <div id="loginView" class="login-wrap" hidden>
+    <div class="shelf" aria-hidden="true"></div>
+    <div class="lside">
     <form class="login" id="loginForm" autocomplete="on">
-      <div class="logo" aria-hidden="true">J&amp;J</div>
       <h1>J&J Learning Space</h1>
       <p class="sub"><span class="zh">每天进步一点点 · </span>A little better every day</p>
       <label for="u"><span class="zh">名字 </span>Username</label>
@@ -277,6 +279,7 @@
       <button class="go" id="go"><span class="zh">登录 </span>Log in</button>
     </form>
     <a class="macdl" id="loginMacDl" href="https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg" hidden>⬇︎ <span class="zh">下载最新 Mac 版 · </span>Download the latest Mac app (.dmg)</a>
+    </div>
   </div>
 
   <section id="homeView" class="home" hidden>
@@ -291,10 +294,10 @@
 </main>
 
 <section class="get" id="download" aria-labelledby="getH">
-  <h2 id="getH">📲 <span class="zh">安装 J&J Learning Space · </span>Get the app</h2>
+  <h2 id="getH"><span class="zh">安装 J&J Learning Space · </span>Get the app</h2>
   <div class="get-grid">
     <div class="gcard" id="macCard">
-      <div class="gt"><span aria-hidden="true">💻</span>Mac App</div>
+      <div class="gt">Mac App</div>
       <div class="ver" id="macVer"><b><span class="zh">读取版本中… </span>Loading…</b></div>
       <p class="notes" id="macNotes" hidden></p>
       <a class="gbtn" id="macDl" href="https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg">⬇︎ <span class="zh">下载 </span>Download (.dmg)</a>
@@ -303,7 +306,7 @@
         Open the .dmg and drag the app to Applications. First time: right-click the app → Open. <b>Download it once</b>: lessons are always up to date, and when there is a new app it asks you when it opens.</p>
     </div>
     <div class="gcard" id="webCard">
-      <div class="gt"><span aria-hidden="true">🌐</span><span class="zh">网页 App · </span>Web app</div>
+      <div class="gt"><span class="zh">网页 App · </span>Web app</div>
       <p><span class="zh">在 Chrome 里安装,就像普通 app 一样从程序坞或桌面打开,总是最新版本。<br></span>Install it from Chrome and open it like a normal app. Always the newest version.</p>
       <button class="gbtn alt" id="pwaBtn" type="button" hidden>＋ <span class="zh">安装 </span>Install app</button>
       <p class="ok" id="pwaOk" hidden>✓ <span class="zh">已经安装好了 · </span>Installed</p>
