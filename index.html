@@ -246,6 +246,15 @@
     .tile{min-height:160px;padding:18px}
     .tile .e{font-size:44px}.tile .n{font-size:24px}
   }
+  /* 雅格 and 孔明: apps that lose points when not done (MUST) and free apps (OPTIONAL) have their own frame and a small label on it */
+  body .tile.k-must{--k:#e0283c;--kt:#fff}body .tile.k-opt{--k:#0f8f78;--kt:#fff}
+  body.trainer .tile.k-must{--k:#ff5468;--kt:#22040a}body.trainer .tile.k-opt{--k:#2fd3ae;--kt:#03231c}
+  body .tile:is(.k-must,.k-opt){overflow:visible;border-color:var(--k)!important}
+  body.trainer .tile:is(.k-must,.k-opt){border-width:2px}body.trainer .tile:is(.k-must,.k-opt)::before{display:none}
+  body .tile:is(.k-must,.k-opt)::after{border-radius:inherit!important}body .tile:is(.k-must,.k-opt)>.kf-art{border-radius:inherit;overflow:hidden}
+  .tile>.ktag{position:absolute!important;z-index:3!important;top:-12px;left:18px;background:var(--k);color:var(--kt);font:800 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.8px;padding:5px 9px;border-radius:999px;pointer-events:none}
+  body.blocks .tile>.ktag{border-radius:3px;top:-14px}
+  body:is(.trainer,.blocks) .apps{row-gap:26px;padding-top:6px}
   .tile.soon{opacity:.62;filter:grayscale(.55);cursor:not-allowed}
   .tile.soon:hover{transform:none!important}
 .en-only .zh{display:none}
@@ -528,7 +537,17 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
 
   function renderApps(kid, perApp) {
     if (KXHome.hold()) return;   // a card is being dragged
-    drawApps(kid, perApp); KXFeast.tile($('#apps')); KXHome.attach($('#apps'), kid.username, () => renderApps(kid, perApp));
+    drawApps(kid, perApp); KXFeast.tile($('#apps')); markApps(kid); KXHome.attach($('#apps'), kid.username, () => renderApps(kid, perApp));
+  }
+  /** MUST = loses points tonight when not done; OPTIONAL = never loses points (also finished apps, and writing on days when none is due). */
+  function markApps(kid) {
+    if (!(KX.THEMES || {})[kid.username]) return;
+    const c = KX.cachedStatus();
+    document.querySelectorAll('#apps > .tile[data-app]').forEach(t => {
+      const id = t.dataset.app, a = c && (c.apps || []).find(x => x.app === id), opt = KX.isOptional(id) || !!(a && a.done);
+      t.classList.add(opt ? 'k-opt' : 'k-must'); t.appendChild(mk('span', 'ktag', opt ? 'OPTIONAL' : 'MUST'));
+      t.setAttribute('aria-label', `${t.getAttribute('aria-label') || ''}, ${opt ? 'optional' : 'must do today'}`);
+    });
   }
   function drawApps(kid, perApp) {
     document.body.classList.toggle('trainer', isTrainer(kid));
