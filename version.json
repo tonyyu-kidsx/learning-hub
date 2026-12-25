@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.202425",
-    "released": "2026-12-25T20:24:25+08:00",
-    "notes": "Eleven more Singapore places of interest with street pictures"
+    "version": "20261225.212342",
+    "released": "2026-12-25T21:23:42+08:00",
+    "notes": "The parent page shows which app each child has open now"
   }
 }

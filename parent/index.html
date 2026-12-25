@@ -194,6 +194,8 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 @media (prefers-reduced-motion:no-preference){.bars i{transition:height .4s}}
 @media (max-width:640px){.prog{flex-direction:column;align-items:flex-start}.bar input{flex:1}.top{padding:10px 12px 0}.who{padding:12px 12px 0;grid-template-columns:1fr 1fr}.who button{padding:8px 10px;gap:8px}.who .av{width:32px;height:32px;font-size:14px}.who .sub,.who .pc{display:none}.status{display:none}main{padding:14px 12px 40px;gap:14px}.kid,.week{padding:16px}.big b{font-size:28px}.big{gap:12px}.res{grid-template-columns:64px minmax(0,1fr) auto}}
 .chips .lab{flex-basis:100%;background:none!important;padding:0!important;color:#475569!important;font-weight:700}
+.herenow{margin-top:8px;font-size:13px;font-weight:700;color:#5b6478}.herenow:empty{display:none}.herenow.on{color:#0b6b4f}
+.prog .chips span.here{background:#0f7a5a!important;color:#fff!important;box-shadow:0 0 0 3px #a7ecd0}.prog .chips .hb{margin-left:7px;padding:1px 8px;border-radius:999px;background:#fff;color:#0b5c44;font-size:11px;white-space:nowrap}.prog .chips .hb::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#12b981;animation:hereP 1.4s ease-in-out infinite}@keyframes hereP{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.prog .chips .hb::before{animation:none}}
 .chips.optl{margin-top:10px}.chips.optl span:not(.lab){background:#fff4e0;color:#8a5a12}.chips.optl span.got{background:#ffe2ad;color:#6f4300}
 .comp{margin-top:6px;font-size:14px}.comp summary{cursor:pointer;font-weight:700;color:var(--blue);padding:6px 0}.comp p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 12px;line-height:1.55}
 .exl,.exadd{margin-top:16px}.exadd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#f6f8fc;border-radius:14px;padding:14px}.exadd h3{flex-basis:100%;margin:0}
@@ -458,17 +460,18 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     txt.appendChild(mk('div', 'ps', have >= need && p.total ? `🌟 Star Day reached (needs ${need} · ${mark}%)` : `Star Day needs ${need} apps with 4+ points (${mark}%) — ${Math.max(0, need - have)} more`));
     // 1. apps that lose points when not done (these are the "of x")  2. optional apps, in another colour, never counted
     const chips = mk('div', 'chips'); chips.appendChild(mk('span', 'lab', `⚠️ Loses points if not done (${p.total})`));
-    apps.filter(a => !a.optional).forEach(a => chips.appendChild(mk('span', a.done ? 'fin' : KX.isComplete(a) ? 'ok' : a.points ? 'part' : 'zero',
-      `${appOf(a.app, kid.username) || a.app} ${a.done ? '🏁' : `${a.points}/${KX.dailyMax(a.app, kid.settings)}${KX.isComplete(a) ? ' ✓' : ''}`}`)));
+    const tag = (a, e) => { e.dataset.app = a.app; return e; }, now = mk('div', 'herenow'); now.dataset.kid = kid.username; now.setAttribute('role', 'status'); if (day === KX.dayKey() && ['jacobgao', 'joshuagao'].includes(kid.username)) txt.appendChild(now);
+    apps.filter(a => !a.optional).forEach(a => chips.appendChild(tag(a, mk('span', a.done ? 'fin' : KX.isComplete(a) ? 'ok' : a.points ? 'part' : 'zero',
+      `${appOf(a.app, kid.username) || a.app} ${a.done ? '🏁' : `${a.points}/${KX.dailyMax(a.app, kid.settings)}${KX.isComplete(a) ? ' ✓' : ''}`}`))));
     txt.appendChild(chips);
     const opt = apps.filter(a => a.optional);
     if (opt.length) {
       const next = a => { const d = new Date(day + 'T12:00:00Z'); for (let i = 0; i < 7; i++) { d.setUTCDate(d.getUTCDate() + 1); const k = d.toISOString().slice(0, 10); if (!KX.isOptional(a, k, kid.username)) return new Date(k + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); } return ''; };
       const oc = mk('div', 'chips optl'); oc.appendChild(mk('span', 'lab', `🎈 Optional, no points lost (${opt.length})`));
-      opt.forEach(a => { const n = next(a.app); oc.appendChild(mk('span', a.points ? 'got' : '', `${appOf(a.app, kid.username) || (KX.APPS.find(x => x.id === a.app) || {}).name || a.app}${a.points ? ` +${a.points}` : ''}${n ? ` · counts from ${n}` : ''}`)); });
+      opt.forEach(a => { const n = next(a.app); oc.appendChild(tag(a, mk('span', a.points ? 'got' : '', `${appOf(a.app, kid.username) || (KX.APPS.find(x => x.id === a.app) || {}).name || a.app}${a.points ? ` +${a.points}` : ''}${n ? ` · counts from ${n}` : ''}`))); });
       txt.appendChild(oc);
     }
-    box.append(ring, txt);
+    box.append(ring, txt); paintHere(box);
     return box;
   }
 
@@ -484,7 +487,15 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       a.append(mk('div', 'sum', `Today: ${k.used} ${k.used === 1 ? 'unlock' : 'unlocks'} with ${k.spent} points`)); if (gamesErr[k.username]) a.append(mk('div', 'err', gamesErr[k.username])); return a;
     })); if (keep) { const b = [...box.querySelectorAll('button')].find(x => x.dataset.k === keep); if (b) b.focus({ preventScroll: true }); }
   }
-  async function loadGames() { if (KX.LIVE && !KX.parentLoggedIn()) { gamesD = null; return paintGames(); } const n = ++gamesN; try { const r = await KX.parentGames(); if (n === gamesN) { gamesD = r; paintGames(); } } catch (e) { /* asked again soon */ } }
+  /** The tag of the app a child has open right now gets a moving dot; it goes with the child from app to app. */
+  function paintHere(root) {
+    (root || document).querySelectorAll('.herenow').forEach(e => {
+      const k = (gamesD || []).find(x => x.username === e.dataset.kid), n = k && k.now, first = e.dataset.kid === 'jacobgao' ? 'Jacob' : 'Joshua', box = e.closest('.prog'); let hit = false;
+      box.querySelectorAll('[data-app]').forEach(t => { const on = !!n && t.dataset.app === n.app; hit = hit || on; t.classList.toggle('here', on); const b = t.querySelector('.hb'); if (b && !on) b.remove(); if (on) (b || t.appendChild(mk('b', 'hb'))).textContent = `${first} is here`; });
+      e.classList.toggle('on', !!n); const nm = n && (appOf(n.app, e.dataset.kid) || (KX.APPS.find(x => x.id === n.app) || {}).name || n.app), s = !gamesD ? '' : n ? `${first} is doing ${nm} now · ${spell(n.secs)}` : `${first} is not in any app now`; if (e.textContent !== s) e.textContent = s;
+    });
+  }
+  async function loadGames() { if (KX.LIVE && !KX.parentLoggedIn()) { gamesD = null; return paintGames(); } const n = ++gamesN; try { const r = await KX.parentGames(); if (n === gamesN) { gamesD = r; paintGames(); paintHere(); } } catch (e) { /* asked again soon */ } }
   async function setLock(u, apps, on, b) { b.disabled = true; b.textContent = on ? 'Locking…' : 'Opening…'; const n = ++gamesN; delete gamesErr[u]; try { const r = await KX.parentGames(u, apps, on); if (n === gamesN) gamesD = r; } catch (e) { gamesErr[u] = 'Not saved. Check the connection and try again.'; } paintGames(); }
   setInterval(() => { if (!document.hidden && !$('#games button:disabled')) loadGames(); }, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden) loadGames(); });
 

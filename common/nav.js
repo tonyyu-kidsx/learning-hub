@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.202425';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.212342';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -279,8 +279,17 @@
     const add = (href, media) => { const l = mk('link'); l.rel = 'stylesheet'; l.href = href; if (media) { l.media = 'print'; l.onload = () => { l.media = 'all'; }; } document.head.appendChild(l); };
     add(ROOT + 'common/blocks.css?v=' + WEB_VER);
   }
+  /** Tell the parent page which app is open now: only while it is in front, and used (or playing sound, or in a call) in the last 10 minutes. */
+  function hereWatch() {
+    const s = KX.session(), m = location.pathname.match(/\/apps\/([a-z0-9]+)\//); if (!s || !m || !KX.here || !['jacobgao', 'joshuagao'].includes(s.kid.username)) return;
+    const app = m[1]; let used = Date.now(), said = false; const touch = () => { const idle = Date.now() - used > 600000; used = Date.now(); if (idle) tell(); };
+    ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(n => window.addEventListener(n, touch, { passive: true, capture: true })); document.addEventListener('timeupdate', touch, true);
+    const doing = () => !document.hidden && (Date.now() - used < 600000 || !!window.__vcInCall || !!(window.speechSynthesis && speechSynthesis.speaking));
+    function tell(off) { const on = !off && doing(); if (!on && !said) return; said = on; if (KX.session()) KX.here(app, on).catch(() => 0); }
+    tell(); setInterval(() => tell(), 15000); document.addEventListener('visibilitychange', () => tell()); window.addEventListener('pagehide', () => tell(true)); window.addEventListener('pageshow', e => { if (e.persisted) tell(); });
+  }
   function build() {
-    blockTheme();
+    blockTheme(); hereWatch();
     const st = mk('style'); st.textContent = css; document.head.appendChild(st);
     bar = mk('nav', 'kxn'); bar.setAttribute('aria-label', 'J&J Learning Space');
     document.body.prepend(bar);
