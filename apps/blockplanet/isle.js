@@ -8,7 +8,7 @@
 
   /* ---------- the passport ---------- */
   isle.visit = (G, h) => {
-    if (!h.area.ground || G.seen.has(h.name)) return; G.seen.add(h.name); const n = isle.seen(G), all = marks(G).length, prize = n % 5 === 0 || n === all; A.glow(G.p.x, G.p.y + 1, G.p.z, 3); J.snd.play('make'); if (prize) { const g = { id: K.emerald, n: n === all ? 20 : 3 }; if (!A.give(g)) A.drop(G.p.x, G.p.y + 1, G.p.z, g.id, g.n); A.hud(); } A.cheer(h.name, `Passport stamp ${n} of ${all}` + (prize ? ` · ${n === all ? 20 : 3} emeralds for you!` : '')); G.save.local();
+    J.Cards.show(h.name, G.age); if (!h.area.ground || G.seen.has(h.name)) return; G.seen.add(h.name); const n = isle.seen(G), all = marks(G).length, prize = n % 5 === 0 || n === all; A.glow(G.p.x, G.p.y + 1, G.p.z, 3); J.snd.play('make'); if (prize) { const g = { id: K.emerald, n: n === all ? 20 : 3 }; if (!A.give(g)) A.drop(G.p.x, G.p.y + 1, G.p.z, g.id, g.n); A.hud(); } A.cheer(h.name, `Passport stamp ${n} of ${all}` + (prize ? ` · ${n === all ? 20 : 3} emeralds for you!` : '')); G.save.local();
   };
 
   /* ---------- rain: the same for both players, because it comes from the world's number and its clock ---------- */

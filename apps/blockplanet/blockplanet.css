@@ -145,3 +145,16 @@ body{background:#8fc7ee;font-family:"Avenir Next",ui-rounded,system-ui,sans-seri
 /* who is in front of the crosshair, and can a hit hurt? */
 #who{--c:#fff;position:absolute;left:50%;top:calc(50% + 26px);transform:translateX(-50%);display:grid;justify-items:center;gap:2px;padding:6px 14px 8px;border-radius:8px;background:rgba(10,18,32,.72);border-bottom:3px solid var(--c);color:#fff;font-size:18px;line-height:1.25;text-align:center;white-space:nowrap;pointer-events:none}#who:empty{display:none}#who b{font-weight:400;font-size:21px}#who span{color:var(--c)}#who small{font-size:16px;opacity:.85}#who i{display:block;width:130px;height:8px;margin-top:4px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}#who u{display:block;height:100%;background:var(--c)}
 #who.foe,#cross.foe{--c:#ff7466}#who.beast,#cross.beast{--c:#ffd35c}#who.safe,#cross.safe{--c:#7be495}#cross.foe,#cross.beast,#cross.safe{mix-blend-mode:normal;background:linear-gradient(var(--c),var(--c)) center/3px 100% no-repeat,linear-gradient(var(--c),var(--c)) center/100% 3px no-repeat;filter:drop-shadow(0 0 1px #000)}.clean #who{display:none}
+
+#pcard{position:absolute;left:50%;top:14px;transform:translateX(-50%);margin:0;width:min(330px,50vw,62vh);z-index:3;pointer-events:none;border:4px solid #fff;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#pcard[hidden]{display:none}#pcard.on{animation:pcard 6s both}
+#pcard canvas{display:block;width:100%;height:auto;image-rendering:auto}
+#pcard figcaption{padding:5px 10px 6px;color:#10263f;font-size:19px;line-height:1.2;text-align:center}
+@keyframes pcard{0%{opacity:0;transform:translate(-50%,-24px) scale(.9)}5%,92%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-14px)}}
+body.carded #cheer,body.carded #tip{top:calc(14px + min(330px,50vw,62vh)*.5625 + 52px)}
+@media(max-width:860px){#pcard{border-width:3px;border-radius:12px}#pcard figcaption{font-size:16px;padding:3px 6px 4px}}
+@media(max-width:560px){#pcard{top:172px;width:210px}body.carded #cheer,body.carded #tip{top:326px}}
+@media(prefers-reduced-motion:reduce){#pcard.on{animation:none}}
+#pal{position:absolute;transform:translate(-50%,-100%);max-width:min(300px,62vw);width:max-content;padding:8px 14px 10px;border-radius:14px;background:#fff;color:#10263f;font-size:18px;line-height:1.3;text-align:center;box-shadow:0 5px 16px rgba(0,0,0,.35);pointer-events:none;z-index:2}
+#pal[hidden]{display:none}#pal b{display:block;color:#0f7f84;font-weight:400;font-size:16px}
+#pal:after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
