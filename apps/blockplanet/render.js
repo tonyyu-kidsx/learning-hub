@@ -9,10 +9,10 @@ vec3 skyCol(vec3 d){
   float g=pow(clamp(dot(h,s)*.5+.5,0.,1.),5.)*pow(1.-up,3.5)*dusk; c=mix(c,vec3(1.,.50,.20),g*.85); c=mix(c,vec3(.95,.62,.55),pow(1.-up,6.)*dusk*.25);
   if(uWater>1.5) return vec3(.75,.22,.03); if(uWater>.5) return vec3(.05,.16,.38)*(.25+.75*uDay); return c; }`;
   const LIGHT = `
-uniform float uNightEye; vec3 lit(float s,float b){ s=s/(4.-3.*s); b=b/(4.-3.*b); vec3 k=s*mix(vec3(.19,.23,.36),vec3(1.),uDay)+b*vec3(1.12,.93,.70)*(1.-.35*s*uDay); k=max(k,vec3(.055+uNightEye)); k=min(k,vec3(1.)); vec3 q=1.-k; q*=q; return mix(k,1.-q*q,.28); }`;
+uniform float uNightEye; vec3 lit(float s,float b){ s=s/(4.-3.*s); b=b/(4.-3.*b); vec3 k=s*mix(vec3(.24,.29,.46),vec3(1.),uDay)+b*vec3(1.12,.93,.70)*(1.-.35*s*uDay); k=max(k,vec3(.055+uNightEye)); k=min(k,vec3(1.)); vec3 q=1.-k; q*=q; return mix(k,1.-q*q,.28); }`;
   const SHADE = `uniform highp sampler2DShadow uS; uniform mat4 uSM; uniform vec3 uSL; uniform float uSh; uniform float uHeld;
 float shade(vec3 p,vec3 n,float soft){ if(uSh<=0.) return 1.; vec3 c=(uSM*vec4(p+n*.06,1.)).xyz*.5+.5; float e=smoothstep(.5,.4,max(abs(c.x-.5),abs(c.y-.5))); if(e<=0.) return 1.; c.z-=.0007; float t=.7/2048., s=(texture(uS,c+vec3(-t,-t,0.))+texture(uS,c+vec3(t,-t,0.))+texture(uS,c+vec3(-t,t,0.))+texture(uS,c+vec3(t,t,0.)))*.25; s*=mix(smoothstep(0.,.25,dot(n,uSL)),1.,soft); return mix(1.,s,e*uSh); }
-vec3 sunlit(vec3 c,vec3 p,float soft,float sky){ vec3 n=normalize(cross(dFdx(p),dFdy(p))); if(dot(n,p)>0.) n=-n; if(soft>.5) n=vec3(0.,1.,0.); float k=smoothstep(.15,.9,sky), s=shade(p,n,soft); return c*mix(vec3(1.),mix(vec3(.56,.62,.80),vec3(1.10,1.07,1.),s),k*min(1.,uSh*1.2)); }
+vec3 sunlit(vec3 c,vec3 p,float soft,float sky){ vec3 n=normalize(cross(dFdx(p),dFdy(p))); if(dot(n,p)>0.) n=-n; if(soft>.5) n=vec3(0.,1.,0.); float k=smoothstep(.15,.9,sky), s=shade(p,n,soft); float lo=(1.-smoothstep(.05,.5,uSun.y))*step(0.,uSun.y); vec3 hot=mix(vec3(1.12,1.07,.98),vec3(1.34,.98,.66),lo), cool=mix(vec3(.55,.62,.80),vec3(.56,.52,.74),lo); return c*mix(vec3(1.),mix(cool,hot,s),k*min(1.,uSh*1.2)); }
 float near(float b,vec3 p){ return max(b,uHeld*clamp(1.-length(p)/11.,0.,1.)); }`;
   const VS = `#version 300 es
 precision highp float; precision highp int; layout(location=0) in uvec4 aP; layout(location=1) in uvec4 aL; layout(location=2) in vec4 aC;

@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.071038",
-    "released": "2026-12-26T07:10:38+08:00",
-    "notes": "Games closed 9:45 pm to 7:00 am; Chess Journey: fixes, his plan, richer sounds, bigger board"
+    "version": "20261226.071724",
+    "released": "2026-12-26T07:17:24+08:00",
+    "notes": "Block worlds: windows of wood and stone, real footsteps and material sounds, warmer light, livelier faces"
   }
 }
