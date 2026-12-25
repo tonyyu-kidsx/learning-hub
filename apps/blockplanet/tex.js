@@ -21,13 +21,13 @@
   }
   const T = (name, fn) => { seed = hash(name); const q = new Px(); fn(q); layer[name] = list.length; list.push(q); return q; }, get = n => list[layer[n]];
   /* --- ground --- */
-  T('stone', q => { q.n(['#75809a', '#6e7992', '#7e89a3', '#667089']); for (let i = 0; i < 7; i++) { const x = rnd() * 14, y = rnd() * 16; q.l(x, y, x + 2 + rnd() * 3, y, i % 2 ? '#5f6a83' : '#8893ad'); } });
-  T('dirt', q => { q.n(['#7d5566', '#714c5c', '#895f71', '#61404f']); for (let i = 0; i < 9; i++) q.p(rnd() * 16, rnd() * 16, i % 3 ? '#523544' : '#a08a94'); });
+  T('stone', q => { q.n(['#828282', '#7a7a7a', '#8c8c8a', '#707070']); for (let i = 0; i < 7; i++) { const x = rnd() * 14, y = rnd() * 16; q.l(x, y, x + 2 + rnd() * 3, y, i % 2 ? '#686868' : '#969694'); } });
+  T('dirt', q => { q.n(['#86603f', '#795537', '#936b48', '#69482e']); for (let i = 0; i < 9; i++) q.p(rnd() * 16, rnd() * 16, i % 3 ? '#573a24' : '#a08d7c'); });
   T('grass_top', q => { q.n(['#b4b4b4', '#a6a6a6', '#c2c2c2', '#979797', '#cecece']); });
   T('grass_side', q => { for (let x = 0; x < 16; x++) { const h = 2 + (rnd() * 3 | 0); for (let y = 0; y < h; y++) q.p(x, y, ['#b4b4b4', '#a4a4a4', '#c0c0c0', '#8f8f8f'][rnd() * 4 | 0]); } });
   T('snow', q => q.n(['#f6fbfc', '#eef6f8', '#ffffff', '#e4eff3']));
   T('snowy_side', q => { q.c(get('dirt')); for (let x = 0; x < 16; x++) { const h = 3 + (rnd() * 2.4 | 0); for (let y = 0; y < h; y++) q.p(x, y, rnd() < .3 ? '#e4eff3' : '#f8fcfd'); } });
-  T('cobble', q => q.cells(11, ['#8490aa', '#727e98', '#919db6', '#667189'], '#444d63').s(.1));
+  T('cobble', q => q.cells(11, ['#8e8e8e', '#7c7c7c', '#9b9b99', '#6f6f6f'], '#4d4d4d').s(.1));
   T('mossy_cobble', q => { q.c(get('cobble')); for (let i = 0; i < 9; i++) { const x = rnd() * 16, y = rnd() * 16; for (let k = 0; k < 7; k++) q.p(x + rnd() * 4 - 2, y + rnd() * 3 - 1, ['#5d7a37', '#4c682c', '#6f8f45'][k % 3]); } });
   T('bedrock', q => q.cells(9, ['#565658', '#3a3a3c', '#7a7a7d', '#29292b'], '#1b1b1d').s(.3));
   T('sand', q => q.n(['#dccfa0', '#d6c896', '#e4d8ad', '#cbbc88'])); T('gravel', q => q.cells(26, ['#8a8482', '#77716f', '#9c9795', '#6a5f5b', '#a89f99'], '#5e5856').s(.12));
@@ -62,6 +62,10 @@
   T('farmland', q => { for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) q.p(x, y, x % 4 < 2 ? '#5b3d25' : '#7a5636'); q.s(.2); }); T('ladder', q => { [2, 12].forEach(x => q.r(x, 0, 2, 16, '#93713f').l(x + 1, 0, x + 1, 15, '#6d5029')); [1, 5, 9, 13].forEach(y => q.r(1, y, 14, 2, '#a8834c').l(1, y + 1, 14, y + 1, '#76572d')); });
   const door = (n, top) => T(n, q => { q.r(0, 0, 16, 16, '#9a7642').s(.08); q.l(0, 0, 0, 15, '#5f4524').l(15, 0, 15, 15, '#5f4524'); if (top) { q.l(0, 0, 15, 0, '#5f4524'); [[3, 3], [9, 3], [3, 9], [9, 9]].forEach(([x, y]) => q.r(x, y, 4, 4, '#bfe3ee').l(x, y, x + 3, y, '#5f4524').l(x, y, x, y + 3, '#5f4524')); } else { q.l(0, 15, 15, 15, '#5f4524').r(3, 3, 10, 9, '#8a6838').l(3, 3, 12, 3, '#5f4524').l(3, 3, 3, 11, '#5f4524').r(12, 0, 2, 2, '#3a3a3d'); } }); door('door_bottom', false); door('door_top', true);
   T('trapdoor', q => { q.c(get('oak_planks')); q.l(0, 0, 15, 0, '#5b3f20').l(0, 15, 15, 15, '#5b3f20').l(0, 0, 0, 15, '#5b3f20').l(15, 0, 15, 15, '#5b3f20'); [[4, 4], [9, 4], [4, 9], [9, 9]].forEach(([x, y]) => q.r(x, y, 3, 3, null)); });
+  T('ench_side', q => { q.c(get('obsidian')); q.r(0, 0, 16, 4, '#7a2633').s(.08).l(0, 4, 15, 4, '#c9a24a').r(6, 7, 4, 4, '#5fe0d2').p(6, 7, '#c4fffb'); }); T('ench_top', q => { q.r(0, 0, 16, 16, '#7a2633').s(.1).l(0, 0, 15, 0, '#c9a24a').l(0, 15, 15, 15, '#c9a24a').l(0, 0, 0, 15, '#c9a24a').l(15, 0, 15, 15, '#c9a24a').r(4, 4, 8, 8, '#efe7cf').l(7, 4, 7, 11, '#b5a57c').l(5, 6, 6, 6, '#6a5a3a').l(5, 8, 6, 8, '#6a5a3a').l(9, 6, 10, 6, '#6a5a3a').l(9, 9, 10, 9, '#6a5a3a'); });
+  T('shield', q => { q.r(3, 2, 10, 8, '#a4713d').s(.12).r(4, 10, 8, 2, '#8f6032').r(6, 12, 4, 2, '#7c5229').l(3, 2, 12, 2, '#d5d8da').l(3, 3, 3, 9, '#d5d8da').l(12, 3, 12, 9, '#9a9ea3').r(7, 3, 2, 9, '#c9ccd2').r(5, 6, 6, 2, '#c9ccd2'); q.o(); });
+  T('fishing_rod', q => { q.l(2, 14, 12, 2, '#8a6636').l(3, 14, 13, 2, '#a8834c').l(13, 2, 13, 11, '#e4e4e4').p(12, 12, '#c23119').p(13, 12, '#c23119'); q.o(); });
+  const fishy = (n, a, b, c) => T(n, q => { q.r(4, 6, 7, 5, a).l(5, 5, 9, 5, a).l(5, 11, 9, 11, b).l(4, 9, 10, 9, c).r(12, 5, 2, 2, b).r(12, 10, 2, 2, b).r(11, 7, 2, 3, a).p(5, 7, '#17181c'); q.o(); }); fishy('fish', '#6f9bb0', '#4f7688', '#c9dde4'); fishy('cooked_fish', '#c08a52', '#93602f', '#e6bd85');
   T('bed_top', q => { q.r(0, 0, 16, 16, '#b02e26').s(.08).l(0, 0, 0, 15, '#8a211b').l(15, 0, 15, 15, '#8a211b'); }); T('bed_head', q => { q.c(get('bed_top')); q.r(1, 1, 14, 7, '#f0f0ee').l(1, 7, 14, 7, '#cfcfcb'); }); T('bed_side', q => { q.r(0, 0, 16, 11, '#b02e26').s(.08).r(0, 11, 16, 3, '#8f6c3b'); });
   T('cactus_side', q => { q.r(0, 0, 16, 16, '#4f8a35').s(.1); for (let x = 1; x < 16; x += 4) q.l(x, 0, x, 15, '#35671f'); for (let i = 0; i < 14; i++) q.p(rnd() * 16, rnd() * 16, '#e8f3d5'); }); T('cactus_top', q => { q.r(0, 0, 16, 16, '#5f9b41').s(.1).l(0, 0, 15, 0, '#35671f').l(0, 0, 0, 15, '#35671f').l(15, 0, 15, 15, '#35671f').l(0, 15, 15, 15, '#35671f').blob(7, 7, 3, '#8fc06a'); });
   T('pumpkin_side', q => { for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) q.p(x, y, x % 5 === 0 ? '#b4600f' : x % 5 === 2 ? '#ee9430' : '#dd7f1c'); q.s(.07); }); T('pumpkin_top', q => { q.c(get('pumpkin_side')).r(6, 6, 4, 4, '#71802e'); }); T('jack_front', q => { q.c(get('pumpkin_side')); [[3, 4], [10, 4]].forEach(([x, y]) => q.r(x, y + 1, 3, 2, '#fff29a').p(x + 1, y, '#ffd84a')); q.r(3, 10, 10, 2, '#ffe26a').p(4, 9, '#fff29a').p(11, 9, '#fff29a').r(6, 12, 2, 1, '#ffb52e'); });
@@ -116,7 +120,7 @@
   const canv = {}; J.pic = n => { if (canv[n]) return canv[n]; const c = document.createElement('canvas'); c.width = c.height = 16; c.getContext('2d').putImageData(new ImageData(get(n).d.slice(), 16, 16), 0, 0); return canv[n] = c; };
   const tinted = (n, rgb) => { const c = document.createElement('canvas'); c.width = c.height = 16; const d = get(n).d.slice(); for (let i = 0; i < 1024; i += 4) { d[i] *= rgb[0]; d[i + 1] *= rgb[1]; d[i + 2] *= rgb[2]; } c.getContext('2d').putImageData(new ImageData(d, 16, 16), 0, 0); return c; };
   J.flatTex = id => { const b = J.items[id]; return !b.block ? b.tex : b.flat || (['cross', 'crop', 'torch', 'ladder'].includes(b.shape) ? b.tex[0] : b.shape === 'lantern' ? 'lantern' : null); };
-  J.GREEN = [.30, .76, .66]; const icons = {};
+  J.GREEN = [.42, .68, .26]; const icons = {};
   J.icon = function (id) {
     if (icons[id]) return icons[id]; const b = J.items[id], c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const flat = J.flatTex(id);
     if (flat) g.drawImage(b.tint ? tinted(flat, J.GREEN) : J.pic(flat), 0, 0, 48, 48);

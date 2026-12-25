@@ -439,7 +439,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const fin = {}; (data.finished || []).forEach(f => { if (f.username === kid.username) fin[f.app] = f.day; });
     const full = new Set((data.complete || []).filter(c => c.username === kid.username && c.day === day).map(c => c.app));
     const early = a => { const x = (data.dues || []).find(y => y.username === kid.username && y.app === a && y.day === day); return x ? x.points : null; };   // writing or an exam paper due this day may have been done earlier
-    const apps = (kid.apps || []).map(a => ({ app: a, complete: data.complete ? full.has(a) : undefined, points: early(a) != null ? early(a) : rows.filter(r => r.app === a).reduce((t, r) => t + r.points, 0), done: !!fin[a] && fin[a] < day, optional: KX.isOptional(a, day, kid.username) }));
+    const apps = (kid.apps || []).filter(a => !KX.isPaused(a, kid.username)).map(a => ({ app: a, complete: data.complete ? full.has(a) : undefined, points: early(a) != null ? early(a) : rows.filter(r => r.app === a).reduce((t, r) => t + r.points, 0), done: !!fin[a] && fin[a] < day, optional: KX.isOptional(a, day, kid.username) }));
     const p = KX.progressOf(apps);
     const mark = (kid.settings && kid.settings.points && kid.settings.points.star_pct) || KX.RULES.starPct[kid.username] || KX.RULES.starPctDefault;
     const need = Math.ceil(p.total * mark / 100), have = apps.filter(a => !a.done && !a.optional && a.points >= KX.RULES.starMin).length;
@@ -688,7 +688,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
           } catch (e) { cb.checked = !cb.checked; say('Not saved — check the connection.', true); }
           cb.disabled = false;
         };
-        lab.append(cb, document.createTextNode(`${app.emoji} ${APPN[app.id] || app.en}`)); apps.appendChild(lab);
+        lab.append(cb, document.createTextNode(`${app.emoji} ${APPN[app.id] || app.en}${KX.isPaused(app.id, kid.username) ? ' (put away for now, stays locked on the Mac)' : ''}`)); apps.appendChild(lab);
       });
       ap.appendChild(apps); c.appendChild(ap);
 

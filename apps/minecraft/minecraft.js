@@ -6,6 +6,7 @@
   const $ = s => document.querySelector(s), N = window.KX_NATIVE, java = KX.session().kid.username === 'jacobgao', NAME = java ? 'Minecraft' : 'Minecraft Education', can = !!(N && N.play) && (!java || N.play >= 2);
   document.title = $('h1').textContent = NAME; if (java) $('#runs').textContent = 'The time only runs while the game is in front. The Minecraft Launcher costs no time.';
   $('#demo').hidden = KX.LIVE;
+  if (KX.isPaused('minecraft')) { $('.clock').innerHTML = '<h2>Resting for now</h2><p>Dad has put this game away for a while. Your saved time is safe.</p><a class="b go" href="../blockplanet/index.html">Play Joshua Minecraft</a>'; document.querySelectorAll('.card:not(.clock)').forEach(e => e.remove()); return; }
   let secs = null, points = 0, n = 0, key = '', busy = false, installed = null;
   const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2) + '-x');
   const pl = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;

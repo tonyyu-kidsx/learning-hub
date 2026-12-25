@@ -283,6 +283,8 @@
     return E.map(x => { const r = db.results.filter(q => q.app === 'kmexam' && (q.detail || {}).plan === x.id && q.day <= x.due), p = Math.max(0, ...r.map(q => q.points)); return { id: x.id, due: x.due, subject: x.subject, paper: x.paper, added: !x.slot, points: p, done: p >= 4, score: r.length ? Math.max(...r.map(q => q.detail.score)) : null }; }).sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : a.id - b.id);
   }
   function demoPick(db, s) { for (let n = 1; n <= 12; n++) { const id = `${s}-${pad(n)}`; if (!db.exam.some(x => x.paper === id) && !db.results.some(r => (r.detail || {}).paperId === id)) return id; } return s + '-01'; }
+  /** Apps a parent put away for now: no card on the child's home page, no play time to buy or use. The app stays assigned, so the Mac app keeps the game locked. */
+  const PAUSED = { joshuagao: ['minecraft'] }, isPaused = (app, u) => (PAUSED[u === undefined ? ((KX.session() || {}).kid || {}).username : u] || []).includes(app);
   const isOptional = (app, d = dayKey(), u) => app === 'vcall' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'beatleap' || app === 'blockplanet' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
     || (app === 'kmexam' && d >= RULES.kmexam.from && !examDue(d)) || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
   const appNeed = (app, d = dayKey()) => app === 'horrible' ? RULES.horrible.need : app === 'babastory' ? RULES.babastory.need : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
@@ -616,7 +618,7 @@
   let flushing = null;
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, JBIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isOptional, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, JBIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isPaused, isOptional, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },

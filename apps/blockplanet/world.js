@@ -86,7 +86,7 @@
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) for (const t of trees(cx + dx, cz + dz)) W.treeBlocks(t.kind, t.s, (ox, oy, oz, b, log) => { const x = dx * 16 + t.x + ox, z = dz * 16 + t.z + oz, y = t.y + oy; if (x < 0 || z < 0 || x > 15 || z > 15 || y >= CH) return; const j = at(x, y, z), o = id[j]; if (!o || BL[o].soft || log && BL[o].leaves) id[j] = b; if (log && oy === 0 && id[j - 256] === K.grass) id[j - 256] = K.dirt; });
       const e = W.edits.get(key(cx, cz)); if (e) for (const [j, v] of e) { id[j] = v & 255; me[j] = v >> 8; }
       let t = CH - 1; while (t > 0) { let any = false; for (let i = t << 8, n = i + 256; i < n; i++) if (id[i]) { any = true; break; } if (any) break; t--; } c.top = t;
-      for (let i = 0; i < 256; i++) { const t = C.t[i], w = C.w[i], a = sm(-.5, .5, t), b = sm(-.4, .5, w); c.tint[i * 3] = (.26 + a * .26 - b * .06) * 255; c.tint[i * 3 + 1] = (.70 + b * .06 - a * .02) * 255; c.tint[i * 3 + 2] = (.66 - a * .12 + b * .06) * 255; }
+      for (let i = 0; i < 256; i++) { const t = C.t[i], w = C.w[i], a = sm(-.5, .5, t), b = sm(-.4, .5, w); c.tint[i * 3] = (.38 + a * .17 - b * .07) * 255; c.tint[i * 3 + 1] = (.64 + b * .05) * 255; c.tint[i * 3 + 2] = (.24 - a * .04 + b * .06) * 255; }
     }
     /* ---------- access ---------- */
     let lk = -1, lc = null; const chunk = W.chunk = (cx, cz) => { const k = key(cx, cz); if (k === lk) return lc; const c = W.chunks.get(k); if (c) { lk = k; lc = c; } return c; };

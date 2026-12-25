@@ -413,7 +413,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     box.appendChild(sec);
   }
   function renderTrainerApps(kid, perApp) {
-    const list = KXHome.order(kid.username, KX.appsFor(kid.username).filter(a => kid.apps.includes(a.id)));
+    const list = KXHome.order(kid.username, KX.appsFor(kid.username).filter(a => kid.apps.includes(a.id) && !KX.isPaused(a.id, kid.username)));
     const box = $('#apps'); box.replaceChildren();
     list.forEach((a, i) => {
       const [icon, type, col] = typeOf(a.id);
@@ -518,7 +518,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     box.appendChild(sec);
   }
   function renderBlocksApps(kid, perApp) {
-    const list = KXHome.order(kid.username, KX.appsFor(kid.username).filter(a => kid.apps.includes(a.id)));
+    const list = KXHome.order(kid.username, KX.appsFor(kid.username).filter(a => kid.apps.includes(a.id) && !KX.isPaused(a.id, kid.username)));
     const box = $('#apps'); box.replaceChildren();
     list.forEach((a, i) => {
       const [mat, col, icon] = matOf(a.id);
@@ -565,7 +565,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     if (isTrainer(kid)) { renderTrainerApps(kid, perApp); return; }
     if (isBlocks(kid)) { renderBlocksApps(kid, perApp); return; }
     $('#trainer').hidden = true;
-    const list = KXHome.order(kid.username, KX.appsFor(kid.username).filter(a => kid.apps.includes(a.id)));
+    const list = KXHome.order(kid.username, KX.appsFor(kid.username).filter(a => kid.apps.includes(a.id) && !KX.isPaused(a.id, kid.username)));
     const box = $('#apps'); box.replaceChildren();
     for (const a of list) {
       const L = LOOK[a.id] || { g: a.color, s: 'rgba(0,0,0,.3)', c: a.color };

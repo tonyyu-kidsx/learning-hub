@@ -17,7 +17,7 @@
 <main id="menu" hidden>
   <div class="chip"><small>Play time left</small><b id="wTime">–</b></div>
   <div id="front"><h1><canvas id="logo" role="img" aria-label="Joshua Minecraft"></canvas></h1>
-    <nav class="tm-list" aria-label="Main menu"><button class="b gold big" id="playBtn">Play</button><p id="playSub"></p><button class="b" id="worldsBtn">Worlds</button><button class="b" id="unlockBtn">Unlock time</button><div class="two"><button class="b" id="optBtn">Settings</button><button class="b" id="howBtn">How to play</button></div></nav></div>
+    <nav class="tm-list" aria-label="Main menu"><button class="b gold big" id="playBtn">Play</button><p id="playSub"></p><button class="b" id="worldsBtn">Worlds</button><button class="b" id="unlockBtn">Unlock time</button><button class="b" id="wbBtn">Word book</button><div class="two"><button class="b" id="optBtn">Settings</button><button class="b" id="howBtn">How to play</button></div></nav></div>
   <div id="worlds" hidden><h2>Your worlds</h2><section id="planets" aria-label="Your worlds"></section><div class="foot"><button class="b" id="newBtn">+ New world</button><button class="b" id="backBtn">Back</button></div></div>
 </main>
 <section id="game" hidden aria-label="Game">
@@ -26,10 +26,10 @@
   <div class="topl"><span class="tm">⏱ <b id="hTime">0:00</b></span><span id="day"></span></div>
   <div class="topc"><span id="goal" hidden>◎ <b></b></span><span id="home" hidden><i>▲</i><em></em></span></div><div id="cheer" aria-live="polite"></div>
   <button id="setBtn">⚙ Settings (O)</button><button id="pauseBtn" aria-label="Pause">❚❚</button>
-  <div id="tip" hidden></div><div id="aimHint" hidden>Click to start. Move the mouse to look around.</div>
-  <div class="hudlow"><div id="name"></div><div id="vitals"><div class="v hp" title="Energy"><i id="hpI"></i></div><div class="v fd" title="Food"><i id="fdI"></i></div><div class="v air" title="Air"><i id="airI"></i></div><b id="arm" hidden></b></div><div id="bar"></div></div>
+  <div id="where" hidden></div><div id="card" hidden aria-live="polite"></div><div id="tip" hidden></div><div id="aimHint" hidden>Click to start. Move the mouse to look around.</div>
+  <div class="hudlow"><div id="name"></div><div id="vitals"><div class="v hp" title="Energy"><i id="hpI"></i></div><div class="v fd" title="Food"><i id="fdI"></i></div><div class="v air" title="Air"><i id="airI"></i></div><div class="v ar" title="Armour"><i id="arI"></i></div></div><div id="xp"><i></i><b></b></div><div id="bar"></div></div>
   <div id="stick" hidden><i id="knob"></i></div><div class="tb"><button id="tDown" aria-label="Down">▼</button><button id="tJump" aria-label="Jump">▲</button></div>
-  <div id="bag" hidden><div class="bagbox" role="dialog" aria-labelledby="bagTitle"><div class="bh"><h2 id="bagTitle">Bag</h2><span id="bagNote" aria-live="polite"></span><button class="b" id="bagX">Close</button></div><div class="bb"><div id="bagL"></div><div id="bagR"></div></div></div></div>
+  <div id="bag" hidden><div class="bagbox" role="dialog" aria-labelledby="bagTitle"><div class="bh"><h2 id="bagTitle">Bag</h2><span id="bagNote" aria-live="polite"></span><button class="b" id="bookBtn">Hide recipes</button><button class="b" id="bagX">Close</button></div><div class="bb"><div id="bagL"></div><div id="bagR"></div></div></div></div>
   <div id="heldPic" hidden></div>
 </section>
 <div id="veil" hidden><div id="panel" role="dialog" aria-modal="true"></div></div>
@@ -45,6 +45,7 @@
 <script src="life.js"></script>
 <script src="save.js"></script>
 <script src="words.js"></script>
+<script src="learn.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

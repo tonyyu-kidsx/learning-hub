@@ -14,11 +14,11 @@
   };
   // Joshua's family and his best friend: they never get hurt, never leave, and can walk along
   J.PEOPLE = {
-    jacob: { name: 'Jacob', who: 'your big brother', size: 1.04, skin: [.93, .73, .56], hair: [.13, .11, .11], top: [.16, .3, .58], leg: [.2, .21, .25], cut: 'short', gift: ['iron_ingot', 2], say: ['Want to explore that hill with me?', 'I bet we can find star crystals deep down.', 'Put torches in your cave. Dark places get dangerous.', 'Make a stone pickaxe first. Then you can dig iron.'] },
+    jacob: { name: 'Jacob', who: 'your big brother', size: 1.04, skin: [.93, .73, .56], hair: [.13, .11, .11], top: [.16, .3, .58], leg: [.2, .21, .25], cut: 'short', gift: ['iron_ingot', 2], say: ['Want to explore that hill with me?', 'I bet we can find diamonds deep down.', 'Put torches in your cave. Dark places get dangerous.', 'Make a stone pickaxe first. Then you can dig iron.'] },
     tony: { name: 'Tony', who: 'your dad', size: 1.12, skin: [.9, .7, .53], hair: [.16, .14, .13], top: [.24, .45, .36], leg: [.33, .29, .25], cut: 'short', specs: true, gift: ['torch', 6], say: ['Well done, Joshua. Your world looks great!', 'Build your house before it gets dark.', 'Remember to eat, then you can run.', 'Shall we build a bridge together?'] },
     esther: { name: 'Esther', who: 'your mum', size: 1.05, skin: [.96, .78, .63], hair: [.22, .13, .1], top: [.87, .4, .38], leg: [.62, .25, .3], cut: 'long', skirt: true, gift: ['bread', 3], say: ['Are you hungry? I baked some bread.', 'What a lovely garden we could plant here.', 'Come home before night, okay?', 'I am so proud of you.'] },
     carina: { name: 'Carina', who: 'your auntie', size: 1.05, skin: [.95, .76, .6], hair: [.36, .2, .12], top: [.5, .34, .68], leg: [.24, .26, .42], cut: 'tail', gift: ['cookie', 4], say: ['Hello Joshua! Show me what you built.', 'I brought you a cookie.', 'Flowers would look pretty by your door.', 'Do you know how to make coloured wool? Use a flower!'] },
-    natalie: { name: 'Natalie', who: 'your best friend', size: .86, skin: [.97, .8, .66], hair: [.19, .13, .11], top: [.97, .77, .25], leg: [.25, .52, .62], cut: 'two', gift: ['apple', 3], say: ['Best friends! Let us build a tree house!', 'Race you to that tree!', 'Can we make a home for the fluffhorns?', 'I found the best place. Follow me? No, I follow you!'] },
+    natalie: { name: 'Natalie', who: 'your best friend', size: .86, skin: [.97, .8, .66], hair: [.19, .13, .11], top: [.98, .56, .74], leg: [1, .66, .82], bare: [.97, .8, .66], cut: 'two', skirt: true, dress: true, gift: ['apple', 3], say: ['Best friends! Let us build a tree house!', 'Race you to that tree!', 'Can we make a home for the fluffhorns?', 'I will always walk beside you.'] },
   };
   for (const k in J.PEOPLE) KIND[k] = { hp: 20, w: .6, h: 1.8 * J.PEOPLE[k].size, sp: 1.5, person: true, drop: () => [] };
   J.newMob = (kind, x, y, z, o) => Object.assign({ t: 'mob', kind, x, y, z, vx: 0, vy: 0, vz: 0, w: KIND[kind].w, h: KIND[kind].h, hp: KIND[kind].hp, yaw: R() * 6.28, walk: 0, think: 0, hurt: 0, age: 0, love: 0, baby: 0, cool: 0, fuse: 0 }, o);
@@ -37,6 +37,10 @@
       e.fuse = Math.max(0, e.fuse - dt); let mate = null; if (e.love > 0) mate = G.ents.find(o => o !== e && o.kind === e.kind && o.love > 0 && Math.hypot(o.x - e.x, o.z - e.z) < 8);
       const hand = G.hand(); if (mate) { const a = Math.atan2(mate.x - e.x, mate.z - e.z); e.yaw += turn(e.yaw, a) * dt * 6; sp = k.sp; if (Math.hypot(mate.x - e.x, mate.z - e.z) < 1.3) { e.love = mate.love = 0; e.rest = mate.rest = 240; G.ents.push(J.newMob(e.kind, e.x, e.y, e.z, { baby: 600, tame: true })); for (let i = 0; i < 6; i++) G.puff(e.x, e.y + 1, e.z, 'heart'); } }
       else if (!k.foe && hand && hand.id === k.food && dist < 8 && dist > 2) { e.yaw += turn(e.yaw, Math.atan2(dx, dz)) * dt * 5; sp = k.sp * 1.2; }
+      else if (e.kind === 'natalie') {       // always beside you, a little ahead on the right, where you can see her
+        const a = p.yaw - .62, tx = p.x - Math.sin(a) * 3.3 - e.x, tz = p.z - Math.cos(a) * 3.3 - e.z, w = Math.hypot(tx, tz);
+        if (dist < 1.5) { e.yaw += turn(e.yaw, Math.atan2(-dx, -dz)) * Math.min(1, dt * 10); sp = 3; } else if (w > (e.going ? .5 : 1.7)) { e.going = true; e.yaw += turn(e.yaw, Math.atan2(tx, tz)) * Math.min(1, dt * 10); sp = Math.min(w > 5 ? 8 : 6.4, w * 2.6 + .8); } else { e.going = false; e.yaw += turn(e.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 5); }
+      }
       else if (k.person && e.follow && dist > 3) { e.yaw += turn(e.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 7); sp = d > 8 ? 5.4 : 3.6; if (dist > 26 && p.ground) { const bx = p.x + Math.sin(p.yaw) * 2, bz = p.z + Math.cos(p.yaw) * 2, by = Math.floor(p.y); if (!J.SOLID[W.get(Math.floor(bx), by, Math.floor(bz))] && !J.SOLID[W.get(Math.floor(bx), by + 1, Math.floor(bz))]) { e.x = bx; e.y = p.y + .1; e.z = bz; e.vy = 0; } } }
       else if (k.person && dist < 4) { e.yaw += turn(e.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 5); }
       else if (e.scare > 0) { e.scare -= dt; sp = k.sp * 2; if (e.think <= 0) { e.think = .7; e.aim = R() * 6.28; } e.yaw += turn(e.yaw, e.aim || 0) * dt * 7; }
@@ -54,6 +58,7 @@
   };
   const turn = (a, b) => { let d = (b - a) % 6.2832; if (d > 3.1416) d -= 6.2832; if (d < -3.1416) d += 6.2832; return d; };
   /** New creatures: friendly ones on grass in the light, night ones where it is dark. */
+  J.ME = { size: .92, skin: [.91, .7, .55], hair: [.17, .14, .125], top: [.94, .54, .24], leg: [.21, .31, .48], cut: 'short' };
   J.spawn = function (G) {
     const p = G.p, W = G.W, near = G.ents.filter(e => e.t === 'mob' && !KIND[e.kind].person), foes = near.filter(e => KIND[e.kind].foe).length, kind = near.length - foes, a = R() * 6.28, r = 22 + R() * 34, x = Math.floor(p.x + Math.cos(a) * r), z = Math.floor(p.z + Math.sin(a) * r); if (!W.loaded(x, z)) return;
     if (kind < 12 && R() < .25) { for (let y = J.CH - 2; y > 40; y--) { const g = W.get(x, y, z); if (!g || !J.SOLID[g]) continue; if ((g === K.grass || g === K.snowy_grass) && !J.SOLID[W.get(x, y + 1, z)] && W.light(x, y + 1, z) > 140 && G.day > .4) { const k = ['trundle', 'mossback', 'fluff', 'bobbin'][R() * 4 | 0], n = ri(2, 3); for (let i = 0; i < n; i++) G.ents.push(J.newMob(k, x + .5 + R() * 1.5 - .75, y + 1.1, z + .5 + R() * 1.5 - .75)); } break; } }
@@ -64,12 +69,12 @@
   J.drawMob = function (B, e, X, Y, Z, s, l, time) {
     const m = new Pose().t(e.x - X, e.y - Y, e.z - Z).ry(e.yaw), c = e.hurt > 0 || e.dead ? [1, .45, .45] : e.fuse && Math.sin(e.fuse * 22) > 0 ? [1.7, 1.7, 1.7] : [1, 1, 1], sw = Math.sin(e.walk) * Math.min(1, Math.hypot(e.vx, e.vz) * .5); if (e.dead) m.rz(Math.min(1.5, e.dead * 3)); if (e.baby > 0) m.s(.55);
     const b = (q, x, y, z, w, h, d, t) => B.box(q, (x - w / 2) / 16, y / 16, (z - d / 2) / 16, (x + w / 2) / 16, (y + h) / 16, (z + d / 2) / 16, t, c, s, l), leg = (x, y, z, w, a, t) => b(m.c().t(x / 16, y / 16, z / 16).rx(a), 0, -y, 0, w, y, w, t), F = (f, t) => [t, t, t, t, f, t];
-    const me = J.PEOPLE[e.kind]; if (me) {
+    const me = J.PEOPLE[e.kind] || e.looks; if (me) {
       m.s(me.size); const q = (o, x, y, z, w, h, d, col) => B.box(o, (x - w / 2) / 16, y / 16, (z - d / 2) / 16, (x + w / 2) / 16, (y + h) / 16, (z + d / 2) / 16, 'white', col, s, l), dk = v => v.map(n => n * .7), H = me.hair, still = Math.sin(time * 1.6 + me.size * 40) * .03;
-      for (const k of [-1, 1]) { const g = m.c().t(k * 2.1 / 16, 11.5 / 16, 0).rx(sw * k); q(g, 0, -10, 0, 3.8, 10, 4, me.leg); q(g, 0, -11.5, .4, 4, 2.2, 5, [.2, .17, .16]); const a = m.c().t(k * 5.6 / 16, 20.5 / 16, 0).rx(-sw * k).rz(k * (.05 + still)); q(a, 0, -4, 0, 3, 4.5, 3.6, me.top); q(a, 0, -9.5, 0, 2.6, 5.6, 3, me.skin); }
-      q(m, 0, 11, 0, 8, 10, 4.4, me.top); q(m, 0, 11, 0, 8.2, 1, 4.6, dk(me.leg)); q(m, 0, 20, 0, 4, 1.2, 4.6, dk(me.top)); if (me.skirt) { q(m, 0, 7, 0, 9.6, 3, 6.4, me.leg); q(m, 0, 10, 0, 8.8, 2, 5.4, me.leg); }
+      for (const k of [-1, 1]) { const g = m.c().t(k * 2.1 / 16, 11.5 / 16, 0).rx(sw * k); q(g, 0, -10, 0, 3.8, 10, 4, me.bare || me.leg); q(g, 0, -11.5, .4, 4, 2.2, 5, me.boots || (me.dress ? [.95, .4, .6] : [.2, .17, .16])); const a = m.c().t(k * 5.6 / 16, 20.5 / 16, 0).rx(-sw * k).rz(k * (.05 + still)); q(a, 0, -4, 0, 3, 4.5, 3.6, me.top); q(a, 0, -9.5, 0, 2.6, 5.6, 3, me.skin); }
+      q(m, 0, 11, 0, 8, 10, 4.4, me.top); q(m, 0, 11, 0, 8.2, 1, 4.6, dk(me.leg)); q(m, 0, 20, 0, 4, 1.2, 4.6, dk(me.top)); if (me.skirt) { q(m, 0, 7, 0, 9.6, 3, 6.4, me.leg); q(m, 0, 10, 0, 8.8, 2, 5.4, me.leg); if (me.dress) { q(m, 0, 4.6, 0, 10.6, 2.6, 7.4, me.leg); q(m, 0, 4.2, 0, 10.9, .7, 7.7, [1, .93, .97]); q(m, 0, 11.6, 0, 8.4, 1.2, 4.8, [1, .93, .97]); } }
       const o = m.c().t(0, 21 / 16, 0).ry(Math.sin(time * .7 + me.size * 30) * .15); q(o, 0, 0, 0, 7.4, 7.4, 7, me.skin); q(o, 0, 6, -.2, 8, 2.4, 7.8, H); q(o, 0, 2.6, -3.5, 7.8, 4.6, 1.2, H); for (const k of [-1, 1]) { q(o, k * 3.7, 3.6, -.8, .8, 3.4, 5.4, H); q(o, k * 1.7, 3, 3.45, 1, 1.5, .3, [.08, .07, .1]); if (me.specs) { q(o, k * 1.7, 4.7, 3.7, 2.6, .35, .3, [.1, .1, .12]); q(o, k * 1.7, 2.4, 3.7, 2.6, .35, .3, [.1, .1, .12]); q(o, k * 3, 2.4, 3.7, .35, 2.6, .3, [.1, .1, .12]); } }
-      q(o, 0, 5.4, 3.3, 7.6, 1, .8, H); q(o, 0, 1.3, 3.45, 2, .5, .3, [.72, .36, .33]);
+      q(o, 0, 5.4, 3.3, 7.6, 1, .8, H); if (me.hat) { q(o, 0, 5, 0, 8.7, 3.9, 8.5, me.hat); q(o, 0, 2, -1, 9.2, 5, 7.6, me.hat); } q(o, 0, 1.3, 3.45, 2, .5, .3, [.72, .36, .33]);
       if (me.cut === 'long') { q(o, 0, -4, -3.3, 7.8, 9, 1.6, H); for (const k of [-1, 1]) q(o, k * 3.8, -2.5, -1.8, 1, 8, 3, H); } if (me.cut === 'tail') { q(o, 0, 5, -4.6, 2.6, 2.4, 1.8, me.top); q(o, 0, -2.5, -5.2, 2.2, 8, 1.8, H); } if (me.cut === 'two') for (const k of [-1, 1]) { q(o, k * 4.5, 3.4, -1, 1.4, 1.4, 1.8, [.9, .35, .45]); q(o, k * 5, -1.6, -1, 1.8, 5.2, 2, H); }
       return;
     }
