@@ -561,6 +561,9 @@ const RBSET = KX.appSettings('rightbrain');
 }
 const VOICE_ALLOWED = RBSET.voice !== false;
 if (!VOICE_ALLOWED) Store.data.settings.voice = false;
+/* Trial week: he picks 3 games (or more) for the day */
+const PICK = (KX.inWeek && KX.inWeek(KX.dayKey()) || (!KX.LIVE && /[?&]pick/.test(location.search))) ? (KX.WEEK.pick[(KX.session() || { kid: {} }).kid.username] || 0) : 0;
+const inDay = m => { const d = Store.peekToday(); return !PICK || !d || !d.pick || d.pick.includes(m.id); };
 const PTS_PER_GAME = 3;   // every finished game = 3 points
 const TOTAL_MIN = MODULES.reduce((s, m) => s + m.minutes, 0);
 
@@ -571,6 +574,7 @@ const Runner = {
   i: 0, inst: {}, real: 0, last: 0, paused: false, ended: true, timers: [], tid: 0, gen: 0, loop: null, introIv: null, score: null,
   sessionPts: 0,
   start(from = 0) {
+    while (from < MODULES.length - 1 && !inDay(MODULES[from])) from++;
     this.i = from; this.sessionPts = 0; this.one = false; showScreen('run');
     // Warm-up: 3½ minutes of calm music before the games (once a day; after that it can be skipped).
     const day = Store.today();
@@ -590,7 +594,7 @@ const Runner = {
     clearInterval(this.introIv);
     const m = MODULES[this.i];
     $('#run').innerHTML = `<div class="intro" style="--c:${m.color}">
-      <div class="intro-step">Game ${this.i + 1} of ${MODULES.length}</div>
+      <div class="intro-step">${this.one ? 'One more game' : `Game ${MODULES.slice(0, this.i + 1).filter(inDay).length} of ${MODULES.filter(inDay).length}`}</div>
       <div class="intro-emoji">${m.emoji}</div><h2>${m.name}</h2>
       <p class="intro-say">${m.say}</p>
       ${m.skill ? `<div class="intro-skill">Trains: <b>${m.skill}</b></div>` : ''}
@@ -624,7 +628,7 @@ const Runner = {
     this.dur = m.minutes * 60000; this.realDur = this.dur / SPEED;
     $('#run').innerHTML = `<div class="topbar" style="--c:${m.color}">
         <div class="tb-name">${m.emoji} ${m.name}</div>
-        <div class="tb-steps">${MODULES.map((x, k) => `<span class="dot ${k < this.i ? 'past' : k === this.i ? 'cur' : ''}" title="${x.name}"></span>`).join('')}</div>
+        <div class="tb-steps">${MODULES.map((x, k) => !inDay(x) && k !== this.i ? '' : `<span class="dot ${k < this.i ? 'past' : k === this.i ? 'cur' : ''}" title="${x.name}"></span>`).join('')}</div>
         <div class="tb-time"><span id="clock">${fmt(this.dur)}</span><div class="bar"><div id="barfill"></div></div></div>
         <button class="tb-btn" id="pauseBtn">Pause</button><button class="tb-btn" id="skipBtn">Skip</button>
       </div><div class="stage" id="stage"></div>`;
@@ -704,13 +708,13 @@ const Runner = {
         detail: { game: m.name, minutes: Math.round(sec / 60), summary: (score && score.summary ? score.summary : '') + (this.low ? ' · target not reached, no points' : ''), ...(laps.length ? { times } : {}) } });
     }
   },
-  next() { if (this.one) return this.finishDay(); this.i++; if (this.i >= MODULES.length) this.finishDay(); else this.intro(); },
+  next() { if (this.one) return this.finishDay(); do this.i++; while (this.i < MODULES.length && !inDay(MODULES[this.i])); if (this.i >= MODULES.length) this.finishDay(); else this.intro(); },
   finishDay() {
     clearInterval(this.introIv); clearInterval(this.loop); this.ended = true; hush();
     const ov = $('#pauseOv'); if (ov) ov.remove();
     const day = Store.today();
     const done = MODULES.filter(m => day.modules[m.id] && day.modules[m.id].status === 'done').length;
-    if (MODULES.every(m => day.modules[m.id]) && done > 0) day.finished = true;
+    if (MODULES.filter(inDay).every(m => day.modules[m.id]) && done > 0) day.finished = true;
     Store.save();
     showResults(true);
   },
@@ -798,11 +802,12 @@ function showHome() {
   const day = Store.peekToday();
   const recs = day ? day.modules : {};
   const doneIds = Object.keys(recs);
-  const nextIdx = MODULES.findIndex(m => !recs[m.id]);
+  const nextIdx = MODULES.findIndex(m => inDay(m) && !recs[m.id]);
   const streak = Store.streak();
   let main;
   if (day && day.finished) main = `<div class="done-banner">You finished today's training. Great job!</div><div class="row"><button class="big-btn alt" id="startBtn">Play again</button><button class="ghost" id="viewRes">Today's results</button></div>`;
-  else if (doneIds.length && nextIdx >= 0) main = `<button class="big-btn pulse" id="contBtn">Continue today (Game ${nextIdx + 1})</button><div class="row"><button class="ghost" id="startBtn">Start over</button><button class="ghost" id="viewRes">Today's results</button></div>`;
+  else if (doneIds.length && nextIdx >= 0) main = `<button class="big-btn pulse" id="contBtn">Continue today (${MODULES[nextIdx].name})</button><div class="row"><button class="ghost" id="startBtn">Start over</button><button class="ghost" id="viewRes">Today's results</button></div>`;
+  else if (PICK) main = `<button class="big-btn pulse" id="startBtn">Pick my ${PICK} games</button>`;
   else main = `<button class="big-btn pulse" id="startBtn">Start today's training</button>`;
   const plan = MODULES.map((m, i) => {
     const r = recs[m.id];
@@ -812,7 +817,7 @@ function showHome() {
   }).join('');
   $('#home').innerHTML = `<div class="home">
     <h1 class="title">${APP_NAME}</h1>
-    <div class="subtitle">Right-brain training · ${TOTAL_MIN} minutes a day · look, remember, draw, imagine<br><b>Every finished game = ${PTS_PER_GAME} points</b>${SP ? '<br>Number Hunt: reach today\'s target time to earn the points. 达到目标时间才有分，可以再试。' : ''}</div>
+    <div class="subtitle">Right-brain training · ${PICK ? `you pick ${PICK} games a day` : `${TOTAL_MIN} minutes a day`} · look, remember, draw, imagine<br><b>Every finished game = ${PTS_PER_GAME} points</b>${SP ? '<br>Number Hunt: reach today\'s target time to earn the points. 达到目标时间才有分，可以再试。' : ''}</div>
     ${SPEED > 1 ? `<div class="fastnote">Fast test mode: every game is ${SPEED}× shorter</div>` : ''}
     <div class="stats">
       <div class="stat fire"><div class="stat-n">${streak}</div><div class="stat-l">Day streak</div></div>
@@ -836,11 +841,22 @@ function showHome() {
     </details>
   </div>`;
   againBtns($('#home'));
-  $('#startBtn').onclick = () => { const d = Store.today(); d.modules = {}; Store.save(); Runner.start(0); };
+  $('#startBtn').onclick = () => { if (PICK) return choose(); const d = Store.today(); d.modules = {}; Store.save(); Runner.start(0); };
   const cb = $('#contBtn'); if (cb) cb.onclick = () => Runner.start(nextIdx);
   const vr = $('#viewRes'); if (vr) vr.onclick = () => showResults(false);
   if ($('#voiceT')) $('#voiceT').onchange = ev => { Store.data.settings.voice = ev.target.checked; Store.save(); if (!ev.target.checked) hush(); };
   $('#resetAll').onclick = () => { if (confirm('Delete all streaks and scores? This cannot be undone.')) { localStorage.removeItem(KEY); Store.load(); showHome(); } };
+}
+
+/** Pick the games of the day: at least PICK, more when he likes. */
+function choose() {
+  const on = new Set();
+  $('#home').innerHTML = `<div class="home"><h1 class="title">Which games today?</h1><div class="subtitle">Pick ${PICK} games you like. You can pick more.</div>
+    <div class="pickg">${MODULES.map(m => `<button type="button" class="pickb" data-id="${m.id}" aria-pressed="false" style="--c:${m.color}"><span class="pi-e">${m.emoji}</span><b>${m.name}</b><small>${m.minutes} min</small></button>`).join('')}</div>
+    <div class="main-act"><button class="big-btn" id="pickGo" disabled>Pick ${PICK} more</button><div class="row"><button class="ghost" id="pickNo">Back</button></div></div></div>`;
+  document.querySelectorAll('.pickb').forEach(b => { b.onclick = () => { const id = b.dataset.id; if (on.has(id)) on.delete(id); else on.add(id); b.setAttribute('aria-pressed', on.has(id)); const n = PICK - on.size, g = $('#pickGo'); g.disabled = n > 0; g.textContent = n > 0 ? `Pick ${n} more` : `Start my ${on.size} games`; }; });
+  $('#pickNo').onclick = showHome; window.scrollTo(0, 0);
+  $('#pickGo').onclick = () => { const d = Store.today(); d.modules = {}; d.finished = false; d.pick = [...on]; Store.save(); Runner.start(0); };
 }
 
 function showResults(fresh) {
@@ -848,7 +864,7 @@ function showResults(fresh) {
   const day = Store.today();
   const done = MODULES.filter(m => day.modules[m.id] && day.modules[m.id].status === 'done');
   const mins = Math.round(Object.values(day.modules).reduce((s, r) => s + (r.sec || 0), 0) / 60);
-  const rows = MODULES.map(m => {
+  const rows = MODULES.filter(m => inDay(m) || day.modules[m.id]).map(m => {
     const r = day.modules[m.id];
     const s = !r ? 'Not played' : r.low ? `0 points <button class="ghost" data-again="${MODULES.indexOf(m)}">Try again</button>` : r.status === 'done' ? `Done · +${PTS_PER_GAME}` : 'Skipped';
     return `<div class="res-row ${r ? r.status : 'none'}" style="--c:${m.color}"><span class="res-e">${m.emoji}</span><span class="res-n">${m.name}</span>
@@ -864,7 +880,7 @@ function showResults(fresh) {
       <div class="pts-today" id="ptsToday"></div>
     </div>
     <div class="stats">
-      <div class="stat"><div class="stat-n">${done.length}/${MODULES.length}</div><div class="stat-l">Games done</div></div>
+      <div class="stat"><div class="stat-n">${done.length}/${Math.max(done.length, MODULES.filter(inDay).length)}</div><div class="stat-l">Games done</div></div>
       <div class="stat"><div class="stat-n">${mins} min</div><div class="stat-l">Time trained</div></div>
       <div class="stat fire"><div class="stat-n">${Store.streak()}</div><div class="stat-l">Day streak</div></div>
     </div>

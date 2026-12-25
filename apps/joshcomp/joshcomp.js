@@ -131,7 +131,7 @@
   async function openLesson(date, step) {
     if (!open(date)) return;
     let L;
-    try { L = await loadLesson(date); } catch (e) { alert('Sorry, this story could not be opened.'); return; }
+    try { L = (!P1 && await KXQuiz.pack('joshcomp', date, prog(date), save)) || await loadLesson(date); } catch (e) { alert('Sorry, this story could not be opened.'); return; }
     stopEverything();
     cur = { L, step: step || (STEPS.find(s => !done(date, s.id)) || { id: 'comp' }).id };
     $('#home').hidden = true; $('#lesson').hidden = false;

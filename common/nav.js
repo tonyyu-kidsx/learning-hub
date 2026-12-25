@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.223000';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.224157';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -741,7 +741,7 @@
     const app = s && s.kid.username === 'jacobgao' && KX.APPS.find(a => { const [f, q] = a.path.split('?'); return here.includes('/' + f.replace('index.html', '')) && (!q || q === 'g=' + g); });
     if (!bar || !app || KX.isOptional(app.id)) { if (ruleEl) { ruleEl.remove(); ruleEl = null; } return; }
     const a = st && (st.apps || []).find(x => x.app === app.id), pts = a ? a.points || 0 : null, need = KX.appNeed(app.id), user = s.kid.username;
-    const rule = app.id === 'jwrite' ? 'today’s piece not at 60 marks → −15' : app.id === 'jg2' ? 'under 20 points → −30 · 20 to 24 points → −15 · 25 or more → no deduction' : `under ${need} points today → ${String(KX.appMiss(app.id, undefined, user)).replace('-', '−')}`;
+    const rule = app.id === 'jwrite' ? 'today’s piece not at 60 marks → −15' : app.id === 'jg2' && need === 25 ? 'under 20 points → −30 · 20 to 24 points → −15 · 25 or more → no deduction' : `under ${need} points today → ${String(KX.appMiss(app.id, undefined, user)).replace('-', '−')}`;
     const cap = KX.RULES.from1224.cap[app.id];
     if (!ruleEl || !ruleEl.isConnected) { ruleEl = mk('div', 'kxn-rule'); ruleEl.setAttribute('role', 'note'); }
     ruleEl.classList.toggle('ok', pts != null && pts >= need);

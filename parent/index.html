@@ -231,7 +231,7 @@ main{padding:14px 20px 40px;gap:12px}
 .fcs-chart svg{max-height:170px}
 @media(max-width:1020px){.kid.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.top{flex-wrap:wrap;padding:10px 12px 0;gap:8px}.top-r{margin-left:auto}.who{order:3;flex-basis:100%;display:grid;grid-template-columns:1fr 1fr}.who .sub{display:block!important;font-size:12px}.sub2{flex-direction:column;align-items:stretch;gap:6px;padding:4px 12px 8px}.sub2 .bar input{width:132px;flex:none}.sub2 .seg{flex:1}.sub2 .seg button{flex:1;padding:0 6px}main{padding:10px 12px 32px}.eread .er-ge{display:grid;grid-template-columns:minmax(0,1fr)}.er-now{max-width:none}.col .prog{flex-direction:row;align-items:flex-start;gap:12px}.prog .ring{width:58px;height:58px}.prog .ring svg{width:58px;height:58px}.prog .ring b{font-size:14px}}
-.col .herenow:not(.on){display:none}
+.pt .herenow{display:inline-block;margin:0 0 0 10px;padding:3px 11px;border-radius:999px;background:#fff0c2;color:#6b4700;font-size:13px;line-height:1.45;font-weight:700;vertical-align:1px}.pt .herenow.on{background:#0f7a5a;color:#fff}.pt .herenow:empty{display:none}
 .pts-grid .kid{align-content:start}.kid .rules{align-self:start}.pts-grid{gap:12px;align-items:start}.pts-grid .kid,#settings .kid,#journals .kid,#exams .kid{padding:16px;gap:12px}
 @media(max-width:760px){.col .prog{display:block}.col .prog .ring{float:left;margin:0 12px 4px 0}.col .prog .chips{clear:both}.col .prog .chips span{font-size:12px;padding:3px 8px}}
 </style>
@@ -289,10 +289,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js"></script>
-<script src="../common/api.js"></script>
-<script src="../common/tx.js"></script>
-<script src="../common/speed.js"></script>
+<script src="../common/config.js?v=20261225.224157"></script>
+<script src="../common/api.js?v=20261225.224157"></script>
+<script src="../common/tx.js?v=20261225.224157"></script>
+<script src="../common/speed.js?v=20261225.224157"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -312,7 +312,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /** The child the parent is looking at (the switch at the top); everything below shows only this child. */
   const shown = () => { const k = data.kids.find(x => x.username === who) || data.kids[0]; if (k) who = k.username; return k ? [k] : []; };
   const colorOf = kid => COLORS[Math.max(0, data.kids.indexOf(kid)) % 4];
-  function paintWho() {
+  function paintWho() { paintGames();
     const box = $('#who'); box.replaceChildren(); if (!data) return;
     { const k = shown()[0], has = !!k && (k.apps || []).includes('kmexam'); $('#tExams').hidden = !has; if (!has && tab === 'exams') showTab('results'); }
     data.kids.forEach(kid => {
@@ -486,7 +486,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     txt.appendChild(mk('div', 'ps', have >= need && p.total ? `🌟 Star Day reached (needs ${need} · ${mark}%)` : `Star Day needs ${need} apps with 4+ points (${mark}%) — ${Math.max(0, need - have)} more`));
     // 1. apps that lose points when not done (these are the "of x")  2. optional apps, in another colour, never counted
     const chips = mk('div', 'chips'); chips.appendChild(mk('span', 'lab', `⚠️ Loses points if not done (${p.total})`));
-    const tag = (a, e) => { e.dataset.app = a.app; return e; }, now = mk('div', 'herenow'); now.dataset.kid = kid.username; now.setAttribute('role', 'status'); if (day === KX.dayKey() && ['jacobgao', 'joshuagao'].includes(kid.username)) txt.appendChild(now);
+    const tag = (a, e) => { e.dataset.app = a.app; return e; }, now = mk('div', 'herenow'); now.dataset.kid = kid.username; now.setAttribute('role', 'status'); if (day === KX.dayKey() && ['jacobgao', 'joshuagao'].includes(kid.username)) txt.firstChild.append(now);
     apps.filter(a => !a.optional).forEach(a => chips.appendChild(tag(a, mk('span', a.done ? 'fin' : KX.isComplete(a) ? 'ok' : a.points ? 'part' : 'zero',
       `${appOf(a.app, kid.username) || a.app} ${a.done ? '🏁' : `${a.points}/${KX.dailyMax(a.app, kid.settings)}${KX.isComplete(a) ? ' ✓' : ''}`}`))));
     txt.appendChild(chips);
@@ -494,9 +494,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (opt.length) {
       const next = a => { const d = new Date(day + 'T12:00:00Z'); for (let i = 0; i < 7; i++) { d.setUTCDate(d.getUTCDate() + 1); const k = d.toISOString().slice(0, 10); if (!KX.isOptional(a, k, kid.username)) return new Date(k + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); } return ''; };
       const oc = mk('div', 'chips optl'); oc.appendChild(mk('span', 'lab', `🎈 Optional, no points lost (${opt.length})`));
-      opt.forEach(a => { const n = next(a.app); oc.appendChild(tag(a, mk('span', a.points ? 'got' : '', `${appOf(a.app, kid.username) || (KX.APPS.find(x => x.id === a.app) || {}).name || a.app}${a.points ? ` +${a.points}` : ''}${n ? ` · counts from ${n}` : ''}`))); });
+      opt.forEach(a => { const pt = KX.planText(KX.planOf(a.app, day, kid.username), kid.username), n = pt ? '' : next(a.app); oc.appendChild(tag(a, mk('span', a.points ? 'got' : '', `${appOf(a.app, kid.username) || (KX.APPS.find(x => x.id === a.app) || {}).name || a.app}${a.points ? ` +${a.points}` : ''}${pt ? ` · ${pt}` : n ? ` · counts from ${n}` : ''}`))); });
       txt.appendChild(oc);
     }
+    apps.filter(a => !a.optional).forEach(a => { const pl = KX.planOf(a.app, day, kid.username), pt = pl && pl.state === 'due' && KX.planText(pl, kid.username), e = pt && chips.querySelector(`[data-app="${a.app}"]`); if (e) e.append(` · ${pt}`); });
     box.append(ring, txt); paintHere(box);
     return box;
   }
@@ -504,11 +505,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /* ---------- Games now: what the two boys are playing, for how long, and lock it at once ---------- */
   let gamesD = null, gamesN = 0, gamesAt = Date.now(); const stale = () => Date.now() - gamesAt > 20000; const gamesErr = {}, spell = s => s < 60 ? 'under 1 min' : s < 3600 ? `${Math.floor(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.floor(s % 3600 / 60)} min`;
   function paintGames() {
-    const box = $('#games'); box.hidden = !gamesD; if (!gamesD) { box.replaceChildren(); return; } const act = document.activeElement, keep = act && box.contains(act) ? act.dataset.k : '';
-    box.replaceChildren(...gamesD.slice().sort((x, y) => x.username < y.username ? 1 : -1).map(k => {
+    const box = $('#games'), mine = (gamesD || []).filter(k => k.username === who); box.hidden = !mine.length; if (!mine.length) { box.replaceChildren(); return; } const act = document.activeElement, keep = act && box.contains(act) ? act.dataset.k : '';
+    box.replaceChildren(...mine.map(k => {
       const first = k.username === 'jacobgao' ? 'Jacob' : 'Joshua', live = k.games.find(g => g.playing && !g.locked), all = k.games.length && k.games.every(g => g.locked), nm = g => appOf(g.app, k.username) || (KX.APPS.find(x => x.id === g.app) || {}).name || g.app;
       const a = mk('article', live || k.now && !stale() ? 'live' : ''), h = mk('header'), t = mk('div'), set = (b, key, apps, on) => { b.type = 'button'; b.dataset.k = k.username + key; b.onclick = () => setLock(k.username, apps, on, b); return b; };
-      t.append(mk('h2', '', first), mk('span', 'sum', `${k.used} ${k.used === 1 ? 'unlock' : 'unlocks'} · ${k.spent} points`), mk('span', 'now', stale() ? 'No connection now. Trying again…' : live ? `● Playing ${nm(live)} for ${spell(live.session)}` : k.now ? `● Doing ${nm(k.now)} · ${spell(k.now.secs)}` : `Not in any app now${all ? ' · 🔒 games locked' : ''}`)); h.append(t, set(mk('button', all ? 'on' : '', all ? 'Unlock all' : 'Lock all'), '*', k.games.map(g => g.app), !all)); a.append(h);
+      t.append(mk('h2', '', first), mk('span', 'sum', `${k.used} ${k.used === 1 ? 'unlock' : 'unlocks'} · ${k.spent} points`), mk('span', 'now', stale() ? 'No connection now. Trying again…' : live ? `● Playing ${nm(live)} for ${spell(live.session)}` : k.now ? `● Doing ${nm(k.now)} · ${spell(k.now.secs)}` : all ? '🔒 games locked' : '')); h.append(t, set(mk('button', all ? 'on' : '', all ? 'Unlock all' : 'Lock all'), '*', k.games.map(g => g.app), !all)); a.append(h);
       k.games.forEach(g => { const r = mk('div', 'g'), d = mk('div'), b = set(mk('button', g.locked ? 'on' : '', g.locked ? 'Unlock' : 'Lock'), g.app, [g.app], !g.locked); b.setAttribute('aria-label', `${g.locked ? 'Unlock' : 'Lock'} ${nm(g)} for ${first}`); d.append(mk('b', '', nm(g)), mk('span', '', `${g.locked ? '🔒 ' : ''}${g.today ? `${spell(g.today)} today` : 'not played'}${g.left != null ? ` · ${Math.floor(g.left / 60)} min left` : ''}`)); r.append(d, b); a.append(r); });
       if (k.games.some(g => g.app === 'blockplanet')) a.title = 'Last unlock of the day: 9:45 pm'; if (gamesErr[k.username]) a.append(mk('div', 'err', gamesErr[k.username])); return a;
     })); if (keep) { const b = [...box.querySelectorAll('button')].find(x => x.dataset.k === keep); if (b) b.focus({ preventScroll: true }); }
@@ -518,7 +519,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     (root || document).querySelectorAll('.herenow').forEach(e => {
       const k = (gamesD || []).find(x => x.username === e.dataset.kid), n = k && k.now, first = e.dataset.kid === 'jacobgao' ? 'Jacob' : 'Joshua', box = e.closest('.prog'); let hit = false;
       box.querySelectorAll('[data-app]').forEach(t => { const on = !!n && t.dataset.app === n.app; hit = hit || on; t.classList.toggle('here', on); const b = t.querySelector('.hb'); if (b && !on) b.remove(); if (on) (b || t.appendChild(mk('b', 'hb'))).textContent = `${first} is here`; });
-      e.classList.toggle('on', !!n); const nm = n && (appOf(n.app, e.dataset.kid) || (KX.APPS.find(x => x.id === n.app) || {}).name || n.app), s = !gamesD ? '' : stale() ? 'No connection now. Trying again…' : n ? `${first} is doing ${nm} now · ${spell(n.secs)}` : `${first} is not in any app now`; if (e.textContent !== s) e.textContent = s;
+      e.classList.toggle('on', !!n); const nm = n && (appOf(n.app, e.dataset.kid) || (KX.APPS.find(x => x.id === n.app) || {}).name || n.app), s = !gamesD ? '' : stale() ? 'No connection now. Trying again…' : n ? `● Doing ${nm} · ${spell(n.secs)}` : 'Not in any app now'; if (e.textContent !== s) e.textContent = s;
     });
   }
   async function loadGames() { if (KX.LIVE && !KX.parentLoggedIn()) { gamesD = null; return paintGames(); } const n = ++gamesN; try { const r = await KX.parentGames(); if (n === gamesN) { gamesD = r; gamesAt = Date.now(); paintGames(); paintHere(); } } catch (e) { if (stale()) { paintGames(); paintHere(); } /* asked again soon */ } }
@@ -711,7 +712,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   function render() {
     paintWho(); renderAlerts();
     const box = $('#kids'); box.innerHTML = '';
-    shown().forEach(kid => { const ki = data.kids.indexOf(kid);
+    shown().forEach(kid => { try { const ki = data.kids.indexOf(kid);
       const rows = data.results.filter(r => r.username === kid.username && r.day === day);
       const led = (data.ledger || []).filter(r => r.username === kid.username && r.day === day);
       const pts = rows.reduce((s, r) => s + r.points, 0) + led.reduce((s, r) => s + r.points, 0);
@@ -765,6 +766,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       ta.oninput = setHref; setHref();
       btns.append(go, copy); wa.append(ta, btns); B.appendChild(wa);
       box.appendChild(c);
+      } catch (e) { console.error(e); const c = mk('article', 'kid'); c.append(mk('h2', '', kid.display_name), mk('p', '', 'This part could not be shown. Please refresh the page.')); box.appendChild(c); }
     });
 
     // 7-day chart
@@ -1078,13 +1080,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const from = [back(6), day].sort()[0], to = [KX.dayKey(), day].sort()[1];
     if (KX.LIVE && !KX.parentLoggedIn()) return;
     if (!data) {
-      try { const c = JSON.parse(localStorage.getItem(OVC) || 'null'); if (c && c.from === from && c.to === to && c.data) { data = c.data; render(); } } catch (e) { /* bad cache */ }
+      try { const c = JSON.parse(localStorage.getItem(OVC) || 'null'); if (c && c.from === from && c.to === to && c.data) { data = c.data; KX.setPlans(data.plans); render(); } } catch (e) { /* bad cache */ }
     }
     loadGames(); if (Date.now() - readAt > 20000) loadReading(); status(data ? 'Updating…' : 'Loading…');
     try {
       const fresh = await KX.parentOverview(from, to);
       if (n !== loadN) return;                 // a newer request (another day picked) is on its way
-      data = fresh;
+      data = fresh; KX.setPlans(data.plans);
       try { localStorage.setItem(OVC, JSON.stringify({ from, to, data })); } catch (e) { /* storage full */ }
       render();
       if (tab === 'points' && !$('#points').children.length) renderPoints();
@@ -1108,7 +1110,14 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bToday').onclick = e => setDay(KX.dayKey(), e.currentTarget);
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
-  $('#bRefresh').onclick = load;
+  /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
+  const PAGE_VER = '20261225.224157';
+  async function newer() {
+    if (!KX.LIVE || PAGE_VER === 'dev') return false;
+    try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
+  }
+  $('#bRefresh').onclick = async () => { if (!await newer()) load(); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) newer(); });
   setInterval(() => { if (!document.hidden && tab === 'results') load(); }, 60000);
   /* ---------- Parent login ---------- */
   let authMode = 'login';
@@ -1159,6 +1168,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
   if (KX.LIVE && !KX.parentLoggedIn()) showAuth();
   else { $('#bLogout').hidden = !KX.LIVE; load(); }
+  newer();
 }
 </script>
 </body>

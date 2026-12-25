@@ -123,6 +123,7 @@
       '🎈 Free apps, never a deduction and not part of the Star Day count: Beat Leap, Minecraft, Joshua Minecraft and Jacob’s “雅格的世界” (they cost 1 point a minute), Horrible Science (+6 a chapter), Jacob Library (+2 a section; its weekly plan is below), 爸爸讲故事 (Jacob), Videocall/Chat and the falling-block games.',
       '🌙 爸爸讲故事: each new story heard to the end +1, all 4 questions right +4. Joshua: at least one new story every day, or −2 (from 25 December). Jacob: a bonus app, never a deduction.',
       '📚 Jacob Library (Jacob): every week, Monday to Sunday, finish at least 3 chapters of one book. Not done by Sunday 23:59 → −10. First week: 28 December to 3 January.',
+      '📅 28 December to 3 January, a trial week. Jacob: one of SSP or Focus Training each day (each at most 4 days), SSP target 8 points; Journal on 2 days, not on writing days. Joshua: Daily Reading or Comprehension on 4 days, Chinese reading on 3 days, English Star is free choice, right-brain training with 3 games he picks. They choose the days; an app only counts when just enough days are left.',
       '🎁 Mum and Dad can add reward points or take points away.',
       '🚗 Daddy\'s Drive 爸爸接送 (Jacob): each one-way trip costs 30 points.',
       '💵 Spend points: 10 points = $1 · 1 point = 1 minute of screen time (from 25 December).',
@@ -286,10 +287,35 @@
   function demoPick(db, s) { for (let n = 1; n <= 12; n++) { const id = `${s}-${pad(n)}`; if (!db.exam.some(x => x.paper === id) && !db.results.some(r => (r.detail || {}).paperId === id)) return id; } return s + '-01'; }
   /** Apps a parent put away for now: no card on the child's home page, no play time to buy or use. The app stays assigned, so the Mac app keeps the game locked. */
   const PAUSED = { joshuagao: ['minecraft'], jacobgao: ['minecraft'] }, isPaused = (app, u) => (PAUSED[u === undefined ? ((KX.session() || {}).kid || {}).username : u] || []).includes(app);
-  const isOptional = (app, d = dayKey(), u) => app === 'vcall' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'beatleap' || app === 'blockplanet' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
+  /* The week's plan (server: week_plan, app_plan): which apps are due today when the child picks the days or one of two apps.
+     Child: today's plan comes with the points status. Parent page: setPlans() with the days of the overview. */
+  const WEEK = { from: '2026-12-28', to: '2027-01-03', need: { jg2: 8 }, miss: { jg2: -15 }, pick: { joshuagao: 3 } }, inWeek = d => d >= WEEK.from && d <= WEEK.to;
+  let PLANS = null;
+  const setPlans = rows => { PLANS = {}; (rows || []).forEach(x => { PLANS[`${x.username}|${x.app}|${x.day}`] = x.plan; }); };
+  function planOf(app, d = dayKey(), u) {
+    if (PLANS) return PLANS[`${u}|${app}|${d}`] || null;
+    if (d !== dayKey() || (u !== undefined && u !== ((KX.session() || {}).kid || {}).username)) return null;
+    const c = KX.cachedStatus(), a = c && (c.apps || []).find(x => x.app === app); return (a && a.day === d && a.plan) || null;
+  }
+  /** One short line for a card or a chip. */
+  function planText(p, u) {
+    if (!p) return ''; const nm = id => { const a = APPS.find(x => x.id === id) || { name: id }; return id === 'jg2' ? 'SSP' : id === 'focus' ? 'Focus Training' : (a.names || {})[u] || a.name; }, ch = p.choices || [], wk = `${p.have} of ${p.days} days done this week`;
+    switch (p.state) {
+      case 'free': return p.note || 'Free choice';
+      case 'skip': return 'Not needed today';
+      case 'enough': return `✓ ${wk}`;
+      case 'open': return `${wk}, you pick the days`;
+      case 'other': return `Not needed today: ${nm(p.other)} is done`;
+      case 'turn': return `Today it is ${nm(ch[0])}’s turn`;
+      case 'due': return ch.length > 1 ? `Choose one today: ${ch.map(nm).join(' or ')}` : p.days < 7 ? `Needed today: ${wk}` : p.note || '';
+      default: return p.group.length > 1 ? 'Your choice for today' : p.days < 7 ? wk : '';
+    }
+  }
+  const isOptional = (app, d = dayKey(), u) => { const p = planOf(app, d, u); return p ? !!p.optional : optionalRule(app, d, u); };
+  const optionalRule = (app, d = dayKey(), u) => app === 'vcall' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'beatleap' || app === 'blockplanet' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
     || (app === 'kmexam' && d >= RULES.kmexam.from && !examDue(d)) || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
-  const appNeed = (app, d = dayKey()) => app === 'horrible' ? RULES.horrible.need : app === 'babastory' ? RULES.babastory.need : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
-  const appMiss = (app, d = dayKey(), user, points = 0) => { if (app === 'horrible') return RULES.horrible.missed; if (app === 'babastory' && (user || ((KX.session() || {}).kid || {}).username) === RULES.babastory.kid) return RULES.babastory.missed; if (d >= RULES.from1225.day && RULES.from1225.missedKid[user]) return RULES.from1225.missedKid[user]; if (app === 'jwrite') return RULES.jwrite.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
+  const appNeed = (app, d = dayKey()) => inWeek(d) && WEEK.need[app] ? WEEK.need[app] : app === 'horrible' ? RULES.horrible.need : app === 'babastory' ? RULES.babastory.need : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
+  const appMiss = (app, d = dayKey(), user, points = 0) => { if (inWeek(d) && WEEK.miss[app]) return WEEK.miss[app]; if (app === 'horrible') return RULES.horrible.missed; if (app === 'babastory' && (user || ((KX.session() || {}).kid || {}).username) === RULES.babastory.kid) return RULES.babastory.missed; if (d >= RULES.from1225.day && RULES.from1225.missedKid[user]) return RULES.from1225.missedKid[user]; if (app === 'jwrite') return RULES.jwrite.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
     return m === RULES.missed && d >= RULES.from1223.day && RULES.from1223.missedKid[user] ? RULES.from1223.missedKid[user] : m; };   // Joshua: −3 from 23 Dec 2026
   function demoSettle(db, k) {
     db.ledger = db.ledger || []; db.settled = db.settled || {}; db.journal = db.journal || [];
@@ -640,7 +666,7 @@
   let flushing = null;
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, JBIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isPaused, isOptional, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, JBIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isPaused, isOptional, planOf, planText, setPlans, WEEK, inWeek, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },

@@ -54,3 +54,6 @@ button{font-family:inherit;cursor:pointer;border:none;touch-action:manipulation;
 @media (prefers-reduced-motion:reduce){.scene.fade b,.confetti{animation:none}}
 body.training .kxn-sum{display:none!important}
 #run .kxm{flex:1;display:grid;place-items:center}
+
+/* pick the games of the day */
+.pickg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}.pickb{display:grid;justify-items:center;gap:4px;padding:16px 10px;border:3px solid #dfe5ee;border-radius:18px;background:#fff;color:#1f2937;font:inherit;cursor:pointer}.pickb b{font-size:17px}.pickb small{color:#5b6478}.pickb[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}.pickb[aria-pressed=true] small::after{content:" · ✓ picked"}.pickb:focus-visible{outline:3px solid #1f6feb;outline-offset:3px}#pickGo:disabled{opacity:.55;cursor:default}
