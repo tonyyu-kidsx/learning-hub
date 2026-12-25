@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.160700",
-    "released": "2026-12-25T16:07:00+08:00",
-    "notes": "New game: Joshua's Block Planet, with mouse look in the Mac app"
+    "version": "20261225.161306",
+    "released": "2026-12-25T16:13:06+08:00",
+    "notes": "Joshua's Block Planet 2: sun shadows, wind, goals, map, way home"
   }
 }
