@@ -88,7 +88,8 @@
       case 'penalty': return [`⚠️ 未完成：${appName(r.category)}`, `当天 ${d.points != null ? d.points : 0} 分 — 需要 ${d.need || 4} 分才算完成`];
       case 'streak': return r.category === 'journal' ? ['📔 日记连续奖励', `连续 ${d.days || ''} 天`] : (r.category === 'days40' ? ['🔥 连续奖励', `连续 ${d.days || ''} 天每天 40 分以上`] : ['🔥 Star Day 连续奖励', `连续 ${d.days || ''} 个 Star Day`]);
       case 'reward': return [`🎁 奖励：${catLabel('reward', r.category)}`, [r.note, d.amount && d.unit ? `${d.amount} ${d.unit === 'km' ? '公里' : d.unit}` : ''].filter(Boolean).join(' · ')];
-      case 'deduct': return [`➖ 扣分：${catLabel('deduct', r.category)}`, r.note || ''];
+      case 'deduct': if (r.category === 'family') return ['➖ 家长扣分', r.note || ''];
+        return [`➖ 扣分：${catLabel('deduct', r.category)}`, r.note || ''];
       case 'redeem':
         if (r.category === 'gametime') return [`🎮 游戏时间：${mins(d.amount || Math.abs(r.points))}`, `1 分 = 1 分钟 · ${appName(d.app || 'beatleap')}`];
         if (r.category === 'screen') return [`📱 屏幕时间：${mins(d.amount || Math.abs(r.points) * 2)}`, [oneMin(r) ? '1 分钟 = 1 分' : '2 分钟 = 1 分', r.note].filter(Boolean).join(' · ')];
@@ -107,7 +108,8 @@
       case 'penalty': return [`⚠️ App not done: ${appName(r.category)}`, `${d.points != null ? d.points : 0} points that day — needed ${d.need || 4} to count as done`];
       case 'streak': return r.category === 'journal' ? ['📔 Journal streak', `${(d.days || '')} days in a row`] : r.category === 'days40' ? ['🔥 Streak reward', `${(d.days || '')} days in a row with 40+ points`] : ['🔥 Star Day streak', `${(d.days || '')} Star Days in a row`];
       case 'reward': return [`🎁 Reward: ${catLabel('reward', r.category)}`, [r.note, d.amount && d.unit ? `${d.amount} ${d.unit}` : ''].filter(Boolean).join(' · ')];
-      case 'deduct': return [`➖ Deduction: ${catLabel('deduct', r.category)}`, r.note || ''];
+      case 'deduct': if (r.category === 'family') return ['➖ Points deducted by parent', r.note || ''];
+        return [`➖ Deduction: ${catLabel('deduct', r.category)}`, r.note || ''];
       case 'redeem':
         if (r.category === 'gametime') return [`🎮 Game time: ${mins(d.amount || Math.abs(r.points))}`, `1 point = 1 minute · ${appName(d.app || 'beatleap')}`];
         if (r.category === 'screen') return [`📱 Screen time used: ${d.amount ? mins(d.amount) : `${Math.abs(r.points) * 2} min`}`,
@@ -212,9 +214,9 @@
         if (r.pending) n.appendChild(mk('span', 'kxt-wait', w().wait));
         mid.append(n); if (desc) mid.appendChild(mk('div', 'kxt-d', desc));
         const p = mk('div', 'kxt-p ' + (r.points < 0 ? 'neg' : 'pos'), signed(r.points));
-        if (opt.onDelete && r.id && ['reward', 'deduct', 'redeem'].includes(r.kind) && r.category !== 'gametime') {
-          const x = mk('button', 'kxt-x', 'Undo'); x.type = 'button'; x.title = 'Remove this entry (made by mistake)';
-          x.onclick = async () => { if (!confirm(`Remove “${title}” (${signed(r.points)})?`)) return; x.disabled = true; try { await opt.onDelete(r); draw(); } catch (e) { x.disabled = false; alert('Could not remove — check the connection.'); } };
+        if (opt.onDelete && r.id && ['reward', 'deduct', 'redeem'].includes(r.kind) && r.category !== 'gametime' && (!opt.canDelete || opt.canDelete(r))) {
+          const x = mk('button', 'kxt-x', Z(lang) ? '撤销' : 'Undo'); x.type = 'button'; x.title = Z(lang) ? '删除这一条（扣错了）' : 'Remove this entry (made by mistake)';
+          x.onclick = async () => { if (!confirm(Z(lang) ? `删除“${title}”（${signed(r.points)}）？` : `Remove “${title}” (${signed(r.points)})?`)) return; x.disabled = true; try { await opt.onDelete(r); draw(); } catch (e) { x.disabled = false; alert(Z(lang) ? '没有删除，请检查网络。' : 'Could not remove — check the connection.'); } };
           p.appendChild(x);
         }
         row.append(mid, p); list.appendChild(row);

@@ -57,6 +57,13 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
 .jdays{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
 .jdays button{flex:none;padding:0 14px;font-size:14px}.jdays button.on{background:#7c5cff;border-color:#7c5cff;color:#fff}
 .jnav :focus-visible,.jdays :focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.ded{border-color:#f0c9c9;background:#fff7f6}
+.dform{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.dform label{display:grid;gap:5px;font-weight:700;font-size:13px;color:var(--muted)}.dform label.p{width:110px}.dform label.r{flex:1 1 220px}
+.dform input{font:inherit;font-size:16px;font-weight:700;color:var(--ink);width:100%;min-height:46px;padding:0 12px;background:#fff;border:1px solid #e6c3c3;border-radius:12px}
+.dform button{font:inherit;font-weight:800;min-height:46px;padding:0 22px;border:0;border-radius:12px;background:var(--red);color:#fff;cursor:pointer}.dform button:disabled{opacity:.45;cursor:default}
+.dform :focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.dmsg{margin:8px 0 0;font-weight:700;font-size:14px;min-height:1.4em;color:var(--green)}.dmsg.bad{color:var(--red)}
 .err{background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;text-align:center;color:var(--muted)}
 @media (max-width:480px){
   .wrap,#app{gap:12px}
@@ -99,7 +106,8 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
       prog: 'Apps done today', progY: 'Apps done yesterday', progX: (d, n) => `${d} of ${n} apps finished`, star: (h, k) => `Star Day: ${h} of ${k} apps have 4+ points → +20`, starOk: '⭐ Star Day reached — +20 tonight!', starOkY: '⭐ Star Day — +20',
       yest: '🌙 Yesterday', done: (p, d, n) => `${p}% of apps done (${d}/${n})`, dedParent: 'Deducted by Parent', lost: 'Lost (apps not done)',
       lostX: (u, m) => u === 'jacobgao' ? `apps under 4 points (−${m} each; Comprehension −10; Focus −15; SSP −15 or −30; Writing −15)` : `apps under 4 points (−${m} each)`, net: 'Net for the day', hist: '📜 Transactions — last 30 days',
-      jr: '📔 Daily Journal', jn: n => `${n} entr${n === 1 ? 'y' : 'ies'}`, jw: n => `${n} words`, jnone: 'No journal on this day.', jprev: 'Day before', jnext: 'Day after', jpick: 'Choose a day', jall: 'Days with a journal' },
+      jr: '📔 Daily Journal', jn: n => `${n} entr${n === 1 ? 'y' : 'ies'}`, jw: n => `${n} words`, jnone: 'No journal on this day.', jprev: 'Day before', jnext: 'Day after', jpick: 'Choose a day', jall: 'Days with a journal',
+      dT: '➖ Deduct points', dP: 'Points', dR: 'Remarks', dRp: 'e.g. 30 minutes of iPad', dB: 'Deduct', dN: '1 point = 1 minute of screen time. Deducted by mistake? Press Undo in the list below.', dBusy: 'Saving…', dOk: n => `Done: −${n} points.`, dBad: 'Not saved — check the internet connection and press Deduct again.' },
     zh: { loading: '加载中…', fail: '加载失败，请检查网络后再试。', bad: '这个链接无效（或已更换）。请向爸爸妈妈要新的链接。',
       title: (f, c) => `⭐ ${f === c ? f : `${c}（${f}）`}的积分`, updated: s => `更新于 ${s}（新加坡时间）`, total: '总积分',
       today: '☀️ 今天', earned: '得到的分数', deducted: '扣掉的分数', spent: '花掉的分数（屏幕时间 / 现金）', noneYet: '暂时没有', none: '没有',
@@ -108,7 +116,8 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
       prog: '今天完成的 app', progY: '昨天完成的 app', progX: (d, n) => `${n} 个 app 里有 ${d} 个全部做完`, star: (h, k) => `Star Day：${k} 个 app 要拿到 4 分以上，现在 ${h} 个 → +20`, starOk: '⭐ 已达到 Star Day，今晚 +20！', starOkY: '⭐ Star Day，+20',
       yest: '🌙 昨天', done: (p, d, n) => `完成了 ${p}% 的 app（${d}/${n}）`, dedParent: '家长扣的分数', lost: '未完成 app 扣的分数',
       lostX: (u, m) => u === 'jacobgao' ? `不到 4 分的 app（每个 −${m}；阅读理解 −10；专注训练 −15；SSP −15 或 −30；英文写作 −15）` : `不到 4 分的 app（每个 −${m}）`, net: '当天净得分', hist: '📜 最近 30 天积分记录',
-      jr: '📔 每日日记', jn: n => `共 ${n} 篇`, jw: n => `${n} 个词`, jnone: '这一天没有日记。', jprev: '前一天', jnext: '后一天', jpick: '选择日期', jall: '有日记的日子' },
+      jr: '📔 每日日记', jn: n => `共 ${n} 篇`, jw: n => `${n} 个词`, jnone: '这一天没有日记。', jprev: '前一天', jnext: '后一天', jpick: '选择日期', jall: '有日记的日子',
+      dT: '➖ 扣分', dP: '分数', dR: '备注', dRp: '例如：玩 iPad 30 分钟', dB: '扣分', dN: '1 分 = 1 分钟屏幕时间。扣错了？在下面的记录里按“撤销”。', dBusy: '保存中…', dOk: n => `好了：−${n} 分。`, dBad: '没有保存，请检查网络，再按一次“扣分”。' },
   };
   let lang = localStorage.getItem('kx-share-lang') === 'zh' ? 'zh' : 'en';   // English by default
   let data = null;
@@ -155,6 +164,24 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
     return sec;
   }
 
+  // take points away (Clarisse's and April's links); what is being typed is kept when the page refreshes itself
+  const ded = { p: '', r: '', key: '', msg: '', bad: false, busy: false };
+  function deductBox() {
+    const x = t(), sec = mk('section', 'ded'), h = mk('h2', '', x.dT), f = mk('form', 'dform'), pl = mk('label', 'p'), rl = mk('label', 'r'), p = mk('input'), r = mk('input'), b = mk('button', '', x.dB), m = mk('p', 'dmsg' + (ded.bad ? ' bad' : ''), ded.msg);
+    p.type = 'text'; p.inputMode = 'numeric'; p.maxLength = 4; p.autocomplete = 'off'; p.value = ded.p; r.type = 'text'; r.maxLength = 300; r.autocomplete = 'off'; r.placeholder = x.dRp; r.value = ded.r; b.type = 'submit'; m.setAttribute('role', 'status');
+    pl.append(mk('span', '', x.dP), p); rl.append(mk('span', '', x.dR), r); f.append(pl, rl, b); f.noValidate = true;
+    const num = () => /^[0-9]+$/.test(ded.p) && +ded.p >= 1 && +ded.p <= 1000 ? +ded.p : 0, ready = () => { b.disabled = ded.busy || !num(); };
+    p.oninput = () => { p.value = ded.p = p.value.replace(/[^0-9]/g, ''); ded.key = ''; ready(); }; r.oninput = () => { ded.r = r.value; ded.key = ''; };
+    f.onsubmit = async e => {
+      e.preventDefault(); const n = num(); if (!n || ded.busy) return;
+      ded.busy = true; p.disabled = r.disabled = true; ready(); m.className = 'dmsg'; m.textContent = x.dBusy; ded.key = ded.key || crypto.randomUUID();   // pressed again after a lost connection: the same key, taken once
+      try { await KX.familyDeduct(token, n, ded.r.trim(), ded.key); Object.assign(ded, { p: '', r: '', key: '', msg: x.dOk(n), bad: false, busy: false }); await load(); }
+      catch (err) { console.warn(err); Object.assign(ded, { busy: false, msg: x.dBad, bad: true }); }
+      if (sec.isConnected) sec.replaceWith(deductBox());
+    };
+    ready(); sec.append(h, f, m, mk('p', 'note', x.dN)); return sec;
+  }
+
   function setLang(l, keep) {
     lang = l; if (!keep) localStorage.setItem('kx-share-lang', l);
     document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
@@ -176,6 +203,8 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
     const nm0 = mk('div'); nm0.append(mk('div', 'n', lang === 'zh' ? cn : first), mk('div', 'cn', x.total));
     c0.append(nm0, mk('b', d.total < 0 ? 'neg' : '', String(d.total)));
     app.appendChild(c0);
+
+    if (d.can_deduct) app.appendChild(deductBox());
 
     // 2. today
     const Td = d.today, Y = d.yesterday;
@@ -206,7 +235,7 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
     // 4. last 30 days of transactions
     const sh = mk('section'); const h4 = mk('h2'); h4.append(mk('span', '', x.hist), mk('small', '', `${day(d.from)} – ${day(d.to)}`)); sh.appendChild(h4);
     const box = mk('div'); sh.appendChild(box); app.appendChild(sh);
-    KXTx.mount(box, { lang, user: d.kid.username, mode: 'recent', load: (from, to) => Promise.resolve({ rows: (d.rows || []).filter(r => r.day >= from && r.day <= to) }) });
+    KXTx.mount(box, { lang, user: d.kid.username, mode: 'recent', ...(d.can_deduct ? { canDelete: r => r.category === 'family', onDelete: async r => { const q = await KX.familyDeductUndo(token, r.id); if (!q || !q.ok) throw new Error('undo'); ded.msg = ''; load(); } } : {}), load: (from, to) => Promise.resolve({ rows: (d.rows || []).filter(r => r.day >= from && r.day <= to) }) });
   }
 
   async function load() {
@@ -220,7 +249,7 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
   }
   setLang(lang, true);
   load();
-  setInterval(() => { if (!document.hidden) load(); }, 5 * 60 * 1000);
+  setInterval(() => { if (!document.hidden && !ded.busy && !(document.activeElement && document.activeElement.closest('.ded'))) load(); }, 5 * 60 * 1000);
 })();
 </script>
 </body>

@@ -115,7 +115,7 @@
       '📞 Mummy Videocall/Chat: no points and never a deduction — call or write to Mummy any time.',
       '🌙 爸爸讲故事: a bonus app — each new story +1, all 4 questions right +4. Never a deduction, and not part of the Star Day count.',
       '🎁 Mum and Dad can add reward points or take points away.',
-      '💵 Spend points: 10 points = $1 · screen time: 1 point = 1 minute for Jacob and Joshua (from 25 December), 2 minutes for others.',
+      '💵 Spend points: 10 points = $1 · 1 point = 1 minute of screen time (from 25 December).',
       '🕛 Every night at 23:59:59 (Singapore time) the day is counted: −3 (Joshua) / −2 (Jacob) for each app under 4 points, Star Day bonus and streak rewards. Your total can go below zero.',
     ],
   };
@@ -139,12 +139,10 @@
       { id: 'absent', label: 'Missed a class or training' }, { id: 'other', label: 'Other' },
     ],
     redeem: [
-      { id: 'screen', label: 'Screen time (2 minutes = 1 point)', unit: 'minutes', per: 0.5 },   // first = preselected (used most)
+      { id: 'screen', label: 'Screen time (1 minute = 1 point)', unit: 'minutes', per: 1 },   // first = preselected (used most)
       { id: 'cash', label: 'Cash ($1 = 10 points)', unit: '$', per: 10 },
     ],
   };
-  /** What a parent can redeem for this child: Jacob and Joshua pay 1 point for 1 minute of screen time (from 25 Dec 2026), the others 1 point for 2 minutes. */
-  const redeemFor = user => ADJUST.redeem.map(x => x.id === 'screen' && (user === 'jacobgao' || user === 'joshuagao') ? Object.assign({}, x, { label: 'Screen time (1 minute = 1 point)', per: 1 }) : x);
   /** Apps a parent may give this child (some apps are for one child only). */
   const appsFor = username => APPS.filter(a => !a.only || a.only.includes(username))
     .map(a => (a.names && a.names[username]) ? Object.assign({}, a, { name: a.names[username], desc: (a.descs || {})[username] || a.desc, en: (a.ens || {})[username] || a.en }) : a);
@@ -471,10 +469,17 @@
       db.ledger.push({ id, username: p_username, day: p_day || dayKey(), kind: p_kind, category: p_category, points: pts, note: p_note || '', detail: p_detail || {}, sys_key: null, created_at: new Date().toISOString() });
       ls.set(DEMO, db); return id;
     },
+    family_deduct({ p_share, p_points, p_note, p_key }) {
+      const db = demoDb(); db.ledger = db.ledger || []; const old = db.ledger.find(x => x.detail && x.detail.key === p_key); if (old) return { ok: true, id: old.id };
+      const id = Math.max(0, ...db.ledger.map(x => x.id || 0)) + 1;
+      db.ledger.push({ id, username: p_share === 'demo-jacob' ? 'jacobgao' : 'joshuagao', day: dayKey(), kind: 'deduct', category: 'family', points: -p_points, note: p_note, detail: { key: p_key }, sys_key: null, created_at: new Date().toISOString() });
+      ls.set(DEMO, db); return { ok: true, id };
+    },
+    family_deduct_undo({ p_id }) { const db = demoDb(); db.ledger = (db.ledger || []).filter(x => x.id !== p_id); ls.set(DEMO, db); return { ok: true }; },
     public_summary({ p_share }) {
       const db = demoDb(); const k = db.kids.find(x => x.username === (p_share === 'demo-jacob' ? 'jacobgao' : 'joshuagao'));
       const st = demoStatus(db, k, dayKey()); const mine = db.results.filter(r => r.username === k.username), led = (db.ledger || []).filter(x => x.username === k.username);
-      return { kid: pub(k), total: st.total,
+      return { kid: pub(k), total: st.total, can_deduct: p_share === 'demo-family',
                today: demoDay(db, k, dayKey(), mine, led), yesterday: st.yesterday, rows: demoTx(db, k, addDays(dayKey(), -29), dayKey()), from: addDays(dayKey(), -29), to: dayKey() };
     },
     parent_auth_state() { return { set: true, setup_open: false }; },
@@ -569,7 +574,7 @@
   let flushing = null;
 
   const KX = {
-    APPS, LIVE, dayKey, ls, redeemFor, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, JBIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isOptional, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, JBIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isOptional, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },
@@ -900,6 +905,9 @@
     parentSetSettings: (username, settings) => pcall('parent_set_settings', { p_username: username, p_settings: settings }),
     /** Read-only share page (no login): a child's points summary from a secret link token. */
     publicSummary: token => call('public_summary', { p_share: token }),
+    /** Clarisse's and April's family pages: take points away (the same key is never taken twice) / undo it. */
+    familyDeduct: (token, points, note, key) => call('family_deduct', { p_share: token, p_points: points, p_note: note, p_key: key }),
+    familyDeductUndo: (token, id) => call('family_deduct_undo', { p_share: token, p_id: id }),
     parentJournal: (username, from, to) => pcall('parent_journal', { p_username: username, p_from: from, p_to: to }),
     parentJournalAudio: async (username, day) => LIVE ? journalGet({ ptoken: ls.get(PTOKEN, null) || '', username, day }) : fromB64(await pcall('parent_journal_audio', { p_username: username, p_day: day })),
 
