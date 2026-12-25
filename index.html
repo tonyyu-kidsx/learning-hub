@@ -444,7 +444,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     return Math.abs(id === 'jg2' ? KX.appMiss(id, undefined, undefined, pts) : a && a.miss != null ? a.miss : KX.appMiss(id));
   }
   /** What an app without a deduction today says at the bottom of its card. */
-  const offText = (id, bonus) => { if (id === 'jwrite') return 'Not due today'; if (id !== 'kmexam') return bonus; const x = KX.examNext(); return x ? `Next: ${KX.EXAM_SUBJECTS[x.subject]}, ${new Date(x.due + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}` : 'Not due today'; };
+  const offText = (id, bonus) => { if (id === 'jwrite') return 'Not due today'; if (id === 'jlibrary') { const w = KX.ls.get('kx-libweek', null), p = KX.libraryPlan && KX.libraryPlan(w); if (p) return p.left ? `THIS WEEK: ${w.have} OF ${w.need} CHAPTERS` : '✓ WEEKLY READING DONE'; } if (id !== 'kmexam') return bonus; const x = KX.examNext(); return x ? `Next: ${KX.EXAM_SUBJECTS[x.subject]}, ${new Date(x.due + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}` : 'Not due today'; };
   /** Empty line of the same height as a warning, so the bars in one row of cards stay level. */
   const ghost = cls => { const g = mk('span', cls + ' ghost', '⚠️ Not done today — you will lose 2 points at 23:59'); g.setAttribute('aria-hidden', 'true'); return g; };
   const riskText = (id, pts) => { const n = atRisk(id, pts), need = KX.appNeed(id); if (!n) return '';
@@ -555,7 +555,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     document.querySelectorAll('#apps > .tile[data-app]').forEach(t => {
       const id = t.dataset.app, a = c && (c.apps || []).find(x => x.app === id), opt = KX.isOptional(id) || !!(a && a.done);
       const pts = (perApp && perApp[id]) || 0, ok = !opt && pts >= KX.appNeed(id) && KX.doneToday(id, pts);
-      t.classList.add(opt ? 'k-opt' : ok ? 'k-done' : 'k-must'); t.appendChild(mk('span', 'ktag', opt ? 'OPTIONAL' : ok ? '✓ DONE' : 'MUST'));
+      t.classList.add(opt ? 'k-opt' : ok ? 'k-done' : 'k-must'); t.appendChild(mk('span', 'ktag', opt ? (id === 'jlibrary' && (KX.session() || { kid: {} }).kid.username === 'jacobgao' ? 'WEEKLY' : 'OPTIONAL') : ok ? '✓ DONE' : 'MUST'));
       t.setAttribute('aria-label', `${t.getAttribute('aria-label') || ''}, ${opt ? 'optional' : ok ? 'done today' : 'must do today'}`);
     });
   }

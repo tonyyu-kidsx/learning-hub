@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.221350';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.222240';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -298,8 +298,23 @@
     const look = async () => { if (document.hidden || !KX.session()) return; let l; try { l = await KX.locks(); } catch (e) { return; } const old = localStorage.getItem(key), seen = Number(old) || 0, top = l.reduce((a, q) => Math.max(a, Number(q.at)), seen); if (String(top) === old) return; localStorage.setItem(key, top); if (old === null) return; const now = l.filter(q => Number(q.at) > seen && !(q.locked && q.app === here && window.KXLock)); now.slice(-3).forEach(say); };
     look(); setInterval(look, 8000); document.addEventListener('visibilitychange', look);
   }
+  /* ---------- Jacob Library: the weekly plan, reminded on the home page when he is behind (never in the middle of an app) ---------- */
+  function libraryWatch() {
+    const s = KX.session(); if (!s || s.kid.username !== 'jacobgao' || !(s.kid.apps || []).includes('jlibrary') || !KX.libraryWeek || /\/(apps|parent)\//.test(location.pathname)) return;
+    const show = w => {
+      const p = KX.libraryPlan(w); if (!p) return; const card = document.querySelector('[data-app="jlibrary"] .tstatus'); if (card) card.textContent = p.left ? `THIS WEEK: ${w.have} OF ${w.need} CHAPTERS` : '✓ WEEKLY READING DONE';
+      const k = 'kx-lib-told', id = KX.dayKey() + ':' + w.have; if (!p.behind || KX.ls.get(k, '') === id || document.getElementById('kx-lib')) return;
+      const b = mk('div'); b.id = 'kx-lib'; b.setAttribute('role', 'status'); b.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9990;width:min(560px,calc(100vw - 24px));background:#16263d;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.35);font:600 15px/1.45 Inter,system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center';
+      const t = mk('span'); t.style.cssText = 'flex:1 1 260px'; t.textContent = `📚 ${p.last ? 'Last day!' : 'Reading plan:'} ${w.have} of ${w.need} chapters${w.title ? ` of ${w.title}` : ''} this week. ${p.left} more by Sunday 23:59${w.counts ? `, or lose ${-w.miss} points` : ''}.`;
+      const go = mk('a', '', 'Read now'), no = mk('button', '', 'Later'); go.href = ROOT + 'apps/jlibrary/index.html'; no.type = 'button';
+      [go, no].forEach((e, i) => { e.style.cssText = `min-height:42px;padding:0 16px;border-radius:11px;border:0;display:inline-flex;align-items:center;text-decoration:none;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;background:${i ? 'rgba(255,255,255,.16)' : '#ffd76a'};color:${i ? '#fff' : '#16263d'}`; });
+      no.onclick = () => { KX.ls.set(k, id); b.remove(); }; b.append(t, go, no); document.body.appendChild(b);
+    };
+    KX.libraryWeek().then(w => w && show(w)).catch(() => {});
+  }
+
   function build() {
-    blockTheme(); hereWatch(); lockWatch();
+    blockTheme(); hereWatch(); lockWatch(); libraryWatch();
     const st = mk('style'); st.textContent = css; document.head.appendChild(st);
     bar = mk('nav', 'kxn'); bar.setAttribute('aria-label', 'J&J Learning Space');
     document.body.prepend(bar);

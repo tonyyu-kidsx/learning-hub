@@ -41,6 +41,27 @@
   const range = s => { const a = s.chapters[0].n, z = s.chapters[s.chapters.length - 1].n; return a === z ? `Chapter ${a}` : `Chapters ${a}–${z}`; };
   const chName = c => c.title || `Chapter ${c.n}`;
 
+  /* ---------- this week's plan: 3 chapters of one book, Monday to Sunday ---------- */
+  const PLAN = !NOPTS && HUB.kid.username === 'jacobgao'; let Week = PLAN ? KX.ls.get('kx-libweek', null) : null;
+  /** Tell the server about finished chapters; what could not be sent (no internet) goes next time. */
+  async function syncWeek() {
+    if (!PLAN) return;
+    try { for (const x of (St.send || []).slice()) { Week = await KX.libraryWeek(x) || Week; St.send = St.send.filter(y => y !== x); save(); } Week = await KX.libraryWeek() || Week; } catch (e) { /* kept for next time */ }
+    if (!$('#library').hidden) paintWeek();
+  }
+  function paintWeek() {
+    const box = $('#week'), w = Week, p = PLAN && w && KX.libraryPlan(w); box.hidden = !p; if (!p) return; box.innerHTML = '';
+    const b = bookOf(w.book) || St.recent.map(bookOf).find(x => x && nextCh(x)) || bookOf('peterpan') || LIB[0];
+    const got = w.chapters.filter(c => c.book === b.id).sort((x, y) => x.n - y.n), todo = chaptersOf(b).filter(c => !peek(b.id, c.n).done && !got.some(g => g.n === c.n)), days = ['by Tuesday', 'by Thursday', 'by Saturday'];
+    const hd = mk('div', 'wk-h'); hd.append(mk('h2', '', 'This week’s reading plan'), mk('p', '', p.left ? `${w.have} of ${w.need} chapters done. Finish ${p.left} more of one book by Sunday 23:59${w.counts ? `, or lose ${-w.miss} points` : '. Points count from Monday'}.` : 'Done for this week. Anything more you read is a bonus.')); box.append(hd);
+    const row = mk('ol', 'wk-r');
+    for (let i = 0; i < w.need; i++) {
+      const g = got[i], c = g ? chMeta(b, g.n) : todo[i - got.length], li = mk('li', g ? 'ok' : i < p.due ? 'late' : ''); if (!c) break;
+      const x = mk('button'); x.type = 'button'; x.append(mk('span', 'st', g ? '✓ Read' : i < p.due ? `Behind plan (${days[i]})` : `Read ${days[i]}`), mk('b', '', `${b.title}, chapter ${c.n}`), mk('span', '', `${c.title ? c.title + ' · ' : ''}${long(c.secs)}`)); x.onclick = () => openPlayer(b.id, c.n); li.append(x); row.append(li);
+    }
+    box.append(row, mk('p', 'wk-n', got.length ? 'Three chapters of the same book count. You can also read other books.' : 'You can pick a different book from the shelves: any three chapters of one book count.'));
+  }
+
   /* Sections already finished on another computer: read them back from the server once. */
   async function syncFromServer() {
     if (NOPTS) return;
@@ -92,6 +113,7 @@
       x.innerHTML = `<div class="mini">${vol(b0, true)}</div><div><strong>${esc(b0.title)}</strong>Your bookmark is at chapter ${c.n}${c.title ? `, ${esc(c.title)}` : ''}<br><span class="go">Keep reading</span></div>`;
       x.onclick = () => openPlayer(b0.id, c.n); desk.appendChild(x);
     }
+    paintWeek();
     const all = $('#shelves'); all.innerHTML = ''; const box = mk('div', 'case'); all.appendChild(box);
     const placed = new Set(SHELVES.flatMap(s => s[1])), more = LIB.filter(b => !placed.has(b.id)).map(b => b.id);
     [...SHELVES, ...(more.length ? [['More classics', more]] : [])].forEach(([label, ids], i) => {
@@ -324,6 +346,7 @@
       return modal(`<h2>Almost there</h2><p>You heard ${Math.round(heard(b.id, n) * 100)}% of this chapter. Go back and listen to the parts you missed.</p>`, [['OK', 'gold', () => {}]]);
     }
     R.done = true;
+    if (PLAN && !was) { (St.send = St.send || []).push({ book: b.id, n, day: KX.dayKey(), title: b.title }); save(); syncWeek(); }
     const nx = chaptersOf(b).find(c => c.n === n + 1), back = ['Contents', 'ghost', () => renderBook(b.id)];
     const next = nx ? [`Go on to chapter ${nx.n}`, 'gold', () => openPlayer(b.id, nx.n)] : ['Back to the shelves', 'gold', () => renderLibrary()];
     const whole = s.chapters.every(c => peek(b.id, c.n).done);
@@ -348,5 +371,5 @@
   }
   addEventListener('pagehide', () => { if (audio && !audio.paused) audio.pause(); });
   renderLibrary();
-  syncFromServer();
+  syncFromServer(); syncWeek(); addEventListener('online', syncWeek);
 })();

@@ -194,3 +194,8 @@ body.reading #player{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
   .tome::before{inset:-3px -4px -5px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- this week's plan ---------- */
+.week{max-width:1080px;margin:0 auto 34px;padding:0 28px;color:#1d2b3e}.week .wk-h{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin-bottom:12px}.week h2{font:400 25px/1.2 var(--serif);color:#16263d}.week p{color:#4d5c70;font-size:16.5px}
+.wk-r{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.wk-r button{all:unset;box-sizing:border-box;width:100%;height:100%;cursor:pointer;display:grid;gap:3px;align-content:start;background:#fff;border:1px solid #cfd9e2;border-radius:6px;padding:13px 16px 15px;font-size:15.5px;color:#4d5c70}.wk-r button:hover{border-color:#1f6feb}.wk-r button:focus-visible{outline:3px solid #1f6feb;outline-offset:3px}.wk-r b{font:400 19px/1.25 var(--serif);color:#16263d}.wk-r .st{font-weight:600;color:#1f5fb8}.wk-r .ok button{background:#eef7f0;border-color:#9cc8a8}.wk-r .ok .st{color:#24613a}.wk-r .late button{border-color:#c98a5a;background:#fff8f1}.wk-r .late .st{color:#8a4a12}.week .wk-n{font-size:15px;margin-top:9px}
+@media(max-width:700px){.wk-r{grid-template-columns:1fr}.week{padding:0 18px}}

@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.221350",
-    "released": "2026-12-25T22:13:50+08:00",
-    "notes": "Parent page: new compact layout, English reading report, GE level with progress and a 7-day chart. Daily Comprehension and Daily Reading: lessons at the child's own level."
+    "version": "20261225.222240",
+    "released": "2026-12-25T22:22:40+08:00",
+    "notes": "Jacob Library weekly reading plan: 3 chapters of one book, reminders and parent progress"
   }
 }

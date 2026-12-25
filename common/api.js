@@ -58,7 +58,7 @@
     { id: 'babastory', name: '爸爸讲故事', en: '听故事 · 逐词高亮 · 4 道选择题', emoji: '🌙', path: 'apps/babastory/index.html',
       desc: '挑一个故事听,听完答 4 道题:听完新故事 +1 · 全对 +4', color: '#1f2a4d', only: ['joshuagao', 'jacobgao', 'esther', 'april'], names: { april: '孔明的故事' } },
     { id: 'jlibrary', name: 'Jacob Library', en: 'Classic books · listen and read along', emoji: '📚', path: 'apps/jlibrary/index.html',
-      desc: '7 classic books in sections of up to 50 minutes · +2 points for each section finished', color: '#4a5568', only: ['jacobgao', 'esther'] },
+      desc: 'At least 3 chapters of one book every week · +2 points for each section finished', color: '#4a5568', only: ['jacobgao', 'esther'] },
     { id: 'horrible', name: 'Horrible Science', en: 'Read along with the audiobook · 5 questions', emoji: '🧪', path: 'apps/horrible/index.html',
       desc: 'One section a day from the contents page · listen and read along, then get all 5 questions right for 6 points · never a deduction', color: '#2d6a1f', only: ['joshuagao', 'jacobgao', 'april'] },
     { id: 'engstar', name: 'Daily English Star', en: 'Grammar · editing · listening · writing', emoji: '⭐', path: 'apps/engstar/index.html',
@@ -120,8 +120,9 @@
       '🔥 Streak: every day with 40 or more points (from apps and Parent rewards, minus Parent deductions) keeps your streak going. Miss 40 and it starts again. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
       '📞 Mummy Videocall/Chat: no points and never a deduction — call or write to Mummy any time.',
-      '🎈 Free apps, never a deduction and not part of the Star Day count: Beat Leap, Minecraft, Joshua Minecraft and Jacob’s “雅格的世界” (they cost 1 point a minute), Horrible Science (+6 a chapter), Jacob Library (+2 a section), 爸爸讲故事 (Jacob), Videocall/Chat and the falling-block games.',
+      '🎈 Free apps, never a deduction and not part of the Star Day count: Beat Leap, Minecraft, Joshua Minecraft and Jacob’s “雅格的世界” (they cost 1 point a minute), Horrible Science (+6 a chapter), Jacob Library (+2 a section; its weekly plan is below), 爸爸讲故事 (Jacob), Videocall/Chat and the falling-block games.',
       '🌙 爸爸讲故事: each new story heard to the end +1, all 4 questions right +4. Joshua: at least one new story every day, or −2 (from 25 December). Jacob: a bonus app, never a deduction.',
+      '📚 Jacob Library (Jacob): every week, Monday to Sunday, finish at least 3 chapters of one book. Not done by Sunday 23:59 → −10. First week: 28 December to 3 January.',
       '🎁 Mum and Dad can add reward points or take points away.',
       '🚗 Daddy\'s Drive 爸爸接送 (Jacob): each one-way trip costs 30 points.',
       '💵 Spend points: 10 points = $1 · 1 point = 1 minute of screen time (from 25 December).',
@@ -431,9 +432,14 @@
     gstate(db, u) { const b = db.ledger.filter(x => x.username === u && x.day === dayKey() && x.kind === 'redeem' && x.category === 'gametime' && x.points < 0); return { used: b.length, spent: b.reduce((n, x) => n - x.points, 0) }; },
     kid_locks(a) { const db = demoDb(), u = db.sessions[a.p_token]; return Object.entries(db.glockAt || {}).filter(([k]) => k.startsWith(u + '|')).map(([k, at]) => ({ app: k.split('|')[1], locked: !!(db.glock || {})[k], at })); },
     kid_here(a) { const db = demoDb(), u = db.sessions[a.p_token]; db.here = db.here || {}; const h = db.here[u]; if (a.p_on) db.here[u] = { app: a.p_app, from: h && h.app === a.p_app && Date.now() - h.seen < 90000 ? h.from : Date.now(), seen: Date.now() }; else if (h && h.app === a.p_app) delete db.here[u]; ls.set(DEMO, db); return true; },
-    parent_reading() {
+    library_db(a) { const db = demoDb(), t = dayKey(), d = new Date(t + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); const from = d.toISOString().slice(0, 10); d.setUTCDate(d.getUTCDate() + 6); const to = d.toISOString().slice(0, 10);
+        db.lib = db.lib || []; if (a && !db.lib.some(x => x.book === a.p_book && x.n === a.p_chapter)) { db.lib.push({ book: a.p_book, n: a.p_chapter, day: a.p_day, title: a.p_title }); ls.set(DEMO, db); }
+        const c = db.lib.filter(x => x.day >= from && x.day <= to), by = {}; c.forEach(x => { by[x.book] = (by[x.book] || 0) + 1; }); const book = Object.keys(by).sort((x, y) => by[y] - by[x])[0] || null;
+        return { from, to, need: 3, miss: -10, counts: from >= '2026-12-28', book, title: book && c.find(x => x.book === book).title, have: book ? by[book] : 0, chapters: c }; },
+      library_week() { return demo.library_db(); }, library_done(a) { return demo.library_db(a); },
+      parent_reading() {
         const back = n => { const d = new Date(dayKey() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
-        return [['jacobgao', 'jcomp', 9.2, 8, [8, null, 7, 6, 0, 7, 7]], ['joshuagao', 'reading', 4.2, 6, [6, 4, null, 1, 3, 5, null]]].map(([username, app, text, total, r]) => ({ username, app,
+        return [['jacobgao', 'jcomp', 9.2, 8, [8, null, 7, 6, 0, 7, 7]], ['joshuagao', 'reading', 4.2, 6, [6, 4, null, 1, 3, 5, null]]].map(([username, app, text, total, r]) => ({ username, app, library: app === 'jcomp' ? demo.library_db() : null,
           week: r.map((right, i) => ({ day: back(6 - i), read: right != null, right, total: right == null ? null : total, tries: 2, minutes: 6.5, title: 'Sample lesson' })),
           ge: r.map((v, i) => v != null ? { day: back(6 - i), ge: +(text + Math.max(-1.5, (100 * v / total - 75) / 25)).toFixed(1), n: Math.min(3, i + 1), text, pct: Math.round(100 * v / total) } : null).filter(Boolean),
           reports: [{ day: back(0), lesson: back(0), title: 'Sample lesson', headline: '示例：主旨抓得准，推断要多练', summary: '这是演示数据。孩子读完了文章，第一次就答对了大部分题目。', strengths: ['能说出文章的主旨。'], work_on: ['推断题要回到原文找依据。'], week: '这是演示数据：7 天里读了 5 天。', tip: '请孩子用自己的话讲讲文章里最有意思的一件事。', strong_skill: 'main_idea', weak_skill: 'inference', from: text, level: +(text + .1).toFixed(1) }] }));
@@ -992,6 +998,9 @@
     parentDeleteAdjust: id => pcall('parent_delete_adjust', { p_id: id }),
     parentSetApps: (username, apps) => pcall('parent_set_apps', { p_username: username, p_apps: apps }),
     /** Games of Jacob and Joshua: what is being played, for how long, and lock or open it at once. Without a name: only look. */
+    /** Jacob Library, this week's plan (3 chapters of one book, Monday to Sunday). The last answer is kept for the home page. */
+    libraryWeek: async done => { const s = KX.session(); if (!s || s.kid.username !== 'jacobgao') return null; const w = done ? await call('library_done', { p_token: s.token, p_book: done.book, p_chapter: done.n, p_day: done.day, p_title: done.title }) : await call('library_week', { p_token: s.token }); if (w) ls.set('kx-libweek', w); return w; },
+    libraryPlan: w => { const t = dayKey(), i = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(new Date(t + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short' })); if (!w || t < w.from || t > w.to) return null; const due = !w.counts ? 0 : i >= 5 ? 3 : i >= 3 ? 2 : i >= 1 ? 1 : 0; return { left: Math.max(0, w.need - w.have), due, behind: w.have < due, last: i === 6 }; },
     parentReading: () => pcall('parent_reading', {}),
     readingPack: async (app, lesson) => { const s = KX.session(); return s && LIVE ? call('reading_pack', { p_token: s.token, p_app: app, p_lesson: lesson }) : null; },
     parentGames: (username, apps, on) => pcall('parent_games', { p_username: username || null, p_apps: apps || null, p_on: on == null ? null : on }),
