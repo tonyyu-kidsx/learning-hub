@@ -34,6 +34,8 @@
       desc: '3 levels × 3 minutes, faster each time · beat all 3 for 10 points', color: '#3b2f8f', only: ['jacobgao'] },
     { id: 'beatleap', name: 'Geometry Dash', en: 'Jump to the beat · 5 levels', emoji: '🟩', path: 'apps/beatleap/index.html',
       desc: 'Jump, fly and roll to the music. Unlock play time with your points: 1 point = 1 minute', color: '#5a2fd6', only: ['joshuagao', 'jacobgao'] },
+    { id: 'minecraft', name: 'Minecraft Education', en: 'Build and explore · on the Mac', emoji: '⛏️', path: 'apps/minecraft/index.html',
+      desc: 'Unlock play time with your points: 1 point = 1 minute. When the time is up, the screen is covered', color: '#3d8b37', only: ['joshuagao'] },
     { id: 'dropkid', name: 'Rainbow Block Drop', en: 'Falling blocks · 3 levels', emoji: '🌈', path: 'apps/blockdrop/index.html?g=kid',
       desc: '3 levels × 3 minutes · beat all 3 for 10 points', color: '#e0457f', only: ['joshuagao'] },
     { id: 'jg2', name: 'Jacob SSP S3-S4 Studies', en: 'Sec 3 & 4 · 5 subjects', emoji: '🎓', path: 'apps/jg2/index.html',
@@ -253,7 +255,7 @@
     return days.length >= need ? days.sort().pop() : null;
   }
   /** Day rules per app: optional (never docked), points needed, points lost. Mirrors supabase update_16. */
-  const isOptional = (app, d = dayKey()) => app === 'vcall' || app === 'babastory' || app === 'jlibrary' || app === 'beatleap' || app === 'horrible' || (app === 'engstar' && d < RULES.engstar.from) || (app === 'jbible' && d < RULES.jbible.from)
+  const isOptional = (app, d = dayKey()) => app === 'vcall' || app === 'babastory' || app === 'jlibrary' || app === 'beatleap' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < RULES.engstar.from) || (app === 'jbible' && d < RULES.jbible.from)
     || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
   const appNeed = (app, d = dayKey()) => app === 'horrible' ? RULES.horrible.need : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
   const appMiss = (app, d = dayKey(), user, points = 0) => { if (app === 'horrible') return RULES.horrible.missed; if (app === 'jwrite') return RULES.jwrite.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
@@ -390,6 +392,11 @@
       db.ledger.push({ id: uid(), username: u, day: dayKey(), kind: 'redeem', category: 'gametime', points: -a.p_minutes, note: '', detail: { app: 'beatleap', amount: a.p_minutes }, created_at: new Date().toISOString() });
       db.game = db.game || {}; db.game[u] = (db.game[u] || 0) + a.p_minutes * 60; ls.set(DEMO, db); return demo.game_time_get(a); },
     game_time_use(a) { const db = demoDb(), u = db.sessions[a.p_token]; db.game = db.game || {}; db.game[u] = Math.max(0, (db.game[u] || 0) - a.p_secs); ls.set(DEMO, db); return demo.game_time_get(a); },
+    play_time_get(a) { const db = demoDb(), u = db.sessions[a.p_token], t = demo.game_time_get(a); return { secs: (db.play || {})[u] || 0, total: t.total }; },
+    play_time_buy(a) { const o = demo.play_time_get(a), db = demoDb(), u = db.sessions[a.p_token]; if (o.total < a.p_minutes) throw new Error('not enough points');
+      db.ledger.push({ id: uid(), username: u, day: dayKey(), kind: 'redeem', category: 'gametime', points: -a.p_minutes, note: '', detail: { app: a.p_app, amount: a.p_minutes }, created_at: new Date().toISOString() });
+      db.play = db.play || {}; db.play[u] = (db.play[u] || 0) + a.p_minutes * 60; ls.set(DEMO, db); return demo.play_time_get(a); },
+    play_time_use(a) { const db = demoDb(), u = db.sessions[a.p_token]; db.play = db.play || {}; db.play[u] = Math.max(0, (db.play[u] || 0) - a.p_secs); ls.set(DEMO, db); return demo.play_time_get(a); },
     quiz_review_save(a) { const db = demoDb(), u = db.sessions[a.p_token]; db.reviews = db.reviews || {}; const k = `${u}|${a.p_app}|${a.p_lesson}`; if (!db.reviews[k]) { db.reviews[k] = a.p_data; ls.set(DEMO, db); } return true; },
     quiz_review_get(a) { const db = demoDb(); return (db.reviews || {})[`${db.sessions[a.p_token]}|${a.p_app}|${a.p_lesson}`] || null; },
     kid_submit(a) {
@@ -684,6 +691,12 @@
       buy: async (n, key) => { const s = KX.session(); return call('game_time_buy', { p_token: s.token, p_minutes: n, p_key: key }); },
       use: async n => { const s = KX.session(); return call('game_time_use', { p_token: s.token, p_secs: n }); },
     },
+    /** Minecraft Education: its own bought time, counted by the Mac app (mac/playguard.swift). */
+    playTime: {
+      get: async () => call('play_time_get', { p_token: KX.session().token, p_app: 'minecraft' }),
+      buy: async (n, key) => call('play_time_buy', { p_token: KX.session().token, p_app: 'minecraft', p_minutes: n, p_key: key }),
+      use: async n => call('play_time_use', { p_token: KX.session().token, p_app: 'minecraft', p_secs: n }),
+    },
     quizProgress: async (app, lesson) => { const s = KX.session(); return s ? call('quiz_progress_get', { p_token: s.token, p_app: app, p_lesson: lesson }) : null; },
 
     async points() {
@@ -939,7 +952,7 @@
       case 'mathmine': return 5 * 3;
       case 'dropkid': case 'gridteen': return 4;
       case 'journal': return 10;
-      case 'vcall': case 'beatleap': return 0;
+      case 'vcall': case 'beatleap': case 'minecraft': return 0;
       case 'jlibrary': return 2;   // one section of up to 50 minutes
       case 'focus': return FOCUS_STEPS.reduce((t, s) => t + s.points, 0);
       case 'kmexam': return 15;      // a paper: round(score ÷ 10 × 1.5), raised by 50% on 24 Dec 2026

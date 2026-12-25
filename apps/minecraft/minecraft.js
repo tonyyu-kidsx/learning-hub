@@ -1,0 +1,35 @@
+'use strict';
+/* Minecraft Education with points. This page sells the minutes and asks the Mac app to open Minecraft;
+ * the clock, the warnings and the cover are in the Mac app (mac/playguard.swift). */
+(function () {
+  if (!KX.requireApp('minecraft')) return;
+  const $ = s => document.querySelector(s), N = window.KX_NATIVE, can = !!(N && N.play);
+  $('#demo').hidden = KX.LIVE;
+  let secs = null, points = 0, n = 0, key = '', busy = false, installed = null;
+  const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2) + '-x');
+  const pl = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+  function paint() {
+    $('#time').textContent = secs == null ? '–' : `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; $('#time').classList.toggle('low', secs != null && secs < 60);
+    $('#msg').textContent = !N ? 'Open J&J Learning Space on your Mac to play.' : !can ? 'Please update the Mac app first: tap “Check Mac app update” at the top.' : installed === false ? 'Minecraft Education is not installed on this Mac. Please ask Dad.' : secs === 0 ? 'Unlock some time first.' : '';
+    $('#play').disabled = !can || installed === false || !(secs > 0);
+    $('#pts').textContent = secs == null ? '' : `You have ${pl(points, 'point')}.`;
+    const max = Math.min(120, Math.max(0, points)), box = $('#mins'), list = [10, 20, 30, 60]; if (max > 0 && max < 10) list[0] = max;
+    if (n > max) n = 0;
+    box.replaceChildren(...list.map(m => { const b = document.createElement('button'), s = document.createElement('small'); b.type = 'button'; s.textContent = m === 1 ? 'minute' : 'minutes'; b.append(String(m), s); b.disabled = m > max || busy; b.className = m === n ? 'on' : ''; b.setAttribute('aria-pressed', m === n); b.onclick = () => { n = m; key = newKey(); paint(); }; return b; }));
+    $('#buy').disabled = !n || busy; $('#buy').textContent = busy ? 'One moment…' : n ? `Unlock ${n} min for ${pl(n, 'point')}` : 'Unlock';
+    $('#sum').textContent = secs == null ? 'Checking your points…' : max < 1 ? 'You need at least 1 point. Finish a learning app to earn some!' : n ? `You will have ${pl(points - n, 'point')} left.` : 'How many minutes?';
+  }
+  const take = r => { secs = r.secs; points = r.total; paint(); };
+  async function load() { try { take(await KX.playTime.get()); } catch (e) { $('#sum').textContent = 'No connection. Please try again.'; } if (can) KXNav.playSync(); }
+  $('#buy').onclick = async () => {
+    if (!n || busy) return; busy = true; paint(); let bad = '';
+    try { take(await KX.playTime.buy(n, key)); n = 0; if (can) await KXNav.playSync(); KXNav.refreshPoints(); }
+    catch (e) { bad = /not enough/.test(e.message || '') ? 'You do not have enough points.' : 'No connection. You can tap Unlock again: you will not pay twice.'; }
+    busy = false; paint(); if (bad) $('#sum').textContent = bad;
+  };
+  $('#play').onclick = async () => { await KXNav.playSync(); KXNav.playPost({ action: 'playStart' }); };
+  addEventListener('kx:playtime', e => take(e.detail));
+  addEventListener('kx:play', e => { installed = e.detail.installed; if (e.detail.left != null) secs = e.detail.left; paint(); });
+  addEventListener('focus', load);
+  paint(); load();
+})();

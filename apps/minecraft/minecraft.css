@@ -1,0 +1,21 @@
+/* Minecraft Education: buying play time. Plain blocks of our own, no artwork from the game. */
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font:600 17px/1.5 -apple-system,system-ui,"PingFang SC",sans-serif;background:linear-gradient(#7db8e8 0 190px,#5fa845 190px 214px,#7a5636 214px 100%)}
+.demo{background:#7b5cf5;text-align:center;font-size:13px;padding:4px}
+main{max-width:760px;margin:0 auto;padding:26px 18px 50px;display:grid;gap:16px}
+h1{margin:0 0 4px;font-size:clamp(30px,5vw,46px);font-weight:900;color:#fff;text-shadow:0 3px 0 #2b4a22,0 5px 14px rgba(0,0,0,.35)}
+h2{margin:0 0 6px;font-size:21px}
+.card{background:#2b2f2a;border:3px solid #151814;box-shadow:inset 0 3px 0 rgba(255,255,255,.12),0 6px 0 rgba(0,0,0,.28);padding:18px 20px;border-radius:6px}
+.card p{margin:4px 0 12px}
+.clock{text-align:center}.clock small{display:block;font-size:15px;opacity:.85}.clock b{display:block;font-size:64px;line-height:1.1;font-variant-numeric:tabular-nums}
+.clock b.low{color:#ff9d8a}
+#msg:empty{display:none}
+.b{border:0;border-radius:6px;padding:13px 24px;font-weight:800;font-size:18px;line-height:1.2;font-family:inherit;color:#fff;cursor:pointer;background:#3d8b37;box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 4px 0 #225a1e}
+.b.gold{background:#ffc83d;color:#2b2000;box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 4px 0 #a87a10}
+.b:active{transform:translateY(3px)}.b:disabled{opacity:.45;cursor:default}
+.b:focus-visible,.mins button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.mins{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+.mins button{border:3px solid #151814;border-radius:6px;background:#4a5047;color:#fff;font-weight:800;font-size:24px;line-height:1.1;font-family:inherit;padding:12px 4px;cursor:pointer}
+.mins small{display:block;font-size:13px;font-weight:600}.mins .on{background:#3d8b37;border-color:#fff}.mins button:disabled{opacity:.4;cursor:default}
+.tips ul{margin:0;padding-left:20px}
+@media(max-width:480px){.mins{grid-template-columns:repeat(2,1fr)}.clock b{font-size:52px}}

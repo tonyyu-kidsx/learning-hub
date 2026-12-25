@@ -6,11 +6,11 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.110454';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.113610';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
-  const APP_EN = { jbible: 'Bible Studies', beatleap: 'Geometry Dash', engstar: 'English Star', jwrite: 'Writing', horrible: 'Horrible Science', jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
+  const APP_EN = { jbible: 'Bible Studies', beatleap: 'Geometry Dash', minecraft: 'Minecraft', engstar: 'English Star', jwrite: 'Writing', horrible: 'Horrible Science', jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
 
   const css = `
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
@@ -251,7 +251,7 @@
   /** 孔明's apps get the "Block Base" pixel look (common/blocks.css). Apps that already have their own pixel style keep it. */
   function blockTheme() {
     const s = KX.session(); if (!s || (KX.THEMES || {})[s.kid.username] !== 'blocks') return;
-    if (!/\/apps\//.test(location.pathname) || /\/apps\/(pinyin|mathmine|blockdrop|beatleap|vcall|babastory|jlibrary|horrible|kmgeo)\//.test(location.pathname)) return;   // 爸爸讲故事 keeps its own storybook look, World Explorer its atlas look
+    if (!/\/apps\//.test(location.pathname) || /\/apps\/(pinyin|mathmine|blockdrop|beatleap|minecraft|vcall|babastory|jlibrary|horrible|kmgeo)\//.test(location.pathname)) return;   // 爸爸讲故事 keeps its own storybook look, World Explorer its atlas look
     if (window.KXFeast && KXFeast.today && /\/apps\/jbible\//.test(location.pathname)) return;   // a feast day has its own look
     document.documentElement.classList.add('kx-blocks');
     const add = (href, media) => { const l = mk('link'); l.rel = 'stylesheet'; l.href = href; if (media) { l.media = 'print'; l.onload = () => { l.media = 'all'; }; } document.head.appendChild(l); };
@@ -271,7 +271,7 @@
     window.addEventListener('pageshow', e => { if (e.persisted) render(); });
     window.addEventListener('kx:native', updateBanner);
     updateBanner();
-    checkWeb();
+    checkWeb(); if (window.KX_NATIVE && KX_NATIVE.play) playSync();
     if (onHome()) { setInterval(() => { checkWeb(); checkApps(); }, 5 * 60000); let lw = Date.now(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lw > 60000) { lw = Date.now(); checkWeb(); } }); }
     const was = sessionStorage.getItem('kx-updated');
     if (was) { sessionStorage.removeItem('kx-updated'); setTimeout(() => toast(WEB_VER >= was ? `🎉 Update complete — you have the newest version (${WEB_VER}).` : 'Almost there — the new files are still arriving. Tap Update again in a minute.', 3500), 300); }
@@ -603,6 +603,21 @@
     const w = mk('div', 'kxw'), b = mk('div', 'kxw-b'); w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
     w.appendChild(b); document.body.appendChild(w); return [w, b];
   }
+  /* ---------- Minecraft time: the Mac app counts it, this page tells the server (one request at a time) ---------- */
+  let playQ = Promise.resolve();
+  const playPost = m => { try { window.webkit.messageHandlers.native.postMessage(m); } catch (e) { /* not in the Mac app */ } };
+  function playSync(owed = 0) {
+    playQ = playQ.then(async () => {
+      const s = KX.session(); if (!s || !(window.KX_NATIVE && KX_NATIVE.play)) return;
+      if (!(s.kid.apps || []).includes('minecraft')) { if (!KX.isHost()) playPost({ action: 'playOff' }); return; }
+      const used = Math.min(7200, Math.max(0, Math.round(owed))), r = used ? await KX.playTime.use(used) : await KX.playTime.get();
+      playPost({ action: 'playState', kid: s.kid.username, secs: r.secs, used });
+      window.dispatchEvent(new CustomEvent('kx:playtime', { detail: r }));
+    }).catch(() => { /* offline: the Mac app keeps what is owed and says it again */ });
+    return playQ;
+  }
+  let playBusy = false;   // never two at once: the same seconds would be taken off twice
+  window.addEventListener('kx:play', e => { const d = e.detail || {}, o = d.owed || 0; if (playBusy || !(o >= 15 || (o > 0 && d.left <= 0))) return; playBusy = true; playSync(o).then(() => { playBusy = false; }); });
   /** Asks the server for this child's list of apps again. A change (an app just assigned or taken away) shows on the home page at once. Returns the names of new apps. */
   let appsAt = Date.now();
   async function checkApps() {
@@ -910,7 +925,7 @@
     window.addEventListener('load', () => navigator.serviceWorker.register(ROOT + 'sw.js', { scope: ROOT }).catch(() => {}));
   }
 
-  const KXNav = { chatPull, chatSignal, render, refreshPoints, openHistory, flyStar, guard: null, HOME };
+  const KXNav = { playSync, playPost, chatPull, chatSignal, render, refreshPoints, openHistory, flyStar, guard: null, HOME };
   window.KXNav = KXNav;
   if (document.body) build(); else document.addEventListener('DOMContentLoaded', build);
 })();

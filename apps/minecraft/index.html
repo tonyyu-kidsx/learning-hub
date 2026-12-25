@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#24401f">
+<link rel="icon" type="image/png" href="../../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<title>Minecraft Education</title>
+<link rel="stylesheet" href="minecraft.css">
+</head>
+<body>
+<div id="demo" class="demo" hidden>Demo mode — data is saved only in this browser.</div>
+<main>
+  <h1>Minecraft Education</h1>
+  <section class="card clock"><small>Play time left</small><b id="time">–</b><p id="msg" role="status"></p><button class="b go" id="play">▶ Play Minecraft</button></section>
+  <section class="card"><h2>Unlock more time</h2><p><b>1 point = 1 minute.</b> <span id="pts"></span></p><div class="mins" id="mins"></div><p id="sum">How many minutes?</p><button class="b gold" id="buy" disabled>Unlock</button></section>
+  <section class="card tips"><h2>How it works</h2><ul><li>The time only runs while Minecraft is in front.</li><li>You get a warning 5 minutes and 1 minute before the end. Save your world then.</li><li>When the time is up, the screen is covered. Unlock more time, or finish for today.</li><li>Not playing never costs points.</li></ul></section>
+</main>
+<script src="../../common/config.js"></script>
+<script src="../../common/api.js"></script>
+<script src="../../common/voice.js"></script>
+<script src="../../common/nav.js"></script>
+<script src="minecraft.js"></script>
+</body>
+</html>
