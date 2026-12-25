@@ -25,7 +25,7 @@
     const W = { seed, chunks: new Map(), edits: new Map(), tiles: new Map(), sched: [], onEdit: null, onFall: null, onBreak: null }, N = [1, 2, 3, 4, 5, 6, 7, 8].map(i => Noise(seed * 31 + i * 7919 | 0)), fb = (n, x, y) => n.n2(x, y) + n.n2(x * 2.03, y * 2.03) * .5 + n.n2(x * 4.1, y * 4.1) * .25;
     const cols = new Map(), TB = 28;
     /** Lay the areas of town.js into this world; the land rises or falls gently to meet them. */
-    W.areas = []; W.town = null; W.addArea = (cx, cz, sg) => { const a = J.Town(cx, cz, sg); W.areas.unshift(a); W.town = { places: W.areas.flatMap(t => t.places), courses: W.areas.flatMap(t => t.courses), people: W.areas.flatMap(t => t.people), acts: new Map(W.areas.flatMap(t => [...t.acts])) }; cols.clear(); return a; };
+    W.areas = []; W.town = null; W.addArea = (cx, cz, sg, skip) => { const a = J.Town(cx, cz, sg, skip); W.areas.unshift(a); W.town = { places: W.areas.flatMap(t => t.places), courses: W.areas.flatMap(t => t.courses), people: W.areas.flatMap(t => t.people), acts: new Map(W.areas.flatMap(t => [...t.acts])) }; cols.clear(); return a; };
     W.areaAt = (x, z, m = 0) => W.areas.find(q => x >= q.X0 - m && z >= q.Z0 - m && x < q.X0 + q.w + m && z < q.Z0 + q.d + m);
     const inTown = (cx, cz) => W.areaAt(cx * 16, cz * 16);
     /** Height, kind of land and warmth of the 16×16 columns of a chunk. */
