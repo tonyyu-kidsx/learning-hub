@@ -53,6 +53,10 @@
       desc: '7 classic books in sections of up to 50 minutes · +2 points for each section finished', color: '#4a5568', only: ['jacobgao', 'esther'] },
     { id: 'horrible', name: 'Horrible Science', en: 'Read along with the audiobook · 5 questions', emoji: '🧪', path: 'apps/horrible/index.html',
       desc: 'One section a day from the contents page · listen and read along, then get all 5 questions right for 6 points · under 6 points a day loses 2', color: '#2d6a1f', only: ['joshuagao', 'jacobgao', 'april'] },
+    { id: 'engstar', name: 'Daily English Star', en: 'Grammar · editing · listening · writing', emoji: '⭐', path: 'apps/engstar/index.html',
+      desc: 'Primary 1 to 4 English, step by step: a short lesson, a mixed review and one writing step a day', color: '#2f62d9', only: ['joshuagao', 'april'] },
+    { id: 'jwrite', name: 'Jacob English Writing', en: 'Compositions with teacher marking', emoji: '🖋️', path: 'apps/jwrite/index.html',
+      desc: 'Due every Monday, Friday and Sunday: write, get it marked, rewrite until you reach 60 · up to 15 points', color: '#1f4f82', only: ['jacobgao'] },
   ];
   /** Steps of a Daily Reading lesson and the points each earns (once per lesson). */
   const READING_STEPS = [
@@ -80,6 +84,7 @@
     from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 25 }, missedBy: { focus: -15, jg2: -10 }, missedKid: { joshuagao: -3, clarisse: -3, april: -3 } },   // rules from 23 Dec 2026
     from1224: { day: '2026-12-24', jg2: { full: 20, low: -30, miss: -15 }, cap: { rbteen: 17, bible: 8, jcomp: 9 } },   // from 24 Dec 2026: SSP 20–24 points −15, under 20 −30; most points a day per app (supabase update_28)
     horrible: { from: '2026-12-25', need: 6, missed: -2 },   // Horrible Science: 6 a day or −2, for both boys (no −3 for Joshua); mirrors supabase update_26
+    engstar: { from: '2026-12-26' }, jwrite: { from: '2026-12-27', days: [1, 5, 0], missed: -15 },   // supabase update_37: English Star counts from 26 Dec; Jacob's writing is due Mon, Fri, Sun
     starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
     finishedNeed: { kmgeo: 12, kmexam: 36 },                          // apps that can be finished (then they stop counting)
     streak: [[3, 10], [7, 30], [14, 50], [30, 100]], streakEvery: [30, 100],      // streak rewards (days in a row with 40+ points)
@@ -89,8 +94,10 @@
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
       '🏁 Finished apps (all 12 World Explorer lessons, or all 36 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
-      '⭕ Progress chart: Pinyin, Daily Reading, Comprehension, World Explorer, Speed Math and Journal count only when every step is finished. Other apps count from 4 points.',
+      '⭕ Progress chart: Pinyin, Daily Reading, Comprehension, World Explorer, Speed Math, Journal and Daily English Star count only when every step is finished. Other apps count from 4 points.',
       '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. Daily Focus Training under 10 points → −15. SSP S3-S4 Studies: 20–24 points → −15, under 20 points → −30.',
+      '⭐ Daily English Star (Joshua): lesson 6 · mixed review 4 · one writing step 5. On Saturday (or Sunday) the 35-minute revision test, up to 10 points, replaces the lesson and the review. Under 4 points → −3, from 26 December.',
+      '🖋️ Jacob English Writing: due every Monday, Friday and Sunday, and it may be written early. Score 60–69 → 12 · 70–79 → 13 · 80–89 → 14 · 90 or more → 15 points. Not at 60 by the end of the due day → −15. No deduction on other days. First piece: Sunday 27 December.',
       '🧱 Falling-block games (Gravity Grid, Rainbow Block Drop) are a free bonus: clear all 3 levels for +4. Never a deduction, and not part of the Star Day count.',
       '🎯 SSP S3-S4 Studies: one set a day, 10 steps in a fixed order (every subject, shuffled daily). Each step = short notes + questions; all right (retries count) → +4, up to 40. Get 25 or more; 20–24 loses 15, under 20 loses 30.',
       '🔝 Most points a day for Jacob: Right-Brain Training 17 · Daily Bible 8 · Daily Comprehension 9.',
@@ -147,9 +154,10 @@
   /** Points rules shown to April (her own apps only). */
   const APRIL_TEXT = [
     EN_TEXT[0],
-    '⭕ Progress chart: Pinyin, Daily Comprehension, World Explorer and Journal count only when every step is finished. Other apps count from 4 points.',
+    '⭕ Progress chart: Pinyin, Daily Comprehension, World Explorer, Journal and Daily English Star count only when every step is finished. Other apps count from 4 points.',
     '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → −3. Horrible Science: under 6 points → −2.',
     EN_TEXT[3], EN_TEXT[4], EN_TEXT[5], EN_TEXT[6],
+    '⭐ Daily English Star: lesson 6 · mixed review 4 · one writing step 5. On Saturday (or Sunday) the 35-minute revision test, up to 10 points, replaces the lesson and the review. It counts from 26 December.',
     '📞 Videocall/Chat with Joshua: no points and never a deduction.',
     '🌙 孔明的故事: a bonus app — each new story +1, all 4 questions right +4. Never a deduction.',
     EN_TEXT[7],
@@ -215,8 +223,8 @@
     }
     const seed = { kids: [
       { username: 'esther', display_name: 'Esther', chinese_name: '', pw: null, apps: ['vcall'], settings: { role: 'host' } },
-      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'kmexam', 'kmgeo', 'joshcomp', 'journal', 'vcall'] },
-      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'jg2', 'journal', 'focus', 'vcall', 'jlibrary'] },
+      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'kmexam', 'kmgeo', 'joshcomp', 'engstar', 'journal', 'vcall'] },
+      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'jg2', 'journal', 'focus', 'jwrite', 'vcall', 'jlibrary'] },
     ], sessions: {}, results: [], ledger: [], settled: {}, journal: [] };
     ls.set(DEMO, seed);
     return seed;
@@ -239,9 +247,10 @@
     return days.length >= need ? days.sort().pop() : null;
   }
   /** Day rules per app: optional (never docked), points needed, points lost. Mirrors supabase update_16. */
-  const isOptional = (app, d = dayKey()) => app === 'vcall' || app === 'babastory' || app === 'jlibrary' || (app === 'horrible' && d < RULES.horrible.from) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
+  const isOptional = (app, d = dayKey()) => app === 'vcall' || app === 'babastory' || app === 'jlibrary' || (app === 'horrible' && d < RULES.horrible.from) || (app === 'engstar' && d < RULES.engstar.from)
+    || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
   const appNeed = (app, d = dayKey()) => app === 'horrible' ? RULES.horrible.need : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
-  const appMiss = (app, d = dayKey(), user, points = 0) => { if (app === 'horrible') return RULES.horrible.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
+  const appMiss = (app, d = dayKey(), user, points = 0) => { if (app === 'horrible') return RULES.horrible.missed; if (app === 'jwrite') return RULES.jwrite.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
     return m === RULES.missed && d >= RULES.from1223.day && RULES.from1223.missedKid[user] ? RULES.from1223.missedKid[user] : m; };   // Joshua: −3 from 23 Dec 2026
   function demoSettle(db, k) {
     db.ledger = db.ledger || []; db.settled = db.settled || {}; db.journal = db.journal || [];
@@ -787,6 +796,17 @@
       return KX._aiReady;
     },
 
+    /** The composition teacher (Supabase function "mark-writing"): marks, circled mistakes, better sentences … or null when it cannot be reached. */
+    async markWriting(input, { timeout = 110000 } = {}) {
+      const s = KX.session(); if (!LIVE || !s || !s.token) return null;
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
+      try {
+        const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/mark-writing`, { method: 'POST', signal: ctl.signal,
+          headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify({ token: s.token, input }) });
+        const j = await r.json(); return r.ok && j.ok ? j.result : null;
+      } catch (e) { return null; } finally { clearTimeout(t); }
+    },
+
     /** Ask the shared AI helper (Supabase function "ai"). Tasks: check-answers, hint, writing-feedback,
      *  make-questions, explain-mistake. Resolves to the task's result, or null when AI is not available
      *  (offline, demo mode, not set up, error) — callers keep an offline fallback. */
@@ -905,6 +925,8 @@
       case 'focus': return FOCUS_STEPS.reduce((t, s) => t + s.points, 0);
       case 'kmexam': return 15;      // a paper: round(score ÷ 10 × 1.5), raised by 50% on 24 Dec 2026
       case 'kmgeo': return 10;
+      case 'engstar': return 15;   // lesson 6 + review 4 + one writing step 5
+      case 'jwrite': return 15;
       case 'horrible': return 6;   // the daily goal: one chapter heard + all 5 questions right (more chapters give 6 each, no maximum)
       case 'babastory': return 5;   // one new episode: heard +1, all 4 questions right +4
       case 'jg2': return 40;   // today's set: 10 steps × 4
@@ -914,7 +936,7 @@
   /** Apps with several steps: they count in the progress chart only when every step is done (the server says so: 'complete').
    *  All other apps: 4+ points (拼音 and the journal give points only when finished). Deductions and Star Day stay at 4+ points. */
   function isComplete(a) {
-    const full = ['reading', 'cnreading', 'joshcomp', 'jcomp', 'kmgeo', 'mathmine'];
+    const full = ['reading', 'cnreading', 'joshcomp', 'jcomp', 'kmgeo', 'mathmine', 'engstar'];
     return full.includes(a.app) && a.complete != null ? !!a.complete : a.points >= RULES.starMin;
   }
   /** The same rule from result rows (demo mode). Mirrors app_complete() in supabase/update_33_progress_full.sql. */
@@ -924,6 +946,7 @@
     const x = r => r.detail || {}, steps = { reading: 4, cnreading: 5, joshcomp: 2, jcomp: 2 }[app];
     if (steps) return now.some(t => new Set(mine.filter(r => x(r).date === x(t).date && x(r).step).map(r => x(r).step)).size >= steps);
     if (app === 'kmgeo') return now.some(r => x(r).step === 'quiz' && r.points > 0);
+    if (app === 'engstar') return now.some(r => x(r).dayDone);
     if (app === 'mathmine') return new Set(now.filter(r => !x(r).practice).map(r => x(r).group).filter(Boolean)).size >= 5;
     return true;
   }

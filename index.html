@@ -314,6 +314,8 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
   const $ = s => document.querySelector(s);
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const LOOK = {
+    engstar: { g: 'linear-gradient(135deg,#6d9bff,#2f62d9)', s: 'rgba(47,98,217,.6)', c: '#2f62d9' },
+    jwrite: { g: 'linear-gradient(135deg,#5b86b5,#1f3a5f)', s: 'rgba(31,58,95,.6)', c: '#1f4f82' },
     pinyin: { g: 'linear-gradient(135deg,#43c46b,#1f9d8b)', s: 'rgba(31,157,139,.6)', c: '#1f8a5b' },
     rightbrain: { g: 'linear-gradient(135deg,#ff8a5b,#ff5e9a)', s: 'rgba(255,94,154,.6)', c: '#e0457f' },
     reading: { g: 'linear-gradient(135deg,#f0a43a,#c0582b)', s: 'rgba(192,88,43,.6)', c: '#b14d22' },
@@ -347,7 +349,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
 
   /* ---------- 雅格: Trainer HQ (original creature-trainer style; no third-party characters or logos) ---------- */
   const TYPES = {   // each app gets an elemental "type" for its card colour and badge
-    rbteen: ['⚡', 'ELECTRIC', '#ffd23f'], jcomp: ['🔮', 'PSYCHIC', '#c77dff'], bible: ['✨', 'LIGHT', '#ffb547'],
+    jwrite: ['🖋️', 'INK', '#8fb8ff'], rbteen: ['⚡', 'ELECTRIC', '#ffd23f'], jcomp: ['🔮', 'PSYCHIC', '#c77dff'], bible: ['✨', 'LIGHT', '#ffb547'],
     gridteen: ['❄️', 'ICE', '#5ee7ff'], jg2: ['🛡️', 'STEEL', '#9fb4d9'], journal: ['🌿', 'NATURE', '#5dffa8'], focus: ['🎯', 'FOCUS', '#ff3d7f'],
   };
   const typeOf = id => TYPES[id] || ['💠', 'ENERGY', '#00d1ff'];
@@ -424,6 +426,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
   /** Empty line of the same height as a warning, so the bars in one row of cards stay level. */
   const ghost = cls => { const g = mk('span', cls + ' ghost', '⚠️ Not done today — you will lose 2 points at 23:59'); g.setAttribute('aria-hidden', 'true'); return g; };
   const riskText = (id, pts) => { const n = atRisk(id, pts), need = KX.appNeed(id); if (!n) return '';
+    if (id === 'jwrite') return `⚠️ Writing due today: reach 60 marks by 23:59 or lose ${n} points`;
     if (id === 'jg2') return `⚠️ Get 25+ points today (${pts || 0} so far) — at 23:59, under 20 loses 30 points, 20–24 loses 15`;
     if (need > KX.RULES.starMin) return `⚠️ Get ${need}+ points today (${pts || 0} so far) — under ${need} you lose ${n} points at 23:59`;
     return pts ? `⚠️ ${need - pts} more point${need - pts > 1 ? 's' : ''} needed today — or lose ${n} points at 23:59`
@@ -436,7 +439,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     cnreading: ['Bamboo', '#7cb342', '📗'], mathmine: ['Iron ore', '#9aa3ad', '⛏️'], dropkid: ['Rainbow gem', '#e0457f', '🌈'],
     kmexam: ['Gold', '#f2b632', '📝'], kmgeo: ['Grass', '#5fa83a', '🌍'], joshcomp: ['Crystal', '#2ec4c4', '📖'], journal: ['Paper', '#e8dcc0', '📔'],
     babastory: ['Night sky', '#2b3a6b', '🌙'],
-    horrible: ['Slime green', '#3f7f24', '🧪'],
+    horrible: ['Slime green', '#3f7f24', '🧪'], engstar: ['Star stone', '#3f6fd9', '⭐'],
   };
   const matOf = id => MATS[id] || ['Stone', '#8b8f98', '⭐'];
   // pixel texture: an 8×8 grid of slightly different shades of one colour (made here, not copied)

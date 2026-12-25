@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="J&amp;J">
+<link rel="icon" type="image/png" href="../../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<title>Jacob English Writing</title>
+<link rel="stylesheet" href="../joshcomp/joshcomp.css">
+<link rel="stylesheet" href="jwrite.css">
+</head>
+<body>
+<div id="demo" class="demo" hidden>Demo mode — data is saved only in this browser.</div>
+<main id="app" class="wrap"></main>
+<script src="../../common/config.js"></script>
+<script src="../../common/api.js"></script>
+<script src="../../common/nav.js"></script>
+<script src="../../common/writing.js"></script>
+<script src="tasks.js"></script>
+<script src="jwrite.js"></script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+  addEventListener('load', () => navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(() => {}));
+</script>
+</body>
+</html>

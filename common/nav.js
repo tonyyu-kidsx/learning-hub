@@ -6,11 +6,11 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.085459';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.090840';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
-  const APP_EN = { horrible: 'Horrible Science', jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
+  const APP_EN = { engstar: 'English Star', jwrite: 'Writing', horrible: 'Horrible Science', jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
 
   const css = `
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
@@ -628,7 +628,7 @@
     const app = s && s.kid.username === 'jacobgao' && KX.APPS.find(a => { const [f, q] = a.path.split('?'); return here.includes('/' + f.replace('index.html', '')) && (!q || q === 'g=' + g); });
     if (!bar || !app || KX.isOptional(app.id)) { if (ruleEl) { ruleEl.remove(); ruleEl = null; } return; }
     const a = st && (st.apps || []).find(x => x.app === app.id), pts = a ? a.points || 0 : null, need = KX.appNeed(app.id), user = s.kid.username;
-    const rule = app.id === 'jg2' ? 'under 20 points → −30 · 20 to 24 points → −15 · 25 or more → no deduction' : `under ${need} points today → ${String(KX.appMiss(app.id, undefined, user)).replace('-', '−')}`;
+    const rule = app.id === 'jwrite' ? 'today’s piece not at 60 marks → −15' : app.id === 'jg2' ? 'under 20 points → −30 · 20 to 24 points → −15 · 25 or more → no deduction' : `under ${need} points today → ${String(KX.appMiss(app.id, undefined, user)).replace('-', '−')}`;
     const cap = KX.RULES.from1224.cap[app.id];
     if (!ruleEl || !ruleEl.isConnected) { ruleEl = mk('div', 'kxn-rule'); ruleEl.setAttribute('role', 'note'); }
     ruleEl.classList.toggle('ok', pts != null && pts >= need);
@@ -797,6 +797,8 @@
     }
     if (r.app === 'rightbrain') return [KX.EN ? 'Game done' : '完成游戏', d.game, d.summary].filter(Boolean).join(' · ');
     if (r.app === 'reading') return [d.stepName, d.title && `“${d.title}”`, d.date].filter(Boolean).join(' · ');
+    if (r.app === 'engstar') return [{ lesson: 'Lesson', review: 'Mixed review', test: 'Weekly revision test', writing: 'Writing' }[d.step], d.step !== 'review' && d.step !== 'test' && d.title, d.writing && { read: 'read the models', write: 'first version', rewrite: 'rewritten' }[d.writing], r.total ? `${r.correct}/${r.total} right first time` : '', d.rating].filter(Boolean).join(' · ');
+    if (r.app === 'jwrite') return [d.title && `“${d.title}”`, `${d.score}/100`, d.first !== d.score ? `first version ${d.first}` : '', d.versions ? `${d.versions} versions` : ''].filter(Boolean).join(' · ');
     if (r.app === 'jg2') return d.summary || '';
     if (r.app === 'kmgeo') return d.summary || '';
     if (r.app === 'babastory' || r.app === 'jlibrary' || r.app === 'horrible') return d.summary || '';

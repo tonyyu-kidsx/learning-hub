@@ -17,6 +17,8 @@
  *    st: an object kept by the app (saved with save()); the quiz keeps its state in st.quiz.
  *    id: { app, lesson, done, open } — once passed (or done on another device) the quiz opens as a REVIEW of every try:
  *      question, which try, what was picked, right or wrong, the right answer. Kept in st.quiz.hist and in table quiz_reviews.
+ *    Optional (Daily English Star): mcq may be an object { id: question } with pick() → first ids, like(wrongIds, justAnswered, useCount) → retry ids,
+ *      fmt(text) → node, extra(question, previousQuestion, checked) → node shown above it, onAnswer(id, right, round).
  *    onPass({ tries, firstRight, firstTotal, checkedBy }) is called once when a list is all right. */
 (function () {
   const css = `
@@ -64,7 +66,8 @@
     };
     const save = () => { if (st.quiz) st.quiz.at = Date.now(); opt.save(); push(); };
     const Q = st.quiz || (st.quiz = null);
-    const mcqAt = (k) => (typeof k === 'string' && k[0] === 'g') ? st.quiz.gen[+k.slice(1)] : opt.mcq[k];
+    const isGen = k => typeof k === 'string' && /^g\d+$/.test(k), fmt = t => opt.fmt ? opt.fmt(t) : document.createTextNode(t);
+    const mcqAt = (k) => isGen(k) ? st.quiz.gen[+k.slice(1)] : opt.mcq[k];
     const list = mk('div'); box.appendChild(list);
     const bar = mk('div', 'bar'); box.appendChild(bar);
 
@@ -93,8 +96,8 @@
     }
     function start() {
       st.quiz = { round: 0, used: { m: [], o: [] }, gen: [], tries: 0, firstRight: null, firstTotal: null };
-      const m = pickFrom(opt.mcq.map((_, k) => k), opt.first.mcq, [], 'm');
-      const o = pickFrom((opt.open || []).map((_, k) => k), opt.first.open || 0, [], 'o');
+      const m = opt.pick ? opt.pick() : pickFrom(opt.mcq.map((_, k) => k), opt.first.mcq, [], 'm');
+      const o = pickFrom((opt.open || []).map((_, k) => k), (opt.first || {}).open || 0, [], 'o');
       newRound([...m.map(k => ({ t: 'm', k })), ...o.map(k => ({ t: 'o', k }))]);
     }
     async function retry() {
@@ -102,10 +105,10 @@
       const wrongM = cur.filter((it, i) => it.t === 'm' && q.res[i] && !q.res[i].ok).length;
       const wrongO = cur.filter((it, i) => it.t === 'o' && q.res[i] && !q.res[i].ok);
       const curM = cur.filter(it => it.t === 'm').map(it => it.k), curO = cur.filter(it => it.t === 'o').map(it => it.k);
-      const allM = opt.mcq.map((_, k) => k).concat(q.gen.map((_, i) => 'g' + i));
-      let m = pickFrom(allM, wrongM * 2, curM, 'm');
+      let m = opt.like ? opt.like(cur.filter((it, i) => it.t === 'm' && q.res[i] && !q.res[i].ok).map(it => it.k), curM, useCount('m'))
+        : pickFrom(opt.mcq.map((_, k) => k).concat(q.gen.map((_, i) => 'g' + i)), wrongM * 2, curM, 'm');
       const uM = useCount('m'); const fresh = m.filter(k => !uM[k]);
-      if (fresh.length < wrongM * 2) {   // not enough never-used questions → ask the AI for new ones
+      if (!opt.like && fresh.length < wrongM * 2) {   // not enough never-used questions → ask the AI for new ones
         const need = wrongM * 2 - fresh.length;
         bar.replaceChildren(mk('span', 'muted', 'Making new questions…'));
         const made = await moreMcqs(need);
@@ -136,13 +139,14 @@
     function mcqCard(it, i) {
       const q = st.quiz, m = mcqAt(it.k), res = q.res[i];
       const card = mk('div', 'q' + (res ? (res.ok ? ' right' : ' wrong') : ''));
-      const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), document.createTextNode(m.q));
-      if (typeof it.k === 'string') h.appendChild(mk('span', 'kxq-new', 'NEW'));
+      const ex = opt.extra && opt.extra(m, i ? mcqAt(q.list[i - 1].k) : null, !!res); if (ex) card.appendChild(ex);
+      const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), fmt(m.q));
+      if (isGen(it.k)) h.appendChild(mk('span', 'kxq-new', 'NEW'));
       card.appendChild(h);
       const opts = mk('div', 'opts'); opts.setAttribute('role', 'radiogroup');
       const chk = btn('Check ✓', 'kxq-check small', () => {
         if (q.ans[i] == null || q.res[i]) return;
-        q.res[i] = { ok: q.ans[i] === m.answer }; save(); render();
+        q.res[i] = { ok: q.ans[i] === m.answer }; if (opt.onAnswer) opt.onAnswer(it.k, q.res[i].ok, q.round); save(); render();
       });
       it.order.forEach((j, n) => {
         const b = mk('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio');
@@ -260,7 +264,7 @@
         const m = it.t === 'm' ? mcqAt(it.k) : opens[it.k]; if (!m) return null;
         const c = mk('div', 'q' + (res ? (res.ok ? ' right' : ' wrong') : ''));
         c.appendChild(mk('span', 'kxr-try ' + (res ? (res.ok ? 'ok' : '') : 'na'), res ? `${label} · ${res.ok ? '✓ right' : '✗ wrong'}` : label));
-        const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), document.createTextNode(m.q)); if (it.t === 'o') h.appendChild(mk('span', 'tag', '✍️ write')); c.appendChild(h);
+        const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), fmt(m.q)); if (it.t === 'o') h.appendChild(mk('span', 'tag', '✍️ write')); c.appendChild(h);
         if (it.t === 'm') {
           const os = mk('div', 'opts');
           (it.order || m.options.map((_, j) => j)).forEach((j, n) => {
