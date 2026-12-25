@@ -54,8 +54,10 @@ window.KXVoice = (function () {
   const BASE = window.KX_VOICE_BASE || 'https://tonyyu-kidsx.github.io/learning-hub-audio3/v/', app = (location.pathname.match(/\/apps\/([^/]+)\//) || [])[1];
   if (!app) return;
   const old = { speak: KXVoice.speak, stop: KXVoice.stop }, oldEvents = Object.getOwnPropertyDescriptor(KXVoice, 'wordEvents').get;
+  const MORE = window.KX_VOICE_MORE || 'https://tonyyu-kidsx.github.io/learning-hub-horrible1/v/', MORE_APPS = ['bible', 'focus'], more = {};   // the first site is full: newer clips are on this one (content-tools/voice/put2.py)
   let list = null, el = null, seq = 0, raf = 0, clip = false;
-  const ready = fetch(`${BASE}list/${app}.json?d=${Math.floor(Date.now() / 36e5)}`).then(r => (r.ok ? r.json() : null)).then(j => { list = j || {}; }).catch(() => { list = {}; });
+  const get = base => fetch(`${base}list/${app}.json?d=${Math.floor(Date.now() / 36e5)}`).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const ready = Promise.all([get(BASE), MORE_APPS.includes(app) ? get(MORE) : null]).then(([a, b]) => { list = { ...(b || {}), ...(a || {}) }; Object.keys(b || {}).forEach(i => { if (!a || !a[i]) more[i] = 1; }); });
   const vid = (lang, text) => {   // the same sum as content-tools/voice/vid.py
     const s = lang + ':' + String(text).replace(/\s+/g, ' ').trim(); let a = 0xdeadbeef, b = 0x41c6ce57;
     for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
@@ -72,7 +74,7 @@ window.KXVoice = (function () {
   }
   function halt() { seq++; clip = false; cancelAnimationFrame(raf); if (el) { el.onended = el.onerror = null; el.pause(); } }
   function play(text, o, id, my) {
-    old.stop(); clip = true; el = el || new Audio(); el.preload = 'auto'; el.src = `${BASE}${id.slice(0, 2)}/${id}.m4a`; el.preservesPitch = el.webkitPreservesPitch = true;
+    old.stop(); clip = true; el = el || new Audio(); el.preload = 'auto'; el.src = `${more[id] ? MORE : BASE}${id.slice(0, 2)}/${id}.m4a`; el.preservesPitch = el.webkitPreservesPitch = true;
     const rate = Math.max(0.6, Math.min(1.5, o.rate || 1)); el.defaultPlaybackRate = el.playbackRate = rate; let over = false, begun = false;
     const fail = () => { if (over || my !== seq) return; over = true; clip = false; cancelAnimationFrame(raf); el.pause(); old.speak.call(KXVoice, text, o); };
     const slow = setTimeout(() => { if (!begun) fail(); }, 5000);
