@@ -206,6 +206,8 @@
   .bsec h2{margin:0;font:800 21px var(--px);color:#0b2c4d}
   .bsec span{font-weight:700;color:#0b2c4d;font-size:15px}
   body.blocks .apps{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px;margin-top:12px}
+  @media (max-width:980px) and (min-width:761px){body.blocks .btop{grid-template-columns:46px 1fr;gap:10px}body.blocks .bblock{width:46px;height:46px;font-size:20px}body.blocks .tile{padding:12px!important}body.blocks .tile .n{font-size:18px!important}
+    body.trainer .tile{padding:15px 14px 14px}body.trainer .tile .n{font-size:17px}body.trainer .torb{transform:scale(.72);transform-origin:100% 0}body.trainer .tfoot>:last-child{white-space:nowrap;flex:none;padding-left:12px;padding-right:12px}}   /* three cards in a row on a small window */
   body.blocks .tile{min-height:0;border-radius:6px;padding:16px;color:#1d2330;background:#f3efe4;border:4px solid #1d2330;
         box-shadow:inset 0 -6px 0 rgba(0,0,0,.08),0 8px 0 rgba(29,35,48,.28);gap:2px;transition:transform .12s,box-shadow .12s}
   body.blocks .tile:hover{transform:translateY(-3px);box-shadow:inset 0 -6px 0 rgba(0,0,0,.08),0 11px 0 rgba(29,35,48,.28)}
@@ -305,6 +307,7 @@
 
 <script src="common/config.js"></script>
 <script src="common/api.js"></script>
+<script src="common/homeorder.js"></script>
 <script>document.body.classList.toggle('en-only', KX.EN);   /* a child who reads English only */
 const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
 <script src="common/nav.js"></script>
@@ -394,7 +397,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     box.appendChild(sec);
   }
   function renderTrainerApps(kid, perApp) {
-    const list = KX.appsFor(kid.username).filter(a => kid.apps.includes(a.id));
+    const list = KXHome.order(kid.username, KX.appsFor(kid.username).filter(a => kid.apps.includes(a.id)));
     const box = $('#apps'); box.replaceChildren();
     list.forEach((a, i) => {
       const [icon, type, col] = typeOf(a.id);
@@ -496,7 +499,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     box.appendChild(sec);
   }
   function renderBlocksApps(kid, perApp) {
-    const list = KX.appsFor(kid.username).filter(a => kid.apps.includes(a.id));
+    const list = KXHome.order(kid.username, KX.appsFor(kid.username).filter(a => kid.apps.includes(a.id)));
     const box = $('#apps'); box.replaceChildren();
     list.forEach((a, i) => {
       const [mat, col, icon] = matOf(a.id);
@@ -521,12 +524,16 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
   const isBlocks = kid => (KX.THEMES || {})[kid.username] === 'blocks';
 
   function renderApps(kid, perApp) {
+    if (KXHome.hold()) return;   // a card is being dragged
+    drawApps(kid, perApp); KXHome.attach($('#apps'), kid.username, () => renderApps(kid, perApp));
+  }
+  function drawApps(kid, perApp) {
     document.body.classList.toggle('trainer', isTrainer(kid));
     document.body.classList.toggle('blocks', isBlocks(kid));
     if (isTrainer(kid)) { renderTrainerApps(kid, perApp); return; }
     if (isBlocks(kid)) { renderBlocksApps(kid, perApp); return; }
     $('#trainer').hidden = true;
-    const list = KX.appsFor(kid.username).filter(a => kid.apps.includes(a.id));
+    const list = KXHome.order(kid.username, KX.appsFor(kid.username).filter(a => kid.apps.includes(a.id)));
     const box = $('#apps'); box.replaceChildren();
     for (const a of list) {
       const L = LOOK[a.id] || { g: a.color, s: 'rgba(0,0,0,.3)', c: a.color };
@@ -587,6 +594,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const per = {};
       if (hist) hist.rows.forEach(r => { per[r.app] = (per[r.app] || 0) + r.points; });
       renderApps(fresh.kid, per);
+      KXHome.sync(fresh.kid.username, () => renderApps(fresh.kid, per));
       let st = null;
       if (!KX.isHost()) { try { st = await KX.status(); } catch (e) { /* keep the saved one */ } }
       if (st && isTrainer(fresh.kid)) renderTrainer(fresh.kid, st);

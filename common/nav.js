@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.100013';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.101159';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -218,8 +218,10 @@
   .kxn-rule{all:initial;display:block;box-sizing:border-box;text-align:center;padding:6px 12px;background:#fff4e5;color:#7a3e00;border-bottom:1px solid #f3d9b4;font:500 13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;position:relative;z-index:37}
   .kxn-rule b{font-weight:700}.kxn-rule.ok{background:#e9f7ee;color:#1f6b33;border-bottom-color:#c4e6cf}
   @media (max-width:1180px){.kxn-brand span{display:none}}
-  .kxn-dl{font-size:12.5px!important;color:#1f6feb!important}
-  @media (max-width:1040px){.kxn-prog .l,.kxn-pts .l,.kxn-tot .l,.kxn-stk .l,.kxn-home span,.kxn-dl span{display:none!important}}
+  .kxn-dl{font-size:12.5px!important;color:#1f6feb!important;white-space:nowrap}
+  @media (max-width:1320px){.kxn-in:has(.kxn-dl) :is(.kxn-prog,.kxn-pts,.kxn-tot,.kxn-stk) .l{display:none!important}}   /* room for the words of the Mac app button */
+  @media (max-width:1040px){.kxn-prog .l,.kxn-pts .l,.kxn-tot .l,.kxn-stk .l,.kxn-home span{display:none!important}}
+  @media (max-width:920px){.kxn-dl span{display:none!important}}
   @media (max-width:820px){.kxn-upd span,.kxn-out span{display:none}.kxn a,.kxn button{padding:0 8px}}
   @media (max-width:640px){.kxn-in{padding:0 10px;gap:5px}.kxn-date{display:none}.kxn-stk{display:none!important}}
   @media (max-width:430px){.kxn-tot{display:none!important}}`;
@@ -287,10 +289,11 @@
     out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/>',
     dl: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>'
   };
-  /** Mac app only: a small link that downloads the newest .dmg (it opens in the computer's browser). */
+  /** Mac app only: asks the Mac app to look for a newer version of itself (it says so when it is up to date, or offers "Update Now"). */
   function dlBtn() {
-    const a = mk('a', 'kxn-dl'); a.href = 'https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg';
-    a.innerHTML = ic('dl') + '<span>Mac app</span>'; a.title = (KX.EN ? '' : '下载最新 Mac 版 · ') + 'Download the latest Mac app (.dmg)'; a.setAttribute('aria-label', a.title);
+    const a = mk('button', 'kxn-dl'); a.type = 'button';
+    a.innerHTML = ic('dl') + `<span>${KX.EN ? 'Check Mac app update' : '检查 Mac app 更新'}</span>`; a.title = (KX.EN ? '' : '检查 Mac app 有没有新版本 · ') + `Check for a newer Mac app${window.KX_NATIVE && KX_NATIVE.version ? ` (this is ${KX_NATIVE.version})` : ''}`; a.setAttribute('aria-label', a.title);
+    a.onclick = () => { try { window.webkit.messageHandlers.native.postMessage({ action: 'checkUpdate' }); } catch (e) { toast('Please open the J&J Learning Space Mac app to check for updates.'); } };
     return a;
   }
   const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
