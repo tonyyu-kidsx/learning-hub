@@ -289,10 +289,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.074341"></script>
-<script src="../common/api.js?v=20261226.074341"></script>
-<script src="../common/tx.js?v=20261226.074341"></script>
-<script src="../common/speed.js?v=20261226.074341"></script>
+<script src="../common/config.js?v=20261226.075044"></script>
+<script src="../common/api.js?v=20261226.075044"></script>
+<script src="../common/tx.js?v=20261226.075044"></script>
+<script src="../common/speed.js?v=20261226.075044"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -1121,7 +1121,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.074341';
+  const PAGE_VER = '20261226.075044';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

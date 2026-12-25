@@ -83,7 +83,7 @@
 
   /* ---------- looks ---------- */
   J.drawMob = function (B, e, X, Y, Z, s, l, time) {
-    const m = new Pose().t(e.x - X, e.y - Y, e.z - Z).ry(e.yaw), c = e.hurt > 0 || e.dead ? [1, .45, .45] : e.fuse && Math.sin(e.fuse * 22) > 0 ? [1.7, 1.7, 1.7] : [1, 1, 1], sw = Math.sin(e.walk) * Math.min(1, Math.hypot(e.vx, e.vz) * .5); if (e.dead) m.rz(Math.min(1.5, e.dead * 3)); if (e.baby > 0) m.s(.55);
+    const m = new Pose().t(e.x - X, e.y - Y, e.z - Z).ry(e.yaw), c = e.hurt > 0 || e.dead ? [1, .45, .45] : e.fuse && Math.sin(e.fuse * 22) > 0 ? [1.7, 1.7, 1.7] : [1, 1, 1], sw = Math.sin(e.walk) * Math.min(1, Math.hypot(e.vx, e.vz) * .5); if (e.tilt) m.rx(e.tilt[0]).rz(e.tilt[1]); if (e.dead) m.rz(Math.min(1.5, e.dead * 3)); if (e.baby > 0) m.s(.55);
     const b = (q, x, y, z, w, h, d, t) => B.box(q, (x - w / 2) / 16, y / 16, (z - d / 2) / 16, (x + w / 2) / 16, (y + h) / 16, (z + d / 2) / 16, t, c, s, l), leg = (x, y, z, w, a, t) => b(m.c().t(x / 16, y / 16, z / 16).rx(a), 0, -y, 0, w, y, w, t), F = (f, t) => [t, t, t, t, f, t];
     const me = J.PEOPLE[e.kind] || e.looks; if (me) {
       const mm = m.s(me.size).c(), thin = me.slim || 1; m.s(thin, 1, thin); const q = (o, x, y, z, w, h, d, col) => B.box(o, (x - w / 2) / 16, y / 16, (z - d / 2) / 16, (x + w / 2) / 16, (y + h) / 16, (z + d / 2) / 16, 'white', col, s, l), dk = v => v.map(n => n * .7), H = me.hair, still = Math.sin(time * 1.6 + me.size * 40) * .03;

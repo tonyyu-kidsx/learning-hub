@@ -25,7 +25,7 @@
     ['The Turtle Who Was Early', ['Toto the turtle was always late for school.', '“I am slow,” he said. “I cannot change that.”', 'His mother gave him a small clock. “You cannot change your legs,” she said, “but you can change your start.”', 'The next day Toto left when the moon was still in the sky.', 'He saw a owl, three stars and a pink sunrise.', 'When the rabbits ran into class, Toto was already there, eating his apple.'], 'What did Toto change?', ['He started earlier.', 'He ran faster.', 'He changed his school.']],
   ];
   S[11][1][4] = 'He saw an owl, three stars and a pink sunrise.';
-  const pick = l => l[R() * l.length | 0], pal = () => A.G().ents.find(e => e.kind === 'natalie'), busy = G => G.state !== 'play' || G.bag || G.foe || G.train || G.lap || G.spin || G.toy || J.Cards.on();
+  const pick = l => l[R() * l.length | 0], pal = () => A.G().ents.find(e => e.kind === 'natalie'), busy = G => G.state !== 'play' || G.bag || G.foe || G.train || G.lap || G.spin || G.toy || G.sky || J.Cards.on();
   /** Runs with every frame of play. */
   Q.tick = (G, dt) => {
     if (J.JAC || !pal()) return; wait -= dt; if (wait > 0) return; wait = .5; if (busy(G)) return;
