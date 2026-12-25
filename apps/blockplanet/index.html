@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#0d2b33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" href="../../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<title>孔明方块星球</title>
+<link rel="stylesheet" href="blockplanet.css">
+</head>
+<body>
+<div id="demo" class="demo" hidden>Demo mode — data is saved only in this browser.</div>
+<main id="menu" hidden>
+  <header><div><h1>孔明方块星球</h1><p>Joshua's Block Planet</p></div><div class="wallet"><div class="chip"><small>Play time left</small><b id="wTime">–</b></div><button class="b gold" id="unlockBtn">+ Unlock time</button></div></header>
+  <section id="planets" aria-label="Your planets"></section>
+  <div class="foot"><button class="b" id="newBtn">+ New planet</button><button class="b" id="howBtn">How to play</button></div>
+</main>
+<section id="game" hidden aria-label="Game">
+  <canvas id="view"></canvas>
+  <div id="ouch"></div><div id="dark"></div><div id="cross"></div>
+  <div class="topl"><span class="tm">⏱ <b id="hTime">0:00</b></span><span id="day"></span></div>
+  <button id="pauseBtn" aria-label="Pause">❚❚</button>
+  <div id="tip" hidden></div><div id="aimHint" hidden>Click to start. Move the mouse to look around.</div>
+  <div class="hudlow"><div id="name"></div><div id="vitals"><div class="v hp"><i id="hpI"></i><span>Energy</span></div><div class="v fd"><i id="fdI"></i><span>Food</span></div><div class="v air"><i id="airI"></i><span>Air</span></div><b id="arm" hidden></b></div><div id="bar"></div></div>
+  <div id="stick" hidden><i id="knob"></i></div><div class="tb"><button id="tDown" aria-label="Down">▼</button><button id="tJump" aria-label="Jump">▲</button></div>
+  <div id="bag" hidden><div class="bagbox" role="dialog" aria-labelledby="bagTitle"><div class="bh"><h2 id="bagTitle">Bag</h2><span id="bagNote" aria-live="polite"></span><button class="b" id="bagX">Close</button></div><div class="bb"><div id="bagL"></div><div id="bagR"></div></div></div></div>
+  <div id="heldPic" hidden></div>
+</section>
+<div id="veil" hidden><div id="panel" role="dialog" aria-modal="true"></div></div>
+<script src="../../common/config.js"></script>
+<script src="../../common/api.js"></script>
+<script src="../../common/voice.js"></script>
+<script src="../../common/nav.js"></script>
+<script src="data.js"></script>
+<script src="tex.js"></script>
+<script src="world.js"></script>
+<script src="render.js"></script>
+<script src="sound.js"></script>
+<script src="life.js"></script>
+<script src="save.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

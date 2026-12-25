@@ -32,6 +32,8 @@
       desc: 'One Bible story a day in Primary 3–4 English: prayer, read along, then 6 questions', color: '#7b4fa3', only: ['joshuagao', 'clarisse'] },
     { id: 'gridteen', name: 'Gravity Grid', en: 'Falling blocks · 3 levels', emoji: '🧱', path: 'apps/blockdrop/index.html?g=teen',
       desc: '3 levels × 3 minutes, faster each time · beat all 3 for 10 points', color: '#3b2f8f', only: ['jacobgao'] },
+    { id: 'blockplanet', name: '孔明方块星球', en: "Joshua's Block Planet", emoji: '🪐', path: 'apps/blockplanet/index.html',
+      desc: 'Dig, build and explore your own planet · 1 point = 1 minute', color: '#2f9c8f', only: ['joshuagao'] },
     { id: 'beatleap', name: 'Geometry Dash', en: 'Jump to the beat', emoji: '🟩', path: 'apps/beatleap/index.html',
       desc: 'Jump, fly and roll to the music. Unlock play time with your points: 1 point = 1 minute', color: '#5a2fd6', only: ['joshuagao', 'jacobgao'] },
     { id: 'minecraft', name: 'Minecraft Education', en: 'Build and explore · on the Mac', emoji: '⛏️', path: 'apps/minecraft/index.html',
@@ -118,7 +120,7 @@
       '🔥 Streak: every day with 40 or more points (from apps and Parent rewards, minus Parent deductions) keeps your streak going. Miss 40 and it starts again. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
       '📞 Mummy Videocall/Chat: no points and never a deduction — call or write to Mummy any time.',
-      '🎈 Free apps, never a deduction and not part of the Star Day count: Geometry Dash and Minecraft (they cost 1 point a minute), Horrible Science (+6 a chapter), Jacob Library (+2 a section), 爸爸讲故事 (Jacob), Videocall/Chat and the falling-block games.',
+      '🎈 Free apps, never a deduction and not part of the Star Day count: Geometry Dash, Minecraft and 孔明方块星球 (they cost 1 point a minute), Horrible Science (+6 a chapter), Jacob Library (+2 a section), 爸爸讲故事 (Jacob), Videocall/Chat and the falling-block games.',
       '🌙 爸爸讲故事: each new story heard to the end +1, all 4 questions right +4. Joshua: at least one new story every day, or −2 (from 25 December). Jacob: a bonus app, never a deduction.',
       '🎁 Mum and Dad can add reward points or take points away.',
       '🚗 Daddy\'s Drive 爸爸接送 (Jacob): each one-way trip costs 30 points.',
@@ -239,7 +241,7 @@
     }
     const seed = { kids: [
       { username: 'esther', display_name: 'Esther', chinese_name: '', pw: null, apps: ['vcall'], settings: { role: 'host' } },
-      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'beatleap', 'kmexam', 'kmgeo', 'joshcomp', 'engstar', 'jbible', 'journal', 'vcall'] },
+      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'beatleap', 'blockplanet', 'kmexam', 'kmgeo', 'joshcomp', 'engstar', 'jbible', 'journal', 'vcall'] },
       { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'beatleap', 'jg2', 'journal', 'focus', 'jwrite', 'vcall', 'jlibrary'] },
     ], sessions: {}, results: [], ledger: [], settled: {}, journal: [] };
     ls.set(DEMO, seed);
@@ -281,7 +283,7 @@
     return E.map(x => { const r = db.results.filter(q => q.app === 'kmexam' && (q.detail || {}).plan === x.id && q.day <= x.due), p = Math.max(0, ...r.map(q => q.points)); return { id: x.id, due: x.due, subject: x.subject, paper: x.paper, added: !x.slot, points: p, done: p >= 4, score: r.length ? Math.max(...r.map(q => q.detail.score)) : null }; }).sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : a.id - b.id);
   }
   function demoPick(db, s) { for (let n = 1; n <= 12; n++) { const id = `${s}-${pad(n)}`; if (!db.exam.some(x => x.paper === id) && !db.results.some(r => (r.detail || {}).paperId === id)) return id; } return s + '-01'; }
-  const isOptional = (app, d = dayKey(), u) => app === 'vcall' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'beatleap' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
+  const isOptional = (app, d = dayKey(), u) => app === 'vcall' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'beatleap' || app === 'blockplanet' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
     || (app === 'kmexam' && d >= RULES.kmexam.from && !examDue(d)) || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
   const appNeed = (app, d = dayKey()) => app === 'horrible' ? RULES.horrible.need : app === 'babastory' ? RULES.babastory.need : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
   const appMiss = (app, d = dayKey(), user, points = 0) => { if (app === 'horrible') return RULES.horrible.missed; if (app === 'babastory' && (user || ((KX.session() || {}).kid || {}).username) === RULES.babastory.kid) return RULES.babastory.missed; if (d >= RULES.from1225.day && RULES.from1225.missedKid[user]) return RULES.from1225.missedKid[user]; if (app === 'jwrite') return RULES.jwrite.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
@@ -743,6 +745,12 @@
       buy: async (n, key) => call('play_time_buy', { p_token: KX.session().token, p_app: 'minecraft', p_minutes: n, p_key: key }),
       use: async n => call('play_time_use', { p_token: KX.session().token, p_app: 'minecraft', p_secs: n }),
     },
+    /** Joshua's Block Planet: its own bought time, counted by the game itself. */
+    planetTime: {
+      get: async () => call('play_time_get', { p_token: KX.session().token, p_app: 'blockplanet' }),
+      buy: async (n, key) => call('play_time_buy', { p_token: KX.session().token, p_app: 'blockplanet', p_minutes: n, p_key: key }),
+      use: async n => call('play_time_use', { p_token: KX.session().token, p_app: 'blockplanet', p_secs: n }),
+    },
     quizProgress: async (app, lesson) => { const s = KX.session(); return s ? call('quiz_progress_get', { p_token: s.token, p_app: app, p_lesson: lesson }) : null; },
 
     async points() {
@@ -1011,7 +1019,7 @@
       case 'mathmine': return 5 * 3;
       case 'dropkid': case 'gridteen': return 4;
       case 'journal': return 10;
-      case 'vcall': case 'beatleap': case 'minecraft': return 0;
+      case 'vcall': case 'beatleap': case 'blockplanet': case 'minecraft': return 0;
       case 'jlibrary': return 2;   // one section of up to 50 minutes
       case 'focus': return FOCUS_STEPS.reduce((t, s) => t + s.points, 0);
       case 'kmexam': return 15;      // a paper: round(score ÷ 10 × 1.5), raised by 50% on 24 Dec 2026

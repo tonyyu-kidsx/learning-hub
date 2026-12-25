@@ -1,0 +1,67 @@
+'use strict';
+/* Joshua's Block Planet — the creatures: what they do and how they look. G is the running game (game.js). */
+(function (J) {
+  const { K, Pose } = J, R = Math.random, ri = (a, b) => a + (R() * (b - a + 1) | 0);
+  const KIND = J.KIND = {
+    trundle: { hp: 10, w: .85, h: .95, sp: 1.3, food: K.apple, drop: () => [[K.porkchop, ri(1, 3)]] },
+    mossback: { hp: 12, w: .95, h: 1.35, sp: 1, food: K.wheat, drop: () => [[K.beef, ri(1, 3)], [K.leather, ri(0, 2)]] },
+    fluff: { hp: 8, w: .85, h: 1.2, sp: 1.2, food: K.wheat, drop: e => [[K.mutton, ri(1, 2)], e.bare ? [0, 0] : [K.white_wool, 1]] },
+    bobbin: { hp: 4, w: .5, h: .6, sp: 1.2, food: K.seeds, light: true, drop: () => [[K.chicken, 1], [K.feather, ri(0, 2)]] },
+    mud: { hp: 20, w: .75, h: 1.4, sp: 2.1, foe: true, dmg: 3, sun: true, drop: () => [[K.rotten_flesh, ri(0, 2)], [K.clay_ball, ri(0, 1)]] },
+    thorn: { hp: 16, w: .8, h: 1, sp: 1.7, foe: true, dmg: 2, far: true, sun: true, drop: () => [[K.arrow, ri(0, 3)], [K.bone, ri(0, 2)]] },
+    fizz: { hp: 16, w: .7, h: 1.25, sp: 2, foe: true, dmg: 0, drop: () => [[K.gunpowder, ri(0, 2)]] },
+    glim: { hp: 14, w: .7, h: .8, sp: 2.7, foe: true, calm: true, dmg: 2, climb: true, light: true, drop: () => [[K.string, ri(0, 2)], [K.redstone, ri(0, 1)]] },
+  };
+  J.newMob = (kind, x, y, z, o) => Object.assign({ t: 'mob', kind, x, y, z, vx: 0, vy: 0, vz: 0, w: KIND[kind].w, h: KIND[kind].h, hp: KIND[kind].hp, yaw: R() * 6.28, walk: 0, think: 0, hurt: 0, age: 0, love: 0, baby: 0, cool: 0, fuse: 0 }, o);
+  J.liveMob = function (G, e, dt) {
+    const k = KIND[e.kind], p = G.p, W = G.W, dx = p.x - e.x, dy = p.y - e.y, dz = p.z - e.z, d = Math.hypot(dx, dz), dist = Math.hypot(d, dy); e.age += dt; e.hurt = Math.max(0, e.hurt - dt); e.cool = Math.max(0, e.cool - dt); e.love = Math.max(0, e.love - dt); if (e.baby > 0) e.baby -= dt;
+    if (e.dead) { e.dead += dt; if (e.dead > .8) { e.gone = true; for (let i = 0; i < 14; i++) G.puff(e.x + (R() - .5) * e.w, e.y + R() * e.h, e.z + (R() - .5) * e.w, 'smoke'); } G.move(e, dt, 0, 0); return; }
+    const alive = p.hp > 0 && !p.free, li = W.light(Math.floor(e.x), Math.floor(e.y + .5), Math.floor(e.z)), sky = (li >> 4) * G.day; let gx = 0, gz = 0, sp = 0; e.think -= dt;
+    const angry = k.foe && alive && dist < 18 && (!k.calm || G.day < .4 || e.mad) && (e.saw = dist < 16 && (e.saw || G.sees(e, p)) || dist < 5);
+    if (angry) {
+      e.yaw += turn(e.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 8);
+      if (k.far) { sp = d > 9 ? k.sp : d < 5 ? -k.sp * .8 : 0; if (d < 15 && e.cool <= 0 && G.sees(e, p)) { e.cool = 2.2; const q = d / 16; G.ents.push({ t: 'arrow', x: e.x, y: e.y + .8, z: e.z, vx: dx / d * 16 + (R() - .5), vy: dy / Math.max(q, .2) * 1 + 6 * q * 1.1 + 1, vz: dz / d * 16 + (R() - .5), w: .2, h: .2, foe: true, dmg: 3, age: 0 }); G.sound('shoot', e); } }
+      else if (e.kind === 'fizz') { if (dist < 2.8) { if (!e.fuse) G.sound('hiss', e); e.fuse += dt; if (e.fuse > 1.5) { e.gone = true; G.boom(e.x, e.y + .5, e.z, 2.8); return; } } else { e.fuse = Math.max(0, e.fuse - dt); sp = k.sp; } }
+      else { sp = k.sp; if (d < e.w / 2 + .85 && Math.abs(dy) < 1.8 && e.cool <= 0) { e.cool = 1; G.harm(k.dmg, e.x, e.z); } }
+      gx = Math.sin(e.yaw) * sp; gz = Math.cos(e.yaw) * sp;
+    } else {
+      e.fuse = Math.max(0, e.fuse - dt); let mate = null; if (e.love > 0) mate = G.ents.find(o => o !== e && o.kind === e.kind && o.love > 0 && Math.hypot(o.x - e.x, o.z - e.z) < 8);
+      const hand = G.hand(); if (mate) { const a = Math.atan2(mate.x - e.x, mate.z - e.z); e.yaw += turn(e.yaw, a) * dt * 6; sp = k.sp; if (Math.hypot(mate.x - e.x, mate.z - e.z) < 1.3) { e.love = mate.love = 0; e.rest = mate.rest = 240; G.ents.push(J.newMob(e.kind, e.x, e.y, e.z, { baby: 600, tame: true })); for (let i = 0; i < 6; i++) G.puff(e.x, e.y + 1, e.z, 'heart'); } }
+      else if (!k.foe && hand && hand.id === k.food && dist < 8 && dist > 2) { e.yaw += turn(e.yaw, Math.atan2(dx, dz)) * dt * 5; sp = k.sp * 1.2; }
+      else if (e.scare > 0) { e.scare -= dt; sp = k.sp * 2; if (e.think <= 0) { e.think = .7; e.aim = R() * 6.28; } e.yaw += turn(e.yaw, e.aim || 0) * dt * 7; }
+      else { if (e.think <= 0) { e.think = 2 + R() * 5; e.go = R() < .5; e.aim = R() * 6.28; if (R() < .15 && dist < 20) G.sound(e.kind, e); } if (e.go) { sp = k.sp * .7; e.yaw += turn(e.yaw, e.aim) * dt * 3; const ax = Math.floor(e.x + Math.sin(e.yaw) * .9), az = Math.floor(e.z + Math.cos(e.yaw) * .9), y = Math.floor(e.y); if (!J.SOLID[W.get(ax, y - 1, az)] && !J.SOLID[W.get(ax, y - 2, az)] && !J.SOLID[W.get(ax, y - 3, az)] && !J.SOLID[W.get(ax, y, az)]) { e.go = false; sp = 0; } } }
+      gx = Math.sin(e.yaw) * sp; gz = Math.cos(e.yaw) * sp;
+    }
+    if (e.rest > 0) e.rest -= dt; const speed = Math.hypot(gx, gz); if (e.hurt < .3) { const f = Math.min(1, dt * (e.ground ? 10 : 3)); e.vx += (gx - e.vx) * f; e.vz += (gz - e.vz) * f; }
+    const here = W.get(Math.floor(e.x), Math.floor(e.y + .4), Math.floor(e.z)), wet = here === K.water; if (wet) e.vy = Math.min(e.vy + 26 * dt, 1.6); if (here === K.lava) G.hitMob(e, 4, 0, 0, true);
+    if (e.kind === 'bobbin' && e.ground && speed > .1) e.vy = 3.6; const hx = e.x, hz = e.z; G.move(e, dt, k.climb && e.block && speed > .2 ? 1 : 0, k.light ? .55 : 1); const done = Math.hypot(e.x - hx, e.z - hz); e.walk += done * 5;
+    if (e.block && speed > .2) { if (k.climb) e.vy = 2.6; else if (e.ground || wet) e.vy = 7.6; }
+    if (e.fell > 3.5 && !k.light) G.hitMob(e, e.fell - 3 | 0, 0, 0, true); e.fell = 0;
+    if (k.sun && sky > 11 && !wet) { if (e.age % .3 < dt) G.puff(e.x, e.y + R() * e.h, e.z, 'smoke'); e.burn = (e.burn || 0) + dt; if (e.burn > 1.2) { e.burn = 0; G.hitMob(e, 3, 0, 0, true); } }
+    if (e.kind === 'bobbin' && !e.baby && R() < dt / 420) { G.drop(e.x, e.y + .3, e.z, K.egg, 1); G.sound('pop', e); } if (e.bare && R() < dt / 90) { const x = Math.floor(e.x), y = Math.floor(e.y - .5), z = Math.floor(e.z); if (W.get(x, y, z) === K.grass) { e.bare = false; W.set(x, y, z, K.dirt); } }
+    if (e.y < -5) e.gone = true; if (dist > 90 && !e.tame || k.foe && dist > 45 && R() < dt / 12) e.gone = true;
+  };
+  const turn = (a, b) => { let d = (b - a) % 6.2832; if (d > 3.1416) d -= 6.2832; if (d < -3.1416) d += 6.2832; return d; };
+  /** New creatures: friendly ones on grass in the light, night ones where it is dark. */
+  J.spawn = function (G) {
+    const p = G.p, W = G.W, near = G.ents.filter(e => e.t === 'mob'), foes = near.filter(e => KIND[e.kind].foe).length, kind = near.length - foes, a = R() * 6.28, r = 22 + R() * 34, x = Math.floor(p.x + Math.cos(a) * r), z = Math.floor(p.z + Math.sin(a) * r); if (!W.loaded(x, z)) return;
+    if (kind < 12 && R() < .25) { for (let y = J.CH - 2; y > 40; y--) { const g = W.get(x, y, z); if (!g || !J.SOLID[g]) continue; if ((g === K.grass || g === K.snowy_grass) && !J.SOLID[W.get(x, y + 1, z)] && W.light(x, y + 1, z) > 140 && G.day > .4) { const k = ['trundle', 'mossback', 'fluff', 'bobbin'][R() * 4 | 0], n = ri(2, 3); for (let i = 0; i < n; i++) G.ents.push(J.newMob(k, x + .5 + R() * 1.5 - .75, y + 1.1, z + .5 + R() * 1.5 - .75)); } break; } }
+    if (p.free || G.calm || foes >= 14) return; const y0 = Math.max(4, Math.floor(p.y) - 24) + (R() * 48 | 0); for (let y = y0; y > y0 - 12 && y > 3; y--) { if (!J.OPAQ[W.get(x, y - 1, z)] || W.get(x, y, z) || W.get(x, y + 1, z)) continue; const l = W.light(x, y, z); if ((l & 15) > 2 || (l >> 4) * G.day > 4) return; const q = R(); G.ents.push(J.newMob(q < .4 ? 'mud' : q < .65 ? 'thorn' : q < .85 ? 'glim' : 'fizz', x + .5, y + .01, z + .5)); return; }
+  };
+
+  /* ---------- looks ---------- */
+  J.drawMob = function (B, e, X, Y, Z, s, l, time) {
+    const m = new Pose().t(e.x - X, e.y - Y, e.z - Z).ry(e.yaw), c = e.hurt > 0 || e.dead ? [1, .45, .45] : e.fuse && Math.sin(e.fuse * 22) > 0 ? [1.7, 1.7, 1.7] : [1, 1, 1], sw = Math.sin(e.walk) * Math.min(1, Math.hypot(e.vx, e.vz) * .5); if (e.dead) m.rz(Math.min(1.5, e.dead * 3)); if (e.baby > 0) m.s(.55);
+    const b = (q, x, y, z, w, h, d, t) => B.box(q, (x - w / 2) / 16, y / 16, (z - d / 2) / 16, (x + w / 2) / 16, (y + h) / 16, (z + d / 2) / 16, t, c, s, l), leg = (x, y, z, w, a, t) => b(m.c().t(x / 16, y / 16, z / 16).rx(a), 0, -y, 0, w, y, w, t), F = (f, t) => [t, t, t, t, f, t];
+    switch (e.kind) {
+      case 'trundle': [-5, 0, 5].forEach((z, i) => { leg(-4, 4, z, 3, i % 2 ? sw : -sw, 'm_trundle'); leg(4, 4, z, 3, i % 2 ? -sw : sw, 'm_trundle'); }); b(m, 0, 3.5, 0, 13, 9, 14, 'm_trundle'); b(m, 0, 12.5, 0, 10, 2, 11, 'm_trundle'); b(m, 0, 5, 8, 8, 8, 3, F('f_trundle', 'm_trundle')); b(m, 0, 8, -8, 3, 3, 3, 'm_trundle'); break;
+      case 'mossback': [[-4, 6], [4, 6], [-4, -6], [4, -6]].forEach(([x, z], i) => leg(x, 8, z, 4, i === 0 || i === 3 ? sw : -sw, 'm_mossback')); b(m, 0, 7, 0, 12, 10, 18, 'm_mossback'); b(m, 0, 17, 0, 13, 3, 16, 'm_moss'); b(m, -2, 20, -3, 4, 2, 5, 'm_moss'); b(m, 0, 9, 11.5, 8, 8, 6, F('f_mossback', 'm_mossback')); break;
+      case 'fluff': [[-3, 5], [3, 5], [-3, -5], [3, -5]].forEach(([x, z], i) => leg(x, 7, z, 3, i === 0 || i === 3 ? sw : -sw, 'm_fluffskin')); if (e.bare) b(m, 0, 6, 0, 8, 7, 13, 'm_fluffskin'); else { b(m, 0, 5.5, 0, 13, 11, 15, 'm_fluff'); b(m, 0, 16.5, -1, 9, 2, 10, 'm_fluff'); } b(m, 0, 10, 10, 7, 7, 6, F('f_fluff', 'm_fluffskin')); b(m.c().t(0, 17 / 16, 10.5 / 16).rx(.35), 0, 0, 0, 2, 7, 2, 'm_horn'); break;
+      case 'bobbin': { const q = e.ground ? 1 : 1.12; m.s(1, q, 1); b(m, -2, 0, 0, 2, 2, 3, 'm_beak'); b(m, 2, 0, 0, 2, 2, 3, 'm_beak'); b(m, 0, 1.5, 0, 8, 8, 8, F('f_bobbin', 'm_bobbin')); b(m, 0, 4, 5, 3, 2, 2, 'm_beak'); b(m.c().t(4 / 16, 6 / 16, 0).rz(e.ground ? 0 : .9), .5, -3, 0, 1, 4, 5, 'm_bobbin'); b(m.c().t(-4 / 16, 6 / 16, 0).rz(e.ground ? 0 : -.9), -.5, -3, 0, 1, 4, 5, 'm_bobbin'); b(m, 0, 9.5, -1, 1, 3, 2, 'm_beak'); break; }
+      case 'mud': { const q = 1 + Math.sin(e.walk * .8) * .06; m.s(1 / q, q, 1 / q); b(m, 0, 0, 0, 13, 5, 12, 'm_mud'); b(m, 0, 5, 0, 11, 8, 10, 'm_mud'); b(m, 0, 13, 0, 9, 9, 9, F('f_mud', 'm_mud')); for (const x of [-7, 7]) b(m.c().t(x / 16, 12 / 16, 0).rx(-1.2 + sw * .3), 0, -9, 0, 3, 10, 3, 'm_mud'); break; }
+      case 'thorn': { [[-3, 2], [3, 2], [0, -3]].forEach(([x, z], i) => leg(x, 4, z, 2, i % 2 ? sw : -sw, 'm_spike')); b(m, 0, 3, 0, 12, 12, 11, F('f_thorn', 'm_thorn')); for (const [x, y, z, w, h, d] of [[-7, 8, 0, 3, 2, 2], [7, 8, 0, 3, 2, 2], [0, 15, 0, 2, 4, 2], [-4, 15, 3, 2, 3, 2], [4, 15, -3, 2, 3, 2], [0, 8, -7, 2, 2, 4], [-7, 12, -3, 3, 2, 2], [7, 12, 3, 3, 2, 2]]) b(m, x, y, z, w, h, d, 'm_spike'); break; }
+      case 'fizz': { const q = 1 + e.fuse * .18; m.s(q); [[-2, 0], [2, 0]].forEach(([x, z], i) => leg(x, 3, z, 3, i ? sw : -sw, 'm_fizz')); b(m, 0, 3, 0, 8, 12, 8, F('f_fizz', 'm_fizz')); b(m, 0, 15, 0, 12, 4, 12, 'm_fizzcap'); b(m, 0, 19, 0, 6, 2, 6, 'm_fizzcap'); break; }
+      case 'glim': { l = 1; m.t(0, .25 + Math.sin(time * 3 + e.walk) * .06, 0); b(m, 0, 0, 0, 8, 8, 8, F('f_glim', 'm_glim')); const a = Math.sin(time * 9) * .5; b(m.c().t(4 / 16, 5 / 16, 0).rz(a), 4, 0, -1, 8, 1, 6, 'm_glim'); b(m.c().t(-4 / 16, 5 / 16, 0).rz(-a), -4, 0, -1, 8, 1, 6, 'm_glim'); [-2, 0, 2].forEach((x, i) => b(m.c().t(x / 16, 0, 0).rx(Math.sin(time * 5 + i) * .3), 0, -5, 0, 1, 5, 1, 'm_glim')); break; }
+    }
+  };
+})(window.JM);

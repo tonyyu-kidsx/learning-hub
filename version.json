@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.10",
-  "released": "2026-12-25T12:06:38+08:00",
-  "notes": "Minecraft for Jacob: the normal Minecraft with its launcher, 1 point = 1 minute",
+  "version": "1.6.11",
+  "released": "2026-12-25T16:07:00+08:00",
+  "notes": "New game: Joshua's Block Planet, with mouse look in the Mac app",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.10/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.11/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "1b1c5114e24f4e84b2c61c2d627c2981d59c8af0017caa73550d14cf20c051fe",
-    "size": 785925,
-    "notes": "Minecraft for Jacob: the normal Minecraft with its launcher, 1 point = 1 minute",
+    "sha256": "72c4bcf3d58916a4ad9d76ad9549aa722a01c4d66972432568a5745db78fad96",
+    "size": 791676,
+    "notes": "New game: Joshua's Block Planet, with mouse look in the Mac app",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.152514",
-    "released": "2026-12-25T15:25:14+08:00",
-    "notes": "Home: finished must-do apps turn green with DONE"
+    "version": "20261225.160700",
+    "released": "2026-12-25T16:07:00+08:00",
+    "notes": "New game: Joshua's Block Planet, with mouse look in the Mac app"
   }
 }

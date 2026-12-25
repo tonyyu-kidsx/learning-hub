@@ -1,0 +1,133 @@
+'use strict';
+/* Joshua's Block Planet — blocks, items, recipes. All code, textures and sounds are our own.
+ * BLOCK NUMBERS ARE SAVED IN WORLDS: never change or reuse an id, only add new ones. */
+window.JM = {};
+(function (J) {
+  const blocks = J.blocks = [], items = J.items = {}, K = J.K = {};
+  const six = t => typeof t === 'string' ? [t, t, t, t, t, t] : t.length === 2 ? [t[1], t[1], t[0], t[0], t[1], t[1]] : t.length === 3 ? [t[2], t[2], t[0], t[1], t[2], t[2]] : t;   // [top+bottom, side] · [top, bottom, side] · all six
+  function B(id, key, name, tex, o) {
+    const b = Object.assign({ id, key, name, hard: 1, tool: null, lvl: 0, solid: true, shape: 'cube', snd: 'stone', light: 0, stack: 64, block: true }, o);
+    if (b.opaque === undefined) b.opaque = b.shape === 'cube'; if (b.op === undefined) b.op = b.opaque ? 15 : 0;
+    b.tex = six(tex); blocks[id] = items[id] = b; K[key] = id;
+  }
+  const st = (hard, lvl) => ({ hard, tool: 'pick', lvl: lvl || 1 }), wd = (hard, x) => Object.assign({ hard, tool: 'axe', snd: 'wood', fuel: 15 }, x), so = (hard, x) => Object.assign({ hard, tool: 'shovel', snd: 'dirt' }, x);
+  const plant = x => Object.assign({ hard: 0, solid: false, shape: 'cross', snd: 'grass', soft: true }, x);
+  B(0, 'air', 'Air', 'stone', { solid: false, opaque: false, shape: 'none' });
+  B(1, 'stone', 'Stone', 'stone', Object.assign(st(1.5), { drop: 'cobble' }));
+  B(2, 'grass', 'Grass Block', ['grass_top', 'dirt', 'dirt'], so(.6, { drop: 'dirt', snd: 'grass', tintTop: true, fringe: 'grass_side' }));
+  B(3, 'dirt', 'Dirt', 'dirt', so(.5));
+  B(4, 'cobble', 'Cobblestone', 'cobble', st(2));
+  B(5, 'oak_planks', 'Amber Planks', 'oak_planks', wd(2)); B(6, 'birch_planks', 'Silver Planks', 'birch_planks', wd(2)); B(7, 'spruce_planks', 'Dusk Planks', 'spruce_planks', wd(2));
+  B(8, 'bedrock', 'Planet Core', 'bedrock', { hard: -1 });
+  B(9, 'sand', 'Sand', 'sand', so(.5, { snd: 'sand', falls: true })); B(10, 'gravel', 'Gravel', 'gravel', so(.6, { snd: 'sand', falls: true }));
+  B(11, 'oak_log', 'Amber Log', ['oak_top', 'oak_log'], wd(2)); B(12, 'birch_log', 'Silver Log', ['birch_top', 'birch_log'], wd(2)); B(13, 'spruce_log', 'Dusk Log', ['spruce_top', 'spruce_log'], wd(2));
+  const lv = { hard: .2, tool: 'shears', snd: 'grass', opaque: false, op: 1, leaves: true, tint: true };
+  B(14, 'oak_leaves', 'Amber Leaves', 'oak_leaves', lv); B(15, 'birch_leaves', 'Silver Leaves', 'birch_leaves', lv); B(16, 'spruce_leaves', 'Dusk Leaves', 'spruce_leaves', lv);
+  B(17, 'glass', 'Glass', 'glass', { hard: .3, opaque: false, self: true, snd: 'glass', drop: null });
+  [['coal', 'Coal', 1, 'coal'], ['iron', 'Iron', 2], ['gold', 'Gold', 3], ['diamond', 'Star Crystal', 3, 'diamond'], ['redstone', 'Ember', 3, 'redstone', 4], ['lapis', 'Moonstone', 2, 'lapis', 5], ['emerald', 'Leafstone', 3, 'emerald']]
+    .forEach(([k, n, l, d, c], i) => B(18 + i, k + '_ore', n + ' Ore', k + '_ore', Object.assign(st(3, l), d ? { drop: d, dropN: c || 1 } : {})));
+  B(25, 'sandstone', 'Sandstone', ['sandstone_top', 'sandstone'], st(.8));
+  [['white', 'White'], ['black', 'Black'], ['red', 'Red'], ['orange', 'Orange'], ['yellow', 'Yellow'], ['green', 'Green'], ['blue', 'Blue'], ['pink', 'Pink']].forEach(([k, n], i) => B(26 + i, k + '_wool', n + ' Wool', k + '_wool', { hard: .8, tool: 'shears', snd: 'cloth', fuel: 5 }));
+  B(34, 'dandelion', 'Dandelion', 'dandelion', plant()); B(35, 'poppy', 'Poppy', 'poppy', plant());
+  B(36, 'tall_grass', 'Grass', 'tall_grass', plant({ tint: true, drop: null, replace: true }));
+  B(37, 'brown_mushroom', 'Brown Mushroom', 'brown_mushroom', plant({ light: 1 })); B(38, 'red_mushroom', 'Red Mushroom', 'red_mushroom', plant());
+  B(39, 'tnt', 'Boom Barrel', ['tnt_top', 'tnt_bottom', 'tnt_side'], { hard: 0, snd: 'grass' });
+  B(40, 'bookshelf', 'Bookshelf', ['oak_planks', 'bookshelf'], wd(1.5, { drop: 'book', dropN: 3 }));
+  B(41, 'obsidian', 'Nightglass', 'obsidian', st(50, 4));
+  B(42, 'torch', 'Torch', 'torch', { hard: 0, solid: false, shape: 'torch', snd: 'wood', light: 14, soft: true });
+  B(43, 'chest', 'Chest', ['chest_top', 'chest_top', 'chest_side', 'chest_side', 'chest_front', 'chest_side'], wd(2.5, { shape: 'chest', face: true }));
+  B(44, 'crafting_table', 'Workbench', ['table_front', 'table_side', 'table_top', 'oak_planks', 'table_front', 'table_side'], wd(2.5));
+  const fu = Object.assign(st(3.5), { face: true });
+  B(45, 'furnace', 'Kiln', ['furnace_side', 'furnace_side', 'furnace_top', 'furnace_top', 'furnace_front', 'furnace_side'], fu);
+  B(46, 'lit_furnace', 'Kiln', ['furnace_side', 'furnace_side', 'furnace_top', 'furnace_top', 'furnace_lit', 'furnace_side'], Object.assign({}, fu, { light: 13, drop: 'furnace', hidden: true }));
+  B(47, 'farmland', 'Farmland', ['farmland', 'dirt', 'dirt'], so(.6, { shape: 'farmland', drop: 'dirt', hidden: true, op: 15 }));
+  B(48, 'wheat_crop', 'Wheat', 'wheat0', plant({ shape: 'crop', hidden: true }));
+  B(49, 'ladder', 'Ladder', 'ladder', wd(.4, { shape: 'ladder', climb: true, solid: true }));
+  B(50, 'oak_door', 'Amber Door', 'door_bottom', wd(3, { shape: 'door', flat: 'door_item' }));
+  const stairs = (id, k, n, t, o) => B(id, k, n, t, Object.assign({}, o, { shape: 'stairs', face: true })), slab = (id, k, n, t, o) => B(id, k, n, t, Object.assign({}, o, { shape: 'slab' }));
+  stairs(51, 'oak_stairs', 'Amber Stairs', 'oak_planks', wd(2)); stairs(52, 'cobble_stairs', 'Cobblestone Stairs', 'cobble', st(2));
+  slab(53, 'oak_slab', 'Amber Slab', 'oak_planks', wd(2)); slab(54, 'cobble_slab', 'Cobblestone Slab', 'cobble', st(2));
+  B(55, 'oak_fence', 'Amber Fence', 'oak_planks', wd(2, { shape: 'fence' }));
+  B(56, 'snow', 'Snow Block', 'snow', so(.2, { snd: 'cloth', drop: 'snowball', dropN: 4 }));
+  B(57, 'snowy_grass', 'Snowy Grass Block', ['snow', 'dirt', 'snowy_side'], so(.6, { drop: 'dirt', snd: 'cloth', hidden: true }));
+  B(58, 'ice', 'Ice', 'ice', { hard: .5, tool: 'pick', opaque: false, op: 2, clear: true, self: true, snd: 'glass', drop: null, slip: true });
+  B(59, 'cactus', 'Cactus', ['cactus_top', 'cactus_side'], { hard: .4, shape: 'cactus', snd: 'cloth' });
+  B(60, 'sugar_cane', 'Sugar Cane', 'sugar_cane', plant({ soft: false }));
+  B(61, 'pumpkin', 'Gourd', ['pumpkin_top', 'pumpkin_side'], wd(1, { fuel: 0 })); B(62, 'jack', 'Glow Gourd', ['pumpkin_side', 'pumpkin_side', 'pumpkin_top', 'pumpkin_top', 'jack_front', 'pumpkin_side'], wd(1, { fuel: 0, light: 15, face: true }));
+  B(63, 'melon', 'Melon', ['melon_top', 'melon_side'], wd(1, { fuel: 0, drop: 'melon_slice', dropN: 5 }));
+  B(64, 'bed', 'Bed', 'bed_top', { hard: .2, shape: 'bed', snd: 'wood', stack: 1, flat: 'bed_item' });
+  B(65, 'water', 'Water', 'water0', { hard: -1, solid: false, opaque: false, op: 2, shape: 'liquid', liquid: true, clear: true, replace: true, hidden: true, drop: null });
+  B(66, 'lava', 'Lava', 'lava0', { hard: -1, solid: false, opaque: false, op: 1, shape: 'liquid', liquid: true, light: 15, replace: true, hidden: true, drop: null });
+  B(67, 'iron_block', 'Block of Iron', 'iron_block', st(5, 2)); B(68, 'gold_block', 'Block of Gold', 'gold_block', st(3, 3)); B(69, 'diamond_block', 'Star Crystal Block', 'diamond_block', st(5, 3)); B(70, 'coal_block', 'Block of Coal', 'coal_block', Object.assign(st(5), { fuel: 800 }));
+  B(71, 'bricks', 'Bricks', 'bricks', st(2)); B(72, 'stone_bricks', 'Stone Bricks', 'stone_bricks', st(1.5));
+  B(73, 'glowstone', 'Sunstone', 'glowstone', { hard: .3, light: 15, snd: 'glass' }); B(74, 'mossy_cobble', 'Mossy Cobblestone', 'mossy_cobble', st(2)); B(75, 'clay', 'Clay', 'clay', so(.6, { drop: 'clay_ball', dropN: 4 }));
+  B(76, 'oak_sapling', 'Amber Sapling', 'oak_sapling', plant({ fuel: 5 })); B(77, 'birch_sapling', 'Silver Sapling', 'birch_sapling', plant({ fuel: 5 })); B(78, 'spruce_sapling', 'Dusk Sapling', 'spruce_sapling', plant({ fuel: 5 }));
+  B(79, 'dead_bush', 'Dead Bush', 'dead_bush', plant({ drop: 'stick', replace: true })); B(80, 'fern', 'Fern', 'fern', plant({ tint: true, drop: null, replace: true }));
+  B(81, 'lapis_block', 'Moonstone Block', 'lapis_block', st(3, 2)); B(82, 'emerald_block', 'Leafstone Block', 'emerald_block', st(5, 3)); B(83, 'redstone_block', 'Ember Block', 'redstone_block', st(5, 1));
+  B(84, 'smooth_stone', 'Smooth Stone', 'smooth_stone', st(2)); B(85, 'cornflower', 'Cornflower', 'cornflower', plant());
+  B(86, 'hay', 'Hay Bale', ['hay_top', 'hay_side'], { hard: .5, tool: 'hoe', snd: 'grass' }); B(87, 'oak_trapdoor', 'Amber Trapdoor', 'trapdoor', wd(3, { shape: 'trapdoor', face: true }));
+  stairs(88, 'brick_stairs', 'Brick Stairs', 'bricks', st(2)); stairs(89, 'stone_brick_stairs', 'Stone Brick Stairs', 'stone_bricks', st(1.5)); slab(90, 'stone_brick_slab', 'Stone Brick Slab', 'stone_bricks', st(1.5)); slab(91, 'brick_slab', 'Brick Slab', 'bricks', st(2));
+  stairs(92, 'birch_stairs', 'Silver Stairs', 'birch_planks', wd(2)); stairs(93, 'spruce_stairs', 'Dusk Stairs', 'spruce_planks', wd(2)); slab(94, 'birch_slab', 'Silver Slab', 'birch_planks', wd(2)); slab(95, 'spruce_slab', 'Dusk Slab', 'spruce_planks', wd(2));
+  B(96, 'lantern', 'Lantern', 'lantern', { hard: 1, tool: 'pick', shape: 'lantern', light: 15 });
+
+  let next = 256;
+  const I = (key, name, o) => { const it = Object.assign({ id: next++, key, name, tex: key, stack: 64 }, o); items[it.id] = it; K[key] = it.id; return it; };
+  I('stick', 'Stick', { fuel: 5 }); I('coal', 'Coal', { fuel: 80 }); I('charcoal', 'Charcoal', { fuel: 80 }); I('iron_ingot', 'Iron Ingot'); I('gold_ingot', 'Gold Ingot'); I('diamond', 'Star Crystal'); I('redstone', 'Ember Dust'); I('lapis', 'Moonstone'); I('emerald', 'Leafstone');
+  I('flint', 'Flint'); I('string', 'String'); I('feather', 'Feather'); I('leather', 'Leather'); I('gunpowder', 'Spark Powder'); I('bone', 'Bone'); I('bone_meal', 'Bone Meal'); I('paper', 'Paper'); I('book', 'Book'); I('brick', 'Brick'); I('clay_ball', 'Clay Ball'); I('sugar', 'Sugar'); I('egg', 'Egg', { stack: 16 }); I('snowball', 'Snowball', { stack: 16 }); I('bowl', 'Bowl', { fuel: 5 });
+  I('seeds', 'Wheat Seeds'); I('wheat', 'Wheat'); I('arrow', 'Arrow');
+  const F = (k, n, food, sat, o) => I(k, n, Object.assign({ food, sat }, o));
+  F('apple', 'Apple', 4, 2.4); F('golden_apple', 'Golden Apple', 4, 9.6, { heal: 8 }); F('bread', 'Bread', 5, 6); F('porkchop', 'Raw Trundle Ham', 3, 1.8); F('cooked_porkchop', 'Roast Trundle Ham', 8, 12.8); F('beef', 'Raw Mossback Steak', 3, 1.8); F('steak', 'Grilled Mossback Steak', 8, 12.8); F('chicken', 'Raw Bobbin Wing', 2, 1.2); F('cooked_chicken', 'Roast Bobbin Wing', 6, 7.2); F('mutton', 'Raw Fluffhorn Chop', 2, 1.2); F('cooked_mutton', 'Roast Fluffhorn Chop', 6, 9.6);
+  F('rotten_flesh', 'Mud Lump', 4, .8); F('melon_slice', 'Melon Slice', 2, 1.2); F('stew', 'Mushroom Stew', 6, 7.2, { stack: 1, back: 'bowl' }); F('pumpkin_pie', 'Gourd Pie', 8, 4.8); F('cookie', 'Cookie', 2, .4);
+  I('bucket', 'Bucket', { stack: 16 }); I('water_bucket', 'Water Bucket', { stack: 1 }); I('lava_bucket', 'Lava Bucket', { stack: 1, fuel: 1000 }); I('milk_bucket', 'Milk Bucket', { stack: 1, drink: true });
+  I('bow', 'Bow', { stack: 1, dur: 384 }); I('shears', 'Shears', { stack: 1, dur: 238, tool: 'shears', speed: 5 }); I('flint_steel', 'Flint and Steel', { stack: 1, dur: 64 });
+  J.MATS = { wood: ['Wooden', '#planks', 1, 2, 59, 0], stone: ['Stone', 'cobble', 2, 4, 131, 1], iron: ['Iron', 'iron_ingot', 3, 6, 250, 2], gold: ['Golden', 'gold_ingot', 1, 12, 32, 0], diamond: ['Star Crystal', 'diamond', 4, 8, 1561, 3] };
+  const recipes = J.recipes = [], R = (out, n, rows, map) => recipes.push({ out: K[out], n, rows: rows.split('/').map(r => [...r].map(c => c === ' ' ? null : map[c])) }), Rs = (out, n, ...list) => recipes.push({ out: K[out], n, list });
+  const TAG = J.TAG = { '#planks': ['oak_planks', 'birch_planks', 'spruce_planks'].map(k => K[k]), '#logs': ['oak_log', 'birch_log', 'spruce_log'].map(k => K[k]), '#coal': [K.coal, K.charcoal], '#wool': [26, 27, 28, 29, 30, 31, 32, 33], '#cobble': [K.cobble, K.mossy_cobble] };
+  J.fits = (id, want) => want == null ? id == null : id != null && (want[0] === '#' ? TAG[want].includes(id) : K[want] === id);
+  J.pickOf = want => want[0] === '#' ? TAG[want] : [K[want]];
+  Rs('oak_planks', 4, 'oak_log'); Rs('birch_planks', 4, 'birch_log'); Rs('spruce_planks', 4, 'spruce_log');
+  const P = '#planks', S = 'stick';
+  R('stick', 4, 'P/P', { P }); R('crafting_table', 1, 'PP/PP', { P }); R('torch', 4, 'C/S', { C: '#coal', S }); R('furnace', 1, 'CCC/C C/CCC', { C: '#cobble' }); R('chest', 1, 'PPP/P P/PPP', { P });
+  for (const [m, [nm, mat, lvl, speed, dur, bonus]] of Object.entries(J.MATS)) {
+    const t = (k, n, rows, o) => { I(m + '_' + k, nm + ' ' + n, Object.assign({ stack: 1, dur, tool: k, speed, lvl, mat: m, dmg: 1 + bonus }, o)); R(m + '_' + k, 1, rows, { M: mat, S }); };
+    t('pick', 'Pickaxe', 'MMM/ S / S ', { dmg: 2 + bonus }); t('axe', 'Axe', 'MM/MS/ S', { dmg: 3 + bonus }); t('shovel', 'Shovel', 'M/S/S', { dmg: 1.5 + bonus }); t('sword', 'Sword', 'M/M/S', { dmg: 4 + bonus }); t('hoe', 'Hoe', 'MM/ S/ S');
+  }
+  [['leather', 'Leather', 'leather', [1, 3, 2, 1], 80], ['iron', 'Iron', 'iron_ingot', [2, 6, 5, 2], 240], ['gold', 'Golden', 'gold_ingot', [2, 5, 3, 1], 112], ['diamond', 'Star Crystal', 'diamond', [3, 8, 6, 3], 528]].forEach(([m, nm, mat, a, dur]) => {
+    [['helmet', 'Helmet', 'MMM/M M'], ['chestplate', 'Chestplate', 'M M/MMM/MMM'], ['leggings', 'Leggings', 'MMM/M M/M M'], ['boots', 'Boots', 'M M/M M']].forEach(([k, n, rows], i) => { I(m + '_' + k, nm + ' ' + n, { stack: 1, dur, armor: a[i], slot: i, mat: m }); R(m + '_' + k, 1, rows, { M: mat }); });
+  });
+  [['oak', 'oak_planks'], ['birch', 'birch_planks'], ['spruce', 'spruce_planks'], ['cobble', 'cobble'], ['brick', 'bricks'], ['stone_brick', 'stone_bricks']].forEach(([k, m]) => { R(k + '_stairs', 4, 'M  /MM /MMM', { M: m }); R(k + '_slab', 6, 'MMM', { M: m }); });
+  R('oak_door', 3, 'PP/PP/PP', { P }); R('oak_trapdoor', 2, 'PPP/PPP', { P }); R('oak_fence', 3, 'PSP/PSP', { P, S }); R('ladder', 3, 'S S/SSS/S S', { S }); R('bed', 1, 'WWW/PPP', { W: '#wool', P });
+  R('bucket', 1, 'I I/ I ', { I: 'iron_ingot' }); R('shears', 1, ' I/I ', { I: 'iron_ingot' }); Rs('flint_steel', 1, 'iron_ingot', 'flint'); R('bow', 1, ' SX/S X/ SX', { S, X: 'string' }); R('arrow', 4, 'F/S/E', { F: 'flint', S, E: 'feather' });
+  R('bread', 1, 'WWW', { W: 'wheat' }); R('sugar', 1, 'C', { C: 'sugar_cane' }); R('paper', 3, 'CCC', { C: 'sugar_cane' }); Rs('book', 1, 'paper', 'paper', 'paper', 'leather'); R('bookshelf', 1, 'PPP/BBB/PPP', { P, B: 'book' }); R('bowl', 4, 'P P/ P ', { P }); Rs('stew', 1, 'brown_mushroom', 'red_mushroom', 'bowl'); Rs('pumpkin_pie', 1, 'pumpkin', 'sugar', 'egg'); Rs('cookie', 8, 'wheat', 'wheat', 'sugar');
+  R('golden_apple', 1, 'GGG/GAG/GGG', { G: 'gold_ingot', A: 'apple' }); R('tnt', 1, 'GSG/SGS/GSG', { G: 'gunpowder', S: 'sand' }); R('sandstone', 1, 'SS/SS', { S: 'sand' }); R('stone_bricks', 4, 'SS/SS', { S: 'stone' }); R('bricks', 1, 'BB/BB', { B: 'brick' }); R('clay', 1, 'CC/CC', { C: 'clay_ball' }); R('snow', 1, 'SS/SS', { S: 'snowball' }); R('white_wool', 1, 'SS/SS', { S: 'string' }); R('jack', 1, 'P/T', { P: 'pumpkin', T: 'torch' }); R('melon', 1, 'MMM/MMM/MMM', { M: 'melon_slice' }); R('hay', 1, 'WWW/WWW/WWW', { W: 'wheat' }); Rs('wheat', 9, 'hay'); Rs('bone_meal', 3, 'bone'); R('lantern', 2, 'III/ITI/III', { I: 'iron_ingot', T: 'torch' });
+  [['red', 'poppy'], ['yellow', 'dandelion'], ['blue', 'cornflower'], ['blue', 'lapis'], ['black', 'coal'], ['green', 'cactus']].forEach(([c, d]) => Rs(c + '_wool', 1, 'white_wool', d)); Rs('orange_wool', 2, 'red_wool', 'yellow_wool'); Rs('pink_wool', 2, 'red_wool', 'white_wool');
+  [['iron_block', 'iron_ingot'], ['gold_block', 'gold_ingot'], ['diamond_block', 'diamond'], ['coal_block', 'coal'], ['lapis_block', 'lapis'], ['emerald_block', 'emerald'], ['redstone_block', 'redstone']].forEach(([b, i]) => { R(b, 1, 'III/III/III', { I: i }); Rs(i, 9, b); });
+  J.smelt = {}; Object.entries({ iron_ore: 'iron_ingot', gold_ore: 'gold_ingot', cobble: 'stone', stone: 'smooth_stone', sand: 'glass', clay_ball: 'brick', porkchop: 'cooked_porkchop', beef: 'steak', chicken: 'cooked_chicken', mutton: 'cooked_mutton', oak_log: 'charcoal', birch_log: 'charcoal', spruce_log: 'charcoal', cactus: 'green_wool' }).forEach(([a, b]) => { if (a !== 'cactus') J.smelt[K[a]] = K[b]; });
+  /** What the crafting grid (w×w array of ids or null) makes. */
+  J.craft = function (g, w) {
+    let x0 = 9, x1 = -1, y0 = 9, y1 = -1; const have = [];
+    g.forEach((id, i) => { if (id == null) return; const x = i % w, y = i / w | 0; have.push(id); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+    if (!have.length) return null;
+    for (const r of recipes) {
+      if (r.list) { if (r.list.length !== have.length) continue; const left = have.slice(); if (r.list.every(q => { const i = left.findIndex(id => J.fits(id, q)); if (i < 0) return false; left.splice(i, 1); return true; })) return r; continue; }
+      const h = r.rows.length, rw = r.rows[0].length; let a0 = 9, a1 = -1; r.rows.forEach(q => q.forEach((c, i) => { if (c) { a0 = Math.min(a0, i); a1 = Math.max(a1, i); } }));
+      if (h !== y1 - y0 + 1 || a1 - a0 !== x1 - x0) continue;
+      for (const flip of [0, 1]) { let ok = true; for (let y = 0; y < h && ok; y++) for (let x = 0; x <= a1 - a0; x++) { const c = r.rows[y][flip ? a1 - x : a0 + x], id = g[(y0 + y) * w + x0 + x]; if (!J.fits(id, c)) { ok = false; break; } } if (ok) return r; }
+      void rw;
+    }
+    return null;
+  };
+  /* ---------- shapes: list of boxes in 1/16 of a block, for drawing, walking and pointing ---------- */
+  const FULL = [[0, 0, 0, 16, 16, 16]], side = (f, t) => [[0, 0, 16 - t, 16, 16, 16], [0, 0, 0, t, 16, 16], [0, 0, 0, 16, 16, t], [16 - t, 0, 0, 16, 16, 16]][f];
+  J.DIR = [[0, 1], [-1, 0], [0, -1], [1, 0]];     // facing 0 south · 1 west · 2 north · 3 east
+  J.boxes = function (id, m, near) {
+    const b = blocks[id]; switch (b.shape) {
+      case 'cube': return FULL; case 'slab': return m & 8 ? [[0, 8, 0, 16, 16, 16]] : [[0, 0, 0, 16, 8, 16]]; case 'chest': return [[1, 0, 1, 15, 14, 15]]; case 'farmland': return [[0, 0, 0, 16, 15, 16]]; case 'cactus': return [[1, 0, 1, 15, 16, 15]];
+      case 'stairs': { const h = side((m & 3) + 2 & 3, 8), up = m & 8; return up ? [[0, 8, 0, 16, 16, 16], [h[0], 0, h[2], h[3], 8, h[5]]] : [[0, 0, 0, 16, 8, 16], [h[0], 8, h[2], h[3], 16, h[5]]]; }
+      case 'ladder': return [side((m & 3) + 2 & 3, 1)]; case 'door': return [side(((m & 3) + 2 + (m & 4 ? 1 : 0)) & 3, 3)]; case 'trapdoor': return m & 4 ? [side((m & 3) + 2 & 3, 3)] : m & 8 ? [[0, 13, 0, 16, 16, 16]] : [[0, 0, 0, 16, 3, 16]];
+      case 'bed': return [[0, 3, 0, 16, 9, 16]]; case 'lantern': return [[5, 0, 5, 11, 8, 11], [7, 8, 7, 9, 10, 9]];
+      case 'torch': { if (!(m & 7)) return [[7, 0, 7, 9, 10, 9]]; const d = J.DIR[(m & 7) - 1]; return [[7 - d[0] * 5, 3, 7 - d[1] * 5, 9 - d[0] * 5, 13, 9 - d[1] * 5]]; }
+      case 'fence': { const o = [[6, 0, 6, 10, 16, 10]]; if (near) J.DIR.forEach(([dx, dz], i) => { if (!near(dx, dz)) return; for (const y of [6, 12]) o.push(i === 0 ? [7, y, 10, 9, y + 3, 16] : i === 2 ? [7, y, 0, 9, y + 3, 6] : i === 1 ? [0, y, 7, 6, y + 3, 9] : [10, y, 7, 16, y + 3, 9]); }); return o; }
+      case 'cross': case 'crop': return [[2, 0, 2, 14, b.shape === 'crop' ? 4 + (m & 7) * 1.5 : 12, 14]]; default: return []; }
+  };
+})(window.JM);
