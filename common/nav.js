@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.120056';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.120638';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -611,7 +611,7 @@
       const s = KX.session(); if (!s || !(window.KX_NATIVE && KX_NATIVE.play)) return;
       if (!(s.kid.apps || []).includes('minecraft')) { if (!KX.isHost()) playPost({ action: 'playOff' }); return; }
       const used = Math.min(7200, Math.max(0, Math.round(owed))), r = used ? await KX.playTime.use(used) : await KX.playTime.get();
-      playPost({ action: 'playState', kid: s.kid.username, secs: r.secs, used });
+      playPost({ action: 'playState', kid: s.kid.username, secs: r.secs, used, edition: s.kid.username === 'jacobgao' ? 'java' : 'edu' });   // 雅格 has the normal Minecraft
       window.dispatchEvent(new CustomEvent('kx:playtime', { detail: r }));
     }).catch(() => { /* offline: the Mac app keeps what is owed and says it again */ });
     return playQ;

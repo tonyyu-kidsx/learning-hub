@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.8",
-  "released": "2026-12-25T11:50:23+08:00",
-  "notes": "Minecraft now opens inside J&J, with the time on top",
+  "version": "1.6.10",
+  "released": "2026-12-25T12:06:38+08:00",
+  "notes": "Minecraft for Jacob: the normal Minecraft with its launcher, 1 point = 1 minute",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.8/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.10/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "ce1a8435898db1c5f7a98e1fdf0979142aee50d839d09d9a6b0af14459259c3a",
-    "size": 771713,
-    "notes": "Minecraft now opens inside J&J, with the time on top",
+    "sha256": "1b1c5114e24f4e84b2c61c2d627c2981d59c8af0017caa73550d14cf20c051fe",
+    "size": 785925,
+    "notes": "Minecraft for Jacob: the normal Minecraft with its launcher, 1 point = 1 minute",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.120056",
-    "released": "2026-12-25T12:00:56+08:00",
-    "notes": "Geometry Dash: UFO, robot, spider, new gates and effects; the J&J bar stays visible"
+    "version": "20261225.120638",
+    "released": "2026-12-25T12:06:38+08:00",
+    "notes": "Minecraft for Jacob: the normal Minecraft with its launcher, 1 point = 1 minute"
   }
 }

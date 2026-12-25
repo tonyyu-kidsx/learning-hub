@@ -1,16 +1,17 @@
 'use strict';
-/* Minecraft Education with points. This page sells the minutes and asks the Mac app to open Minecraft;
+/* Minecraft with points (孔明: Minecraft Education, 雅格: the normal Minecraft). This page sells the minutes and asks the Mac app to open Minecraft;
  * the clock, the warnings and the cover are in the Mac app (mac/playguard.swift). */
 (function () {
   if (!KX.requireApp('minecraft')) return;
-  const $ = s => document.querySelector(s), N = window.KX_NATIVE, can = !!(N && N.play);
+  const $ = s => document.querySelector(s), N = window.KX_NATIVE, java = KX.session().kid.username === 'jacobgao', NAME = java ? 'Minecraft' : 'Minecraft Education', can = !!(N && N.play) && (!java || N.play >= 2);
+  document.title = $('h1').textContent = NAME; if (java) $('#runs').textContent = 'The time only runs while the game is in front. The Minecraft Launcher costs no time.';
   $('#demo').hidden = KX.LIVE;
   let secs = null, points = 0, n = 0, key = '', busy = false, installed = null;
   const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2) + '-x');
   const pl = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
   function paint() {
     $('#time').textContent = secs == null ? '–' : `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; $('#time').classList.toggle('low', secs != null && secs < 60);
-    $('#msg').textContent = !N ? 'Open J&J Learning Space on your Mac to play.' : !can ? 'Please update the Mac app first: tap “Check Mac app update” at the top.' : installed === false ? 'Minecraft Education is not installed on this Mac. Please ask Dad.' : secs === 0 ? 'Unlock some time first.' : '';
+    $('#msg').textContent = !N ? 'Open J&J Learning Space on your Mac to play.' : !can ? 'Please update the Mac app first: tap “Check Mac app update” at the top.' : installed === false ? `${NAME} is not installed on this Mac. Please ask Dad.` : secs === 0 ? 'Unlock some time first.' : '';
     $('#play').disabled = !can || installed === false || !(secs > 0);
     $('#pts').textContent = secs == null ? '' : `You have ${pl(points, 'point')}.`;
     const max = Math.min(120, Math.max(0, points)), box = $('#mins'), list = [10, 20, 30, 60]; if (max > 0 && max < 10) list[0] = max;

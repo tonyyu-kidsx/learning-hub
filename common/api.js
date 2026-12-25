@@ -35,7 +35,7 @@
     { id: 'beatleap', name: 'Geometry Dash', en: 'Jump to the beat', emoji: '🟩', path: 'apps/beatleap/index.html',
       desc: 'Jump, fly and roll to the music. Unlock play time with your points: 1 point = 1 minute', color: '#5a2fd6', only: ['joshuagao', 'jacobgao'] },
     { id: 'minecraft', name: 'Minecraft Education', en: 'Build and explore · on the Mac', emoji: '⛏️', path: 'apps/minecraft/index.html',
-      desc: 'Unlock play time with your points: 1 point = 1 minute. When the time is up, the screen is covered', color: '#3d8b37', only: ['joshuagao'] },
+      desc: 'Unlock play time with your points: 1 point = 1 minute. When the time is up, the screen is covered', color: '#3d8b37', only: ['joshuagao', 'jacobgao'], names: { jacobgao: 'Minecraft' } },
     { id: 'dropkid', name: 'Rainbow Block Drop', en: 'Falling blocks · 3 levels', emoji: '🌈', path: 'apps/blockdrop/index.html?g=kid',
       desc: '3 levels × 3 minutes · beat all 3 for 10 points', color: '#e0457f', only: ['joshuagao'] },
     { id: 'jg2', name: 'Jacob SSP S3-S4 Studies', en: 'Sec 3 & 4 · 5 subjects', emoji: '🎓', path: 'apps/jg2/index.html',
@@ -691,7 +691,7 @@
       buy: async (n, key) => { const s = KX.session(); return call('game_time_buy', { p_token: s.token, p_minutes: n, p_key: key }); },
       use: async n => { const s = KX.session(); return call('game_time_use', { p_token: s.token, p_secs: n }); },
     },
-    /** Minecraft Education: its own bought time, counted by the Mac app (mac/playguard.swift). */
+    /** Minecraft (孔明: Education, 雅格: the normal one): its own bought time, counted by the Mac app (mac/playguard.swift). */
     playTime: {
       get: async () => call('play_time_get', { p_token: KX.session().token, p_app: 'minecraft' }),
       buy: async (n, key) => call('play_time_buy', { p_token: KX.session().token, p_app: 'minecraft', p_minutes: n, p_key: key }),
