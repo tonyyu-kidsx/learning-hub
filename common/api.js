@@ -115,7 +115,7 @@
       '📞 Mummy Videocall/Chat: no points and never a deduction — call or write to Mummy any time.',
       '🌙 爸爸讲故事: a bonus app — each new story +1, all 4 questions right +4. Never a deduction, and not part of the Star Day count.',
       '🎁 Mum and Dad can add reward points or take points away.',
-      '💵 Spend points: 10 points = $1 · 1 point = 2 minutes of screen time.',
+      '💵 Spend points: 10 points = $1 · screen time: 1 point = 1 minute for Jacob and Joshua (from 25 December), 2 minutes for others.',
       '🕛 Every night at 23:59:59 (Singapore time) the day is counted: −3 (Joshua) / −2 (Jacob) for each app under 4 points, Star Day bonus and streak rewards. Your total can go below zero.',
     ],
   };
@@ -143,6 +143,8 @@
       { id: 'cash', label: 'Cash ($1 = 10 points)', unit: '$', per: 10 },
     ],
   };
+  /** What a parent can redeem for this child: Jacob and Joshua pay 1 point for 1 minute of screen time (from 25 Dec 2026), the others 1 point for 2 minutes. */
+  const redeemFor = user => ADJUST.redeem.map(x => x.id === 'screen' && (user === 'jacobgao' || user === 'joshuagao') ? Object.assign({}, x, { label: 'Screen time (1 minute = 1 point)', per: 1 }) : x);
   /** Apps a parent may give this child (some apps are for one child only). */
   const appsFor = username => APPS.filter(a => !a.only || a.only.includes(username))
     .map(a => (a.names && a.names[username]) ? Object.assign({}, a, { name: a.names[username], desc: (a.descs || {})[username] || a.desc, en: (a.ens || {})[username] || a.en }) : a);
@@ -567,7 +569,7 @@
   let flushing = null;
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, JBIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isOptional, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
+    APPS, LIVE, dayKey, ls, redeemFor, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, JBIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isOptional, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },

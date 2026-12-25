@@ -59,6 +59,7 @@
     if (Z(lang)) return h ? `${h} 小时${left ? ` ${left} 分钟` : ''}` : `${left} 分钟`;
     return h ? `${h} h${left ? ` ${left} min` : ''}` : `${left} min`; };
   const when = r => ['bonus', 'penalty', 'streak'].includes(r.kind) || !r.created_at ? Date.parse(r.day + 'T23:59:59+08:00') : Date.parse(r.created_at);
+  const oneMin = r => { const a = Number((r.detail || {}).amount); return a > 0 && Math.ceil(a) === Math.abs(r.points); };   // how this record was charged (older ones: 2 minutes a point)
   const screenMin = x => x.kind === 'redeem' && x.category === 'screen' ? Number((x.detail || {}).amount) || Math.abs(x.points) * 2 : 0;
 
   const CAT_ZH = { exam: '考试成绩好', mustdo: '每日必做清单', competition: '比赛成绩好', selflearn: '主动学习新东西', chores: '做家务',
@@ -90,7 +91,7 @@
       case 'deduct': return [`➖ 扣分：${catLabel('deduct', r.category)}`, r.note || ''];
       case 'redeem':
         if (r.category === 'gametime') return [`🎮 游戏时间：${mins(d.amount || Math.abs(r.points))}`, `1 分 = 1 分钟 · ${appName(d.app || 'beatleap')}`];
-        if (r.category === 'screen') return [`📱 屏幕时间：${mins(d.amount || Math.abs(r.points) * 2)}`, ['2 分钟 = 1 分', r.note].filter(Boolean).join(' · ')];
+        if (r.category === 'screen') return [`📱 屏幕时间：${mins(d.amount || Math.abs(r.points) * 2)}`, [oneMin(r) ? '1 分钟 = 1 分' : '2 分钟 = 1 分', r.note].filter(Boolean).join(' · ')];
         if (r.category === 'cash') return [`💵 现金：${d.amount ? '$' + d.amount : `$${Math.abs(r.points) / 10}`}`, ['10 分 = $1', r.note].filter(Boolean).join(' · ')];
         return [`💵 兑换：${catLabel('redeem', r.category)}`, r.note || ''];
       default: return [r.kind, r.note || ''];
@@ -110,7 +111,7 @@
       case 'redeem':
         if (r.category === 'gametime') return [`🎮 Game time: ${mins(d.amount || Math.abs(r.points))}`, `1 point = 1 minute · ${appName(d.app || 'beatleap')}`];
         if (r.category === 'screen') return [`📱 Screen time used: ${d.amount ? mins(d.amount) : `${Math.abs(r.points) * 2} min`}`,
-          ['2 minutes = 1 point', r.note].filter(Boolean).join(' · ')];
+          [oneMin(r) ? '1 minute = 1 point' : '2 minutes = 1 point', r.note].filter(Boolean).join(' · ')];
         if (r.category === 'cash') return [`💵 Cash: ${d.amount ? '$' + d.amount : `$${Math.abs(r.points) / 10}`}`, ['10 points = $1', r.note].filter(Boolean).join(' · ')];
         return [`💵 Redeemed: ${catLabel('redeem', r.category)}`, r.note || ''];
       default: return [r.kind, r.note || ''];

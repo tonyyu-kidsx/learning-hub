@@ -726,7 +726,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const KL = { redeem: 'Redeem', reward: 'Reward +', deduct: 'Deduct −' };   // Redeem → Screen time preselected (used most)
       // rewards given most often to each child come first; the first one is preselected
       const FIRST = { joshuagao: ['rubik'], jacobgao: ['mumclass', 'cycling'] }[kid.username] || [];
-      const catsFor = k => { const L = KX.ADJUST[k]; if (k !== 'reward') return L; const top = FIRST.map(id => L.find(x => x.id === id)).filter(Boolean); return [...top, ...L.filter(x => !top.includes(x))]; };
+      const RED = KX.redeemFor(kid.username);
+      const catsFor = k => { const L = k === 'redeem' ? RED : KX.ADJUST[k]; if (k !== 'reward') return L; const top = FIRST.map(id => L.find(x => x.id === id)).filter(Boolean); return [...top, ...L.filter(x => !top.includes(x))]; };
       let kind = 'redeem', cat = catsFor('redeem')[0];
       const pointsOf = () => { const v = parseFloat(amt.value); if (!(v > 0)) return 0; return cat.per ? Math.ceil(v * cat.per) : Math.round(v); };
       function paintForm() {
