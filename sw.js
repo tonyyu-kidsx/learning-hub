@@ -3,7 +3,7 @@
  * refreshed in the background for next time. Every release has its own cache name (CACHE below is stamped
  * by mac/release.sh), so a new release starts a clean cache; the Update button also re-downloads everything.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20261225.173847';
+const CACHE = 'jj-shell-20261225.174202';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/config.js', 'common/api.js', 'common/nav.js', 'common/celebrate.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
@@ -30,7 +30,7 @@ const CORE = [
   'apps/bible/', 'apps/bible/bible.js', 'apps/bible/bible.css', 'apps/bible/chapters/index.js',
   'apps/jbible/', 'apps/jbible/jbible.js', 'apps/jbible/jbible.css', 'apps/jbible/stories/index.js',
   'apps/mathmine/', 'apps/mathmine/mathmine.js', 'apps/mathmine/mathmine.css',
-  'icons/joshua-minecraft.svg', 'icons/login-shelf.svg', 'icons/icon-192.png', 'icons/icon-512.png',
+  'icons/joshua-minecraft.svg', 'icons/jacob-ride.svg', 'icons/login-shelf.svg', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
 self.addEventListener('install', e => {

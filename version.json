@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.173847",
-    "released": "2026-12-25T17:38:47+08:00",
-    "notes": "Survival Mode and Creative Mode, new piano music, a safer Update button, the Minecraft app put away for Jacob"
+    "version": "20261225.174202",
+    "released": "2026-12-25T17:42:02+08:00",
+    "notes": "Jacob's game: new bike icon and title page, no old name; time display no longer hidden by the top bar"
   }
 }

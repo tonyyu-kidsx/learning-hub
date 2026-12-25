@@ -16,7 +16,7 @@ window.JM.JAC = typeof KX !== 'undefined' && ((KX.session() || {}).kid || {}).us
   const plant = x => Object.assign({ hard: 0, solid: false, shape: 'cross', snd: 'grass', soft: true }, x);
   B(0, 'air', 'Air', 'stone', { solid: false, opaque: false, shape: 'none' });
   B(1, 'stone', 'Stone', 'stone', Object.assign(st(1.5), { drop: 'cobble' }));
-  B(2, 'grass', 'Grass Block', ['grass_top', 'dirt', 'dirt'], so(.6, { drop: 'dirt', snd: 'grass', tintTop: true, fringe: 'grass_side' }));
+  B(2, 'grass', 'Grass', ['grass_top', 'dirt', 'dirt'], so(.6, { drop: 'dirt', snd: 'grass', tintTop: true, fringe: 'grass_side' }));
   B(3, 'dirt', 'Dirt', 'dirt', so(.5));
   B(4, 'cobble', 'Cobblestone', 'cobble', st(2));
   B(5, 'oak_planks', 'Oak Planks', 'oak_planks', wd(2)); B(6, 'birch_planks', 'Birch Planks', 'birch_planks', wd(2)); B(7, 'spruce_planks', 'Spruce Planks', 'spruce_planks', wd(2));
@@ -50,8 +50,8 @@ window.JM.JAC = typeof KX !== 'undefined' && ((KX.session() || {}).kid || {}).us
   stairs(51, 'oak_stairs', 'Oak Stairs', 'oak_planks', wd(2)); stairs(52, 'cobble_stairs', 'Cobblestone Stairs', 'cobble', st(2));
   slab(53, 'oak_slab', 'Oak Slab', 'oak_planks', wd(2)); slab(54, 'cobble_slab', 'Cobblestone Slab', 'cobble', st(2));
   B(55, 'oak_fence', 'Oak Fence', 'oak_planks', wd(2, { shape: 'fence' }));
-  B(56, 'snow', 'Snow Block', 'snow', so(.2, { snd: 'cloth', drop: 'snowball', dropN: 4 }));
-  B(57, 'snowy_grass', 'Snowy Grass Block', ['snow', 'dirt', 'snowy_side'], so(.6, { drop: 'dirt', snd: 'cloth', hidden: true }));
+  B(56, 'snow', 'Snow', 'snow', so(.2, { snd: 'cloth', drop: 'snowball', dropN: 4 }));
+  B(57, 'snowy_grass', 'Snowy Grass', ['snow', 'dirt', 'snowy_side'], so(.6, { drop: 'dirt', snd: 'cloth', hidden: true }));
   B(58, 'ice', 'Ice', 'ice', { hard: .5, tool: 'pick', opaque: false, op: 2, clear: true, self: true, snd: 'glass', drop: null, slip: true });
   B(59, 'cactus', 'Cactus', ['cactus_top', 'cactus_side'], { hard: .4, shape: 'cactus', snd: 'cloth' });
   B(60, 'sugar_cane', 'Sugar Cane', 'sugar_cane', plant({ soft: false }));
@@ -60,12 +60,12 @@ window.JM.JAC = typeof KX !== 'undefined' && ((KX.session() || {}).kid || {}).us
   B(64, 'bed', 'Bed', 'bed_top', { hard: .2, shape: 'bed', snd: 'wood', stack: 1, flat: 'bed_item' });
   B(65, 'water', 'Water', 'water0', { hard: -1, solid: false, opaque: false, op: 2, shape: 'liquid', liquid: true, clear: true, replace: true, hidden: true, drop: null });
   B(66, 'lava', 'Lava', 'lava0', { hard: -1, solid: false, opaque: false, op: 1, shape: 'liquid', liquid: true, light: 15, replace: true, hidden: true, drop: null });
-  B(67, 'iron_block', 'Block of Iron', 'iron_block', st(5, 2)); B(68, 'gold_block', 'Block of Gold', 'gold_block', st(3, 3)); B(69, 'diamond_block', 'Diamond Block', 'diamond_block', st(5, 3)); B(70, 'coal_block', 'Block of Coal', 'coal_block', Object.assign(st(5), { fuel: 800 }));
+  B(67, 'iron_block', 'Solid Iron', 'iron_block', st(5, 2)); B(68, 'gold_block', 'Solid Gold', 'gold_block', st(3, 3)); B(69, 'diamond_block', 'Solid Diamond', 'diamond_block', st(5, 3)); B(70, 'coal_block', 'Solid Coal', 'coal_block', Object.assign(st(5), { fuel: 800 }));
   B(71, 'bricks', 'Bricks', 'bricks', st(2)); B(72, 'stone_bricks', 'Stone Bricks', 'stone_bricks', st(1.5));
   B(73, 'glowstone', 'Sunstone', 'glowstone', { hard: .3, light: 15, snd: 'glass' }); B(74, 'mossy_cobble', 'Mossy Cobblestone', 'mossy_cobble', st(2)); B(75, 'clay', 'Clay', 'clay', so(.6, { drop: 'clay_ball', dropN: 4 }));
   B(76, 'oak_sapling', 'Oak Sapling', 'oak_sapling', plant({ fuel: 5 })); B(77, 'birch_sapling', 'Birch Sapling', 'birch_sapling', plant({ fuel: 5 })); B(78, 'spruce_sapling', 'Spruce Sapling', 'spruce_sapling', plant({ fuel: 5 }));
   B(79, 'dead_bush', 'Dead Bush', 'dead_bush', plant({ drop: 'stick', replace: true })); B(80, 'fern', 'Fern', 'fern', plant({ tint: true, drop: null, replace: true }));
-  B(81, 'lapis_block', 'Lapis Block', 'lapis_block', st(3, 2)); B(82, 'emerald_block', 'Emerald Block', 'emerald_block', st(5, 3)); B(83, 'redstone_block', 'Ember Block', 'redstone_block', st(5, 1));
+  B(81, 'lapis_block', 'Solid Lapis', 'lapis_block', st(3, 2)); B(82, 'emerald_block', 'Solid Emerald', 'emerald_block', st(5, 3)); B(83, 'redstone_block', 'Solid Ember', 'redstone_block', st(5, 1));
   B(84, 'smooth_stone', 'Smooth Stone', 'smooth_stone', st(2)); B(85, 'cornflower', 'Cornflower', 'cornflower', plant());
   B(86, 'hay', 'Hay Bale', ['hay_top', 'hay_side'], { hard: .5, tool: 'hoe', snd: 'grass' }); B(87, 'oak_trapdoor', 'Oak Trapdoor', 'trapdoor', wd(3, { shape: 'trapdoor', face: true }));
   stairs(88, 'brick_stairs', 'Brick Stairs', 'bricks', st(2)); stairs(89, 'stone_brick_stairs', 'Stone Brick Stairs', 'stone_bricks', st(1.5)); slab(90, 'stone_brick_slab', 'Stone Brick Slab', 'stone_bricks', st(1.5)); slab(91, 'brick_slab', 'Brick Slab', 'bricks', st(2));

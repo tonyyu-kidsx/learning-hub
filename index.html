@@ -370,7 +370,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
   /* ---------- 雅格: Trainer HQ (original creature-trainer style; no third-party characters or logos) ---------- */
   const TYPES = {   // each app gets an elemental "type" for its card colour and badge
     jwrite: ['🖋️', 'INK', '#8fb8ff'], rbteen: ['⚡', 'ELECTRIC', '#ffd23f'], jcomp: ['🔮', 'PSYCHIC', '#c77dff'], bible: ['✨', 'LIGHT', '#ffb547'],
-    blockplanet: ['🪐', 'PLANET', '#58e0a4'], minecraft: ['⛏️', 'BUILD', '#7ddc55'], beatleap: ['🎵', 'SOUND', '#ff5fd2'], gridteen: ['❄️', 'ICE', '#5ee7ff'], jg2: ['🛡️', 'STEEL', '#9fb4d9'], journal: ['🌿', 'NATURE', '#5dffa8'], focus: ['🎯', 'FOCUS', '#ff3d7f'],
+    blockplanet: ['🚲', 'RIDE', '#36b6ff'], minecraft: ['⛏️', 'BUILD', '#7ddc55'], beatleap: ['🎵', 'SOUND', '#ff5fd2'], gridteen: ['❄️', 'ICE', '#5ee7ff'], jg2: ['🛡️', 'STEEL', '#9fb4d9'], journal: ['🌿', 'NATURE', '#5dffa8'], focus: ['🎯', 'FOCUS', '#ff3d7f'],
   };
   const typeOf = id => TYPES[id] || ['💠', 'ENERGY', '#00d1ff'];
   // Original trainer emblem: a hexagonal badge with an inner energy core.
@@ -421,7 +421,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const b = mk('button', 'tile'); b.type = 'button'; b.style.setProperty('--ty', col);
       b.setAttribute('aria-label', `${a.name} — ${type.toLowerCase()} mission, ${pts} of ${mx} XP today${done ? ', done' : ''}`);
       const top = mk('div', 'ttop'); const ty = mk('span', 'ttype'); ty.append(icon, ' ', type); top.append(ty, mk('span', 'tno', `#${String(i + 1).padStart(3, '0')}`));
-      const orb = mk('div', 'torb'); orb.innerHTML = orbSvg(col); orb.appendChild(mk('span', 'ic', a.emoji));
+      const orb = mk('div', 'torb'); orb.innerHTML = orbSvg(col); if (a.icon) { const im = mk('img'); im.src = a.icon; im.alt = ''; im.style.cssText = 'position:absolute;inset:0;margin:auto;width:62%;height:62%;border-radius:10px'; orb.appendChild(im); } else orb.appendChild(mk('span', 'ic', a.emoji));
       const txt = mk('div', 'ttxt'); txt.append(mk('span', 'n', a.name), mk('span', 'en', a.en), mk('span', 'd', a.desc));
       const hp = mk('div', 'thp' + (done ? ' done' : '')); const ht = mk('div', 'thp-top'); ht.append(mk('span', '', 'XP TODAY'), mk('b', '', `${pts} / ${mx}`));
       const hb = mk('div', 'thp-bar'); const hi = mk('i'); hi.style.width = '0%'; hb.appendChild(hi); hp.append(ht, hb);

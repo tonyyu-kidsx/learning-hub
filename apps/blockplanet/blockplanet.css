@@ -100,3 +100,5 @@ body{background:#8fc7ee;font-family:"Avenir Next",ui-rounded,system-ui,sans-seri
 .pick i,.row i{display:block;width:60px;height:60px;margin:auto;background:center/contain no-repeat;image-rendering:pixelated}.pick{min-height:64px;font-size:22px}.pick.ok{outline:4px solid #58e07a}.pick.bad{opacity:.4}
 .row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}.row:empty,.say.big:empty{display:none}.row i{margin:0;width:48px;height:48px}.row b{font-size:32px}.say.big{font-size:28px;text-align:center}.four.long{grid-template-columns:1fr}.four.long button{padding:10px 14px}.verse{font-size:24px;line-height:1.45}
 @media(max-width:860px){#ride{top:96px;font-size:17px;padding:5px 10px}}
+
+.ownicon{width:min(230px,34vh);height:auto;image-rendering:pixelated;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
