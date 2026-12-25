@@ -155,10 +155,10 @@ function renderHome() {
   const cp = $('#countPick'); cp.innerHTML = '';
   COUNT_OPTIONS.forEach(n => {
     const b = el('button', 'btn small' + (n === COUNT ? ' green' : ''), `${n} 题`); b.type = 'button';
-    b.setAttribute('aria-pressed', String(n === COUNT)); b.onclick = () => pickCount(n); cp.appendChild(b);
+    b.setAttribute('aria-pressed', String(n === COUNT)); b.onclick = () => pickCount(n); if (runNow()) { b.disabled = true; b.title = '先把这一轮做完'; } cp.appendChild(b);
   });
-  const run = runFor(todaySet());
-  $('#startBtn').textContent = run ? `▶ 接着做(第 ${run.n + 1} / ${COUNT} 题)` : rounds.length ? '▶ 再练一次(还能得积分!)' : `▶ 开始今天的 ${COUNT} 题`;
+  const run = runNow(), ds = run && run.day !== today() ? '上次没做完的,' : '';
+  $('#startBtn').textContent = run ? (run.n >= run.words.length ? '▶ 看成绩 ★' : `▶ ${ds}接着做(第 ${run.n + 1} / ${run.words.length} 题)`) : rounds.length ? '▶ 再练一次(还能得积分!)' : `▶ 开始今天的 ${COUNT} 题`;
   const wk = $('#week'); wk.innerHTML = '';
   for (let n = 6; n >= 0; n--) {
     const d = new Date(); d.setDate(d.getDate() - n);
@@ -188,22 +188,39 @@ let st = null;           // 当前一轮
 let sel = null;          // 选中的字母 {syl, idx}
 let gems = 0;
 
-let runT = 0;
-function keepRun(done) {      // the round so far, here and on the server
-  S.run = done ? null : { day: today(), n: st.results.length, results: st.results, answers: st.answers, words: st.words.map(w => w.hanzi), at: Date.now() };
+/* The round so far is a draft: saved after every answer and while typing, on this computer and on the server, so leaving,
+ * an update, another computer or the next day never loses it. It keeps its own words, and is over only after 看成绩. */
+let runT = 0, runReady = null;
+const pushRun = () => { clearTimeout(runT); runT = 0; if (KX.quizProgressSave) KX.quizProgressSave('pinyin', 'run', S.run || { day: today(), none: true, at: S.runAt || Date.now() }).catch(() => {}); };
+function keepRun(done, typing) {
+  S.runAt = Date.now();
+  S.run = done ? null : { id: st.id, day: st.day, n: st.results.length, results: st.results, answers: st.answers, words: st.words.map(w => w.hanzi), typing: st.grades ? [] : st.inputs.slice(), at: S.runAt };
   save(); clearTimeout(runT);
-  if (KX.quizProgressSave) runT = setTimeout(() => KX.quizProgressSave('pinyin', 'run', S.run || { day: today(), none: true, at: Date.now() }).catch(() => {}), 800);
+  if (typing) runT = setTimeout(pushRun, 1200); else pushRun();
 }
-const runFor = words => { const r = S.run; return r && r.day === today() && r.n > 0 && r.n < words.length && r.words && r.words.join() === words.map(w => w.hanzi).join() ? r : null; };
-function startRound() {
-  const words = todaySet(), r = runFor(words);
-  st = { words, i: r ? r.n : 0, inputs: [], grades: null, results: r ? r.results.slice() : [], answers: r ? r.answers.slice() : [] };
+const runNow = () => { const r = S.run; return r && r.words && r.words.length && r.words.every(h => BY[h]) && (r.n > 0 || (r.typing || []).some(Boolean)) ? r : null; };
+/** The draft on the server, when it is newer than the one here (another computer / the other app). */
+function syncRun() {
+  if (!KX.quizProgress) return Promise.resolve();
+  return KX.quizProgress('pinyin', 'run').then(d => {
+    const mine = Math.max(S.runAt || 0, (S.run && S.run.at) || 0), theirs = (d && d.at) || 0;
+    if (theirs > mine) { S.run = d.none ? null : d; S.runAt = theirs; save(); if (!$('#home').hidden) renderHome(); }
+    else if (mine > theirs) pushRun();      // the last answers did not reach the server (offline, or closed at once)
+  }).catch(() => {});
+}
+async function startRound() {
+  const b = $('#startBtn');
+  if (b.disabled) return;
+  if (runReady) { b.disabled = true; await Promise.race([runReady, new Promise(ok => setTimeout(ok, 4000))]); b.disabled = false; }   // a draft from another computer first
+  const r = runNow(), words = r ? r.words.map(h => BY[h]) : todaySet();
+  st = { id: (r && (r.id || 'r' + r.at)) || 'r' + Date.now(), day: r ? r.day : today(), words, i: r ? r.n : 0, inputs: [], grades: null, results: r ? r.results.slice() : [], answers: r ? r.answers.slice() : [] };
   gems = 0; $('#gemN').textContent = '0';
+  if (st.i >= words.length) return finish();      // every question was answered, only the score was left
   show('practice');
-  loadQuestion();
+  loadQuestion(r && r.typing);
 }
 
-function loadQuestion() {
+function loadQuestion(typed) {
   const w = st.words[st.i];
   st.inputs = w.syls.map(() => ''); st.grades = null; sel = null;
   $('#qNo').textContent = `第 ${st.i + 1} / ${st.words.length} 题` + (NEW_TODAY && w.hanzi === NEW_TODAY[0] ? ' · 🌟 今日生词' : '');
@@ -227,6 +244,7 @@ function loadQuestion() {
   });
   setFeedback('1. 打拼音字母(v = ü)   2. 点蓝色的字母   3. 选 1–4 声   4. 回车检查', 'tip');
   $('#tags').textContent = '';
+  if (typed && typed.length === w.syls.length) typed.forEach((t, i) => { if (t) { st.inputs[i] = t; $('#in' + i).value = t; renderTiles(i); } });     // what was typed before leaving
   renderPicker(); renderAction();
   setTimeout(() => $('#in0') && $('#in0').focus(), 60);
 }
@@ -235,7 +253,7 @@ function onType(i) {
   if (st.grades) return;
   const inp = $('#in' + i); const t = P.clean(inp.value);
   if (t !== inp.value) inp.value = t;
-  st.inputs[i] = t;
+  st.inputs[i] = t; keepRun(false, true);
   if (sel && sel.syl === i && sel.idx >= [...t].length) sel = null;
   renderTiles(i); renderPicker();
   if (/还有空格/.test($('#fb').textContent)) setFeedback('', 'tip');
@@ -276,7 +294,7 @@ function setTone(t) {
   const L = [...st.inputs[i]].map(c => P.base(c) || c);
   if (!P.isVowel(L[sel.idx])) return;
   if (t) L[sel.idx] = P.toned(L[sel.idx], t);
-  st.inputs[i] = L.join(''); $('#in' + i).value = st.inputs[i];
+  st.inputs[i] = L.join(''); $('#in' + i).value = st.inputs[i]; keepRun(false, true);
   Blocks.sound('tink');
   renderTiles(i); renderPicker();
   $('#in' + i).focus();
@@ -420,7 +438,7 @@ async function finish() {
   $('#rDouble').textContent = doubled ? '达到 95%,星星翻倍!' : '达到 95% 星星就能翻倍哦';
   $('#rPoints').textContent = `+${correct}`;
   const up = $('#rUpload'); up.textContent = '正在上传积分… Saving points…';
-  KX.submit('pinyin', { points: correct, correct, total, detail: { percent, wrong: wrong.map(x => x.w.hanzi) } })
+  KX.submit('pinyin', { once: st.id, points: correct, correct, total, detail: { percent, wrong: wrong.map(x => x.w.hanzi) } })
     .then(ok => { up.textContent = ok ? '✔ 积分已记录,爸爸妈妈能看到啦 · Points saved' : '离线中,联网后会自动上传 · Will upload when online'; });
 
   const wl = $('#wrongList'); wl.innerHTML = '';
@@ -460,11 +478,11 @@ if (session) {
   $('#demo').hidden = KX.LIVE;
   // shared top bar: confirm before leaving in the middle of a round
   if (window.KXNav) KXNav.guard = () => true;     // a round in progress is saved: coming back carries on
-  if (KX.quizProgress) KX.quizProgress('pinyin', 'run').then(d => {   // further on with another computer / the other app?
-    if (d && d.day === today() && (d.at || 0) > ((S.run && S.run.at) || 0)) { S.run = d.none ? null : d; save(); if (!$('#home').hidden) renderHome(); }
-  }).catch(() => {});
+  runReady = syncRun();
+  addEventListener('pagehide', () => { if (runT) pushRun(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (runT) pushRun(); } else if ($('#practice').hidden) runReady = syncRun(); });
   $('#startBtn').onclick = startRound;
-  $('#quitBtn').onclick = () => { if (confirm('现在退出,这一轮不会记分哦。确定退出吗?')) renderHome(); };
+  $('#quitBtn').onclick = () => { if (runT) pushRun(); renderHome(); toast('✔ 已保存,下次接着做'); };
   if (!PSET.picture) document.querySelector('.piccol').hidden = true;
   if (!PSET.sound) document.querySelector('.speak').hidden = true;
   $('#sayBtn').onclick = () => say(st.words[st.i]);
