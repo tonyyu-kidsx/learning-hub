@@ -21,6 +21,7 @@
     <h1 class="logo" aria-label="Geometry Dash"><span>GEOMETRY</span><span>DASH</span></h1>
     <div class="wallet"><div class="clockchip"><small>Play time left</small><b id="wTime">–</b></div><button class="b gold" id="unlockBtn">+ Unlock time</button></div>
   </header>
+  <div class="worlds" id="worlds" hidden></div>
   <div class="row" id="cards"></div>
   <div class="dots" id="dots"></div>
   <div class="foot">
@@ -43,6 +44,7 @@
 <script src="sim.js"></script>
 <script src="levels.js"></script>
 <script src="draw.js"></script>
+<script>if (((KX.session() || {}).kid || {}).username === 'jacobgao') document.write('<script src="master.js"><\/script>');</script>
 <script src="beatleap.js"></script>
 </body>
 </html>

@@ -1,20 +1,22 @@
 'use strict';
 /* Geometry Dash — a rhythm jumping game for 雅格 and 孔明: 5 original levels, each with its own music.
+ * 雅格 has the master set instead (master.js): the five levels 28% faster and hundreds more, each harder than the one before; ids from 101. 
  * Playing time is unlocked with the child's own points: 1 point = 1 minute (server: game_time_*). Only time inside a running level counts;
  * menus and pauses are free. Never a deduction, no points to win. Progress: this device + quiz_progress (app 'beatleap', lesson 'save').
  * Tests, demo mode only: ?robot plays by itself, ?mute makes no sound. */
 (function () {
   const APP = 'beatleap', HUB = KX.requireApp(APP); if (!HUB) return;
   const $ = s => document.querySelector(s), mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  const S = BLSim, LV = BLLevels, D = BLDraw, Q = new URLSearchParams(location.search), TEST = !KX.LIVE, ROBOT = TEST && Q.has('robot'), MUTE = TEST && Q.has('mute');
+  const S = BLSim, MASTER = !!window.BLMaster, LV = MASTER ? BLMaster : BLLevels, WORLD = 25, D = BLDraw, Q = new URLSearchParams(location.search), TEST = !KX.LIVE, ROBOT = TEST && Q.has('robot'), MUTE = TEST && Q.has('mute');
   $('#demo').hidden = KX.LIVE;
 
   /* ---------- progress ---------- */
   const KEY = KX.key(APP + '-v1'), blank = () => ({ best: {}, prac: {}, stars: {}, att: {}, kit: { i: 0, a: 0, b: 1 }, vol: { m: .8, s: .7 }, sel: 1, at: 0 });
   const P = Object.assign(blank(), KX.ls.get(KEY, {})); let saveT = 0;
-  const bits = n => (n & 1) + (n >> 1 & 1) + (n >> 2 & 1), allStars = () => LV.reduce((t, l) => t + bits(P.stars[l.id] || 0), 0), cleared = id => (P.best[id] || 0) >= 100;
+  const bits = n => (n & 1) + (n >> 1 & 1) + (n >> 2 & 1), num = L => L.no || L.id, idx = id => Math.max(0, LV.findIndex(l => l.id === id)), allStars = () => Object.values(P.stars).reduce((t, n) => t + bits(n || 0), 0), cleared = id => (P.best[id] || 0) >= 100;
+  if (!LV.some(l => l.id === P.sel)) P.sel = (LV.find(l => !cleared(l.id)) || LV[0]).id;
   function save(now) { P.at = Date.now(); KX.ls.set(KEY, P); clearTimeout(saveT); saveT = setTimeout(() => KX.quizProgressSave(APP, 'save', P).catch(() => { /* next time */ }), now ? 0 : 4000); }
-  async function sync() { try { const o = await KX.quizProgress(APP, 'save'); if (!o || !o.best) return; LV.forEach(({ id }) => { ['best', 'prac', 'att'].forEach(k => { P[k][id] = Math.max(P[k][id] || 0, (o[k] || {})[id] || 0); }); P.stars[id] = (P.stars[id] || 0) | ((o.stars || {})[id] || 0); }); if ((o.at || 0) > (P.at || 0)) { P.kit = o.kit || P.kit; P.sel = o.sel || P.sel; } KX.ls.set(KEY, P); if (!run) menu(); } catch (e) { /* offline: this device's progress */ } }
+  async function sync() { try { const o = await KX.quizProgress(APP, 'save'); if (!o || !o.best) return; [...new Set(['best', 'prac', 'att', 'stars'].flatMap(k => Object.keys(o[k] || {})))].forEach(id => { ['best', 'prac', 'att'].forEach(k => { P[k][id] = Math.max(P[k][id] || 0, (o[k] || {})[id] || 0); }); P.stars[id] = (P.stars[id] || 0) | ((o.stars || {})[id] || 0); }); if ((o.at || 0) > (P.at || 0)) { P.kit = o.kit || P.kit; if (LV.some(l => l.id === o.sel)) P.sel = o.sel; } KX.ls.set(KEY, P); if (!run) { world = null; menu(); } } catch (e) { /* offline: this device's progress */ } }
 
   /* ---------- playing time ---------- */
   const OWE = KX.key(APP + '-owe'); let secs = null, points = 0, owe = Number(KX.ls.get(OWE, 0)) || 0, sending = null;
@@ -30,7 +32,7 @@
   let ctx = null, mBus, sBus, src = null; const bufs = {};
   function audio() { if (MUTE || ctx) return ctx; try { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); mBus = ctx.createGain(); sBus = ctx.createGain(); mBus.connect(ctx.destination); sBus.connect(ctx.destination); vol(); } catch (e) { ctx = null; } return ctx; }
   const vol = () => { if (ctx) { mBus.gain.value = P.vol.m ** 1.6; sBus.gain.value = P.vol.s ** 1.6; } };
-  function song(id) { if (MUTE || !audio()) return Promise.resolve(null); return bufs[id] = bufs[id] || fetch(`music/${id}.m4a`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(a => new Promise((y, n) => ctx.decodeAudioData(a, y, n))).then(b => { const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .02) i++; return { b, lead: i < 22050 ? i / b.sampleRate : 0 }; }).catch(() => { delete bufs[id]; return null; }); }
+  function song(id) { if (MASTER) Object.keys(bufs).forEach(k => { if (k !== String(id)) delete bufs[k]; }); if (MUTE || !audio()) return Promise.resolve(null); return bufs[id] = bufs[id] || fetch(`music/${id}.m4a`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(a => new Promise((y, n) => ctx.decodeAudioData(a, y, n))).then(b => { const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .02) i++; return { b, lead: i < 22050 ? i / b.sampleRate : 0 }; }).catch(() => { delete bufs[id]; return null; }); }
   const stopSong = () => { if (src) { try { src.stop(); } catch (e) { /* not started */ } src.disconnect(); src = null; } };
   function tone(f, t, d, type, g, to) { const o = ctx.createOscillator(), a = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(a).connect(sBus); o.start(t); o.stop(t + d); }
   function noise(t, d, g, cut) { const b = ctx.createBuffer(1, ctx.sampleRate * d, ctx.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length) ** 2; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), a = ctx.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.setValueAtTime(cut, t); f.frequency.exponentialRampToValueAtTime(200, t + d); a.gain.value = g; s.connect(f).connect(a).connect(sBus); s.start(t); }
@@ -39,11 +41,12 @@
   /* ---------- a run ---------- */
   let run = null, view = null, hold = false; const holds = new Set();
   async function begin(L, practice) {
+    if (L.make) L = L.make();
     if (secs == null) { await loadTime(); if (secs == null) return note('No connection', 'The game needs the internet to check your play time. Please try again.'); }
     if (left() < 1) return shop(() => begin(L, practice), 'Unlock some play time first');
     audio(); if (ctx) ctx.resume(); P.sel = L.id; closePanel(); $('#menu').hidden = true; $('#game').hidden = false; document.body.style.overflow = 'hidden'; view = view || D.View($('#view'));
     run = { L, practice, state: 'load', cps: [], tries: 0, jumps: 0, sec: 0, s: S.start(L), t: 0, y: 0, buf: null }; $('#pracBar').hidden = !practice; hold = false; holds.clear(); toast('Loading…');
-    const r = run; r.buf = await song(L.id); if (run !== r) return; if (!r.buf && !MUTE && navigator.onLine === false) toast('No music: offline'); spawn(); kick();
+    const r = run; r.buf = await song(L.song || L.id); if (run !== r) return; if (!r.buf && !MUTE && navigator.onLine === false) toast('No music: offline'); spawn(); kick();
   }
   function playFrom(t) {   // music and clock start together
     stopSong(); run.clock = performance.now() / 1000 - t; run.est = t; run.at = null;
@@ -67,7 +70,7 @@
     const L = run.L, first = !run.practice && !cleared(L.id); run.state = 'won'; run.winT = 0; sfx('won'); view.flash(.4);
     if (run.practice) P.prac[L.id] = 100; else { P.best[L.id] = 100; P.stars[L.id] = (P.stars[L.id] || 0) | run.s.coins; }
     if (!ROBOT) save(true); pay();
-    if (first && !ROBOT) KX.submit(APP, { once: `clear:${L.id}`, points: 0, correct: bits(run.s.coins), total: 3, detail: { game: 'Geometry Dash', summary: `Cleared level ${L.id}: ${L.name} · ${P.att[L.id]} ${P.att[L.id] === 1 ? 'try' : 'tries'}` } });
+    if (first && !ROBOT) KX.submit(APP, { once: `clear:${L.id}`, points: 0, correct: bits(run.s.coins), total: 3, detail: { game: 'Geometry Dash', summary: `Cleared level ${num(L)}: ${L.name} · ${P.att[L.id]} ${P.att[L.id] === 1 ? 'try' : 'tries'}` } });
   }
   /** A fair place to start again: at least 3.4 blocks (a third of a second or more) before anything must be pressed. */
   function fair(s) { if ((s.mode === 'cube' || s.mode === 'ball') && !s.ground) return false; const q = S.clone(s), b = S.bot(run.L), fly = s.mode === 'ship' || s.mode === 'wave'; q.buf = false; for (let i = 0; i < 3.4 / S.DS; i++) { S.step(run.L, q, fly ? b(q) : false); if (q.dead) return false; } return true; }
@@ -99,7 +102,7 @@
   function finish() {
     const L = run.L, n = bits(run.s.coins), nx = LV.find(l => l.id === L.id + 1), pr = run.practice; $('#hBar').style.width = 'calc(100% - 4px)'; $('#hPct').textContent = '100%';
     panel(`<h2>${pr ? 'Practice complete!' : 'Level complete!'}</h2><p>${L.name}</p>${pr ? '<p>Now try it in one go, without checkpoints.</p>' : `<p class="big" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<span style="color:${i < n ? '#ffd84d' : 'rgba(255,255,255,.2)'}">★</span>`).join('')}</p>`}<div class="stats"><div><b>${pr ? run.tries : P.att[L.id]}</b><span>attempts</span></div><div><b>${run.jumps}</b><span>jumps</span></div><div><b>${mmss(run.sec)}</b><span>played</span></div></div>`,
-      [pr ? ['▶ Play it for real', 'green', () => begin(L, false)] : nx ? ['▶ ' + nx.name, 'green', () => begin(nx, false)] : ['↺ Again', 'green', () => begin(L, false)], !pr && nx ? ['↺ Again', 'blue', () => begin(L, false)] : null, ['Levels', 'dark', leave]].filter(Boolean));
+      [pr ? ['▶ Play it for real', 'green', () => begin(L, false)] : nx ? [MASTER ? `▶ Level ${num(nx)}` : '▶ ' + nx.name, 'green', () => begin(nx, false)] : ['↺ Again', 'green', () => begin(L, false)], !pr && nx ? ['↺ Again', 'blue', () => begin(L, false)] : null, ['Levels', 'dark', leave]].filter(Boolean));
   }
   function leave() { stopSong(); closePanel(); if (run) { save(true); pay(); } run = null; hold = false; holds.clear(); $('#game').hidden = true; $('#menu').hidden = false; document.body.style.overflow = ''; fromGame = true; menu(); fromGame = false; loadTime(); backKick(); }
   let toastT = 0; function toast(t) { const e = $('#toast'); clearTimeout(toastT); e.hidden = !t; e.textContent = t; if (t && t !== 'Loading…') { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; toastT = setTimeout(() => { e.hidden = true; }, 1500); } }
@@ -134,7 +137,7 @@
     function pick(m, b) { n = m; p.querySelectorAll('.mins button').forEach(x => x.classList.toggle('on', x === b)); p.querySelector('#sum').textContent = `${m} ${m === 1 ? 'minute' : 'minutes'} for ${m} ${m === 1 ? 'point' : 'points'}. You will have ${points - m} points left.`; go.disabled = false; go.textContent = `Unlock ${m} min for ${m} ${m === 1 ? 'point' : 'points'}`; }
   }
   /* cubes: four are free, the others are won */
-  const WIN = [null, null, null, null, ['clear', 1], ['stars', 3], ['clear', 2], ['stars', 6], ['clear', 3], ['stars', 10], ['clear', 4], ['clear', 5]], has = i => !WIN[i] || (WIN[i][0] === 'clear' ? cleared(WIN[i][1]) : allStars() >= WIN[i][1]), how = i => WIN[i][0] === 'clear' ? `Clear “${LV[WIN[i][1] - 1].name}” to win this cube.` : `Collect ${WIN[i][1]} stars to win this cube. You have ${allStars()}.`;
+  const WIN = [null, null, null, null, ['clear', 1], ['stars', 3], ['clear', 2], ['stars', 6], ['clear', 3], ['stars', 10], ['clear', 4], ['clear', 5]], has = i => !WIN[i] || (WIN[i][0] === 'clear' ? cleared(WIN[i][1]) : allStars() >= WIN[i][1]), how = i => WIN[i][0] === 'clear' ? `Clear “${BLLevels[WIN[i][1] - 1].name}” to win this cube.` : `Collect ${WIN[i][1]} stars to win this cube. You have ${allStars()}.`;
   const paint = (cv, kit) => { const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.translate(cv.width / 2, cv.height / 2); D.cube(c, kit, cv.width * .84); };
   function kitPanel() {
     const p = panel('<h2>My cube</h2><canvas width="160" height="160" style="width:96px;height:96px" id="big"></canvas><div class="kit"></div><p id="kn">Main colour</p><div class="pal" data-k="a"></div><p>Second colour</p><div class="pal" data-k="b"></div>', [['Done', 'gold', () => { closePanel(); save(); menu(); }]], () => { closePanel(); save(); menu(); });
@@ -146,22 +149,28 @@
   const howPanel = () => panel(`<h2>How to play</h2><ul class="how"><li><b>Tap, click or press <kbd>Space</kbd></b> to jump. Hold it to keep jumping. The jumps go with the beat, so listen!</li><li><b>Yellow ring:</b> press again while you touch it to jump in the air. <b>Yellow spring:</b> throws you up by itself.</li><li><b>Rocket:</b> hold to rise, let go to sink. <b>Ball:</b> press to change between floor and ceiling. <b>Dart:</b> hold to go up, let go to go down.</li><li><b>Practice</b> puts checkpoints down for you, so you can learn the hard parts. <kbd>Z</kbd> adds one, <kbd>X</kbd> takes one away.</li><li>Every level hides <b>3 stars</b>. Stars and cleared levels win new cubes.</li><li><b>1 point = 1 minute.</b> The clock runs only while you play. Not playing never costs any points.</li></ul>`, [['Got it', 'gold', closePanel]], closePanel);
 
   /* ---------- level cards, over a level that plays by itself ---------- */
-  let fromGame = false;
+  let fromGame = false, world = null;
+  /** the master set is shown in worlds of 25 levels */
+  function worlds() {
+    const w = $('#worlds'); if (!MASTER) return LV; if (world == null || fromGame) world = Math.floor(idx(P.sel) / WORLD); w.hidden = false; w.textContent = ''; let on = null;
+    for (let i = 0; i * WORLD < LV.length; i++) { const set = LV.slice(i * WORLD, (i + 1) * WORLD), n = set.filter(l => cleared(l.id)).length, b = mk('button', i === world ? 'on' : '', `${num(set[0])}–${num(set[set.length - 1])}`); b.append(mk('small', '', n === set.length ? '✓ all' : `${n}/${set.length}`)); b.setAttribute('aria-pressed', i === world); b.style.setProperty('--h', set[0].col[0][0]); b.onclick = () => { world = i; P.sel = (set.find(l => !cleared(l.id)) || set[0]).id; bg = null; $('#cards').textContent = ''; menu(); }; w.appendChild(b); if (i === world) on = b; }
+    w.scrollLeft = on.offsetLeft - w.offsetLeft - (w.clientWidth - on.clientWidth) / 2; return LV.slice(world * WORLD, (world + 1) * WORLD);
+  }
   function menu() {
     const box = $('#cards'), keep = box.scrollLeft, first = !box.children.length; box.textContent = ''; $('#dots').textContent = '';
-    LV.forEach(L => {
+    worlds().forEach(L => {
       const n = P.stars[L.id] || 0, b = P.best[L.id] || 0, r = P.prac[L.id] || 0, x = mk('article', 'lv' + (L.id === P.sel ? ' sel' : '')); x.style.setProperty('--h', L.col[0][0]); x.dataset.id = L.id;
-      x.innerHTML = `<div class="hd">${D.face(L.id)}<div><h2>${L.name}</h2><div class="tag">Level ${L.id} · ${L.face} · ${L.bpm} BPM</div></div></div><div class="st" aria-label="${bits(n)} of 3 stars">${[0, 1, 2].map(i => `<i class="${i < bits(n) ? 'on' : ''}">★</i>`).join('')}</div><div class="pb">Normal<div><i style="width:${b}%"></i><b>${b}%</b></div></div><div class="pb p">Practice<div><i style="width:${r}%"></i><b>${r}%</b></div></div>`;
+      x.innerHTML = `<div class="hd">${D.face(L.look || L.id)}<div><h2>${L.name}</h2><div class="tag">Level ${num(L)} · ${L.face} · ${Math.round(L.bpm)} BPM</div></div></div><div class="st" aria-label="${bits(n)} of 3 stars">${[0, 1, 2].map(i => `<i class="${i < bits(n) ? 'on' : ''}">★</i>`).join('')}</div><div class="pb">Normal<div><i style="width:${b}%"></i><b>${b}%</b></div></div><div class="pb p">Practice<div><i style="width:${r}%"></i><b>${r}%</b></div></div>`;
       const go = mk('div', 'go'), a = mk('button', 'b green', '▶ Play'), c = mk('button', 'b blue', 'Practice'); a.onclick = () => begin(L, false); c.onclick = () => begin(L, true); go.append(a, c); x.appendChild(go); x.addEventListener('pointerdown', () => select(L.id)); box.appendChild(x);
       const d = mk('button', L.id === P.sel ? 'on' : ''); d.setAttribute('aria-label', L.name); d.onclick = () => { select(L.id); box.scrollTo({ left: x.offsetLeft - box.offsetLeft - (box.clientWidth - x.clientWidth) / 2, behavior: 'smooth' }); }; $('#dots').appendChild(d);
     });
     paint($('#kitPic'), P.kit); showTime(); const s = box.querySelector('.sel'); box.scrollLeft = (first || !run && fromGame) && s ? s.offsetLeft - box.offsetLeft - (box.clientWidth - s.clientWidth) / 2 : keep;
   }
-  function select(id) { if (P.sel === id) return; P.sel = id; document.querySelectorAll('.lv').forEach(x => x.classList.toggle('sel', Number(x.dataset.id) === id)); [...$('#dots').children].forEach((d, i) => d.classList.toggle('on', i + 1 === id)); bg = null; }
+  function select(id) { if (P.sel === id) return; P.sel = id; document.querySelectorAll('.lv').forEach(x => x.classList.toggle('sel', Number(x.dataset.id) === id)); [...$('#dots').children].forEach((d, i) => d.classList.toggle('on', i === idx(id) % (MASTER ? WORLD : 99))); bg = null; }
   let bg = null, bv = null, bl = 0, br = 0; const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   function backKick() { cancelAnimationFrame(br); bl = 0; br = requestAnimationFrame(back); }
   function back(now) {
-    if (run || document.hidden) { br = 0; return; } bv = bv || D.View($('#back')); if (!bg) { const L = LV[P.sel - 1]; bg = { L, s: S.start(L), t: 0, bot: S.bot(L) }; bv.reset(); bv.snap(0); }
+    if (run || document.hidden) { br = 0; return; } bv = bv || D.View($('#back')); if (!bg) { let L = LV[idx(P.sel)]; if (L.make) L = L.make(); bg = { L, s: S.start(L), t: 0, bot: S.bot(L) }; bv.reset(); bv.snap(0); }
     const dt = Math.min(.05, bl ? (now - bl) / 1000 : .016); bl = now; bg.t += dt; const goal = Math.floor(bg.t * bg.L.speed / S.DS); while (bg.s.n < goal && !bg.s.dead && !bg.s.won) { S.step(bg.L, bg.s, bg.bot(bg.s)); bg.s.ev.forEach(e => bv.event(e, bg.s, P.kit)); bg.s.ev.length = 0; }
     bv.frame({ L: bg.L, s: bg.s, x: bg.s.x, y: bg.s.y, t: bg.t, dt, kit: P.kit, got: 0, menu: true }); if (bg.s.won || bg.s.dead) bg = null; if (!calm || !bg) br = requestAnimationFrame(back);
   }

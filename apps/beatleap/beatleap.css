@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-
 .lv .tag{font-size:14px;font-weight:700}.lv .st{display:flex;gap:6px;font-size:22px;line-height:1}.lv .st i{font-style:normal;color:rgba(0,0,0,.4);text-shadow:none}.lv .st i.on{color:#ffe15a;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .pb{font-size:13px;font-weight:700}.pb div{position:relative;height:20px;border-radius:10px;background:rgba(0,0,0,.42);overflow:hidden;margin-top:3px}.pb i{position:absolute;inset:0 auto 0 0;background:linear-gradient(180deg,#b6ff70,#36c91f);border-radius:10px}.pb.p i{background:linear-gradient(180deg,#7be4ff,#2487ec)}.pb b{position:absolute;inset:0;text-align:center;line-height:20px;font-size:13px}
 .lv .go{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin-top:6px;text-shadow:none}.lv .go .b{padding:12px 10px}
-.dots{display:flex;justify-content:center;gap:4px}.dots button{width:28px;height:28px;background:none;display:grid;place-items:center}.dots button::before{content:"";width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.4)}.dots .on::before{background:#fff;transform:scale(1.35)}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.dots button{width:28px;height:28px;background:none;display:grid;place-items:center}.dots button::before{content:"";width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.4)}.dots .on::before{background:#fff;transform:scale(1.35)}
 .foot{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:14px}.foot canvas{width:32px;height:32px}
 #game{position:fixed;inset:0;z-index:100000;background:#0b1030;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #view{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -46,3 +46,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-
 @media (max-width:560px){.kit{grid-template-columns:repeat(4,1fr)}.pal{grid-template-columns:repeat(6,1fr)}.wallet{width:100%;justify-content:space-between}}
 @media (max-height:480px){.hud .ic{height:38px}.panel{padding:16px}}
 @media (prefers-reduced-motion:reduce){.panel,.toast{animation:none}}
+
+/* master set: worlds of 25 levels */
+.worlds{display:flex;gap:10px;overflow-x:auto;margin:20px -18px -12px;padding:6px 18px;scrollbar-width:none}.worlds::-webkit-scrollbar{display:none}
+.worlds button{flex:0 0 auto;min-width:92px;min-height:52px;border-radius:14px;padding:6px 12px;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(165deg,hsl(var(--h),60%,34%),hsl(calc(var(--h) + 45),60%,20%))}.worlds small{display:block;font-size:13px;font-weight:700}.worlds .on{outline:3px solid #fff}.worlds button:focus-visible{outline:3px solid #ffe15a}

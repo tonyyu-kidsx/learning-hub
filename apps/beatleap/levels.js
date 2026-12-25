@@ -1,7 +1,7 @@
 'use strict';
 /* Geometry Dash: the five levels. Each is written along its own music (46 bars): a section is [way of moving, beats, notes].
  * Cube notes, with their length in beats — . rest 1 · s one spike 1 · d two spikes 1 · k step up, spike, down 3 · u stairs 5 · p pillars 5 · o ring over
- * spikes 2 · m two rings 3 · j spring over a tower 2 · J spring to a high road 5 · n low roof (do not jump) 2 · G upside down 7 · * star 1 · + star over a ring 2
+ * spikes 2 · m two rings 3 · t three spikes 1 · M three rings 4 · H upside down with a jump on every beat 7 · j spring over a tower 2 · J spring to a high road 5 · n low roof (do not jump) 2 · G upside down 7 · * star 1 · + star over a ring 2
  * Rocket notes: where the opening is, every 2 beats (0-9; a c after it = a star). Ball: x change side, - stay, one a beat. Dart: u up, d down, one every half beat (turned round at the edge). */
 (function (G) {
   const DEF = [
@@ -51,7 +51,7 @@
       ['ball', 32, '- - x x x - x x x - x x x - x x - - x x x - x x x - x x x x - -'],
       ['cube', 8, '. . . . . . . .']], coin: [[20.46, 2.75], [164.5, 2.6]] },
   ];
-  const LEN = { '.': 1, s: 1, d: 1, k: 3, u: 5, p: 5, o: 2, m: 3, j: 2, J: 5, n: 2, G: 7, '*': 1, '+': 2 };
+  const LEN = { t: 1, M: 4, H: 7, '.': 1, s: 1, d: 1, k: 3, u: 5, p: 5, o: 2, m: 3, j: 2, J: 5, n: 2, G: 7, '*': 1, '+': 2 };
   function build(D) {
     const O = [], tubes = [], taps = [], path = [], marks = []; let b = 0, coin = 0, seg = 0;
     const block = (a, z, y0, y1, k) => O.push({ t: 'block', x0: a, x1: z, y0, y1, k }), spike = (c, y = 0, up = true, h = .42, small) => O.push({ t: 'spike', x0: c - .5, x1: c + .5, y0: up ? y : y - 1, y1: up ? y + 1 : y, up, h: small ? .3 : h, small }),
@@ -64,6 +64,9 @@
           if (n + LEN[t] > beats) break; const P = (b + n) * 4; n += LEN[t];   // what does not fit in the section is left out
           if (t === 's') { spike(P + 1.85); tap(P); }
           if (t === 'd') { spike(P + 1.35); spike(P + 2.35); tap(P); }
+          if (t === 't') { [1.05, 1.85, 2.65].forEach(c => spike(P + c)); tap(P); }
+          if (t === 'M') { few(P + 1.6, P + 9.6); orb(P + 2, 2.6); orb(P + 4, 4.65); orb(P + 6, 6.7); tap(P); [1.8, 3.8, 5.8].forEach(c => tap(P + c)); }
+          if (t === 'H') { portal(P, 'gup'); block(P + .6, P + 26.4, 5, 6); few(P + 4, P + 22); [4, 8, 12, 16].forEach(c => { spike(P + c + 1.85, 5, false); tap(P + c); }); portal(P + 24, 'gdn', 0, 2); }
           if (t === 'k') { block(P + 2.3, P + 7, 0, 1); spike(P + 5.85, 1); tap(P); tap(P + 4); }
           if (t === 'u') { block(P + 2.3, P + 6.3, 0, 1); block(P + 6.3, P + 10.3, 0, 2); block(P + 10.3, P + 14.5, 0, 3); tap(P); tap(P + 4); tap(P + 8); }
           if (t === 'p') { [4, 8, 12].forEach(c => block(P + c - 1.1, P + c + 1.2, 0, 1, 1)); few(P + 2.3, P + 2.3); few(P + 5.8, P + 6.3); few(P + 9.8, P + 10.3); [0, 4, 8, 12].forEach(c => tap(P + c)); }
@@ -93,5 +96,5 @@
     (D.coin || []).forEach(([bt, y]) => star(bt * 4, y)); const end = marks[marks.length - 1].x + 6;
     O.sort((p, q) => p.x0 - q.x0); return Object.assign({}, D, { objs: O, tubes, taps: taps.sort((p, q) => p.x - q.x), path, marks, len: end, speed: D.bpm / 60 * 4, coins: coin });
   }
-  G.BLLevels = DEF.map(build);
+  G.BLLevels = DEF.map(build); G.BLDef = DEF; G.BLBuild = build;
 })(typeof window === 'undefined' ? globalThis : window);

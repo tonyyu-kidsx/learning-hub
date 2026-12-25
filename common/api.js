@@ -32,7 +32,7 @@
       desc: 'One Bible story a day in Primary 3–4 English: prayer, read along, then 6 questions', color: '#7b4fa3', only: ['joshuagao', 'clarisse'] },
     { id: 'gridteen', name: 'Gravity Grid', en: 'Falling blocks · 3 levels', emoji: '🧱', path: 'apps/blockdrop/index.html?g=teen',
       desc: '3 levels × 3 minutes, faster each time · beat all 3 for 10 points', color: '#3b2f8f', only: ['jacobgao'] },
-    { id: 'beatleap', name: 'Geometry Dash', en: 'Jump to the beat · 5 levels', emoji: '🟩', path: 'apps/beatleap/index.html',
+    { id: 'beatleap', name: 'Geometry Dash', en: 'Jump to the beat', emoji: '🟩', path: 'apps/beatleap/index.html',
       desc: 'Jump, fly and roll to the music. Unlock play time with your points: 1 point = 1 minute', color: '#5a2fd6', only: ['joshuagao', 'jacobgao'] },
     { id: 'minecraft', name: 'Minecraft Education', en: 'Build and explore · on the Mac', emoji: '⛏️', path: 'apps/minecraft/index.html',
       desc: 'Unlock play time with your points: 1 point = 1 minute. When the time is up, the screen is covered', color: '#3d8b37', only: ['joshuagao'] },
