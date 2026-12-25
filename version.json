@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.122029",
-    "released": "2026-12-25T12:20:29+08:00",
-    "notes": "Geometry Dash: every level's progress is shown and kept safe"
+    "version": "20261225.131533",
+    "released": "2026-12-25T13:15:33+08:00",
+    "notes": "Picture books: an open-book picture fills the screen, bigger words"
   }
 }

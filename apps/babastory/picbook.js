@@ -64,6 +64,10 @@ window.PicBook = (function () {
     { id: 'p123', title: '我要找到朗朗', by: '克利斯提昂·约里波瓦', mins: 23, age: '6 岁以上', series: '不一样的卡梅拉', theme: '奇妙冒险' },
     { id: 'p107', title: '我好喜欢她', by: '克利斯提昂·约里波瓦', mins: 27, age: '6 岁以上', series: '不一样的卡梅拉', theme: '奇妙冒险' },
   ];
+  // one letter per picture (content-tools/picbook/tools/shape.py): S = an open book, two paper pages in one picture; . = one paper page; 1 = one paper page that stands alone
+  const SHAPE = { moon: '...............................', pig: '........................', luck: '.SSSSSSSSSSSSSSSSS.', yum: '.SSSSSSSSSSSSSSSSSSSSSS', rex: '.SSSSSSSSSSSSSSSSSSSS', love: '.SSSSS.SSSSSSSSSSSSSS', tree: '.SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS', p012: '........................', p126: '..SSSSSSSSSS.', p026: '.............................', p032: '.S.SSSSSSSSSSSSSS.', p095: '.........................', p169: '..........................', p156: '.SSSSSSSSSSSSSS', p118: '..SSSSSSSSSSSS.', p005: '.SSSSSSSSSSSSSSSSS', p011: '.SSS..SSSSS..SSSS..', p141: '..S.SSSSSSSSSS', p196: '.S1........................', p090: '.S.S..SS..SSSSSSSS', p091: '..S........S...........', p192: '.S1.......................', p173: 'SSSSSSSSSSSSSSSS', p058: '..................', p042: '.SSSSSSSSSSSS.', p146: '.SSSSSSSSSSS.', p154: '..............................', p024: '..SSSSSSSSSSSS', p150: '.............................', p152: '.S..................................', p114: '.SSSSSSSSSSSS.', p165: '..SSSSSS.SSSSS', p072: '.SSSSSSSSSSS.', p142: '.............................', p008: '.11SSSSSSSSSSSSS.', p144: '.SSSSSSSSSSSS', p057: '..SSSSSSSSSSSSSS.', p076: '.SSSSSSSSSSSSSS', p066: '.SSSSSSSSSSSSSSSSSS', p195: '..SSSSSSSSSSSSSS.', p155: '.SSSSSSSSSSSSSS', p102: '.SSSSSSSSSSSSSSSSSSSSSS.', p116: 'SSSSSSSSSSSSSSSSSSSSSSSS', p123: '.SSSSSSSSSSSSSSSSSSSSSS.', p107: '.SSSSSSSSSSSSSSSSSSSSSS.' };
+  /** The same judgement for a book that is not in the table: a picture about twice as wide as this book's single pages shows two pages. */
+  function shapeOf(rs, wideSingles) { const one = rs.filter(x => x < 1.24), lim = one.length ? 1.5 * Math.min(...one) : 1.24; return rs.map(x => wideSingles || x < lim ? '.' : 'S').join(''); }
   const BY = [['age', '年龄'], ['series', '系列'], ['theme', '主题']];
   const STATE = [['open', '已打开'], ['read', '已读'], ['unread', '没读过'], ['lock', '还没打开']];
   function init(o) {
@@ -184,14 +188,25 @@ window.PicBook = (function () {
     const me = R, ratio = p => p.r || p.nr || 1.43;
     await Promise.all(B.pages.slice(0, 3).map((p, i) => pre(i)));
     if (R !== me) return;          // closed while loading
-    function pre(i) { const p = B.pages[i]; if (!p || p.im) return p && p.im; const g = new Image(); g.src = at(p.img); return p.im = g.decode().catch(() => {}).then(() => { if (!p.r && g.naturalWidth) p.nr = g.naturalWidth / g.naturalHeight; }); }
-    // two at a time: the cover alone, then pairs (a book made from single paper pages also keeps its first inside page alone)
-    const views = sp => { const n = B.pages.length; if (!sp) return B.pages.map((_, i) => [i]); const f = B.spread ? 2 : 1, o = B.spread ? [[0], [1]] : [[0]]; for (let i = f; i < n; i += 2) o.push(i + 1 < n ? [i, i + 1] : [i]); return o; };
+    function pre(i) { const p = B.pages[i]; if (!p || p.im) return p && p.im; const g = new Image(); g.src = at(p.img); return p.im = g.decode().catch(() => {}).then(() => { if (p.r || !g.naturalWidth) return; p.nr = g.naturalWidth / g.naturalHeight; if (R === me && !R.turning && sheet && R.views[R.v].includes(i)) render(); }); }   // a picture that came late: now its true shape is known
+    let shape = SHAPE[meta.id]; if (!shape || shape.length !== B.pages.length) { await Promise.all(B.pages.map((p, i) => pre(i))); if (R !== me) return; shape = shapeOf(B.pages.map(ratio), B.spread); }
+    /* Two at a time means two paper pages: a picture that already shows an open book has the whole screen, single pages stand side by side, the cover is alone
+     * (and so is a first inside page without a partner). */
+    function views(sp) {
+      const n = B.pages.length, o = [[0]]; if (!sp) return B.pages.map((_, i) => [i]); let i = 1; if (B.spread && n > 1) { o.push([1]); i = 2; }
+      while (i < n) {
+        if (shape[i] !== '.') { o.push([i++]); continue; }
+        let j = i; while (j < n && shape[j] === '.') j++;
+        if (i === 1 && j < n && (j - i) % 2) o.push([i++]);
+        for (; i < j; i += 2) o.push(i + 1 < j ? [i, i + 1] : [i]); i = j;
+      }
+      return o;
+    }
 
     function layout() {
       if (!R) return;
       const w = stage.clientWidth, h = stage.clientHeight;
-      bTwo.hidden = w < h * 1.2; spread = !bTwo.hidden && St.two; bTwo.setAttribute('aria-pressed', spread); R.views = views(spread);
+      bTwo.hidden = w < h * 1.2 || !views(true).some(x => x.length > 1); spread = !bTwo.hidden && St.two; bTwo.setAttribute('aria-pressed', spread); R.views = views(spread);
       R.v = Math.max(0, R.views.findIndex(x => x.includes(page))); render();
     }
     /* Words that are not printed in the book sit in a blank strip above the picture, never on it. */
@@ -226,7 +241,7 @@ window.PicBook = (function () {
       return e;
     }
     function fill(d, l) { let k = 0; const ch = [...l.t]; l.w.forEach(([a, b, wi]) => { if (a > k) d.append(ch.slice(k, a).join('')); const s = mk('span', '', ch.slice(a, b).join('')); s.dataset.w = wi; d.append(s); k = b; }); if (k < ch.length) d.append(ch.slice(k).join('')); }
-    function build(view) { const [w, h] = size(view), s = mk('div', 'sheet'); view.forEach((i, k) => s.append(pageEl(i, w, h, view.length < 2 ? 'one' : k ? 'r' : 'l'))); return s; }
+    function build(view) { view.forEach(pre); const [w, h] = size(view), s = mk('div', 'sheet'); view.forEach((i, k) => s.append(pageEl(i, w, h, view.length < 2 ? 'one' : k ? 'r' : 'l'))); return s; }
     function render() {
       stage.innerHTML = ''; sheet = build(R.views[R.v]); stage.append(sheet); R.cur = -1; page = R.views[R.v][0]; R.views[R.v].forEach(i => (R.seen = R.seen || new Set()).add(i));
       const last = R.views[R.v]; num.textContent = `${last[last.length - 1] + 1} / ${B.pages.length}`;
