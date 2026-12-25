@@ -5,9 +5,9 @@
  *     (Supabase function "ai", Claude Opus 5.5); when it is unavailable, by key words. Any mistake → a different set, until all 8 are right.
  * Each step earns its points once per story (KX.JOSHCOMP_STEPS). */
 (function () {
-  const APP = 'joshcomp';
-  const START = '2026-12-21';
-  const WPM_MAX = 220;   // reading faster than this means the story was skimmed
+  const APP = 'joshcomp', P1 = !!window.JOSH_P1;   // P1 = April's short stories
+  const START = P1 ? '2026-12-25' : '2026-12-21';
+  const WPM_MAX = P1 ? 150 : 220;   // reading faster than this means the story was skimmed
 
   const session = KX.requireApp(APP);
   if (!session) return;
@@ -22,7 +22,7 @@
   const say = (text, rate = 0.95) => KXVoice.speak(text, { lang: 'en-US', rate });
   const CAT = {
     'Fables & Folk Tales': '🦊', 'School & Family': '🏫', 'Amazing Animals': '🐾', 'Adventure & Mystery': '🔍',
-    'Science & How Things Work': '🔬', 'Places, People & History': '🌏', 'Singapore Life & Values': '🇸🇬',
+    'Science & How Things Work': '🔬', 'Places, People & History': '🌏', 'Singapore Life & Values': '🇸🇬', 'Story time': '🧸', 'Real world': '🌱',
   };
   const icon = c => CAT[c] || '📖';
 
@@ -43,7 +43,7 @@
     if (window.__joLessons[date]) return Promise.resolve(window.__joLessons[date]);
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `lessons/${date}.js`;
+      s.src = `${P1 ? '../reading/lessons-p1' : 'lessons'}/${date}.js`;
       s.onload = () => window.__joLessons[date] ? resolve(window.__joLessons[date]) : reject(new Error('empty lesson'));
       s.onerror = () => reject(new Error('lesson not found'));
       document.head.appendChild(s);
@@ -303,7 +303,7 @@
     readTimer = setInterval(() => {
       const left = minSec - (Date.now() - t0) / 1000;
       if (left <= 0) { b.disabled = false; hint.textContent = ''; clearInterval(readTimer); }
-      else hint.textContent = `Take your time — the button opens in ${mmss(left)} (an story like this takes at least ${mmss(minSec)} to read properly).`;
+      else hint.textContent = `Take your time — the button opens in ${mmss(left)} (a story like this takes at least ${mmss(minSec)} to read properly).`;
     }, 500);
   }
 
@@ -324,7 +324,7 @@
   }
   function stepComp(box, L) {
     const p = prog(L.date);
-    if (!done(L.date, 'comp')) box.appendChild(mk('p', 'muted', 'Answer 8 questions: choose the answer for 6, and write your own answer for 2 (a few key words are enough). Press “Check ✓” on each one to see at once if it is right. When all are checked, each wrong choice question gives 2 new ones and each wrong written question gives 1 new one on your retry list.'));
+    if (!done(L.date, 'comp')) box.appendChild(mk('p', 'muted', P1 ? 'Answer 4 questions. Press “Check ✓” on each one to see at once if it is right. If one is wrong, you get 2 new questions, until every answer is right.' : 'Answer 8 questions: choose the answer for 6, and write your own answer for 2 (a few key words are enough). Press “Check ✓” on each one to see at once if it is right. When all are checked, each wrong choice question gives 2 new ones and each wrong written question gives 1 new one on your retry list.'));
     const rd = btn('📖 Look at the story again', 'ghost small', () => toggle()); box.appendChild(rd);
     const story = storyView(L, false); story.hidden = true; story.style.margin = '12px 0'; box.appendChild(story);
     const toggle = () => { story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 Look at the story again' : 'Hide the story'; };
@@ -333,8 +333,8 @@
     // retry list of 2 new choice questions per wrong one and 1 new written question per wrong one — never repeating the list just done.
     KXQuiz.mount(qbox, {
       id: { app: 'joshcomp', lesson: L.date, done: done(L.date, 'comp') },
-      st: p, save, mcq: L.mcq, open: L.open || [], first: { mcq: 6, open: 2 },
-      text: { title: L.title, level: `US grade ${L.level} (Singapore Primary 3)`, passage: L.paragraphs.join('\n\n') }, lang: 'en',
+      st: p, save, mcq: L.mcq, open: L.open || [], first: P1 ? { mcq: 4, open: 0 } : { mcq: 6, open: 2 },
+      text: { title: L.title, level: `US grade ${L.level} (Singapore Primary ${P1 ? '1, about 6 years old: very short, simple words' : '3'})`, passage: L.paragraphs.join('\n\n') }, lang: 'en',
       onPass: r => {
         p.compTries = r.tries; save();
         const pts = award(L, 'comp', { correct: r.firstRight, total: r.firstTotal, tries: r.tries, checkedBy: r.checkedBy });

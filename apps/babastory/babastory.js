@@ -26,7 +26,8 @@
   const St = Object.assign({ eps: {}, font: 27, speed: 1, auto: true, py: true, cat: LIB[0] && LIB[0].id }, KX.ls.get(KEY, {}));
   const save = () => KX.ls.set(KEY, St);
   const rec = n => St.eps[n] || (St.eps[n] = { heard: '', pos: 0, listened: false, quiz: false, round: 0, tries: 0, pL: false, pQ: false });
-  const name = (HUB.kid && HUB.kid.chinese_name) || '孔明';
+  const name = (HUB.kid && (HUB.kid.chinese_name || (HUB.kid.display_name || '').split(' ')[0])) || '孔明';
+  { const a = !PREVIEW && KX.appById(APP); if (a && a.name !== '爸爸讲故事') { document.title = a.name; document.getElementById('kick').textContent = a.name; } }   // April sees 孔明的故事
   document.documentElement.style.setProperty('--fs', St.font + 'px');
 
   const allStories = () => LIB.flatMap(c => c.stories.map(s => Object.assign({ cat: c }, s)));

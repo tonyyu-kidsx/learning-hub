@@ -58,8 +58,14 @@
 <script>
   window.__joLessons = {};
   window.JOSH_LESSON = L => { window.__joLessons[L.date] = L; };
+  // April (Primary 1 level): the same short stories as Clarisse, 4 choice questions
+  window.JOSH_P1 = ((KX.session() || {}).kid || {}).username === 'april';
+  { const G = { fiction: 'Story time', nonfiction: 'Real world' }, n = L => L.paragraphs.join(' ').split(/\s+/).length;
+    window.READING_LESSON = L => { window.__joLessons[L.date] = Object.assign({}, L, { category: G[L.genre] || 'Story time', words: L.words || n(L), glossary: [...(L.vocab || []), ...(L.glossary || [])] }); };
+    document.write('<script src="' + (JOSH_P1 ? '../reading/lessons-p1/index.js' : 'lessons/index.js') + '"><\/script>'); }
 </script>
-<script src="lessons/index.js"></script>
+<script>if (JOSH_P1) { document.title = 'Daily Comprehension'; document.querySelector('#home h1').textContent = 'Daily Comprehension';
+  window.JOSH_INDEX = window.READING_INDEX.filter(x => x.date >= '2026-12-25').map(x => Object.assign({}, x, { category: x.genre === 'nonfiction' ? 'Real world' : 'Story time' })); }</script>
 <script src="joshcomp.js"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))

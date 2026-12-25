@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261224.224823';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.084001';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -848,7 +848,7 @@
         cell('🔥 Streak', `${st.streak || 0}`), cell('📔 Journal', `${st.journal_streak || 0}`));
       apps.replaceChildren();
       (st.apps || []).forEach(a => {
-        const app = KX.appById(a.app); const nm = app ? `${app.emoji} ${APP_EN[a.app] || app.name}` : a.app;
+        const app = KX.appById(a.app); const nm = app ? `${app.emoji} ${(app.names && app.names[((KX.session() || {}).kid || {}).username]) || APP_EN[a.app] || app.name}` : a.app;
         if (a.done) { apps.appendChild(mk('span', 'fin', `${nm} 🏁 finished`)); return; }
         const mx = KX.dailyMax(a.app, s.kid.settings);
         if (a.optional) { apps.appendChild(mk('span', a.points ? 'ok' : '', `${nm} ${a.points}/${mx} · bonus`)); return; }

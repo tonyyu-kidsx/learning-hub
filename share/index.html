@@ -206,7 +206,7 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
     // 4. last 30 days of transactions
     const sh = mk('section'); const h4 = mk('h2'); h4.append(mk('span', '', x.hist), mk('small', '', `${day(d.from)} – ${day(d.to)}`)); sh.appendChild(h4);
     const box = mk('div'); sh.appendChild(box); app.appendChild(sh);
-    KXTx.mount(box, { lang, mode: 'recent', load: (from, to) => Promise.resolve({ rows: (d.rows || []).filter(r => r.day >= from && r.day <= to) }) });
+    KXTx.mount(box, { lang, user: d.kid.username, mode: 'recent', load: (from, to) => Promise.resolve({ rows: (d.rows || []).filter(r => r.day >= from && r.day <= to) }) });
   }
 
   async function load() {

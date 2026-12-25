@@ -68,7 +68,10 @@
     jcomp: '英文阅读理解', joshcomp: '英文阅读理解', mathmine: '速算', bible: '每日圣经', gridteen: '方块游戏', dropkid: '方块游戏',
     kmexam: '考卷练习', kmgeo: '世界地理', babastory: '爸爸讲故事', jlibrary: '雅格图书馆', horrible: '可怕的科学', jg2: 'SSP 学习', journal: '每日日记', focus: '每日专注训练' };
   const catLabel = (kind, id) => { if (Z(lang) && CAT_ZH[id]) return CAT_ZH[id]; const c = ((KX.ADJUST || {})[kind] || []).find(x => x.id === id); return c ? c.label.replace(/ \(.*\)$/, '') : id; };
+  let who = '';   // whose rows these are: some apps have another name for one child
   const appName = id => { const a = KX.APPS.find(x => x.id === id); if (!a) return id;
+    const u = who || ((KX.session() || {}).kid || {}).username, own = a.names && a.names[u];
+    if (own && (!Z(lang) || /[一-鿿]/.test(own))) return `${a.emoji} ${own}`;
     if (Z(lang)) return `${a.emoji} ${APP_ZH[id] || a.name}`;
     return `${a.emoji} ${a.en && /[一-鿿]/.test(a.name) && !/[一-鿿]/.test(a.en) ? a.en : a.name}`; };
   /** Title and one-line description of a transaction, in English. */
@@ -114,7 +117,7 @@
   const TYPE_IDS = ['all', 'app', 'bonus', 'penalty', 'reward', 'deduct', 'redeem'];
   const typeOk = (t, r) => t === 'all' || r.kind === t || (t === 'bonus' && r.kind === 'streak');
 
-  function mount(box, opt) {
+  function mount(box, opt) { who = (opt && opt.user) || '';
     if (!styled) { const st = mk('style'); st.textContent = css; document.head.appendChild(st); styled = true; }
     const today = key(new Date());
     if (opt.lang) lang = opt.lang;

@@ -8,7 +8,8 @@
 
   const APPS = [
     { id: 'pinyin', name: '拼音练习', en: 'Pinyin Practice', emoji: '🔤', path: 'apps/pinyin/index.html',
-      desc: '每天练拼音,自己标声调', color: '#4E9A2E', only: ['joshuagao'] },
+      desc: '每天练拼音,自己标声调', color: '#4E9A2E', only: ['joshuagao', 'april'],
+      names: { april: 'Pinyin Practice' }, ens: { april: '拼音练习' }, descs: { april: 'Practise pinyin and tones every day' } },
     { id: 'rightbrain', name: '孔明右脑开发', en: 'Right-Brain Training', emoji: '🧠', path: 'apps/rightbrain/index.html',
       desc: '小游戏:看、记、画、想象 · 每个游戏 3 分', color: '#3F6FB5', only: ['joshuagao', 'guowenyu', 'clarisse'],
       names: { guowenyu: '右脑开发', clarisse: 'Right-Brain Training' }, descs: { clarisse: 'Mini games: look, remember, draw, imagine · 3 points each' }, ens: { clarisse: 'Brain games' } },
@@ -19,7 +20,8 @@
       path: 'apps/cnreading/index.html', desc: '每天一篇 300 字左右的短文:认字、朗读录像、再做练习', color: '#9b3d6b',
       only: ['joshuagao'] },
     { id: 'joshcomp', name: 'Joshua Comprehension', en: 'Read · 6 choose + 2 write', emoji: '📖', path: 'apps/joshcomp/index.html',
-      desc: 'One story a day: read it, then answer 8 questions (2 in your own words)', color: '#d9682b', only: ['joshuagao'] },
+      desc: 'One story a day: read it, then answer 8 questions (2 in your own words)', color: '#d9682b', only: ['joshuagao', 'april'],
+      names: { april: 'Daily Comprehension' }, ens: { april: 'Read · 4 questions' }, descs: { april: 'One short story a day: read it, then answer 4 questions' } },
     { id: 'rbteen', name: '雅格右脑开发', en: 'Right-Brain Training · Level up', emoji: '🧠', path: 'apps/rbteen/index.html',
       desc: '7 brain games that get harder as you improve · 3 points per game', color: '#2F5FA8', only: ['jacobgao'] },
     { id: 'jcomp', name: 'Jacob Daily Comprehension', en: 'Read · 8 questions', emoji: '📰', path: 'apps/jcomp/index.html',
@@ -35,9 +37,9 @@
     { id: 'focus', name: 'Daily Focus Training', en: 'Pray · focus games · listen · think', emoji: '🎯', path: 'apps/focus/index.html',
       desc: '25–30 minutes a day: train your focus, then listen to a 5-minute lesson and answer', color: '#e0457f', only: ['jacobgao'] },
     { id: 'journal', name: 'Daily Journal', en: 'Write every day · 10 points', emoji: '📔', path: 'apps/journal/index.html',
-      desc: 'Write about your day · read and edit old entries', color: '#8a5cc2', only: ['joshuagao', 'jacobgao', 'clarisse'] },
+      desc: 'Write about your day · read and edit old entries', color: '#8a5cc2', only: ['joshuagao', 'jacobgao', 'clarisse', 'april'] },
     { id: 'kmgeo', name: 'World Explorer', en: 'Geography · 12 lessons', emoji: '🌍', path: 'apps/kmgeo/index.html',
-      desc: 'Learn about our world, lesson by lesson · listen, read, then 8 quiz questions', color: '#0b7a75', only: ['joshuagao', 'clarisse'] },
+      desc: 'Learn about our world, lesson by lesson · listen, read, then 8 quiz questions', color: '#0b7a75', only: ['joshuagao', 'clarisse', 'april'] },
     { id: 'kmexam', name: 'Kongming Exam Papers', en: 'P3 Maths · P2–P3 English · 高级华文', emoji: '📝', path: 'apps/kmexam/index.html',
       desc: 'Practice papers, all multiple choice · score 92% to master a paper', color: '#2f5fb3', only: ['joshuagao'] },
     { id: 'vcall', name: 'Mummy Videocall/Chat', en: 'Video call · chat · share screen · draw', emoji: '📞', path: 'apps/vcall/index.html',
@@ -45,11 +47,11 @@
     { id: 'mathmine', name: 'Speed Math Mine', en: '+ − × ÷ · beat the clock', emoji: '⛏️', path: 'apps/mathmine/index.html',
       desc: '4 tunnels + Match-Up a day: answer fast, dig to Diamond · 3 points each', color: '#6b4a2b', only: ['joshuagao', 'clarisse'] },
     { id: 'babastory', name: '爸爸讲故事', en: '听故事 · 逐词高亮 · 4 道选择题', emoji: '🌙', path: 'apps/babastory/index.html',
-      desc: '挑一个故事听,听完答 4 道题:听完新故事 +1 · 全对 +4', color: '#1f2a4d', only: ['joshuagao', 'jacobgao', 'esther'] },
+      desc: '挑一个故事听,听完答 4 道题:听完新故事 +1 · 全对 +4', color: '#1f2a4d', only: ['joshuagao', 'jacobgao', 'esther', 'april'], names: { april: '孔明的故事' } },
     { id: 'jlibrary', name: 'Jacob Library', en: 'Classic books · listen and read along', emoji: '📚', path: 'apps/jlibrary/index.html',
       desc: '7 classic books in sections of up to 50 minutes · +2 points for each section finished', color: '#4a5568', only: ['jacobgao', 'esther'] },
     { id: 'horrible', name: 'Horrible Science', en: 'Read along with the audiobook · 5 questions', emoji: '🧪', path: 'apps/horrible/index.html',
-      desc: 'One section a day from the contents page · listen and read along, then get all 5 questions right for 6 points · under 6 points a day loses 2', color: '#2d6a1f', only: ['joshuagao', 'jacobgao'] },
+      desc: 'One section a day from the contents page · listen and read along, then get all 5 questions right for 6 points · under 6 points a day loses 2', color: '#2d6a1f', only: ['joshuagao', 'jacobgao', 'april'] },
   ];
   /** Steps of a Daily Reading lesson and the points each earns (once per lesson). */
   const READING_STEPS = [
@@ -74,7 +76,7 @@
   const RULES = {
     start: '2026-12-22', starMin: 4, starBonus: 20, missed: -2,
     missedBy: { focus: -10, jcomp: -10, jg2: -10 },                                         // apps that lose more than 2 when not done
-    from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 25 }, missedBy: { focus: -15, jg2: -10 }, missedKid: { joshuagao: -3, clarisse: -3 } },   // rules from 23 Dec 2026
+    from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 25 }, missedBy: { focus: -15, jg2: -10 }, missedKid: { joshuagao: -3, clarisse: -3, april: -3 } },   // rules from 23 Dec 2026
     from1224: { day: '2026-12-24', jg2: { full: 20, low: -30, miss: -15 }, cap: { rbteen: 17, bible: 8, jcomp: 9 } },   // from 24 Dec 2026: SSP 20–24 points −15, under 20 −30; most points a day per app (supabase update_28)
     horrible: { from: '2026-12-25', need: 6, missed: -2 },   // Horrible Science: 6 a day or −2, for both boys (no −3 for Joshua); mirrors supabase update_26
     starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
@@ -101,7 +103,7 @@
       '🕛 Every night at 23:59:59 (Singapore time) the day is counted: −3 (Joshua) / −2 (Jacob) for each app under 4 points, Star Day bonus and streak rewards. Your total can go below zero.',
     ],
   };
-  const JOURNAL_MIN = { jacobgao: 80, joshuagao: 30, clarisse: 20 }, JOURNAL_MAX = { clarisse: 40 };   // a child with a maximum types only: no recordings, English words only (kids.settings.journal)
+  const JOURNAL_MIN = { jacobgao: 80, joshuagao: 30, clarisse: 20, april: 20 }, JOURNAL_MAX = { clarisse: 40, april: 40 };   // a child with a maximum types only: no recordings, English words only (kids.settings.journal)
   /** Look of the home page and the points effect per child ('trainer' = 雅格's creature-trainer theme, original artwork). */
   const THEMES = { jacobgao: 'trainer', joshuagao: 'blocks' };
   /** Daily no-phone times (24-hour clock) shown in the top bar. */
@@ -139,6 +141,16 @@
     '📔 Daily Journal: 20 to 40 English words a day → +10. Journal streak: every 7th day in a row +15 · every 30th day +50 more.',
     '🏁 When all 12 World Explorer lessons are finished, that app no longer counts — no deduction.',
     '🕛 Every night at 23:59:59 (Singapore time) the day is counted. Your total can go below zero.',
+  ];
+
+  /** Points rules shown to April (her own apps only). */
+  const APRIL_TEXT = [
+    EN_TEXT[0],
+    '⭕ Progress chart: Pinyin, Daily Comprehension, World Explorer and Journal count only when every step is finished. Other apps count from 4 points.',
+    '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → −3. Horrible Science: under 6 points → −2.',
+    EN_TEXT[3], EN_TEXT[4], EN_TEXT[5], EN_TEXT[6],
+    '🌙 孔明的故事: a bonus app — each new story +1, all 4 questions right +4. Never a deduction.',
+    EN_TEXT[7],
   ];
 
   /* Per-child app settings (parents change them on the parent page). */
@@ -948,6 +960,7 @@
   { const s = KX.session(); if (s && s.kid) ls.set('kx-en', EN_KIDS.includes(s.kid.username)); }
   KX.EN = !!ls.get('kx-en', false);
   if (KX.EN) KX.RULES = Object.assign({}, KX.RULES, { text: EN_TEXT });
+  { const s = KX.session(); if (s && s.kid && s.kid.username === 'april') KX.RULES = Object.assign({}, KX.RULES, { text: APRIL_TEXT }); }
   window.KX = KX;
   window.addEventListener('online', () => KX.flush());
   KX.now = nowMs;

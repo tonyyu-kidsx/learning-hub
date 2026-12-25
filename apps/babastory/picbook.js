@@ -136,7 +136,7 @@ window.PicBook = (function () {
     k.append(im, mk('h4', '', b.title), mk('p', '', (St.by !== 'age' ? b.age + ' · ' : b.by ? b.by + ' · ' : '') + (on ? `${b.mins} 分钟` + (St.read[b.id] > 1 ? ` · 看过 ${St.read[b.id]} 遍` : '') : n ? '可以选' : '还没打开')));
     k.setAttribute('aria-label', b.title + (on ? '，打开看' + (St.read[b.id] ? '，已读' : '') : '，还没解锁'));
     k.onclick = () => on ? open(b) : n ? O.modal(`<h2>选《${b.title}》吗？</h2><p>打开以后，随时都可以再看。现在有 ${n} 点解锁能力值，会用掉 1 点。</p><p lang="en">You have ${n} unlock point${n > 1 ? 's' : ''}. This uses 1 point. You can read the book again any time.</p>`, [['再想想', 'ghost', () => {}], ['解锁 Unlock now', 'gold', () => unlock(b)]])
-      : O.modal(`<h2>《${b.title}》还没打开</h2><p>先把爸爸讲故事里的一本书全部读完、答完题，就能选一本绘本。</p><p lang="en">You have 0 unlock points. Finish a whole story book and get every quiz right to earn 1.</p>${hint ? `<p>${hint}</p>` : ''}`, [['知道了', 'gold', () => {}]]);
+      : O.modal(`<h2>《${b.title}》还没打开</h2><p>先把故事书里的一本书全部读完、答完题，就能选一本绘本。</p><p lang="en">You have 0 unlock points. Finish a whole story book and get every quiz right to earn 1.</p>${hint ? `<p>${hint}</p>` : ''}`, [['知道了', 'gold', () => {}]]);
     return k;
   }
   async function unlock(b) {
