@@ -57,7 +57,7 @@ window.CH_LESSONS = [
   k: [['Fork the king and the rook.', 'r3k3/pp3ppp/8/3N4/8/8/PP3PPP/4K3 w - - 0 1', 'd5c7 e8d7 c7a8', 'Find the square where the knight attacks both.', 'After the king moves, you take the rook.'],
       ['A pawn can fork too.', '6k1/pp3ppp/8/2n1r3/8/3P4/PPP2PPP/3R2K1 w - - 0 1', 'd3d4', 'One step forward.', 'The pawn attacks the knight and the rook at the same time.']] },
  { id: 'qfork', s: 2, th: 'fork', t: 'Queen forks', c: [
-  ['The queen attacks in eight directions, so she finds many forks. Combine a check with an attack on a loose piece.', '6k1/5ppp/8/8/1r6/8/5PPP/3Q2K1 w - - 0 1', 'd1d8'],
+  ['The queen attacks in eight directions, so she finds many forks. Combine a check with an attack on a loose piece.', '6k1/5pp1/7p/8/7r/8/5PPP/3Q2K1 w - - 0 1', 'd1d8 g8h7 d8h4'],
   ['The recipe: find a loose piece, then find a check that also attacks it.', '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1']],
   k: [['Check the king and win the loose rook.', '6k1/5pp1/7p/r7/8/8/5PPP/3Q2K1 w - - 0 1', 'd1d8 g8h7 d8a5', 'Which square sees both g8 and a5?', 'From d8 the queen checks along the rank and attacks a5 along the diagonal.']] },
  { id: 'pin', s: 2, th: 'pin', t: 'The pin', c: [
@@ -209,7 +209,7 @@ window.CH_LESSONS = [
   k: [['Bring your bishop outside your pawns, to an active square.', '6k1/1b3ppp/p1p1p3/1p1p4/3P4/2P1P3/PP3PPP/3B2K1 w - - 0 1', 'd1c2|d1g4|d1b3|a2a4|d1f3|d1h5|d1e2|b2b4|g1f1|f2f4|f2f3|g2g3|g2g4|h2h4', 'Choose a long open diagonal.', 'From c2 the bishop looks at h7, and your king is ready to come out.']] },
  { id: 'exch', s: 6, th: 'strategy', t: 'Rook for knight or bishop', c: [
   ['A rook is worth about two points more than a knight or bishop. This difference is called “the exchange”.', '6k1/5ppp/8/8/8/2n5/5PPP/3R2K1 w - - 0 1'],
-  ['But a strong knight in the centre with no enemy to chase it can be as good as a rook.', '6k1/5ppp/8/8/8/2n5/5PPP/3R2K1 w - - 0 1', 'd1d8']],
+  ['But a strong knight in the centre with no enemy to chase it can be as good as a rook.', 'r5k1/5ppp/8/3N4/4P3/8/5PPP/6K1 w - - 0 1', 'd5e7']],
   k: [['The knight attacks your rook. Look at the whole board before you move it.', '6k1/5ppp/8/8/8/2n5/5PPP/3R2K1 w - - 0 1', 'd1d8', 'Is there a check?', 'Mate on the last rank. Always look at checks first.']] },
  { id: 'time', s: 6, th: 'strategy', t: 'Use your clock well', c: [
   ['Play the opening fast, think long in difficult moments, and keep some minutes for the ending.', 'r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 w - - 0 7'],

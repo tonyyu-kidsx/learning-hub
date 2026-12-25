@@ -34,6 +34,8 @@
       for (const s in this.sq) { const b = this.sq[s], p = g.b[s]; b.classList.toggle('lm', +s === f || +s === t); b.classList.toggle('ck', +s === ck); b.classList.remove('hi', 'bad', 'good'); b.setAttribute('aria-label', CE.nm(+s) + (p ? ', ' + (p > 8 ? 'black ' : 'white ') + NAME['pnbrqk'[(p & 7) - 1]] : '')); } this.arrows([]); return this; }
     fx(e, c) { e.classList.remove('mv', 'hop', 'born'); void e.offsetWidth; e.classList.add(c); setTimeout(() => e.classList.remove(c), 520); }
     dust(s) { if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const d = mk('div', 'cb-i dust'); this.place(d, s); d.style.zIndex = 9; for (let i = 0; i < 9; i++) { const p = mk('i'), a = i * .7 + Math.random() * .5, r = 45 + Math.random() * 45; p.style.setProperty('--x', Math.cos(a) * r + '%'); p.style.setProperty('--y', Math.sin(a) * r * .7 - 18 + '%'); d.append(p); } this.pl.append(d); setTimeout(() => d.remove(), 800); }
+    /** Rays from the square of a right move. */
+    burst(q) { if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const d = mk('div', 'cb-i rays'); this.place(d, CE.sq(q)); d.style.zIndex = 0; for (let i = 0; i < 10; i++) { const p = mk('i'); p.style.setProperty('--a', i * 36 + 'deg'); d.append(p); } this.pl.append(d); setTimeout(() => d.remove(), 800); }
     flat(v) { CBoard.flat = v; this.el.classList.toggle('flat', v); }
     set side(v) { if (this.flip === (v === 1)) return; this.flip = v === 1; this.lay(); this.ps.forEach((e, s) => this.place(e, s)); }
     ask(fn) { this.on = !!fn; this.fn = fn; this.el.classList.toggle('mine', this.on); if (!fn) this.unpick(); }

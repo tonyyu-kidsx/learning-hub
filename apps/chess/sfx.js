@@ -1,0 +1,19 @@
+'use strict';
+/* The sounds of Chess Journey, played live: soft mallets for good news, real wood for the pieces. Every sound is our own. */
+window.SFX = (() => {
+  const MUTE = /[?&]mute/.test(location.search); let ac = null, out = null, on = () => true; const log = [];
+  const up = () => { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = .5; const c = ac.createDynamicsCompressor(); out.connect(c); c.connect(ac.destination); const d = ac.createDelay(.5), f = ac.createGain(), w = ac.createGain(), l = ac.createBiquadFilter(); d.delayTime.value = .11; f.gain.value = .28; w.gain.value = .16; l.type = 'lowpass'; l.frequency.value = 2600; out.connect(d); d.connect(l); l.connect(f); f.connect(d); l.connect(w); w.connect(c); } if (ac.state === 'suspended') ac.resume(); };
+  const T = n => 440 * Math.pow(2, (n - 69) / 12);
+  const osc = (type, a, b, d, l, v) => { const t = ac.currentTime + d, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(a, t); if (b !== a) o.frequency.exponentialRampToValueAtTime(b, t + l); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0006, t + l); o.connect(g).connect(out); o.start(t); o.stop(t + l + .03); };
+  const mal = (n, d = 0, v = .34, l = .5) => { osc('sine', T(n), T(n), d, l, v); osc('sine', T(n) * 3.94, T(n) * 3.94, d, .09, v * .32); osc('triangle', T(n) * 2, T(n) * 2, d, l * .4, v * .12); };
+  const puff = (d, l, v, a, b, q = 1.2) => { const t = ac.currentTime + d, n = Math.ceil(ac.sampleRate * l), u = ac.createBuffer(1, n, ac.sampleRate), x = u.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = u; f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(a, t); f.frequency.exponentialRampToValueAtTime(b, t + l); g.gain.value = v; s.connect(f).connect(g).connect(out); s.start(t); };
+  const wood = (d = 0, f = 210, v = .55) => { puff(d, .045, v * 1.5, 1900, 700, 1.6); osc('sine', f, f * .72, d, .09, v); osc('sine', f * 2.7, f * 2.2, d, .035, v * .35); };
+  const SC = [0, 2, 4, 7, 9, 12, 14, 16];
+  const N = {
+    tap: () => { osc('sine', 520, 760, 0, .06, .34); puff(0, .02, .12, 3000, 2200); }, move: () => wood(0, 200 + Math.random() * 25), cap: () => { wood(0, 150, .6); wood(.07, 260, .4); }, check: () => { wood(0, 200); mal(76, .05, .2, .25); mal(75, .16, .2, .35); },
+    ok: c => { const b = 67 + SC[Math.min(7, c || 0)]; mal(b, 0, .3, .35); mal(b + 5, .085, .34, .6); mal(b + 12, .17, .16, .5); }, no: () => { mal(55, 0, .3, .28); mal(51, .13, .3, .45); wood(0, 110, .25); }, hint: () => [79, 84, 88].forEach((n, i) => mal(n, i * .06, .14, .5)),
+    combo: () => { [67, 72, 76, 79, 84].forEach((n, i) => mal(n, i * .055, .26, .45)); puff(.18, .4, .12, 1200, 6000, .8); }, step: () => { mal(72, 0, .2, .2); mal(79, .07, .22, .3); }, sheet: () => puff(0, .16, .1, 500, 1500, .7), tick: () => mal(84, 0, .1, .08), tile: i => mal(67 + SC[(i || 0) + 1], 0, .28, .5),
+    win: () => { [[60, 64, 67], [65, 69, 72], [67, 71, 74], [72, 76, 79]].forEach((c, i) => c.forEach((n, j) => mal(n, [0, .16, .32, .52][i] + j * .012, .22, i === 3 ? 1.3 : .35))); mal(84, .7, .2, 1); mal(88, .8, .16, 1.1); wood(.52, 90, .4); }, lose: () => { [67, 63, 60].forEach((n, i) => mal(n, i * .2, .24, .7)); }, title: () => { [60, 67, 72, 76, 79, 84, 88, 91].forEach((n, i) => mal(n, i * .075, .26, 1)); [72, 76, 79, 84].forEach(n => mal(n, .75, .24, 1.8)); },
+  };
+  return { play(k, a) { log.push(k); if (log.length > 80) log.shift(); if (MUTE || !on() || !N[k]) return; try { up(); N[k](a); } catch (e) { /* no sound */ } }, gate(f) { on = f; }, log, names: Object.keys(N) };
+})();
