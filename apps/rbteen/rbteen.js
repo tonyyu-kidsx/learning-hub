@@ -53,6 +53,22 @@
   };
   const paid = id => !!EFFORT[id];
 
+  /* Speed targets (common/speed.js): Schulte Table and Mental Rotation also have a time to reach, a little faster every week. */
+  const SP = KXSpeed.make(APP);
+  const sizeOf = lv => lv >= 10 ? '7×7 A' : lv <= 3 ? '5×5' : lv <= 7 ? '6×6' : '7×7';
+  const speedKey = id => id === 'schulte' ? sizeOf(St.levels.schulte || 1) : id === 'rotate' ? 'rotate' : null;
+  /** One line about today's time for the child, or ''. */
+  function speedLine(id) {
+    const k = speedKey(id); if (!k) return ''; const t = SP.target(k), n = SP.next(k), what = id === 'schulte' ? `one ${k.replace(' A', ' (numbers and letters)')} table in` : 'an average answer time of';
+    return t ? `⏱ Today's target: ${what} <b>${t} s</b> or less. From ${n.day}: ${n.sec} s.` : `⏱ No time target yet: your first three ${id === 'schulte' ? `${k.replace(' A', ' (numbers and letters)')} tables` : 'games'} set it.`;
+  }
+  /** null = reached (or no target yet), otherwise why not. */
+  function tooSlow(id, x) {
+    if (id === 'schulte') { const a = x.laps || [], judged = a.filter(l => l.t); return !judged.length || judged.length < a.length || judged.some(l => l.sec <= l.t) ? null : `Your best table took ${Math.min(...judged.map(l => l.sec))} s. Today's target is ${judged[judged.length - 1].t} s.`; }
+    if (id === 'rotate') { const t = x.t; return !t || x.avg <= t ? null : `Your average answer took ${x.avg} s. Today's target is ${t} s.`; }
+    return null;
+  }
+
   /* ================= games ================= */
   // api: after(ms, fn) runs on the game clock (paused when the game is paused); score(summary); level badge set via setLevel
   const GAMES = [
@@ -116,8 +132,8 @@
         const round = () => {
           const size = L.level <= 3 ? 5 : L.level <= 7 ? 6 : 7;
           const n = size * size;
-          const target = Math.round(n * (2.4 - L.level * 0.08));    // seconds; tighter each level
-          const letters = L.level >= 10;                             // 1 A 2 B … at the top levels
+          const letters = L.level >= 10, key = sizeOf(L.level);      // 1 A 2 B … at the top levels
+          const mine = SP.target(key), target = mine || Math.round(n * (2.4 - L.level * 0.08));    // today's own target; before there is one, a time by level
           const seq = letters ? Array.from({ length: n }, (_, i) => i % 2 === 0 ? String(i / 2 + 1) : String.fromCharCode(65 + (i - 1) / 2)) : Array.from({ length: n }, (_, i) => String(i + 1));
           next = 0; mistakes = 0; t0 = api.now();
           stage.innerHTML = `<div class="center"><div class="lvl">Level ${L.level} · ${size}×${size}${letters ? ' · 1 A 2 B 3 C…' : ''} · target ${target}s</div><div class="find">Find: <b id="nx">${seq[0]}</b> <span id="tm"></span></div><div class="grid" id="g" style="--n:${size}"></div></div>`;
@@ -130,7 +146,7 @@
                 if (next >= n) {
                   const sec = Math.round((api.now() - t0) / 100) / 10;
                   const ok = sec <= target && mistakes <= 2;
-                  const ch = ok ? (L.ok(), L.ok()) : L.no(); if (mistakes <= 8) L.x.tables = (L.x.tables || 0) + 1;
+                  const ch = ok ? (L.ok(), L.ok()) : L.no(); if (mistakes <= 8) { L.x.tables = (L.x.tables || 0) + 1; (L.x.laps = L.x.laps || []).push({ k: key, sec, t: mine }); }
                   if (!best || sec < best) { best = sec; if (size === 5 && !letters) { St.best.schulte = sec; save(); } }
                   $('.find', stage).innerHTML = ok ? `✓ ${sec}s — under the target!${ch === 'up' ? ' Level up!' : ''}` : `${sec}s (${mistakes} wrong taps) — target was ${target}s`;
                   api.after(1600, round);
@@ -204,7 +220,7 @@
         const same = (a, b) => JSON.stringify(norm(a)) === JSON.stringify(norm(b));
         const svg = (c, color) => { const n = norm(c); const w = Math.max(...n.map(p => p[0])) + 1, h = Math.max(...n.map(p => p[1])) + 1; const s = 30;
           return `<svg viewBox="-4 -4 ${w * s + 8} ${h * s + 8}" width="${Math.min(260, (w * s + 8) * 1.2)}" role="img" aria-label="shape">${n.map(([x, y]) => `<rect x="${x * s}" y="${y * s}" width="${s - 2}" height="${s - 2}" rx="4" fill="${color}"/>`).join('')}</svg>`; };
-        let answer = null, t0 = 0, keyH = null;
+        let answer = null, t0 = 0, keyH = null; const took = [], goal = SP.target('rotate');
         const round = () => {
           const n = 4 + Math.floor(L.level / 2);                   // 4 … 10 squares
           let a = makeShape(n); let tries = 0;
@@ -214,14 +230,14 @@
           const b = rot(mirror ? mir(a) : a, 1 + rand(3));
           answer = mirror ? 'mirror' : 'same'; t0 = api.now();
           const limit = Math.max(3, 12 - L.level);                  // seconds to answer
-          stage.innerHTML = `<div class="center"><div class="lvl">Level ${L.level} · ${n} squares · ${limit}s</div><div class="shapes"><div>${svg(a, '#e0567a')}</div><div>${svg(b, '#4f6bd8')}</div></div>
+          stage.innerHTML = `<div class="center"><div class="lvl">Level ${L.level} · ${n} squares · ${limit}s${goal ? ` · average so far ${took.length ? (took.reduce((x, y) => x + y, 0) / took.length).toFixed(1) : '–'} s, target ${goal} s` : ''}</div><div class="shapes"><div>${svg(a, '#e0567a')}</div><div>${svg(b, '#4f6bd8')}</div></div>
             <div class="row"><button class="big-btn" id="s">Same (S)</button><button class="big-btn alt" id="m">Mirror (M)</button></div><div class="fb" id="fb"></div></div>`;
           let doneR = false;
           const judge = pick => {
             if (doneR) return; doneR = true;
             const secs = (api.now() - t0) / 1000;
             const right = pick === answer && secs <= limit;
-            const ch = right ? L.ok() : L.no();
+            const ch = right ? L.ok() : L.no(); if (right) took.push(secs);
             $('#fb', stage).textContent = right ? `✓ ${secs.toFixed(1)}s${ch === 'up' ? ' — level up!' : ''}` : (pick === answer ? `Right, but too slow (${secs.toFixed(1)}s)` : `✗ It was ${answer === 'same' ? 'the same shape' : 'a mirror image'}`);
             $('#fb', stage).className = 'fb ' + (right ? 'good' : 'bad'); right ? good() : bad();
             api.after(right ? 800 : 1500, round);
@@ -232,7 +248,7 @@
           document.addEventListener('keydown', keyH);
         };
         round();
-        return { stop() { if (keyH) document.removeEventListener('keydown', keyH); api.score(L.summary()); } };
+        return { stop() { if (keyH) document.removeEventListener('keydown', keyH); if (took.length) L.x = { avg: Math.round(took.reduce((x, y) => x + y, 0) / took.length * 10) / 10, t: goal }; api.score(L.summary() + (took.length ? ` · average ${L.x.avg} s` : '')); } };
       },
     },
     {
@@ -307,7 +323,7 @@
   const R = {
     i: 0, gen: 0, real: 0, last: 0, paused: false, ended: true, timers: [], loop: null, sessionPts: 0, inst: null, L: null, score: '',
     start(from) {
-      this.i = from; this.sessionPts = 0; show('run');
+      this.i = from; this.sessionPts = 0; this.one = false; show('run');
       // Warm-up: 3½ minutes of calm, original music before the games (once a day; after that it can be skipped).
       const t = today();
       KXMusic.session($('#run'), {
@@ -323,7 +339,7 @@
     intro() {
       const g = GAMES[this.i]; const lv = St.levels[g.id] || 1;
       $('#run').innerHTML = `<div class="intro" style="--c:${g.color}"><div class="small">Game ${this.i + 1} of ${GAMES.length}</div><div class="ie">${g.emoji}</div><h2>${g.name}</h2>
-        <div class="lvlpill">Your level: ${lv} / ${MAXL}</div><p>${g.say}</p><p class="small">⏱ ${g.minutes} minutes · ${paid(g.id) ? `⭐ +${PTS} points: ${EFFORT[g.id].need}` : "Warm-up, no points"}</p>
+        <div class="lvlpill">Your level: ${lv} / ${MAXL}</div><p>${g.say}</p><p class="small">⏱ ${g.minutes} minutes · ${paid(g.id) ? `⭐ +${PTS} points: ${EFFORT[g.id].need}` : "Warm-up, no points"}</p>${speedLine(g.id) ? `<p class="spd">${speedLine(g.id)}</p>` : ""}
         <button class="big-btn" id="go">Start ▶</button>
         <div class="row"><button class="ghost" id="hear">🔊 Hear it</button><button class="ghost" id="skip">⏭ Skip this game</button><button class="ghost" id="quit">🏁 Finish for today</button></div></div>`;
       speak(g.say);
@@ -385,22 +401,28 @@
     },
     record(status, sec) {
       const g = GAMES[this.i], d = today(); this.low = status === 'done' && paid(g.id) && !EFFORT[g.id].test(this.L, this.L.x);
+      this.slow = status === 'done' && !this.low ? tooSlow(g.id, this.L.x) : null;
+      const times = {}; if (status === 'done' && !this.low) { if (g.id === 'schulte') this.L.x.laps.forEach(l => (times[l.k] = times[l.k] || []).push(l.sec)); if (g.id === 'rotate') times.rotate = [this.L.x.avg]; }
+      const timed = Object.keys(times).length > 0; if (timed) SP.add(times); if (this.slow) this.low = true;
+      if (g.id === 'schulte' && timed) this.score += ` · best ${Math.min(...this.L.x.laps.map(l => l.sec))} s`;
       d.games[g.id] = { status, low: this.low || undefined, sec, level: St.levels[g.id] || 1, summary: this.score || '', at: Date.now() };
       this.got = status === 'done' && paid(g.id) && !this.low ? Math.min(PTS, KX.capLeft(APP)) : 0; d.games[g.id].pts = this.got;   // at most 17 points a day
       save();
-      if (status === 'done') KX.submit(APP, { points: this.got, correct: 1, total: 1, detail: { game: g.name, level: St.levels[g.id] || 1, minutes: Math.round(sec / 60), summary: `${this.score || ''}${this.low ? ' · too few right answers, no points' : ''}` } });
+      if (status === 'done') KX.submit(APP, { points: this.got, correct: 1, total: 1, detail: { game: g.name, level: St.levels[g.id] || 1, minutes: Math.round(sec / 60), summary: `${this.score || ''}${this.slow ? ' · slower than the target, no points' : this.low ? ' · too few right answers, no points' : ''}`, ...(timed ? { times } : {}) } });
     },
     reward(then) {
       const g = GAMES[this.i];
-      const ov = mk('div', 'overlay', `<div class="card reward"><div class="ie">⭐</div><h2>${g.name} done!</h2><div class="plus">${this.got ? `+${this.got} points` : !paid(g.id) ? "Warm-up done" : this.low ? "No points this time" : "Daily limit reached — no more points today"}</div>${this.low ? `<p>To earn points, ${EFFORT[g.id].need}. You can play it again.</p>` : ""}<p class="small">${this.score || ''}</p><button class="big-btn" id="oN">Next ▶</button></div>`);
+      const ov = mk('div', 'overlay', `<div class="card reward"><div class="ie">⭐</div><h2>${g.name} done!</h2><div class="plus">${this.got ? `+${this.got} points` : !paid(g.id) ? "Warm-up done" : this.low ? "No points this time" : "Daily limit reached — no more points today"}</div>${this.slow ? `<p>${this.slow} Try again: reach it and you earn ⭐ ${PTS} points.</p>` : this.low ? `<p>To earn points, ${EFFORT[g.id].need}. You can try again.</p>` : ""}<p class="small">${this.score || ''}</p>${this.low ? `<button class="big-btn" id="oT">🔁 Try again</button> <button class="ghost" id="oN">Next ▶</button>` : `<button class="big-btn" id="oN">Next ▶</button>`}</div>`);
       document.body.appendChild(ov); good(); setTimeout(() => beep(1175, 0.12), 120);
       if (this.low) $('.ie', ov).textContent = '💪';
       const go = () => { if (!ov.isConnected) return; ov.remove(); then(); };
-      $('#oN', ov).onclick = go; $('#oN', ov).focus(); setTimeout(go, this.low ? 9000 : 4000);
+      $('#oN', ov).onclick = go; if (this.low) { $('#oT', ov).onclick = () => { ov.remove(); this.begin(); }; $('#oT', ov).focus(); } else { $('#oN', ov).focus(); setTimeout(go, 4000); }
     },
-    next() { this.i++; if (this.i >= GAMES.length) this.finish(); else this.intro(); },
+    /** One game again, from the home page or the results. */
+    solo(i) { this.i = i; this.sessionPts = 0; this.one = true; show('run'); this.intro(); },
+    next() { if (this.one) return this.finish(); this.i++; if (this.i >= GAMES.length) this.finish(); else this.intro(); },
     finish() {
-      clearInterval(this.loop); this.ended = true; KXVoice.stop();
+      clearInterval(this.loop); this.ended = true; this.one = false; KXVoice.stop();
       const d = today();
       if (GAMES.every(g => d.games[g.id]) && GAMES.some(g => d.games[g.id].status === 'done')) d.finished = true;
       save(); results(true);
@@ -427,28 +449,32 @@
         : `<button class="big-btn" id="again">▶ Start today's training</button>`}</div>
       <h3>Today's games</h3>
       <div class="plan">${GAMES.map((g, i) => { const r = d.games[g.id]; const lv = St.levels[g.id] || 1;
-        return `<div class="pi" style="--c:${g.color}"><span class="pe">${g.emoji}</span><div class="pb"><b>${i + 1}. ${g.name}</b><span>${g.desc}</span>
-          <div class="meter" title="Level ${lv} of ${MAXL}"><i style="width:${lv / MAXL * 100}%"></i></div></div><div class="pm">Level ${lv}<br><small>${g.minutes} min · ${paid(g.id) ? `⭐${PTS}` : 'warm-up'}</small></div><div class="ps">${!r ? '' : r.status === 'done' ? (r.low ? '0' : '✅') : '⏭'}</div></div>`; }).join('')}</div>
+        return `<div class="pi" style="--c:${g.color}"><span class="pe">${g.emoji}</span><div class="pb"><b>${i + 1}. ${g.name}</b><span>${g.desc}</span>${speedLine(g.id) ? `<span class="spd">${speedLine(g.id)}</span>` : ''}
+          <div class="meter" title="Level ${lv} of ${MAXL}"><i style="width:${lv / MAXL * 100}%"></i></div></div><div class="pm">Level ${lv}<br><small>${g.minutes} min · ${paid(g.id) ? `⭐${PTS}` : 'warm-up'}</small></div><div class="ps">${!r ? '' : r.status === 'done' ? (r.low ? `<button class="ghost" data-again="${i}">🔁 Try again</button>` : '✅') : '⏭'}</div></div>`; }).join('')}</div>
       <label class="tog"><input type="checkbox" id="vo" ${St.voice ? 'checked' : ''}> 🔊 Read the instructions aloud</label>
       <details class="notes"><summary>How the levels work</summary><ul>
         <li>Every game starts at level 1. Two right answers in a row move you up a level; two wrong answers in a row move you down. Your level is saved, so tomorrow starts where you finished.</li>
         <li>Flash Memory: more digits, shorter flashes. Schulte Table: bigger grids, tighter targets, then numbers and letters mixed. N-Back: from 1-back up to 4-back, faster. Mental Rotation: bigger shapes, less time. Flash Anzan: more and longer numbers, flashed faster. Block Path: longer paths, then backwards.</li>
         <li>A game counts as finished when its timer runs out (⏸ pauses the timer). Skipped games earn no points. Playing again earns points again, up to ${KX.dailyMax(APP)} points a day.</li>
+        <li>Schulte Table and Mental Rotation have a time target. It starts from the average of your three best times and gets 5% faster every Monday from 4 January 2027. Slower than the target = no points, but you can try again as often as you like.</li>
         <li>To earn the ${PTS} points: ${GAMES.filter(g => paid(g.id)).map(g => `<b>${g.name}</b>: ${EFFORT[g.id].need}`).join('; ')}.</li></ul></details>
     </div>`;
+    again($('#home'));
     $('#again').onclick = () => { const t = today(); t.games = {}; t.finished = false; save(); R.start(0); };
     const c = $('#cont'); if (c) c.onclick = () => R.start(nextI);
     $('#vo').onchange = e => { St.voice = e.target.checked; save(); if (!St.voice) KXVoice.stop(); };
   }
+  const again = el => el.querySelectorAll('[data-again]').forEach(b => { b.onclick = () => R.solo(+b.dataset.again); });
   function results(fresh) {
     show('results');
     const d = today();
     const done = GAMES.filter(g => d.games[g.id] && d.games[g.id].status === 'done');
     $('#results').innerHTML = `<div class="home"><div class="ie">${d.finished ? '🏆' : '🌱'}</div><h1>${d.finished ? 'Training complete!' : 'That\'s all for now'}</h1>
       <div class="ptsbig">+${fresh ? R.sessionPts : done.reduce((t, g) => t + (d.games[g.id].pts != null ? d.games[g.id].pts : PTS), 0)} <small>points ${fresh ? 'this session' : 'today'}</small></div>
-      <div class="plan">${GAMES.map(g => { const r = d.games[g.id]; return `<div class="pi" style="--c:${g.color}"><span class="pe">${g.emoji}</span><div class="pb"><b>${g.name}</b><span>${r && r.summary ? r.summary : !r ? 'Not played' : r.status === 'skipped' ? 'Skipped' : ''}</span></div><div class="ps">${!r ? '⬜' : r.status === 'done' ? (r.low ? '0' : !paid(g.id) ? '✅' : `✅ +${r.pts != null ? r.pts : PTS}`) : '⏭'}</div></div>`; }).join('')}</div>
+      <div class="plan">${GAMES.map(g => { const r = d.games[g.id]; return `<div class="pi" style="--c:${g.color}"><span class="pe">${g.emoji}</span><div class="pb"><b>${g.name}</b><span>${r && r.summary ? r.summary : !r ? 'Not played' : r.status === 'skipped' ? 'Skipped' : ''}</span></div><div class="ps">${!r ? '⬜' : r.status === 'done' ? (r.low ? `0 <button class="ghost" data-again="${GAMES.indexOf(g)}">🔁 Try again</button>` : !paid(g.id) ? '✅' : `✅ +${r.pts != null ? r.pts : PTS}`) : '⏭'}</div></div>`; }).join('')}</div>
       <button class="big-btn" id="hm">🏠 Back</button></div>`;
-    $('#hm').onclick = home;
+    again($('#results')); $('#hm').onclick = home;
   }
   home();
+  SP.load().then(ok => { if (ok && !$('#home').hidden) home(); });
 })();

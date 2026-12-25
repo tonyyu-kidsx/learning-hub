@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.135903",
-    "released": "2026-12-25T13:59:03+08:00",
-    "notes": "Right-Brain Training: points only for games really played"
+    "version": "20261225.140622",
+    "released": "2026-12-25T14:06:22+08:00",
+    "notes": "Right-brain speed targets with try again"
   }
 }

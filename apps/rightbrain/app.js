@@ -9,6 +9,12 @@ document.title = APP_NAME;
 const qs = new URLSearchParams(location.search);
 const SPEED = qs.has('fast') ? (Number(qs.get('fast')) > 1 ? Number(qs.get('fast')) : 20) : 1;
 
+/* 孔明's speed target in Number Hunt (common/speed.js); the other children play without one. */
+const SP = HUB && HUB.kid.username === 'joshuagao' ? KXSpeed.make('rightbrain') : null, TIMED = ['4×4', '5×5'], MAX_WRONG = 8;
+const goals = () => SP ? TIMED.map(k => [k, SP.target(k)]).filter(x => x[1]) : [];
+const goalText = () => goals().map(([k, t]) => `${k} in <b>${t} s</b>`).join(' or ');
+function speedLine(id) { const g = id === 'schulte' ? goals() : []; if (!g.length) return ''; const n = SP.next(g[0][0]); return `⏱ Today's target 今天的目标: ${goalText()}. From ${n.day}: ${g.map(([k]) => `${k} in ${SP.next(k).sec} s`).join(', ')}.`; }
+
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const rand = n => Math.floor(Math.random() * n);
@@ -310,19 +316,20 @@ const MODULES = [
     desc: 'Scan with your eyes and tap the numbers in order, as fast as you can!',
     say: 'Number hunt! Find the numbers in order. One, two, three, and keep going. Use your eyes to scan the whole board, and tap them as fast as you can!',
     start(el, api) {
-      let count = 0; const best = {};
+      let count = 0; const best = {}, laps = [];
       const COLORS = ['#fca5a5', '#fdba74', '#fde047', '#86efac', '#67e8f9', '#93c5fd', '#c4b5fd', '#f9a8d4'];
       el.innerHTML = `<div class="schulte"><div class="hint" id="hint"></div>
         <div class="sinfo"><span id="nx"></span><span id="st"></span></div><div class="sgrid" id="grid"></div></div>`;
       const hint = $('#hint', el), nx = $('#nx', el), st = $('#st', el), grid = $('#grid', el);
-      const upd = () => api.score({ summary: count ? `Finished ${plural(count, 'board')}. Best: ` + Object.entries(best).map(([k, v]) => `${k} ${v}s`).join(', ') : 'No boards finished yet', count, best });
+      const upd = () => api.score({ summary: count ? `Finished ${plural(count, 'board')}. Best: ` + Object.entries(best).map(([k, v]) => `${k} ${v}s`).join(', ') : 'No boards finished yet', count, best, laps });
       const round = () => {
         const n = count < 1 ? 3 : count < 3 ? 4 : 5;
         const nums = shuffle([...Array(n * n)].map((_, i) => i + 1));
         grid.style.setProperty('--g', n);
         grid.innerHTML = nums.map(x => `<button class="scell" style="background:${COLORS[rand(COLORS.length)]}" data-n="${x}">${x}</button>`).join('');
         hint.textContent = `👆 Tap 1 to ${n * n} in order, as fast as you can!`;
-        let want = 1, running = true; const t0 = api.now();
+        let want = 1, running = true, wrong = 0; const t0 = api.now(), key = `${n}×${n}`, goal = SP && TIMED.includes(key) ? SP.target(key) : null;
+        if (goal) hint.innerHTML += ` 🎯 Target: <b>${goal} s</b>`;
         const tickT = () => { if (!running) return; st.textContent = `⏱ ${((api.now() - t0) / 1000).toFixed(1)}s`; api.after(100, tickT); };
         nx.textContent = 'Find: 1'; tickT();
         grid.onclick = ev => {
@@ -334,10 +341,12 @@ const MODULES = [
               const sec = (api.now() - t0) / 1000, k = `${n}×${n}`, isBest = !best[k] || sec < best[k];
               if (isBest) best[k] = +sec.toFixed(1);
               nx.textContent = 'Done!'; st.textContent = `⏱ ${sec.toFixed(1)}s`;
-              toast(`${sec.toFixed(1)} seconds! ${isBest ? 'New record!' : praise()}`); sfx.win(); upd();
+              const s1 = Math.round(sec * 10) / 10; laps.push({ k, sec: s1, t: goal, ok: !goal || (s1 <= goal && wrong <= MAX_WRONG), wrong });
+              if (goal) toast(s1 <= goal ? (wrong <= MAX_WRONG ? `🎯 ${s1} seconds! Target reached!` : `${s1} seconds, but ${wrong} wrong taps. At most ${MAX_WRONG}!`) : `${s1} seconds. The target is ${goal}. Faster!`);
+              else toast(`${sec.toFixed(1)} seconds! ${isBest ? 'New record!' : praise()}`); sfx.win(); upd();
               api.after(2200, round);
             }
-          } else { sfx.bad(); shake(b); }
+          } else { wrong++; sfx.bad(); shake(b); }
         };
       };
       upd(); round();
@@ -552,7 +561,7 @@ const Runner = {
   i: 0, inst: {}, real: 0, last: 0, paused: false, ended: true, timers: [], tid: 0, gen: 0, loop: null, introIv: null, score: null,
   sessionPts: 0,
   start(from = 0) {
-    this.i = from; this.sessionPts = 0; showScreen('run');
+    this.i = from; this.sessionPts = 0; this.one = false; showScreen('run');
     // Warm-up: 3½ minutes of calm music before the games (once a day; after that it can be skipped).
     const day = Store.today();
     this.music = KXMusic.session($('#run'), {
@@ -565,6 +574,8 @@ const Runner = {
       onDone: () => { day.music = true; Store.save(); this.music = null; this.intro(); },
     });
   },
+  /** One game again, from the home page or the results. */
+  solo(i) { this.i = i; this.sessionPts = 0; this.one = true; showScreen('run'); this.intro(); },
   intro() {
     clearInterval(this.introIv);
     const m = MODULES[this.i];
@@ -574,7 +585,7 @@ const Runner = {
       <p class="intro-say">${m.say}</p>
       ${m.skill ? `<div class="intro-skill">🧠 Trains: <b>${m.skill}</b></div>` : ''}
       ${m.why ? `<p class="intro-why">${m.why}</p>` : ''}
-      <p class="intro-min">⏱ ${m.minutes} minutes</p>
+      <p class="intro-min">⏱ ${m.minutes} minutes</p>${speedLine(m.id) ? `<p class="spd">${speedLine(m.id)}<br>Reach one of them to earn ⭐ ${PTS_PER_GAME} points. 达到其中一个就有分。</p>` : ''}
       <div class="listen" id="listen">🔊 Listen…</div>
       <button class="big-btn pulse" id="go">Start! <span id="cd"></span></button>
       <div class="row"><button class="ghost" id="again">🔊 Hear again</button><button class="ghost" id="skipIntro">⏭ Skip this game</button><button class="ghost" id="quit">🏁 Finish for today</button></div></div>`;
@@ -666,20 +677,24 @@ const Runner = {
     try { this.inst.stop && this.inst.stop(); } catch (e) { console.error(e); }
     this.record(status, Math.round(this.real * SPEED / 1000), this.score);
     const go = () => { if (quit) this.finishDay(); else this.next(); };
-    if (status === 'done') { this.sessionPts += PTS_PER_GAME; reward(MODULES[this.i], this.sessionPts).then(go); }
+    if (status === 'done' && this.low) { missed(MODULES[this.i], this.low).then(again => { if (again) this.begin(); else go(); }); }
+    else if (status === 'done') { this.sessionPts += PTS_PER_GAME; reward(MODULES[this.i], this.sessionPts).then(go); }
     else go();
   },
   record(status, sec, score) {
     const m = MODULES[this.i], day = Store.today();
-    day.modules[m.id] = { status, sec, score: score || null, at: Date.now() };
+    const laps = m.id === 'schulte' && SP && score && score.laps || [], T = goals(), judged = laps.filter(l => l.t); this.low = null;
+    if (status === 'done' && m.id === 'schulte' && T.length && !judged.some(l => l.ok)) this.low = { best: judged.length ? T.map(([k, t]) => { const a = judged.filter(l => l.k === k); return a.length ? `${k}: ${Math.min(...a.map(l => l.sec))} s (target ${t} s)` : ''; }).filter(Boolean).join(' · ') : 'No 4×4 or 5×5 board finished', wrong: judged.some(l => l.sec <= l.t) };
+    const times = {}; laps.forEach(l => (times[l.k] = times[l.k] || []).push(l.sec)); if (laps.length && status === 'done') SP.add(times);
+    day.modules[m.id] = { status, sec, score: score || null, low: this.low ? 1 : undefined, at: Date.now() };
     Store.save();
     // J&J Learning Space: every finished game = 3 points (playing again counts again)
     if (status === 'done') {
-      KX.submit('rightbrain', { points: PTS_PER_GAME, correct: 1, total: 1,
-        detail: { game: m.name, minutes: Math.round(sec / 60), summary: score && score.summary ? score.summary : '' } });
+      KX.submit('rightbrain', { points: this.low ? 0 : PTS_PER_GAME, correct: this.low ? 0 : 1, total: 1,
+        detail: { game: m.name, minutes: Math.round(sec / 60), summary: (score && score.summary ? score.summary : '') + (this.low ? ' · target not reached, no points' : ''), ...(laps.length ? { times } : {}) } });
     }
   },
-  next() { this.i++; if (this.i >= MODULES.length) this.finishDay(); else this.intro(); },
+  next() { if (this.one) return this.finishDay(); this.i++; if (this.i >= MODULES.length) this.finishDay(); else this.intro(); },
   finishDay() {
     clearInterval(this.introIv); clearInterval(this.loop); this.ended = true; hush();
     const ov = $('#pauseOv'); if (ov) ov.remove();
@@ -690,6 +705,20 @@ const Runner = {
     showResults(true);
   },
 };
+
+/* ---------------- Target not reached: no points this time, try again or go on ---------------- */
+function missed(m, low) {
+  return new Promise(resolve => {
+    window.scrollTo({ top: 0 });
+    const ov = document.createElement('div'); ov.className = 'reward-ov';
+    ov.innerHTML = `<div class="reward-card" style="--c:${m.color}"><div class="rw-emoji">💪</div><h2>So close!</h2><div class="rw-zh">还没达到今天的目标时间</div>
+      <p>${low.best}${low.wrong ? `<br>Fast enough, but too many wrong taps (at most ${MAX_WRONG} on a board).` : ''}</p><p><b>No points this time. Try again: reach the target and you get ⭐ ${PTS_PER_GAME} points!</b><br>再试一次，达到目标就有 ${PTS_PER_GAME} 分。</p>
+      <button class="big-btn" id="rwTry">🔁 Try again</button> <button class="ghost" id="rwNext">Next ▶</button></div>`;
+    document.body.appendChild(ov);
+    const end = v => () => { ov.remove(); resolve(v); }; $('#rwTry', ov).onclick = end(true); $('#rwNext', ov).onclick = end(false); $('#rwTry', ov).focus();
+  });
+}
+const againBtns = el => $$('[data-again]', el).forEach(b => { b.onclick = () => Runner.solo(+b.dataset.again); });
 
 /* ---------------- Reward: +3 stars that fly into the points in the top bar ---------------- */
 function reward(m, sessionPts) {
@@ -767,13 +796,13 @@ function showHome() {
   else main = `<button class="big-btn pulse" id="startBtn">▶ Start today's training</button>`;
   const plan = MODULES.map((m, i) => {
     const r = recs[m.id];
-    const st = !r ? '' : r.status === 'done' ? '✅' : '⏭';
+    const st = !r ? '' : r.low ? `<button class="ghost" data-again="${i}">🔁 Try again</button>` : r.status === 'done' ? '✅' : '⏭';
     return `<div class="plan-item" style="--c:${m.color}"><div class="pi-num">${i + 1}</div><div class="pi-e">${m.emoji}</div>
-      <div class="pi-body"><div class="pi-name">${m.name}</div><div class="pi-desc">${m.desc}</div></div><div class="pi-min">${m.minutes} min<br><span class="pi-pts">⭐ +${PTS_PER_GAME}</span></div><div class="pi-st">${st}</div></div>`;
+      <div class="pi-body"><div class="pi-name">${m.name}</div><div class="pi-desc">${m.desc}</div>${speedLine(m.id) ? `<div class="spd">${speedLine(m.id)}</div>` : ''}</div><div class="pi-min">${m.minutes} min<br><span class="pi-pts">⭐ +${PTS_PER_GAME}</span></div><div class="pi-st">${st}</div></div>`;
   }).join('');
   $('#home').innerHTML = `<div class="home">
     <h1 class="title">🧠 ${APP_NAME}</h1>
-    <div class="subtitle">Right-brain training · ${TOTAL_MIN} minutes a day · look, remember, draw, imagine ✨<br><b>Every finished game = ⭐ ${PTS_PER_GAME} points</b></div>
+    <div class="subtitle">Right-brain training · ${TOTAL_MIN} minutes a day · look, remember, draw, imagine ✨<br><b>Every finished game = ⭐ ${PTS_PER_GAME} points</b>${SP ? '<br>Number Hunt: reach today\'s target time to earn the points. 达到目标时间才有分，可以再试。' : ''}</div>
     ${SPEED > 1 ? `<div class="fastnote">⚡ Fast test mode: every game is ${SPEED}× shorter</div>` : ''}
     <div class="stats">
       <div class="stat fire"><div class="stat-n">🔥 ${streak}</div><div class="stat-l">Day streak</div></div>
@@ -790,11 +819,13 @@ function showHome() {
         <li>Use “⏸ Pause” at the top to stop the timer and “⏭ Skip” to skip a game. The pause menu can also end today's session early.</li>
         <li>Today counts as done when every game is either finished or skipped (at least one finished). The streak counts days in a row. If you leave halfway, “Continue” picks up where you stopped.</li>
         <li>Each finished game earns ${PTS_PER_GAME} points in J&amp;J Learning Space, and playing again earns more. The total shows in the top bar, and parents see it on the parent page.</li>
+        ${SP ? '<li>Number Hunt has a target time: the average of his three best times, and 5% faster every Monday from 4 January 2027. No points when it is not reached, but he can try again.</li>' : ''}
         <li>For the breathing and imagination games, sit with your child and ask, “What did you see?”</li>
       </ul>
       <button class="ghost" id="resetAll">🗑 Delete all records</button>
     </details>
   </div>`;
+  againBtns($('#home'));
   $('#startBtn').onclick = () => { const d = Store.today(); d.modules = {}; Store.save(); Runner.start(0); };
   const cb = $('#contBtn'); if (cb) cb.onclick = () => Runner.start(nextIdx);
   const vr = $('#viewRes'); if (vr) vr.onclick = () => showResults(false);
@@ -809,7 +840,7 @@ function showResults(fresh) {
   const mins = Math.round(Object.values(day.modules).reduce((s, r) => s + (r.sec || 0), 0) / 60);
   const rows = MODULES.map(m => {
     const r = day.modules[m.id];
-    const s = !r ? '⬜ Not played' : r.status === 'done' ? `✅ Done · ⭐ +${PTS_PER_GAME}` : '⏭ Skipped';
+    const s = !r ? '⬜ Not played' : r.low ? `0 points <button class="ghost" data-again="${MODULES.indexOf(m)}">🔁 Try again</button>` : r.status === 'done' ? `✅ Done · ⭐ +${PTS_PER_GAME}` : '⏭ Skipped';
     return `<div class="res-row ${r ? r.status : 'none'}" style="--c:${m.color}"><span class="res-e">${m.emoji}</span><span class="res-n">${m.name}</span>
       <span class="res-s">${s}</span><span class="res-sc">${r && r.score && r.score.summary ? r.score.summary : ''}</span></div>`;
   }).join('');
@@ -829,7 +860,7 @@ function showResults(fresh) {
     </div>
     <div class="res-list">${rows}</div>
     <button class="big-btn alt" id="homeBtn">🏠 Back home</button></div>`;
-  $('#homeBtn').onclick = showHome;
+  againBtns($('#results')); $('#homeBtn').onclick = showHome;
   animatePoints(fresh ? Runner.sessionPts : null);
   if (fresh && day.finished) { speak('Hooray! You finished all of today\'s games. Great job!'); sfx.win(); confetti(); }
 }
@@ -865,3 +896,4 @@ function confetti() {
 // shared top bar: confirm before leaving in the middle of a game
 if (window.KXNav) KXNav.guard = () => $('#run').hidden || confirm('Leave now? This game will not count.' + (EN ? '' : '\n现在离开,这个游戏不算分哦。'));
 if (HUB) showHome();
+if (SP) SP.load().then(ok => { if (ok && !$('#home').hidden) showHome(); });

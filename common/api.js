@@ -109,6 +109,7 @@
       '🧱 Falling-block games (Gravity Grid, Rainbow Block Drop) are a free bonus: clear all 3 levels for +4. Never a deduction, and not part of the Star Day count.',
       '🎯 SSP S3-S4 Studies: one set a day, 10 steps in a fixed order (every subject, shuffled daily). Each step = short notes + questions; all right (retries count) → +4, up to 40. Get 25 or more; 20–24 loses 15, under 20 loses 30.',
       '🔝 Most points a day for Jacob: Right-Brain Training 17 · Daily Bible 8 · Daily Comprehension 9. In Right-Brain Training only games really played earn points; Box Breathing is a warm-up without points.',
+      '⏱ Right-brain speed games (Joshua: Number Hunt · Jacob: Schulte Table and Mental Rotation) have a target time: the average of your three best times until 3 January 2027, then 5% faster every Monday. Slower than the target = no points, but you can try again.',
       '🎯 Daily Focus Training pays points only for a finished quiz with every answer right (retries count). Reading alone earns nothing.',
       '🔥 Streak: every day with 40 or more points (from apps and Parent rewards, minus Parent deductions) keeps your streak going. Miss 40 and it starts again. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',

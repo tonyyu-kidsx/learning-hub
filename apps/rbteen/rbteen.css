@@ -86,3 +86,6 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit;touch-action
 .ptsbig{font-size:48px;font-weight:800;color:#ffd76a;margin:10px 0 20px}.ptsbig small{font-size:18px;color:#c8d3ef}
 #results .home{text-align:center}#results .plan{text-align:left;margin-bottom:20px}
 @media (max-width:600px){.stats{grid-template-columns:1fr}.pi{grid-template-columns:36px 1fr 30px}.pm{display:none}}
+
+.spd{display:block;margin:6px 0 0;padding:6px 10px;border-radius:10px;background:rgba(255,190,60,.16);border:1px solid rgba(255,190,60,.45);font-size:14px;line-height:1.45;font-weight:600}
+.spd b{display:inline!important;font-size:inherit!important}
