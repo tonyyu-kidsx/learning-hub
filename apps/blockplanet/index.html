@@ -15,9 +15,10 @@
 <body>
 <div id="demo" class="demo" hidden>Demo mode — data is saved only in this browser.</div>
 <main id="menu" hidden>
-  <header><div><h1><img src="../../icons/joshua-minecraft.svg" alt="" width="56" height="56" style="vertical-align:-12px;margin-right:12px">Joshua Minecraft</h1><p>Dig, build, explore</p></div><div class="wallet"><div class="chip"><small>Play time left</small><b id="wTime">–</b></div><button class="b gold" id="unlockBtn">+ Unlock time</button></div></header>
-  <section id="planets" aria-label="Your worlds"></section>
-  <div class="foot"><button class="b" id="newBtn">+ New world</button><button class="b" id="howBtn">How to play</button></div>
+  <div class="chip"><small>Play time left</small><b id="wTime">–</b></div>
+  <div id="front"><h1><canvas id="logo" role="img" aria-label="Joshua Minecraft"></canvas></h1>
+    <nav class="tm-list" aria-label="Main menu"><button class="b gold big" id="playBtn">Play</button><p id="playSub"></p><button class="b" id="worldsBtn">Worlds</button><button class="b" id="unlockBtn">Unlock time</button><div class="two"><button class="b" id="optBtn">Options</button><button class="b" id="howBtn">How to play</button></div></nav></div>
+  <div id="worlds" hidden><h2>Your worlds</h2><section id="planets" aria-label="Your worlds"></section><div class="foot"><button class="b" id="newBtn">+ New world</button><button class="b" id="backBtn">Back</button></div></div>
 </main>
 <section id="game" hidden aria-label="Game">
   <canvas id="view"></canvas>
