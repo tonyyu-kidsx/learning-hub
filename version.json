@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.163653",
-    "released": "2026-12-25T16:36:53+08:00",
-    "notes": "Joshua Minecraft opens on a full-screen title screen"
+    "version": "20261225.164157",
+    "released": "2026-12-25T16:41:57+08:00",
+    "notes": "No more beeping while walking; walking is silent"
   }
 }

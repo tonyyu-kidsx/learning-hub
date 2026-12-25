@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.163653';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.164157';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -248,6 +248,8 @@
   // show the last saved numbers at once; the fresh ones replace them when they arrive
   try { const c = KX.cachedStatus && KX.cachedStatus(); if (c) { lastPts = c.today; lastTot = c.total; lastStreak = c.streak || 0; lastProg = c; } } catch (e) { /* none */ }
 
+  // A letter or number that no text box takes makes the Mac app beep (without end while it is held): tell macOS that it was used.
+  addEventListener('keydown', e => { const t = e.target || {}; if (e.metaKey || e.ctrlKey || e.altKey || t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '')) return; if (/^(Key|Digit|Numpad\d)/.test(e.code || '')) e.preventDefault(); });
   /** 孔明's apps get the "Block Base" pixel look (common/blocks.css). Apps that already have their own pixel style keep it. */
   function blockTheme() {
     const s = KX.session(); if (!s || (KX.THEMES || {})[s.kid.username] !== 'blocks') return;
