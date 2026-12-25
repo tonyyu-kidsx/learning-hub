@@ -315,6 +315,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const LOOK = {
     engstar: { g: 'linear-gradient(135deg,#6d9bff,#2f62d9)', s: 'rgba(47,98,217,.6)', c: '#2f62d9' },
+    jbible: { g: 'linear-gradient(135deg,#b98ad8,#6a3f93)', s: 'rgba(106,63,147,.6)', c: '#7b4fa3' },
     jwrite: { g: 'linear-gradient(135deg,#5b86b5,#1f3a5f)', s: 'rgba(31,58,95,.6)', c: '#1f4f82' },
     pinyin: { g: 'linear-gradient(135deg,#43c46b,#1f9d8b)', s: 'rgba(31,157,139,.6)', c: '#1f8a5b' },
     rightbrain: { g: 'linear-gradient(135deg,#ff8a5b,#ff5e9a)', s: 'rgba(255,94,154,.6)', c: '#e0457f' },
@@ -439,7 +440,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     cnreading: ['Bamboo', '#7cb342', '📗'], mathmine: ['Iron ore', '#9aa3ad', '⛏️'], dropkid: ['Rainbow gem', '#e0457f', '🌈'],
     kmexam: ['Gold', '#f2b632', '📝'], kmgeo: ['Grass', '#5fa83a', '🌍'], joshcomp: ['Crystal', '#2ec4c4', '📖'], journal: ['Paper', '#e8dcc0', '📔'],
     babastory: ['Night sky', '#2b3a6b', '🌙'],
-    horrible: ['Slime green', '#3f7f24', '🧪'], engstar: ['Star stone', '#3f6fd9', '⭐'],
+    horrible: ['Slime green', '#3f7f24', '🧪'], engstar: ['Star stone', '#3f6fd9', '⭐'], jbible: ['Purple glass', '#8a57b5', '✝️'],
   };
   const matOf = id => MATS[id] || ['Stone', '#8b8f98', '⭐'];
   // pixel texture: an 8×8 grid of slightly different shades of one colour (made here, not copied)

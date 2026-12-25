@@ -251,7 +251,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 {
   const $ = s => document.querySelector(s);
   const COLORS = ['#2563eb', '#7c3aed', '#c98a00', '#b23a3a'];
-  const APPN = { engstar: 'Daily English Star', jwrite: 'Jacob English Writing', jlibrary: 'Jacob Library', pinyin: 'Pinyin Practice', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', jcomp: 'Jacob Daily Comprehension', joshcomp: 'Joshua Comprehension', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读', mathmine: 'Speed Math Mine', bible: 'Jacob Daily Bible', gridteen: 'Gravity Grid', dropkid: 'Rainbow Block Drop', kmexam: 'Kongming Exam Papers', kmgeo: 'World Explorer', babastory: '爸爸讲故事', jg2: 'Jacob SSP S3-S4 Studies', journal: 'Daily Journal', focus: 'Daily Focus Training' };
+  const APPN = { jbible: 'Daily Bible Studies', engstar: 'Daily English Star', jwrite: 'Jacob English Writing', jlibrary: 'Jacob Library', pinyin: 'Pinyin Practice', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', jcomp: 'Jacob Daily Comprehension', joshcomp: 'Joshua Comprehension', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读', mathmine: 'Speed Math Mine', bible: 'Jacob Daily Bible', gridteen: 'Gravity Grid', dropkid: 'Rainbow Block Drop', kmexam: 'Kongming Exam Papers', kmgeo: 'World Explorer', babastory: '爸爸讲故事', jg2: 'Jacob SSP S3-S4 Studies', journal: 'Daily Journal', focus: 'Daily Focus Training' };
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const back = n => { const d = new Date(); d.setDate(d.getDate() - n); return KX.dayKey(d); };
   const pretty = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
@@ -320,7 +320,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (ex.length) lines.push(`📝 Exam papers: ${ex.map(r => (r.detail && r.detail.summary) || '').join(', ')} → ${ex.reduce((s, r) => s + r.points, 0)} pts`);
     const gb = rows.filter(r => r.app === 'gridteen' || r.app === 'dropkid');
     if (gb.length) lines.push(`🧱 Block game: all 3 levels beaten (score ${gb.map(r => (r.detail && r.detail.score) || 0).join(', ')}) → ${gb.reduce((s, r) => s + r.points, 0)} pts`);
-    const bb = rows.filter(r => r.app === 'bible');
+    const bb = rows.filter(r => r.app === 'bible' || r.app === 'jbible');
     if (bb.length) {
       const refs = [...new Set(bb.map(r => r.detail && r.detail.ref).filter(Boolean))];
       lines.push(`✝️ Daily Bible${refs.length ? ` (${refs.join(', ')})` : ''}: ${bb.map(r => (r.detail && r.detail.stepName) || 'step').join(', ')} → ${bb.reduce((s, r) => s + r.points, 0)} pts`);
@@ -366,7 +366,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (r.app === 'babastory') { const d = r.detail || {}; return [d.summary, d.step === 'quiz' && d.tries > 1 ? `${d.tries} tries` : ''].filter(Boolean).join(' · '); }
     if (r.app === 'kmexam') { const d = r.detail || {}; return [d.summary, d.minutes ? `${d.minutes} min` : '', d.retake ? 'retake' : ''].filter(Boolean).join(' · '); }
     if (r.app === 'gridteen' || r.app === 'dropkid') return (r.detail && r.detail.summary) || '';
-    if (r.app === 'bible') {
+    if (r.app === 'bible' || r.app === 'jbible') {
       const d = r.detail || {};
       return [d.stepName, d.ref && `${d.ref} (${d.date})`, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : ''),
               d.minutes ? `${d.minutes} min` : '', r.total ? `${r.correct}/${r.total}` : ''].filter(Boolean).join(' · ');
