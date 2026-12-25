@@ -12,11 +12,11 @@
 
   /* ---------- progress ---------- */
   const KEY = KX.key(APP + '-v1'), blank = () => ({ best: {}, prac: {}, stars: {}, att: {}, kit: { i: 0, a: 0, b: 1 }, vol: { m: .8, s: .7 }, sel: 1, at: 0 });
-  const P = Object.assign(blank(), KX.ls.get(KEY, {})); let saveT = 0;
+  const P = Object.assign(blank(), KX.ls.get(KEY, {})); let saveT = 0, synced = false;   // nothing is written over the server's copy before it has been read and joined with this device's
   const bits = n => (n & 1) + (n >> 1 & 1) + (n >> 2 & 1), num = L => L.no || L.id, idx = id => Math.max(0, LV.findIndex(l => l.id === id)), allStars = () => Object.values(P.stars).reduce((t, n) => t + bits(n || 0), 0), cleared = id => (P.best[id] || 0) >= 100;
   if (!LV.some(l => l.id === P.sel)) P.sel = (LV.find(l => !cleared(l.id)) || LV[0]).id;
-  function save(now) { P.at = Date.now(); KX.ls.set(KEY, P); clearTimeout(saveT); saveT = setTimeout(() => KX.quizProgressSave(APP, 'save', P).catch(() => { /* next time */ }), now ? 0 : 4000); }
-  async function sync() { try { const o = await KX.quizProgress(APP, 'save'); if (!o || !o.best) return; [...new Set(['best', 'prac', 'att', 'stars'].flatMap(k => Object.keys(o[k] || {})))].forEach(id => { ['best', 'prac', 'att'].forEach(k => { P[k][id] = Math.max(P[k][id] || 0, (o[k] || {})[id] || 0); }); P.stars[id] = (P.stars[id] || 0) | ((o.stars || {})[id] || 0); }); if ((o.at || 0) > (P.at || 0)) { P.kit = o.kit || P.kit; if (LV.some(l => l.id === o.sel)) P.sel = o.sel; } KX.ls.set(KEY, P); if (!run) { world = null; menu(); } } catch (e) { /* offline: this device's progress */ } }
+  function save(now) { P.at = Date.now(); KX.ls.set(KEY, P); clearTimeout(saveT); saveT = setTimeout(async () => { if (!synced) await sync(); if (synced) KX.quizProgressSave(APP, 'save', P).catch(() => { /* next time */ }); }, now ? 0 : 4000); }
+  async function sync() { try { const o = await KX.quizProgress(APP, 'save'); synced = true; if (!o || !o.best) return; [...new Set(['best', 'prac', 'att', 'stars'].flatMap(k => Object.keys(o[k] || {})))].forEach(id => { ['best', 'prac', 'att'].forEach(k => { P[k][id] = Math.max(P[k][id] || 0, (o[k] || {})[id] || 0); }); P.stars[id] = (P.stars[id] || 0) | ((o.stars || {})[id] || 0); }); if ((o.at || 0) > (P.at || 0)) { P.kit = o.kit || P.kit; if (LV.some(l => l.id === o.sel)) P.sel = o.sel; } KX.ls.set(KEY, P); if (!run) { world = null; menu(); } } catch (e) { /* offline: this device's progress */ } }
 
   /* ---------- playing time ---------- */
   const OWE = KX.key(APP + '-owe'); let secs = null, points = 0, owe = Number(KX.ls.get(OWE, 0)) || 0, sending = null;
@@ -44,10 +44,12 @@
     if (L.make) L = L.make();
     if (secs == null) { await loadTime(); if (secs == null) return note('No connection', 'The game needs the internet to check your play time. Please try again.'); }
     if (left() < 1) return shop(() => begin(L, practice), 'Unlock some play time first');
-    audio(); if (ctx) ctx.resume(); P.sel = L.id; closePanel(); $('#menu').hidden = true; $('#game').hidden = false; document.body.style.overflow = 'hidden'; view = view || D.View($('#view'));
+    audio(); if (ctx) ctx.resume(); P.sel = L.id; closePanel(); $('#menu').hidden = true; place(true); $('#game').hidden = false; document.body.style.overflow = 'hidden'; view = view || D.View($('#view'));
     run = { L, practice, state: 'load', cps: [], tries: 0, jumps: 0, sec: 0, s: S.start(L), t: 0, y: 0, buf: null }; $('#pracBar').hidden = !practice; hold = false; holds.clear(); toast('Loading…');
     const r = run; r.buf = await song(L.song || L.id); if (run !== r) return; if (!r.buf && !MUTE && navigator.onLine === false) toast('No music: offline'); spawn(); kick();
   }
+  const bar = () => document.querySelector('nav.kxn'), place = on => { let h = 0; if (on) { scrollTo(0, 0); const b = bar(); if (b) h = Math.max(0, Math.round(b.getBoundingClientRect().bottom)); } document.documentElement.style.setProperty('--nav', h + 'px'); };
+  addEventListener('resize', () => { if (run) place(true); }); document.addEventListener('pointerdown', e => { if (run && run.state === 'play' && e.target.closest && e.target.closest('nav.kxn')) pausePanel(); }, true);
   function playFrom(t) {   // music and clock start together
     stopSong(); run.clock = performance.now() / 1000 - t; run.est = t; run.at = null;
     if (!ctx || !run.buf) return; src = ctx.createBufferSource(); src.buffer = run.buf.b; src.connect(mBus); const when = ctx.currentTime + .03; src.start(when, Math.max(0, run.buf.lead + t)); run.at = when - t;
@@ -73,7 +75,7 @@
     if (first && !ROBOT) KX.submit(APP, { once: `clear:${L.id}`, points: 0, correct: bits(run.s.coins), total: 3, detail: { game: 'Geometry Dash', summary: `Cleared level ${num(L)}: ${L.name} · ${P.att[L.id]} ${P.att[L.id] === 1 ? 'try' : 'tries'}` } });
   }
   /** A fair place to start again: at least 3.4 blocks (a third of a second or more) before anything must be pressed. */
-  function fair(s) { if ((s.mode === 'cube' || s.mode === 'ball') && !s.ground) return false; const q = S.clone(s), b = S.bot(run.L), fly = s.mode === 'ship' || s.mode === 'wave'; q.buf = false; for (let i = 0; i < 3.4 / S.DS; i++) { S.step(run.L, q, fly ? b(q) : false); if (q.dead) return false; } return true; }
+  function fair(s) { if (!['ship', 'wave', 'ufo'].includes(s.mode) && !s.ground) return false; const q = S.clone(s), b = S.bot(run.L), fly = s.mode === 'ship' || s.mode === 'wave' || s.mode === 'ufo'; q.buf = false; for (let i = 0; i < 3.4 / S.DS; i++) { S.step(run.L, q, fly ? b(q) : false); if (q.dead) return false; } return true; }
   function checkpoint() { const s = run.s; if (s.dead || run.state !== 'play') return; const c = S.clone(s); c.buf = false; run.cps.push({ s: c, x: s.x, y: s.y, bad: 0 }); if (run.cps.length > 60) run.cps.shift(); }
   let last = 0, raf = 0;
   const kick = () => { last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); };
@@ -100,11 +102,11 @@
   function resume() { if (!run) return; closePanel(); run.state = 'play'; if (ctx) ctx.resume(); playFrom(run.t); kick(); }
   function pausePanel() { if (!pause()) return; const L = run.L; panel(`<h2>Paused</h2><p>${L.name}${run.practice ? ' · practice' : ''}</p><p class="big">${pct()}%</p><p>⏱ ${mmss(left())} left. The clock stops while you are here.</p>`, [['▶ Continue', 'green', resume], ['↺ Restart', 'blue', () => { closePanel(); run.cps = []; spawn(); kick(); }], [run.practice ? 'Normal mode' : 'Practice', 'dark', () => begin(L, !run.practice)], ['Levels', 'dark', leave]], resume); }
   function finish() {
-    const L = run.L, n = bits(run.s.coins), nx = LV.find(l => l.id === L.id + 1), pr = run.practice; $('#hBar').style.width = 'calc(100% - 4px)'; $('#hPct').textContent = '100%';
+    const L = run.L, n = bits(run.s.coins), nx = LV[idx(L.id) + 1], pr = run.practice; $('#hBar').style.width = 'calc(100% - 4px)'; $('#hPct').textContent = '100%';
     panel(`<h2>${pr ? 'Practice complete!' : 'Level complete!'}</h2><p>${L.name}</p>${pr ? '<p>Now try it in one go, without checkpoints.</p>' : `<p class="big" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<span style="color:${i < n ? '#ffd84d' : 'rgba(255,255,255,.2)'}">★</span>`).join('')}</p>`}<div class="stats"><div><b>${pr ? run.tries : P.att[L.id]}</b><span>attempts</span></div><div><b>${run.jumps}</b><span>jumps</span></div><div><b>${mmss(run.sec)}</b><span>played</span></div></div>`,
       [pr ? ['▶ Play it for real', 'green', () => begin(L, false)] : nx ? [MASTER ? `▶ Level ${num(nx)}` : '▶ ' + nx.name, 'green', () => begin(nx, false)] : ['↺ Again', 'green', () => begin(L, false)], !pr && nx ? ['↺ Again', 'blue', () => begin(L, false)] : null, ['Levels', 'dark', leave]].filter(Boolean));
   }
-  function leave() { stopSong(); closePanel(); if (run) { save(true); pay(); } run = null; hold = false; holds.clear(); $('#game').hidden = true; $('#menu').hidden = false; document.body.style.overflow = ''; fromGame = true; menu(); fromGame = false; loadTime(); backKick(); }
+  function leave() { stopSong(); closePanel(); if (run) { save(true); pay(); } run = null; hold = false; holds.clear(); $('#game').hidden = true; place(false); $('#menu').hidden = false; document.body.style.overflow = ''; fromGame = true; menu(); fromGame = false; loadTime(); backKick(); }
   let toastT = 0; function toast(t) { const e = $('#toast'); clearTimeout(toastT); e.hidden = !t; e.textContent = t; if (t && t !== 'Loading…') { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; toastT = setTimeout(() => { e.hidden = true; }, 1500); } }
 
   /* ---------- hands ---------- */
@@ -146,7 +148,7 @@
     p.querySelectorAll('.pal').forEach(z => D.PAL.forEach((c, i) => { const b = mk('button'); b.style.background = c; b.setAttribute('aria-label', 'Colour ' + (i + 1)); b.onclick = () => { P.kit[z.dataset.k] = i; draw(); }; z.appendChild(b); })); draw();
   }
   function soundPanel() { const p = panel(`<h2>Sound</h2><label>Music<input type="range" min="0" max="1" step=".05" value="${P.vol.m}" data-k="m"></label><label>Effects<input type="range" min="0" max="1" step=".05" value="${P.vol.s}" data-k="s"></label>`, [['Done', 'gold', () => { closePanel(); save(); }]], () => { closePanel(); save(); }); p.querySelectorAll('input').forEach(i => { i.oninput = () => { P.vol[i.dataset.k] = Number(i.value); audio(); vol(); }; i.onchange = () => { if (ctx) ctx.resume(); if (i.dataset.k === 's') sfx('coin'); }; }); }
-  const howPanel = () => panel(`<h2>How to play</h2><ul class="how"><li><b>Tap, click or press <kbd>Space</kbd></b> to jump. Hold it to keep jumping. The jumps go with the beat, so listen!</li><li><b>Yellow ring:</b> press again while you touch it to jump in the air. <b>Yellow spring:</b> throws you up by itself.</li><li><b>Rocket:</b> hold to rise, let go to sink. <b>Ball:</b> press to change between floor and ceiling. <b>Dart:</b> hold to go up, let go to go down.</li><li><b>Practice</b> puts checkpoints down for you, so you can learn the hard parts. <kbd>Z</kbd> adds one, <kbd>X</kbd> takes one away.</li><li>Every level hides <b>3 stars</b>. Stars and cleared levels win new cubes.</li><li><b>1 point = 1 minute.</b> The clock runs only while you play. Not playing never costs any points.</li></ul>`, [['Got it', 'gold', closePanel]], closePanel);
+  const howPanel = () => panel(`<h2>How to play</h2><ul class="how"><li><b>Tap, click or press <kbd>Space</kbd></b> to jump. Hold it to keep jumping. The jumps go with the beat, so listen!</li><li><b>Yellow ring:</b> press again while you touch it to jump in the air. <b>Yellow spring:</b> throws you up by itself.</li><li><b>Rocket:</b> hold to rise, let go to sink. <b>Ball:</b> press to change between floor and ceiling. <b>Dart:</b> hold to go up, let go to go down.</li>${MASTER ? '<li><b>UFO:</b> every press is a jump, also in the air. <b>Robot:</b> hold longer to jump higher. <b>Spider:</b> press to flash up to the ceiling or down again.</li><li><b>Pink ring:</b> small jump. <b>Red ring:</b> huge jump. <b>Blue ring or spring:</b> turns you upside down. Gates can make you small, move you up, or turn the whole screen round. Do not touch the saws!</li>' : ''}<li><b>Practice</b> puts checkpoints down for you, so you can learn the hard parts. <kbd>Z</kbd> adds one, <kbd>X</kbd> takes one away.</li><li>Every level hides <b>3 stars</b>. Stars and cleared levels win new cubes.</li><li><b>1 point = 1 minute.</b> The clock runs only while you play. Not playing never costs any points.</li></ul>`, [['Got it', 'gold', closePanel]], closePanel);
 
   /* ---------- level cards, over a level that plays by itself ---------- */
   let fromGame = false, world = null;
