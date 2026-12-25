@@ -87,7 +87,7 @@
 
   /* ---------- the people in town ---------- */
   const LINES = {
-    bikecoach: { give: 'bike', ask: 'Borrow a bike', go: JAC ? 'velo' : 'bike', say: JAC ? ['Stay low and hold your line. Ride near the bottom of the track: it is the shortest way round.', 'Look where you want to go, not at your front wheel.', 'Save some energy. Sprint on the last lap!'] : ['Helmet on! Look ahead, not down.', 'Slow down a little before a bend, then speed up again.', 'Keep to the path and watch out for people walking.'] },
+    bikecoach: { give: 'bike', ask: 'Borrow a bike', go: JAC ? 'round' : 'bike', say: JAC ? ['Stay low and hold your line. Keep to the left side of the road.', 'Look where you want to go, not at your front wheel.', 'Save some energy. Sprint on the last stretch!'] : ['Helmet on! Look ahead, not down.', 'Slow down a little before a bend, then speed up again.', 'Keep to the path and watch out for people walking.'] },
     skatecoach: { give: 'skates', ask: 'Borrow speed skates', go: 'skate', say: ['Bend your knees and stay low. Push out to the side, not back.', 'Swing your arms from side to side and glide on each push.', 'In the bend, cross your outside foot over and lean in.', 'Fall small: sit down low and slide on your pads.'] },
     swimcoach: { go: 'swim', say: ['Keep your body long and flat, like an arrow.', 'Blow bubbles in the water, then turn your head to breathe.', 'Kick with small, quick feet. Swim to the far wall and back!'] },
     runcoach: { go: 'run', say: ['Start calm and finish fast. One lap, off you go!', 'Relax your shoulders and look ahead.'] },

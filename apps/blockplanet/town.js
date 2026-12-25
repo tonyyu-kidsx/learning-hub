@@ -56,7 +56,7 @@
           if (m[0] < 2.8) { for (let y = H + 8; y < H + 14; y++) put(x, y, z, 0); put(x, H + 7, z, m[0] < 1 && m[1] % 3 < 1 ? K.stone_bricks : K.smooth_stone); if (m[0] > 1.9) put(x, H + 8, z, K.white_wall); if (m[0] < .9 && m[1] % 16 < 1.4 && r[0] > 4.7) for (let y = h + 1; y < H + 7; y++) put(x, y, z, K.stone_bricks); } } };
       /** Build one of the known places with its old middle (a, b) moved to (x, z). */
       const at = (x, z, a, b, w, d, ...k) => { plot(x - w, z - d, x + w, z + d); ox = 0; oz = 0; fill(x - w, 1, z - d, x + w, 3, z + d, 0); ox = x - a; oz = z - b; all(...k); ox = oz = 0; };
-      at(470, 240, 100, 42, 51, 37, 'stadium'); at(545, 226, 25, 42, 20, 37, 'velo'); at(265, 60, 172, 42, 17, 35, 'sports'); at(250, 285, 27, 109, 21, 15, 'alexis'); at(369, 290, 69, 112, 18, 16, 'church'); at(558, 297, 110, 112, 28, 17, 'skateJ'); at(315, 285, 35, 45, 26, 30, 'primary', 'field'); at(203, 272, 88, 40, 17, 19, 'pool'); at(362, 190, 24, 103, 13, 9, 'kindle');
+      at(470, 240, 100, 42, 51, 37, 'stadium'); at(545, 226, 25, 42, 20, 37); at(265, 60, 172, 42, 17, 35, 'sports'); at(250, 285, 27, 109, 21, 15, 'alexis'); at(369, 290, 69, 112, 18, 16, 'church'); at(558, 297, 110, 112, 28, 17, 'skateJ'); at(315, 285, 35, 45, 26, 30, 'primary', 'field'); at(203, 272, 88, 40, 17, 19, 'pool'); at(362, 190, 24, 103, 13, 9, 'kindle');
       T.places = T.places.filter(p => !/^Singapore Sports School|^Kindle/.test(p.name)); place('Singapore Sports School, Woodlands', 266, 47, 24); place('Kindle Mind, Thomson Road', 362, 178, 16, 1, Math.PI); T.places.forEach(p => { if (/Alexis/.test(p.name)) p.name = 'Alexis Condominium, Alexandra Road'; if (/Matthew/.test(p.name)) p.name = "St Matthew's Church, Tiong Bahru"; });
       // Ms Tan's class on the ground floor of the first Alexis tower
       const a = 231, b = 274; fill(a + 1, 0, b + 1, a + 14, 0, b + 12, K.birch_planks); fill(a + 4, 2, b + 12, a + 11, 3, b + 12, K.green_wool); for (let z = b + 4; z <= b + 8; z += 2) for (const x of [a + 3, a + 7]) { set(x, 1, z, K.oak_slab); set(x, 1, z - 1, K.oak_stairs, 1); } for (let z = b + 3; z < b + 10; z += 2) { set(a + 1, 1, z, K.bookshelf); if (!JAC) act(a + 1, 1, z, 'Books', 'words'); } folk('mstan', a + 9, b + 10, 1, Math.PI);
@@ -75,11 +75,6 @@
       T.spawn = [X0 + 250.5, H + 1.05, Z0 + 267.5];
     }
     const B = {};
-    B.velo = () => {
-      // velodrome: wooden, steeper towards the outside in the bends
-      oval(25, 42, 16, 19, true, (x, z, d, bend) => { if (d < 9) set(x, 0, z, d > 8 ? K.rink : K.smooth_stone); else if (d <= 16) { const h = bend ? Math.floor((d - 9) / 2.4) : 0; fill(x, 0, z, x, h, z, K.birch_planks); if (Math.abs(d - 10) < .5) set(x, h, z, K.rink); if (Math.abs(d - 12.5) < .5) set(x, h, z, K.track); } else if (d <= 17.2) fill(x, 1, z, x, bend ? 4 : 2, z, K.white_wall); }); fill(41, 1, 41, 43, 3, 43, 0); fill(41, 0, 40, 44, 0, 44, K.smooth_stone);
-      for (let z = 14; z <= 70; z += 8) { for (const x of [7, 43]) fill(x, 1, z, x, 11, z, K.stone_bricks); for (let x = 7; x <= 43; x++) set(x, 12 + Math.round(3 * Math.sin((x - 7) / 36 * Math.PI)), z, x % 6 === 1 ? K.glowstone : K.white_wall); } text(25, 5, 78, 'VELODROME', K.black_wool, 1, K.white_wall); place('Velodrome', 40, 42, 26, 1, Math.PI / 2); lap('velo', 'Velodrome', 'bike', 3, 25, 42, 16, 12, true, 1); folk('bikecoach', 25, 50, 1);
-    };
     B.stadium = () => {
       // stadium, running track, and the promenade round it
       oval(100, 42, 14, 36, false, (x, z, d) => { const gate = Math.abs(x - 100) < 4 && z > 42; if (d < 11) set(x, 0, z, K.grass); else if (d <= 18) set(x, 0, z, [12.7, 15.3].some(q => Math.abs(d - q) < .5) ? K.white_wall : K.track); else if (d < 20) set(x, 0, z, K.smooth_stone); else if (d <= 28) { if (gate) { fill(x, 0, z, x, 0, z, K.smooth_stone); } else { const h = Math.floor(d - 19); fill(x, 0, z, x, h - 1, z, K.stone_bricks); set(x, h, z, (Math.floor(d) % 3 ? K.red_wool : K.white_wall)); } } else if (d <= 29.4) { if (!gate) fill(x, 1, z, x, 12, z, (x + z) % 5 ? K.white_wall : K.glass); } else if (d >= 31) set(x, 0, z, d < 31.8 || d > 35.2 ? K.white_wall : K.promenade); else set(x, 0, z, K.smooth_stone); if (d > 23 && d <= 29.4) { const y = 13 + Math.round((29.4 - d) * .7); set(x, y, z, K.white_wall); } });
@@ -151,7 +146,7 @@
     };
     const all = (...k) => k.forEach(n => B[n]());
     if (sg) { island(); return T; }
-    road(84); if (JAC) all('velo', 'stadium', 'sports', 'mrt', 'bus', 'alexis', 'church', 'skateJ', 'sentosa'); else all('primary', 'tan', 'field', 'pool', 'skateK', 'kindle', 'park', 'homes');
+    road(84); if (JAC) folk('bikecoach', 25, 80, 1, Math.PI); if (JAC) all('stadium', 'sports', 'mrt', 'bus', 'alexis', 'church', 'skateJ', 'sentosa'); else all('primary', 'tan', 'field', 'pool', 'skateK', 'kindle', 'park', 'homes');
     T.spawn = [X0 + T.home[0] + .5, H + 1.05, Z0 + T.home[1] + .5]; return T;
   };
   J.Town.H = H;
