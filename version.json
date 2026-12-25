@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.215308",
-    "released": "2026-12-25T21:53:08+08:00",
-    "notes": "Burger place with a ride-through lane, shops, playground; a message in every app when a parent locks or unlocks a game"
+    "version": "20261225.215716",
+    "released": "2026-12-25T21:57:16+08:00",
+    "notes": "Block game: cars, taxis, buses and trains move around the island; every MRT line on the map"
   }
 }

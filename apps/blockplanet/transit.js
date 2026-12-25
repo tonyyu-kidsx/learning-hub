@@ -81,6 +81,7 @@
       for (const k of [-w, w - .1]) { b(k, .1, -LEN, k + .1, 1, LEN, W); b(k - .01, .72, -LEN, k + .11, .9, LEN, C); b(k, 2.25, -LEN, k + .1, 2.75, LEN, W); b(k - .01, 2.4, -LEN, k + .11, 2.58, LEN, C); for (let z = -LEN; z <= LEN; z += LEN / 3) b(k, 1, z - .12, k + .1, 2.25, z + .12, W2); }
       for (const k of [-w + .1, w - .55]) for (const z of [-LEN * .62, LEN * .62]) { b(k, .1, z - 1.2, k + .45, .5, z + 1.2, C); b(k < 0 ? k : k + .38, .5, z - 1.2, k < 0 ? k + .07 : k + .45, .95, z + 1.2, C.map(v => v * .8)); } for (const z of [-LEN * .5, 0, LEN * .5]) b(-.03, .1, z - .03, .03, 2.75, z + .03, [.85, .75, .2]);
     }
+    J.trainCar = car;
     function tunnel(B, m, t, q, yaw, y0, G) {
       const far = 46, d = t.u * t.hop.len, b = (x0, a0, z0, x1, a1, z1, col) => { z0 = Math.max(-far, z0); z1 = Math.min(far, z1); if (z1 > z0) B.box(m, x0, a0, z0, x1, a1, z1, 'white', col, -1, 0); }, W = [.17, .18, .21], F = [.11, .11, .13], C = t.l.col, PL = 15, st = [[-d, t.wait > 0 && t.u >= 1 ? null : nameAt(t, t.i)], [t.hop.len - d, t.u >= 1 ? nameAt(t, t.i) : nameAt(t, nxt(t))]].filter(e => e[1]);
       b(-2.6, -1, -far, 2.6, -.9, far, F); b(-7.4, 4, -far, 2.6, 4.1, far, F); b(2.5, -1, -far, 2.6, 4, far, W); B.box(m, -7.4, -1, far, 2.6, 4.1, far + .1, 'white', [.03, .03, .04], -1, 0); B.box(m, -7.4, -1, -far - .1, 2.6, 4.1, -far, 'white', [.03, .03, .04], -1, 0); for (const x of [-.8, .7]) b(x, -.9, -far, x + .1, -.8, far, [.4, .4, .43]);
@@ -95,6 +96,10 @@
       for (const k of [-w, w - .1]) { b(k, -.1, -E, k + .1, .95, E, G1); b(k, 2.2, -E, k + .1, 2.6, E, G1); for (const z of [-E, -E * .5, 0, E * .5, E - .2]) b(k, .95, z, k + .1, 2.2, z + .2, G2); } for (const z of [-E, E - .1]) { b(-w, -.1, z, w, .85, z + .1, G1); b(-w, 2.3, z, w, 2.6, z + .1, G1); } b(-.5, 2.36, E - .02, .5, 2.56, E + .06, [1, .75, .2]);
       for (const k of [-w + .1, w - .7]) for (const z of [-3.6, -2.2, 1.4]) { b(k, .1, z, k + .6, .5, z + .55, C); b(k, .5, z - .08, k + .6, 1.05, z + .02, C.map(v => v * .8)); } b(.35, .1, E - 1.6, 1.1, .5, E - 1.1, D); b(.5, .85, E - .7, 1.05, .95, E - .35, D); for (const z of [-1, 1.2]) b(-.03, .1, z, .03, 2.6, z + .06, [.9, .75, .15]); for (const k of [-w - .02, w - .2]) for (const z of [-3, 2.6]) b(k, -.62, z, k + .22, -.02, z + .75, [.06, .06, .07]);
     }
-    return { mrt, bus, journey, rail, alight, draw, boards, fast, strip, route };
+    /** Every line, station by station: choose one and see the way there. */
+    function lines(box) {
+      const G = A().G(), a = sgOf(G), from = near(G, a.stops)[1].name; box.append(mk('p', 'mapk', `You are near ${from}. Choose a station to see the way there.`)); [['EW', 'CG'], ['NS'], ['NE'], ['CC', 'CD'], ['DT'], ['TE']].forEach(ids => { const l0 = byId(ids[0]), d = mk('details', 'mline'), h = mk('summary', '', l0.name); h.style.borderLeft = `12px solid ${hex(l0.col)}`; d.append(h); if (l0.stops.some(s => s.name === from)) d.open = true; ids.forEach(id => { const l = byId(id), o = mk('ol'); o.style.setProperty('--lc', hex(l.col)); if (id !== ids[0]) d.append(mk('b', '', l.name)); l.stops.forEach(s => { const q = mk('li', s.name === from ? 'on' : ''), e = mk('button', '', s.name); const more = J.STN.get(s.name).codes.filter(c => c[0] !== s.code); q.append(mk('i', '', s.code), e); if (more.length) q.append(chips(more)); e.onclick = () => { if (s.name !== from) plan(from, s.name); }; o.append(q); }); d.append(o); }); box.append(d); });
+    }
+    return { lines, mrt, bus, journey, rail, alight, draw, boards, fast, strip, route };
   };
 })(window.JM);
