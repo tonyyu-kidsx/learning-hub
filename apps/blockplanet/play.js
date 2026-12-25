@@ -9,10 +9,21 @@
 
   /* ---------- riding ---------- */
   const HOW = { bike: 'on a bike', skates: 'on speed skates', run: 'on foot', swim: 'swimming', kayak: 'by kayak', any: 'running, riding or skating' }, SMOOTH = new Set([K.road, K.rink, K.track, K.promenade, K.white_wall, K.smooth_stone, K.birch_planks, K.sandstone]);
-  fun.mount = kind => { if (kind === 'kayak') return J.isle.launch(A.G()); const G = A.G(), p = G.p; if (G.ride === kind) return fun.off(); if (p.wet || p.fly) return A.tip('Not here.'); G.ride = kind; G.eat = null; G.draw = 0; A.tip(kind === 'bike' ? 'Hold W to ride. Double-tap W to sprint. Shift: get off.' : 'Hold W to glide. Double-tap W to sprint. Shift: take them off.', 4); J.snd.play('pop'); };
+  fun.mount = kind => { if (kind === 'kayak') return J.isle.launch(A.G()); const G = A.G(), p = G.p; if (G.ride === kind) return fun.off(); if (p.wet || p.fly) return A.tip('Not here.'); G.ride = kind; G.eat = null; G.draw = 0; A.tip(kind === 'bike' ? `Cycling mode!${fun.extra('bike') ? ` You are ${fun.extra('bike')}% faster on your bike.` : ''} Shift: get off.` : `Skating mode!${fun.extra('skates') ? ` You are ${fun.extra('skates')}% faster on skates.` : ''} Shift: take them off.`, 2.4); J.snd.play('pop'); };
   fun.off = () => { const G = A.G(); if (!G.ride) return; G.ride = null; G.lap = null; J.snd.play('pop', .6); };
   /** Speed and grip while riding: [blocks a second, how fast the speed changes]. */
-  fun.speed = (G, under, sprint) => { const good = SMOOTH.has(under); return G.ride === 'bike' ? [(sprint ? 13 : 9) * (good ? 1 : .68), 2.6] : [good ? (sprint ? 11.5 : 8) : 2.6, good ? 1.9 : 6]; };
+  /** What each child is best at: Jacob rides 15 % faster, Joshua skates 10 % faster. */
+  fun.extra = kind => J.JAC ? (kind === 'bike' ? 15 : 0) : (kind === 'skates' ? 10 : 0);
+  /** K and G: straight into skating or cycling. Without skates or a bike a pair is lent. */
+  fun.mode = kind => { const G = A.G(), p = G.p; if (G.ride === kind) return fun.off(); if (p.wet || p.fly) return A.tip(p.fly ? 'Land first.' : 'Get out of the water first.', 3); if (!p.inv.some(s => s && items[s.id].ride === kind)) { if (!A.give({ id: K[kind], n: 1 })) return A.tip(`Your bag is full. Make room for ${kind === 'bike' ? 'a bike' : 'skates'} first.`, 4); A.hud(); } fun.mount(kind); };
+  /** The first minute on wheels: one short hint at a time, and a cheer when it works. */
+  const COACH = { skates: [['Hold W to push off and glide.', (v, s) => v > 3], ['Good glide! Now double-tap W and hold it for long, fast strides.', (v, s) => s && v > 8]], bike: [['Hold W to start pedalling.', (v, s) => v > 3], ['Nice! Now double-tap W and hold it to sprint.', (v, s) => s && v > 9]] };
+  function coach(G, dt) {
+    const k = G.ride, C = COACH[k]; if (!C) { G.coach = null; return; } let c = G.coach; if (!c || c.k !== k) c = G.coach = { k, i: 0, t: 2.2, rough: 0 }; const v = G.speed || 0, sprint = A.sprint(), n = fun.extra(k), p = G.p, W = G.W;
+    const under = W.get(F(p.x), F(p.y - .1), F(p.z)); if (k === 'skates' && p.ground && !SMOOTH.has(under)) { c.rough += dt; if (c.rough > 1.4) { c.rough = -14; const T = W.town, r = T && T.places.filter(q => q.name === 'Swift Skating').sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; A.tip(`Skates are slow here. Find smooth ground: a road, a path or the rink.${r ? ' Press M, then Places: Swift Skating.' : ''}`, 6); } return; } if (c.rough > 0) c.rough = 0; else c.rough = Math.min(0, c.rough + dt);
+    if (c.i >= C.length) return; if (C[c.i][1](v, sprint)) { c.i++; c.t = .2; if (c.i === C.length) { J.snd.play('pop', .8); A.tip(n ? `Full speed! ${k === 'bike' ? 'Cycling' : 'Skating'} is your best: ${n}% faster.` : `Full speed! ${Math.round(v * 3.6)} km/h.`, 5); } return; } c.t -= dt; if (c.t <= 0) { c.t = 9; A.tip(C[c.i][0], 5); }
+  }
+  fun.speed = (G, under, sprint) => { const good = SMOOTH.has(under), x = 1 + fun.extra(G.ride) / 100; return G.ride === 'bike' ? [(sprint ? 13 : 9) * x * (good ? 1 : .68), 2.6] : [good ? (sprint ? 11.5 : 8) * x : 2.6, good ? 1.9 : 6]; };
 
   /* ---------- against the clock ---------- */
   const inAt = (c, i, p) => { const q = c.pts[i], dx = Math.abs(p.x - q[0]), dz = Math.abs(p.z - q[1]); return c.how === 'swim' ? dx < 2.2 && dz < 8 : Math.hypot(dx, dz) < 6.3; };
@@ -26,10 +37,21 @@
     }
     G.lapRest = Math.max(0, (G.lapRest || 0) - dt); if (G.lapRest) return; if (Math.hypot(p.vx, p.vz) < 1) return; for (const c of T.courses) if (Math.abs(p.y - c.y) < 7 && fits(c, G) && inAt(c, 0, p)) { G.lap = { c, dir: 0, i: 0, n: 0, t: 0 }; break; }
   }
+  /** The keys, taught by pressing them: one big key card at a time, only until it has been pressed once. */
+  const LEARN = [['K', 'skates', 'Skating mode', 'Press K to put on your speed skates.', 'Tap Skate to put on your speed skates.', G => G.ride === 'skates', () => true], ['G', 'bike', 'Cycling mode', 'Press G to get on your bike.', 'Tap Bike to get on your bike.', G => G.ride === 'bike', () => true],
+    ['C', '', 'Wear your armour', 'You have armour in your bag. Press C to put on the best pieces.', 'You have armour in your bag. Open the bag and tap Wear armour.', G => G.p.armor.some(Boolean), G => !G.p.free && !G.p.armor.some(Boolean) && G.p.inv.some(s => s && items[s.id].armor)]];
+  const LKEY = 'jm-keys-' + ((KX.session() || { kid: {} }).kid.username || ''); let learnt = null, now = null, pause = 5, shown = 0, bye = 0;
+  function teach(G, dt) {
+    const e = $('#teach'); if (!learnt) learnt = new Set(KX.ls.get(LKEY, []) || []); if (bye > 0) { bye -= dt; if (bye <= 0) { e.hidden = true; now = null; pause = 6; document.querySelectorAll('#modeB button').forEach(b => b.classList.remove('look')); } return; }
+    LEARN.forEach(q => { if (!learnt.has(q[0]) && q[5](G)) { learnt.add(q[0]); KX.ls.set(LKEY, [...learnt]); if (now === q) { e.className = 'ok'; e.querySelector('span').textContent = q[1] ? `Great! Press ${q[0]} again any time to get off.` : 'Great! Your armour is on.'; J.snd.play('pop', .8); bye = 2.6; } } }); if (bye > 0) return;
+    if (now) { shown += dt; if (!now[6](G) || shown > 22) { e.hidden = true; pause = shown > 22 ? 75 : 6; now = null; } return; } pause -= dt; if (pause > 0) return; const q = LEARN.find(q => !learnt.has(q[0]) && q[6](G) && !(q[1] && (G.p.wet || G.p.fly))); if (!q) { pause = 3; return; }
+    now = q; shown = 0; e.className = ''; e.innerHTML = '<kbd></kbd><div><b></b><span></span></div>'; e.querySelector('kbd').textContent = q[0]; e.querySelector('b').textContent = q[2]; e.querySelector('span').textContent = A.touch() ? q[4] : q[3]; e.hidden = false; document.querySelectorAll('#modeB button').forEach(b => b.classList.toggle('look', b.dataset.m === q[1]));
+  }
+  const wheelsHud = (G, p, dt) => { G.hudT = (G.hudT || 0) - dt; if (G.hudT > 0) return; G.hudT = .1; const e = $('#ride'), t = G.ride && G.ride !== 'kayak' ? `${G.ride === 'bike' ? 'Bike' : 'Speed skates'} · ${Math.round(Math.hypot(p.vx, p.vz) * 3.6)} km/h${fun.extra(G.ride) ? ` · +${fun.extra(G.ride)}%` : ''}` : ''; e.hidden = !t; if (e.textContent !== t) e.textContent = t; };
   fun.tick = (G, dt) => {
-    const T = G.W.town, p = G.p; if (G.ride === 'kayak') { G.dry = p.wet ? 0 : (G.dry || 0) + dt; if (G.dry > .6 || p.fly || p.hp <= 0) fun.off(); } else if (G.ride && (p.wet || p.fly || p.hp <= 0 || !p.inv.some(s => s && items[s.id].ride === G.ride))) fun.off(); if (!T) return; laps(G, dt);
+    const T = G.W.town, p = G.p; if (G.ride === 'kayak') { G.dry = p.wet ? 0 : (G.dry || 0) + dt; if (G.dry > .6 || p.fly || p.hp <= 0) fun.off(); } else if (G.ride && (p.wet || p.fly || p.hp <= 0 || !p.inv.some(s => s && items[s.id].ride === G.ride))) fun.off(); coach(G, dt); teach(G, dt); if (!T) { wheelsHud(G, p, dt); return; } laps(G, dt);
     const near = !!G.W.areaAt(p.x, p.z, 60); if (near) for (const f of T.people) { const d = Math.hypot(f.x - p.x, f.z - p.z), e = G.ents.find(e => e.post === f); if (!e && d < 60 && G.W.loaded(F(f.x), F(f.z))) G.ents.push(J.newMob(f.kind, f.x, f.y + .02, f.z, { post: f, tame: true, yaw: f.yaw })); else if (e && d > 80) e.gone = true; }
-    G.hudT = (G.hudT || 0) - dt; if (G.hudT > 0) return; G.hudT = .1; const e = $('#ride'), l = G.lap; let t = ''; if (G.train) t = trainSay(G); else if (l) t = `${l.c.name} · lap ${l.n + 1} of ${l.c.laps} · ${secs(l.t)}${G.best[l.c.id] ? ` · best ${secs(G.best[l.c.id])}` : ''}`; else if (G.ride) t = `${{ bike: 'Bike', kayak: 'Kayak' }[G.ride] || 'Speed skates'} · ${Math.round(Math.hypot(p.vx, p.vz) * 3.6)} km/h`; e.hidden = !t; if (e.textContent !== t) e.textContent = t;
+    G.hudT = (G.hudT || 0) - dt; if (G.hudT > 0) return; G.hudT = .1; const e = $('#ride'), l = G.lap; let t = ''; if (G.train) t = trainSay(G); else if (l) t = `${l.c.name} · lap ${l.n + 1} of ${l.c.laps} · ${secs(l.t)}${G.best[l.c.id] ? ` · best ${secs(G.best[l.c.id])}` : ''}`; else if (G.ride) t = `${{ bike: 'Bike', kayak: 'Kayak' }[G.ride] || 'Speed skates'} · ${Math.round(Math.hypot(p.vx, p.vz) * 3.6)} km/h${fun.extra(G.ride) ? ` · +${fun.extra(G.ride)}%` : ''}`; e.hidden = !t; if (e.textContent !== t) e.textContent = t;
     const h = near && T.places.filter(q => Math.hypot(q.x - p.x, q.z - p.z) < q.r).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) / a.r - Math.hypot(b.x - p.x, b.z - p.z) / b.r)[0]; if (h && h !== G.place) { G.place = h; J.isle.visit(G, h); } else if (!near) G.place = null;
   };
   /** Someone with a fixed place in town: stands there and looks at you. */

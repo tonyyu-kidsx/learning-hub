@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.212552",
-    "released": "2026-12-25T21:25:52+08:00",
-    "notes": "Parent page: the lock area is much lower"
+    "version": "20261225.213204",
+    "released": "2026-12-25T21:32:04+08:00",
+    "notes": "Block game: skating mode, faster cycling and skating, and key lessons"
   }
 }
