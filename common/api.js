@@ -91,6 +91,7 @@
     from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 25 }, missedBy: { focus: -15, jg2: -10 }, missedKid: { joshuagao: -3, clarisse: -3, april: -3 } },   // rules from 23 Dec 2026
     from1225: { day: '2026-12-25', missedKid: { clarisse: -1, april: -1 } },   // supabase update_40: 1 point for each app not done
     from1224: { day: '2026-12-24', jg2: { full: 20, low: -30, miss: -15 }, cap: { rbteen: 17, bible: 8, jcomp: 9 } },   // from 24 Dec 2026: SSP 20–24 points −15, under 20 −30; most points a day per app (supabase update_28)
+    kmexam: { from: '2026-12-25', days: [2, 5] },   // 孔明 Exam Papers: only the days in the plan count (every Tuesday and Friday, or as the parent changed it; supabase update_42)
     babastory: { need: 1, from: '2026-12-25', kid: 'joshuagao', missed: -2 },   // 孔明: at least one new story heard to the end every day; a bonus app for the others
     horrible: { need: 6, missed: 0 },   // Horrible Science: 6 points a chapter, never a deduction (25 Dec 2026)
     jbible: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, engstar: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, jwrite: { from: '2026-12-27', days: [1, 5, 0], missed: -15 },   // supabase update_37: English Star counts from 26 Dec; Jacob's writing is due Mon, Fri, Sun
@@ -107,6 +108,7 @@
       '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. Daily Focus Training under 10 points → −15. SSP S3-S4 Studies: 20–24 points → −15, under 20 points → −30.',
       '⭐ Daily English Star (Joshua): lesson 6 · mixed review 4 · one writing step 5. On Saturday (or Sunday) the 35-minute revision test, up to 10 points, replaces the lesson and the review. Under 4 points → −3, from 25 December.',
       '✝️ Daily Bible Studies (Joshua): prayer 1 · story 2 · questions 5. Under 4 points → −3, from 25 December.',
+      '📝 孔明 Exam Papers (Joshua): one paper every Tuesday and Friday, chosen for you, with the subjects in turn: Maths, English, Higher Chinese. You may do it up to a week early. Not handed in with 4 or more points by the end of its day → −3. No deduction on other days. Mum and Dad can change the subject or the day, or add a paper.',
       '🖋️ Jacob English Writing: due every Monday, Friday and Sunday, and it may be written early. Score 60–69 → 12 · 70–79 → 13 · 80–89 → 14 · 90 or more → 15 points. Not at 60 by the end of the due day → −15. No deduction on other days. First piece: Sunday 27 December.',
       '🧱 Falling-block games (Gravity Grid, Rainbow Block Drop) are a free bonus: clear all 3 levels for +4. Never a deduction, and not part of the Star Day count.',
       '🎯 SSP S3-S4 Studies: one set a day, 10 steps in a fixed order (every subject, shuffled daily). Each step = short notes + questions; all right (retries count) → +4, up to 40. Get 25 or more; 20–24 loses 15, under 20 loses 30.',
@@ -260,8 +262,25 @@
   }
   /** Day rules per app: optional (never docked), points needed, points lost. Mirrors supabase update_16. */
   const startOf = (app, u) => (RULES[app].fromKid || {})[u === undefined ? ((KX.session() || {}).kid || {}).username : u] || RULES[app].from;   // the first day it counts for this child
+  /** Is an exam paper due on this day? Parent page: the days of its last overview; child: the plan in the points status. */
+  let EXAM_DAYS = null;
+  function examDue(d) {
+    if (!LIVE) return demoExam(demoDb()).some(x => x.due === d);
+    if (EXAM_DAYS) return EXAM_DAYS.has(d);
+    const c = KX.cachedStatus(); return c && c.exam ? c.exam.some(x => x.due === d) : RULES.kmexam.days.includes(new Date(d + 'T12:00:00Z').getUTCDay());
+  }
+  /* Demo copy of the plan (supabase update_42) */
+  const EX_NEXT = { maths: 'english', english: 'hcl', hcl: 'maths' };
+  function demoExam(db) {
+    const E = db.exam = db.exam || [], t = dayKey(); let made = false;
+    for (let i = 0; i < 28; i++) { const d = addDays(t, i); if (!RULES.kmexam.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()) || E.some(x => x.slot === d)) continue;
+      const last = E.filter(x => x.slot && x.slot < d).sort((a, b) => a.slot < b.slot ? 1 : -1)[0], s = EX_NEXT[last ? last.base : 'maths']; E.push({ id: E.length + 1, slot: d, base: s, due: d, subject: s, paper: demoPick(db, s) }); made = true; }
+    if (made) ls.set(DEMO, db);
+    return E.map(x => { const r = db.results.filter(q => q.app === 'kmexam' && (q.detail || {}).plan === x.id && q.day <= x.due), p = Math.max(0, ...r.map(q => q.points)); return { id: x.id, due: x.due, subject: x.subject, paper: x.paper, added: !x.slot, points: p, done: p >= 4, score: r.length ? Math.max(...r.map(q => q.detail.score)) : null }; }).sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : a.id - b.id);
+  }
+  function demoPick(db, s) { for (let n = 1; n <= 12; n++) { const id = `${s}-${pad(n)}`; if (!db.exam.some(x => x.paper === id) && !db.results.some(r => (r.detail || {}).paperId === id)) return id; } return s + '-01'; }
   const isOptional = (app, d = dayKey(), u) => app === 'vcall' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'beatleap' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
-    || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
+    || (app === 'kmexam' && d >= RULES.kmexam.from && !examDue(d)) || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
   const appNeed = (app, d = dayKey()) => app === 'horrible' ? RULES.horrible.need : app === 'babastory' ? RULES.babastory.need : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
   const appMiss = (app, d = dayKey(), user, points = 0) => { if (app === 'horrible') return RULES.horrible.missed; if (app === 'babastory' && (user || ((KX.session() || {}).kid || {}).username) === RULES.babastory.kid) return RULES.babastory.missed; if (d >= RULES.from1225.day && RULES.from1225.missedKid[user]) return RULES.from1225.missedKid[user]; if (app === 'jwrite') return RULES.jwrite.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
     return m === RULES.missed && d >= RULES.from1223.day && RULES.from1223.missedKid[user] ? RULES.from1223.missedKid[user] : m; };   // Joshua: −3 from 23 Dec 2026
@@ -462,6 +481,13 @@
       ls.set(DEMO, db);
       return { words: w, min: m, new: !old, points };
     },
+    exam_plan_get() { const db = demoDb(), t = dayKey(); return demoExam(db).filter(x => x.due <= addDays(t, 7)); },
+    parent_exam_plan() { return demoExam(demoDb()); },
+    parent_exam_set({ p_id, p_due, p_subject }) { const db = demoDb(); demoExam(db);
+      if (!p_id) db.exam.push({ id: db.exam.length + 1, slot: null, due: p_due, subject: p_subject, paper: demoPick(db, p_subject) });
+      else { const x = db.exam.find(y => y.id === p_id); if (x.subject !== p_subject) x.paper = demoPick(db, p_subject); x.due = p_due; x.subject = p_subject; }
+      ls.set(DEMO, db); return demoExam(db); },
+    parent_exam_remove({ p_id }) { const db = demoDb(); db.exam = db.exam.filter(x => x.id !== p_id || x.slot); ls.set(DEMO, db); return demoExam(db); },
     parent_transactions({ p_username, p_from, p_to }) {
       const db = demoDb(); const k = db.kids.find(x => x.username === p_username);
       if (!k) return null; const rows = demoTx(db, k, p_from, p_to); return { rows, status: demoStatus(db, k, dayKey()) };
@@ -760,6 +786,7 @@
     parentOverview: async (from, to) => {   // host logins (Esther) are not children: leave them out of the parent page
       const d = await pcall('parent_overview', { p_from: from, p_to: to });
       if (d && Array.isArray(d.kids)) d.kids = d.kids.filter(k => !(k.settings && k.settings.role === 'host'));
+      if (d && d.dues) EXAM_DAYS = new Set(d.dues.filter(x => x.app === 'kmexam').map(x => x.day));
       return d;
     },
     /* ---------- Mummy's Video Call ---------- */
@@ -909,6 +936,14 @@
       return r;
     },
     parentTransactions: (username, from, to) => pcall('parent_transactions', { p_username: username, p_from: from, p_to: to }),
+    /** 孔明 Exam Papers plan: the child's own (30 days back, one week ahead) and the parent's (all; add, change, remove). */
+    examPlan: () => { const s = KX.session(); return s ? call('exam_plan_get', { p_token: s.token }) : Promise.resolve(null); },
+    parentExamPlan: username => pcall('parent_exam_plan', { p_username: username }),
+    parentExamSet: (username, id, due, subject) => pcall('parent_exam_set', { p_username: username, p_id: id || null, p_due: due, p_subject: subject }),
+    parentExamRemove: (username, id) => pcall('parent_exam_remove', { p_username: username, p_id: id }),
+    /** The next paper that is not done yet, from the points status on this computer. */
+    examNext: () => { const c = KX.cachedStatus(), e = LIVE ? (c && c.exam) || [] : demoExam(demoDb()); return e.find(x => !x.done && x.due >= dayKey()) || null; },
+    EXAM_SUBJECTS: { maths: 'Maths', english: 'English', hcl: 'Higher Chinese' },
     parentAdjust: (username, kind, category, points, note, day, detail) =>
       pcall('parent_adjust', { p_username: username, p_kind: kind, p_category: category, p_points: points, p_note: note, p_day: day, p_detail: detail || {} }),
     parentDeleteAdjust: id => pcall('parent_delete_adjust', { p_id: id }),

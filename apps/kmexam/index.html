@@ -16,16 +16,17 @@
 <body>
 <div id="demo" class="demo" hidden>Demo mode — data is saved only in this browser.</div>
 
-<!-- Home: pick a paper -->
+<!-- Home: the papers that are due, then the papers done before -->
 <main id="home" class="wrap" hidden>
   <header class="hero">
     <div>
       <h1>📝 孔明 Exam Papers</h1>
-      <p class="muted">Maths is Primary 3 level, English is Primary 2 and 3, Higher Chinese is Primary 2. Pick a paper and answer every question. Score <b>92% or more</b> and the paper is mastered!</p>
+      <p class="muted">Maths is Primary 3 level, English is Primary 2 and 3, Higher Chinese is Primary 2. There is one paper every <b>Tuesday and Friday</b>, and you can do it early. Score <b>92% or more</b> and the paper is mastered!</p>
     </div>
     <div class="statbox" id="statBox"></div>
   </header>
-  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <section class="card" id="plan"></section>
+  <h2 id="oldHead" class="oldhead" hidden>Papers I have done</h2>
   <section id="papers" class="papers"></section>
 </main>
 

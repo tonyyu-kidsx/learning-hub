@@ -191,6 +191,11 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .chips .lab{flex-basis:100%;background:none!important;padding:0!important;color:#475569!important;font-weight:700}
 .chips.optl{margin-top:10px}.chips.optl span:not(.lab){background:#fff4e0;color:#8a5a12}.chips.optl span.got{background:#ffe2ad;color:#6f4300}
 .comp{margin-top:6px;font-size:14px}.comp summary{cursor:pointer;font-weight:700;color:var(--blue);padding:6px 0}.comp p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 12px;line-height:1.55}
+.exl,.exadd{margin-top:16px}.exadd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#f6f8fc;border-radius:14px;padding:14px}.exadd h3{flex-basis:100%;margin:0}
+.exl h3{margin:14px 0 4px}.exr{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.exd{font-weight:700}.exd small{display:block;color:var(--red);font-weight:700}
+.exc{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.exr select,.exr input,.exadd select,.exadd input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:600 15px Inter,sans-serif;background:#fff;color:var(--ink)}
+.extag{border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px}.extag.ok{background:#e0f3e6;color:#1f6837}.extag.no{background:#fbe6e6;color:#a32626}
+@media (max-width:640px){.exr{grid-template-columns:minmax(0,1fr) auto}.exd{grid-column:1/-1}.exd small{display:inline;margin-left:8px}.exc{grid-column:1/-1}.tabs{overflow-x:auto}.tabs button{flex:none;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -222,6 +227,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
       <button id="tResults" class="on" aria-pressed="true">Today</button>
       <button id="tPoints" aria-pressed="false">Points</button>
       <button id="tJournal" aria-pressed="false">Journal</button>
+      <button id="tExams" aria-pressed="false" hidden>Exam papers</button>
       <button id="tSettings" aria-pressed="false">Settings</button>
     </nav>
   </div>
@@ -235,6 +241,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
   <section class="kids" id="settings" hidden></section>
   <section class="pts-grid" id="points" hidden></section>
   <section class="kids" id="journals" hidden></section>
+  <section class="kids" id="exams" hidden></section>
   <section class="kids" id="kids"></section>
   <section class="week" id="weekSec">
     <h2>Last 7 days</h2>
@@ -266,7 +273,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   const shown = () => { const k = data.kids.find(x => x.username === who) || data.kids[0]; if (k) who = k.username; return k ? [k] : []; };
   const colorOf = kid => COLORS[Math.max(0, data.kids.indexOf(kid)) % 4];
   function paintWho() {
-    const box = $('#who'); box.replaceChildren(); if (!data) return; shown();
+    const box = $('#who'); box.replaceChildren(); if (!data) return;
+    { const k = shown()[0], has = !!k && (k.apps || []).includes('kmexam'); $('#tExams').hidden = !has; if (!has && tab === 'exams') showTab('results'); }
     data.kids.forEach(kid => {
       const on = kid.username === who, st = (data.status || {})[kid.username] || {};
       const b = mk('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(on)); if (on) b.className = 'on';
@@ -279,7 +287,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       box.appendChild(b);
     });
   }
-  function repaint() { render(); if (tab === 'settings') renderSettings(); if (tab === 'points') renderPoints(); if (tab === 'journal') renderJournals(); }
+  function repaint() { render(); if (tab === 'settings') renderSettings(); if (tab === 'points') renderPoints(); if (tab === 'journal') renderJournals(); if (tab === 'exams') renderExams(); }
   $('#demo').hidden = KX.LIVE;
   $('#day').value = day;
 
@@ -373,7 +381,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (r.app === 'kmgeo') { const d = r.detail || {}; return [d.summary, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : '')].filter(Boolean).join(' · '); }
     if (r.app === 'jlibrary') return (r.detail && r.detail.summary) || '';
     if (r.app === 'babastory') { const d = r.detail || {}; return [d.summary, d.step === 'quiz' && d.tries > 1 ? `${d.tries} tries` : ''].filter(Boolean).join(' · '); }
-    if (r.app === 'kmexam') { const d = r.detail || {}; return [d.summary, d.minutes ? `${d.minutes} min` : '', d.retake ? 'retake' : ''].filter(Boolean).join(' · '); }
+    if (r.app === 'kmexam') { const d = r.detail || {}; return [KX.EXAM_SUBJECTS[d.subject], d.summary, d.minutes ? `${d.minutes} min` : '', d.retake ? 'retake' : ''].filter(Boolean).join(' · '); }
     if (r.app === 'gridteen' || r.app === 'dropkid' || r.app === 'beatleap') return (r.detail && r.detail.summary) || '';
     if (r.app === 'bible' || r.app === 'jbible') {
       const d = r.detail || {};
@@ -425,8 +433,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   function progressBlock(kid, rows) {
     const fin = {}; (data.finished || []).forEach(f => { if (f.username === kid.username) fin[f.app] = f.day; });
     const full = new Set((data.complete || []).filter(c => c.username === kid.username && c.day === day).map(c => c.app));
-    const writeNow = day === KX.dayKey() && (((data.status || {})[kid.username] || {}).apps || []).find(x => x.app === 'jwrite');   // a piece due today may have been written earlier
-    const apps = (kid.apps || []).map(a => ({ app: a, complete: data.complete ? full.has(a) : undefined, points: a === 'jwrite' && writeNow && !KX.isOptional(a, day, kid.username) ? writeNow.points : rows.filter(r => r.app === a).reduce((t, r) => t + r.points, 0), done: !!fin[a] && fin[a] < day, optional: KX.isOptional(a, day, kid.username) }));
+    const early = a => { const x = (data.dues || []).find(y => y.username === kid.username && y.app === a && y.day === day); return x ? x.points : null; };   // writing or an exam paper due this day may have been done earlier
+    const apps = (kid.apps || []).map(a => ({ app: a, complete: data.complete ? full.has(a) : undefined, points: early(a) != null ? early(a) : rows.filter(r => r.app === a).reduce((t, r) => t + r.points, 0), done: !!fin[a] && fin[a] < day, optional: KX.isOptional(a, day, kid.username) }));
     const p = KX.progressOf(apps);
     const mark = (kid.settings && kid.settings.points && kid.settings.points.star_pct) || KX.RULES.starPct[kid.username] || KX.RULES.starPctDefault;
     const need = Math.ceil(p.total * mark / 100), have = apps.filter(a => !a.done && !a.optional && a.points >= KX.RULES.starMin).length;
@@ -830,6 +838,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     $('#points').hidden = t !== 'points';
     $('#tJournal').classList.toggle('on', t === 'journal'); $('#tJournal').setAttribute('aria-pressed', t === 'journal');
     $('#journals').hidden = t !== 'journal';
+    $('#tExams').classList.toggle('on', t === 'exams'); $('#tExams').setAttribute('aria-pressed', t === 'exams');
+    $('#exams').hidden = t !== 'exams';
+    if (t === 'exams' && data) renderExams();
     if (t === 'settings' && data) renderSettings();
     if (t === 'points' && data) renderPoints();
     if (t === 'journal' && data) renderJournals();
@@ -838,6 +849,37 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#tSettings').onclick = () => showTab('settings');
   $('#tPoints').onclick = () => showTab('points');
   $('#tJournal').onclick = () => showTab('journal');
+  $('#tExams').onclick = () => showTab('exams');
+
+  /* ---------- 孔明 Exam Papers: what is due and when. Add a paper, change its subject, move it to another day ---------- */
+  const EXS = [['maths', '🔢 Maths'], ['english', '🔤 English'], ['hcl', '🀄 Higher Chinese']];
+  const exLast = () => { const d = new Date(KX.dayKey() + 'T12:00'); d.setDate(d.getDate() + 90); return KX.dayKey(d); };
+  function exSelect(v, label) { const s = mk('select'); s.setAttribute('aria-label', label); EXS.forEach(([id, n]) => { const o = mk('option', '', n); o.value = id; if (id === v) o.selected = true; s.appendChild(o); }); return s; }
+  function exDate(v, label) { const i = mk('input'); i.type = 'date'; i.value = v; i.min = KX.dayKey(); i.max = exLast(); i.setAttribute('aria-label', label); return i; }
+  function renderExams() {
+    const box = $('#exams'), kid = shown().find(k => (k.apps || []).includes('kmexam')); box.replaceChildren(); if (!kid) return;
+    const first = kid.display_name.split(' ')[0], c = mk('article', 'kid'), list = mk('div', 'exl'), msg = mk('div', 'saved'); msg.setAttribute('role', 'status');
+    c.append(mk('h2', '', `${first}'s exam papers`), mk('p', 'note', `One paper every Tuesday and Friday, with the subjects in turn. ${first} can do a paper up to a week early. Only the day a paper is due can lose points (−3). Change the subject or the day of any paper below; it saves at once.`));
+    const say = (t, bad) => { msg.textContent = t; msg.className = 'saved' + (bad ? ' err' : ''); };
+    const run = async (p, ok) => { say('Saving…'); list.inert = true; try { draw(await p); say(ok); load(); } catch (e) { console.error(e); say(/closed/.test(String(e)) ? 'Not changed: this paper is already done.' : 'Not saved — check the connection.', true); try { draw(await KX.parentExamPlan(kid.username)); } catch (e2) { /* offline */ } } list.inert = false; };
+    function draw(rows) {
+      list.replaceChildren(); const t = KX.dayKey(), next = rows.filter(x => x.due >= t), past = rows.filter(x => x.due < t).reverse();
+      const line = x => { const r = mk('div', 'exr'), nm = EXS.find(s => s[0] === x.subject)[1], no = `Paper ${+x.paper.slice(-2)}`, d = mk('div', 'exd', pretty(x.due)); if (x.due === t) d.appendChild(mk('small', '', 'due today')); r.appendChild(d);
+        if (x.done || x.due < t) { r.append(mk('div', 'exn', `${nm} · ${no}`), mk('span', 'extag ' + (x.done ? 'ok' : 'no'), x.done ? `✓ ${Math.round(x.score)}% · +${x.points}` : 'Missed')); return r; }
+        const s = exSelect(x.subject, `Subject of the paper on ${pretty(x.due)}`), i = exDate(x.due, `Day of the ${nm} paper`), a = mk('div', 'exc');
+        s.onchange = () => run(KX.parentExamSet(kid.username, x.id, x.due, s.value), `Saved ✓ ${pretty(x.due)}: ${EXS.find(q => q[0] === s.value)[1]}.`);
+        i.onchange = () => { if (!i.value || i.value < t || i.value > exLast()) { i.value = x.due; say('Choose today or a later day.', true); return; } run(KX.parentExamSet(kid.username, x.id, i.value, x.subject), `Saved ✓ The ${nm} paper is now due ${pretty(i.value)}.`); };
+        a.append(s, i, mk('span', 'note', `${no}${x.added ? ' · added by you' : ''}`));
+        if (x.added) { const b = mk('button', 'btn', 'Remove'); b.type = 'button'; b.onclick = () => run(KX.parentExamRemove(kid.username, x.id), 'Removed ✓'); a.appendChild(b); }
+        r.appendChild(a); return r; };
+      list.append(mk('h3', '', 'Coming up'), ...next.map(line)); if (!next.length) list.appendChild(mk('div', 'empty', 'No papers planned.'));
+      if (past.length) list.append(mk('h3', '', 'Last 30 days'), ...past.map(line));
+    }
+    const add = mk('div', 'exadd'), s = exSelect('maths', 'Subject of the new paper'), i = exDate(KX.dayKey(), 'Day of the new paper'), b = mk('button', 'btn go', 'Add paper'); b.type = 'button';
+    b.onclick = () => { if (!i.value || i.value < KX.dayKey() || i.value > exLast()) { say('Choose today or a later day.', true); return; } b.disabled = true; run(KX.parentExamSet(kid.username, null, i.value, s.value), `Added ✓ ${EXS.find(q => q[0] === s.value)[1]}, ${pretty(i.value)}.`).then(() => { b.disabled = false; }); };
+    add.append(mk('h3', '', 'Add an extra paper'), s, i, b); c.append(add, msg, list); box.appendChild(c);
+    list.appendChild(mk('div', 'empty', 'Loading…')); KX.parentExamPlan(kid.username).then(draw).catch(e => list.replaceChildren(mk('div', 'empty', e.parentLogin ? 'Please log in again.' : 'Could not load — check the internet connection.')));
+  }
 
   /* ---------- Journals: read every entry and listen to voice journals ---------- */
   function renderJournals() {

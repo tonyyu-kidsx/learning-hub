@@ -423,7 +423,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const hb = mk('div', 'thp-bar'); const hi = mk('i'); hi.style.width = '0%'; hb.appendChild(hi); hp.append(ht, hb);
       requestAnimationFrame(() => requestAnimationFrame(() => { hi.style.width = `${Math.min(100, pts / mx * 100)}%`; }));
       const rk = riskText(a.id, pts);
-      const ft = mk('div', 'tfoot'); ft.append(mk('span', 'tstatus' + (done ? ' ok' : ''), a.soon ? 'COMING SOON · 即将开放' : done ? '✓ MISSION CLEAR' : KX.isOptional(a.id) ? 'BONUS GAME · NO DEDUCTION' : pts >= need ? 'KEEP GOING · NOT FINISHED' : pts ? `${need - pts} XP TO CLEAR` : 'NOT STARTED'), mk('span', 'go-pill', a.soon ? 'LOCKED 🔒' : done ? 'PLAY AGAIN ▸' : 'START ▸'));
+      const ft = mk('div', 'tfoot'); ft.append(mk('span', 'tstatus' + (done ? ' ok' : ''), a.soon ? 'COMING SOON · 即将开放' : done ? '✓ MISSION CLEAR' : KX.isOptional(a.id) ? offText(a.id, 'BONUS GAME · NO DEDUCTION') : pts >= need ? 'KEEP GOING · NOT FINISHED' : pts ? `${need - pts} XP TO CLEAR` : 'NOT STARTED'), mk('span', 'go-pill', a.soon ? 'LOCKED 🔒' : done ? 'PLAY AGAIN ▸' : 'START ▸'));
       b.append(top, orb, txt, hp);
       if (rk) b.appendChild(mk('span', 'trisk', rk)); else if (a.id !== 'vcall' && a.id !== 'beatleap' && a.id !== 'minecraft') b.appendChild(ghost('trisk'));
       b.appendChild(ft);
@@ -439,9 +439,12 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     if ((a && a.done) || KX.isOptional(id) || (pts || 0) >= KX.appNeed(id)) return 0;
     return Math.abs(id === 'jg2' ? KX.appMiss(id, undefined, undefined, pts) : a && a.miss != null ? a.miss : KX.appMiss(id));
   }
+  /** What an app without a deduction today says at the bottom of its card. */
+  const offText = (id, bonus) => { if (id === 'jwrite') return 'Not due today'; if (id !== 'kmexam') return bonus; const x = KX.examNext(); return x ? `Next: ${KX.EXAM_SUBJECTS[x.subject]}, ${new Date(x.due + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}` : 'Not due today'; };
   /** Empty line of the same height as a warning, so the bars in one row of cards stay level. */
   const ghost = cls => { const g = mk('span', cls + ' ghost', '⚠️ Not done today — you will lose 2 points at 23:59'); g.setAttribute('aria-hidden', 'true'); return g; };
   const riskText = (id, pts) => { const n = atRisk(id, pts), need = KX.appNeed(id); if (!n) return '';
+    if (id === 'kmexam') { const x = KX.examNext(); return `⚠️ ${x ? KX.EXAM_SUBJECTS[x.subject] + ' paper' : 'Exam paper'} due today: hand it in by 23:59 or lose ${n} points`; }
     if (id === 'jwrite') return `⚠️ Writing due today: reach 60 marks by 23:59 or lose ${n} points`;
     if (id === 'jg2') return `⚠️ Get 25+ points today (${pts || 0} so far) — at 23:59, under 20 loses 30 points, 20–24 loses 15`;
     if (need > KX.RULES.starMin) return `⚠️ Get ${need}+ points today (${pts || 0} so far) — under ${need} you lose ${n} points at 23:59`;
@@ -526,7 +529,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const hb = mk('div', 'bhp-bar'); const on = Math.min(10, Math.round(pts / mx * 10)); for (let k = 0; k < 10; k++) hb.appendChild(mk('i', k < on ? 'on' : '')); hp.append(ht, hb);
       b.append(top, mk('span', 'd', a.desc), hp);
       const rk = riskText(a.id, pts); if (rk) b.appendChild(mk('span', 'brisk', rk)); else if (a.id !== 'vcall' && a.id !== 'beatleap' && a.id !== 'minecraft') b.appendChild(ghost('brisk'));
-      const ft = mk('div', 'bfoot'); ft.append(mk('span', 'bstatus' + (done ? ' ok' : ''), a.soon ? 'Coming soon · 即将开放' : done ? '✓ Done · 完成' : KX.isOptional(a.id) ? 'Bonus game · no deduction' : pts >= need ? '还没做完 · Keep going' : pts ? `${need - pts} more to go` : 'Not started'), mk('span', 'bbtn', done ? '再玩 ▸' : '开始 ▸'));
+      const ft = mk('div', 'bfoot'); ft.append(mk('span', 'bstatus' + (done ? ' ok' : ''), a.soon ? 'Coming soon · 即将开放' : done ? '✓ Done · 完成' : KX.isOptional(a.id) ? offText(a.id, 'Bonus game · no deduction') : pts >= need ? '还没做完 · Keep going' : pts ? `${need - pts} more to go` : 'Not started'), mk('span', 'bbtn', done ? '再玩 ▸' : '开始 ▸'));
       b.appendChild(ft);
       b.dataset.app = a.id; if (a.soon) { b.disabled = true; b.classList.add('soon'); b.setAttribute('aria-label', `${a.name} — coming soon`); } else b.onclick = () => { location.href = a.path; };
       box.appendChild(b);

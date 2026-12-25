@@ -1,6 +1,6 @@
 'use strict';
 /* 孔明 Exam Papers — practice papers (Maths P3, English P2-P3, Higher Chinese P2), all multiple choice.
- * Pick a paper → answer every question (one at a time, can go back) → hand in → score + review of mistakes.
+ * The plan says which paper is due (every Tuesday and Friday, subjects in turn; may be done early) → answer every question (one at a time, can go back) → hand in → score + review of mistakes.
  * A paper scored 92% or more is "mastered": it is locked and needs the parent PIN to be done again.
  * Points: round(score ÷ 10 × 1.5) (0–15; raised by 50% on 24 Dec 2026), once per paper per day, added to the day's total like every other app.
  * Papers: papers/index.js sets window.EXAM_INDEX; papers/<id>.js call EXAM_PAPER({...}). */
@@ -19,7 +19,7 @@
   ];
   const INDEX = window.EXAM_INDEX || [];
   const KEY = KX.key(APP + '-v1');
-  const St = Object.assign({ papers: {}, tab: 'maths', drafts: {} }, KX.ls.get(KEY, {}));
+  const St = Object.assign({ papers: {}, drafts: {} }, KX.ls.get(KEY, {}));
   // every unfinished paper with at least 2 answers is kept (one per paper); a handed-in paper keeps a "none" mark
   if (St.draft) { if (St.draft.id) St.drafts[St.draft.id] = St.draft; delete St.draft; }
   const answered = d => (d && d.a ? d.a.filter(x => x != null).length : 0);
@@ -37,29 +37,47 @@
     show('home');
     const all = INDEX.length, done = INDEX.filter(p => mastered(p.id)).length;
     $('#statBox').innerHTML = `<b>${done} / ${all}</b><span class="small muted">papers mastered</span>`;
-    const tabs = $('#tabs'); tabs.innerHTML = '';
-    SUBJECTS.forEach(s => {
-      const list = INDEX.filter(p => p.subject === s.id);
-      const t = document.createElement('button'); t.type = 'button'; t.className = 'tab'; t.setAttribute('role', 'tab');
-      t.setAttribute('aria-selected', String(St.tab === s.id));
-      t.innerHTML = `${s.emoji} ${esc(s.name)}${s.zh ? ' ' + s.zh : ''}<small>${list.filter(p => mastered(p.id)).length}/${list.length}</small>`;
-      t.onclick = () => { St.tab = s.id; save(); renderHome(); };
-      tabs.appendChild(t);
-    });
+    renderPlan();
     const box = $('#papers'); box.innerHTML = '';
-    const list = INDEX.filter(p => p.subject === St.tab);
-    if (!list.length) box.innerHTML = '<p class="muted">No papers here yet.</p>';
-    list.forEach((p, i) => {
+    const planned = new Set(PLAN.filter(x => x.due >= today() && !x.done).map(x => x.paper));     // these are in the plan above
+    const list = INDEX.filter(p => !planned.has(p.id) && (rec(p.id).tries || draftOf(p.id) || fixLeft(p.id)));
+    $('#oldHead').hidden = !list.length;
+    list.forEach(p => {
       const r = rec(p.id), m = mastered(p.id);
       const b = document.createElement('button'); b.type = 'button';
       b.className = 'paper' + (m ? ' mastered' : r.tries ? ' tried' : '');
       const draft = draftOf(p.id);
-      b.innerHTML = `${m ? '<span class="lock" aria-hidden="true">🔒</span>' : ''}<span class="num">Paper ${i + 1} · ${p.count} questions</span>
+      b.innerHTML = `${m ? '<span class="lock" aria-hidden="true">🔒</span>' : ''}<span class="num">${esc(subj(p.subject).name)} · Paper ${+p.id.slice(-2)} · ${p.count} questions</span>
         <h3>${esc(p.title)}</h3><span class="tp">${esc((p.topics || []).join(' · '))}</span>
         <span class="st">${m ? `⭐ Mastered · best ${r.best}%` : r.tries ? `Best ${r.best}% · try for ${PASS}%` : 'Not tried yet'}</span>
         <span class="go">${m ? 'Done! Ask a parent to unlock a retake' : draft ? `Continue ▶ (${answered(draft)} answered)` : 'Start ▶'}</span>${fixLeft(p.id) ? `<span class="fixtag">✍️ Retry list: ${fixLeft(p.id)} question${fixLeft(p.id) > 1 ? 's' : ''} to do</span>` : ''}`;
       b.onclick = () => (fixLeft(p.id) ? openFix(p.id) : m ? askPin(p) : open(p.id));
       box.appendChild(b);
+    });
+  }
+
+  /* ---------- the plan: one paper every Tuesday and Friday, subjects in turn; the parent can change it (supabase update_42) ---------- */
+  const PKEY = KX.key(APP + '-plan'), subj = id => SUBJECTS.find(s => s.id === id) || SUBJECTS[0];
+  let PLAN = KX.ls.get(PKEY, []), planLoaded = false;
+  const nice = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const openRow = paper => PLAN.find(x => x.paper === paper && x.due >= today() && !x.done);
+  async function loadPlan() { try { const p = await KX.examPlan(); if (Array.isArray(p)) { PLAN = p; KX.ls.set(PKEY, p); } } catch (e) { /* offline: the plan kept on this computer */ } planLoaded = true; if (!$('#home').hidden) renderHome(); }
+  function renderPlan() {
+    const c = $('#plan'); c.innerHTML = '<h2>Due next</h2>';
+    const now = PLAN.filter(x => x.due >= today()), past = PLAN.filter(x => x.due < today()).reverse().slice(0, 6);
+    if (!now.length) c.insertAdjacentHTML('beforeend', `<p class="muted">${planLoaded ? 'No paper is due this week.' : 'Loading your papers…'}</p>`);
+    const first = now.find(x => !x.done);
+    now.concat(past).forEach(x => {
+      const p = INDEX.find(q => q.id === x.paper) || { title: x.paper, topics: [], count: '' }, S = subj(x.subject), old = x.due < today(), dr = draftOf(x.paper), f = fixLeft(x.paper);
+      if (old && x === past[0]) c.insertAdjacentHTML('beforeend', '<h3 class="planpast">Earlier</h3>');
+      const r = document.createElement('div'); r.className = 'due' + (x.due === today() && !x.done ? ' isnow' : '');
+      r.innerHTML = `<div class="d"><b>${nice(x.due)}</b><small>${x.due === today() ? 'due today' : old ? '' : 'coming up'}</small></div>
+        <div class="t"><b lang="${x.subject === 'hcl' ? 'zh-CN' : 'en'}"><span class="em">${S.emoji}</span>${esc(S.name)}${S.zh ? ' ' + S.zh : ''}: ${esc(p.title)}</b><small>${esc((p.topics || []).join(' · '))}${p.count ? ` · ${p.count} questions` : ''}</small></div><div class="a"></div>`;
+      const a = r.querySelector('.a');
+      if (x.done) a.insertAdjacentHTML('beforeend', `<span class="tag ok">✓ ${Math.round(x.score)}% · +${x.points}</span>`); else if (old) a.insertAdjacentHTML('beforeend', '<span class="tag no">Missed</span>');
+      else { if (x.score != null) a.insertAdjacentHTML('beforeend', `<span class="tag no">${Math.round(x.score)}%, try again</span>`); a.appendChild(btnEl(dr ? `Continue (${answered(dr)} answered)` : 'Start ▶', x === first ? '' : 'ghost', () => open(x.paper, mastered(x.paper)))); }
+      if (x.done && f) a.appendChild(btnEl('✍️ Retry list', 'ghost small', () => openFix(x.paper)));
+      c.appendChild(r);
     });
   }
 
@@ -174,11 +192,14 @@
     const r = rec(P.id), was = r.best;
     r.tries++; r.best = Math.max(r.best, score);
     let pts = 0;
-    if (!r.days[today()]) { r.days[today()] = score; pts = Math.round(score / 10 * 1.5); }
+    const before = r.days[today()], ptsOf = n => Math.round(n / 10 * 1.5), row = openRow(P.id);
+    if (before == null) { r.days[today()] = score; pts = ptsOf(score); }
+    else if (row && ptsOf(before) < 4 && ptsOf(score) >= 4) { r.days[today()] = score; pts = ptsOf(score); }      // too low the first time today: a better second try still counts for the plan
     St.drafts[P.id] = { none: true, at: Date.now() }; save(); pushDraft();
     if (pts || score >= PASS) {
-      KX.submit(APP, { once: `${P.id}:${today()}`, points: pts, correct: right, total: Q.length,
-        detail: { paperId: P.id, paper: P.title, subject: P.subject, score, best: r.best, minutes: mins, retake, summary: `${P.title}: ${score}%` } });
+      KX.submit(APP, { once: `${P.id}:${today()}${before != null ? ':2' : ''}`, points: pts, correct: right, total: Q.length,
+        detail: { paperId: P.id, paper: P.title, subject: P.subject, score, best: r.best, minutes: mins, retake, plan: row ? row.id : undefined, summary: `${P.title}: ${score}%` } });
+      if (row && pts >= 4) { row.done = true; row.points = pts; row.score = score; KX.ls.set(PKEY, PLAN); }
     }
     const win = score >= PASS;
     const S = SUBJECTS.find(s => s.id === P.subject);
@@ -337,6 +358,8 @@
   }
 
   renderHome();
+  loadPlan();
+  addEventListener('visibilitychange', () => { if (!document.hidden) loadPlan(); });     // the parent may have changed it
   syncFromServer();
   // an unfinished paper or retry list from another computer / the other app
   (async () => {
