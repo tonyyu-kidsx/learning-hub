@@ -3,7 +3,7 @@
  * refreshed in the background for next time. Every release has its own cache name (CACHE below is stamped
  * by mac/release.sh), so a new release starts a clean cache; the Update button also re-downloads everything.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20261225.161306';
+const CACHE = 'jj-shell-20261225.162152';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/config.js', 'common/api.js', 'common/nav.js', 'common/celebrate.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
@@ -25,7 +25,7 @@ const CORE = [
   'apps/kmexam/', 'apps/kmexam/kmexam.js', 'apps/kmexam/kmexam.css', 'apps/kmexam/papers/index.js',
   'apps/minecraft/', 'apps/minecraft/minecraft.js', 'apps/minecraft/minecraft.css',
   'apps/blockplanet/', 'apps/blockplanet/blockplanet.css', 'apps/blockplanet/data.js', 'apps/blockplanet/tex.js', 'apps/blockplanet/world.js', 'apps/blockplanet/render.js', 'apps/blockplanet/sound.js', 'apps/blockplanet/life.js', 'apps/blockplanet/save.js', 'apps/blockplanet/game.js',
-  'apps/beatleap/', 'apps/beatleap/beatleap.js', 'apps/beatleap/beatleap.css', 'apps/beatleap/sim.js', 'apps/beatleap/levels.js', 'apps/beatleap/master.js', 'apps/beatleap/draw.js',
+  'apps/beatleap/', 'apps/beatleap/beatleap.js', 'apps/beatleap/beatleap.css', 'apps/beatleap/sim.js', 'apps/beatleap/levels.js', 'apps/beatleap/master.js', 'apps/beatleap/draw.js', 'apps/beatleap/glow.js',
   'apps/blockdrop/', 'apps/blockdrop/blockdrop.js', 'apps/blockdrop/blockdrop.css',
   'apps/bible/', 'apps/bible/bible.js', 'apps/bible/bible.css', 'apps/bible/chapters/index.js',
   'apps/jbible/', 'apps/jbible/jbible.js', 'apps/jbible/jbible.css', 'apps/jbible/stories/index.js',

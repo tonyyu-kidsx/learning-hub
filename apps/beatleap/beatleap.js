@@ -1,5 +1,5 @@
 'use strict';
-/* Geometry Dash — a rhythm jumping game for 雅格 and 孔明: 5 original levels, each with its own music.
+/* Beat Leap — a rhythm jumping game for 雅格 and 孔明: our own levels, each with its own music.
  * 雅格 has the master set instead (master.js): the five levels 28% faster and hundreds more, each harder than the one before; ids from 101. 
  * Playing time is unlocked with the child's own points: 1 point = 1 minute (server: game_time_*). Only time inside a running level counts;
  * menus and pauses are free. Never a deduction, no points to win. Progress: this device + quiz_progress (app 'beatleap', lesson 'save').
@@ -58,12 +58,12 @@
   function sfx(k) { if (!ctx || ctx.state !== 'running') return; const t = ctx.currentTime; if (k === 'dead') { noise(t, .7, .9, 5200); tone(210, t, .5, 'sawtooth', .35, 40); } if (k === 'coin') [988, 1319, 1976].forEach((f, i) => tone(f, t + i * .06, .3, 'triangle', .35)); if (k === 'won') [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * .09, .9, 'triangle', .3)); if (k === 'click') tone(660, t, .08, 'square', .08); }
 
   /* ---------- a run ---------- */
-  let run = null, view = null, hold = false; const holds = new Set();
+  let run = null, view = null, glow, hit = 0, hold = false; const holds = new Set(), taps = [];
   async function begin(L, practice) {
     if (L.make) L = L.make();
     if (secs == null) { await loadTime(); if (secs == null) return note('No connection', 'The game needs the internet to check your play time. Please try again.'); }
     if (left() < 1) return shop(() => begin(L, practice), 'Unlock some play time first');
-    audio(); if (ctx) ctx.resume(); P.sel = L.id; closePanel(); $('#menu').hidden = true; place(true); $('#game').hidden = false; document.body.style.overflow = 'hidden'; view = view || D.View($('#view'));
+    audio(); if (ctx) ctx.resume(); P.sel = L.id; closePanel(); $('#menu').hidden = true; place(true); $('#game').hidden = false; document.body.style.overflow = 'hidden'; view = view || D.View($('#view')); glow = glow === undefined ? BLGlow($('#view'), $('#fx')) : glow; if (glow) glow.clear();
     run = { L, practice, state: 'load', cps: [], tries: 0, jumps: 0, sec: 0, s: S.start(L), t: 0, y: 0, buf: null }; $('#pracBar').hidden = !practice; hold = false; holds.clear(); toast('Loading…');
     const r = run; r.buf = await song(L.song || L.id); if (run !== r) return; if (!r.buf && !MUTE && navigator.onLine === false) toast('No music: offline'); spawn(); kick();
   }
@@ -78,20 +78,20 @@
     const heard = ctx.currentTime - run.at - Math.min(.25, ctx.outputLatency || ctx.baseLatency || 0); run.est += dt; const e = heard - run.est; run.est += Math.abs(e) > .09 ? e : e * Math.min(1, dt * 4); run.clock = performance.now() / 1000 - run.est; return run.est;
   }
   function spawn() {
-    const L = run.L, cp = run.cps[run.cps.length - 1]; run.s = cp ? S.clone(cp.s) : S.start(L); run.s.hold = hold; run.boost = 0; run.robot = ROBOT ? S.bot(L) : null; run.winT = null; run.tries++; if (!run.practice) P.att[L.id] = (P.att[L.id] || 0) + 1;
+    const L = run.L, cp = run.cps[run.cps.length - 1]; run.s = cp ? S.clone(cp.s) : S.start(L); run.s.hold = hold; run.h = hold; taps.length = 0; hit = 0; run.boost = 0; run.robot = ROBOT ? S.bot(L) : null; run.winT = null; run.tries++; run.best0 = P.best[L.id] || 0; if (!run.practice) P.att[L.id] = (P.att[L.id] || 0) + 1;
     run.from = run.s.x; view.reset(); view.snap(run.s.H ? 0 : Math.max(0, run.s.y - 4)); run.state = 'play'; toast(''); playFrom(run.s.x / L.speed); run.t = run.s.x / L.speed; run.y = run.s.y;
   }
   const pct = () => Math.min(100, Math.max(0, Math.floor(run.s.x / run.L.len * 100)));
   function died() {
-    run.state = 'dead'; run.wait = .95; stopSong(); sfx('dead'); view.boom(run.s.x, run.s.y + .5, P.kit); const L = run.L, p = Math.min(99, pct()), kind = run.practice ? 'prac' : 'best';
+    run.state = 'dead'; run.wait = .72; hit = 1; if (glow) { glow.wave(view.px || .33, view.py || .4, 1.5, 1.5); glow.wave(view.px || .33, view.py || .4, .7, .8); } stopSong(); sfx('dead'); view.boom(run.s.x, run.s.y + .5, P.kit); const L = run.L, p = Math.min(99, pct()), kind = run.practice ? 'prac' : 'best';
     if (run.practice && run.cps.length) { const c = run.cps[run.cps.length - 1]; if (run.s.x - c.x < 5 && ++c.bad >= 4) run.cps.pop(); }
-    if (p > (P[kind][L.id] || 0)) { P[kind][L.id] = p; if (!run.practice) { toast(`New best! ${p}%`); run.wait = 1.5; } } save();
+    if (p > (P[kind][L.id] || 0)) { P[kind][L.id] = p; if (!run.practice) { toast(`New best! ${p}%`); run.wait = 1.3; } } save();
   }
   function won() {
     const L = run.L, first = !run.practice && !cleared(L.id); run.state = 'won'; run.winT = 0; sfx('won'); view.flash(.4);
     if (run.practice) P.prac[L.id] = 100; else { P.best[L.id] = 100; P.stars[L.id] = (P.stars[L.id] || 0) | run.s.coins; }
     if (!ROBOT) save(true); pay();
-    if (first && !ROBOT) KX.submit(APP, { once: `clear:${L.id}`, points: 0, correct: bits(run.s.coins), total: 3, detail: { game: 'Geometry Dash', summary: `Cleared level ${num(L)}: ${L.name} · ${P.att[L.id]} ${P.att[L.id] === 1 ? 'try' : 'tries'}` } });
+    if (first && !ROBOT) KX.submit(APP, { once: `clear:${L.id}`, points: 0, correct: bits(run.s.coins), total: 3, detail: { game: 'Beat Leap', summary: `Cleared level ${num(L)}: ${L.name} · ${P.att[L.id]} ${P.att[L.id] === 1 ? 'try' : 'tries'}` } });
   }
   /** A fair place to start again: at least 3.4 blocks (a third of a second or more) before anything must be pressed. */
   function fair(s) { if (!['ship', 'wave', 'ufo'].includes(s.mode) && !s.ground) return false; const q = S.clone(s), b = S.bot(run.L), fly = s.mode === 'ship' || s.mode === 'wave' || s.mode === 'ufo'; q.buf = false; for (let i = 0; i < 3.4 / S.DS; i++) { S.step(run.L, q, fly ? b(q) : false); if (q.dead) return false; } return true; }
@@ -103,9 +103,11 @@
     if (run.state === 'play') {
       if (dt > .2) { playFrom(run.t); dt = 1 / 60; }   // the computer was busy: go on from the same place
       const t = songTime(dt), goal = Math.floor(t * L.speed / S.DS); let k = 0;
+      const nowMs = performance.now(), when = q => t - Math.max(0, Math.min(.12, (nowMs - q.t) / 1000));   // each press counts at the moment the finger moved, not when the screen was drawn
       while (run.s.n < goal && k++ < 400 && !run.s.dead && !run.s.won) {
-        const s = S.step(L, run.s, run.robot ? run.robot(run.s) : hold);
-        for (const e of s.ev) { view.event(e, s, P.kit); if (e === 'coin') sfx('coin'); if (e === 'pad' || e === 'orb') run.boost = 3.4; if (e === 'jump') run.jumps++; } s.ev.length = 0; run.boost -= S.DS;
+        if (taps.length && when(taps[0]) <= (run.s.n + 1) * S.DS / L.speed) run.h = taps.shift().h;
+        const s = S.step(L, run.s, run.robot ? run.robot(run.s) : run.h);
+        for (const e of s.ev) { view.event(e, s, P.kit); if (glow) { const w = e === 'land' ? 0 : e.startsWith('portal') ? .9 : e === 'coin' ? .7 : e === 'zap' ? .6 : e === 'pad' || e === 'orb' ? .45 : 0; if (w) { glow.wave(view.px || .33, view.py || .4, w, 1.2); hit = Math.max(hit, w * .45); } } if (e === 'coin') sfx('coin'); if (e === 'pad' || e === 'orb') run.boost = 3.4; if (e === 'jump') run.jumps++; } s.ev.length = 0; run.boost -= S.DS;
         if (run.practice && s.n % 768 === 0 && s.x - run.from > 6) run.due = true; if (run.due && s.n % 6 === 0 && fair(s)) { run.due = false; checkpoint(); }
       }
       run.t = Math.max(run.t, t); run.x = run.s.dead || run.s.won ? run.s.x : Math.max(run.s.x, t * L.speed); run.y = run.s.ground ? run.s.y : run.s.y + run.s.v * Math.min(S.DS, run.x - run.s.x); run.sec += dt;
@@ -114,10 +116,10 @@
       const p = pct(); if (p !== run.p) { run.p = p; $('#hPct').textContent = p + '%'; $('#hBar').style.width = `calc(${p}% - 4px)`; }
     } else if (run.state === 'dead') { if ((run.wait -= dt) <= 0) spawn(); }
     else if (run.state === 'won') { run.winT += dt; if (run.winT > 1.05 && !run.burst) { run.burst = true; for (let i = 0; i < 4; i++) setTimeout(() => run && view.boom(run.s.x + 5 - Math.random() * 3, 2 + Math.random() * 5, { a: i * 2, b: i + 1 }), i * 170); } if (run.winT > 2 && !run.shown) { run.shown = true; finish(); } }
-    if (run && run.state !== 'load') view.frame({ L, s: run.s, x: run.x == null ? run.s.x : run.x, y: run.y, t: run.state === 'won' ? run.s.x / L.speed + run.winT : run.t, dt: Math.min(dt, .05), kit: P.kit, got: P.stars[L.id] || 0, cps: run.cps, boost: run.boost, winT: run.winT, attempt: run.practice ? 'Practice' : `Attempt ${P.att[L.id]}` });
+    if (run && run.state !== 'load') view.frame({ L, s: run.s, x: run.x == null ? run.s.x : run.x, y: run.y, t: run.state === 'won' ? run.s.x / L.speed + run.winT : run.t, dt: Math.min(dt, .05) * (run.state === 'dead' && hit > .82 ? .25 : 1), kit: P.kit, got: P.stars[L.id] || 0, cps: run.cps, boost: run.boost, winT: run.winT, best: run.practice ? 0 : run.best0, attempt: run.practice ? 'Practice' : `${L.name} · ${P.att[L.id]}` }); hit = Math.max(0, hit - dt * 1.7); if (glow && run && run.state !== 'load') glow.draw({ on: P.fx !== 0, raw: dt, dt: Math.min(dt, .05), hit, beat: view.pulse || 0, dark: view.strong === 1 ? 1 : 0, power: view.strong === 1 ? 1.05 : .8 });
     if (run) raf = requestAnimationFrame(frame);
   }
-  function pause() { if (!run || run.state !== 'play') return false; run.state = 'pause'; stopSong(); pay(); hold = false; holds.clear(); return true; }
+  function pause() { if (!run || run.state !== 'play') return false; run.state = 'pause'; stopSong(); pay(); hold = false; run.h = false; taps.length = 0; holds.clear(); return true; }
   function resume() { if (!run) return; closePanel(); run.state = 'play'; if (ctx) ctx.resume(); playFrom(run.t); kick(); }
   function pausePanel() { if (!pause()) return; const L = run.L; panel(`<h2>Paused</h2><p>${L.name}${run.practice ? ' · practice' : ''}</p><p class="big">${pct()}%</p><p>⏱ ${mmss(left())} left. The clock stops while you are here.</p>`, [['▶ Continue', 'green', resume], ['↺ Restart', 'blue', () => { closePanel(); run.cps = []; spawn(); kick(); }], [run.practice ? 'Normal mode' : 'Practice', 'dark', () => begin(L, !run.practice)], ['Levels', 'dark', leave]], resume); }
   function finish() {
@@ -129,14 +131,14 @@
   let toastT = 0; function toast(t) { const e = $('#toast'); clearTimeout(toastT); e.hidden = !t; e.textContent = t; if (t && t !== 'Loading…') { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; toastT = setTimeout(() => { e.hidden = true; }, 1500); } }
 
   /* ---------- hands ---------- */
-  const down = k => { holds.add(k); hold = true; }, up = k => { holds.delete(k); hold = holds.size > 0; }, V = $('#view');
-  V.addEventListener('pointerdown', e => { e.preventDefault(); if (e.button > 0) return; try { V.setPointerCapture(e.pointerId); } catch (er) { /* old browser */ } down('p' + e.pointerId); });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => V.addEventListener(n, e => up('p' + e.pointerId))); V.addEventListener('contextmenu', e => e.preventDefault()); V.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+  const note1 = (h, t) => { if (hold === h) return; hold = h; if (run && run.state === 'play') taps.push({ h, t: t > 0 && Math.abs(performance.now() - t) < 500 ? t : performance.now() }); }, down = (k, t) => { holds.add(k); note1(true, t); }, up = (k, t) => { holds.delete(k); note1(holds.size > 0, t); }, V = $('#view');
+  V.addEventListener('pointerdown', e => { e.preventDefault(); if (e.button > 0) return; try { V.setPointerCapture(e.pointerId); } catch (er) { /* old browser */ } down('p' + e.pointerId, e.timeStamp); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => V.addEventListener(n, e => up('p' + e.pointerId, e.timeStamp))); V.addEventListener('contextmenu', e => e.preventDefault()); V.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   addEventListener('keydown', e => {
     if (!$('#veil').hidden) { if (e.key === 'Escape' && panelX) { e.preventDefault(); panelX(); } return; } if (!run) return;
-    if (['Space', 'ArrowUp', 'KeyW', 'Enter'].includes(e.code)) { e.preventDefault(); if (!e.repeat) down(e.code); } else if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); pausePanel(); } else if (run.practice && e.code === 'KeyZ') checkpoint(); else if (run.practice && e.code === 'KeyX') run.cps.pop();
+    if (['Space', 'ArrowUp', 'KeyW', 'Enter'].includes(e.code)) { e.preventDefault(); if (!e.repeat) down(e.code, e.timeStamp); } else if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); pausePanel(); } else if (run.practice && e.code === 'KeyZ') checkpoint(); else if (run.practice && e.code === 'KeyX') run.cps.pop();
   });
-  addEventListener('keyup', e => up(e.code)); addEventListener('blur', () => { holds.clear(); hold = false; });
+  addEventListener('keyup', e => up(e.code, e.timeStamp)); addEventListener('blur', () => { holds.clear(); note1(false, 0); });
   $('#pauseBtn').onclick = pausePanel; $('#cpAdd').onclick = () => checkpoint(); $('#cpDel').onclick = () => { if (run) run.cps.pop(); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (run && run.state === 'play') pausePanel(); pay(); if (run) reached(); if (saveT || run) save(true); } else if (!run) sync(); }); addEventListener('pagehide', () => { reached(); KX.ls.set(OWE, owe); stopSong(); });
 
@@ -166,7 +168,7 @@
     for (let i = 0; i < D.ICONS; i++) { const b = mk('button', has(i) ? '' : 'lock'), cv = mk('canvas'); cv.width = cv.height = 96; b.appendChild(cv); b.setAttribute('aria-label', `Cube ${i + 1}${has(i) ? '' : ', locked'}`); b.onclick = () => { if (!has(i)) { p.querySelector('#kn').textContent = how(i); return; } p.querySelector('#kn').textContent = 'Main colour'; P.kit.i = i; draw(); }; p.querySelector('.kit').appendChild(b); }
     p.querySelectorAll('.pal').forEach(z => D.PAL.forEach((c, i) => { const b = mk('button'); b.style.background = c; b.setAttribute('aria-label', 'Colour ' + (i + 1)); b.onclick = () => { P.kit[z.dataset.k] = i; draw(); }; z.appendChild(b); })); draw();
   }
-  function soundPanel() { const p = panel(`<h2>Sound</h2><label>Music<input type="range" min="0" max="1" step=".05" value="${P.vol.m}" data-k="m"></label><label>Effects<input type="range" min="0" max="1" step=".05" value="${P.vol.s}" data-k="s"></label>`, [['Done', 'gold', () => { closePanel(); save(); }]], () => { closePanel(); save(); }); p.querySelectorAll('input').forEach(i => { i.oninput = () => { P.vol[i.dataset.k] = Number(i.value); audio(); vol(); }; i.onchange = () => { if (ctx) ctx.resume(); if (i.dataset.k === 's') sfx('coin'); }; }); }
+  function soundPanel() { const p = panel(`<h2>Sound and light</h2><label>Music<input type="range" min="0" max="1" step=".05" value="${P.vol.m}" data-k="m"></label><label>Effects<input type="range" min="0" max="1" step=".05" value="${P.vol.s}" data-k="s"></label><label class="ck"><input type="checkbox" id="fxOn">Glow and shock waves</label>`, [['Done', 'gold', () => { closePanel(); save(); }]], () => { closePanel(); save(); }); const fx = p.querySelector('#fxOn'); fx.checked = P.fx !== 0; fx.onchange = () => { P.fx = fx.checked ? 1 : 0; }; p.querySelectorAll('input[type=range]').forEach(i => { i.oninput = () => { P.vol[i.dataset.k] = Number(i.value); audio(); vol(); }; i.onchange = () => { if (ctx) ctx.resume(); if (i.dataset.k === 's') sfx('coin'); }; }); }
   const howPanel = () => panel(`<h2>How to play</h2><ul class="how"><li><b>Tap, click or press <kbd>Space</kbd></b> to jump. Hold it to keep jumping. The jumps go with the beat, so listen!</li><li><b>Yellow ring:</b> press again while you touch it to jump in the air. <b>Yellow spring:</b> throws you up by itself.</li><li><b>Rocket:</b> hold to rise, let go to sink. <b>Ball:</b> press to change between floor and ceiling. <b>Dart:</b> hold to go up, let go to go down.</li>${MASTER ? '<li><b>UFO:</b> every press is a jump, also in the air. <b>Robot:</b> hold longer to jump higher. <b>Spider:</b> press to flash up to the ceiling or down again.</li><li><b>Pink ring:</b> small jump. <b>Red ring:</b> huge jump. <b>Blue ring or spring:</b> turns you upside down. Gates can make you small, move you up, or turn the whole screen round. Do not touch the saws!</li>' : ''}<li><b>Practice</b> puts checkpoints down for you, so you can learn the hard parts. <kbd>Z</kbd> adds one, <kbd>X</kbd> takes one away.</li><li>Every level hides <b>3 stars</b>. Stars and cleared levels win new cubes.</li><li><b>1 point = 1 minute.</b> The clock runs only while you play. Not playing never costs any points.</li></ul>`, [['Got it', 'gold', closePanel]], closePanel);
 
   /* ---------- level cards, over a level that plays by itself ---------- */
@@ -174,7 +176,7 @@
   /** the master set is shown in worlds of 25 levels */
   function worlds() {
     const w = $('#worlds'); if (!MASTER) return LV; if (world == null || fromGame) world = Math.floor(idx(P.sel) / WORLD); w.hidden = false; w.textContent = ''; let on = null;
-    for (let i = 0; i * WORLD < LV.length; i++) { const set = LV.slice(i * WORLD, (i + 1) * WORLD), n = set.filter(l => cleared(l.id)).length, b = mk('button', i === world ? 'on' : '', `${num(set[0])}–${num(set[set.length - 1])}`); b.append(mk('small', '', n === set.length ? '✓ all' : `${n}/${set.length}`)); b.setAttribute('aria-pressed', i === world); b.style.setProperty('--h', set[0].col[0][0]); b.onclick = () => { world = i; P.sel = (set.find(l => !cleared(l.id)) || set[0]).id; bg = null; $('#cards').textContent = ''; menu(); }; w.appendChild(b); if (i === world) on = b; }
+    for (let i = 0; i * WORLD < LV.length; i++) { const set = LV.slice(i * WORLD, (i + 1) * WORLD), n = set.filter(l => cleared(l.id)).length, b = mk('button', i === world ? 'on' : '', `${num(set[0])}–${num(set[set.length - 1])}`); b.append(mk('small', '', n === set.length ? '✓ all' : `${n}/${set.length}`)); b.setAttribute('aria-pressed', i === world); b.style.setProperty('--h', set[0].col[0][0]); b.onclick = () => { world = i; P.sel = (set.find(l => !cleared(l.id)) || set[0]).id; bg = null; menu(); }; w.appendChild(b); if (i === world) on = b; }
     w.scrollLeft = on.offsetLeft - w.offsetLeft - (w.clientWidth - on.clientWidth) / 2; return LV.slice(world * WORLD, (world + 1) * WORLD);
   }
   /** 雅格: how far he is, over all levels */
@@ -186,22 +188,24 @@
   function list() {
     const row = (id, no, name, go) => { const b = P.best[id] || 0, e = mk('button', 'pr' + (b >= 100 ? ' done' : '')); e.type = 'button'; e.style.setProperty('--p', b + '%'); e.append(mk('b', '', no), mk('span', 'nm', name), mk('span', 'st', '★'.repeat(bits(P.stars[id] || 0))), mk('span', 'at', `${P.att[id] || 0} ${P.att[id] === 1 ? 'try' : 'tries'}`), mk('strong', '', b + '%')); if (go) e.onclick = go; else e.disabled = true; return e; };
     const p = panel('<h2>All my levels</h2><div class="list"></div>', [['Done', 'gold', closePanel]], closePanel), box = p.querySelector('.list'), mine = LV.filter(l => P.best[l.id] || P.att[l.id]);
-    mine.forEach(l => box.appendChild(row(l.id, num(l), l.name, () => { P.sel = l.id; world = null; bg = null; closePanel(); $('#cards').textContent = ''; menu(); })));
+    mine.forEach(l => box.appendChild(row(l.id, num(l), l.name, () => { P.sel = l.id; world = null; bg = null; closePanel(); menu(); })));
     if (!mine.length) box.appendChild(mk('p', '', 'No level played yet.'));
     const old = BLLevels.filter(l => P.best[l.id]); if (old.length) { box.appendChild(mk('h3', '', 'My first five levels')); old.forEach(l => box.appendChild(row(l.id, l.id, l.name))); }
   }
-  function menu() {
-    const box = $('#cards'), keep = box.scrollLeft, first = !box.children.length; box.textContent = ''; $('#dots').textContent = '';
-    progress(); $('#dots').classList.toggle('tiles', MASTER);
-    worlds().forEach(L => {
-      const n = P.stars[L.id] || 0, b = P.best[L.id] || 0, r = P.prac[L.id] || 0, x = mk('article', 'lv' + (L.id === P.sel ? ' sel' : '')); x.style.setProperty('--h', L.col[0][0]); x.dataset.id = L.id;
-      x.innerHTML = `<div class="hd">${D.face(L.look || L.id)}<div><h2>${L.name}</h2><div class="tag">Level ${num(L)} · ${L.face} · ${Math.round(L.bpm)} BPM</div></div></div><div class="st" aria-label="${bits(n)} of 3 stars">${[0, 1, 2].map(i => `<i class="${i < bits(n) ? 'on' : ''}">★</i>`).join('')}</div><div class="pb">Normal<div><i style="width:${b}%"></i><b>${b}%</b></div></div><div class="tag">${P.att[L.id] ? `${P.att[L.id]} ${P.att[L.id] === 1 ? 'try' : 'tries'}` : 'Not played yet'}</div><div class="pb p">Practice<div><i style="width:${r}%"></i><b>${r}%</b></div></div>`;
-      const go = mk('div', 'go'), a = mk('button', 'b green', '▶ Play'), c = mk('button', 'b blue', 'Practice'); a.onclick = () => begin(L, false); c.onclick = () => begin(L, true); go.append(a, c); x.appendChild(go); x.addEventListener('pointerdown', () => select(L.id)); box.appendChild(x);
-      const d = mk('button', L.id === P.sel ? 'on' : ''); d.setAttribute('aria-label', `Level ${num(L)}, ${L.name}: ${b}%, ${bits(n)} of 3 stars`); if (MASTER) { d.className += b >= 100 ? ' done' : b ? ' part' : ''; d.style.setProperty('--p', b + '%'); d.append(mk('b', '', num(L)), mk('span', '', b >= 100 ? '✓ 100%' : b ? b + '%' : '–'), mk('i', '', '★'.repeat(bits(n)) || ' ')); } d.onclick = () => { select(L.id); box.scrollTo({ left: x.offsetLeft - box.offsetLeft - (box.clientWidth - x.clientWidth) / 2, behavior: 'smooth' }); }; $('#dots').appendChild(d);
-    });
-    paint($('#kitPic'), P.kit); showTime(); const s = box.querySelector('.sel'); box.scrollLeft = (first || !run && fromGame) && s ? s.offsetLeft - box.offsetLeft - (box.clientWidth - s.clientWidth) / 2 : keep;
+  /** The chosen level, large, with the level itself playing behind it. */
+  function stage() {
+    const L = LV[idx(P.sel)], n = P.stars[L.id] || 0, b = P.best[L.id] || 0, r = P.prac[L.id] || 0, x = $('#stage'); x.style.setProperty('--h', L.col[0][0]); x.textContent = '';
+    const kind = mk('p', 'kind', `Level ${num(L)}  /  ${L.face}  /  ${Math.round(L.bpm)} BPM`), h = mk('h2', '', L.name), st = mk('div', 'st'); st.setAttribute('aria-label', `${bits(n)} of 3 stars`); for (let i = 0; i < 3; i++) st.append(mk('i', i < bits(n) ? 'on' : '', '★'));
+    const nums = mk('div', 'nums'); [[b, 'best', 'nb'], [r, 'practice', 'np']].forEach(([v, t, c]) => { const e = mk('div', c); e.append(mk('b', '', v + '%'), mk('span', '', t)); const u = mk('u'), w = mk('s'); w.style.width = v + '%'; u.append(w); e.append(u); nums.append(e); }); const at = mk('div', 'nt'); at.append(mk('b', '', String(P.att[L.id] || 0)), mk('span', '', P.att[L.id] === 1 ? 'try' : 'tries')); nums.append(at);
+    const go = mk('div', 'go'), a = mk('button', 'b play', 'Play'), c = mk('button', 'b dark', 'Practice'), move = k => { const i = idx(P.sel) + k; if (i < 0 || i >= LV.length) return; const w = Math.floor(i / WORLD); select(LV[i].id); if (MASTER && w !== world) { world = w; menu(); } }, pv = mk('button', 'b dark ar', '‹'), nx = mk('button', 'b dark ar', '›'); pv.setAttribute('aria-label', 'Level before'); nx.setAttribute('aria-label', 'Next level'); pv.disabled = idx(P.sel) === 0; nx.disabled = idx(P.sel) === LV.length - 1; a.onclick = () => begin(L, false); c.onclick = () => begin(L, true); pv.onclick = () => move(-1); nx.onclick = () => move(1); stage.move = move; go.append(a, c, pv, nx); x.append(kind, h, st, nums, go);
   }
-  function select(id) { if (P.sel === id) return; P.sel = id; document.querySelectorAll('.lv').forEach(x => x.classList.toggle('sel', Number(x.dataset.id) === id)); [...$('#dots').children].forEach((d, i) => d.classList.toggle('on', i === idx(id) % (MASTER ? WORLD : 99))); bg = null; }
+  function menu() {
+    progress(); const T = $('#dots'); T.textContent = '';
+    worlds().forEach(L => { const n = P.stars[L.id] || 0, b = P.best[L.id] || 0, d = mk('button', (L.id === P.sel ? 'on' : '') + (b >= 100 ? ' done' : b ? ' part' : '')); d.dataset.id = L.id; d.setAttribute('aria-label', `Level ${num(L)}, ${L.name}: ${b}%, ${bits(n)} of 3 stars`); d.style.setProperty('--p', b + '%'); d.append(mk('b', '', num(L)), mk('span', '', b >= 100 ? 'clear' : b ? b + '%' : ''), mk('i', '', '★'.repeat(bits(n)))); d.onclick = () => { if (P.sel === L.id) begin(L, false); else select(L.id); }; T.appendChild(d); });
+    stage(); paint($('#kitPic'), P.kit); showTime();
+  }
+  function select(id) { if (P.sel === id) return; P.sel = id; [...$('#dots').children].forEach(d => d.classList.toggle('on', Number(d.dataset.id) === id)); bg = null; if (calm) backKick(); stage(); }
+  addEventListener('keydown', e => { if (run || !$('#veil').hidden || e.metaKey || /INPUT|BUTTON/.test((e.target || {}).tagName || '') && e.key === 'Enter') return; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); stage.move(e.key === 'ArrowRight' ? 1 : -1); } else if (e.key === 'Enter') begin(LV[idx(P.sel)], false); });
   let bg = null, bv = null, bl = 0, br = 0; const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   function backKick() { cancelAnimationFrame(br); bl = 0; br = requestAnimationFrame(back); }
   function back(now) {

@@ -1,5 +1,5 @@
 'use strict';
-/* Geometry Dash: the five levels. Each is written along its own music (46 bars): a section is [way of moving, beats, notes].
+/* Beat Leap: the five levels. Each is written along its own music (46 bars): a section is [way of moving, beats, notes].
  * Cube notes, with their length in beats — . rest 1 · s one spike 1 · d two spikes 1 · k step up, spike, down 3 · u stairs 5 · p pillars 5 · o ring over
  * spikes 2 · m two rings 3 · t three spikes 1 · M three rings 4 · H upside down with a jump on every beat 7 ·
  * h pink ring 2 · R red ring over a tower 3 · B blue ring: up to the ceiling 7 · b blue spring 4 · q pink spring 1 · T teleport 5 · S saw 1 · Z hanging saw (do not jump) 2 · N, Y small cube, jumps twice as fast 6 · V mirror 2 · j spring over a tower 2 · J spring to a high road 5 · n low roof (do not jump) 2 · G upside down 7 · * star 1 · + star over a ring 2

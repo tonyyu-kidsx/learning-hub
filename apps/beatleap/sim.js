@@ -1,5 +1,5 @@
 'use strict';
-/* Geometry Dash: the rules of movement, without any drawing. x is counted in blocks; one beat of the music = 4 blocks in every level, so the
+/* Beat Leap: the rules of movement, without any drawing. x is counted in blocks; one beat of the music = 4 blocks in every level, so the
  * same jump always lasts the same part of a beat. Fixed steps of 1/24 block (about 240 a second): the same input always gives the same run. */
 (function (G) {
   const DS = 1 / 24, V = 2.324, GR = 1.256, SHIP_A = .115, SHIP_V = .72, BALL_G = .95, MINI_V = 1.55, MINI_G = 1.67, ROB_V = 1.5, ROB_G = 1.6, ROB_T = 1.1, UFO_V = 1.35, UFO_G = 1.1, RING = { pink: .72, red: 1.38 };

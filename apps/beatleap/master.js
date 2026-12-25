@@ -1,5 +1,5 @@
 'use strict';
-/* Geometry Dash, the master set for 雅格: 500 levels, made by content-tools/beatleap/gen.js + pick.py. The robot has cleared every one; they are in order of
+/* Beat Leap, the master set for 雅格: 500 levels, made by content-tools/beatleap/gen.js + pick.py. The robot has cleared every one; they are in order of
  * measured difficulty. A row: name, music, the 8 parts (c cube, s rocket + opening, b ball, w dart + opening, u UFO + opening, r robot, x spider; * = saws). A number alone: that first level, 28% faster. */
 (function (G) {
   const BPM = { 11: 163.84, 12: 168.96, 13: 176.64, 14: 181.76, 15: 192, 16: 196, 17: 200, 18: 205, 19: 210, 20: 216 }, BEATS = [16, 32, 16, 32, 32, 16, 32, 8], MODE = { c: 'cube', s: 'ship', b: 'ball', w: 'wave', u: 'ufo', r: 'robot', x: 'spider' }, FACE = ['Hard', 'Harder', 'Insane', 'Demon', 'Master'];
@@ -8,7 +8,7 @@
   G.BLMaster = SETS.map((r, i) => {
     const look = 1 + Math.floor(i / SETS.length * 5), h = (Math.floor(i / 25) * 67 + i % 25 * 9) % 360, L = { id: (KEPT.includes(i + 1) ? 101 : 1001) + i, no: i + 1, bg: i % 6, look, face: FACE[look - 1], stars: 0 };
     if (typeof r === 'number') { const d = G.BLDef[r]; Object.assign(L, { name: d.name, song: 11 + r, bpm: d.bpm * 1.28, col: d.col, coin: d.coin, sec: () => d.sec }); }
-    else Object.assign(L, { name: r[0], song: r[1], bpm: BPM[r[1]], col: [[h, 90], [(h + 60) % 360, 85], [(h + 200) % 360, 90], [(h + 300) % 360, 90]], sec: () => r[2].split('|').map((p, k) => { const [a, n] = p.split(':'), m = MODE[a[0]]; return [m, BEATS[k], m === 'ship' || m === 'ufo' ? n : [...n].join(' '), { gap: parseFloat(a.slice(1)), saw: a.endsWith('*') }]; }) });
+    else Object.assign(L, { name: r[0], song: r[1] + (Math.floor(i / 2) % 2 ? 10 : 0), bpm: BPM[r[1]], col: [[h, 90], [(h + 60) % 360, 85], [(h + 200) % 360, 90], [(h + 300) % 360, 90]], sec: () => r[2].split('|').map((p, k) => { const [a, n] = p.split(':'), m = MODE[a[0]]; return [m, BEATS[k], m === 'ship' || m === 'ufo' ? n : [...n].join(' '), { gap: parseFloat(a.slice(1)), saw: a.endsWith('*') }]; }) });
     L.make = () => G.BLBuild(Object.assign({}, L, { sec: L.sec(), make: null })); return L;
   });
 })(typeof window === 'undefined' ? globalThis : window);
