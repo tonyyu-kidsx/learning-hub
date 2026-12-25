@@ -43,7 +43,8 @@
     { id: 'kmexam', name: 'Kongming Exam Papers', en: 'P3 Maths · P2–P3 English · 高级华文', emoji: '📝', path: 'apps/kmexam/index.html',
       desc: 'Practice papers, all multiple choice · score 92% to master a paper', color: '#2f5fb3', only: ['joshuagao'] },
     { id: 'vcall', name: 'Mummy Videocall/Chat', en: 'Video call · chat · share screen · draw', emoji: '📞', path: 'apps/vcall/index.html',
-      desc: 'Call Mummy, or chat with Mummy and the group: text, voice, pictures, files, drawings · no points, never a deduction', color: '#e4572e', only: ['joshuagao', 'jacobgao', 'esther'] },
+      desc: 'Call Mummy, or chat with Mummy and the group: text, voice, pictures, files, drawings · no points, never a deduction', color: '#e4572e', only: ['joshuagao', 'jacobgao', 'esther', 'april'],
+      names: { april: 'Videocall/Chat with Joshua' }, descs: { april: 'Call Joshua, or chat with Joshua: text, voice, pictures, files, drawings · no points, never a deduction' } },
     { id: 'mathmine', name: 'Speed Math Mine', en: '+ − × ÷ · beat the clock', emoji: '⛏️', path: 'apps/mathmine/index.html',
       desc: '4 tunnels + Match-Up a day: answer fast, dig to Diamond · 3 points each', color: '#6b4a2b', only: ['joshuagao', 'clarisse'] },
     { id: 'babastory', name: '爸爸讲故事', en: '听故事 · 逐词高亮 · 4 道选择题', emoji: '🌙', path: 'apps/babastory/index.html',
@@ -149,6 +150,7 @@
     '⭕ Progress chart: Pinyin, Daily Comprehension, World Explorer and Journal count only when every step is finished. Other apps count from 4 points.',
     '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → −3. Horrible Science: under 6 points → −2.',
     EN_TEXT[3], EN_TEXT[4], EN_TEXT[5], EN_TEXT[6],
+    '📞 Videocall/Chat with Joshua: no points and never a deduction.',
     '🌙 孔明的故事: a bonus app — each new story +1, all 4 questions right +4. Never a deduction.',
     EN_TEXT[7],
   ];
@@ -713,6 +715,8 @@
     vcallRing: () => call('vcall_ring_channel', { p_token: (KX.session() || {}).token }),
     /* ---------- chat (Mummy Videocall/Chat) ---------- */
     /** No notification sounds (Singapore time): 雅格 and 孔明 21:30–07:00, 雅格 also 14:40–17:15. Notifications still show. */
+    /** A child who can call and write to one friend only (the database decides; this is for the words on the page). */
+    palOnly: () => ({ april: 'Joshua' })[((KX.session() || {}).kid || {}).username] || '',
     quiet: (at = Date.now(), user = ((KX.session() || {}).kid || {}).username) => {
       const m = Math.floor(at / 60000 + 480) % 1440, night = m >= 1290 || m < 420;
       return user === 'joshuagao' ? night : user === 'jacobgao' ? night || (m >= 880 && m < 1035) : false;

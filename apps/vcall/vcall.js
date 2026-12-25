@@ -38,7 +38,10 @@
   const ZH = KX.isHost();                       // Mummy’s side is in Chinese
   const L = (en, zh) => (ZH ? zh : en);
   document.documentElement.lang = ZH ? 'zh-CN' : 'en';
-  document.title = L('Mummy Videocall/Chat', '妈妈视频通话/聊天');
+  const PAL = KX.palOnly();                     // April: only Joshua, never Mummy or a group
+  const other = () => (C && C.me.pal) || (ringer && ringer.name) || PAL || 'Mummy';   // the person on the other side (children’s pages)
+  const myThread = () => C.me.thread || 'dm:' + C.me.username;
+  document.title = PAL ? `Videocall/Chat with ${PAL}` : L('Mummy Videocall/Chat', '妈妈视频通话/聊天');
   const pad = n => String(n).padStart(2, '0');
   // Singapore time helpers (no daylight saving: always UTC+8)
   const sgParts = (ms = Date.now()) => { const d = new Date(ms + 8 * 36e5); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes() }; };
@@ -75,18 +78,18 @@
   }
   addEventListener('kx:chat', e => { unread = e.detail.threads.reduce((t, x) => t + x.unread, 0); if (C && C.ui) callBadge(e.detail); else if (!tabsEl.hidden) paintTabs(); });
   /** A notification was tapped while this page is open: show that chat here (true = done). */
-  window.__kxChatOpen = thread => { if (C && C.ui) { const mine = !ZH && thread === 'group'; if (mine) return true; openCallChat(true, thread); return true; } if (tabsEl.hidden) return false; showTab('chat', thread); return true; };
+  window.__kxChatOpen = thread => { if (C && C.ui) { if (!ZH && thread !== myThread()) return true; openCallChat(true, thread); return true; } if (tabsEl.hidden) return false; showTab('chat', thread); return true; };
   // in the call: the children write only to Mummy; Mummy chooses 雅格, 孔明 or the group
   function openCallChat(on, thread) {
     const u = C.ui; if (!u.chatP) { u.chatP = mk('div', 'cchat'); u.main.appendChild(u.chatP); }
     if (on == null) on = !u.chat; u.chatP.hidden = !on;
     if (on && !u.chat) { const inCall = [...C.peers.values()].map(p => String(p.id || '').replace(/-[a-z0-9]+$/, '')).filter(Boolean);
-      u.chat = KXChat.mount(u.chatP, { dark: true, lock: !ZH, thread: !ZH ? 'dm:' + C.me.username : thread || (inCall.length === 1 ? 'dm:' + inCall[0] : 'group'),
+      u.chat = KXChat.mount(u.chatP, { dark: true, lock: !ZH, thread: !ZH ? myThread() : thread || (inCall.length === 1 ? 'dm:' + inCall[0] : 'group'),
         mic: () => { const s = new MediaStream(C.local.getAudioTracks().map(t => t.clone())); s.getTracks().forEach(t => { t.enabled = true; }); return s; } }); }
     else if (on && thread) u.chat.open(thread); else if (!on && u.chat) { u.chat.close(); u.chat = null; }
     u.chatB.classList.toggle('on', on); if (on) badge(u.chatB, 0); layout();
   }
-  function callBadge(s) { badge(C.ui.chatB, C.ui.chat ? 0 : s.threads.reduce((t, x) => t + (ZH || x.thread !== 'group' ? x.unread : 0), 0)); }
+  function callBadge(s) { badge(C.ui.chatB, C.ui.chat ? 0 : s.threads.reduce((t, x) => t + (ZH || x.thread === myThread() ? x.unread : 0), 0)); }
 
   /* =========================================================== lists */
   async function load() {
@@ -164,11 +167,16 @@
   // ---------- children — English ----------
   function kid() {
     clearInterval(refreshT); refreshT = setInterval(() => { if (!C) load(); }, 30000);
-    list.replaceChildren(head('📞 Video call with Mummy', 'Call Mummy any time, or join a call Mummy has planned. No points and never a deduction.'));
+    const pals = data.pals || [];
+    if (data.mummy === false) list.replaceChildren(head(`📞 Video call with ${PAL}`, `Call ${PAL} any time. No points and never a deduction.`));
+    else { list.replaceChildren(head('📞 Video call with Mummy', 'Call Mummy any time, or join a call Mummy has planned. No points and never a deduction.'));
     const now = mk('section', 'card callnow');
     now.append(mk('h2', '', '📞 Call Mummy now'), mk('p', 'muted small', 'Mummy’s phone or computer rings (when J&J is open there). If she doesn’t answer in 60 seconds, try again later.'));
     now.appendChild(btn('📞 Call Mummy', 'primary big', () => callNow([])));
-    list.appendChild(now);
+    list.appendChild(now); }
+    pals.forEach(p => { const c = mk('section', 'card callnow'); c.append(mk('h2', '', `📞 Call ${p.name} now`), mk('p', 'muted small', `${p.name}’s phone or computer rings (when J&J is open there). If nobody answers in 60 seconds, try again later.`),
+      btn(`📞 Call ${p.name}`, 'primary big', () => callNow([p.username], p.name))); list.appendChild(c); });
+    if (data.mummy === false) { if (!pals.length) list.appendChild(mk('p', 'card muted', `${PAL} is not available right now.`)); notifyCard(); return; }
     const sec = mk('section', 'card'); sec.appendChild(mk('h2', '', 'Planned calls'));
     const inv = data.invites.slice().sort((a, b) => (a.status === 'expired') - (b.status === 'expired') || a.starts_at.localeCompare(b.starts_at));
     if (!inv.length) sec.appendChild(mk('p', 'muted', 'No call planned right now. 💛'));
@@ -193,7 +201,7 @@
 
   /* =========================================================== direct call: ring the other side */
   let ringer = null;   // { rc, id, to, t0, timer, answered, declined: Set }
-  async function callNow(to) {
+  async function callNow(to, name) {
     let r, ch;
     try { r = await KX.vcallCall(to); ch = await KX.vcallRing(); } catch (e) { alert(errText(e)); return; }
     const rc = KX.channel('vcring-' + ch.channel, m => {
@@ -201,8 +209,8 @@
       if (m.t === 'accept') { ringer.answered = true; ringStop(false); }
       if (m.t === 'decline') { ringer.declined.add(m.by); if (ringer.declined.size >= ringer.to.length && !ringer.answered) ringEnd(m.busy ? 'busy' : 'declined'); }
     });
-    ringer = { rc, id: r.id, to: r.to || [], t0: Date.now(), answered: false, declined: new Set() };
-    const msg = { t: 'ring', id: r.id, to: ringer.to, from: ch.username, fromName: ch.name, fromHost: ch.host };
+    ringer = { rc, id: r.id, to: r.to || [], t0: Date.now(), name, answered: false, declined: new Set() };
+    const msg = { t: 'ring', id: r.id, to: ringer.to, from: ch.username, fromName: ch.name, fromHost: ch.host, fromEn: ch.en };
     const send = () => { if (ringer) rc.send(Object.assign({}, msg, { at: Date.now() })); };
     rc.onopen = send; send();
     ringer.timer = setInterval(() => { if (!ringer) return; if (Date.now() - ringer.t0 > 60000) ringEnd('noanswer'); else send(); }, 3000);
@@ -217,10 +225,10 @@
     if (C && C.ui && C.ui.ringing) { C.ui.ringing.remove(); C.ui.ringing = null; }
   }
   function ringEnd(why) {
-    const toName = ZH ? '孩子' : 'Mummy';
+    const toName = ZH ? '孩子' : other();
     ringStop(true);
     if (!C || !C.ui) return;
-    const o = mk('div', 'ringing'); o.append(mk('div', 'big', why === 'noanswer' ? L('😴 Mummy didn’t answer', `😴 ${toName}没有接听`) : why === 'busy' ? L('📵 Mummy is busy in another call', '📵 对方正在通话中') : L('📵 Mummy can’t answer right now', `📵 ${toName}现在不方便接听`)),
+    const o = mk('div', 'ringing'); o.append(mk('div', 'big', why === 'noanswer' ? L(`😴 ${toName} didn’t answer`, `😴 ${toName}没有接听`) : why === 'busy' ? L(`📵 ${toName} is busy in another call`, '📵 对方正在通话中') : L(`📵 ${toName} can’t answer right now`, `📵 ${toName}现在不方便接听`)),
       mk('p', '', L('Try again a bit later.', '请稍后再试。')), btn(L('OK', '好的'), 'primary', leave));
     callEl.appendChild(o); C.ui.ringing = o;
   }
@@ -369,13 +377,13 @@
       callEl.firstChild.appendChild(btn(L('Back', '返回'), 'primary', leave)); return;
     }
     C = { id: `${j.me.username}-${Math.random().toString(36).slice(2, 8)}`, me: j.me, invite: j.invite, local, peers: new Map(), screen: null,
-          mic: true, cam: true, draw: false, color: j.me.host ? '#ff3b6b' : j.me.username === 'jacobgao' ? '#2f9bff' : '#2ec27e', strokes: [] };
+          mic: true, cam: true, draw: false, color: j.me.host ? '#ff3b6b' : j.me.username === 'jacobgao' ? '#2f9bff' : j.me.username === 'april' ? '#f59e0b' : '#2ec27e', strokes: [] };
     buildCall();
     if (!KX.LIVE) { window.__vc = C; window.__vcRelay = () => relayOn('local'); }   // demo mode only: lets tests look inside the call
     window.__vcInCall = true;
     if (calling && ringer) {   // ringing the other side: show “Calling …” until someone joins, declines, or 60 s pass
-      const o = mk('div', 'ringing'); const names = ZH ? '孩子' : 'Mummy';
-      o.append(mk('div', 'pulse', '📞'), mk('div', 'big', L(`Calling ${names}…`, '正在呼叫…')), mk('p', '', L('Ringing — wait for Mummy to answer.', '正在响铃,等待孩子接听。')), btn(L('Cancel', '取消'), 'cb leave', leave));
+      const o = mk('div', 'ringing'); const names = ZH ? '孩子' : other();
+      o.append(mk('div', 'pulse', '📞'), mk('div', 'big', L(`Calling ${names}…`, '正在呼叫…')), mk('p', '', L(`Ringing — wait for ${names} to answer.`, '正在响铃,等待孩子接听。')), btn(L('Cancel', '取消'), 'cb leave', leave));
       callEl.appendChild(o); C.ui.ringing = o; ringback(true);
     }
     C.sig = KX.channel('vc-' + j.room, onSignal);
@@ -385,7 +393,7 @@
     addEventListener('beforeunload', bye);
   }
   // direct calls: “Call with Mummy” for the children, “视频通话” for Mummy; planned calls keep their title
-  function callTitle() { return /^Call from /.test(C.invite.title) ? L('📞 Call with Mummy', '📞 视频通话') : `📞 ${C.invite.title}`; }
+  function callTitle() { return /^Call from /.test(C.invite.title) ? L(`📞 Call with ${other()}`, '📞 视频通话') : `📞 ${C.invite.title}`; }
   function helloMsg(to) {
     return { t: 'hello', from: C.id, to, name: C.me.name, host: C.me.host, locked: C.me.locked, mic: C.mic, cam: C.cam, screen: C.screen ? (C.relay ? 'relay' : C.screen.id) : null,
       relay: !!C.relay, shareAt: C.screen ? C.screenAt : null };
@@ -442,7 +450,7 @@
       if (m.relay && !C.relay) relayOn('remote');
       if (ringer) ringStop(false);   // the person we called is here
       if (!known) C.sig.send(helloMsg(m.from));
-      if (!known && C.strokes.length && C.me.host) C.sig.send({ t: 'strokes', from: C.id, to: m.from, s: C.strokes.slice(-400) });
+      if (!known && C.strokes.length && (C.me.host || C.me.pal)) C.sig.send({ t: 'strokes', from: C.id, to: m.from, s: C.strokes.slice(-400) });
       layout(); return;
     }
     if (m.t === 'relay') { relayOn('remote'); return; }
@@ -689,7 +697,7 @@
       const v = p.tile.querySelector('video'), s = camStream(p); if (s && v.srcObject !== s) { v.srcObject = s; playIt(v); } paintTile(p); });
     u.tiles.dataset.n = String(C.peers.size + 1);
     requestAnimationFrame(() => { sizeInk(); redraw(); });
-    if (!C.peers.size) { if (!u.wait) { u.wait = mk('div', 'waiting', C.me.host ? '等待孩子进入…' : 'Waiting for Mummy…'); u.tiles.appendChild(u.wait); } }
+    if (!C.peers.size) { if (!u.wait) { u.wait = mk('div', 'waiting', C.me.host ? '等待孩子进入…' : `Waiting for ${other()}…`); u.tiles.appendChild(u.wait); } }
     else if (u.wait) { u.wait.remove(); u.wait = null; }
   }
   /** Start a video; if the browser blocks playing with sound, show one big “tap to start” button. */
@@ -750,7 +758,7 @@
   function redraw() { if (!C || !C.ui) return; const cv = C.ui.cv; cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); C.strokes.forEach(drawStroke); }
 
   /* ---------- the drawing (with the shared screen behind it) as a picture into the chat ---------- */
-  function SNAP() { return L('Send to Mummy', '发到聊天'); }
+  function SNAP() { return L(`Send to ${other()}`, '发到聊天'); }
   function snapshot() {
     const u = C.ui, cv = u.cv, a = area(cv.width, cv.height), video = !u.sv.hidden && u.sv.videoWidth > 0;
     const k = Math.min(1, 1600 / Math.max(a.w, a.h)), o = mk('canvas'); o.width = Math.max(1, Math.round(a.w * k)); o.height = Math.max(1, Math.round(a.h * k));
@@ -765,7 +773,7 @@
     if (!C.strokes.length) { show(L('Draw first', '先画一画'), 2000); return; }
     // the children: always their own chat with Mummy; Mummy: the child in the call, or the group when both are there
     const kids = [...C.peers.values()].map(p => String(p.id || '').replace(/-[a-z0-9]+$/, '')).filter(Boolean);
-    const thread = !ZH ? 'dm:' + C.me.username : kids.length === 1 ? 'dm:' + kids[0] : 'group';
+    const thread = !ZH ? myThread() : kids.length === 1 ? 'dm:' + kids[0] : 'group';
     b.disabled = true; show(L('Sending…', '发送中…'));
     try { const pic = await snapshot(); if (!pic) throw new Error('no picture'); await KXChat.post(thread, pic); show(L('✓ Sent', '✓ 已发送'), 2500); }
     catch (e) { show(L('Not sent, try again', '没发出去，再试'), 4000); }

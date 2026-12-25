@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.084001';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.085459';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -446,8 +446,8 @@
   }
   function showRing(m, me) {
     const zh = me.host;
-    const who = zh ? (m.fromName || '孩子') : 'Mummy';
-    const title = zh ? `${who}正在打视频电话给你` : 'Mummy is calling you';
+    const who = zh ? (m.fromName || '孩子') : m.fromHost ? 'Mummy' : (m.fromEn || 'Your friend');
+    const title = zh ? `${who}正在打视频电话给你` : `${who} is calling you`;
     const joinUrl = ROOT + 'apps/vcall/index.html?join=' + encodeURIComponent(m.id);
     ringCur = { id: m.id, last: Date.now(), who, zh };
     const o = mk('div', 'kxring'); o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-label', title);
@@ -479,9 +479,9 @@
     if (c.el) c.el.remove();
     natPost({ action: 'clear', id: 'ring-' + c.id });
     if (missed) {
-      const t = c.zh ? `未接来电:${c.who}` : 'Missed call from Mummy';
+      const t = c.zh ? `未接来电:${c.who}` : `Missed call from ${c.who}`;
       toast('📞 ' + t, 8000);
-      natNotify({ action: 'notify', id: 'missed-' + c.id, title: '📞 ' + t, body: c.zh ? '可以打开“妈妈视频通话/聊天”回拨' : 'Open Mummy Videocall/Chat to call back' });
+      natNotify({ action: 'notify', id: 'missed-' + c.id, title: '📞 ' + t, body: c.zh ? '可以打开“妈妈视频通话/聊天”回拨' : 'Open Videocall/Chat to call back' });
     }
   }
 

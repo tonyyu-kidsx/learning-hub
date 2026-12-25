@@ -79,12 +79,12 @@
     const th = t => T[t] = T[t] || { msgs: [], out: [], rev: undefined, more: false, read: 0, draft: '' };
     const nodes = new Map();
     const say = t => { msg.textContent = t || ''; };
-    const title = t => t.thread === 'group' ? L('Group', '群聊') : ZH ? t.name : 'Mummy';
+    const title = t => t.thread === 'group' ? L('Group', '群聊') : ZH ? t.name : t.pal ? t.en : 'Mummy';
 
     /* ---------- threads ---------- */
     function paintTabs() {
       tabs.replaceChildren(); if (!st) return;
-      if (opt.lock) { const t = st.threads.find(x => x.thread === cur); tabs.appendChild(mk('div', 'kxc-one', t ? L('Chat with Mummy', '聊天') : '')); tabs.appendChild(mk('small', '', L('Only Mummy can see this', ''))); return; }
+      if (opt.lock) { const t = st.threads.find(x => x.thread === cur); tabs.appendChild(mk('div', 'kxc-one', t ? L(`Chat with ${title(t)}`, '聊天') : '')); tabs.appendChild(mk('small', '', t ? L(`Only ${title(t)} can see this`, '') : '')); return; }
       st.threads.forEach(t => {
         const b = tbtn('', 'kxc-tab' + (t.thread === cur ? ' on' : ''), () => open(t.thread)); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(t.thread === cur));
         const sub = t.thread === 'group' ? st.members.map(nm).join(ZH ? '、' : ', ') : L('Only you two', '只有你们两个人');

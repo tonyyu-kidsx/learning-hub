@@ -552,7 +552,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
         b.querySelectorAll('.vnote:not(.vchat)').forEach(x => x.remove());
         const n = mk('span', 'vnote' + (vcNext && vcNext.status === 'open' ? ' live' : ''));
         n.textContent = host ? (vcNext ? (vcNext.status === 'open' ? `🔴 可以进入 — ${vcNext.title}` : `📅 下次预约:${sgt(vcNext.starts_at)}(新加坡时间)`) : '没有预约 — 点这里直接呼叫或预约')
-          : vcNext ? (vcNext.status === 'open' ? `🔴 Open now — ${vcNext.title} · tap to join` : `📅 Next: ${sgt(vcNext.starts_at)} (SGT)`) : '📞 Tap to call Mummy · no call planned';
+          : vcNext ? (vcNext.status === 'open' ? `🔴 Open now — ${vcNext.title} · tap to join` : `📅 Next: ${sgt(vcNext.starts_at)} (SGT)`) : KX.palOnly() ? `📞 Tap to call ${KX.palOnly()}` : '📞 Tap to call Mummy · no call planned';
         b.appendChild(n);
         if (!host) b.appendChild(mk('span', 'vnote ok', '✓ No points · never a deduction'));
       });
