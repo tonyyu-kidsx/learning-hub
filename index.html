@@ -444,7 +444,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     pinyin: ['Oak', '#b98b4e', '🔤'], rightbrain: ['Amethyst', '#9b6bd6', '🧠'], reading: ['Bookshelf', '#8a5a2b', '📖'],
     cnreading: ['Bamboo', '#7cb342', '📗'], mathmine: ['Iron ore', '#9aa3ad', '⛏️'], dropkid: ['Rainbow gem', '#e0457f', '🌈'],
     kmexam: ['Gold', '#f2b632', '📝'], kmgeo: ['Grass', '#5fa83a', '🌍'], joshcomp: ['Crystal', '#2ec4c4', '📖'], journal: ['Paper', '#e8dcc0', '📔'],
-    babastory: ['Night sky', '#2b3a6b', '🌙'], beatleap: ['Note block', '#c2479f', '🎵'],
+    babastory: ['Night sky', '#2b3a6b', '🌙'], beatleap: ['Note', '#c2479f', '🎵'],
     horrible: ['Slime green', '#3f7f24', '🧪'], engstar: ['Star stone', '#3f6fd9', '⭐'], jbible: ['Purple glass', '#8a57b5', '✝️'],
   };
   const matOf = id => MATS[id] || ['Stone', '#8b8f98', '⭐'];
@@ -576,6 +576,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
   function paintChat() { document.querySelectorAll('[data-app="vcall"]').forEach(b => { b.querySelectorAll('.vchat').forEach(x => x.remove()); if (chatN) b.appendChild(mk('span', 'vnote live vchat', KX.isHost() ? `💬 ${chatN} 条新信息` : `💬 ${chatN} new message${chatN === 1 ? '' : 's'}`)); }); }
   addEventListener('kx:chat', e => { chatN = e.detail.threads.reduce((t, x) => t + x.unread, 0); paintChat(); });
   let loading = false;
+  addEventListener('kx:apps', () => { const s = KX.session(); if (s && !$('#homeView').hidden) showHome(s); });   // an app was assigned or taken away while this page was open
   async function showHome(s) {
     $('#loginView').hidden = true; $('#homeView').hidden = false;
     if (loading) return; loading = true;

@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.110203",
-    "released": "2026-12-25T11:02:03+08:00",
-    "notes": "The jumping game is now called Geometry Dash. Jacob's Bible: Genesis 5 on 26 December"
+    "version": "20261225.110454",
+    "released": "2026-12-25T11:04:54+08:00",
+    "notes": "New apps appear on the home page by themselves; the Update button always answers"
   }
 }

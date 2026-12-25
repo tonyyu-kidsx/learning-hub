@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.110203';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.110454';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -267,12 +267,12 @@
     window.addEventListener('kx:earned', e => flyStar((e.detail && e.detail.points) || 0));
     setInterval(paintPhone, 30000);
     let lastFocus = 0;   // coming back to the window refreshes the points at most every 30 s
-    window.addEventListener('focus', () => { if (Date.now() - lastFocus > 30000) { lastFocus = Date.now(); refreshPoints(); } });
+    window.addEventListener('focus', () => { if (Date.now() - lastFocus > 30000) { lastFocus = Date.now(); refreshPoints(); } if (onHome() && Date.now() - appsAt > 30000) checkApps(); });
     window.addEventListener('pageshow', e => { if (e.persisted) render(); });
     window.addEventListener('kx:native', updateBanner);
     updateBanner();
     checkWeb();
-    if (onHome()) { setInterval(checkWeb, 5 * 60000); let lw = Date.now(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lw > 60000) { lw = Date.now(); checkWeb(); } }); }
+    if (onHome()) { setInterval(() => { checkWeb(); checkApps(); }, 5 * 60000); let lw = Date.now(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lw > 60000) { lw = Date.now(); checkWeb(); } }); }
     const was = sessionStorage.getItem('kx-updated');
     if (was) { sessionStorage.removeItem('kx-updated'); setTimeout(() => toast(WEB_VER >= was ? `🎉 Update complete — you have the newest version (${WEB_VER}).` : 'Almost there — the new files are still arriving. Tap Update again in a minute.', 3500), 300); }
   }
@@ -603,11 +603,31 @@
     const w = mk('div', 'kxw'), b = mk('div', 'kxw-b'); w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
     w.appendChild(b); document.body.appendChild(w); return [w, b];
   }
+  /** Asks the server for this child's list of apps again. A change (an app just assigned or taken away) shows on the home page at once. Returns the names of new apps. */
+  let appsAt = Date.now();
+  async function checkApps() {
+    const s = KX.session(); if (!s) return []; appsAt = Date.now();
+    const old = [...(s.kid.apps || [])];
+    try { if (!await KX.home(true)) return []; } catch (e) { return []; }
+    const f = KX.session(), now = (f && f.kid.apps) || []; if (!f || f.token !== s.token) return [];
+    if (old.length === now.length && old.every(a => now.includes(a))) return [];
+    window.dispatchEvent(new Event('kx:apps'));
+    return now.filter(a => !old.includes(a)).map(id => (KX.APPS.find(a => a.id === id) || {}).name).filter(Boolean);
+  }
+  function tell(title, text) {
+    const [w, b] = dialog(), row = mk('div', 'kxw-row'), ok = mk('button', 'kxw-go', 'OK'); ok.type = 'button'; ok.onclick = () => w.remove(); row.appendChild(ok);
+    b.append(mk('h3', '', title), mk('p', '', text), row); ok.focus();
+  }
   async function doUpdate() {
     if (upd) { upd.disabled = true; upd.innerHTML = ic('upd') + '<span>Checking…</span>'; }
-    const v = await latest();
-    if (!v) { toast('No internet — try again later.'); render(); return; }
-    if (!isNewer(v)) { toast('✓ You already have the newest version.'); render(); return; }
+    const [v, added] = await Promise.all([latest(), checkApps()]);
+    if (!v) { render(); tell(KX.EN ? 'No internet' : '没有网络 No internet', KX.EN ? 'Please try again later.' : '请检查网络后再试。 Please try again later.'); return; }
+    if (!isNewer(v)) {
+      render();
+      if (added.length) tell(KX.EN ? '🎉 New app' : '🎉 有新的 app New app', added.join(', '));
+      else tell(KX.EN ? '✓ Up to date' : '✓ 已经是最新版本 Up to date', KX.EN ? `You have the newest version (${WEB_VER}).` : `网页版本 Website version: ${WEB_VER}`);
+      return;
+    }
     const [, b] = dialog();
     const msg = mk('p', '', 'Updating… please wait'), bar = mk('div', 'kxw-bar'), fill = mk('i'), pct = mk('p', '', '0%');
     bar.appendChild(fill); b.append(mk('h3', '', '⟳ Updating'), msg, bar, pct);
