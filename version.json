@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.195603",
-    "released": "2026-12-25T19:56:03+08:00",
-    "notes": "Island game: shows who can be hurt; family and friends never"
+    "version": "20261225.195852",
+    "released": "2026-12-25T19:58:52+08:00",
+    "notes": "Island game: harmless animals cannot be hurt, presents for feeding, a few more animals"
   }
 }
