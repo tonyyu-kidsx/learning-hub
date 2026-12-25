@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.234043",
-    "released": "2026-12-25T23:40:43+08:00",
-    "notes": "New for Jacob: Chess Journey. A level test, then every day a short lesson, eight puzzles and one game with a review, chosen for his level."
+    "version": "20261225.234317",
+    "released": "2026-12-25T23:43:17+08:00",
+    "notes": "Chat for everybody: an emoji panel and 16 funny moving stickers. Emoji sent alone are shown big."
   }
 }

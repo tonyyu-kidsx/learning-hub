@@ -14,6 +14,7 @@
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
     cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/>', flip: '<path d="M4 11a8 8 0 0 1 14-5l2 2M20 13a8 8 0 0 1-14 5l-2-2M20 4v4h-4M4 20v-4h4"/>',
     pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>',
+    smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14a4.5 4.5 0 0 0 8 0M9 9.500v.01M15 9.500v.01"/>',
     at: '<circle cx="12" cy="12" r="4"/><path d="M16 8v5.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.6 7.2"/>',
     send: '<path d="M4 12l16-8-6 17-3-7z"/>', play: '<path d="M8 5l11 7-11 7z" fill="currentColor"/>', pause: '<path d="M8 5v14M16 5v14"/>',
   };
@@ -182,7 +183,8 @@
       if (m.recalled) { r.className = 'kxc-gone'; r.textContent = mine ? L('You recalled a message', '你撤回了一条信息') : L(`${nm(m)} recalled a message`, `${nm(m)}撤回了一条信息`); return r; }
       if (!mine && cur === 'group') r.appendChild(mk('div', 'who', nm(m)));
       const b = mk('div', 'bub ' + m.kind);
-      if (m.kind === 'text') m.body.split(/(https?:\/\/[^\s<>"'，。）]+)/).forEach((s, i) => { if (i % 2) { const a = mk('a', '', s); a.href = s; a.target = '_blank'; a.rel = 'noopener noreferrer'; b.appendChild(a); } else if (s) (m.thread === 'group' || cur === 'group' ? KX.chatTags(s, st && st.members) : [[s, null]]).forEach(([t, u]) => b.appendChild(u ? mk('span', 'at' + (u === ME ? ' mine' : ''), t) : document.createTextNode(t))); });
+      const sk = m.kind === 'text' && KXStick.parse(m.body); if (sk) { b.classList.add('stick'); b.appendChild(KXStick.el(sk)); } else if (m.kind === 'text' && KXStick.onlyEmoji(m.body)) { b.classList.add('big'); b.textContent = m.body; }
+      else if (m.kind === 'text') m.body.split(/(https?:\/\/[^\s<>"'，。）]+)/).forEach((s, i) => { if (i % 2) { const a = mk('a', '', s); a.href = s; a.target = '_blank'; a.rel = 'noopener noreferrer'; b.appendChild(a); } else if (s) (m.thread === 'group' || cur === 'group' ? KX.chatTags(s, st && st.members) : [[s, null]]).forEach(([t, u]) => b.appendChild(u ? mk('span', 'at' + (u === ME ? ' mine' : ''), t) : document.createTextNode(t))); });
       else if (m.kind === 'image' || m.kind === 'draw') { const p = tbtn('', 'ph', () => zoom(m.url)), i = mk('img'); i.alt = m.kind === 'draw' ? L('Drawing', '画') : L('Picture', '图片'); p.title = L('Open', '放大'); i.onload = () => { if (log.scrollHeight - log.scrollTop - log.clientHeight < 460) log.scrollTop = log.scrollHeight; }; i.src = m.url; p.appendChild(i); b.appendChild(p); }
       else if (m.kind === 'voice') b.appendChild(voice(m)); else if (m.kind === 'clip') b.appendChild(clip(m));
       else { const a = mk('a', 'fl'); a.href = m.id ? `${m.url}&download=${encodeURIComponent(m.fname || 'file')}` : m.url; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = icon('file'); const x = mk('span'); x.append(mk('b', '', m.fname || 'file'), mk('small', '', human(m.size))); a.appendChild(x); b.appendChild(a); }
@@ -259,7 +261,8 @@
     }
     const row = mk('div', 'kxc-row'), ta = mk('textarea'); ta.rows = 1; ta.maxLength = 4000; ta.placeholder = L('Type a message', '输入信息'); ta.setAttribute('aria-label', ta.placeholder);
     const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight + 2) + 'px'; sendB.disabled = !ta.value.trim(); };
-    const sendText = () => { const v = ta.value.trim(); if (!v || !cur) return; ta.value = ''; grow(); add({ kind: 'text', body: v }); ta.focus(); };
+    const sendText = () => { const v = ta.value.trim(); if (!v || !cur) return; ta.value = ''; grow(); shutEmo(); add({ kind: 'text', body: v }); ta.focus(); };
+    let emo = null; const emoB = ib('smile', L('Emoji and funny stickers', '表情和动图'), () => { if (emo) { shutEmo(); return; } emo = KXStick.panel(ZH, t => { if (!cur) return; shutEmo(); add({ kind: 'text', body: t }); }, c => { const i = ta.selectionStart; ta.setRangeText(c, i, ta.selectionEnd, 'end'); grow(); }); comp.prepend(emo); emoB.setAttribute('aria-expanded', 'true'); }), shutEmo = () => { if (emo) emo.remove(); emo = null; emoB.setAttribute('aria-expanded', 'false'); };
     const sendB = ib('send', L('Send', '发送'), sendText, 'go');
     // @ in the group: pick who gets the special notification sound
     const pop = mk('div', 'kxc-pop'); pop.hidden = true; pop.setAttribute('role', 'listbox'); pop.setAttribute('aria-label', L('Tag somebody', '提醒谁')); let hot = 0;
@@ -281,7 +284,7 @@
       } if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); sendText(); } };
     ta.onpaste = e => { const f = [...(e.clipboardData && e.clipboardData.files || [])]; if (f.length) { e.preventDefault(); files(f); } };
     I.root.ondragover = e => e.preventDefault(); I.root.ondrop = e => { e.preventDefault(); if (e.dataTransfer.files.length) files([...e.dataTransfer.files]); };
-    row.append(ib('mic', L('Voice message', '发语音'), record), ib('cam', L('Camera: photo or round video', '相机：拍照或圆形视频'), shoot), ib('img', L('Picture', '发图片'), () => pick('image/*')), ib('file', L('File', '发文件'), () => pick('')), ib('pen', L('Draw', '画画'), () => pad2(b => add({ kind: 'draw', blob: b, url: URL.createObjectURL(b), size: b.size }))), atB, ta, sendB); comp.append(pop, row); grow();
+    row.append(emoB, ib('mic', L('Voice message', '发语音'), record), ib('cam', L('Camera: photo or round video', '相机：拍照或圆形视频'), shoot), ib('img', L('Picture', '发图片'), () => pick('image/*')), ib('file', L('File', '发文件'), () => pick('')), ib('pen', L('Draw', '画画'), () => pad2(b => add({ kind: 'draw', blob: b, url: URL.createObjectURL(b), size: b.size }))), atB, ta, sendB); comp.append(pop, row); grow();
 
     I.state = s => {
       const first = !st; st = s;

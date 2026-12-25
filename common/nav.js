@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.234043';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.234317';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -572,7 +572,7 @@
     by.forEach((m, thread) => {
       const who = m.host ? (zh ? '妈妈' : 'Mummy') : zh ? m.name : m.en, n = (st.threads.find(t => t.thread === thread) || {}).unread || 1;
       const title = tag(m) ? (zh ? `${who}在群里 @ 了你` : `${who} tagged you in the group chat`) : zh ? `${who}在 J&J Learning Space 发信息了${group(m) ? '（群聊）' : ''}` : `${who} sent a message in J&J Learning Space${group(m) ? ' (group)' : ''}`;
-      const what = m.kind === 'text' ? m.body.slice(0, 140) : m.kind === 'voice' ? (zh ? `语音 ${m.seconds || ''} 秒` : `Voice message, ${m.seconds || ''} s`) : m.kind === 'clip' ? (zh ? `视频 ${m.seconds || ''} 秒` : `Video message, ${m.seconds || ''} s`) : m.kind === 'image' ? (zh ? '图片' : 'Picture') : m.kind === 'draw' ? (zh ? '一幅画' : 'Drawing') : (zh ? '文件：' : 'File: ') + (m.fname || '');
+      const what = m.kind === 'text' ? (/^\[sticker:[a-z]+\]$/.test(m.body) ? (zh ? '😄 搞笑动图' : '😄 Funny sticker') : m.body.slice(0, 140)) : m.kind === 'voice' ? (zh ? `语音 ${m.seconds || ''} 秒` : `Voice message, ${m.seconds || ''} s`) : m.kind === 'clip' ? (zh ? `视频 ${m.seconds || ''} 秒` : `Video message, ${m.seconds || ''} s`) : m.kind === 'image' ? (zh ? '图片' : 'Picture') : m.kind === 'draw' ? (zh ? '一幅画' : 'Drawing') : (zh ? '文件：' : 'File: ') + (m.fname || '');
       const body = n > 1 ? `${what} ${zh ? `（共 ${n} 条未读）` : `(${n} unread)`}` : what, url = ROOT + 'apps/vcall/index.html?chat=' + encodeURIComponent(thread);
       const go = () => { if (window.__kxChatOpen && window.__kxChatOpen(thread)) { pop.remove(); return; } leave(() => { location.href = url; }); };
       document.querySelectorAll('.kxchat').forEach(p => { if (p.dataset.t === thread) p.remove(); });
