@@ -51,10 +51,10 @@
   }
   function zoom(url) { const o = overlay('pic', L('Picture', '图片')), i = mk('img'); i.src = url; i.alt = ''; const x = tbtn(L('Close', '关闭'), 'kxc-x', () => o.shut()); o.append(i, x); o.onclick = e => { if (e.target === o) o.shut(); }; x.focus(); }
 
-  /** The camera: take one photo, or record a round video message of up to 60 seconds; look at it, then send or do it again.
+  /** The camera: take one photo, or record a round HD video message of up to 7 seconds; look at it, then send or do it again.
    *  own: () => {v, a} tracks of a running call (a second camera request would stop the call's picture on phones). done({kind, blob, seconds}). */
   function camera(own, done, note) {
-    const LONG = 60, o = overlay('cam', L('Camera', '相机')), box = mk('div', 'kxc-cam'), stage = mk('div', 'scene'), v = mk('video'), still = mk('img'), back = mk('video'), info = mk('p', 'inf'), bar = mk('div', 'kxc-tools cb1');
+    const LONG = 7, o = overlay('cam', L('Camera', '相机')), box = mk('div', 'kxc-cam'), stage = mk('div', 'scene'), v = mk('video'), still = mk('img'), back = mk('video'), info = mk('p', 'inf'), bar = mk('div', 'kxc-tools cb1');
     const ring = '<svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48.5"/><circle class="p" cx="50" cy="50" r="48.5" pathLength="100"/></svg>';
     let mode = 'photo', st = null, face = 'user', R = null, tick = 0, t0 = 0, got = null, over = false, busy = false, many = false, asks = 0;
     v.muted = true; v.playsInline = back.playsInline = true; v.autoplay = true; v.setAttribute('playsinline', ''); back.setAttribute('playsinline', ''); back.loop = true; info.setAttribute('role', 'status');
@@ -63,8 +63,8 @@
     const hid = () => { if (document.visibilityState === 'hidden' && R && R.state === 'recording') R.stop(); }; document.addEventListener('visibilitychange', hid);
     async function start() {
       const me = ++asks; stopCam(); info.textContent = L('Starting the camera …', '正在打开相机…'); let s = null;
-      try { const c = own && own(); if (c && c.v) s = new MediaStream(c.a && mode === 'clip' ? [c.v, c.a] : [c.v]);
-        else s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: face, width: { ideal: mode === 'clip' ? 640 : 1280 }, height: { ideal: mode === 'clip' ? 480 : 960 } }, audio: mode === 'clip' ? { echoCancellation: true, noiseSuppression: true } : false }); many = !(c && c.v) && (await navigator.mediaDevices.enumerateDevices().catch(() => [])).filter(d => d.kind === 'videoinput').length > 1; }
+      try { const c = own && own(); if (c && c.v) { await c.v.applyConstraints({ width: { ideal: 1280 }, height: { ideal: 720 } }).catch(() => {}); s = new MediaStream(c.a && mode === 'clip' ? [c.v, c.a] : [c.v]); }
+        else s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: face, width: { ideal: 1280 }, height: { ideal: mode === 'clip' ? 720 : 960 }, frameRate: { ideal: 30 } }, audio: mode === 'clip' ? { echoCancellation: true, noiseSuppression: true } : false }); many = !(c && c.v) && (await navigator.mediaDevices.enumerateDevices().catch(() => [])).filter(d => d.kind === 'videoinput').length > 1; }
       catch (e) { if (me === asks && !over) { info.textContent = mode === 'clip' ? L('The camera or microphone is off. Allow both for J&J, then try again.', '相机或麦克风打不开，请允许 J&J 使用后再试。') : L('The camera is off. Allow it for J&J, then try again.', '相机打不开，请允许 J&J 使用相机后再试。'); paint(true); } return; }
       if (over || me !== asks) { s.getTracks().forEach(t => t.stop()); return; }
       st = s; v.srcObject = s; v.classList.toggle('mir', face === 'user'); v.play().catch(() => {}); info.textContent = ''; paint();
@@ -83,11 +83,11 @@
       const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); busy = false; if (!b || over) return; stopCam(); got = { kind: 'image', blob: b, url: URL.createObjectURL(b) }; still.src = got.url; still.alt = L('Your photo', '你拍的照片'); paint();
     }
     function record() {
-      if (!st) return; const type = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)); if (!type) { info.textContent = L('This browser cannot record a video. You can send a photo.', '这个浏览器不能录像，可以拍照发送。'); return; }
-      const parts = []; try { R = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 900000, audioBitsPerSecond: 56000 }); } catch (e) { info.textContent = L('The recording could not start. Try again.', '录不了，请再试一次。'); return; }
+      if (!st) return; const type = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)); if (!type) { info.textContent = L('This browser cannot record a video. You can send a photo.', '这个浏览器不能录像，可以拍照发送。'); return; }
+      const parts = []; try { R = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 4000000, audioBitsPerSecond: 96000 }); } catch (e) { info.textContent = L('The recording could not start. Try again.', '录不了，请再试一次。'); return; }
       R.ondataavailable = e => { if (e.data.size) parts.push(e.data); }; const my = R; t0 = Date.now(); const p = stage.querySelector('.p'); p.style.strokeDashoffset = 100;
       my.onstop = () => { clearInterval(tick); const s = (Date.now() - t0) / 1000; R = null; if (over) return; info.textContent = ''; if (s < 1 || !parts.length) { info.textContent = L('That was too short.', '录得太短了。'); paint(); return; } stopCam(); const b = new Blob(parts, { type: type.split(';')[0] }); got = { kind: 'clip', blob: b, url: URL.createObjectURL(b), seconds: Math.max(1, Math.min(LONG, Math.round(s))) }; back.src = got.url; back.play().catch(() => { back.muted = true; back.play().catch(() => {}); }); paint(); };
-      my.start(1000); tick = setInterval(() => { const s = (Date.now() - t0) / 1000; p.style.strokeDashoffset = 100 - Math.min(100, s / LONG * 100); info.textContent = `● ${mmss(Math.min(LONG, s))} / ${mmss(LONG)}`; if (s >= LONG && my.state === 'recording') my.stop(); }, 200); paint();
+      my.start(1000); tick = setInterval(() => { const s = (Date.now() - t0) / 1000; p.style.strokeDashoffset = 100 - Math.min(100, s / LONG * 100); info.textContent = `● ${mmss(Math.min(LONG, s))} / ${mmss(LONG)}`; if (s >= LONG && my.state === 'recording') my.stop(); }, 100); paint();
     }
     back.onclick = () => { back.muted = false; if (back.paused) back.play().catch(() => {}); else back.pause(); };
     stage.append(v, still, back); stage.insertAdjacentHTML('beforeend', ring); box.append(stage, info, bar); o.append(box); paint(); start(); return o;
@@ -211,7 +211,7 @@
     }
     /** A round video message: tap = play with sound, tap again = pause. */
     function clip(m) {
-      const b = tbtn('', 'clip', () => { if (player && player.m === m) { stopVoice(); return; } stopVoice(); if (v.ended) v.currentTime = 0; v.muted = false; player = { m, a: v, off: () => { b.classList.remove('on'); n.textContent = mmss(m.seconds || 0); } }; b.classList.add('on'); v.play().catch(() => { stopVoice(); say(L('This video could not be played.', '这段视频播放不了。')); }); });
+      const b = tbtn('', 'clip', () => { if (player && player.m === m) { stopVoice(); return; } stopVoice(); if (v.ended) v.currentTime = 0; v.muted = false; if (log.scrollHeight) setTimeout(() => b.scrollIntoView({ block: 'nearest' }), 220); player = { m, a: v, off: () => { b.classList.remove('on'); n.textContent = mmss(m.seconds || 0); } }; b.classList.add('on'); v.play().catch(() => { stopVoice(); say(L('This video could not be played.', '这段视频播放不了。')); }); });
       const v = mk('video'), n = mk('span', 'n', mmss(m.seconds || 0)), ic = mk('span', 'ic'); ic.innerHTML = icon('play'); v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'metadata'; v.src = m.url + '#t=0.1'; b.append(v); b.insertAdjacentHTML('beforeend', '<svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle class="p" cx="50" cy="50" r="48.5" pathLength="100"/></svg>'); b.append(ic, n); const p = b.querySelector('.p');
       v.ontimeupdate = () => { if (!player || player.m !== m) return; n.textContent = mmss(v.currentTime); p.style.strokeDashoffset = 100 - Math.min(100, v.currentTime / (m.seconds || 1) * 100); }; v.onended = () => { p.style.strokeDashoffset = 100; stopVoice(); };
       b.setAttribute('aria-label', L(`Video message, ${m.seconds} seconds`, `视频 ${m.seconds} 秒`)); return b;

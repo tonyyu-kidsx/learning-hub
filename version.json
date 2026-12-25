@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.232728",
-    "released": "2026-12-25T23:27:28+08:00",
-    "notes": "Natalie only earns points: no nightly deduction, and her family link shows points without the reward and deduct boxes."
+    "version": "20261225.233028",
+    "released": "2026-12-25T23:30:28+08:00",
+    "notes": "Chat: round videos are up to 7 seconds in HD and grow while they play."
   }
 }
