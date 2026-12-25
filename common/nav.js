@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.214859';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.215308';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -288,8 +288,18 @@
     function tell(off) { const on = !off && doing(); if (!on && !said) return; said = on; if (KX.session()) KX.here(app, on).catch(() => 0); }
     tell(); setInterval(() => tell(), 15000); document.addEventListener('visibilitychange', () => tell()); window.addEventListener('pagehide', () => tell(true)); window.addEventListener('pageshow', e => { if (e.persisted) tell(); });
   }
+  /** A parent locked or unlocked a game: say so in whichever app the child is, without stopping what they are doing. */
+  function lockWatch() {
+    const s = KX.session(); if (!s || !KX.locks || !['jacobgao', 'joshuagao'].includes(s.kid.username)) return; const key = 'kx-lock-seen-' + s.kid.username, here = (location.pathname.match(/\/apps\/([a-z0-9]+)\//) || [])[1]; let box = null;
+    const say = q => {
+      if (!document.getElementById('kx-ln')) { const c = mk('style'); c.id = 'kx-ln'; c.textContent = '.kxln{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99990;display:grid;gap:10px;width:min(440px,calc(100% - 28px))}.kxln>div{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:#16233c;color:#fff;font:600 17px/1.35 -apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI",sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.35);border-left:7px solid #ffb020}.kxln>div.open{border-left-color:#2fc48a}.kxln span{flex:1}.kxln small{display:block;font-weight:500;opacity:.82;font-size:15px}.kxln button{min-height:42px;padding:0 16px;border:0;border-radius:10px;background:#fff;color:#16233c;font:inherit;cursor:pointer}'; document.head.append(c); }
+      if (!box) { box = mk('div', 'kxln'); box.setAttribute('role', 'status'); document.body.append(box); } const name = APP_EN[q.app] || q.app, e = mk('div', q.locked ? '' : 'open'), t = mk('span', '', q.locked ? `Your parent locked ${name}` : `Your parent unlocked ${name}`), b = mk('button', '', 'OK'); t.append(mk('small', '', q.locked ? 'Your game and your play time are saved.' : 'You can play it again.')); b.type = 'button'; b.onclick = () => e.remove(); e.append(t, b); box.append(e); setTimeout(() => e.remove(), 20000);
+    };
+    const look = async () => { if (document.hidden || !KX.session()) return; let l; try { l = await KX.locks(); } catch (e) { return; } const old = localStorage.getItem(key), seen = Number(old) || 0, top = l.reduce((a, q) => Math.max(a, Number(q.at)), seen); if (String(top) === old) return; localStorage.setItem(key, top); if (old === null) return; const now = l.filter(q => Number(q.at) > seen && !(q.locked && q.app === here && window.KXLock)); now.slice(-3).forEach(say); };
+    look(); setInterval(look, 8000); document.addEventListener('visibilitychange', look);
+  }
   function build() {
-    blockTheme(); hereWatch();
+    blockTheme(); hereWatch(); lockWatch();
     const st = mk('style'); st.textContent = css; document.head.appendChild(st);
     bar = mk('nav', 'kxn'); bar.setAttribute('aria-label', 'J&J Learning Space');
     document.body.prepend(bar);
