@@ -85,7 +85,8 @@
     if (on == null) on = !u.chat; u.chatP.hidden = !on;
     if (on && !u.chat) { const inCall = [...C.peers.values()].map(p => String(p.id || '').replace(/-[a-z0-9]+$/, '')).filter(Boolean);
       u.chat = KXChat.mount(u.chatP, { dark: true, lock: !ZH, thread: !ZH ? myThread() : thread || (inCall.length === 1 ? 'dm:' + inCall[0] : 'group'),
-        mic: () => { const s = new MediaStream(C.local.getAudioTracks().map(t => t.clone())); s.getTracks().forEach(t => { t.enabled = true; }); return s; } }); }
+        mic: () => { const s = new MediaStream(C.local.getAudioTracks().map(t => t.clone())); s.getTracks().forEach(t => { t.enabled = true; }); return s; },
+        cam: () => { const g = k => { const t = C && C.local && C.local[k]().find(x => x.readyState === 'live'); if (!t) return null; const c = t.clone(); c.enabled = true; return c; }, v = g('getVideoTracks'); return v ? { v, a: g('getAudioTracks') } : null; } }); }
     else if (on && thread) u.chat.open(thread); else if (!on && u.chat) { u.chat.close(); u.chat = null; }
     u.chatB.classList.toggle('on', on); if (on) badge(u.chatB, 0); layout();
   }

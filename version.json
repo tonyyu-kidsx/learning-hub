@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.231036",
-    "released": "2026-12-25T23:10:36+08:00",
-    "notes": "One English app a day for Joshua with a weekly timetable; SSP or Focus for Jacob; shorter journal"
+    "version": "20261225.232042",
+    "released": "2026-12-25T23:20:42+08:00",
+    "notes": "Mummy Videocall/Chat: take a photo or record a round video message in the chat. Joshua's chat shows a friend only for 48 hours after the friend writes."
   }
 }

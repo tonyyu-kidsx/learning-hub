@@ -12,6 +12,7 @@
     img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
     file: '<path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7L9.5 17a1.7 1.7 0 0 1-2.4-2.4L14 7.7"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/>', flip: '<path d="M4 11a8 8 0 0 1 14-5l2 2M20 13a8 8 0 0 1-14 5l-2-2M20 4v4h-4M4 20v-4h4"/>',
     pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>',
     at: '<circle cx="12" cy="12" r="4"/><path d="M16 8v5.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.6 7.2"/>',
     send: '<path d="M4 12l16-8-6 17-3-7z"/>', play: '<path d="M8 5l11 7-11 7z" fill="currentColor"/>', pause: '<path d="M8 5v14M16 5v14"/>',
@@ -49,6 +50,48 @@
     addEventListener('keydown', key, true); document.body.appendChild(o); return o;
   }
   function zoom(url) { const o = overlay('pic', L('Picture', '图片')), i = mk('img'); i.src = url; i.alt = ''; const x = tbtn(L('Close', '关闭'), 'kxc-x', () => o.shut()); o.append(i, x); o.onclick = e => { if (e.target === o) o.shut(); }; x.focus(); }
+
+  /** The camera: take one photo, or record a round video message of up to 60 seconds; look at it, then send or do it again.
+   *  own: () => {v, a} tracks of a running call (a second camera request would stop the call's picture on phones). done({kind, blob, seconds}). */
+  function camera(own, done, note) {
+    const LONG = 60, o = overlay('cam', L('Camera', '相机')), box = mk('div', 'kxc-cam'), stage = mk('div', 'scene'), v = mk('video'), still = mk('img'), back = mk('video'), info = mk('p', 'inf'), bar = mk('div', 'kxc-tools cb1');
+    const ring = '<svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48.5"/><circle class="p" cx="50" cy="50" r="48.5" pathLength="100"/></svg>';
+    let mode = 'photo', st = null, face = 'user', R = null, tick = 0, t0 = 0, got = null, over = false, busy = false, many = false, asks = 0;
+    v.muted = true; v.playsInline = back.playsInline = true; v.autoplay = true; v.setAttribute('playsinline', ''); back.setAttribute('playsinline', ''); back.loop = true; info.setAttribute('role', 'status');
+    const stopCam = () => { if (st) st.getTracks().forEach(t => t.stop()); st = null; v.srcObject = null; };
+    const shut = o.shut; o.shut = () => { if (over) return; over = true; clearInterval(tick); if (R && R.state !== 'inactive') { R.onstop = null; R.stop(); } stopCam(); back.pause(); if (got && !got.sent) URL.revokeObjectURL(got.url); document.removeEventListener('visibilitychange', hid); shut(); };
+    const hid = () => { if (document.visibilityState === 'hidden' && R && R.state === 'recording') R.stop(); }; document.addEventListener('visibilitychange', hid);
+    async function start() {
+      const me = ++asks; stopCam(); info.textContent = L('Starting the camera …', '正在打开相机…'); let s = null;
+      try { const c = own && own(); if (c && c.v) s = new MediaStream(c.a && mode === 'clip' ? [c.v, c.a] : [c.v]);
+        else s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: face, width: { ideal: mode === 'clip' ? 640 : 1280 }, height: { ideal: mode === 'clip' ? 480 : 960 } }, audio: mode === 'clip' ? { echoCancellation: true, noiseSuppression: true } : false }); many = !(c && c.v) && (await navigator.mediaDevices.enumerateDevices().catch(() => [])).filter(d => d.kind === 'videoinput').length > 1; }
+      catch (e) { if (me === asks && !over) { info.textContent = mode === 'clip' ? L('The camera or microphone is off. Allow both for J&J, then try again.', '相机或麦克风打不开，请允许 J&J 使用后再试。') : L('The camera is off. Allow it for J&J, then try again.', '相机打不开，请允许 J&J 使用相机后再试。'); paint(true); } return; }
+      if (over || me !== asks) { s.getTracks().forEach(t => t.stop()); return; }
+      st = s; v.srcObject = s; v.classList.toggle('mir', face === 'user'); v.play().catch(() => {}); info.textContent = ''; paint();
+    }
+    function paint(bad) {
+      const rec = R && R.state === 'recording'; stage.className = 'scene ' + mode + (got ? ' got' : '') + (rec ? ' rec' : ''); v.hidden = !!got; still.hidden = !(got && got.kind === 'image'); back.hidden = !(got && got.kind === 'clip'); bar.replaceChildren();
+      if (got) { bar.append(tbtn(L('Again', '重来'), 'kxc-b', () => { back.pause(); URL.revokeObjectURL(got.url); got = null; start(); paint(); }), mk('span', 'gap'), tbtn(L('Cancel', '取消'), 'kxc-b', () => o.shut()), tbtn(L('Send', '发送'), 'kxc-b pri', () => { got.sent = true; const g = got; o.shut(); done(g); })); bar.lastChild.focus(); return; }
+      if (rec) { bar.append(tbtn(L('Cancel', '取消'), 'kxc-b', () => { R.onstop = null; R.stop(); R = null; clearInterval(tick); start(); paint(); }), mk('span', 'gap'), tbtn(L('Stop', '停止'), 'kxc-b stop', () => R && R.state === 'recording' && R.stop())); return; }
+      const seg = mk('span', 'seg'); [['photo', L('Photo', '拍照')], ['clip', L('Round video', '圆形视频')]].forEach(([k, t]) => { const b = tbtn(t, k === mode ? 'on' : '', () => { if (k === mode) return; mode = k; start(); paint(); }); b.setAttribute('aria-pressed', String(k === mode)); seg.append(b); });
+      const sh = tbtn('', 'shot ' + mode, () => (mode === 'photo' ? snap() : record())); sh.disabled = !st; sh.setAttribute('aria-label', mode === 'photo' ? L('Take the photo', '拍照') : L('Start recording', '开始录像')); sh.title = sh.getAttribute('aria-label');
+      const fl = ib('flip', L('Other camera', '换镜头'), () => { face = face === 'user' ? 'environment' : 'user'; start(); }, 'flip'); fl.hidden = !many || !matchMedia('(pointer:coarse)').matches;
+      bar.append(seg, bad ? tbtn(L('Try again', '再试一次'), 'kxc-b pri', start) : sh, fl, tbtn(L('Cancel', '取消'), 'kxc-b', () => o.shut()));
+    }
+    async function snap() {
+      if (busy || !v.videoWidth) return; busy = true; const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), c = mk('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); busy = false; if (!b || over) return; stopCam(); got = { kind: 'image', blob: b, url: URL.createObjectURL(b) }; still.src = got.url; still.alt = L('Your photo', '你拍的照片'); paint();
+    }
+    function record() {
+      if (!st) return; const type = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)); if (!type) { info.textContent = L('This browser cannot record a video. You can send a photo.', '这个浏览器不能录像，可以拍照发送。'); return; }
+      const parts = []; try { R = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 900000, audioBitsPerSecond: 56000 }); } catch (e) { info.textContent = L('The recording could not start. Try again.', '录不了，请再试一次。'); return; }
+      R.ondataavailable = e => { if (e.data.size) parts.push(e.data); }; const my = R; t0 = Date.now(); const p = stage.querySelector('.p'); p.style.strokeDashoffset = 100;
+      my.onstop = () => { clearInterval(tick); const s = (Date.now() - t0) / 1000; R = null; if (over) return; info.textContent = ''; if (s < 1 || !parts.length) { info.textContent = L('That was too short.', '录得太短了。'); paint(); return; } stopCam(); const b = new Blob(parts, { type: type.split(';')[0] }); got = { kind: 'clip', blob: b, url: URL.createObjectURL(b), seconds: Math.max(1, Math.min(LONG, Math.round(s))) }; back.src = got.url; back.play().catch(() => { back.muted = true; back.play().catch(() => {}); }); paint(); };
+      my.start(1000); tick = setInterval(() => { const s = (Date.now() - t0) / 1000; p.style.strokeDashoffset = 100 - Math.min(100, s / LONG * 100); info.textContent = `● ${mmss(Math.min(LONG, s))} / ${mmss(LONG)}`; if (s >= LONG && my.state === 'recording') my.stop(); }, 200); paint();
+    }
+    back.onclick = () => { back.muted = false; if (back.paused) back.play().catch(() => {}); else back.pause(); };
+    stage.append(v, still, back); stage.insertAdjacentHTML('beforeend', ring); box.append(stage, info, bar); o.append(box); paint(); start(); return o;
+  }
 
   /** Drawing pad → PNG */
   function pad2(done) {
@@ -141,7 +184,7 @@
       const b = mk('div', 'bub ' + m.kind);
       if (m.kind === 'text') m.body.split(/(https?:\/\/[^\s<>"'，。）]+)/).forEach((s, i) => { if (i % 2) { const a = mk('a', '', s); a.href = s; a.target = '_blank'; a.rel = 'noopener noreferrer'; b.appendChild(a); } else if (s) (m.thread === 'group' || cur === 'group' ? KX.chatTags(s, st && st.members) : [[s, null]]).forEach(([t, u]) => b.appendChild(u ? mk('span', 'at' + (u === ME ? ' mine' : ''), t) : document.createTextNode(t))); });
       else if (m.kind === 'image' || m.kind === 'draw') { const p = tbtn('', 'ph', () => zoom(m.url)), i = mk('img'); i.alt = m.kind === 'draw' ? L('Drawing', '画') : L('Picture', '图片'); p.title = L('Open', '放大'); i.onload = () => { if (log.scrollHeight - log.scrollTop - log.clientHeight < 460) log.scrollTop = log.scrollHeight; }; i.src = m.url; p.appendChild(i); b.appendChild(p); }
-      else if (m.kind === 'voice') b.appendChild(voice(m));
+      else if (m.kind === 'voice') b.appendChild(voice(m)); else if (m.kind === 'clip') b.appendChild(clip(m));
       else { const a = mk('a', 'fl'); a.href = m.id ? `${m.url}&download=${encodeURIComponent(m.fname || 'file')}` : m.url; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = icon('file'); const x = mk('span'); x.append(mk('b', '', m.fname || 'file'), mk('small', '', human(m.size))); a.appendChild(x); b.appendChild(a); }
       r.appendChild(b);
       const f = mk('div', 'ft');
@@ -166,6 +209,15 @@
       const ic = mk('span', 'ic'), tr = mk('span', 'tr'), bar = mk('i'), n = mk('span', 'n', mmss(m.seconds || 0)); ic.innerHTML = icon('play'); tr.appendChild(bar); b.append(ic, tr, n); b.style.width = Math.min(240, 120 + (m.seconds || 0) * 3) + 'px';
       b.setAttribute('aria-label', L(`Voice message, ${m.seconds} seconds`, `语音 ${m.seconds} 秒`)); return b;
     }
+    /** A round video message: tap = play with sound, tap again = pause. */
+    function clip(m) {
+      const b = tbtn('', 'clip', () => { if (player && player.m === m) { stopVoice(); return; } stopVoice(); if (v.ended) v.currentTime = 0; v.muted = false; player = { m, a: v, off: () => { b.classList.remove('on'); n.textContent = mmss(m.seconds || 0); } }; b.classList.add('on'); v.play().catch(() => { stopVoice(); say(L('This video could not be played.', '这段视频播放不了。')); }); });
+      const v = mk('video'), n = mk('span', 'n', mmss(m.seconds || 0)), ic = mk('span', 'ic'); ic.innerHTML = icon('play'); v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'metadata'; v.src = m.url + '#t=0.1'; b.append(v); b.insertAdjacentHTML('beforeend', '<svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle class="p" cx="50" cy="50" r="48.5" pathLength="100"/></svg>'); b.append(ic, n); const p = b.querySelector('.p');
+      v.ontimeupdate = () => { if (!player || player.m !== m) return; n.textContent = mmss(v.currentTime); p.style.strokeDashoffset = 100 - Math.min(100, v.currentTime / (m.seconds || 1) * 100); }; v.onended = () => { p.style.strokeDashoffset = 100; stopVoice(); };
+      b.setAttribute('aria-label', L(`Video message, ${m.seconds} seconds`, `视频 ${m.seconds} 秒`)); return b;
+    }
+    function shoot() { if (rec || camO) return; stopVoice(); say(''); const to = cur; const o = camera(opt.cam, g => { if (closed) return; if (cur !== to) open(to); cur = to; add({ kind: g.kind, blob: g.blob, url: g.url, seconds: g.seconds, size: g.blob.size }); }), sh = o.shut; camO = o; o.shut = () => { camO = null; sh(); }; }
+    let camO = null;
     function stopVoice() { if (!player) return; const p = player; player = null; p.a.pause(); p.off(); }
 
     /* ---------- sending ---------- */
@@ -229,18 +281,19 @@
       } if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); sendText(); } };
     ta.onpaste = e => { const f = [...(e.clipboardData && e.clipboardData.files || [])]; if (f.length) { e.preventDefault(); files(f); } };
     I.root.ondragover = e => e.preventDefault(); I.root.ondrop = e => { e.preventDefault(); if (e.dataTransfer.files.length) files([...e.dataTransfer.files]); };
-    row.append(ib('mic', L('Voice message', '发语音'), record), ib('img', L('Picture', '发图片'), () => pick('image/*')), ib('file', L('File', '发文件'), () => pick('')), ib('pen', L('Draw', '画画'), () => pad2(b => add({ kind: 'draw', blob: b, url: URL.createObjectURL(b), size: b.size }))), atB, ta, sendB); comp.append(pop, row); grow();
+    row.append(ib('mic', L('Voice message', '发语音'), record), ib('cam', L('Camera: photo or round video', '相机：拍照或圆形视频'), shoot), ib('img', L('Picture', '发图片'), () => pick('image/*')), ib('file', L('File', '发文件'), () => pick('')), ib('pen', L('Draw', '画画'), () => pad2(b => add({ kind: 'draw', blob: b, url: URL.createObjectURL(b), size: b.size }))), atB, ta, sendB); comp.append(pop, row); grow();
 
     I.state = s => {
       const first = !st; st = s;
       if (first) { const want = opt.thread, ok = s.threads.some(t => t.thread === want), un = s.threads.find(t => t.unread); open(ok ? want : un && !opt.lock ? un.thread : s.threads[0].thread); return; }
+      if (!s.threads.some(t => t.thread === cur)) { if (rec || camO || ta.value.trim() || !s.threads.length) return; open(s.threads[0].thread); return; }   // a friend's chat was hidden again
       paintTabs(); const x = s.threads.find(t => t.thread === cur); if (x && x.rev !== th(cur).rev && th(cur).loaded) load(); else if (x && th(cur).loaded && !player) { const rk = JSON.stringify(x.reads || 0); if (rk !== th(cur).rk) { th(cur).rk = rk; paint(); } } if (x && x.rev === th(cur).rev && x.unread) { th(cur).read = 0; read(); }
     };
     I.viewing = () => seen(I) ? cur : null;
     I.open = t => { if (!opt.lock && st && st.threads.some(x => x.thread === t)) open(t); else if (!st) opt.thread = t; };
     I.refresh = t => { if (st && t === cur) load(true); };
     I.wake = () => { if (st && seen(I)) { th(cur).read = 0; read(); } };
-    I.close = () => { closed = true; stopVoice(); if (rec && rec.stop) rec.stop(false); live.delete(I); I.root.remove(); };
+    I.close = () => { closed = true; if (camO) camO.shut(); stopVoice(); if (rec && rec.stop) rec.stop(false); live.delete(I); I.root.remove(); };
     log.appendChild(mk('p', 'kxc-empty', L('Loading…', '加载中…')));
     KX.chatState().then(s => { if (!closed && !st) I.state(s); }).catch(e => { log.replaceChildren(mk('p', 'kxc-empty', L('The chat could not be opened — check the internet.', '聊天打不开，请检查网络。'))); });
     return I;
