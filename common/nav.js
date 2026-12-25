@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.173047';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.173847';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -678,7 +678,8 @@
     } catch (e) { /* keep going */ }
     const list = [...urls]; let done = 0;
     set(0.03);
-    await Promise.all(list.map(u => fetch(u, { cache: 'reload' }).catch(() => null).then(() => { done++; set(0.05 + 0.85 * done / list.length); })));
+    // a file that hangs must not hold up the whole update
+    await Promise.all(list.map(u => Promise.race([fetch(u, { cache: 'reload' }), new Promise(y => setTimeout(y, 15000))]).catch(() => null).then(() => { done++; set(0.05 + 0.85 * done / list.length); })));
     try { for (const k of await caches.keys()) if (k.startsWith('jj-')) await caches.delete(k); } catch (e) { /* no cache API */ }
     try { const r = await navigator.serviceWorker.getRegistration(ROOT); if (r) await r.update(); } catch (e) { /* none */ }
     set(1, '100%');
