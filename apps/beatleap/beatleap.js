@@ -44,14 +44,27 @@
     if (sending) return sending; const n = Math.floor(owe); if (n < 1 || secs == null) return;
     sending = KX.gameTime.use(n).then(r => { owe = Math.max(0, owe - n); KX.ls.set(OWE, owe); secs = r.secs; }).catch(() => { /* kept in OWE, sent later */ }).finally(() => { sending = null; }); return sending;
   }
-  async function loadTime() { try { let r = await KX.gameTime.get(); secs = r.secs; points = r.total; await pay(); showTime(); } catch (e) { secs = secs == null ? null : secs; showTime(); } }
+  const soon = (p, ms) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(new Error('slow')), ms))]);
+  async function loadTime() { try { let r = await soon(KX.gameTime.get(), 12000); secs = r.secs; points = r.total; await pay(); showTime(); } catch (e) { secs = secs == null ? null : secs; showTime(); } }
   function showTime() { const t = secs == null ? '–' : mmss(left()); $('#wTime').textContent = t; $('.clockchip').classList.toggle('low', secs != null && left() < 60); const h = $('#hTime'); if (h.textContent !== '⏱ ' + t) h.textContent = '⏱ ' + t; h.classList.toggle('low', left() < 60); }
 
   /* ---------- sound ---------- */
   let ctx = null, mBus, sBus, src = null; const bufs = {};
   function audio() { if (MUTE || ctx) return ctx; try { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); mBus = ctx.createGain(); sBus = ctx.createGain(); mBus.connect(ctx.destination); sBus.connect(ctx.destination); vol(); } catch (e) { ctx = null; } return ctx; }
   const vol = () => { if (ctx) { mBus.gain.value = P.vol.m ** 1.6; sBus.gain.value = P.vol.s ** 1.6; } };
-  function song(id) { if (MASTER) Object.keys(bufs).forEach(k => { if (k !== String(id)) delete bufs[k]; }); if (MUTE || !audio()) return Promise.resolve(null); return bufs[id] = bufs[id] || fetch(`music/${id}.m4a`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(a => new Promise((y, n) => ctx.decodeAudioData(a, y, n))).then(b => { const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .02) i++; return { b, lead: i < 22050 ? i / b.sampleRate : 0 }; }).catch(() => { delete bufs[id]; return null; }); }
+  /** A song's file: from this computer when it has been here before, otherwise from the internet (given up after 40 s, so that the next try starts fresh). */
+  const files = {}, STORE = 'beatleap-music-2', url = id => new URL(`music/${id}.m4a?v=2`, location.href).href;
+  function songFile(id) {
+    return files[id] = files[id] || (async () => {
+      const box = window.caches ? await caches.open(STORE).catch(() => null) : null, had = box && await box.match(url(id)).catch(() => null); if (had) return had.arrayBuffer();
+      const stop = new AbortController(), t = setTimeout(() => stop.abort(), 40000);
+      try { const r = await fetch(url(id), { signal: stop.signal }); if (!r.ok) throw new Error(r.status); const a = await r.arrayBuffer(); if (box) await box.put(url(id), new Response(a.slice(0), { headers: { 'Content-Type': 'audio/mp4' } })).catch(() => { /* no room: play it anyway */ }); return a; } finally { clearTimeout(t); }
+    })().finally(() => { delete files[id]; });
+  }
+  /** While the menu is open, fetch the songs that are needed next, one after another. */
+  let ahead = false;
+  async function songsAhead() { if (MUTE || ahead) return; ahead = true; const i = Math.max(0, idx(P.sel)), want = [...LV.slice(i, i + 5), ...LV.slice(0, 5)].map(l => l.song || l.id).filter((x, k, a) => a.indexOf(x) === k); for (const id of want) await songFile(id).catch(() => null); ahead = false; }
+  function song(id) { if (MASTER) Object.keys(bufs).forEach(k => { if (k !== String(id)) delete bufs[k]; }); if (MUTE || !audio()) return Promise.resolve(null); return bufs[id] = bufs[id] || songFile(id).then(a => new Promise((y, n) => ctx.decodeAudioData(a, y, n))).then(b => { const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .02) i++; return { b, lead: i < 22050 ? i / b.sampleRate : 0 }; }).catch(() => { delete bufs[id]; return null; }); }
   const stopSong = () => { if (src) { try { src.stop(); } catch (e) { /* not started */ } src.disconnect(); src = null; } };
   function tone(f, t, d, type, g, to) { const o = ctx.createOscillator(), a = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(a).connect(sBus); o.start(t); o.stop(t + d); }
   function noise(t, d, g, cut) { const b = ctx.createBuffer(1, ctx.sampleRate * d, ctx.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length) ** 2; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), a = ctx.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.setValueAtTime(cut, t); f.frequency.exponentialRampToValueAtTime(200, t + d); a.gain.value = g; s.connect(f).connect(a).connect(sBus); s.start(t); }
@@ -61,11 +74,13 @@
   let run = null, view = null, glow, hit = 0, hold = false; const holds = new Set(), taps = [];
   async function begin(L, practice) {
     if (L.make) L = L.make();
-    if (secs == null) { await loadTime(); if (secs == null) return note('No connection', 'The game needs the internet to check your play time. Please try again.'); }
+    if (secs == null) { toast('Checking your play time…'); await loadTime(); toast(''); if (secs == null) return note('No connection', 'The game needs the internet to check your play time. Please try again.'); }
     if (left() < 1) return shop(() => begin(L, practice), 'Unlock some play time first');
     audio(); if (ctx) ctx.resume(); P.sel = L.id; closePanel(); $('#menu').hidden = true; place(true); $('#game').hidden = false; document.body.style.overflow = 'hidden'; view = view || D.View($('#view')); glow = glow === undefined ? BLGlow($('#view'), $('#fx')) : glow; if (glow) glow.clear();
     run = { L, practice, state: 'load', cps: [], tries: 0, jumps: 0, sec: 0, s: S.start(L), t: 0, y: 0, buf: null }; $('#pracBar').hidden = !practice; hold = false; holds.clear(); toast('Loading…');
-    const r = run; r.buf = await song(L.song || L.id); if (run !== r) return; if (!r.buf && !MUTE && navigator.onLine === false) toast('No music: offline'); spawn(); kick();
+    const r = run, tune = song(L.song || L.id);
+    r.buf = await Promise.race([tune, new Promise(y => setTimeout(() => y(null), 2500))]); if (run !== r) return; spawn(); kick();
+    if (!r.buf && !MUTE) tune.then(b => { if (!b || run !== r) return; r.buf = b; if (r.state === 'play') playFrom(r.t); });   // slow internet: play at once, the music joins in on the beat
   }
   const bar = () => document.querySelector('nav.kxn'), place = on => { let h = 0; if (on) { scrollTo(0, 0); const b = bar(); if (b) h = Math.max(0, Math.round(b.getBoundingClientRect().bottom)); } document.documentElement.style.setProperty('--nav', h + 'px'); };
   addEventListener('resize', () => { if (run) place(true); }); document.addEventListener('pointerdown', e => { if (run && run.state === 'play' && e.target.closest && e.target.closest('nav.kxn')) pausePanel(); }, true);
@@ -127,7 +142,7 @@
     panel(`<h2>${pr ? 'Practice complete!' : 'Level complete!'}</h2><p>${L.name}</p>${pr ? '<p>Now try it in one go, without checkpoints.</p>' : `<p class="big" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<span style="color:${i < n ? '#ffd84d' : 'rgba(255,255,255,.2)'}">★</span>`).join('')}</p>`}<div class="stats"><div><b>${pr ? run.tries : P.att[L.id]}</b><span>attempts</span></div><div><b>${run.jumps}</b><span>jumps</span></div><div><b>${mmss(run.sec)}</b><span>played</span></div></div>`,
       [pr ? ['▶ Play it for real', 'green', () => begin(L, false)] : nx ? [MASTER ? `▶ Level ${num(nx)}` : '▶ ' + nx.name, 'green', () => begin(nx, false)] : ['↺ Again', 'green', () => begin(L, false)], !pr && nx ? ['↺ Again', 'blue', () => begin(L, false)] : null, ['Levels', 'dark', leave]].filter(Boolean));
   }
-  function leave() { stopSong(); closePanel(); if (run) { reached(); save(true); pay(); } run = null; hold = false; holds.clear(); $('#game').hidden = true; place(false); $('#menu').hidden = false; document.body.style.overflow = ''; fromGame = true; menu(); fromGame = false; loadTime(); backKick(); }
+  function leave() { stopSong(); closePanel(); if (run) { reached(); save(true); pay(); } run = null; hold = false; holds.clear(); $('#game').hidden = true; place(false); $('#menu').hidden = false; document.body.style.overflow = ''; fromGame = true; menu(); fromGame = false; loadTime(); backKick(); songsAhead(); }
   let toastT = 0; function toast(t) { const e = $('#toast'); clearTimeout(toastT); e.hidden = !t; e.textContent = t; if (t && t !== 'Loading…') { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; toastT = setTimeout(() => { e.hidden = true; }, 1500); } }
 
   /* ---------- hands ---------- */
@@ -216,5 +231,5 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !run) { backKick(); loadTime(); } });
   $('#unlockBtn').onclick = () => { audio(); shop(); }; $('#kitBtn').onclick = kitPanel; $('#setBtn').onclick = soundPanel; $('#howBtn').onclick = howPanel;
   if (TEST) window.BLT = { get ctx() { return ctx; }, own: t => { owe = Math.max(0, secs - t); }, get run() { return run; }, P, begin, LV, left, pausePanel, get secs() { return secs; } };
-  $('#menu').hidden = false; menu(); backKick(); loadTime(); sync();
+  $('#menu').hidden = false; menu(); backKick(); loadTime(); sync(); setTimeout(songsAhead, 1500);
 })();

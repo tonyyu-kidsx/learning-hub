@@ -6,8 +6,8 @@
  * A game without three times yet has no target: its first three times set it. */
 (function () {
   const RISE = '2027-01-04', RATE = 0.05;
-  const FLOOR = { '3×3': 4, '4×4': 9, '5×5': 18, '6×6': 32, '7×7': 50, '7×7 A': 65, rotate: 1.5 };
-  const SLOWEST = { '5×5': 90, '6×6': 130, '7×7': 170, '7×7 A': 170, rotate: 8 };      // a first target is never easier than this
+  const FLOOR = { '3×3': 4, '4×4': 9, '5×5': 18, '6×6': 32, '7×7': 50, '7×7 A': 65, rotate: 1.5, rotate3d: 2 };
+  const SLOWEST = { '5×5': 90, '6×6': 130, '7×7': 170, '7×7 A': 170, rotate: 8, rotate3d: 12 };      // a first target is never easier than this
   const r1 = n => Math.round(n * 10) / 10, mean3 = a => a.reduce((t, x) => t + x, 0) / 3;
   const weeks = day => day < RISE ? 0 : Math.floor((Date.parse(day) - Date.parse(RISE)) / 6048e5) + 1;
   const nextMonday = day => { if (day < RISE) return RISE; const d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + ((8 - d.getUTCDay()) % 7 || 7)); return d.toISOString().slice(0, 10); };

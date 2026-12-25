@@ -262,7 +262,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 {
   const $ = s => document.querySelector(s);
   const COLORS = ['#2563eb', '#7c3aed', '#c98a00', '#b23a3a'];
-  const APPN = { jbible: 'Daily Bible Studies', beatleap: 'Beat Leap', minecraft: 'Minecraft', blockplanet: '孔明方块星球', engstar: 'Daily English Star', jwrite: 'Jacob English Writing', jlibrary: 'Jacob Library', pinyin: 'Pinyin Practice', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', jcomp: 'Jacob Daily Comprehension', joshcomp: 'Joshua Comprehension', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读', mathmine: 'Speed Math Mine', bible: 'Jacob Daily Bible', gridteen: 'Gravity Grid', dropkid: 'Rainbow Block Drop', kmexam: '孔明 Exam Papers', kmgeo: 'World Explorer', babastory: '爸爸讲故事', jg2: 'Jacob SSP S3-S4 Studies', journal: 'Daily Journal', focus: 'Daily Focus Training' };
+  const APPN = { jbible: 'Daily Bible Studies', beatleap: 'Beat Leap', minecraft: 'Minecraft', blockplanet: 'Joshua Minecraft', engstar: 'Daily English Star', jwrite: 'Jacob English Writing', jlibrary: 'Jacob Library', pinyin: 'Pinyin Practice', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', jcomp: 'Jacob Daily Comprehension', joshcomp: 'Joshua Comprehension', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读', mathmine: 'Speed Math Mine', bible: 'Jacob Daily Bible', gridteen: 'Gravity Grid', dropkid: 'Rainbow Block Drop', kmexam: '孔明 Exam Papers', kmgeo: 'World Explorer', babastory: '爸爸讲故事', jg2: 'Jacob SSP S3-S4 Studies', journal: 'Daily Journal', focus: 'Daily Focus Training' };
   KX.APPS.forEach(a => { if (!APPN[a.id]) APPN[a.id] = a.name; });   // a new app always has a name here
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const back = n => { const d = new Date(); d.setDate(d.getDate() - n); return KX.dayKey(d); };
@@ -490,7 +490,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const app = (kid.apps || []).includes('rbteen') ? 'rbteen' : (kid.apps || []).includes('rightbrain') && kid.username === 'joshuagao' ? 'rightbrain' : null; if (!app || day !== KX.dayKey()) return null;
     const box = mk('div', 'fcs'), hd = mk('div', 'fcs-h'), g = mk('div', 'fcs-grid'), ck = kid.username;
     hd.append(mk('h3', '', '⏱ Right-brain speed targets'), mk('span', 'note', 'slower than the target = no points, but he can try again')); box.append(hd, g);
-    const items = app === 'rightbrain' ? [['4×4', 'Number Hunt 4×4'], ['5×5', 'Number Hunt 5×5']] : [['5×5', 'Schulte 5×5'], ['6×6', 'Schulte 6×6'], ['7×7', 'Schulte 7×7'], ['7×7 A', 'Schulte 7×7 letters'], ['rotate', 'Mental Rotation, average']];
+    const items = app === 'rightbrain' ? [['4×4', 'Number Hunt 4×4'], ['5×5', 'Number Hunt 5×5']] : [['5×5', 'Schulte 5×5'], ['6×6', 'Schulte 6×6'], ['7×7', 'Schulte 7×7'], ['7×7 A', 'Schulte 7×7 letters'], ['rotate3d', 'Mental Rotation (3D), average']];
     const draw = sp => { g.replaceChildren(); let n = 0;
       items.forEach(([k, nm]) => { const t = sp.target(k); if (!t) return; n++; const x = sp.next(k), d = mk('div'); d.append(mk('small', '', nm), mk('b', '', `${t} s`), mk('span', 'note', `${x.sec} s from ${x.day}`)); g.appendChild(d); });
       if (!n) g.replaceWith(mk('div', 'note', 'No target yet: his first three times in each game set it.')); };

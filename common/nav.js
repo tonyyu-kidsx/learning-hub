@@ -6,11 +6,11 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261225.162152';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261225.163448';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
-  const APP_EN = { jbible: 'Bible Studies', beatleap: 'Beat Leap', minecraft: 'Minecraft', blockplanet: 'Block Planet', engstar: 'English Star', jwrite: 'Writing', horrible: 'Horrible Science', jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
+  const APP_EN = { jbible: 'Bible Studies', beatleap: 'Beat Leap', minecraft: 'Minecraft', blockplanet: 'Joshua Minecraft', engstar: 'English Star', jwrite: 'Writing', horrible: 'Horrible Science', jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
 
   const css = `
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
@@ -229,7 +229,7 @@
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const pad = n => String(n).padStart(2, '0');
   const parse = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
-  const EN_ONLY = KX.EN || /\/apps\/jlibrary\//.test(location.pathname);   // Jacob Library is English only, its top bar too
+  const EN_ONLY = KX.EN || /\/apps\/(jlibrary|blockplanet)\//.test(location.pathname);   // Jacob Library is English only, its top bar too
   const fmtDay = (k, short) => { const d = parse(k); if (EN_ONLY) return d.toLocaleDateString('en-GB', short ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); return short ? `${d.getMonth() + 1}/${d.getDate()}` : `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 周${WD[d.getDay()]}`; };
   const shift = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return KX.dayKey(d); };
   const kidName = k => (EN_ONLY ? k.display_name : k.chinese_name) || k.display_name;
@@ -251,6 +251,7 @@
   /** 孔明's apps get the "Block Base" pixel look (common/blocks.css). Apps that already have their own pixel style keep it. */
   function blockTheme() {
     const s = KX.session(); if (!s || (KX.THEMES || {})[s.kid.username] !== 'blocks') return;
+    if (/\/apps\/rightbrain\//.test(location.pathname)) return;   // has its own printed-book look
     if (!/\/apps\//.test(location.pathname) || /\/apps\/(pinyin|mathmine|blockdrop|beatleap|minecraft|blockplanet|vcall|babastory|jlibrary|horrible|kmgeo)\//.test(location.pathname)) return;   // 爸爸讲故事 keeps its own storybook look, World Explorer its atlas look
     if (window.KXFeast && KXFeast.today && /\/apps\/jbible\//.test(location.pathname)) return;   // a feast day has its own look
     document.documentElement.classList.add('kx-blocks');

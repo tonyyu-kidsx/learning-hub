@@ -9,21 +9,21 @@
  *   Testing: ?fast=N in the page URL makes the music N× shorter. */
 (function () {
   const css = `
-  .kxm{position:relative;border-radius:24px;overflow:hidden;padding:28px 22px 24px;text-align:center;color:#fff;min-height:440px;
-       background:radial-gradient(120% 90% at 50% 0%,#3b3f9e 0%,#1d2160 55%,#0d1033 100%);box-shadow:0 12px 40px rgba(13,16,51,.35)}
-  .kxm.teen{background:radial-gradient(120% 90% at 50% 0%,#1d4f6e 0%,#10263f 55%,#070f1d 100%)}
+  .kxm{position:relative;border-radius:0;overflow:hidden;padding:28px 22px 24px;text-align:center;color:#fff;min-height:440px;
+       background:#1f2a44}
+  .kxm.teen{background:#14171c}
   .kxm canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.95}
   .kxm .in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px}
-  .kxm .kick{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.8}
-  .kxm h2{font-size:28px;margin:0;line-height:1.2}
+  .kxm .kick{font-size:16px;font-weight:600;opacity:.8}
+  .kxm h2{font-size:44px;letter-spacing:-.02em;margin:0;line-height:1.2}
   .kxm .sub{max-width:520px;opacity:.88;line-height:1.5;margin:0}
   .kxm .clock{position:static;float:none;align-self:center;margin:6px auto 0;padding:0;background:none;border:0;box-shadow:none;color:#fff;font-size:54px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:2px;margin-top:6px}
   .kxm .bar{width:min(420px,90%);height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
-  .kxm .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8be9fd,#c4b5fd,#f9a8d4);transition:width .5s linear}
+  .kxm .bar i{display:block;height:100%;width:0;background:#f2b134;transition:width .5s linear}
   .kxm .line{min-height:52px;font-size:19px;font-weight:600;max-width:560px;line-height:1.45;transition:opacity .8s}
   .kxm .line.fade{opacity:0}
   .kxm .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
-  .kxm button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:14px 28px;cursor:pointer;font-size:18px;background:#fff;color:#1d2160}
+  .kxm button{font:inherit;font-weight:800;border:0;border-radius:8px;padding:14px 28px;cursor:pointer;font-size:18px;background:#fff;color:#1d2160}
   .kxm button.ghost{background:rgba(255,255,255,.14);color:#fff;font-size:15px;padding:10px 18px}
   .kxm button:disabled{opacity:.45;cursor:default}
   .kxm button:focus-visible{outline:3px solid #8be9fd;outline-offset:3px}

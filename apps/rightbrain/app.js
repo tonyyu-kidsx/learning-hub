@@ -13,7 +13,7 @@ const SPEED = qs.has('fast') ? (Number(qs.get('fast')) > 1 ? Number(qs.get('fast
 const SP = HUB && HUB.kid.username === 'joshuagao' ? KXSpeed.make('rightbrain') : null, TIMED = ['4×4', '5×5'], MAX_WRONG = 8;
 const goals = () => SP ? TIMED.map(k => [k, SP.target(k)]).filter(x => x[1]) : [];
 const goalText = () => goals().map(([k, t]) => `${k} in <b>${t} s</b>`).join(' or ');
-function speedLine(id) { const g = id === 'schulte' ? goals() : []; if (!g.length) return ''; const n = SP.next(g[0][0]); return `⏱ Today's target 今天的目标: ${goalText()}. From ${n.day}: ${g.map(([k]) => `${k} in ${SP.next(k).sec} s`).join(', ')}.`; }
+function speedLine(id) { const g = id === 'schulte' ? goals() : []; if (!g.length) return ''; const n = SP.next(g[0][0]); return `Today's target 今天的目标: ${goalText()}. From ${n.day}: ${g.map(([k]) => `${k} in ${SP.next(k).sec} s`).join(', ')}.`; }
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -23,7 +23,7 @@ const pick = (arr, n) => shuffle(arr).slice(0, n);
 const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-const EMOJI = ['🐶','🐱','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🦄','🐝','🦋','🐞','🐢','🐙','🐬','🐳','🍎','🍌','🍇','🍓','🍉','🍒','🥕','🌽','🍄','🌸','🌻','🌈','⭐','🌙','⛄','🚗','🚀','🚲','⚽','🎈','🎁','🎨','🎸','👑','💎','🍦','🍩','🧸','🔔','🐠','🌵','🍭','🏀'];
+const PIC = KXArt.NAMES, pic = (n, o) => KXArt.pic(n, o);   // our own drawings (common/brainart.js)
 const PRAISE = ['Awesome!', 'Great job!', 'Sharp eyes!', 'Memory star!', 'Perfect!', 'Super!', 'So smart!'];
 const praise = () => PRAISE[rand(PRAISE.length)];
 
@@ -124,7 +124,7 @@ function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.class
 const MODULES = [
   /* 1. Calm breathing — three guided stages (balloon belly · star breathing · rainbow picture breathing) */
   {
-    id: 'breathe', name: 'Calm Breathing', emoji: '🫧', minutes: 3, color: '#38bdf8',
+    id: 'breathe', name: 'Calm Breathing', emoji: '🫧', minutes: 3, color: '#2f6fb5',
     skill: 'Calm & focus', why: 'Slow breathing calms your body, so your brain is ready to learn and remember.',
     desc: 'Three short breathing exercises with a guide ring: balloon belly, star breathing and rainbow pictures.',
     say: 'Calm breathing. Sit up tall, feet flat on the floor. We will do three short breathing exercises. Follow the ring: breathe in while it fills, hold when it waits, and breathe out slowly while it empties.',
@@ -132,7 +132,7 @@ const MODULES = [
       const STAGES = [
         { id: 'belly', name: 'Balloon belly', icon: '🎈', sec: 50, tip: 'Put one hand on your tummy. Breathe in through your nose and fill your tummy like a balloon. Breathe out slowly through your mouth.',
           pattern: [['in', 4], ['hold', 2], ['out', 6]] },
-        { id: 'star', name: 'Star breathing', icon: '⭐', sec: 50, tip: 'Follow the glowing dot around the star. Breathe in as it climbs up a point, breathe out as it slides down.',
+        { id: 'star', name: 'Star breathing', icon: '', sec: 50, tip: 'Follow the glowing dot around the star. Breathe in as it climbs up a point, breathe out as it slides down.',
           pattern: [['in', 3], ['out', 3]] },
         { id: 'rainbow', name: 'Rainbow pictures', icon: '🌈', sec: 50, tip: 'Close your eyes if you like. Breathe slowly and see the pictures in your mind.',
           pattern: [['in', 4], ['out', 6]],
@@ -177,7 +177,7 @@ const MODULES = [
         const S = STAGES[si];
         if (api.now() >= stageEnd && pi % S.pattern.length === 0) {
           if (si + 1 < STAGES.length) { word.textContent = 'Well done'; cnt.textContent = '✓'; sfx.good(); return api.after(1500, () => stage(si + 1)); }
-          word.textContent = 'All done'; cnt.textContent = '🌟'; tip.textContent = 'Open your eyes, stretch up high — your brain is ready to play!';
+          word.textContent = 'All done'; cnt.textContent = ''; tip.textContent = 'Open your eyes, stretch up high — your brain is ready to play!';
           api.speak('Wonderful. Open your eyes and stretch up high. Your brain is ready to play!');
           return api.after(4000, () => api.done());
         }
@@ -202,7 +202,7 @@ const MODULES = [
 
   /* 2. Flash cards */
   {
-    id: 'flash', name: 'Flash Cards', emoji: '⚡', minutes: 5, color: '#f472b6',
+    id: 'flash', name: 'Flash Cards', emoji: '⚡', minutes: 5, color: '#2f6fb5',
     skill: 'Visual memory', why: 'Remembering pictures in order trains your picture memory — the right brain stores images fast.',
     desc: 'Cards flash by one by one. Remember the order and tap them back!',
     say: 'Flash cards! Pictures will pop up one at a time. Watch carefully and remember the order. Then tap the pictures in the same order. Ready?',
@@ -213,35 +213,32 @@ const MODULES = [
       const hint = $('#hint', el), card = $('#card', el), slots = $('#slots', el), opts = $('#opts', el);
       const upd = () => api.score({ summary: rounds ? `Remembered up to ${plural(best, 'card')}, ${correct}/${rounds} rounds right` : 'No rounds finished yet', best, correct, rounds });
       const round = () => {
-        const seq = pick(EMOJI, len);
-        hint.textContent = `👀 Watch closely! Remember ${len} cards in order`;
-        slots.innerHTML = ''; opts.innerHTML = ''; card.style.display = 'flex'; card.textContent = '🎴'; card.classList.add('idle');
+        const seq = pick(PIC, len), back = len >= 5 && rounds % 3 === 2;   // sometimes: backwards
+        hint.textContent = `Watch ${len} cards. Make a little story with them.`;
+        slots.innerHTML = ''; opts.innerHTML = ''; card.style.display = 'flex'; card.innerHTML = ''; card.classList.add('idle');
         let k = 0;
         const show = () => {
           card.classList.remove('idle');
-          if (k < seq.length) {
-            card.textContent = seq[k]; card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop'); sfx.tick(); k++;
-            api.after(1100, () => { card.textContent = ''; api.after(250, show); });
-          } else ask(seq);
+          if (k < seq.length) { card.innerHTML = pic(seq[k]); card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop'); sfx.tick(); k++; api.after(1100, () => { card.innerHTML = ''; api.after(250, show); }); }
+          else ask(back ? [...seq].reverse() : seq, back);
         };
         api.after(1500, show);
       };
-      const ask = seq => {
+      const ask = (seq, back) => {
         card.style.display = 'none';
-        hint.textContent = '👆 Tap the cards in the same order';
+        hint.innerHTML = back ? 'Now tap them <b>backwards</b>: the last card first' : 'Tap the cards in the same order';
         slots.innerHTML = seq.map(() => '<div class="slot"></div>').join('');
-        const pool = shuffle([...seq, ...pick(EMOJI.filter(e => !seq.includes(e)), Math.min(4, 12 - seq.length))]);
-        opts.innerHTML = pool.map(e => `<button class="opt">${e}</button>`).join('');
+        opts.innerHTML = shuffle([...seq, ...pick(PIC.filter(e => !seq.includes(e)), Math.min(4, 12 - seq.length))]).map(e => `<button class="opt" data-n="${e}">${pic(e)}</button>`).join('');
         let pos = 0, locked = false;
         opts.onclick = ev => {
           const b = ev.target.closest('.opt'); if (!b || locked || b.disabled) return;
-          if (b.textContent === seq[pos]) {
-            slots.children[pos].textContent = b.textContent; slots.children[pos].classList.add('ok'); b.disabled = true; pos++; sfx.good();
+          if (b.dataset.n === seq[pos]) {
+            slots.children[pos].innerHTML = pic(seq[pos]); slots.children[pos].classList.add('ok'); b.disabled = true; pos++; sfx.good();
             if (pos === seq.length) { locked = true; rounds++; correct++; best = Math.max(best, len); toast(praise()); len = Math.min(9, len + 1); upd(); api.after(1500, round); }
           } else {
             locked = true; sfx.bad(); shake(b); rounds++;
-            hint.textContent = 'So close! Here is the right order 👇';
-            seq.forEach((s, i) => { if (i >= pos) { slots.children[i].textContent = s; slots.children[i].classList.add('show'); } });
+            hint.textContent = 'So close! This is the right order';
+            seq.forEach((n, i) => { if (i >= pos) { slots.children[i].innerHTML = pic(n); slots.children[i].classList.add('show'); } });
             len = Math.max(2, len - 1); upd(); api.after(3000, round);
           }
         };
@@ -252,10 +249,10 @@ const MODULES = [
 
   /* 3. Photo memory */
   {
-    id: 'photo', name: 'Photo Memory', emoji: '📸', minutes: 8, color: '#fb923c',
+    id: 'photo', name: 'Photo Memory', emoji: '📸', minutes: 8, color: '#2f6fb5',
     skill: 'Photographic memory', why: 'Taking a quick ‘photo’ in your mind and recalling details trains your visual memory.',
     desc: 'Snap a picture with your mind, then find where everything was.',
-    say: 'Photo memory! Your eyes are a camera. Some pictures will appear in the boxes. Click! Take a picture with your mind. When they hide, I will ask where each one was. Tap the right box.',
+    say: 'Photo memory! Your eyes are a camera. Take a picture of the whole board with your mind. When the pictures hide, tap the box where each one was. Sometimes one picture changes. Find it!',
     start(el, api) {
       const LV = [{ g: 3, n: 3, t: 5000 }, { g: 3, n: 4, t: 5000 }, { g: 4, n: 5, t: 6000 }, { g: 4, n: 6, t: 7000 }, { g: 4, n: 7, t: 8000 }, { g: 5, n: 8, t: 9000 }, { g: 5, n: 10, t: 10000 }];
       let lv = 0, hit = 0, total = 0, rounds = 0, maxLv = 0, perfect = 0;
@@ -266,20 +263,28 @@ const MODULES = [
       const round = () => {
         const { g, n, t } = LV[lv]; maxLv = Math.max(maxLv, lv);
         lvl.textContent = `Level ${lv + 1} · ${n} things`;
-        const cells = g * g, pos = pick([...Array(cells).keys()], n), items = pick(EMOJI, n), map = {};
+        const cells = g * g, pos = pick([...Array(cells).keys()], n), items = pick(PIC, n), map = {}, swap = rounds % 3 === 2;
         pos.forEach((p, i) => { map[p] = items[i]; });
         grid.style.setProperty('--g', g); grid.classList.remove('hidden');
-        grid.innerHTML = [...Array(cells).keys()].map(c => `<button class="pcell" data-c="${c}">${map[c] || ''}</button>`).join('');
+        grid.innerHTML = [...Array(cells).keys()].map(c => `<button class="pcell" data-c="${c}">${map[c] ? pic(map[c]) : ''}</button>`).join('');
         grid.onclick = null;
-        hint.textContent = '📸 Click! Take a picture with your mind';
+        hint.textContent = 'Click! Take a picture with your mind';
         ph.classList.add('flash-fx'); sfx.tick(); api.after(450, () => ph.classList.remove('flash-fx'));
         const t0 = api.now(); let showing = true;
         const bar = () => { const p = 1 - (api.now() - t0) / t; tfill.style.width = Math.max(0, p * 100) + '%'; if (p > 0 && showing) api.after(100, bar); };
         bar();
-        api.after(t, () => { showing = false; tfill.style.width = '0%'; quiz(items, pos); });
+        api.after(t, () => { showing = false; tfill.style.width = '0%'; if (swap) changed(items, pos, map); else quiz(items, pos); });
+      };
+      /** The board goes dark and comes back with one picture different. */
+      const changed = (items, pos, map) => {
+        const k = rand(pos.length), now = pick(PIC.filter(x => !items.includes(x)), 1)[0]; $$('.pcell', grid).forEach(c => { c.innerHTML = ''; }); grid.classList.add('hidden'); hint.textContent = 'One picture is changing…';
+        api.after(1200, () => {
+          grid.classList.remove('hidden'); $$('.pcell', grid).forEach((c, i) => { c.innerHTML = i === pos[k] ? pic(now) : map[i] ? pic(map[i]) : ''; }); hint.textContent = 'Which picture is new? Tap it'; let over = false;
+          grid.onclick = ev => { const b = ev.target.closest('.pcell'); if (!b || over || !b.innerHTML) return; over = true; const ok = +b.dataset.c === pos[k]; total++; rounds++; grid.children[pos[k]].classList.add('ok'); if (ok) { hit++; sfx.win(); toast('Sharp eyes!'); } else { b.classList.add('bad'); sfx.bad(); hint.innerHTML = `It was here. Before, this box had the <b>${map[pos[k]]}</b>`; } upd(); api.after(ok ? 1500 : 2600, round); };
+        });
       };
       const quiz = (items, pos) => {
-        $$('.pcell', grid).forEach(c => { c.textContent = ''; });
+        $$('.pcell', grid).forEach(c => { c.innerHTML = ''; });
         grid.classList.add('hidden');
         const order = shuffle(items.map((e, i) => ({ e, p: pos[i] })));
         let k = 0, got = 0, busy = false;
@@ -289,17 +294,17 @@ const MODULES = [
           if (r === 1) { perfect++; toast('All right! ' + praise()); sfx.win(); lv = Math.min(LV.length - 1, lv + 1); }
           else if (r < 0.5) { toast('That\'s OK, try again!', false); lv = Math.max(0, lv - 1); }
           else toast(`You found ${got} of ${order.length}!`);
-          hint.textContent = `👀 Answers: you found ${got} of ${order.length}`;
+          hint.textContent = `You found ${got} of ${order.length}`;
           upd(); grid.classList.remove('hidden'); api.after(2200, round);
         };
-        const ask = () => { if (k >= order.length) return finish(); hint.innerHTML = `Where was <span class="ask-e">${order[k].e}</span> ? Tap the box`; };
+        const ask = () => { if (k >= order.length) return finish(); hint.innerHTML = `Where was this? <span class="ask-e">${pic(order[k].e)}</span>`; };
         grid.onclick = ev => {
           const b = ev.target.closest('.pcell'); if (!b || busy || k >= order.length || b.classList.contains('found')) return;
           const want = order[k];
-          if (+b.dataset.c === want.p) { b.textContent = want.e; b.classList.add('found', 'ok'); got++; sfx.good(); k++; ask(); }
+          if (+b.dataset.c === want.p) { b.innerHTML = pic(want.e); b.classList.add('found', 'ok'); got++; sfx.good(); k++; ask(); }
           else {
             sfx.bad(); shake(b); b.classList.add('bad'); busy = true;
-            const right = grid.children[want.p]; right.textContent = want.e; right.classList.add('found', 'reveal');
+            const right = grid.children[want.p]; right.innerHTML = pic(want.e); right.classList.add('found', 'reveal');
             api.after(1000, () => { b.classList.remove('bad'); busy = false; k++; ask(); });
           }
         };
@@ -311,13 +316,12 @@ const MODULES = [
 
   /* 4. Schulte table */
   {
-    id: 'schulte', name: 'Number Hunt', emoji: '🔢', minutes: 5, color: '#a78bfa',
+    id: 'schulte', name: 'Number Hunt', emoji: '🔢', minutes: 5, color: '#2f6fb5',
     skill: 'Visual speed & attention', why: 'Finding numbers fast trains your eyes to scan wide and keep your focus.',
     desc: 'Scan with your eyes and tap the numbers in order, as fast as you can!',
     say: 'Number hunt! Find the numbers in order. One, two, three, and keep going. Use your eyes to scan the whole board, and tap them as fast as you can!',
     start(el, api) {
       let count = 0; const best = {}, laps = [];
-      const COLORS = ['#fca5a5', '#fdba74', '#fde047', '#86efac', '#67e8f9', '#93c5fd', '#c4b5fd', '#f9a8d4'];
       el.innerHTML = `<div class="schulte"><div class="hint" id="hint"></div>
         <div class="sinfo"><span id="nx"></span><span id="st"></span></div><div class="sgrid" id="grid"></div></div>`;
       const hint = $('#hint', el), nx = $('#nx', el), st = $('#st', el), grid = $('#grid', el);
@@ -326,11 +330,11 @@ const MODULES = [
         const n = count < 1 ? 3 : count < 3 ? 4 : 5;
         const nums = shuffle([...Array(n * n)].map((_, i) => i + 1));
         grid.style.setProperty('--g', n);
-        grid.innerHTML = nums.map(x => `<button class="scell" style="background:${COLORS[rand(COLORS.length)]}" data-n="${x}">${x}</button>`).join('');
-        hint.textContent = `👆 Tap 1 to ${n * n} in order, as fast as you can!`;
+        grid.innerHTML = nums.map(x => `<button class="scell" data-n="${x}">${x}</button>`).join('');
+        hint.textContent = `Look at the middle. Tap 1 to ${n * n} in order, as fast as you can!`;
         let want = 1, running = true, wrong = 0; const t0 = api.now(), key = `${n}×${n}`, goal = SP && TIMED.includes(key) ? SP.target(key) : null;
-        if (goal) hint.innerHTML += ` 🎯 Target: <b>${goal} s</b>`;
-        const tickT = () => { if (!running) return; st.textContent = `⏱ ${((api.now() - t0) / 1000).toFixed(1)}s`; api.after(100, tickT); };
+        if (goal) hint.innerHTML += ` Target: <b>${goal} s</b>`;
+        const tickT = () => { if (!running) return; st.textContent = `${((api.now() - t0) / 1000).toFixed(1)}s`; api.after(100, tickT); };
         nx.textContent = 'Find: 1'; tickT();
         grid.onclick = ev => {
           const b = ev.target.closest('.scell'); if (!b || !running || b.classList.contains('hit')) return;
@@ -340,9 +344,9 @@ const MODULES = [
               running = false; count++;
               const sec = (api.now() - t0) / 1000, k = `${n}×${n}`, isBest = !best[k] || sec < best[k];
               if (isBest) best[k] = +sec.toFixed(1);
-              nx.textContent = 'Done!'; st.textContent = `⏱ ${sec.toFixed(1)}s`;
+              nx.textContent = 'Done!'; st.textContent = `${sec.toFixed(1)}s`;
               const s1 = Math.round(sec * 10) / 10; laps.push({ k, sec: s1, t: goal, ok: !goal || (s1 <= goal && wrong <= MAX_WRONG), wrong });
-              if (goal) toast(s1 <= goal ? (wrong <= MAX_WRONG ? `🎯 ${s1} seconds! Target reached!` : `${s1} seconds, but ${wrong} wrong taps. At most ${MAX_WRONG}!`) : `${s1} seconds. The target is ${goal}. Faster!`);
+              if (goal) toast(s1 <= goal ? (wrong <= MAX_WRONG ? `${s1} seconds! Target reached!` : `${s1} seconds, but ${wrong} wrong taps. At most ${MAX_WRONG}!`) : `${s1} seconds. The target is ${goal}. Faster!`);
               else toast(`${sec.toFixed(1)} seconds! ${isBest ? 'New record!' : praise()}`); sfx.win(); upd();
               api.after(2200, round);
             }
@@ -355,55 +359,57 @@ const MODULES = [
 
   /* 5. Match pairs & spot the difference */
   {
-    id: 'match', name: 'Match & Spot', emoji: '🃏', minutes: 6, color: '#34d399',
-    skill: 'Observation', why: 'Spotting matches and differences makes your eyes and brain notice small details.',
-    desc: 'Flip cards to find matching pairs, then spot the one that is different!',
-    say: 'Match and spot! First, flip two cards at a time and find the pairs that are the same. Then look carefully, and find the one picture that is different from all the others.',
+    id: 'match', name: 'Shape Lab', emoji: '', minutes: 6, color: '#2f6fb5',
+    skill: 'Shapes & space', why: 'Mirrors, shadows and solid blocks train the part of thinking that turns and builds things in the mind.',
+    desc: 'Five puzzles: finish the mirror, find the shadow, count the blocks, spot the odd one, match the pairs.',
+    say: 'Welcome to the shape lab! There are five kinds of puzzles. Finish the other half of a mirror picture. Find the right shadow. Count the blocks, even the hidden ones. Spot the one that looks the other way. And find the pairs.',
     start(el, api) {
-      let type = 0, pairsDone = 0, spotHit = 0;
-      const SIM = [['😀', '😃'], ['🐶', '🐕'], ['🍎', '🍅'], ['⭐', '🌟'], ['🐟', '🐠'], ['🚗', '🚙'], ['🌲', '🌳'], ['😺', '😸'], ['🌕', '🌝'], ['🐭', '🐹'], ['🐻', '🐨'], ['🍋', '🍊'], ['🔴', '🟠'], ['💛', '💚'], ['😊', '🙂'], ['🍏', '🍎'], ['🌼', '🌻'], ['🔵', '🟣']];
+      let type = -1, tries = 0; const got = { mirror: 0, shadow: 0, blocks: 0, odd: 0, pairs: 0 }, lv = { mirror: 0, shadow: 0, blocks: 0, odd: 0 };
       el.innerHTML = `<div class="match"><div class="hint" id="hint"></div><div id="board"></div></div>`;
-      const hint = $('#hint', el), board = $('#board', el);
-      const upd = () => api.score({ summary: (pairsDone || spotHit) ? `Matched ${plural(pairsDone, 'board')}, spotted ${plural(spotHit, 'difference')}` : 'No rounds finished yet', pairsDone, spotHit });
-      const nextRound = () => { type++; if (type % 3 === 0) pairs(); else spot(); };
+      const hint = $('#hint', el), board = $('#board', el), NAME = { mirror: 'mirror', shadow: 'shadow', blocks: 'block', odd: 'odd-one-out', pairs: 'pairs' };
+      const upd = () => { const a = Object.entries(got).filter(x => x[1]); api.score({ summary: a.length ? `Solved ${a.map(([k, n]) => `${n} ${NAME[k]}`).join(', ')} ${a.length === 1 && a[0][1] === 1 ? 'puzzle' : 'puzzles'}` : 'No puzzles finished yet', ...got, tries }); };
+      const next = () => { type++; board.onclick = null; board.innerHTML = ''; [mirror, shadow, blocks, odd, mirror, shadow, blocks, pairs][type % 8](); };
+      const solved = (k, text) => { got[k]++; if (k in lv) lv[k]++; tries++; sfx.win(); toast(text || praise()); upd(); api.after(1500, next); };
+      const missed = (k, text) => { tries++; if (k in lv) lv[k] = Math.max(0, lv[k] - 1); sfx.bad(); hint.innerHTML = text; upd(); api.after(3000, next); };
+      const mirror = () => {   // the left half is given: build the right half
+        const w = 4, h = 6, n = Math.min(12, 4 + lv.mirror), COL = ['#e4572e', '#2f6fb5', '#f2b134'], cols = 1 + Math.min(2, Math.floor(lv.mirror / 2)), left = {}; pick([...Array(w * h).keys()], n).forEach(i => { left[i] = rand(cols); });
+        let paint = 0; hint.textContent = cols > 1 ? 'The red line is a mirror. Pick a colour and finish the other half' : 'The red line is a mirror. Tap the boxes to finish the other half';
+        board.className = 'mirrorb'; board.innerHTML = `<div class="mir">${Array.from({ length: h }, (_, y) => Array.from({ length: w * 2 }, (_, x) => { const L = x < w, i = y * w + (L ? x : w * 2 - 1 - x); return L ? `<i style="background:${i in left ? COL[left[i]] : ''}"></i>` : `<button data-i="${i}" aria-label="row ${y + 1}, box ${x - w + 1}"></button>`; }).join('')).join('')}</div>${cols > 1 ? `<div class="pots">${COL.slice(0, cols).map((c, i) => `<button class="pot ${i ? '' : 'on'}" data-p="${i}" style="background:${c}" aria-label="colour ${i + 1}"></button>`).join('')}</div>` : ''}`;
+        const mine = {}; let over = false, slips = 0;
+        board.onclick = ev => { const p = ev.target.closest('.pot'); if (p) { paint = +p.dataset.p; $$('.pot', board).forEach(q => q.classList.toggle('on', q === p)); return; } const b = ev.target.closest('.mir button'); if (!b || over) return; const i = +b.dataset.i; if (mine[i] === paint) { delete mine[i]; b.style.background = ''; } else { mine[i] = paint; b.style.background = COL[paint]; if (left[i] !== paint) slips++; } sfx.tick(); if (Object.keys(left).length === Object.keys(mine).length && Object.keys(left).every(k => left[k] === mine[k])) { over = true; solved('mirror', slips ? 'The mirror is finished!' : 'Perfect mirror!'); } };
+      };
+      const shadow = () => {   // one picture, several shadows
+        const one = KXArt.ONEWAY.filter(n => n !== 'house' && n !== 'moon'), n = one[rand(one.length)], turn = lv.shadow >= 3 ? [90, 180, 270][rand(3)] : 0, o = [{ n, f: 1 }, { n, f: -1 }, ...pick(PIC.filter(x => x !== n), lv.shadow >= 2 ? 3 : 2).map(x => ({ n: x, f: 1 }))]; if (lv.shadow < 1) o.splice(1, 1); const mix = shuffle(o);
+        hint.textContent = turn ? 'Which shadow belongs to it? The shadow is turned round' : 'Which shadow belongs to it? Look which way it is facing'; board.className = 'shadowb';
+        board.innerHTML = `<div class="whole">${pic(n)}</div><div class="shs">${mix.map((x, i) => `<button data-i="${i}" aria-label="shadow ${i + 1}">${pic(x.n, { label: '', style: `transform:rotate(${turn}deg) scaleX(${x.f})` })}</button>`).join('')}</div>`; let over = false;
+        board.onclick = ev => { const b = ev.target.closest('button'); if (!b || over) return; over = true; const w = mix[+b.dataset.i], ok = w.n === n && w.f === 1; board.querySelectorAll('button')[mix.findIndex(x => x.n === n && x.f === 1)].classList.add('ok'); if (ok) solved('shadow'); else { b.classList.add('bad'); missed('shadow', w.n === n ? 'That one is looking the other way' : 'The marked shadow is the right one'); } };
+      };
+      const blocks = () => {   // count the cubes of a pile, also the hidden ones
+        const m = lv.blocks < 2 ? 2 : 3, top = lv.blocks < 1 ? 2 : lv.blocks < 5 ? 3 : 4, H = []; for (let x = 0; x < m; x++) { H.push([]); for (let z = 0; z < m; z++) { const max = Math.min(x ? H[x - 1][z] : top, z ? H[x][z - 1] : top); H[x].push(x + z ? Math.max(0, max - rand(2) * rand(3)) : top); } }
+        const list = []; H.forEach((a, x) => a.forEach((h, z) => { for (let y = 0; y < h; y++) list.push([x, y, z]); })); const n = list.length, o = new Set([n]); while (o.size < 4) o.add(Math.max(1, n + rand(7) - 3)); const mix = [...o].sort((a, b) => a - b);
+        hint.textContent = 'How many blocks are there? Count the hidden ones too'; board.className = 'blocksb'; board.innerHTML = `<div class="pile">${KXArt.cubes(list, -45, 32, ['#f2b134', '#2f6fb5', '#1f4d80'], 54, 'a pile of blocks')}</div><div class="nums">${mix.map(v => `<button data-v="${v}">${v}</button>`).join('')}</div>`; let over = false;
+        board.onclick = ev => { const b = ev.target.closest('button'); if (!b || over) return; over = true; const ok = +b.dataset.v === n; $(`[data-v="${n}"]`, board).classList.add('ok'); if (ok) solved('blocks'); else { b.classList.add('bad'); const rows = Array.from({ length: top }, (_, y) => list.filter(q => q[1] === y).length).filter(Boolean); missed('blocks', `Count the floors from the bottom: ${rows.join(' + ')} = <b>${n}</b>`); } };
+      };
+      const odd = () => {   // the same picture many times, one of them mirrored
+        const g = lv.odd < 1 ? 3 : lv.odd < 3 ? 4 : 5, one = KXArt.ONEWAY.filter(x => x !== 'house'), n = one[rand(one.length)], at = rand(g * g), turns = lv.odd >= 3; hint.textContent = turns ? 'One is a mirror picture of the others, even when you turn it. Find it' : 'One looks the other way. Find it';
+        board.className = 'spgrid'; board.style.setProperty('--g', g); board.innerHTML = Array.from({ length: g * g }, (_, i) => `<button class="spcell" data-i="${i}">${pic(n, { label: `picture ${i + 1}`, style: `transform:rotate(${turns ? rand(4) * 90 : 0}deg) scaleX(${i === at ? -1 : 1})` })}</button>`).join(''); const t0 = api.now(); let over = false;
+        board.onclick = ev => { const b = ev.target.closest('.spcell'); if (!b || over) return; if (+b.dataset.i === at) { over = true; b.classList.add('ok'); solved('odd', `Found it in ${((api.now() - t0) / 1000).toFixed(1)} s!`); } else { sfx.bad(); shake(b); } };
+      };
       const pairs = () => {
-        hint.textContent = '🃏 Flip two cards to find a matching pair';
-        const items = pick(EMOJI, 6), deck = shuffle([...items, ...items]);
-        board.className = 'mgrid'; board.style.removeProperty('--g');
-        board.innerHTML = deck.map(e => `<button class="mcard" data-e="${e}"><span class="front">${e}</span><span class="back">❓</span></button>`).join('');
-        let open = [], matched = 0, moves = 0, busy = false;
+        hint.textContent = 'Turn two cards at a time and find the pairs'; const items = pick(PIC, 6), deck = shuffle([...items, ...items]); board.className = 'mgrid'; board.style.removeProperty('--g');
+        board.innerHTML = deck.map(e => `<button class="mcard" data-e="${e}" aria-label="card"><span class="front">${pic(e)}</span><span class="back"></span></button>`).join(''); let open = [], matched = 0, moves = 0, busy = false;
         board.onclick = ev => {
-          const b = ev.target.closest('.mcard'); if (!b || busy || b.classList.contains('up')) return;
-          b.classList.add('up'); open.push(b);
-          if (open.length === 2) {
-            moves++; const [a, c] = open; open = [];
-            if (a.dataset.e === c.dataset.e) {
-              a.classList.add('done'); c.classList.add('done'); sfx.good(); matched++;
-              if (matched === 6) { pairsDone++; toast(`Done in ${moves} moves! ${praise()}`); sfx.win(); upd(); api.after(1800, nextRound); }
-            } else { busy = true; api.after(900, () => { a.classList.remove('up'); c.classList.remove('up'); busy = false; }); }
-          }
+          const b = ev.target.closest('.mcard'); if (!b || busy || b.classList.contains('up')) return; b.classList.add('up'); open.push(b);
+          if (open.length === 2) { moves++; const [a, c] = open; open = []; if (a.dataset.e === c.dataset.e) { a.classList.add('done'); c.classList.add('done'); sfx.good(); if (++matched === 6) solved('pairs', `Done in ${moves} moves!`); } else { busy = true; api.after(900, () => { a.classList.remove('up'); c.classList.remove('up'); busy = false; }); } }
         };
       };
-      const spot = () => {
-        const [x, y] = SIM[rand(SIM.length)], [main, odd] = Math.random() < 0.5 ? [x, y] : [y, x];
-        const g = spotHit < 2 ? 4 : spotHit < 5 ? 5 : 6, n = g * g, oi = rand(n);
-        hint.textContent = '🔍 One picture is different. Can you find it?';
-        board.className = 'spgrid'; board.style.setProperty('--g', g);
-        board.innerHTML = [...Array(n)].map((_, i) => `<button class="spcell" data-i="${i}">${i === oi ? odd : main}</button>`).join('');
-        const t0 = api.now(); let done = false;
-        board.onclick = ev => {
-          const b = ev.target.closest('.spcell'); if (!b || done) return;
-          if (+b.dataset.i === oi) { done = true; b.classList.add('ok'); spotHit++; sfx.good(); toast(`Found it in ${((api.now() - t0) / 1000).toFixed(1)}s!`); upd(); api.after(1500, nextRound); }
-          else { sfx.bad(); shake(b); }
-        };
-      };
-      upd(); pairs();
+      upd(); next();
     },
   },
 
   /* 6. Mandala */
   {
-    id: 'mandala', name: 'Mandala', emoji: '🌸', minutes: 8, color: '#facc15',
+    id: 'mandala', name: 'Mandala', emoji: '🌸', minutes: 8, color: '#2f6fb5',
     skill: 'Creativity & patterns', why: 'Colouring and mirror drawing use shapes, symmetry and colour — great right-brain exercise.',
     desc: 'Color a beautiful mandala, or draw with the magic mirror.',
     say: 'Mandala time! Pick a color you love, then tap the shapes to color them in. Turn on symmetry magic to color a whole ring at once. You can also try the magic mirror. Draw a line and watch it turn into a beautiful pattern!',
@@ -412,18 +418,18 @@ const MODULES = [
       let color = COLORS[0], mode = 'color', sym = false, strokes = 0, brush = 8;
       const filled = new Set();
       el.innerHTML = `<div class="mandala">
-        <div class="m-tabs"><button class="tab on" data-m="color">🎨 Color Mandala</button><button class="tab" data-m="mirror">🪞 Magic Mirror</button></div>
+        <div class="m-tabs"><button class="tab on" data-m="color">Colour a mandala</button><button class="tab" data-m="mirror">Magic mirror</button></div>
         <div class="m-body">
           <div class="m-canvas"><div id="svgWrap"></div><canvas id="mc" width="600" height="600" hidden></canvas></div>
           <div class="m-tools">
             <div class="palette">${COLORS.map((c, i) => `<button class="sw ${i === 0 ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
-            <label class="toggle color-only"><input type="checkbox" id="symT"> ✨ Symmetry magic (color a whole ring)</label>
+            <label class="toggle color-only"><input type="checkbox" id="symT"> Colour a whole ring at once</label>
             <div class="brushes mirror-only" hidden>Brush: <button class="bs on" data-s="8">Thin</button><button class="bs" data-s="18">Mid</button><button class="bs" data-s="32">Thick</button></div>
-            <button class="mid-btn" id="newPat">🔄 New pattern</button>
-            <button class="mid-btn" id="clear">🧽 Start over</button>
+            <button class="mid-btn" id="newPat">New pattern</button>
+            <button class="mid-btn" id="clear">Start over</button>
           </div>
         </div>
-        <div class="hint small" id="hint">Pick a color, then tap the shapes to color them in!</div></div>`;
+        <div class="hint small" id="hint">Pick a colour, then tap the shapes to colour them in!</div></div>`;
       const wrap = $('#svgWrap', el), cv = $('#mc', el), ctx = cv.getContext('2d'), hint = $('#hint', el);
       const upd = () => api.score({ summary: `Colored ${plural(filled.size, 'shape')}, drew ${plural(strokes, 'mirror stroke')}`, filled: filled.size, strokes });
 
@@ -483,7 +489,7 @@ const MODULES = [
         wrap.hidden = mode !== 'color'; cv.hidden = mode !== 'mirror';
         $$('.color-only', el).forEach(x => { x.hidden = mode !== 'color'; });
         $$('.mirror-only', el).forEach(x => { x.hidden = mode !== 'mirror'; });
-        hint.textContent = mode === 'color' ? 'Pick a color, then tap the shapes to color them in!' : 'Draw anything on the paper. The magic mirror copies it 12 times!';
+        hint.textContent = mode === 'color' ? 'Pick a colour, then tap the shapes to colour them in!' : 'Draw anything on the paper. The magic mirror copies it 12 times!';
         if (mode === 'mirror') api.speak('Draw a line on the paper, and the magic mirror will copy it all around!');
       };
       $('#newPat', el).onclick = () => { if (mode === 'color') makeMandala(); else clearCanvas(); };
@@ -494,30 +500,33 @@ const MODULES = [
 
   /* 7. Imagination trip + reflection */
   {
-    id: 'imagine', name: 'Imagination Trip', emoji: '🌈', minutes: 5, color: '#60a5fa',
+    id: 'imagine', name: 'Imagination Trip', emoji: '🌈', minutes: 5, color: '#2f6fb5',
     skill: 'Imagination', why: 'Seeing a story in your mind builds imagination and helps you remember what you read.',
-    desc: 'Close your eyes, follow the story and see the pictures in your mind.',
-    say: 'Imagination trip! Sit comfortably and close your eyes. Listen to the story and see the pictures in your mind. At the end, tell me your favorite game today.',
+    desc: 'Listen to a story and see it in your mind. Then find the pictures that were in it.',
+    say: 'Imagination trip! Sit comfortably. Look at each picture, close your eyes and make it move in your mind: the colours, the sounds, the smells. Afterwards I will ask what you saw.',
     start(el, api) {
-      const scenes = [
-        { e: '🌈', t: 'Close your eyes and take a deep breath. We are going to ride a rainbow on a trip!' },
-        { e: '☁️', t: 'You are sitting on a soft white cloud. Touch it. It feels like cotton candy. The cloud floats up, up, up.' },
-        { e: '🌊', t: 'Look down. There is a big blue sea. The waves go swoosh, swoosh. Can you hear them?' },
-        { e: '🐬', t: 'A little dolphin jumps out of the water and waves hello! What color is the dolphin?' },
-        { e: '🏝️', t: 'The cloud lands on a little island. The sand is warm and soft under your feet.' },
-        { e: '🌳', t: 'There is a big tree full of your favorite fruit. Pick one and take a bite. Is it sweet?' },
-        { e: '🏰', t: 'Far away there is a colorful castle. A friend is waiting for you at the door. Who is it?' },
-        { e: '🌙', t: 'Now the sky gets dark and the moon comes out. The cloud takes you home. You feel calm and happy. Slowly open your eyes.' },
+      // each scene: words, sky, ground, pictures [name, left %, bottom %, width %]
+      const STORIES = [
+        { t: 'The balloon trip', s: [['You hold the string of a big pink balloon. It gently lifts you up. Feel the wind on your face.', '#bfe3ea', '#7fb77e', [['balloon', 40, 26, 24], ['tree', 6, 14, 26]]], ['You float over a little house. The people wave at you. How small do they look?', '#cfe8f0', '#8cbf7f', [['house', 52, 12, 30], ['balloon', 16, 48, 18]]], ['Below you is the sea. A whale blows water up high. Can you hear the splash?', '#a9d6e5', '#2f6fb5', [['whale', 34, 8, 40]]], ['Rain! A friend flies past with an umbrella and lends it to you. Listen to the drops.', '#9fb4c7', '#5f7f8f', [['cloud', 12, 50, 30], ['umbrella', 48, 16, 34]]], ['The moon comes out. You land softly at home. Take a slow breath and open your eyes.', '#1f2a44', '#2c3a5c', [['moon', 58, 44, 26], ['house', 14, 10, 30]]]], yes: ['balloon', 'whale', 'umbrella', 'moon'] },
+        { t: 'The forest walk', s: [['You walk into a green forest. The leaves are soft under your shoes. Smell the fresh air.', '#d6ead0', '#6f9f63', [['tree', 6, 12, 34], ['tree', 56, 14, 36]]], ['A snail crosses the path. It is very slow. What is it carrying in its shell?', '#e3efcf', '#a08b5b', [['snail', 32, 10, 36]]], ['You find a red mushroom as tall as you. Walk around it. What is on the other side?', '#d3e6cf', '#77a063', [['mushroom', 30, 8, 44]]], ['An owl opens one eye and whispers a secret to you. What does it say?', '#3a4a5e', '#2d4034', [['owl', 34, 20, 34]]], ['A butterfly shows you the way home. Its wings shine in the sun. Open your eyes slowly.', '#f6e3b0', '#8cbf7f', [['butterfly', 24, 34, 30], ['sun', 66, 56, 22]]]], yes: ['snail', 'mushroom', 'owl', 'butterfly'] },
+        { t: 'The night rocket', s: [['You climb a long ladder up to a rocket. Count the steps in your mind.', '#2b3658', '#4a4a5a', [['rocket', 50, 10, 34], ['ladder', 20, 10, 28]]], ['Three, two, one! Feel the seat shaking under you. The sky turns dark.', '#1f2a44', '#e08a3a', [['rocket', 34, 26, 34]]], ['A star floats right past the window. What colour is its light on your hands?', '#141b30', '#141b30', [['star', 14, 40, 26], ['star', 62, 24, 18]]], ['On the moon a little cat is waiting. It jumps very high and lands very slowly.', '#141b30', '#d9c98f', [['cat', 34, 14, 32]]], ['The clock says it is time to go. You see the Earth, round and blue. Open your eyes.', '#1f2a44', '#2f6fb5', [['clock', 34, 26, 30]]]], yes: ['rocket', 'ladder', 'star', 'cat'] },
+        { t: 'The island', s: [['You sit in a small boat. The waves rock you up and down, up and down.', '#bfe3ea', '#2f6fb5', [['boat', 30, 12, 40]]], ['An orange fish swims beside you. Put your hand in the water. Is it cold?', '#8cc7dc', '#1f5a94', [['fish', 28, 14, 42]]], ['On the island you find an old key in the sand. How heavy is it?', '#f6e3b0', '#e0bf7a', [['key', 32, 10, 36]]], ['The key opens a big book. The pictures inside move. What do you see on the first page?', '#efe0c0', '#a9794a', [['book', 26, 14, 46]]], ['You drink something warm from a cup and watch the sun go down. Open your eyes slowly.', '#f3a65a', '#2f6fb5', [['sun', 52, 30, 30], ['cup', 12, 8, 30]]]], yes: ['boat', 'fish', 'key', 'book'] },
+        { t: 'The desert train', s: [['A blue train is waiting for you. Hear it: choo, choo! Climb in and sit by the window.', '#cfe8f0', '#b9925a', [['train', 26, 10, 46]]], ['Outside is a hot desert. A cactus wears a flower like a hat. Make it smile.', '#f9e2a7', '#e0a85a', [['cactus', 34, 8, 34]]], ['A kite flies next to the train. You catch the string. Feel how it pulls!', '#bfe3ea', '#e0bf7a', [['kite', 34, 32, 34]]], ['The train stops in a town full of music. Someone lets you play the drum. Boom, boom!', '#f2c9a0', '#8a5a3b', [['drum', 32, 10, 38]]], ['A bell rings softly. The trip is over. Take a slow breath and open your eyes.', '#e8d5e0', '#7a5ea8', [['bell', 34, 18, 32]]]], yes: ['train', 'cactus', 'kite', 'drum'] },
       ];
-      const per = Math.min(28000, api.realDuration * 0.8 / scenes.length);
-      let k = 0, fav = null, mood = null;
-      el.innerHTML = `<div class="imagine"><div class="scene-e" id="se"></div><div class="scene-t" id="stx"></div><div class="scene-dots" id="sd"></div></div>`;
+      const story = STORIES[Math.floor(Date.parse(KX.dayKey()) / 864e5) % STORIES.length], scenes = story.s;
+      const per = Math.min(34000, api.realDuration * 0.62 / scenes.length);
+      let k = 0, fav = null, mood = null, recall = null;
+      el.innerHTML = `<div class="imagine"><h2 class="st-t">${story.t}</h2><div class="scene" id="se"></div><div class="scene-t" id="stx"></div><div class="scene-dots" id="sd"></div></div>`;
       const se = $('#se', el), stx = $('#stx', el), sd = $('#sd', el);
+      const remember = () => {
+        const mix = shuffle([...story.yes, ...pick(PIC.filter(x => !scenes.some(q => q[3].some(p => p[0] === x))), 4)]), sel = new Set(); el.innerHTML = `<div class="reflect"><h2>Which four pictures were in your trip?</h2><div class="recall">${mix.map(n => `<button data-n="${n}">${pic(n)}</button>`).join('')}</div><p class="hint small" id="rh">Tap four pictures</p></div>`; api.speak('Which four pictures were in your trip?');
+        $('.recall', el).onclick = ev => { const b = ev.target.closest('button'); if (!b || recall != null) return; const n = b.dataset.n; if (sel.has(n)) { sel.delete(n); b.classList.remove('on'); } else { sel.add(n); b.classList.add('on'); sfx.tick(); } if (sel.size === 4) { recall = [...sel].filter(x => story.yes.includes(x)).length; $$('.recall button', el).forEach(x => { if (story.yes.includes(x.dataset.n)) x.classList.add('ok'); else if (sel.has(x.dataset.n)) x.classList.add('bad'); }); $('#rh', el).textContent = `You remembered ${recall} of 4`; recall === 4 ? sfx.win() : sfx.good(); api.after(3000, reflect); } };
+      };
       const reflect = () => {
-        el.innerHTML = `<div class="reflect"><h2>🌟 Which game did you like best today?</h2>
-          <div class="fav">${MODULES.filter(m => m.id !== 'imagine').map(m => `<button class="favb" data-id="${m.id}"><span>${m.emoji}</span><small>${m.name}</small></button>`).join('')}</div>
-          <h2>How do you feel now?</h2><div class="moods">${['😄', '🙂', '😐', '😴'].map(x => `<button class="moodb">${x}</button>`).join('')}</div>
-          <button class="big-btn" id="fin" disabled>✅ I'm done for today!</button></div>`;
+        el.innerHTML = `<div class="reflect"><h2>Which game did you like best today?</h2>
+          <div class="fav">${MODULES.filter(m => m.id !== 'imagine').map(m => `<button class="favb" data-id="${m.id}">${KXArt.icon(m.id)}<small>${m.name}</small></button>`).join('')}</div>
+          <h2>How do you feel now?</h2><div class="moods">${['Great', 'Good', 'OK', 'Sleepy'].map(x => `<button class="moodb">${x}</button>`).join('')}</div>
+          <button class="big-btn" id="fin" disabled>I'm done for today</button></div>`;
         api.speak('Open your eyes. Which game did you like best today? And how do you feel?');
         const fin = $('#fin', el);
         const check = () => { fin.disabled = !(fav && mood); };
@@ -526,9 +535,9 @@ const MODULES = [
         fin.onclick = () => api.done();
       };
       const show = () => {
-        if (k >= scenes.length) return reflect();
-        const s = scenes[k];
-        se.textContent = s.e; stx.textContent = s.t; api.speak(s.t);
+        if (k >= scenes.length) return remember();
+        const [t, sky, ground, items] = scenes[k];
+        se.innerHTML = `<div class="sky" style="background:${sky}"><i style="background:${ground}"></i>${items.map(([n, x, y, w]) => `<b style="left:${x}%;bottom:${y}%;width:${w}%">${pic(n)}</b>`).join('')}</div>`; stx.textContent = t; api.speak(t);
         se.classList.remove('fade'); void se.offsetWidth; se.classList.add('fade');
         sd.innerHTML = scenes.map((_, i) => `<span class="${i <= k ? 'on' : ''}"></span>`).join('');
         k++; api.after(per, show);
@@ -537,12 +546,13 @@ const MODULES = [
       return {
         stop() {
           const m = MODULES.find(x => x.id === fav);
-          api.score({ summary: m ? `Favorite: ${m.emoji} ${m.name} · Mood: ${mood}` : `Heard ${plural(k, 'story part')}`, fav, mood });
+          api.score({ summary: `${story.t}: ${recall == null ? `heard ${plural(k, 'part')}` : `remembered ${recall}/4 pictures`}${m ? ` · Favourite: ${m.name} · Mood: ${mood}` : ''}`, fav, mood });
         },
       };
     },
   },
 ];
+MODULES.forEach(m => { m.emoji = KXArt.icon(m.id); });
 // Parent settings (parent page → Apps & Settings): which games are in the session, voice on/off
 const RBSET = KX.appSettings('rightbrain');
 {
@@ -555,7 +565,7 @@ const PTS_PER_GAME = 3;   // every finished game = 3 points
 const TOTAL_MIN = MODULES.reduce((s, m) => s + m.minutes, 0);
 
 /* ---------------- Session runner ---------------- */
-function showScreen(name) { ['home', 'run', 'results'].forEach(n => { $('#' + n).hidden = n !== name; }); window.scrollTo(0, 0); }
+function showScreen(name) { ['home', 'run', 'results'].forEach(n => { $('#' + n).hidden = n !== name; }); document.body.classList.toggle('training', name === 'run'); window.scrollTo(0, 0); }
 
 const Runner = {
   i: 0, inst: {}, real: 0, last: 0, paused: false, ended: true, timers: [], tid: 0, gen: 0, loop: null, introIv: null, score: null,
@@ -565,12 +575,12 @@ const Runner = {
     // Warm-up: 3½ minutes of calm music before the games (once a day; after that it can be skipped).
     const day = Store.today();
     this.music = KXMusic.session($('#run'), {
-      minutes: 3.5, style: 'kid', kick: 'Warm-up · Brain music · 3½ minutes', title: '🎵 Brain Music',
+      minutes: 3.5, style: 'kid', kick: 'Warm-up · Brain music · 3½ minutes', title: 'Brain Music',
       sub: 'Sit comfortably and listen. Let the music paint pictures in your mind. When it ends, the games begin!',
       lines: ['Relax your shoulders. Let your hands rest on your legs.', 'Breathe slowly in through your nose… and out.',
         'Imagine colours floating with the music.', 'Which colour do you see? Let it move slowly.', 'Picture a quiet garden. What is growing there?',
         'Listen to the high bells and the low sounds.', 'Your body is calm. Your mind is clear.', 'Get ready — the games are coming!'],
-      canSkip: !!day.music, skipText: '⏭ Skip music (already heard today)', nextText: 'Start the games ▸',
+      canSkip: !!day.music, skipText: 'Skip music (already heard today)', nextText: 'Start the games',
       onDone: () => { day.music = true; Store.save(); this.music = null; this.intro(); },
     });
   },
@@ -583,12 +593,12 @@ const Runner = {
       <div class="intro-step">Game ${this.i + 1} of ${MODULES.length}</div>
       <div class="intro-emoji">${m.emoji}</div><h2>${m.name}</h2>
       <p class="intro-say">${m.say}</p>
-      ${m.skill ? `<div class="intro-skill">🧠 Trains: <b>${m.skill}</b></div>` : ''}
+      ${m.skill ? `<div class="intro-skill">Trains: <b>${m.skill}</b></div>` : ''}
       ${m.why ? `<p class="intro-why">${m.why}</p>` : ''}
-      <p class="intro-min">⏱ ${m.minutes} minutes</p>${speedLine(m.id) ? `<p class="spd">${speedLine(m.id)}<br>Reach one of them to earn ⭐ ${PTS_PER_GAME} points. 达到其中一个就有分。</p>` : ''}
-      <div class="listen" id="listen">🔊 Listen…</div>
+      <p class="intro-min">${m.minutes} minutes</p>${speedLine(m.id) ? `<p class="spd">${speedLine(m.id)}<br>Reach one of them to earn ${PTS_PER_GAME} points. 达到其中一个就有分。</p>` : ''}
+      <div class="listen" id="listen">Listen…</div>
       <button class="big-btn pulse" id="go">Start! <span id="cd"></span></button>
-      <div class="row"><button class="ghost" id="again">🔊 Hear again</button><button class="ghost" id="skipIntro">⏭ Skip this game</button><button class="ghost" id="quit">🏁 Finish for today</button></div></div>`;
+      <div class="row"><button class="ghost" id="again">Hear again</button><button class="ghost" id="skipIntro">Skip this game</button><button class="ghost" id="quit">Finish for today</button></div></div>`;
     const startCountdown = () => {
       const li = $('#listen'); if (li) li.style.visibility = 'hidden';
       let c = 5; const cd = $('#cd'); if (cd) cd.textContent = `(${c})`;
@@ -616,7 +626,7 @@ const Runner = {
         <div class="tb-name">${m.emoji} ${m.name}</div>
         <div class="tb-steps">${MODULES.map((x, k) => `<span class="dot ${k < this.i ? 'past' : k === this.i ? 'cur' : ''}" title="${x.name}"></span>`).join('')}</div>
         <div class="tb-time"><span id="clock">${fmt(this.dur)}</span><div class="bar"><div id="barfill"></div></div></div>
-        <button class="tb-btn" id="pauseBtn">⏸ Pause</button><button class="tb-btn" id="skipBtn">⏭ Skip</button>
+        <button class="tb-btn" id="pauseBtn">Pause</button><button class="tb-btn" id="skipBtn">Skip</button>
       </div><div class="stage" id="stage"></div>`;
     this.stage = $('#stage');
     $('#pauseBtn').onclick = () => this.pause();
@@ -660,11 +670,11 @@ const Runner = {
     const m = MODULES[this.i];
     const ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'pauseOv';
     ov.innerHTML = skipAsk
-      ? `<div class="card"><div class="big-emoji">⏭</div><h2>Skip “${m.name}”?</h2><p>This game will be marked as skipped and we'll move on.</p>
+      ? `<div class="card"><h2>Skip “${m.name}”?</h2><p>This game will be marked as skipped and we'll move on.</p>
          <div class="row"><button class="big-btn" id="ovSkip">Skip</button><button class="big-btn alt" id="ovResume">Keep playing</button></div></div>`
-      : `<div class="card"><div class="big-emoji">☕</div><h2>Take a break</h2><p>The timer is paused. Tap “Continue” when you're ready.</p>
-         <button class="big-btn alt" id="ovResume">▶ Continue</button>
-         <div class="row"><button class="ghost" id="ovSkip">⏭ Skip this game</button><button class="ghost" id="ovQuit">🏁 Finish for today</button></div></div>`;
+      : `<div class="card"><h2>Take a break</h2><p>The timer is paused. Tap “Continue” when you're ready.</p>
+         <button class="big-btn alt" id="ovResume">Continue</button>
+         <div class="row"><button class="ghost" id="ovSkip">Skip this game</button><button class="ghost" id="ovQuit">Finish for today</button></div></div>`;
     document.body.appendChild(ov);
     $('#ovResume', ov).onclick = () => this.resume();
     $('#ovSkip', ov).onclick = () => { ov.remove(); this.paused = false; this.end('skipped'); };
@@ -711,9 +721,9 @@ function missed(m, low) {
   return new Promise(resolve => {
     window.scrollTo({ top: 0 });
     const ov = document.createElement('div'); ov.className = 'reward-ov';
-    ov.innerHTML = `<div class="reward-card" style="--c:${m.color}"><div class="rw-emoji">💪</div><h2>So close!</h2><div class="rw-zh">还没达到今天的目标时间</div>
-      <p>${low.best}${low.wrong ? `<br>Fast enough, but too many wrong taps (at most ${MAX_WRONG} on a board).` : ''}</p><p><b>No points this time. Try again: reach the target and you get ⭐ ${PTS_PER_GAME} points!</b><br>再试一次，达到目标就有 ${PTS_PER_GAME} 分。</p>
-      <button class="big-btn" id="rwTry">🔁 Try again</button> <button class="ghost" id="rwNext">Next ▶</button></div>`;
+    ov.innerHTML = `<div class="reward-card" style="--c:${m.color}"><div class="rw-emoji">${m.emoji}</div><h2>So close!</h2><div class="rw-zh">还没达到今天的目标时间</div>
+      <p>${low.best}${low.wrong ? `<br>Fast enough, but too many wrong taps (at most ${MAX_WRONG} on a board).` : ''}</p><p><b>No points this time. Try again: reach the target and you get ${PTS_PER_GAME} points!</b><br>再试一次，达到目标就有 ${PTS_PER_GAME} 分。</p>
+      <button class="big-btn" id="rwTry">Try again</button> <button class="ghost" id="rwNext">Next</button></div>`;
     document.body.appendChild(ov);
     const end = v => () => { ov.remove(); resolve(v); }; $('#rwTry', ov).onclick = end(true); $('#rwNext', ov).onclick = end(false); $('#rwTry', ov).focus();
   });
@@ -729,10 +739,10 @@ function reward(m, sessionPts) {
     ov.innerHTML = `<div class="reward-card" style="--c:${m.color}">
       <div class="rw-emoji">${m.emoji}</div>
       <h2>${m.name} done!</h2><div class="rw-zh">${EN ? 'Well done!' : '完成啦!太棒了!'}</div>
-      <div class="rw-stars">${'<span class="rw-star">⭐</span>'.repeat(PTS_PER_GAME)}</div>
+      <div class="rw-stars">${`<span class="rw-star">${pic('star', { label: '' })}</span>`.repeat(PTS_PER_GAME)}</div>
       <div class="rw-plus">+<b id="rwN">0</b> ${EN ? 'points' : '分 points'}</div>
       <div class="rw-sess">${EN ? 'This session' : 'This session 这次一共'} <b id="rwSess">${sessionPts - PTS_PER_GAME}</b> ${EN ? 'points' : '分'}</div>
-      <button class="big-btn" id="rwNext">Next ▶</button></div>`;
+      <button class="big-btn" id="rwNext">Next</button></div>`;
     document.body.appendChild(ov);
     let closed = false;
     const close = () => { if (closed) return; closed = true; ov.classList.add('out'); setTimeout(() => { ov.remove(); resolve(); }, 250); };
@@ -742,7 +752,7 @@ function reward(m, sessionPts) {
       st.classList.add('on'); sfx.tick(); beep(700 + k * 180, 0.12);
       $('#rwN', ov).textContent = k + 1;
     }, 350 + k * 300));
-    // then each star flies up to the ⭐ points in the top bar
+    // then each star flies up to the points in the top bar
     const flyAt = 350 + PTS_PER_GAME * 300 + 350;
     setTimeout(() => {
       const target = document.querySelector('.kxn-pts');
@@ -750,7 +760,7 @@ function reward(m, sessionPts) {
       const tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
       stars.forEach((st, k) => setTimeout(() => {
         const r = st.getBoundingClientRect();
-        const f = document.createElement('div'); f.className = 'rw-fly'; f.textContent = '⭐';
+        const f = document.createElement('div'); f.className = 'rw-fly'; f.innerHTML = pic('star', { label: '' });
         f.style.left = `${r.left + r.width / 2}px`; f.style.top = `${r.top + r.height / 2}px`;
         document.body.appendChild(f);
         st.classList.add('gone');
@@ -778,7 +788,7 @@ function weekStrip() {
     const d = new Date(); d.setDate(d.getDate() - i);
     const rec = Store.data.days[Store.dayKey(d)];
     const st = rec && rec.finished ? 'ok' : rec && Object.keys(rec.modules).length ? 'part' : '';
-    html += `<div class="wd ${st} ${i === 0 ? 'today' : ''}"><div class="wd-ic">${st === 'ok' ? '⭐' : st === 'part' ? '🌗' : '○'}</div><div class="wd-n">${i === 0 ? 'Today' : names[d.getDay()]}</div></div>`;
+    html += `<div class="wd ${st} ${i === 0 ? 'today' : ''}"><div class="wd-ic"></div><div class="wd-n">${i === 0 ? 'Today' : names[d.getDay()]}</div></div>`;
   }
   return html;
 }
@@ -791,38 +801,38 @@ function showHome() {
   const nextIdx = MODULES.findIndex(m => !recs[m.id]);
   const streak = Store.streak();
   let main;
-  if (day && day.finished) main = `<div class="done-banner">🎉 You finished today's training. Great job!</div><div class="row"><button class="big-btn alt" id="startBtn">🔁 Play again</button><button class="ghost" id="viewRes">📋 Today's results</button></div>`;
-  else if (doneIds.length && nextIdx >= 0) main = `<button class="big-btn pulse" id="contBtn">▶ Continue today (Game ${nextIdx + 1})</button><div class="row"><button class="ghost" id="startBtn">Start over</button><button class="ghost" id="viewRes">📋 Today's results</button></div>`;
-  else main = `<button class="big-btn pulse" id="startBtn">▶ Start today's training</button>`;
+  if (day && day.finished) main = `<div class="done-banner">You finished today's training. Great job!</div><div class="row"><button class="big-btn alt" id="startBtn">Play again</button><button class="ghost" id="viewRes">Today's results</button></div>`;
+  else if (doneIds.length && nextIdx >= 0) main = `<button class="big-btn pulse" id="contBtn">Continue today (Game ${nextIdx + 1})</button><div class="row"><button class="ghost" id="startBtn">Start over</button><button class="ghost" id="viewRes">Today's results</button></div>`;
+  else main = `<button class="big-btn pulse" id="startBtn">Start today's training</button>`;
   const plan = MODULES.map((m, i) => {
     const r = recs[m.id];
-    const st = !r ? '' : r.low ? `<button class="ghost" data-again="${i}">🔁 Try again</button>` : r.status === 'done' ? '✅' : '⏭';
+    const st = !r ? '' : r.low ? `<button class="ghost" data-again="${i}">Try again</button>` : r.status === 'done' ? '<b class="okk">Done</b>' : 'Skipped';
     return `<div class="plan-item" style="--c:${m.color}"><div class="pi-num">${i + 1}</div><div class="pi-e">${m.emoji}</div>
-      <div class="pi-body"><div class="pi-name">${m.name}</div><div class="pi-desc">${m.desc}</div>${speedLine(m.id) ? `<div class="spd">${speedLine(m.id)}</div>` : ''}</div><div class="pi-min">${m.minutes} min<br><span class="pi-pts">⭐ +${PTS_PER_GAME}</span></div><div class="pi-st">${st}</div></div>`;
+      <div class="pi-body"><div class="pi-name">${m.name}</div><div class="pi-desc">${m.desc}</div>${speedLine(m.id) ? `<div class="spd">${speedLine(m.id)}</div>` : ''}</div><div class="pi-min">${m.minutes} min<br><span class="pi-pts">+${PTS_PER_GAME}</span></div><div class="pi-st">${st}</div></div>`;
   }).join('');
   $('#home').innerHTML = `<div class="home">
-    <h1 class="title">🧠 ${APP_NAME}</h1>
-    <div class="subtitle">Right-brain training · ${TOTAL_MIN} minutes a day · look, remember, draw, imagine ✨<br><b>Every finished game = ⭐ ${PTS_PER_GAME} points</b>${SP ? '<br>Number Hunt: reach today\'s target time to earn the points. 达到目标时间才有分，可以再试。' : ''}</div>
-    ${SPEED > 1 ? `<div class="fastnote">⚡ Fast test mode: every game is ${SPEED}× shorter</div>` : ''}
+    <h1 class="title">${APP_NAME}</h1>
+    <div class="subtitle">Right-brain training · ${TOTAL_MIN} minutes a day · look, remember, draw, imagine<br><b>Every finished game = ${PTS_PER_GAME} points</b>${SP ? '<br>Number Hunt: reach today\'s target time to earn the points. 达到目标时间才有分，可以再试。' : ''}</div>
+    ${SPEED > 1 ? `<div class="fastnote">Fast test mode: every game is ${SPEED}× shorter</div>` : ''}
     <div class="stats">
-      <div class="stat fire"><div class="stat-n">🔥 ${streak}</div><div class="stat-l">Day streak</div></div>
-      <div class="stat star"><div class="stat-n">⭐ ${Store.totalDays()}</div><div class="stat-l">Days completed</div></div>
+      <div class="stat fire"><div class="stat-n">${streak}</div><div class="stat-l">Day streak</div></div>
+      <div class="stat star"><div class="stat-n">${Store.totalDays()}</div><div class="stat-l">Days completed</div></div>
     </div>
     <div class="week">${weekStrip()}</div>
     <div class="main-act">${main}</div>
     <h3 class="sec">Today's plan</h3>
     <div class="plan">${plan}</div>
-    ${VOICE_ALLOWED ? `<div class="settings"><label class="toggle"><input type="checkbox" id="voiceT" ${Store.data.settings.voice ? 'checked' : ''}> 🔊 Voice instructions</label></div>` : ''}
-    <details class="parent"><summary>👨‍👩‍👧 Notes for parents</summary>
+    ${VOICE_ALLOWED ? `<div class="settings"><label class="toggle"><input type="checkbox" id="voiceT" ${Store.data.settings.voice ? 'checked' : ''}> Voice instructions</label></div>` : ''}
+    <details class="parent"><summary>Notes for parents</summary>
       <ul>
         <li>Each day has ${MODULES.length} games, ${TOTAL_MIN} minutes in total. Before every game a voice explains what to do. Each game has a timer and moves on by itself when time is up.</li>
-        <li>Use “⏸ Pause” at the top to stop the timer and “⏭ Skip” to skip a game. The pause menu can also end today's session early.</li>
+        <li>Use “Pause” at the top to stop the timer and “Skip” to skip a game. The pause menu can also end today's session early.</li>
         <li>Today counts as done when every game is either finished or skipped (at least one finished). The streak counts days in a row. If you leave halfway, “Continue” picks up where you stopped.</li>
         <li>Each finished game earns ${PTS_PER_GAME} points in J&amp;J Learning Space, and playing again earns more. The total shows in the top bar, and parents see it on the parent page.</li>
         ${SP ? '<li>Number Hunt has a target time: the average of his three best times, and 5% faster every Monday from 4 January 2027. No points when it is not reached, but he can try again.</li>' : ''}
         <li>For the breathing and imagination games, sit with your child and ask, “What did you see?”</li>
       </ul>
-      <button class="ghost" id="resetAll">🗑 Delete all records</button>
+      <button class="ghost" id="resetAll">Delete all records</button>
     </details>
   </div>`;
   againBtns($('#home'));
@@ -840,12 +850,12 @@ function showResults(fresh) {
   const mins = Math.round(Object.values(day.modules).reduce((s, r) => s + (r.sec || 0), 0) / 60);
   const rows = MODULES.map(m => {
     const r = day.modules[m.id];
-    const s = !r ? '⬜ Not played' : r.low ? `0 points <button class="ghost" data-again="${MODULES.indexOf(m)}">🔁 Try again</button>` : r.status === 'done' ? `✅ Done · ⭐ +${PTS_PER_GAME}` : '⏭ Skipped';
+    const s = !r ? 'Not played' : r.low ? `0 points <button class="ghost" data-again="${MODULES.indexOf(m)}">Try again</button>` : r.status === 'done' ? `Done · +${PTS_PER_GAME}` : 'Skipped';
     return `<div class="res-row ${r ? r.status : 'none'}" style="--c:${m.color}"><span class="res-e">${m.emoji}</span><span class="res-n">${m.name}</span>
       <span class="res-s">${s}</span><span class="res-sc">${r && r.score && r.score.summary ? r.score.summary : ''}</span></div>`;
   }).join('');
   $('#results').innerHTML = `<div class="results">
-    <div class="res-head">${day.finished ? '🎉' : '🌱'}</div>
+    
     <h1>${day.finished ? 'You did it! Training complete!' : 'That\'s all for now'}</h1>
     <div class="pts-card">
       <div class="pts-title">${(fresh ? 'Points this session' : 'Points today') + (EN ? '' : fresh ? ' · 这次得分' : ' · 今天得分')}</div>
@@ -856,10 +866,10 @@ function showResults(fresh) {
     <div class="stats">
       <div class="stat"><div class="stat-n">${done.length}/${MODULES.length}</div><div class="stat-l">Games done</div></div>
       <div class="stat"><div class="stat-n">${mins} min</div><div class="stat-l">Time trained</div></div>
-      <div class="stat fire"><div class="stat-n">🔥 ${Store.streak()}</div><div class="stat-l">Day streak</div></div>
+      <div class="stat fire"><div class="stat-n">${Store.streak()}</div><div class="stat-l">Day streak</div></div>
     </div>
     <div class="res-list">${rows}</div>
-    <button class="big-btn alt" id="homeBtn">🏠 Back home</button></div>`;
+    <button class="big-btn alt" id="homeBtn">Back home</button></div>`;
   againBtns($('#results')); $('#homeBtn').onclick = showHome;
   animatePoints(fresh ? Runner.sessionPts : null);
   if (fresh && day.finished) { speak('Hooray! You finished all of today\'s games. Great job!'); sfx.win(); confetti(); }
@@ -875,7 +885,7 @@ async function animatePoints(sessionPts) {
   for (let k = 1; k <= shown; k++) {
     await new Promise(r => setTimeout(r, 90));
     if (!$('#ptsStars')) return;
-    const st = document.createElement('span'); st.className = 'pts-star'; st.textContent = '⭐'; box.appendChild(st);
+    const st = document.createElement('span'); st.className = 'pts-star'; st.innerHTML = pic('star', { label: '' }); box.appendChild(st);
     num.textContent = Math.round(n * k / shown);
     if (k % 3 === 0) sfx.tick();
   }
@@ -885,15 +895,16 @@ async function animatePoints(sessionPts) {
 }
 
 function confetti() {
-  const em = ['🎉', '⭐', '🌈', '🎈', '✨', '💖'];
+  const em = ['star', 'balloon', 'flower', 'leaf'];
   for (let i = 0; i < 30; i++) {
     const s = document.createElement('div'); s.className = 'confetti';
-    s.textContent = em[rand(em.length)]; s.style.left = rand(100) + 'vw'; s.style.animationDelay = (Math.random() * 1.2) + 's';
+    s.innerHTML = pic(em[rand(em.length)], { label: '' }); s.style.left = rand(100) + 'vw'; s.style.animationDelay = (Math.random() * 1.2) + 's';
     document.body.appendChild(s); setTimeout(() => s.remove(), 4000);
   }
 }
 
 // shared top bar: confirm before leaving in the middle of a game
 if (window.KXNav) KXNav.guard = () => $('#run').hidden || confirm('Leave now? This game will not count.' + (EN ? '' : '\n现在离开,这个游戏不算分哦。'));
+if (!KX.LIVE) window.RBK = { Runner, MODULES, Store };
 if (HUB) showHome();
 if (SP) SP.load().then(ok => { if (ok && !$('#home').hidden) showHome(); });

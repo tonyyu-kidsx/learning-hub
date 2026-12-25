@@ -458,7 +458,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     pinyin: ['Oak', '#b98b4e', '🔤'], rightbrain: ['Amethyst', '#9b6bd6', '🧠'], reading: ['Bookshelf', '#8a5a2b', '📖'],
     cnreading: ['Bamboo', '#7cb342', '📗'], mathmine: ['Iron ore', '#9aa3ad', '⛏️'], dropkid: ['Rainbow gem', '#e0457f', '🌈'],
     kmexam: ['Gold', '#f2b632', '📝'], kmgeo: ['Grass', '#5fa83a', '🌍'], joshcomp: ['Crystal', '#2ec4c4', '📖'], journal: ['Paper', '#e8dcc0', '📔'],
-    babastory: ['Night sky', '#2b3a6b', '🌙'], blockplanet: ['Planet', '#1f7a72', '🪐'], minecraft: ['Grass and dirt', '#4f9a3a', '⛏️'], beatleap: ['Note', '#c2479f', '🎵'],
+    babastory: ['Night sky', '#2b3a6b', '🌙'], blockplanet: ['Grass', '#4f9a3a', '🟩'], minecraft: ['Grass and dirt', '#4f9a3a', '⛏️'], beatleap: ['Note', '#c2479f', '🎵'],
     horrible: ['Slime green', '#3f7f24', '🧪'], engstar: ['Star stone', '#3f6fd9', '⭐'], jbible: ['Purple glass', '#8a57b5', '✝️'],
   };
   const matOf = id => MATS[id] || ['Stone', '#8b8f98', '⭐'];
@@ -523,7 +523,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const b = mk('button', 'tile'); b.type = 'button';
       b.setAttribute('aria-label', `${a.name} — ${pts} of ${mx} points today${done ? ', done' : ''}`);
       const top = mk('div', 'btop');
-      const blk = mk('div', 'bblock'); blk.style.backgroundImage = pixelTex(col, i + 3); blk.appendChild(mk('span', '', a.emoji || icon));
+      const blk = mk('div', 'bblock'); blk.style.backgroundImage = pixelTex(col, i + 3); if (a.icon) { const im = mk('img'); im.src = a.icon; im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:contain'; blk.style.background = '#8fd0ff'; blk.appendChild(im); } else blk.appendChild(mk('span', '', a.emoji || icon));
       const tx = mk('div'); tx.append(mk('div', 'bmat', `${mat} block`), mk('span', 'n', a.name), mk('span', 'en', a.en));
       top.append(blk, tx);
       const hp = mk('div', 'bhp' + (done ? ' done' : '')); const ht = mk('div', 'bhp-top'); ht.append(mk('span', '', '今天 Today'), mk('span', '', `⭐ ${pts} / ${mx}`));

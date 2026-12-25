@@ -32,8 +32,8 @@
       desc: 'One Bible story a day in Primary 3–4 English: prayer, read along, then 6 questions', color: '#7b4fa3', only: ['joshuagao', 'clarisse'] },
     { id: 'gridteen', name: 'Gravity Grid', en: 'Falling blocks · 3 levels', emoji: '🧱', path: 'apps/blockdrop/index.html?g=teen',
       desc: '3 levels × 3 minutes, faster each time · beat all 3 for 10 points', color: '#3b2f8f', only: ['jacobgao'] },
-    { id: 'blockplanet', name: '孔明方块星球', en: "Joshua's Block Planet", emoji: '🪐', path: 'apps/blockplanet/index.html',
-      desc: 'Dig, build and explore your own planet · 1 point = 1 minute', color: '#2f9c8f', only: ['joshuagao'] },
+    { id: 'blockplanet', name: 'Joshua Minecraft', en: 'Dig, build, explore', emoji: '🟩', icon: 'icons/joshua-minecraft.svg', path: 'apps/blockplanet/index.html',
+      desc: 'Dig, build and explore your own world · 1 point = 1 minute', color: '#2f9c8f', only: ['joshuagao'] },
     { id: 'beatleap', name: 'Beat Leap', en: 'Jump to the beat', emoji: '🟩', path: 'apps/beatleap/index.html',
       desc: 'Jump, fly and roll to the music. Unlock play time with your points: 1 point = 1 minute', color: '#5a2fd6', only: ['joshuagao', 'jacobgao'] },
     { id: 'minecraft', name: 'Minecraft Education', en: 'Build and explore · on the Mac', emoji: '⛏️', path: 'apps/minecraft/index.html',
@@ -120,7 +120,7 @@
       '🔥 Streak: every day with 40 or more points (from apps and Parent rewards, minus Parent deductions) keeps your streak going. Miss 40 and it starts again. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
       '📞 Mummy Videocall/Chat: no points and never a deduction — call or write to Mummy any time.',
-      '🎈 Free apps, never a deduction and not part of the Star Day count: Beat Leap, Minecraft and 孔明方块星球 (they cost 1 point a minute), Horrible Science (+6 a chapter), Jacob Library (+2 a section), 爸爸讲故事 (Jacob), Videocall/Chat and the falling-block games.',
+      '🎈 Free apps, never a deduction and not part of the Star Day count: Beat Leap, Minecraft and Joshua Minecraft (they cost 1 point a minute), Horrible Science (+6 a chapter), Jacob Library (+2 a section), 爸爸讲故事 (Jacob), Videocall/Chat and the falling-block games.',
       '🌙 爸爸讲故事: each new story heard to the end +1, all 4 questions right +4. Joshua: at least one new story every day, or −2 (from 25 December). Jacob: a bonus app, never a deduction.',
       '🎁 Mum and Dad can add reward points or take points away.',
       '🚗 Daddy\'s Drive 爸爸接送 (Jacob): each one-way trip costs 30 points.',
@@ -185,7 +185,7 @@
   const RB_GAMES = [
     { id: 'breathe', name: 'Calm Breathing', emoji: '🫧' }, { id: 'flash', name: 'Flash Cards', emoji: '⚡' },
     { id: 'photo', name: 'Photo Memory', emoji: '📸' }, { id: 'schulte', name: 'Number Hunt', emoji: '🔢' },
-    { id: 'match', name: 'Match & Spot', emoji: '🃏' }, { id: 'mandala', name: 'Mandala', emoji: '🌸' },
+    { id: 'match', name: 'Shape Lab', emoji: '🪞' }, { id: 'mandala', name: 'Mandala', emoji: '🌸' },
     { id: 'imagine', name: 'Imagination Trip', emoji: '🌈' },
   ];
   const DEFAULTS = {
