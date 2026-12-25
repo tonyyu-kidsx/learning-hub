@@ -417,7 +417,7 @@
       const k = db.kids.find(x => x.username === u); return k ? pub(k) : null;
     },
     game_time_get(a) { const db = demoDb(), u = db.sessions[a.p_token]; if (!u) throw new Error('not logged in');
-      const sum = l => (l || []).filter(x => x.username === u || x.kid === u).reduce((t, x) => t + x.points, 0); return { secs: (db.game || {})[u] || 0, total: sum(db.results) + sum(db.ledger) }; },
+      const sum = l => (l || []).filter(x => x.username === u || x.kid === u).reduce((t, x) => t + x.points, 0); return { secs: (db.glock || {})[u + '|beatleap'] ? 0 : (db.game || {})[u] || 0, total: sum(db.results) + sum(db.ledger) }; },
     game_time_buy(a) { const o = demo.game_time_get(a), db = demoDb(), u = db.sessions[a.p_token]; if (o.total < a.p_minutes) throw new Error('not enough points');
       db.ledger.push({ id: uid(), username: u, day: dayKey(), kind: 'redeem', category: 'gametime', points: -a.p_minutes, note: '', detail: { app: 'beatleap', amount: a.p_minutes }, created_at: new Date().toISOString() });
       db.game = db.game || {}; db.game[u] = (db.game[u] || 0) + a.p_minutes * 60; ls.set(DEMO, db); return demo.game_time_get(a); },
@@ -426,7 +426,10 @@
     duo_list(a) { const u = demoDb().sessions[a.p_token]; return ls.get('kx-duos', []).map(k => { const w = ls.get('kx-duo-' + k, null); return { key: k, name: w.meta.name, by: w.meta.by, made: w.meta.made, time: w.time && w.time.t, t: (w.at || {})[u] || null }; }); },
     duo_open(a) { const w = ls.get('kx-duo-' + a.p_mode, null) || { meta: { seed: a.p_seed, room: 'demo-' + a.p_mode }, regs: {}, heads: {}, time: null }; ls.set('kx-duo-' + a.p_mode, w); return { meta: w.meta, head: w.heads[demoDb().sessions[a.p_token]] || null, time: w.time, regs: w.regs }; },
     duo_save(a) { const w = ls.get('kx-duo-' + a.p_mode, null); if (!w) throw new Error('not open'); if (a.p_key === 'head') { const u = demoDb().sessions[a.p_token]; w.heads[u] = a.p_v; (w.at = w.at || {})[u] = Date.now(); } else if (a.p_key === 'time') w.time = a.p_v; else w.regs[a.p_key.slice(1)] = a.p_v; ls.set('kx-duo-' + a.p_mode, w); return true; },
-    play_time_get(a) { const db = demoDb(), u = db.sessions[a.p_token], t = demo.game_time_get(a); return { secs: (db.play || {})[u] || 0, total: t.total }; },
+    play_time_get(a) { const db = demoDb(), u = db.sessions[a.p_token], t = demo.game_time_get(a); return { secs: (db.glock || {})[u + '|blockplanet'] ? 0 : (db.play || {})[u] || 0, total: t.total }; },
+    game_beat(a) { const db = demoDb(), u = db.sessions[a.p_token], k = u + '|' + a.p_app, st = demo.gstate(db, u); st.locked = !!(db.glock || {})[k]; if (a.p_on && !st.locked) { db.gplay = db.gplay || {}; const now = Date.now(), g = db.gplay[k] && db.gplay[k].day === dayKey() ? db.gplay[k] : { day: dayKey(), secs: 0, from: now, seen: now }; if (now - g.seen < 15000) g.secs += (now - g.seen) / 1000; if (now - g.seen > 90000) g.from = now; g.seen = now; db.gplay[k] = g; ls.set(DEMO, db); } return st; },
+    gstate(db, u) { const b = db.ledger.filter(x => x.username === u && x.day === dayKey() && x.kind === 'redeem' && x.category === 'gametime' && x.points < 0); return { used: b.length, spent: b.reduce((n, x) => n - x.points, 0) }; },
+    parent_games(a) { const db = demoDb(); if (a.p_username) { db.glock = db.glock || {}; a.p_apps.forEach(x => { db.glock[a.p_username + '|' + x] = a.p_on; }); ls.set(DEMO, db); } return ['jacobgao', 'joshuagao'].map(u => ({ username: u, ...demo.gstate(db, u), games: ['blockplanet', 'beatleap'].map(app => { const g = (db.gplay || {})[u + '|' + app] || {}; return { app, locked: !!(db.glock || {})[u + '|' + app], today: Math.round(g.secs || 0), playing: Date.now() - (g.seen || 0) < 14000, session: Math.round(((g.seen || 0) - (g.from || 0)) / 1000), seen: g.seen, left: ((app === 'beatleap' ? db.game : db.play) || {})[u] || 0 }; }) })); },
     play_time_buy(a) { const o = demo.play_time_get(a), db = demoDb(), u = db.sessions[a.p_token]; if (o.total < a.p_minutes) throw new Error('not enough points');
       db.ledger.push({ id: uid(), username: u, day: dayKey(), kind: 'redeem', category: 'gametime', points: -a.p_minutes, note: '', detail: { app: a.p_app, amount: a.p_minutes }, created_at: new Date().toISOString() });
       db.play = db.play || {}; db.play[u] = (db.play[u] || 0) + a.p_minutes * 60; ls.set(DEMO, db); return demo.play_time_get(a); },
@@ -741,6 +744,8 @@
     // a quiz still being answered, so it opens the same on every computer and app (table quiz_progress)
     quizProgressSave: async (app, lesson, data) => { const s = KX.session(); return s ? call('quiz_progress_save', { p_token: s.token, p_app: app, p_lesson: lesson, p_data: data }) : false; },
     /** Beat Leap: playing time bought with points, 1 point = 1 minute. get / buy(minutes, key: the same key is never charged twice) / use(seconds) → { secs, total } */
+    /** Every game, every few seconds (common/gamelock.js): is it locked by a parent? on = a round is running now. */
+    gameBeat: (app, on) => call('game_beat', { p_token: KX.session().token, p_app: app, p_on: !!on }),
     gameTime: {
       get: async () => { const s = KX.session(); return call('game_time_get', { p_token: s.token }); },
       buy: async (n, key) => { const s = KX.session(); return call('game_time_buy', { p_token: s.token, p_minutes: n, p_key: key }); },
@@ -974,6 +979,8 @@
       pcall('parent_adjust', { p_username: username, p_kind: kind, p_category: category, p_points: points, p_note: note, p_day: day, p_detail: detail || {} }),
     parentDeleteAdjust: id => pcall('parent_delete_adjust', { p_id: id }),
     parentSetApps: (username, apps) => pcall('parent_set_apps', { p_username: username, p_apps: apps }),
+    /** Games of Jacob and Joshua: what is being played, for how long, and lock or open it at once. Without a name: only look. */
+    parentGames: (username, apps, on) => pcall('parent_games', { p_username: username || null, p_apps: apps || null, p_on: on == null ? null : on }),
     parentSetSettings: (username, settings) => pcall('parent_set_settings', { p_username: username, p_settings: settings }),
     /** Read-only share page (no login): a child's points summary from a secret link token. */
     publicSummary: token => call('public_summary', { p_share: token }),

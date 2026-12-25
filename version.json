@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.190703",
-    "released": "2026-12-25T19:07:03+08:00",
-    "notes": "Island game: riding window with each child's own bike"
+    "version": "20261225.193849",
+    "released": "2026-12-25T19:38:49+08:00",
+    "notes": "Parents see what is being played and can lock games; 15 seconds to think after 3 unlocks"
   }
 }

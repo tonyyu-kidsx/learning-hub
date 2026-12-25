@@ -108,6 +108,11 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .saved{font-size:13px;color:var(--green);font-weight:700;min-height:18px}
 .saved.err{color:var(--red)}
 .res .p.neg{color:var(--red)}
+.gm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin:0 0 18px}.gm[hidden]{display:none}
+.gm article{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:12px;align-content:start}.gm article.live{border-color:#6bc48f;box-shadow:0 0 0 3px #dff5e7}
+.gm header{all:unset;display:flex;align-items:center;gap:12px}.gm header div{flex:1;min-width:0}.gm h2{margin:0;font-size:18px}.gm .now{font-size:15px;font-weight:700;color:var(--muted)}.gm .live .now{color:var(--green)}
+.gm .g{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px}.gm .g div{flex:1;min-width:0}.gm .g b{display:block;font-size:15px}.gm .g span,.gm .sum{font-size:13px;color:var(--muted);font-weight:600}
+.gm button{min-height:44px;min-width:96px;padding:0 16px;border:1px solid var(--red);border-radius:12px;background:#fff;color:var(--red);font-weight:700;font-size:15px;font-family:inherit;cursor:pointer}.gm button.on{border-color:var(--green);background:var(--green);color:#fff}.gm header button{background:var(--red);color:#fff}.gm header button.on{background:var(--green)}.gm button:disabled{opacity:.55}.gm .err{color:var(--red);font-weight:700;font-size:13px}
 .dsum{display:grid;gap:14px;margin:10px 0 4px}
 .dsum .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;border-radius:16px}
 .dsum .row.today{background:#fff4d6;border:1px solid #f3dc9a}
@@ -238,6 +243,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
   </div>
 </header>
 <main>
+  <section class="gm" id="games" aria-label="Games now" hidden></section>
   <div class="bar" id="dayBar">
     <div class="seg"><button id="bPrev" aria-label="Previous day">‹</button><button id="bToday" class="on">Today</button><button id="bYest">Yesterday</button><button id="bNext" aria-label="Next day">›</button></div>
     <input type="date" id="day" aria-label="Pick a day">
@@ -465,6 +471,22 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     box.append(ring, txt);
     return box;
   }
+
+  /* ---------- Games now: what the two boys are playing, for how long, and lock it at once ---------- */
+  let gamesD = null, gamesN = 0; const gamesErr = {}, spell = s => s < 60 ? 'under 1 min' : s < 3600 ? `${Math.floor(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.floor(s % 3600 / 60)} min`;
+  function paintGames() {
+    const box = $('#games'); box.hidden = !gamesD; if (!gamesD) { box.replaceChildren(); return; } const act = document.activeElement, keep = act && box.contains(act) ? act.dataset.k : '';
+    box.replaceChildren(...gamesD.slice().sort((x, y) => x.username < y.username ? 1 : -1).map(k => {
+      const first = k.username === 'jacobgao' ? 'Jacob' : 'Joshua', live = k.games.find(g => g.playing && !g.locked), all = k.games.length && k.games.every(g => g.locked), nm = g => appOf(g.app, k.username) || (KX.APPS.find(x => x.id === g.app) || {}).name || g.app;
+      const a = mk('article', live ? 'live' : ''), h = mk('header'), t = mk('div'), set = (b, key, apps, on) => { b.type = 'button'; b.dataset.k = k.username + key; b.onclick = () => setLock(k.username, apps, on, b); return b; };
+      t.append(mk('h2', '', first), mk('div', 'now', live ? `● Playing ${nm(live)} for ${spell(live.session)}` : all ? '🔒 All games locked' : 'Not playing now')); h.append(t, set(mk('button', all ? 'on' : '', all ? 'Unlock all' : 'Lock all'), '*', k.games.map(g => g.app), !all)); a.append(h);
+      k.games.forEach(g => { const r = mk('div', 'g'), d = mk('div'), b = set(mk('button', g.locked ? 'on' : '', g.locked ? 'Unlock' : 'Lock'), g.app, [g.app], !g.locked); b.setAttribute('aria-label', `${g.locked ? 'Unlock' : 'Lock'} ${nm(g)} for ${first}`); d.append(mk('b', '', nm(g)), mk('span', '', `${g.locked ? '🔒 Locked · ' : ''}${g.today ? `played ${spell(g.today)} today` : 'not played today'}${g.left != null ? ` · ${Math.floor(g.left / 60)} min left` : ''}`)); r.append(d, b); a.append(r); });
+      a.append(mk('div', 'sum', `Today: ${k.used} ${k.used === 1 ? 'unlock' : 'unlocks'} with ${k.spent} points`)); if (gamesErr[k.username]) a.append(mk('div', 'err', gamesErr[k.username])); return a;
+    })); if (keep) { const b = [...box.querySelectorAll('button')].find(x => x.dataset.k === keep); if (b) b.focus({ preventScroll: true }); }
+  }
+  async function loadGames() { if (KX.LIVE && !KX.parentLoggedIn()) { gamesD = null; return paintGames(); } const n = ++gamesN; try { const r = await KX.parentGames(); if (n === gamesN) { gamesD = r; paintGames(); } } catch (e) { /* asked again soon */ } }
+  async function setLock(u, apps, on, b) { b.disabled = true; b.textContent = on ? 'Locking…' : 'Opening…'; const n = ++gamesN; delete gamesErr[u]; try { const r = await KX.parentGames(u, apps, on); if (n === gamesN) gamesD = r; } catch (e) { gamesErr[u] = 'Not saved. Check the connection and try again.'; } paintGames(); }
+  setInterval(() => { if (!document.hidden && !$('#games button:disabled')) loadGames(); }, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden) loadGames(); });
 
   /** Today's points from parents + yesterday's summary (the same strip the child sees under the top bar). */
   function summaryBlock(kid) {
@@ -945,7 +967,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (!data) {
       try { const c = JSON.parse(localStorage.getItem(OVC) || 'null'); if (c && c.from === from && c.to === to && c.data) { data = c.data; render(); } } catch (e) { /* bad cache */ }
     }
-    status(data ? 'Updating…' : 'Loading…');
+    loadGames(); status(data ? 'Updating…' : 'Loading…');
     try {
       const fresh = await KX.parentOverview(from, to);
       if (n !== loadN) return;                 // a newer request (another day picked) is on its way
@@ -1017,7 +1039,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bLogout').onclick = async () => {
     await KX.parentLogout();
     try { localStorage.removeItem(OVC); } catch (e) { /* none */ }
-    data = null; $('#kids').innerHTML = $('#points').innerHTML = $('#journals').innerHTML = $('#settings').innerHTML = ''; $('#alerts').innerHTML = '';
+    gamesN++; gamesD = null; paintGames(); data = null; $('#kids').innerHTML = $('#points').innerHTML = $('#journals').innerHTML = $('#settings').innerHTML = ''; $('#alerts').innerHTML = '';
     showAuth();
   };
   window.addEventListener('kx:parent-login', () => { if ($('#auth').hidden) showAuth('Please log in again.'); });
