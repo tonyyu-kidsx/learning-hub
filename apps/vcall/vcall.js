@@ -38,7 +38,7 @@
   const ZH = KX.isHost();                       // Mummy’s side is in Chinese
   const L = (en, zh) => (ZH ? zh : en);
   document.documentElement.lang = ZH ? 'zh-CN' : 'en';
-  const PAL = KX.palOnly();                     // April: only Joshua, never Mummy or a group
+  const PAL = KX.palOnly();                     // April, Natalie: only Joshua, never Mummy or a group
   const other = () => (C && C.me.pal) || (ringer && ringer.name) || PAL || 'Mummy';   // the person on the other side (children’s pages)
   const myThread = () => C.me.thread || 'dm:' + C.me.username;
   document.title = PAL ? `Videocall/Chat with ${PAL}` : L('Mummy Videocall/Chat', '妈妈视频通话/聊天');
@@ -378,7 +378,7 @@
       callEl.firstChild.appendChild(btn(L('Back', '返回'), 'primary', leave)); return;
     }
     C = { id: `${j.me.username}-${Math.random().toString(36).slice(2, 8)}`, me: j.me, invite: j.invite, local, peers: new Map(), screen: null,
-          mic: true, cam: true, draw: false, color: j.me.host ? '#ff3b6b' : j.me.username === 'jacobgao' ? '#2f9bff' : j.me.username === 'april' ? '#f59e0b' : '#2ec27e', strokes: [] };
+          mic: true, cam: true, draw: false, color: j.me.host ? '#ff3b6b' : j.me.username === 'jacobgao' ? '#2f9bff' : j.me.username === 'april' ? '#f59e0b' : j.me.username === 'natalie' ? '#e879b9' : '#2ec27e', strokes: [] };
     buildCall();
     if (!KX.LIVE) { window.__vc = C; window.__vcRelay = () => relayOn('local'); }   // demo mode only: lets tests look inside the call
     window.__vcInCall = true;

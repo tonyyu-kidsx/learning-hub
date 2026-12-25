@@ -29,7 +29,7 @@
     { id: 'bible', name: 'Jacob Daily Bible', en: 'Pray · Read · 8 questions', emoji: '✝️', path: 'apps/bible/index.html',
       desc: 'One chapter a day, Genesis to Revelation: 3 minutes of prayer, read along, then 8 questions', color: '#7a4e1d', only: ['jacobgao'] },
     { id: 'jbible', name: 'Daily Bible Studies', en: 'Pray · Story · 6 questions', emoji: '✝️', path: 'apps/jbible/index.html',
-      desc: 'One Bible story a day in Primary 3–4 English: prayer, read along, then 6 questions', color: '#7b4fa3', only: ['joshuagao', 'clarisse'] },
+      desc: 'One Bible story a day in Primary 3–4 English: prayer, read along, then 6 questions', color: '#7b4fa3', only: ['joshuagao', 'clarisse', 'natalie'] },
     { id: 'gridteen', name: 'Gravity Grid', en: 'Falling blocks · 3 levels', emoji: '🧱', path: 'apps/blockdrop/index.html?g=teen',
       desc: '3 levels × 3 minutes, faster each time · beat all 3 for 10 points', color: '#3b2f8f', only: ['jacobgao'] },
     { id: 'blockplanet', name: 'Joshua Minecraft', en: 'Dig, build, explore', emoji: '🟩', icon: 'icons/joshua-minecraft.svg', path: 'apps/blockplanet/index.html',
@@ -45,18 +45,18 @@
     { id: 'focus', name: 'Daily Focus Training', en: 'Pray · focus games · listen · think', emoji: '🎯', path: 'apps/focus/index.html',
       desc: '25–30 minutes a day: train your focus, then listen to a 5-minute lesson and answer', color: '#e0457f', only: ['jacobgao'] },
     { id: 'journal', name: 'Daily Journal', en: 'Write every day', emoji: '📔', path: 'apps/journal/index.html',
-      desc: 'Write about your day · read and edit old entries', color: '#8a5cc2', only: ['joshuagao', 'jacobgao', 'clarisse', 'april'] },
+      desc: 'Write about your day · read and edit old entries', color: '#8a5cc2', only: ['joshuagao', 'jacobgao', 'clarisse', 'april', 'natalie'] },
     { id: 'kmgeo', name: 'World Explorer', en: 'Geography · 12 lessons', emoji: '🌍', path: 'apps/kmgeo/index.html',
       desc: 'Learn about our world, lesson by lesson · listen, read, then 8 quiz questions', color: '#0b7a75', only: ['joshuagao', 'clarisse', 'april'] },
     { id: 'kmexam', name: '孔明 Exam Papers', en: 'P3 Maths · P2–P3 English · 高级华文', emoji: '📝', path: 'apps/kmexam/index.html',
       desc: 'Practice papers, all multiple choice · score 92% to master a paper', color: '#2f5fb3', only: ['joshuagao'] },
     { id: 'vcall', name: 'Mummy Videocall/Chat', en: 'Video call · chat · share screen · draw', emoji: '📞', path: 'apps/vcall/index.html',
-      desc: 'Call Mummy, or chat with Mummy and the group: text, voice, pictures, files, drawings · no points, never a deduction', color: '#e4572e', only: ['joshuagao', 'jacobgao', 'esther', 'april'],
-      names: { april: 'Videocall/Chat with Joshua' }, descs: { april: 'Call Joshua, or chat with Joshua: text, voice, pictures, files, drawings · no points, never a deduction' } },
+      desc: 'Call Mummy, or chat with Mummy and the group: text, voice, pictures, files, drawings · no points, never a deduction', color: '#e4572e', only: ['joshuagao', 'jacobgao', 'esther', 'april', 'natalie'],
+      names: { april: 'Videocall/Chat with Joshua', natalie: 'Videocall/Chat with Joshua' }, descs: { april: 'Call Joshua, or chat with Joshua: text, voice, photos, round videos, files, drawings · no points, never a deduction', natalie: 'Call Joshua, or chat with Joshua: text, voice, photos, round videos, files, drawings · no points, never a deduction' } },
     { id: 'mathmine', name: 'Speed Math Mine', en: '+ − × ÷ · beat the clock', emoji: '⛏️', path: 'apps/mathmine/index.html',
       desc: '4 tunnels + Match-Up a day: answer fast, dig to Diamond · 3 points each', color: '#6b4a2b', only: ['joshuagao', 'clarisse'] },
     { id: 'babastory', name: '爸爸讲故事', en: '听故事 · 逐词高亮 · 4 道选择题', emoji: '🌙', path: 'apps/babastory/index.html',
-      desc: '挑一个故事听,听完答 4 道题:听完新故事 +1 · 全对 +4', color: '#1f2a4d', only: ['joshuagao', 'jacobgao', 'esther', 'april'], names: { april: '孔明的故事' } },
+      desc: '挑一个故事听,听完答 4 道题:听完新故事 +1 · 全对 +4', color: '#1f2a4d', only: ['joshuagao', 'jacobgao', 'esther', 'april', 'natalie'], names: { april: '孔明的故事', natalie: '孔明的故事' } },
     { id: 'jlibrary', name: 'Jacob Library', en: 'Classic books · listen and read along', emoji: '📚', path: 'apps/jlibrary/index.html',
       desc: 'At least 3 chapters of one book every week · +2 points for each section finished', color: '#4a5568', only: ['jacobgao', 'esther'] },
     { id: 'horrible', name: 'Horrible Science', en: 'Read along with the audiobook · 5 questions', emoji: '🧪', path: 'apps/horrible/index.html',
@@ -90,8 +90,8 @@
   const RULES = {
     start: '2026-12-22', starMin: 4, starBonus: 20, missed: -2,
     missedBy: { focus: -10, jcomp: -10, jg2: -10 },                                         // apps that lose more than 2 when not done
-    from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 25 }, missedBy: { focus: -15, jg2: -10 }, missedKid: { joshuagao: -3, clarisse: -3, april: -3 } },   // rules from 23 Dec 2026
-    from1225: { day: '2026-12-25', missedKid: { clarisse: -1, april: -1 } },   // supabase update_40: 1 point for each app not done
+    from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 25 }, missedBy: { focus: -15, jg2: -10 }, missedKid: { joshuagao: -3, clarisse: -3, april: -3, natalie: -3 } },   // rules from 23 Dec 2026
+    from1225: { day: '2026-12-25', missedKid: { clarisse: -1, april: -1, natalie: -1 } },   // supabase update_40: 1 point for each app not done
     from1224: { day: '2026-12-24', jg2: { full: 20, low: -30, miss: -15 }, cap: { rbteen: 17, bible: 8, jcomp: 9 } },   // from 24 Dec 2026: SSP 20–24 points −15, under 20 −30; most points a day per app (supabase update_28)
     kmexam: { from: '2026-12-25', days: [2, 5] },   // 孔明 Exam Papers: only the days in the plan count (every Tuesday and Friday, or as the parent changed it; supabase update_42)
     babastory: { need: 1, from: '2026-12-25', kid: 'joshuagao', missed: -2 },   // 孔明: at least one new story heard to the end every day; a bonus app for the others
@@ -131,7 +131,7 @@
     ],
   };
   const JOURNAL_PTS = { jacobgao: 14 };   // 10 for everyone else
-  const JOURNAL_MIN = { jacobgao: 40, joshuagao: 30, clarisse: 20, april: 20 }, JOURNAL_MAX = { clarisse: 40, april: 40 };   // a child with a maximum types only: no recordings, English words only (kids.settings.journal)
+  const JOURNAL_MIN = { jacobgao: 40, joshuagao: 30, clarisse: 20, april: 20, natalie: 20 }, JOURNAL_MAX = { clarisse: 40, april: 40, natalie: 40 };   // a child with a maximum types only: no recordings, English words only (kids.settings.journal)
   /** Look of the home page and the points effect per child ('trainer' = 雅格's creature-trainer theme, original artwork). */
   const THEMES = { jacobgao: 'trainer', joshuagao: 'blocks' };
   /** Daily no-phone times (24-hour clock) shown in the top bar. */
@@ -179,6 +179,17 @@
     '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → −1. Horrible Science: a bonus app, never a deduction.',
     EN_TEXT[3], EN_TEXT[4], EN_TEXT[5], EN_TEXT[6],
     '⭐ Daily English Star: lesson 6 · mixed review 4 · one writing step 5. On Saturday (or Sunday) the 35-minute revision test, up to 10 points, replaces the lesson and the review. It counts from 26 December.',
+    '📞 Videocall/Chat with Joshua: no points and never a deduction.',
+    '🌙 孔明的故事: a bonus app — each new story +1, all 4 questions right +4. Never a deduction.',
+    EN_TEXT[7],
+  ];
+
+  /** Points rules shown to Natalie (her own apps only). */
+  const NATALIE_TEXT = [
+    EN_TEXT[0],
+    '⭕ Progress chart: Daily Bible Studies and Journal count only when every step is finished.',
+    '✅ 4 or more points in Daily Bible Studies and in Daily Journal that day keep them safe tonight. ⚠️ Each of the two with fewer than 4 points → −1.',
+    EN_TEXT[3], EN_TEXT[4], EN_TEXT[5],
     '📞 Videocall/Chat with Joshua: no points and never a deduction.',
     '🌙 孔明的故事: a bonus app — each new story +1, all 4 questions right +4. Never a deduction.',
     EN_TEXT[7],
@@ -895,7 +906,7 @@
     /* ---------- chat (Mummy Videocall/Chat) ---------- */
     /** No notification sounds (Singapore time): 雅格 and 孔明 21:30–07:00, 雅格 also 14:40–17:15. Notifications still show. */
     /** A child who can call and write to one friend only (the database decides; this is for the words on the page). */
-    palOnly: () => ({ april: 'Joshua' })[((KX.session() || {}).kid || {}).username] || '',
+    palOnly: () => ({ april: 'Joshua', natalie: 'Joshua' })[((KX.session() || {}).kid || {}).username] || '',
     quiet: (at = Date.now(), user = ((KX.session() || {}).kid || {}).username) => {
       const m = Math.floor(at / 60000 + 480) % 1440, night = m >= 1290 || m < 420;
       return user === 'joshuagao' ? night : user === 'jacobgao' ? night || (m >= 880 && m < 1035) : false;
@@ -1177,7 +1188,7 @@
   { const s = KX.session(); if (s && s.kid) ls.set('kx-en', EN_KIDS.includes(s.kid.username)); }
   KX.EN = !!ls.get('kx-en', false);
   if (KX.EN) KX.RULES = Object.assign({}, KX.RULES, { text: EN_TEXT });
-  { const s = KX.session(); if (s && s.kid && s.kid.username === 'april') KX.RULES = Object.assign({}, KX.RULES, { text: APRIL_TEXT }); }
+  { const s = KX.session(); if (s && s.kid && s.kid.username === 'april') KX.RULES = Object.assign({}, KX.RULES, { text: APRIL_TEXT }); if (s && s.kid && s.kid.username === 'natalie') KX.RULES = Object.assign({}, KX.RULES, { text: NATALIE_TEXT }); }
   window.KX = KX;
   window.addEventListener('online', () => KX.flush());
   KX.now = nowMs;
