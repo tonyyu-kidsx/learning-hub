@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.165612",
-    "released": "2026-12-25T16:56:12+08:00",
-    "notes": "New login page and top bar; repair tools, throw a whole stack, Control to run; word quiz time in the records"
+    "version": "20261225.165806",
+    "released": "2026-12-25T16:58:06+08:00",
+    "notes": "Crafting Table: all 16 pieces of armour in their own section"
   }
 }

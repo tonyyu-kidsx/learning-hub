@@ -36,7 +36,7 @@ window.JM = {};
   B(41, 'obsidian', 'Nightglass', 'obsidian', st(50, 4));
   B(42, 'torch', 'Torch', 'torch', { hard: 0, solid: false, shape: 'torch', snd: 'wood', light: 14, soft: true });
   B(43, 'chest', 'Chest', ['chest_top', 'chest_top', 'chest_side', 'chest_side', 'chest_front', 'chest_side'], wd(2.5, { shape: 'chest', face: true }));
-  B(44, 'crafting_table', 'Workbench', ['table_front', 'table_side', 'table_top', 'oak_planks', 'table_front', 'table_side'], wd(2.5));
+  B(44, 'crafting_table', 'Crafting Table', ['table_front', 'table_side', 'table_top', 'oak_planks', 'table_front', 'table_side'], wd(2.5));
   const fu = Object.assign(st(3.5), { face: true });
   B(45, 'furnace', 'Kiln', ['furnace_side', 'furnace_side', 'furnace_top', 'furnace_top', 'furnace_front', 'furnace_side'], fu);
   B(46, 'lit_furnace', 'Kiln', ['furnace_side', 'furnace_side', 'furnace_top', 'furnace_top', 'furnace_lit', 'furnace_side'], Object.assign({}, fu, { light: 13, drop: 'furnace', hidden: true }));
