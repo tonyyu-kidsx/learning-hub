@@ -308,6 +308,7 @@
 <script src="common/config.js"></script>
 <script src="common/api.js"></script>
 <script src="common/homeorder.js"></script>
+<script src="common/feast.js"></script>
 <script>document.body.classList.toggle('en-only', KX.EN);   /* a child who reads English only */
 const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
 <script src="common/nav.js"></script>
@@ -525,7 +526,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
 
   function renderApps(kid, perApp) {
     if (KXHome.hold()) return;   // a card is being dragged
-    drawApps(kid, perApp); KXHome.attach($('#apps'), kid.username, () => renderApps(kid, perApp));
+    drawApps(kid, perApp); KXFeast.tile($('#apps')); KXHome.attach($('#apps'), kid.username, () => renderApps(kid, perApp));
   }
   function drawApps(kid, perApp) {
     document.body.classList.toggle('trainer', isTrainer(kid));

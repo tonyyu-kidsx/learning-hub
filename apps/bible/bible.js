@@ -32,6 +32,10 @@
   const allDone = d => STEPS.every(s => done(d, s.id));
 
   const INDEX = window.BIBLE_INDEX || [];
+  // Special days: another lesson takes the place of that day's normal one (content-tools/christmas)
+  const SPECIAL = { '2026-12-25': { ref: 'Christmas: The Birth of Jesus', testament: 'New', verses: 35, file: 'christmas-2026' } };
+  INDEX.forEach(x => { if (SPECIAL[x.date]) Object.assign(x, SPECIAL[x.date]); });
+  Object.keys(SPECIAL).forEach(d => { const p = S.lessons[d]; if (p && p.sp !== SPECIAL[d].file && !(p.comp && p.comp.done)) { delete p.quiz; delete p.openQs; } prog(d).sp = SPECIAL[d].file; });   // no questions left over from the normal lesson
   const TODAY = KX.dayKey();
   const open = d => d <= TODAY;
   const todayLesson = () => INDEX.find(x => x.date === TODAY) || (TODAY < START ? INDEX[0] : [...INDEX].reverse().find(x => open(x.date)) || INDEX[0]);
@@ -41,7 +45,7 @@
     const x = INDEX.find(i => i.date === date);
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `chapters/${String(x.n).padStart(4, '0')}.js`;
+      s.src = `chapters/${x.file || String(x.n).padStart(4, '0')}.js`;
       s.onload = () => window.__bChapters[date] ? resolve(window.__bChapters[date]) : reject(new Error('empty'));
       s.onerror = () => reject(new Error('not found'));
       document.head.appendChild(s);
@@ -87,9 +91,9 @@
     const tc = $('#todayCard'); tc.replaceChildren();
     if (t) {
       const card = mk('div', 'today');
-      card.appendChild(mk('div', 'big-emoji', t.testament === 'New' ? '✝️' : '📜'));
+      card.appendChild(mk('div', 'big-emoji', t.file ? '🌟' : t.testament === 'New' ? '✝️' : '📜'));
       const mid = mk('div');
-      mid.appendChild(mk('div', 'small muted', `${t.date === TODAY ? 'Today’s chapter' : 'Chapter'} · ${pretty(t.date)} · ${t.testament} Testament · day ${t.n} of 1189 · ${t.verses} verses`));
+      mid.appendChild(mk('div', 'small muted', t.file ? `Christmas Day · ${pretty(t.date)} · celebrating our Lord Jesus` : `${t.date === TODAY ? 'Today’s chapter' : 'Chapter'} · ${pretty(t.date)} · ${t.testament} Testament · day ${t.n} of 1189 · ${t.verses} verses`));
       mid.appendChild(mk('h2', '', t.ref));
       mid.appendChild(stepDots(t.date));
       const n = STEPS.filter(s => done(t.date, s.id)).length;
@@ -135,7 +139,7 @@
     cur = { L, step: step || (STEPS.find(s => !done(date, s.id)) || STEPS[0]).id };
     $('#home').hidden = true; $('#lesson').hidden = false;
     $('#lTitle').textContent = L.ref;
-    $('#lMeta').textContent = `${pretty(L.date, true)} · ${icon(L)} ${L.testament} Testament · day ${L.n} of 1189`;
+    $('#lMeta').textContent = L.special ? `${pretty(L.date, true)} · Isaiah, Micah, Matthew, Luke and John` : `${pretty(L.date, true)} · ${icon(L)} ${L.testament} Testament · day ${L.n} of 1189`;
     renderStep();
   }
   const unlocked = (date, i) => STEPS.slice(0, i).every(s => done(date, s.id));
@@ -152,7 +156,8 @@
   }
   function renderStep() {
     renderSteps();
-    const body = $('#stepBody'); body.replaceChildren();
+    const body = $('#stepBody'), L = cur.L; body.replaceChildren();
+    const feast = L.special ? KXFeast.of(L.date) : L.date === TODAY ? KXFeast.today : null; if (feast) body.appendChild(KXFeast.banner(feast));   // the Christian year (common/feast.js)
     ({ pray: stepPray, read: stepRead, comp: stepComp })[cur.step](body, cur.L);
     window.scrollTo(0, 0);
   }
@@ -195,13 +200,21 @@
     { e: '👵', t: 'Grandma', d: 'Pray for her health, her joy and God’s care over her.' },
     { e: '💐', t: 'Aunt Jiaxin', d: 'Pray for her, her work and anything she needs today.' },
   ];
+  const XMAS = [
+    { e: '🌟', t: 'Thank you for Jesus', d: 'Today is Christmas. Thank God for sending his Son to be our Saviour.' },
+    { e: '🎂', t: 'Praise him', d: 'Tell Jesus what you love about him, and wish him a happy birthday.' },
+    { e: '👨‍👩‍👦', t: 'Dad, Mum and my brother Joshua', d: 'Thank God for them, and for being together as a family.' },
+    { e: '👵', t: 'Grandma and Aunt Jiaxin', d: 'Ask God to fill their Christmas with peace and joy.' },
+    { e: '🌏', t: 'People who are sad or alone', d: 'Ask God to comfort them, and to show you someone you can be kind to today.' },
+    { e: '🎁', t: 'Give yourself', d: 'Ask Jesus to help you live for him and love others in the year ahead.' },
+  ];
   function stepPray(box, L) {
     const wrap = mk('div', 'card pray');
     wrap.appendChild(mk('h2', '', '🙏 3 minutes of prayer'));
     wrap.appendChild(mk('p', 'muted', 'Find a quiet place. Close your eyes if you like, and talk to God in your own words. The list below lights up to remind you what to pray for.'));
     const clock = mk('div', 'clock', mmss(PRAY_SEC)); wrap.appendChild(clock);
     const list = mk('div', 'plist');
-    const items = PRAYERS.map(p => { const it = mk('div', 'pitem'); const tx = mk('div'); tx.append(mk('b', '', p.t), mk('span', 'muted', p.d)); it.append(mk('span', 'e', p.e), tx); list.appendChild(it); return it; });
+    const items = (L.special ? XMAS : PRAYERS).map(p => { const it = mk('div', 'pitem'); const tx = mk('div'); tx.append(mk('b', '', p.t), mk('span', 'muted', p.d)); it.append(mk('span', 'e', p.e), tx); list.appendChild(it); return it; });
     wrap.appendChild(list);
     const row = mk('div', 'row'); row.style.justifyContent = 'center';
     wrap.appendChild(row);
@@ -249,7 +262,8 @@
 
     const sc = mk('div', 'scripture');
     sc.append(mk('h2', '', L.ref), mk('div', 'sub', `World English Bible · ${L.verses.length} verses`));
-    const vEls = L.verses.map(([v, text], vi) => {
+    const vEls = L.verses.map(([v, text, head], vi) => {
+      if (head) sc.appendChild(mk('h3', 'vhead', head));
       const p = mk('p', 'verse'); const n = mk('span', 'vn', String(v)); n.title = `Read from verse ${v}`; n.onclick = () => startAt(vi);
       p.appendChild(n);
       const spans = [];
@@ -303,6 +317,7 @@
       say(vi);
     }
 
+    if (L.think) { const th = mk('div', 'card'); th.append(mk('h3', '', '💬 Think and talk'), mk('p', '', L.think)); box.appendChild(th); }
     const end = mk('div', 'readend'); box.appendChild(end);
     if (done(L.date, 'read')) { end.append(mk('div', 'note ok', '✓ You have read this chapter.'), btn('Next: Questions ▶', 'big green', nextStep)); return; }
     const t0 = Date.now();
@@ -332,7 +347,7 @@
     const rd = btn('📖 Look at the chapter again', 'ghost small', () => toggle()); box.appendChild(rd);
     const text = mk('div', 'scripture'); text.hidden = true; text.style.margin = '12px 0';
     text.appendChild(mk('h2', '', L.ref));
-    L.verses.forEach(([v, t]) => { const pe = mk('p', 'verse'); pe.append(mk('span', 'vn', String(v)), document.createTextNode(t)); text.appendChild(pe); });
+    L.verses.forEach(([v, t, head]) => { if (head) text.appendChild(mk('h3', 'vhead', head)); const pe = mk('p', 'verse'); pe.append(mk('span', 'vn', String(v)), document.createTextNode(t)); text.appendChild(pe); });
     box.appendChild(text);
     const toggle = () => { text.hidden = !text.hidden; rd.textContent = text.hidden ? '📖 Look at the chapter again' : 'Hide the chapter'; };
     const qbox = mk('div'); qbox.style.marginTop = '12px'; box.appendChild(qbox);
@@ -357,7 +372,7 @@
   }
 
   /* ================= start ================= */
-  $('#demo').hidden = KX.LIVE;
+  $('#demo').hidden = KX.LIVE; KXFeast.page();
   $('#backBtn').onclick = () => renderHome();
   const want = new URLSearchParams(location.search).get('d');
   if (want && INDEX.some(x => x.date === want) && open(want)) openLesson(want); else renderHome();

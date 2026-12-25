@@ -193,3 +193,5 @@ details.month summary{cursor:pointer;font-weight:800;color:var(--muted);padding:
 .kv{border-left:6px solid var(--gold)}
 .kv q{display:block;font:600 21px/1.55 var(--read);quotes:none}
 @media (max-width:700px){.today{grid-template-columns:auto 1fr}.today .btn{grid-column:1/-1}.today .big-emoji{font-size:42px}}
+
+.scripture .vhead{font:800 17px/1.35 var(--ui);color:var(--brand);margin:22px 0 8px;padding-top:12px;border-top:1px solid var(--line)}

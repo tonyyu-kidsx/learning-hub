@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.101944",
-    "released": "2026-12-25T10:19:44+08:00",
-    "notes": "New versions install by themselves on the home page, never during questions or recordings"
+    "version": "20261225.103706",
+    "released": "2026-12-25T10:37:06+08:00",
+    "notes": "Christmas lessons and Christian-year themes for both Bible apps"
   }
 }

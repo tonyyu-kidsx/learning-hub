@@ -178,3 +178,6 @@ details.month summary{cursor:pointer;font-weight:800;color:var(--muted);padding:
 .q textarea:focus{outline:none;border-color:var(--brand)}
 .q .tag{font-size:12px;font-weight:800;color:#6b4e00;background:#fff1c7;border-radius:8px;padding:2px 8px;margin-left:8px;vertical-align:middle}
 .q.right{border-color:#9fd8ae}.q.wrong{border-color:#f0b4b4}
+
+.scripture .vhead{font:800 17px/1.35 var(--ui);color:var(--brand);margin:22px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+@media (max-width:700px){.today{grid-template-columns:auto 1fr}.today .btn{grid-column:1/-1}.today .big-emoji{font-size:42px}}
