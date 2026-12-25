@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261225.104037",
-    "released": "2026-12-25T10:40:37+08:00",
-    "notes": "Horrible Science is a bonus app; Bible Studies for Clarisse"
+    "version": "20261225.105705",
+    "released": "2026-12-25T10:57:05+08:00",
+    "notes": "Beat Leap: a new jump-to-the-beat game. 1 point = 1 minute of play time"
   }
 }

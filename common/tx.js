@@ -65,7 +65,7 @@
     piano: '练琴', reading: '读书', rubik: '魔方', mumclass: '跟妈妈上课', cycling: '骑自行车', other: '其他',
     rude: '行为不当（如没礼貌、对爸爸妈妈不尊重）', phone: '没按时交手机', absent: '上课或训练缺勤' };
   const APP_ZH = { jbible: '每日圣经学习', engstar: '每日英文之星', jwrite: '雅格英文写作', pinyin: '拼音练习', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', reading: '英文阅读', cnreading: '孔明一二年级每日一读',
-    jcomp: '英文阅读理解', joshcomp: '英文阅读理解', mathmine: '速算', bible: '每日圣经', gridteen: '方块游戏', dropkid: '方块游戏',
+    jcomp: '英文阅读理解', joshcomp: '英文阅读理解', mathmine: '速算', bible: '每日圣经', gridteen: '方块游戏', dropkid: '方块游戏', beatleap: '节拍跳跃',
     kmexam: '考卷练习', kmgeo: '世界地理', babastory: '爸爸讲故事', jlibrary: '雅格图书馆', horrible: '可怕的科学', jg2: 'SSP 学习', journal: '每日日记', focus: '每日专注训练' };
   const catLabel = (kind, id) => { if (Z(lang) && CAT_ZH[id]) return CAT_ZH[id]; const c = ((KX.ADJUST || {})[kind] || []).find(x => x.id === id); return c ? c.label.replace(/ \(.*\)$/, '') : id; };
   let who = '';   // whose rows these are: some apps have another name for one child
@@ -89,6 +89,7 @@
       case 'reward': return [`🎁 奖励：${catLabel('reward', r.category)}`, [r.note, d.amount && d.unit ? `${d.amount} ${d.unit === 'km' ? '公里' : d.unit}` : ''].filter(Boolean).join(' · ')];
       case 'deduct': return [`➖ 扣分：${catLabel('deduct', r.category)}`, r.note || ''];
       case 'redeem':
+        if (r.category === 'gametime') return [`🎮 游戏时间：${mins(d.amount || Math.abs(r.points))}`, `1 分 = 1 分钟 · ${appName(d.app || 'beatleap')}`];
         if (r.category === 'screen') return [`📱 屏幕时间：${mins(d.amount || Math.abs(r.points) * 2)}`, ['2 分钟 = 1 分', r.note].filter(Boolean).join(' · ')];
         if (r.category === 'cash') return [`💵 现金：${d.amount ? '$' + d.amount : `$${Math.abs(r.points) / 10}`}`, ['10 分 = $1', r.note].filter(Boolean).join(' · ')];
         return [`💵 兑换：${catLabel('redeem', r.category)}`, r.note || ''];
@@ -107,6 +108,7 @@
       case 'reward': return [`🎁 Reward: ${catLabel('reward', r.category)}`, [r.note, d.amount && d.unit ? `${d.amount} ${d.unit}` : ''].filter(Boolean).join(' · ')];
       case 'deduct': return [`➖ Deduction: ${catLabel('deduct', r.category)}`, r.note || ''];
       case 'redeem':
+        if (r.category === 'gametime') return [`🎮 Game time: ${mins(d.amount || Math.abs(r.points))}`, `1 point = 1 minute · ${appName(d.app || 'beatleap')}`];
         if (r.category === 'screen') return [`📱 Screen time used: ${d.amount ? mins(d.amount) : `${Math.abs(r.points) * 2} min`}`,
           ['2 minutes = 1 point', r.note].filter(Boolean).join(' · ')];
         if (r.category === 'cash') return [`💵 Cash: ${d.amount ? '$' + d.amount : `$${Math.abs(r.points) / 10}`}`, ['10 points = $1', r.note].filter(Boolean).join(' · ')];
@@ -209,7 +211,7 @@
         if (r.pending) n.appendChild(mk('span', 'kxt-wait', w().wait));
         mid.append(n); if (desc) mid.appendChild(mk('div', 'kxt-d', desc));
         const p = mk('div', 'kxt-p ' + (r.points < 0 ? 'neg' : 'pos'), signed(r.points));
-        if (opt.onDelete && r.id && ['reward', 'deduct', 'redeem'].includes(r.kind)) {
+        if (opt.onDelete && r.id && ['reward', 'deduct', 'redeem'].includes(r.kind) && r.category !== 'gametime') {
           const x = mk('button', 'kxt-x', 'Undo'); x.type = 'button'; x.title = 'Remove this entry (made by mistake)';
           x.onclick = async () => { if (!confirm(`Remove “${title}” (${signed(r.points)})?`)) return; x.disabled = true; try { await opt.onDelete(r); draw(); } catch (e) { x.disabled = false; alert('Could not remove — check the connection.'); } };
           p.appendChild(x);

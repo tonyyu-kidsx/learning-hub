@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#0b1030">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="J&amp;J">
+<link rel="icon" type="image/png" href="../../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<title>Beat Leap</title>
+<link rel="stylesheet" href="beatleap.css">
+</head>
+<body>
+<div id="demo" class="demo" hidden>Demo mode — data is saved only in this browser.</div>
+<canvas id="back" aria-hidden="true"></canvas>
+<main id="menu" hidden>
+  <header class="top">
+    <h1 class="logo" aria-label="Beat Leap"><span>BEAT</span><span>LEAP</span></h1>
+    <div class="wallet"><div class="clockchip"><small>Play time left</small><b id="wTime">–</b></div><button class="b gold" id="unlockBtn">+ Unlock time</button></div>
+  </header>
+  <div class="row" id="cards"></div>
+  <div class="dots" id="dots"></div>
+  <div class="foot">
+    <button class="b dark" id="kitBtn"><canvas id="kitPic" width="64" height="64"></canvas>My cube</button>
+    <button class="b dark" id="setBtn">Sound</button>
+    <button class="b dark" id="howBtn">How to play</button>
+  </div>
+</main>
+<section id="game" hidden aria-label="Game">
+  <canvas id="view"></canvas>
+  <div class="hud"><div class="tleft" id="hTime">0:00</div><div class="bar"><i id="hBar"></i><b id="hPct">0%</b></div><button class="ic" id="pauseBtn" aria-label="Pause">❚❚</button></div>
+  <div class="prac" id="pracBar" hidden><button class="ic" id="cpAdd" aria-label="Set a checkpoint">◆+</button><button class="ic" id="cpDel" aria-label="Remove the last checkpoint">◆−</button></div>
+  <div class="toast" id="toast" hidden></div>
+</section>
+<div class="veil" id="veil" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<script src="../../common/config.js"></script>
+<script src="../../common/api.js"></script>
+<script src="../../common/voice.js"></script>
+<script src="../../common/nav.js"></script>
+<script src="sim.js"></script>
+<script src="levels.js"></script>
+<script src="draw.js"></script>
+<script src="beatleap.js"></script>
+</body>
+</html>
