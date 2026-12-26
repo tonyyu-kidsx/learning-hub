@@ -266,3 +266,5 @@ body #cheer{border:4px solid var(--nail);box-shadow:inset 0 0 0 3px #8a6848;padd
 @media(max-width:860px){#chatB{top:168px;width:104px;font-size:16px}#card{top:232px}}
 /* a wrong answer to a question that must be answered: a moment to think */
 .four4.think button:not(:disabled){opacity:.55;cursor:default}
+/* the sleepover */
+#nap{position:absolute;width:max-content;left:50%;bottom:9%;transform:translateX(-50%);max-width:min(620px,calc(100% - 28px));box-sizing:border-box;padding:12px 20px;background:rgba(16,14,12,.88);color:#fff;font-size:22px;line-height:1.3;text-align:center;z-index:4}#nap[hidden]{display:none}#nap b{display:block;color:#ffd56b;font-weight:400}#game.napping #nap,#game.napping #dark{visibility:visible!important}#game.napping #dark{z-index:5}
