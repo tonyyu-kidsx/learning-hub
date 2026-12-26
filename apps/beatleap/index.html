@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="../../manifest.webmanifest">
-<meta name="theme-color" content="#0b1030">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="J&amp;J">
@@ -15,14 +15,13 @@
 </head>
 <body>
 <div id="demo" class="demo" hidden>Demo mode — data is saved only in this browser.</div>
-<canvas id="back" aria-hidden="true"></canvas>
 <main id="menu" hidden>
   <header class="top">
-    <h1 class="logo">Beat<i></i>Leap</h1>
-    <div class="wallet"><div class="clockchip"><small>Play time left</small><b id="wTime">–</b></div><button class="b gold" id="unlockBtn">+ Unlock time</button></div>
+    <h1 class="logo"><canvas id="logoPic" width="112" height="112" aria-hidden="true"></canvas>Beat Leap</h1>
+    <div class="wallet"><div class="clockchip"><small>Play time left</small><b id="wTime">–</b></div><button class="b gold" id="unlockBtn">Unlock time</button></div>
   </header>
   <div class="prog" id="prog" hidden></div>
-  <section class="stage" id="stage" aria-live="polite"></section>
+  <div class="hero"><canvas id="back" aria-hidden="true"></canvas><section class="stage" id="stage" aria-live="polite"></section></div>
   <div class="worlds" id="worlds" hidden></div>
   <div class="dots" id="dots"></div>
   <div class="foot">
@@ -33,7 +32,7 @@
 </main>
 <section id="game" hidden aria-label="Game">
   <canvas id="view"></canvas><canvas id="fx" hidden></canvas>
-  <div class="hud"><div class="tleft" id="hTime">0:00</div><div class="bar"><i id="hBar"></i><b id="hPct">0%</b></div><button class="ic" id="pauseBtn" aria-label="Pause">❚❚</button></div>
+  <div class="hud"><div class="tleft" id="hTime">0:00</div><div class="bar"><i id="hBar"></i><canvas id="hMe" width="80" height="80" aria-hidden="true"></canvas><b id="hPct">0%</b></div><button class="ic" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg></button></div>
   <div class="prac" id="pracBar" hidden><button class="ic" id="cpAdd" aria-label="Set a checkpoint">◆+</button><button class="ic" id="cpDel" aria-label="Remove the last checkpoint">◆−</button></div>
   <div class="toast" id="toast" hidden></div>
 </section>

@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.091634",
-    "released": "2026-12-26T09:16:34+08:00",
-    "notes": "J&J Chess for Jacob and Joshua: new look, new board, matches between brothers, exam games"
+    "version": "20261226.092500",
+    "released": "2026-12-26T09:25:00+08:00",
+    "notes": "Beat Leap: new cartoon worlds, characters and sounds"
   }
 }
