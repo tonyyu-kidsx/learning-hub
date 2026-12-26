@@ -530,7 +530,7 @@
     play_time_buy(a) { const o = demo.play_time_get(a), db = demoDb(), u = db.sessions[a.p_token]; if (o.total < 30) throw new Error('need 30 points'); if (o.total < a.p_minutes) throw new Error('not enough points');
       db.ledger.push({ id: uid(), username: u, day: dayKey(), kind: 'redeem', category: 'gametime', points: -a.p_minutes, note: '', detail: { app: a.p_app, amount: a.p_minutes }, created_at: new Date().toISOString() });
       db.play = db.play || {}; db.play[u] = (db.play[u] || 0) + a.p_minutes * 60; ls.set(DEMO, db); return demo.play_time_get(a); },
-    play_time_quiz(a) { const db = demoDb(), u = db.sessions[a.p_token]; db.pq = (db.pq || []); const n = db.pq.filter(x => x.u === u && x.day === dayKey()).length; if (!a.p_key) return { left: 3 - n }; if (n >= 3) throw new Error('no more today'); db.pq.push({ u, day: dayKey() }); db.play = db.play || {}; db.play[u] = (db.play[u] || 0) + 600; ls.set(DEMO, db); return { ...demo.play_time_get(a), left: 2 - n }; },
+    play_time_quiz(a) { const db = demoDb(), u = db.sessions[a.p_token]; db.pq = (db.pq || []); const n = db.pq.filter(x => x.u === u && x.day === dayKey()).length; if (!a.p_key) return { left: Math.max(0, 2 - n) }; if (n >= 2) throw new Error('no more today'); db.pq.push({ u, day: dayKey() }); db.play = db.play || {}; db.play[u] = (db.play[u] || 0) + 600; ls.set(DEMO, db); return { ...demo.play_time_get(a), left: 1 - n }; },
     play_time_use(a) { const db = demoDb(), u = db.sessions[a.p_token]; db.play = db.play || {}; db.play[u] = Math.max(0, (db.play[u] || 0) - a.p_secs); ls.set(DEMO, db); return demo.play_time_get(a); },
     quiz_review_save(a) { const db = demoDb(), u = db.sessions[a.p_token]; db.reviews = db.reviews || {}; const k = `${u}|${a.p_app}|${a.p_lesson}`; if (!db.reviews[k]) { db.reviews[k] = a.p_data; ls.set(DEMO, db); } return true; },
     quiz_review_get(a) { const db = demoDb(); return (db.reviews || {})[`${db.sessions[a.p_token]}|${a.p_app}|${a.p_lesson}`] || null; },
@@ -869,7 +869,7 @@
       get: async () => call('play_time_get', { p_token: KX.session().token, p_app: 'blockplanet' }),
       buy: async (n, key) => call('play_time_buy', { p_token: KX.session().token, p_app: 'blockplanet', p_minutes: n, p_key: key }),
       use: async n => call('play_time_use', { p_token: KX.session().token, p_app: 'blockplanet', p_secs: n }),
-      /** Five English words = 10 minutes, no points, 3 times a day. Without a key: only how many are left today. */
+      /** Five English words = 10 minutes, no points, twice a day. Without a key: only how many are left today. */
       quiz: async (key, words, tries) => call('play_time_quiz', { p_token: KX.session().token, p_app: 'blockplanet', p_key: key || null, p_words: words || null, p_tries: tries || 0 }),
     },
     quizProgress: async (app, lesson) => { const s = KX.session(); return s ? call('quiz_progress_get', { p_token: s.token, p_app: app, p_lesson: lesson }) : null; },

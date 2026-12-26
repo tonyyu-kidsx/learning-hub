@@ -3,7 +3,7 @@
  * refreshed in the background for next time. Every release has its own cache name (CACHE below is stamped
  * by mac/release.sh), so a new release starts a clean cache; the Update button also re-downloads everything.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20261226.083747';
+const CACHE = 'jj-shell-20261226.084735';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/config.js', 'common/api.js', 'common/nav.js', 'common/celebrate.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
@@ -24,7 +24,7 @@ const CORE = [
   'apps/jwrite/', 'apps/jwrite/jwrite.js', 'apps/jwrite/jwrite.css', 'apps/jwrite/tasks.js',
   'apps/kmexam/', 'apps/kmexam/kmexam.js', 'apps/kmexam/kmexam.css', 'apps/kmexam/papers/index.js',
   'apps/minecraft/', 'apps/minecraft/minecraft.js', 'apps/minecraft/minecraft.css',
-  'apps/blockplanet/', 'apps/blockplanet/blockplanet.css', 'apps/blockplanet/data.js', 'apps/blockplanet/tex.js', 'apps/blockplanet/world.js', 'apps/blockplanet/render.js', 'apps/blockplanet/sound.js', 'apps/blockplanet/life.js', 'apps/blockplanet/town.js', 'apps/blockplanet/play.js', 'apps/blockplanet/feel.js', 'apps/blockplanet/pal.js', 'apps/blockplanet/diner.js', 'apps/blockplanet/tales.js', 'apps/blockplanet/story.js', 'apps/blockplanet/ask.js', 'apps/blockplanet/dragon.js', 'apps/blockplanet/church.js', 'apps/blockplanet/saff.js', 'apps/blockplanet/save.js', 'apps/blockplanet/duo.js', 'apps/blockplanet/words.js', 'apps/blockplanet/learn.js', 'apps/blockplanet/block.ttf', 'apps/blockplanet/game.js',
+  'apps/blockplanet/', 'apps/blockplanet/blockplanet.css', 'apps/blockplanet/data.js', 'apps/blockplanet/tex.js', 'apps/blockplanet/world.js', 'apps/blockplanet/render.js', 'apps/blockplanet/sound.js', 'apps/blockplanet/life.js', 'apps/blockplanet/town.js', 'apps/blockplanet/play.js', 'apps/blockplanet/feel.js', 'apps/blockplanet/pal.js', 'apps/blockplanet/diner.js', 'apps/blockplanet/tales.js', 'apps/blockplanet/story.js', 'apps/blockplanet/ask.js', 'apps/blockplanet/dragon.js', 'apps/blockplanet/brave.js', 'apps/blockplanet/church.js', 'apps/blockplanet/saff.js', 'apps/blockplanet/save.js', 'apps/blockplanet/duo.js', 'apps/blockplanet/words.js', 'apps/blockplanet/learn.js', 'apps/blockplanet/block.ttf', 'apps/blockplanet/game.js',
   'apps/chess/', 'apps/chess/chess.js', 'apps/chess/chess.css', 'apps/chess/board.js', 'apps/chess/cast.js', 'apps/chess/cast.css', 'apps/chess/sfx.js', 'apps/chess/jill.js', 'apps/chess/p/board.jpg', 'apps/chess/p/wp.png', 'apps/chess/p/wr.png', 'apps/chess/p/wn.png', 'apps/chess/p/wb.png', 'apps/chess/p/wq.png', 'apps/chess/p/wk.png', 'apps/chess/p/bp.png', 'apps/chess/p/br.png', 'apps/chess/p/bn.png', 'apps/chess/p/bb.png', 'apps/chess/p/bq.png', 'apps/chess/p/bk.png', 'apps/chess/engine.js', 'apps/chess/worker.js', 'apps/chess/lessons.js', 'apps/chess/puzzles.js',
   'apps/beatleap/', 'apps/beatleap/beatleap.js', 'apps/beatleap/beatleap.css', 'apps/beatleap/sim.js', 'apps/beatleap/levels.js', 'apps/beatleap/master.js', 'apps/beatleap/draw.js', 'apps/beatleap/glow.js',
   'apps/blockdrop/', 'apps/blockdrop/blockdrop.js', 'apps/blockdrop/blockdrop.css',
