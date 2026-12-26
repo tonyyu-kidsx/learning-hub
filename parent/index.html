@@ -34,6 +34,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .who .nm small{font-weight:500;color:var(--muted);margin-left:4px}
 .who .sub{font-size:13px;color:var(--muted)}
 .onl{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:13px;font-weight:600;color:#5b6478;white-space:nowrap}.onl[hidden]{display:none}.onl::before{content:"";width:9px;height:9px;border-radius:50%;background:#aab1bf}.onl.on{color:#157a3c}.onl.on::before{background:#1fa950}.onl.brk{color:#96500a}.onl.brk::before{background:#e08a1e}
+#games .now .dl,.herenow .dl{display:block}.dl.brk,#games .live .now .dl.brk{color:#96500a}
 #brk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:8px}#brk[hidden]{display:none}#brk>div{display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;border-radius:12px;background:#fff4e2;color:#4a2c06;font-size:16px}#brk span{flex:1;min-width:0}#brk small{display:block;font-size:14px;color:#7a4a12}#brk button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#96500a;color:#fff;font:700 16px/1 inherit;font-family:inherit;cursor:pointer}#brk button:disabled{opacity:.6}#brk button:focus-visible{outline:3px solid #1d3340;outline-offset:2px}
 @media(max-width:760px){.onl:not([hidden]){display:flex;margin:1px 0;font-size:12.5px}}
 .who .sub b{color:var(--ink);font-weight:600}
@@ -236,7 +237,7 @@ main{padding:14px 20px 40px;gap:12px}
 .fcs-chart svg{max-height:170px}
 @media(max-width:1020px){.kid.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.top{flex-wrap:wrap;padding:10px 12px 0;gap:8px}.top-r{margin-left:auto}.who{order:3;flex-basis:100%;display:grid;grid-template-columns:1fr 1fr}.who .sub{display:block!important;font-size:12px}.sub2{flex-direction:column;align-items:stretch;gap:6px;padding:4px 12px 8px}.sub2 .bar input{width:132px;flex:none}.sub2 .seg{flex:1}.sub2 .seg button{flex:1;padding:0 6px}main{padding:10px 12px 32px}.eread .er-ge{display:grid;grid-template-columns:minmax(0,1fr)}.er-now{max-width:none}.col .prog{flex-direction:row;align-items:flex-start;gap:12px}.prog .ring{width:58px;height:58px}.prog .ring svg{width:58px;height:58px}.prog .ring b{font-size:14px}}
-.pt .herenow{display:inline-block;margin:0 0 0 10px;padding:3px 11px;border-radius:999px;background:#fff0c2;color:#6b4700;font-size:13px;line-height:1.45;font-weight:700;vertical-align:1px}.pt .herenow.on{background:#0f7a5a;color:#fff}.pt .herenow:empty{display:none}
+.pt .herenow{display:inline-block;margin:0 0 0 10px;padding:3px 11px;border-radius:999px;background:#fff0c2;color:#6b4700;font-size:13px;line-height:1.45;font-weight:700;vertical-align:1px}.pt .herenow.on{background:#0f7a5a;color:#fff}.pt .herenow:empty{display:none}.pt .herenow.on{background:none;padding:0}.pt .herenow .dl{display:inline-block;margin:2px 6px 2px 0;padding:3px 11px;border-radius:999px;background:#0f7a5a;color:#fff}.pt .herenow .dl.brk{background:#ffe3b8;color:#6e3a05}.prog .chips span.here.brk{background:#96500a!important;box-shadow:0 0 0 3px #ffdca6}.prog .chips .brk .hb{color:#6e3a05}.prog .chips .brk .hb::before{background:#e08a1e;animation:none}
 .pts-grid .kid{align-content:start}.kid .rules{align-self:start}.pts-grid{gap:12px;align-items:start}.pts-grid .kid,#settings .kid,#journals .kid,#exams .kid{padding:16px;gap:12px}
 @media(max-width:760px){.col .prog{display:block}.col .prog .ring{float:left;margin:0 12px 4px 0}.col .prog .chips{clear:both}.col .prog .chips span{font-size:12px;padding:3px 8px}}
 </style>
@@ -296,10 +297,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.121753"></script>
-<script src="../common/api.js?v=20261226.121753"></script>
-<script src="../common/tx.js?v=20261226.121753"></script>
-<script src="../common/speed.js?v=20261226.121753"></script>
+<script src="../common/config.js?v=20261226.122509"></script>
+<script src="../common/api.js?v=20261226.122509"></script>
+<script src="../common/tx.js?v=20261226.122509"></script>
+<script src="../common/speed.js?v=20261226.122509"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -334,8 +335,18 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       box.appendChild(b);
     }); paintOnline();
   }
+  /** What a child has open now, one entry for each computer: [{ app, secs, brk }]. brk = that page is covered by the break. */
+  const doingOf = k => k.doing || (k.now ? [k.now] : []);
+  const appNm = (id, u) => appOf(id, u) || (KX.APPS.find(x => x.id === id) || {}).name || id;
+  /** The lines "● Doing …" / "● Break …": every computer has its own line. */
+  function doingLines(k) {
+    const L = doingOf(k).map(d => { const g = k.games.find(x => x.app === d.app && x.playing && !x.locked); return { app: d.app, brk: !!d.brk, text: d.brk ? `Break · ${appNm(d.app, k.username)}` : g ? `Playing ${appNm(d.app, k.username)} for ${spell(g.session)}` : `Doing ${appNm(d.app, k.username)} · ${spell(d.secs)}` }; });
+    const rest = !!k.rest && k.rest.left > 0; k.games.filter(g => g.playing && !g.locked && !L.some(x => x.app === g.app)).forEach(g => L.push({ app: g.app, brk: rest, text: rest ? `Break · ${appNm(g.app, k.username)}` : `Playing ${appNm(g.app, k.username)} for ${spell(g.session)}` }));
+    if (!L.length && rest) L.push({ app: '', brk: true, text: 'Break' }); return L;
+  }
+  const lineEls = L => L.map(x => mk('span', 'dl' + (x.brk ? ' brk' : ''), `● ${x.text}`));
   /** Online: he is in any app right now (the apps report every few seconds). Without a connection nothing is claimed. */
-  function paintOnline() { document.querySelectorAll('.onl').forEach(e => { const k = (gamesD || []).find(x => x.username === e.dataset.kid); e.hidden = !k || stale(); if (e.hidden) return; const g = k.games.find(x => x.playing), rest = !!k.rest && k.rest.left > 0, on = !rest && !!(k.now || g), s = rest ? 'Break' : on ? 'Online' : 'Offline'; e.classList.toggle('on', on); e.classList.toggle('brk', rest); if (e.textContent !== s) e.textContent = s; }); paintBreaks(); }
+  function paintOnline() { document.querySelectorAll('.onl').forEach(e => { const k = (gamesD || []).find(x => x.username === e.dataset.kid); e.hidden = !k || stale(); if (e.hidden) return; const g = k.games.find(x => x.playing), rest = !!k.rest && k.rest.left > 0, on = !rest && !!(doingOf(k).length || g), s = rest ? 'Break' : on ? 'Online' : 'Offline'; e.classList.toggle('on', on); e.classList.toggle('brk', rest); if (e.textContent !== s) e.textContent = s; }); paintBreaks(); }
   /** Under the two tabs: who is on the 13-minute break now, and a button that ends it. */
   const brkErr = {}, ending = {};
   function paintBreaks() {
@@ -531,8 +542,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const box = $('#games'), mine = (gamesD || []).filter(k => k.username === who); box.hidden = !mine.length; if (!mine.length) { box.replaceChildren(); return; } const act = document.activeElement, keep = act && box.contains(act) ? act.dataset.k : '';
     box.replaceChildren(...mine.map(k => {
       const first = k.username === 'jacobgao' ? 'Jacob' : 'Joshua', live = k.games.find(g => g.playing && !g.locked), all = k.games.length && k.games.every(g => g.locked), nm = g => appOf(g.app, k.username) || (KX.APPS.find(x => x.id === g.app) || {}).name || g.app;
-      const a = mk('article', live || k.now && !stale() ? 'live' : ''), h = mk('header'), t = mk('div'), set = (b, key, apps, on) => { b.type = 'button'; b.dataset.k = k.username + key; b.onclick = () => setLock(k.username, apps, on, b); return b; };
-      t.append(mk('h2', '', first), mk('span', 'sum', `${k.used} ${k.used === 1 ? 'unlock' : 'unlocks'} · ${k.spent} points · ${k.need > 0 ? `must earn ${k.need} more ${k.need === 1 ? 'point' : 'points'} before the next unlock` : 'can unlock'} · closed 9:45 pm–7:00 am`), mk('span', 'now', stale() ? 'No connection now. Trying again…' : k.night ? '🌙 Games closed until 7:00 am' : live ? `● Playing ${nm(live)} for ${spell(live.session)}` : k.now ? `● Doing ${nm(k.now)} · ${spell(k.now.secs)}` : all ? '🔒 games locked' : '')); if (k.rest && !stale()) t.append(mk('span', 'sum', (k.rest.left > 0 ? `☕ On a break, ${Math.ceil(k.rest.left / 60)} min left` : k.rest.used >= 3600 ? 'Break is due. It starts when he finishes his task' : `Screen: ${Math.floor(k.rest.used / 60)} of 60 min before the next 13-minute break`) + (k.rest.n ? ` · ${k.rest.n} ${k.rest.n === 1 ? 'break' : 'breaks'} today` : ''))); h.append(t, set(mk('button', all ? 'on' : '', all ? 'Unlock all' : 'Lock all'), '*', k.games.map(g => g.app), !all)); a.append(h);
+      const DL = stale() || k.night ? [] : doingLines(k), a = mk('article', DL.some(x => !x.brk) ? 'live' : ''), h = mk('header'), t = mk('div'), set = (b, key, apps, on) => { b.type = 'button'; b.dataset.k = k.username + key; b.onclick = () => setLock(k.username, apps, on, b); return b; };
+      t.append(mk('h2', '', first), mk('span', 'sum', `${k.used} ${k.used === 1 ? 'unlock' : 'unlocks'} · ${k.spent} points · ${k.need > 0 ? `must earn ${k.need} more ${k.need === 1 ? 'point' : 'points'} before the next unlock` : 'can unlock'} · closed 9:45 pm–7:00 am`), mk('span', 'now', stale() ? 'No connection now. Trying again…' : k.night ? '🌙 Games closed until 7:00 am' : DL.length ? '' : all ? '🔒 games locked' : '')); if (DL.length) t.lastChild.append(...lineEls(DL)); if (k.rest && !stale()) t.append(mk('span', 'sum', (k.rest.left > 0 ? `☕ On a break, ${Math.ceil(k.rest.left / 60)} min left` : k.rest.used >= 3600 ? 'Break is due. It starts when he finishes his task' : `Screen: ${Math.floor(k.rest.used / 60)} of 60 min before the next 13-minute break`) + (k.rest.n ? ` · ${k.rest.n} ${k.rest.n === 1 ? 'break' : 'breaks'} today` : ''))); h.append(t, set(mk('button', all ? 'on' : '', all ? 'Unlock all' : 'Lock all'), '*', k.games.map(g => g.app), !all)); a.append(h);
       k.games.forEach(g => { const r = mk('div', 'g'), d = mk('div'), b = set(mk('button', g.locked ? 'on' : '', g.locked ? 'Unlock' : 'Lock'), g.app, [g.app], !g.locked); b.setAttribute('aria-label', `${g.locked ? 'Unlock' : 'Lock'} ${nm(g)} for ${first}`); d.append(mk('b', '', nm(g)), mk('span', '', `${g.locked ? '🔒 ' : ''}${g.today ? `${spell(g.today)} today` : 'not played'}${g.left != null ? ` · ${Math.floor(g.left / 60)} min left` : ''}`)); r.append(d, b); a.append(r); });
       a.title = 'All games are closed from 9:45 pm to 7:00 am'; if (gamesErr[k.username]) a.append(mk('div', 'err', gamesErr[k.username])); return a;
     })); if (keep) { const b = [...box.querySelectorAll('button')].find(x => x.dataset.k === keep); if (b) b.focus({ preventScroll: true }); }
@@ -540,9 +551,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /** The tag of the app a child has open right now gets a moving dot; it goes with the child from app to app. */
   function paintHere(root) { paintOnline();
     (root || document).querySelectorAll('.herenow').forEach(e => {
-      const k = (gamesD || []).find(x => x.username === e.dataset.kid), n = k && k.now, first = e.dataset.kid === 'jacobgao' ? 'Jacob' : 'Joshua', box = e.closest('.prog'); let hit = false;
-      box.querySelectorAll('[data-app]').forEach(t => { const on = !!n && t.dataset.app === n.app; hit = hit || on; t.classList.toggle('here', on); const b = t.querySelector('.hb'); if (b && !on) b.remove(); if (on) (b || t.appendChild(mk('b', 'hb'))).textContent = `${first} is here`; });
-      e.classList.toggle('on', !!n); const nm = n && (appOf(n.app, e.dataset.kid) || (KX.APPS.find(x => x.id === n.app) || {}).name || n.app), s = !gamesD ? '' : stale() ? 'No connection now. Trying again…' : n ? `● Doing ${nm} · ${spell(n.secs)}` : 'Not in any app now'; if (e.textContent !== s) e.textContent = s;
+      const k = (gamesD || []).find(x => x.username === e.dataset.kid), dead = stale(), L = k && !dead ? doingLines(k) : [], first = e.dataset.kid === 'jacobgao' ? 'Jacob' : 'Joshua', box = e.closest('.prog');
+      box.querySelectorAll('[data-app]').forEach(t => { const M = L.filter(x => x.app === t.dataset.app), on = M.length > 0, br = on && M.every(x => x.brk); t.classList.toggle('here', on); t.classList.toggle('brk', br); const b = t.querySelector('.hb'); if (b && !on) b.remove(); if (on) { const x = br ? `${first}: Break` : `${first} is here`, y = b || t.appendChild(mk('b', 'hb')); if (y.textContent !== x) y.textContent = x; } });
+      const sig = !gamesD ? '' : dead ? 'x' : JSON.stringify(L); if (e.dataset.sig === sig) return; e.dataset.sig = sig; e.classList.toggle('on', L.length > 0); e.classList.toggle('brk', L.length > 0 && L.every(x => x.brk));
+      if (L.length) e.replaceChildren(...lineEls(L)); else e.textContent = !gamesD ? '' : dead ? 'No connection now. Trying again…' : 'Not in any app now';
     });
   }
   /* ---------- a message to the child whose tab is open ---------- */
@@ -1161,7 +1173,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.121753';
+  const PAGE_VER = '20261226.122509';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.121753",
-    "released": "2026-12-26T12:17:53+08:00",
-    "notes": "The hourly break waits while Jacob or Joshua is learning on any computer and never covers a learning page. The parent page shows Break and can end it at any time."
+    "version": "20261226.122509",
+    "released": "2026-12-26T12:25:09+08:00",
+    "notes": "The parent page shows one line for each computer: Doing, or Break while the hourly break covers it."
   }
 }
