@@ -177,56 +177,7 @@
     });
   }
 
-  /* ---------- the coach: teaches one idea, asks one check question, then asks him if he understands ----------
-   * C = { r: [{ L: lesson, ord, pick, ok }], ok: understood, hard: went on without being sure }. Kept with the step.
-   * o = { req: () => input for the server, okText, fallback: node shown when the coach cannot be reached, strict: "I understand" needs a right check answer, onOk } */
-  const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  const bt = (x, c, fn) => { const b = mk('button', 'btn ' + (c || ''), x); b.type = 'button'; b.onclick = fn; return b; };
-  const lessonText = L => [L.intro, ...L.steps, L.example].join('\n');
-  const asking = new WeakMap();
-  /** One explanation from the server, added to C. Two calls at the same time share one request. */
-  function teach(C, o, said) {
-    if (!asking.has(C)) asking.set(C, (async () => {
-      const L = KX.studyCoach ? await KX.studyCoach({ ...o.req(), said: said || '', before: C.r.map(x => lessonText(x.L)).slice(-3), avoid: C.r.map(x => x.L.check.q).concat(o.req().avoid || []) }) : null;
-      if (L) { C.r.push({ L, ord: shuffle([0, 1, 2, 3]) }); o.keep(); } return !!L;
-    })().finally(() => asking.delete(C)));
-    return asking.get(C);
-  }
-  function coach(box, C, o) {
-    let fail = false;
-    const ok = hard => { C.ok = true; if (hard) C.hard = true; o.keep(); o.onOk(); };
-    const more = async said => { fail = false; const p = teach(C, o, said); draw(); fail = !(await p); if (box.isConnected || o.always) draw(); };
-    function draw() {
-      box.replaceChildren(); const now = C.r[C.r.length - 1], wait = asking.has(C);
-      C.r.forEach((x, n) => {
-        const last = x === now && !wait, w = mk(last ? 'div' : 'details', 'cl'); if (!last) w.appendChild(mk('summary', '', `Explanation ${n + 1}`));
-        w.appendChild(mk('p', 'ci', x.L.intro)); const ol = mk('ol', 'cs'); x.L.steps.forEach(s => ol.appendChild(mk('li', '', s.replace(/^\s*(step\s*)?\d+[.):]\s*/i, '')))); w.appendChild(ol);
-        if (x.L.example) { const e = mk('div', 'example'); e.append(mk('b', '', 'Worked example'), document.createTextNode(x.L.example)); w.appendChild(e); }
-        if (x.L.remember) { const e = mk('p', 'cr'); e.append(mk('b', '', 'Remember: '), x.L.remember); w.appendChild(e); }
-        if (last) w.appendChild(check(x)); box.appendChild(w);
-      });
-      if (wait) { const w = mk('p', 'cwait', C.r.length ? 'Your coach is finding another way to explain it…' : 'Your coach is getting the lesson ready…'); w.setAttribute('role', 'status'); box.appendChild(w); if (!C.r.length && o.fallback) box.appendChild(o.fallback()); return; }
-      if (fail || !now) {
-        box.appendChild(mk('p', 'cwait', 'Your coach cannot be reached right now. Try again in a moment.')); if (!now && o.fallback) box.appendChild(o.fallback());
-        const r = mk('div', 'row cf'); r.appendChild(bt('Try again', '', () => more(''))); if (fail && !C.ok) r.appendChild(bt(now ? 'I understand, go on' : 'I have read it and I understand', 'ghost', () => ok(true))); box.appendChild(r); return;
-      }
-      if (now.ok == null || C.ok) return;
-      const f = mk('div', 'cfeel'); f.appendChild(mk('h3', '', o.strict && !now.ok ? 'Not right yet. That is fine, let’s look at it again.' : 'Do you understand it now?'));
-      const t = mk('input'); t.type = 'text'; t.maxLength = 300; t.placeholder = 'What is not clear? (you can leave this empty)'; t.setAttribute('aria-label', 'What is not clear?');
-      const r = mk('div', 'row cf'), say = x => more(x + (t.value.trim() ? ` He writes: ${t.value.trim()}` : ''));
-      if (!o.strict || now.ok) r.appendChild(bt(o.okText, '', () => ok(false))); else r.appendChild(bt('I see my mistake. Ask me another one', '', () => say('He sees his mistake in the check question and wants a short explanation and one more check question.')));
-      r.append(bt('Not yet. Explain it another way', 'ghost', () => say('He does not fully understand yet. Explain it another way.')), bt('I am lost. Start from the basics', 'ghost', () => say('He is lost. Start from the very basics that come before this idea.')));
-      if (o.strict && !now.ok && C.r.length >= 4) r.appendChild(bt('Go on for now. I will ask the coach in the questions', 'ghost', () => ok(true)));
-      f.append(t, r); box.appendChild(f);
-    }
-    function check(x) {
-      const c = x.L.check, w = mk('div', 'cc'); w.append(mk('div', 'tag', 'Quick check'), mk('h3', '', c.q)); const os = mk('div', 'opts');
-      x.ord.forEach((j, n) => { const b = mk('button', 'opt' + (x.ok != null && j === c.answer ? ' good' : x.ok === false && j === x.pick ? ' badpick' : '')); b.type = 'button'; b.append(mk('span', 'k', 'ABCD'[n]), mk('span', '', c.options[j])); b.disabled = x.ok != null;
-        b.onclick = () => { x.pick = j; x.ok = j === c.answer; o.keep(); draw(); }; os.appendChild(b); });
-      w.appendChild(os); if (x.ok != null) { const e = mk('div', 'kxq-res ' + (x.ok ? 'ok' : 'bad'), (x.ok ? '✓ Right. ' : '✗ Not this one. ') + c.why); e.setAttribute('role', 'status'); w.appendChild(e); } return w;
-    }
-    if (!C.r.length && !C.ok) more(''); else if (asking.has(C)) { draw(); asking.get(C).then(g => { fail = !g; draw(); }); } else draw();
-  }
+  const { mk, bt, coach, asking, lessonText } = window.KXCoach;      // common/coach.js
   /** What the parent page shows: parts learned, explained again, help asked, still hard. */
   const learnSum = st => { const L = Object.values(st.learn || {}), H = Object.values(st.help || {}), n = C => Math.max(0, C.r.length - 1);
     return { parts: L.filter(C => C.ok).length, again: L.concat(H).reduce((t, C) => t + n(C), 0), help: H.filter(C => C.r.length).length, hard: L.some(C => C.hard || C.r.length > 2) ? (st.notes || []) : [] }; };

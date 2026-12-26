@@ -21,7 +21,7 @@
   <header class="hero">
     <div>
       <h1>📝 孔明 Exam Papers</h1>
-      <p class="muted">Maths and Science are Primary 3 level, English is Primary 2 and 3, Higher Chinese is Primary 2. There is one paper every <b>Tuesday and Friday</b>, and you can do it early. Score <b>92% or more</b> and the paper is mastered! If you make mistakes, finish the <b>retry list</b> to get your points.</p>
+      <p class="muted">Maths and Science are Primary 3 level, English is Primary 2 and 3, Higher Chinese is Primary 2. There is one paper every <b>Tuesday and Friday</b>, and you can do it early. Score <b>92% or more</b> and the paper is mastered! If a question is too hard, press <b>Hint</b>: the teacher shows you how to do it, and later you get a new question like it. If you make mistakes, finish the <b>retry list</b> to get your points.</p>
     </div>
     <div class="statbox" id="statBox"></div>
   </header>
@@ -44,6 +44,7 @@
     <div class="section" id="qSection"></div>
     <h2 class="qtext" id="qText"></h2>
     <div class="opts" id="opts" role="radiogroup"></div>
+    <div id="hint"></div>
   </section>
   <div class="navrow">
     <button class="btn ghost" id="prevBtn" type="button">‹ Back</button>
@@ -78,6 +79,7 @@
 <script src="../../common/api.js"></script>
 <script src="../../common/voice.js"></script>
 <script src="../../common/nav.js"></script>
+<script src="../../common/coach.js"></script>
 <script>window.__exPapers = {}; window.EXAM_PAPER = P => { window.__exPapers[P.id] = P; };</script>
 <script src="papers/index.js"></script>
 <script src="kmexam.js"></script>

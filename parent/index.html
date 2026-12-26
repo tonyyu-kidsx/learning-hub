@@ -297,10 +297,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.124626"></script>
-<script src="../common/api.js?v=20261226.124626"></script>
-<script src="../common/tx.js?v=20261226.124626"></script>
-<script src="../common/speed.js?v=20261226.124626"></script>
+<script src="../common/config.js?v=20261226.125203"></script>
+<script src="../common/api.js?v=20261226.125203"></script>
+<script src="../common/tx.js?v=20261226.125203"></script>
+<script src="../common/speed.js?v=20261226.125203"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -453,7 +453,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (r.app === 'kmgeo') { const d = r.detail || {}; return [d.summary, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : '')].filter(Boolean).join(' · '); }
     if (r.app === 'jlibrary') return (r.detail && r.detail.summary) || '';
     if (r.app === 'babastory') { const d = r.detail || {}; return [d.summary, d.step === 'quiz' && d.tries > 1 ? `${d.tries} tries` : ''].filter(Boolean).join(' · '); }
-    if (r.app === 'kmexam') { const d = r.detail || {}; return [KX.EXAM_SUBJECTS[d.subject], d.summary, d.minutes ? `${d.minutes} min` : '', d.retake ? 'retake' : '', d.fix ? `retry list ${d.fix.ok} of ${d.fix.n} right` : ''].filter(Boolean).join(' · '); }
+    if (r.app === 'kmexam') { const d = r.detail || {}; return [KX.EXAM_SUBJECTS[d.subject], d.summary, d.minutes ? `${d.minutes} min` : '', d.retake ? 'retake' : '', d.fix ? `retry list ${d.fix.ok} of ${d.fix.n} right${d.fix.hints ? `, ${d.fix.hints} with a hint` : ''}` : ''].filter(Boolean).join(' · '); }
     if (r.app === 'chess') { const x = r.detail || {}; if (x.step === 'checkin') return '每日打卡奖励'; if (x.step === 'streak') return `连续 ${x.n} 天奖励`; return `${x.grade ? `等级 ${(+x.grade).toFixed(1)} · ` : ''}${x.title || ''}${x.result ? `：${{ won: '赢', draw: '和棋', lost: '输' }[x.result]}${x.moves ? `，${x.moves} 步` : ''}` : r.total ? ` · ${r.correct}/${r.total}` : ''}`; }
     if (r.app === 'gridteen' || r.app === 'dropkid' || r.app === 'beatleap') return (r.detail && r.detail.summary) || '';
     if (r.app === 'bible' || r.app === 'jbible') {
@@ -1068,7 +1068,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     function draw(rows) {
       list.replaceChildren(); const t = KX.dayKey(), next = rows.filter(x => x.due >= t), past = rows.filter(x => x.due < t).reverse();
       const line = x => { const r = mk('div', 'exr'), nm = EXS.find(s => s[0] === x.subject)[1], no = `Paper ${+x.paper.slice(-2)}`, d = mk('div', 'exd', pretty(x.due)); if (x.due === t) d.appendChild(mk('small', '', 'due today')); r.appendChild(d);
-        const f = x.fix, ft = f && (f.done ? `✍️ Retry list done: ${f.ok} of ${f.n} right${f.round > 1 ? ` in ${f.round} rounds` : ''}` : `✍️ Paper handed in${f.score != null ? ` (${f.score}%)` : ''}. Retry list not finished: ${f.checked} of ${f.n} questions done`), fx = () => { if (ft) r.append(mk('small', 'exf' + (f.done ? ' ok' : ''), ft)); };
+        const f = x.fix, ft = f && (f.done ? `✍️ Retry list done: ${f.ok} of ${f.n} right${f.round > 1 ? ` in ${f.round} rounds` : ''}` : `✍️ Paper handed in${f.score != null ? ` (${f.score}%)` : ''}${f.hints ? `, ${f.hints} ${f.hints === 1 ? 'hint' : 'hints'} used` : ''}. Retry list not finished: ${f.checked} of ${f.n} questions done`), fx = () => { if (ft) r.append(mk('small', 'exf' + (f.done ? ' ok' : ''), ft)); };
         const wait = f && !f.done && f.score != null && !x.done && x.due >= t;      // handed in: the subject and the day stay
         if (x.done || x.due < t || wait) { r.append(mk('div', 'exn', `${nm} · ${no}`), mk('span', 'extag ' + (x.done ? 'ok' : 'no'), wait ? 'Not finished' : x.done ? `✓ ${Math.round(x.score)}% · +${x.points}` : 'Missed')); fx(); return r; }
         const s = exSelect(x.subject, `Subject of the paper on ${pretty(x.due)}`), i = exDate(x.due, `Day of the ${nm} paper`), a = mk('div', 'exc');
@@ -1173,7 +1173,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.124626';
+  const PAGE_VER = '20261226.125203';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
