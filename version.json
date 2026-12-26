@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.102833",
-    "released": "2026-12-26T10:28:33+08:00",
-    "notes": "Joshua: automatic daily encouragement; parent page shows it for both boys"
+    "version": "20261226.104054",
+    "released": "2026-12-26T10:40:54+08:00",
+    "notes": "Jacob and Joshua: a 13-minute break after every hour of screen time, with a countdown in games; shown on the parent page"
   }
 }

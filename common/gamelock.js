@@ -31,7 +31,7 @@
   const beat = async () => { try { const r = await KX.gameBeat(app, !document.hidden && !locked && !!on.playing()); heardAt = Date.now(); heard(r); } catch (e) { if (Date.now() - heardAt > 12000 && (toNight() === 0) !== night) heard({ locked: !night, night: !night, used, spent }); /* no connection: this computer's clock decides */ }
     const m = toNight(); if (!locked && on.playing() && m > 0 && m <= 5 && told > (m <= 1 ? 1 : 5)) { told = m <= 1 ? 1 : 5; tell(m <= 1 ? 'Games close in 1 minute. Your game will be saved.' : `Games close at 9:45 pm, in ${Math.ceil(m)} minutes. Find a good place to stop.`); } else if (m > 5) told = 9; };
   window.KXLock = {
-    get locked() { return locked; }, get night() { return night; }, clock: () => Date.now(), toNight,
+    get locked() { return locked; }, get night() { return night; }, clock: () => Date.now(), toNight, /** for the hourly break (rest.js) */ rest: () => on,
     start(id, hooks) { app = id; on = hooks; beat(); setInterval(() => { if (!document.hidden) beat(); }, 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); }); },
     /** Below 30 points no game can be unlocked (the server says so too): the child is told to earn first. */
     MIN: 30, need: points => `You need at least 30 points to unlock a game. Do a learning app and earn ${30 - points} more!`,

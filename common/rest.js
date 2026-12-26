@@ -1,0 +1,79 @@
+/* Jacob and Joshua: after 60 minutes of screen time, a 13-minute break. The server keeps the count, so it is one count for every app and every device.
+   Games and the home page: a countdown first (the last 5 minutes), then the game saves and the break covers the screen.
+   Learning pages: never interrupted. The break starts when the child is back on the home page or opens a game. Video calls are never covered.
+   Loaded by nav.js. A game may offer  KXLock.rest() → { stop, open, asking }  or  window.KXRestHook = { stop, open }. */
+(function () {
+  'use strict';
+  const HOUR = 3600, SOON = 3300, BREAK = 780, MIN = 60000;
+  /** The same rule as _rest_step in the database: used without a connection, and by the demo. Times in ms, used in seconds. */
+  function step(s, mode, on, now) {
+    s = Object.assign({ used: 0, seen: 0, at: 0, until: 0, n: 0 }, s); if (s.until > now) return s;
+    const gap = (now - s.seen) / 1000; if (gap >= BREAK) { s.used = 0; s.at = 0; } if (!on) return s;
+    if (gap <= 45) s.used += Math.max(0, gap); s.seen = now; if (mode === 'learn') return s;
+    if (s.at && now >= s.at - 1500 && now <= s.at + 20000) { s.until = now + BREAK * 1000; s.used = 0; s.at = 0; s.n++; }
+    else if ((!s.at || now > s.at + 20000) && s.used >= SOON) s.at = now + Math.max(HOUR - s.used, mode === 'game' ? 60 : 20) * 1000;
+    return s;
+  }
+  window.KXRest = { step };
+  const ses = window.KX && KX.session(), path = location.pathname, app = (path.match(/\/apps\/([a-z0-9]+)\//) || [])[1] || '';
+  if (!ses || !KX.restBeat || !['jacobgao', 'joshuagao'].includes(ses.kid.username) || /\/(parent|share)\//.test(path)) return;
+  const GAME = ['beatleap', 'blockplanet', 'blockdrop', 'minecraft'].includes(app), CALL = app === 'vcall', KEY = 'kx-rest-' + ses.kid.username, mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+  let S = Object.assign({ used: 0, seen: 0, at: 0, until: 0, n: 0 }, KX.ls.get(KEY, {})), touched = Date.now(), pill = null, box = null, done = false, busy = false, asked = 0, triedAt = 0, told = false, stopping = null;
+  const keep = () => KX.ls.set(KEY, S), hook = () => (window.KXLock && KXLock.rest && KXLock.rest()) || window.KXRestHook || {}, host = () => document.fullscreenElement || document.body;
+  ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(n => window.addEventListener(n, () => { touched = Date.now(); }, { passive: true, capture: true })); document.addEventListener('timeupdate', () => { touched = Date.now(); }, true);
+  const active = () => Date.now() - touched < 5 * MIN || !!window.__vcInCall || !!(window.speechSynthesis && speechSynthesis.speaking);
+  /** In a game, a question or a story on the screen is finished first (at most 10 minutes). */
+  const asking = () => { const h = hook(); if (!GAME || !h.asking || !h.asking()) { asked = 0; return false; } asked = asked || Date.now(); return Date.now() - asked < 10 * MIN; };
+  const mode = () => GAME ? asking() ? 'learn' : 'game' : app ? 'learn' : 'home';
+
+  const css = `.kxr-p{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99994;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:9px 18px 9px 11px;border-radius:14px;background:#fff;color:#1d3340;box-shadow:0 3px 0 #b9cbd2,0 10px 26px rgba(12,34,46,.25);font:700 16px/1.25 -apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI",sans-serif;pointer-events:none}
+.kxr-p b{min-width:62px;padding:6px 9px;border-radius:9px;background:#12716f;color:#fff;font-size:20px;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums}.kxr-p.low{top:auto!important;bottom:22px}.kxr-p.last{top:20px;padding:13px 24px 13px 15px;font-size:19px}.kxr-p.last b{background:#c4481c;font-size:32px;min-width:84px}
+.kxr{position:fixed;inset:0;z-index:99995;overflow:auto;display:grid;grid-template-rows:minmax(150px,38%) 1fr;background:#f3f7f2;color:#1d3340;font:500 18px/1.5 -apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI",sans-serif;text-align:left;cursor:default}
+.kxr svg{display:block;width:100%;height:100%}.kxr-m{box-sizing:border-box;width:min(820px,100%);margin:0 auto;padding:26px 24px 34px;display:grid;grid-template-columns:auto 1fr;gap:6px 38px;align-content:center;align-items:center}
+.kxr-t{grid-row:1/3;font-size:clamp(68px,13vw,124px);font-weight:800;line-height:1;letter-spacing:-.03em;color:#12716f;font-variant-numeric:tabular-nums;min-width:2.7em}.kxr h2{margin:0;align-self:end;font-size:30px;line-height:1.2;font-weight:800;color:#1d3340}.kxr p{margin:0;align-self:start;color:#47606b}
+.kxr ul{grid-column:1/3;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 0;padding:0;list-style:none}.kxr li{padding:13px 16px;border-top:4px solid #12716f;background:#fff;color:#47606b;font-size:16px;line-height:1.4}.kxr li b{display:block;color:#1d3340;font-size:18px}
+.kxr button{grid-column:1/3;justify-self:start;margin-top:20px;min-height:54px;padding:0 34px;border:0;border-radius:14px;background:#12716f;box-shadow:0 4px 0 #0b4d4b;color:#fff;font:800 19px/1 inherit;font-family:inherit;cursor:pointer}.kxr button:active{transform:translateY(3px);box-shadow:0 1px 0 #0b4d4b}.kxr button:focus-visible{outline:3px solid #e8a21c;outline-offset:3px}.kxr [hidden]{display:none}
+@media(max-width:640px){.kxr{grid-template-rows:170px 1fr}.kxr-m{grid-template-columns:1fr;padding:18px 18px 26px;align-content:start}.kxr-t,.kxr ul,.kxr button{grid-column:1;grid-row:auto}.kxr ul{grid-template-columns:1fr;gap:8px;margin-top:14px}.kxr h2{font-size:25px}.kxr-p{width:max-content;font-size:15px}.kxr-p.last{font-size:16px}}`;
+  const style = () => { if (!document.getElementById('kxr-css')) { const s = mk('style'); s.id = 'kxr-css'; s.textContent = css; document.head.append(s); } };
+  const clock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
+  function paintPill(ms, ask) {
+    style(); if (!pill) { pill = mk('div', 'kxr-p' + (GAME ? '' : ' low')); pill.append(mk('b'), mk('span')); pill.setAttribute('role', 'status'); } if (pill.parentNode !== host()) host().append(pill);
+    const last = ms <= MIN && !ask, t = ask ? 'Break' : clock(ms), x = ask ? 'Finish this first, then it is time for your break.' : last ? GAME ? 'Break is starting. Your game saves by itself.' : 'Break is starting.' : 'until your 13-minute break';
+    pill.classList.toggle('last', last); if (pill.firstChild.textContent !== t) { pill.firstChild.textContent = t; pill.firstChild.setAttribute('aria-hidden', 'true'); } if (pill.lastChild.textContent !== x) pill.lastChild.textContent = x;
+  }
+  const noPill = () => { if (pill) pill.remove(); pill = null; };
+  const SCENE = '<svg viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#bfe3e6" d="M0 0h1200v360H0z"/><circle class="sun" r="46" fill="#f6b93b"/><path fill="#8fc7b5" d="M0 250C150 150 270 170 400 236S690 130 830 190s250 60 370-20v190H0z"/><path fill="#4f9d86" d="M0 300c190-70 330-60 520-14s400-60 680-26v100H0z"/><path fill="#12716f" d="M0 338c260-34 420-26 640-8s380-14 560-22v52H0z"/><g fill="#0b4d4b"><path d="M930 316v-54h10v54z"/><ellipse cx="935" cy="232" rx="44" ry="50"/><path d="M1010 312v-34h8v34z"/><ellipse cx="1014" cy="258" rx="28" ry="33"/></g><g fill="none" stroke="#1d3340" stroke-width="4" stroke-linecap="round"><path d="M300 92q12-12 22 0 10-12 22 0"/><path d="M366 122q9-9 16 0 8-9 16 0"/></g></svg>';
+  function cover() {
+    if (box || CALL) return; noPill(); style(); done = false; box = mk('div', 'kxr'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Break time'); box.tabIndex = -1; box.innerHTML = SCENE;
+    const m = mk('div', 'kxr-m'), t = mk('div', 'kxr-t'), ul = mk('ul'), b = mk('button', '', 'Continue'); t.setAttribute('role', 'timer');
+    [['Eyes', 'Look at something far away.'], ['Water', 'Drink a full glass.'], ['Body', 'Stand up, stretch and walk.']].forEach(([h, x]) => { const li = mk('li'); li.append(mk('b', '', h), x); ul.append(li); });
+    b.type = 'button'; b.hidden = true; b.onclick = uncover; m.append(t, mk('h2', '', 'Time for a break'), mk('p', '', GAME ? 'You had one hour of screen time. Your game is saved.' : 'You had one hour of screen time. Everything opens again when the clock reaches zero.'), ul, b); box.append(m); host().append(box);
+    if (document.exitPointerLock) try { document.exitPointerLock(); } catch (e) { /* none */ } if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); box.focus({ preventScroll: true });
+    document.querySelectorAll('audio,video').forEach(a => { if (!a.paused) a.pause(); }); if (window.speechSynthesis) speechSynthesis.cancel();
+    const h = hook(); stopping = Promise.resolve().then(() => h.stop && h.stop()).catch(e => console.error(e)); paintBox();
+  }
+  function paintBox() {
+    if (box.parentNode !== host()) host().append(box); const left = S.until - Date.now(), t = box.querySelector('.kxr-t'), x = clock(left); if (t.textContent !== x) t.textContent = x;
+    const p = Math.min(1, Math.max(0, 1 - left / (BREAK * 1000))), sun = box.querySelector('.sun'); sun.setAttribute('cx', 120 + 960 * p); sun.setAttribute('cy', 200 - 130 * Math.sin(Math.PI * p));
+    if (left <= 0 && !done) { done = true; box.querySelector('h2').textContent = 'Break finished'; box.querySelector('p').textContent = 'Well done. You can go on now.'; const b = box.querySelector('button'); b.hidden = false; b.focus({ preventScroll: true }); }
+    else if (left > 0 && done) { box.remove(); box = null; cover(); }
+  }
+  async function uncover() { if (S.until > Date.now()) return; const h = hook(); await stopping; if (box) box.remove(); box = null; touched = Date.now(); if (h.open) h.open(); beat(); }
+  ['keydown', 'keyup', 'keypress'].forEach(n => window.addEventListener(n, e => { if (!box || e.metaKey) return; if (done && box.contains(e.target) && ['Enter', ' '].includes(e.key)) { e.stopImmediatePropagation(); return; } e.stopImmediatePropagation(); e.preventDefault(); }, true));
+
+  async function beat() {
+    if (busy || document.hidden || !KX.session()) return; busy = true; const md = mode(), on = active();
+    try { const r = await KX.restBeat(md, on), now = Date.now(); if (r) S = { used: r.used, seen: on ? now : S.seen, at: r.at == null ? 0 : now + r.at * 1000, until: r.left > 0 ? now + r.left * 1000 : 0, n: r.n }; }
+    catch (e) { S = step(S, md, on, Date.now()); /* no connection: this computer counts */ }
+    busy = false; keep(); tick();
+  }
+  function tick() {
+    const now = Date.now(); if (box) return paintBox(); if (S.until > now) return cover(); if (document.hidden) return;
+    const ask = asking(), ms = S.at - now;
+    if (S.at && ms > -20000 && (GAME || !app)) { if (ask) { if (ms < MIN) paintPill(0, true); else paintPill(ms); return; } paintPill(ms); if (ms <= 0 && now - triedAt > 1500) { triedAt = now; beat(); } return; }
+    noPill();
+    if (!GAME && app && !CALL && !told && S.used >= HOUR) { told = true; style(); const p = mk('div', 'kxr-p low'); p.setAttribute('role', 'status'); p.append(mk('b', '', '1 hour'), mk('span', '', 'Finish this first. Then take a 13-minute break.')); host().append(p); setTimeout(() => p.remove(), 8000); }
+  }
+  window.KXRest.beat = beat; window.KXRest.mode = mode; Object.defineProperty(window.KXRest, 'state', { get: () => S });
+  tick(); beat(); setInterval(beat, 15000); setInterval(tick, 250); document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });
+})();

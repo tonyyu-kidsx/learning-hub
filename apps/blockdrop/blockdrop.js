@@ -237,6 +237,8 @@
   }
   const say = t => { try { KXVoice.speak(t, { lang: 'en-US' }); } catch (e) { /* ignore */ } };
 
+  /* the hourly break: the blocks and the clock stand still, and go on afterwards */
+  window.KXRestHook = { stop() { if (G && !G.over && !G.paused) { G.pauseAt = performance.now(); G.paused = true; } }, open() { if (G && G.paused) { G.pausedMs += performance.now() - G.pauseAt; G.paused = false; last = performance.now(); } } };
   if (FAST) window.__bd = { get G() { return G; } };   // test only
   renderHome();
 })();
