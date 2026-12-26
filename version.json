@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.104054",
-    "released": "2026-12-26T10:40:54+08:00",
-    "notes": "Jacob and Joshua: a 13-minute break after every hour of screen time, with a countdown in games; shown on the parent page"
+    "version": "20261226.105841",
+    "released": "2026-12-26T10:58:41+08:00",
+    "notes": "Joshua: pinyin words in a real person's voice, and a button to talk to Natalie at any time in Joshua Minecraft"
   }
 }

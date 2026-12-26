@@ -135,7 +135,15 @@ function todaySet() {
 /* ================= 小工具 ================= */
 const $ = (s, el = document) => el.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const say = (w, slow) => KXVoice.speak(w.hanzi, { lang: 'zh-CN', rate: slow ? 0.5 : 1 });
+/* 词语发音:真人录音 (Audio-CMN),没有真人录音的词按课本拼音合成 (content-tools/voice/pinyin_voice.py);没有网络时用原来的声音 */
+const WORDS_AT = 'https://tonyyu-kidsx.github.io/learning-hub-horrible1/pinyin/'; let wordEl = null, wordSeq = 0;
+function say(w, slow) {
+  KXVoice.stop(); const my = ++wordSeq, id = KXVoice.vid('zh', w.hanzi), e = wordEl = wordEl || new Audio(); let over = false;
+  const old = () => { if (over || my !== wordSeq) return; over = true; clearTimeout(late); e.pause(); KXVoice.speak(w.hanzi, { lang: 'zh-CN', rate: slow ? 0.5 : 1 }); };
+  const late = setTimeout(old, 5000); e.onplaying = () => clearTimeout(late); e.onerror = old; e.src = `${WORDS_AT}${id.slice(0, 2)}/${id}.m4a`;
+  e.preservesPitch = e.webkitPreservesPitch = true; e.defaultPlaybackRate = e.playbackRate = slow ? 0.65 : 1; const p = e.play(); if (p) p.catch(x => { if (x.name !== 'AbortError') old(); });
+}
+const hushWord = () => { wordSeq++; if (wordEl) wordEl.pause(); };
 function show(id) { ['home', 'practice', 'result'].forEach(x => { $('#' + x).hidden = x !== id; }); window.scrollTo(0, 0); }
 function toast(t) { const d = el('div', 'toast panel dark ts', t); document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
 
@@ -180,7 +188,7 @@ function renderNewWord() {
   const s = $('#nwSen'); s.innerHTML = '';
   NEW_TODAY[4].split(w.hanzi).forEach((t, i) => { if (i) s.append(el('b', '', w.hanzi)); s.append(t); });
   $('#nwSay').onclick = () => say(w);
-  $('#nwSaySen').onclick = () => KXVoice.speak(NEW_TODAY[4], { lang: 'zh-CN', rate: 0.85 });
+  $('#nwSaySen').onclick = () => { hushWord(); KXVoice.speak(NEW_TODAY[4], { lang: 'zh-CN', rate: 0.85 }); };
 }
 
 /* ================= 练习 ================= */
