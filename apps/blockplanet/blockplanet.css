@@ -250,3 +250,14 @@ body #cheer{border:4px solid var(--nail);box-shadow:inset 0 0 0 3px #8a6848;padd
 @media(max-width:560px){#panel .say{font-size:21px!important}#panel .qs{font-size:18px}#panel .mt{gap:8px}#panel .mt button,#panel .four4 button,#panel .four button{font-size:18px!important;padding:10px}#panel .mt>div:first-child button{font-size:19px!important}#panel .gap{font-size:28px!important}}
 #pal,.boyb,#brave span,#tip,#teach{font-family:"Avenir Next",system-ui,sans-serif!important;-webkit-font-smoothing:auto;font-weight:600;text-shadow:none}#pal{font-size:20px;line-height:1.35}#pal b{font-weight:700}.boyb{font-size:20px}#brave span{font-size:20px}
 #panel>p:not([class]):not([id]){font-size:18px}
+
+/* hero power: comic words, the meter, the banner */
+.hmeter{display:flex;gap:7px;justify-content:center;margin-top:8px}.hmeter i{width:34px;height:12px;border-radius:3px;background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}.hmeter i.on{background:#ffd23a;box-shadow:inset 0 0 0 2px #fff3b8,0 0 12px #ffc400}
+#brave.ready{background:rgba(196,120,0,.96);animation:heroready .7s ease-in-out infinite alternate}@keyframes heroready{to{transform:translateX(-50%) scale(1.06)}}
+.pow{position:absolute;z-index:4;pointer-events:none;font-size:clamp(38px,6vw,68px);line-height:1;color:#ffd92e;-webkit-text-stroke:3px #7a1500;paint-order:stroke fill;text-shadow:4px 5px 0 #7a1500;white-space:nowrap;animation:pow .9s cubic-bezier(.2,1.6,.4,1) both}.pow.big{font-size:clamp(46px,9vw,104px);color:#fff}
+@keyframes pow{0%{transform:translate(-50%,-120%) rotate(var(--r)) scale(.2);opacity:0}18%{transform:translate(-50%,-165%) rotate(var(--r)) scale(1.2);opacity:1}35%,70%{transform:translate(-50%,-180%) rotate(var(--r)) scale(1);opacity:1}100%{transform:translate(-50%,-230%) rotate(var(--r)) scale(.9);opacity:0}}
+.heroflash{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle,rgba(255,240,170,.7),rgba(255,190,40,.25) 55%,transparent 80%);animation:hflash .7s ease-out both}@keyframes hflash{to{opacity:0}}
+.herob{position:absolute;left:0;right:0;top:24%;z-index:4;pointer-events:none;text-align:center;color:#fff;animation:herob 3.4s both}.herob b{display:block;font-weight:400;font-size:clamp(44px,8.5vw,100px);line-height:1.05;color:#ffd92e;-webkit-text-stroke:4px #7a1500;paint-order:stroke fill;text-shadow:5px 6px 0 #7a1500}.herob span{display:inline-block;margin-top:12px;padding:8px 20px;border-radius:12px;background:rgba(20,24,30,.85);font:600 21px/1.3 "Avenir Next",system-ui,sans-serif}
+@keyframes herob{0%{transform:scale(.3);opacity:0}9%{transform:scale(1.12);opacity:1}15%,86%{transform:scale(1);opacity:1}100%{opacity:0;transform:translateY(-20px)}}
+@media(prefers-reduced-motion:reduce){#brave.ready,.pow,.herob{animation:none}.pow{transform:translate(-50%,-180%)}}
+#game.saving #pcard,#game.saving #cheer,#game.saving #card{display:none!important}
