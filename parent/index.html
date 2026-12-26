@@ -233,6 +233,7 @@ main{padding:14px 20px 40px;gap:12px}
 .col .week{padding:12px 16px}.col .week h2{font-size:15px}.col .wk{height:128px;margin-top:6px}.col .bars{height:82px}
 .dsum{gap:8px}.col .res{padding-top:6px;gap:8px;grid-template-columns:62px minmax(0,1fr) auto}.col .res .t,.col .res .d{font-size:13px}.col .res .p{font-size:16px}.col .list{gap:6px;max-height:460px;overflow:auto}
 .wa summary{cursor:pointer;font-weight:700;font-size:15px}.wa[open] summary{margin-bottom:8px}.wa textarea{margin-bottom:8px}
+.tr-bars{display:grid;gap:7px}.tr-bars div{display:grid;grid-template-columns:128px minmax(0,1fr) 76px;gap:10px;align-items:center;font-size:13.5px}.tr-bars b{font-weight:600}.tr-bars span{display:block;height:12px}.tr-bars i{display:block;height:100%;background:#2a78d6;border-radius:0 4px 4px 0}.tr-bars small{font-size:12.5px;color:#5b6478}.tr-l{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;font-size:14px;line-height:1.5}.tr-l li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px}.tr-l time{color:#5b6478;font-variant-numeric:tabular-nums}.etrail summary{cursor:pointer;font-weight:700;font-size:14px}.tr-care{padding:10px 12px;border-radius:12px;background:#fdecea;color:#8c1d18;font-weight:700}.er-tip p{margin:4px 0 0!important}
 .eread .er-ge{grid-template-columns:auto minmax(0,1fr) minmax(0,1.1fr);gap:8px 20px;margin:0}.eread .er-ge .er-c{grid-column:auto;margin:0}.er-now{max-width:104px}.er-now b{font-size:40px}.er-now small{font-size:12.5px}.eread p{margin:0}.er-g{margin:0}.er-say{font-size:12.5px;line-height:1.4}
 .fcs-chart svg{max-height:170px}
 @media(max-width:1020px){.kid.cols{grid-template-columns:minmax(0,1fr)}}
@@ -297,10 +298,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.164249"></script>
-<script src="../common/api.js?v=20261226.164249"></script>
-<script src="../common/tx.js?v=20261226.164249"></script>
-<script src="../common/speed.js?v=20261226.164249"></script>
+<script src="../common/config.js?v=20261226.170155"></script>
+<script src="../common/api.js?v=20261226.170155"></script>
+<script src="../common/tx.js?v=20261226.170155"></script>
+<script src="../common/speed.js?v=20261226.170155"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -711,6 +712,46 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /* ---------- Daily Focus Training: focus score line (30 days) + the chosen day's modules ---------- */
   const focusCache = {};
   const FOCUS_GAMES = [['observe', '👁️ Shape Scan'], ['diff', '🔍 Spot the Difference'], ['rule', '🎯 Rule Hunt'], ['memory', '🧠 Memory Lock'], ['filter', '🎧 Noise Filter']];
+  /* ---------- the block world, day by day: what he did, with whom, what he liked ---------- */
+  let trailD = null, trailAt = 0;
+  async function loadTrail() { if (KX.LIVE && !KX.parentLoggedIn()) return; try { trailD = await KX.parentTrail(); trailAt = Date.now(); document.querySelectorAll('.etrail').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (!k) return; const open = [...e.querySelectorAll('details')].map(d => d.open), n = trailBlock(k); n.querySelectorAll('details').forEach((d, i) => { d.open = !!open[i]; }); e.replaceWith(n); }); } catch (e) { /* tried again in a minute */ } }
+  setInterval(() => { if (!document.hidden && Date.now() - trailAt > 55000) loadTrail(); }, 60000);
+  const DOES = { build: '盖房子、挖矿', walk: '到处走走看看', stand: '停下来看', talk: '聊天和答题', bag: '整理背包、做东西', bike: '骑自行车', skates: '滑冰鞋滑行', ridechloe: '和 Chloe 一起骑车', dragon: '骑龙飞行', train: '坐地铁', bus: '坐巴士', play: '游乐场', wheel: '摩天轮', fish: '钓鱼', fight: '保护朋友、打怪物', kayak: '划船', saff: '和 Sapphire 散步' },
+    MOODN = { happy: '😄 开心', calm: '🙂 平静', proud: '💪 自豪', tired: '😴 累', stressed: '😣 有压力', worried: '😟 担心', sad: '😢 难过', angry: '😠 生气' }, TOPIC = { feelings: '心情', parents: '爸爸妈妈', joshua: '弟弟孔明', dream: '梦想' }, BEST = { 'Building': '盖房子', 'Exploring': '到处探索', 'Riding my bike': '骑自行车', 'Riding with Chloe': '和 Chloe 骑车', 'Skating': '滑行', 'Flying my dragon': '骑龙飞行', 'The train': '坐地铁', 'The bus': '坐巴士', 'The playground': '游乐场', 'The big wheel': '摩天轮', 'Fishing': '钓鱼', 'Being brave': '勇敢保护朋友', 'The kayak': '划船', 'Something else': '别的事' };
+  const WHAT = e => /^Natalie asks a|^You taught/.test(e.t || '') ? '听故事、教生词' : /^Natalie asks/.test(e.t || '') ? '回答 Natalie 的问题' : /^You protected/.test(e.t || '') ? '打跑坏孩子，保护了 Natalie' : /^Praying/.test(e.t || '') ? '一起祷告' : /^Lunch/.test(e.t || '') ? '一起吃午饭' : /needs help|^Thank you/.test(e.t || '') ? '帮忙做事' : TOPIC[e.t] ? `聊“${TOPIC[e.t]}”` : e.w === 'Sapphire' && e.t && e.q ? `一起读《${e.t}》` : e.a ? '聊天' : e.q ? '答题' : '打招呼';
+  /** Everything of some days in one: seconds for each activity, people, feelings. */
+  function trailSum(runs) {
+    const o = { sec: 0, act: {}, at: {}, n: {}, ppl: {}, ev: [], tl: [], two: 0 }, P = w => o.ppl[w] || (o.ppl[w] = { call: 0, met: 0, a: 0, q: 0, r: 0, s: 0, skip: 0 });
+    runs.forEach(({ d }) => { o.sec += d.sec || 0; o.two += d.two || 0; ['act', 'at', 'n'].forEach(k => Object.entries(d[k] || {}).forEach(([x, v]) => { o[k][x] = (o[k][x] || 0) + v; })); Object.entries(d.call || {}).forEach(([w, v]) => { P(w).call += v; }); (d.tl || []).forEach(x => o.tl.push(x));
+      (d.ev || []).forEach(e => { o.ev.push(e); if (e.w === 'bye') return; const p = P(e.w); if (e.skip) p.skip++; else p.met++; p.a += e.a || 0; p.q += e.q || 0; p.r += e.r || 0; p.s += e.s || 0; }); });
+    o.ev.sort((a, b) => a.at - b.at); o.tl.sort((a, b) => a[0] - b[0]); return o;
+  }
+  const mins = s => s < 60 ? '不到 1 分钟' : `${Math.round(s / 60)} 分钟`;
+  function trailBlock(kid) {
+    const box = mk('section', 'fcs eread etrail'), R = trailD && trailD[kid.username], jac = kid.username === 'jacobgao', me = jac ? '雅格' : '孔明'; box.dataset.kid = kid.username; box.lang = 'zh'; if (!['jacobgao', 'joshuagao'].includes(kid.username)) { box.hidden = true; return box; }
+    const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '⛏️ Minecraft 每日轨迹'), mk('span', 'note', jac ? '雅格的世界' : 'Joshua Minecraft')); box.append(hd); if (!R) { box.append(mk('p', 'note', trailAt ? '还没有记录。' : '正在读取…')); return box; }
+    const back = n => { const t = new Date(day + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); }, W7 = [6, 5, 4, 3, 2, 1, 0].map(back), play = W7.map(d => (R.play || {})[d] || 0), today = play[6], runs = (R.runs || []).filter(r => r.day === day), D = trailSum(runs), Wk = trailSum((R.runs || []).filter(r => r.day >= W7[0] && r.day <= day)), w = day === KX.dayKey() ? '今天' : '这一天', words = (R.words || []).filter(x => x.day === day);
+    const top = mk('div', 'er-ge'), num = mk('div', 'er-now'); num.append(mk('small', '', `${w}玩了`), mk('b', '', String(Math.round(today / 60))), mk('small', '', '分钟')); const H = 104, mx = Math.max(1800, ...play), f = mk('figure', 'er-c'), pl = mk('div'); f.style.margin = '0'; f.append(mk('figcaption', '', `最近 7 天 · 有玩的日子平均 ${Math.round(play.reduce((a, b) => a + b, 0) / 60 / Math.max(1, play.filter(Boolean).length))} 分钟`));
+    pl.innerHTML = `<svg viewBox="0 0 420 ${H + 24}" role="img" aria-label="最近 7 天每天玩的分钟：${play.map(s => Math.round(s / 60)).join('、')}"><line x1="0" x2="420" y1="${H}" y2="${H}" stroke="#e2e8f0"/>${W7.map((d, i) => { const h = play[i] ? Math.max(5, (H - 20) * play[i] / mx) : 0, x = 60 * i + 18, r = Math.min(4, h); return `<g><title>${+d.slice(8)}/${+d.slice(5, 7)}：${Math.round(play[i] / 60)} 分钟</title>${h ? `<path d="M${x} ${H}v${-(h - r)}q0 ${-r} ${r} ${-r}h${24 - 2 * r}q${r} 0 ${r} ${r}v${h - r}z" fill="#2a78d6"/><text x="${x + 12}" y="${H - h - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2937">${Math.round(play[i] / 60)}</text>` : ''}<text x="${x + 12}" y="${H + 17}" text-anchor="middle" font-size="11" fill="#5b6478">${+d.slice(8)}/${+d.slice(5, 7)}</text></g>`; }).join('')}</svg>`; f.append(pl);
+    const talks = D.ev.filter(e => e.w !== 'bye' && !e.skip), ends = D.ev.filter(e => e.w === 'bye'), acts = Object.entries(D.act).sort((a, b) => b[1] - a[1]), say = mk('div'); top.append(num, f, say); box.append(top);
+    if (!runs.length) { say.append(mk('p', '', today ? `${w}没有详细轨迹，只有时长。详细记录从 26/12 的新版开始，要等${me}重新打开游戏后才有。` : `${w}没有玩。`)); if (words.length) say.append(mk('p', 'er-t', `背单词换时间 ${words.length} 次：${words.flatMap(x => x.words).join('、')}`)); if (!Wk.sec) return box; }
+    else { const ppl = [...new Set(talks.map(e => e.w))].filter(x => x !== 'Word game'), pla = Object.entries(D.at).filter(x => x[1] > 20).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+      say.append(mk('p', '', `最多的时间在${acts.slice(0, 2).map(([k, s]) => `${DOES[k] || k}（${mins(s)}）`).join('和')}。${ppl.length ? `和 ${ppl.join('、')} 互动过。` : '没有和人物互动。'}${D.two > 60 ? `和${jac ? '孔明' : '雅格'}一起玩了 ${mins(D.two)}。` : ''}`)); if (pla.length) say.append(mk('p', 'er-t', `去过：${pla.join('、')}`)); const n = D.n, bits = [n.put && `放了 ${n.put} 个方块`, n.dig && `挖了 ${n.dig} 个`, n.foe && `打败 ${n.foe} 个怪物`, n.goal && `完成 ${n.goal} 个目标`, words.length && `背单词换时间 ${words.length} 次`].filter(Boolean); if (bits.length) say.append(mk('p', 'er-t', bits.join(' · ')));
+      const care = D.ev.filter(e => e.care); if (care.length) box.append(mk('p', 'tr-care', `⚠️ 请尽快和${me}聊一聊：${care.map(e => e.g || `和 ${e.w} 的谈话`).join('；')}`));
+      if (acts.length) { const b = mk('div', 'tr-bars'); acts.slice(0, 6).forEach(([k, s]) => { const l = mk('div'), i = mk('i'); i.style.width = Math.max(2, 100 * s / acts[0][1]) + '%'; const t = mk('span'); t.append(i); l.append(mk('b', '', DOES[k] || k), t, mk('small', '', mins(s))); b.append(l); }); box.append(b); }
+      const g = mk('details'); g.append(mk('summary', '', `按时间看${w}的轨迹`)); const u = mk('ol', 'tr-l'), hm = t => new Date(t * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Singapore' });
+      [...D.tl.filter(x => x[1] !== 'talk' && x[2] >= 60).map(x => [x[0], `${DOES[x[1]] || x[1]} · ${mins(x[2])}`]), ...D.ev.map(e => [e.at, e.w === 'bye' ? `离开前说：最喜欢${BEST[e.best] || (e.best || '').replace('Talking with', '和') + (/^Talking/.test(e.best || '') ? ' 聊天' : '（没有选）')}${MOODN[e.feel] ? `，心情 ${MOODN[e.feel]}` : ''}` : e.skip ? `${e.w} 找他，他没有回应` : `和 ${e.w === 'Word game' ? '单词游戏' : e.w}：${WHAT(e)}${e.q ? `，第一次答对 ${e.r}/${e.q}` : ''}${e.g ? `。${e.g}` : ''}${e.c && !e.g ? `。选了“${e.c.join('”“')}”` : ''}`])].sort((a, b) => a[0] - b[0]).forEach(([t, x]) => { const l = mk('li'); l.append(mk('time', '', hm(t)), mk('span', '', x)); u.append(l); }); g.append(u); box.append(g); }
+    // seven days together: what he likes, who he talks with, how he feels
+    const G = mk('div', 'er-g'), col = (t, a) => { if (!a.length) return; const d = mk('div'), u = mk('ul'); d.append(mk('b', '', t)); a.forEach(x => u.append(mk('li', '', x))); d.append(u); G.append(d); }, best = {}; Wk.ev.filter(e => e.w === 'bye' && e.best).forEach(e => { best[e.best] = (best[e.best] || 0) + 1; }); const own = Object.entries(best).sort((a, b) => b[1] - a[1]), wa = Object.entries(Wk.act).filter(([k]) => !['stand', 'bag', 'talk', 'walk'].includes(k)).sort((a, b) => b[1] - a[1]), P7 = Object.entries(Wk.ppl).filter(([x, v]) => x !== 'Word game' && (v.met || v.call || v.skip)).sort((a, b) => b[1].s - a[1].s);
+    col('最感兴趣的事 · 最近 7 天', [...own.slice(0, 2).map(([k, n]) => `他自己选的最喜欢：${BEST[k] || k.replace('Talking with', '和') + ' 聊天'}（${n} 次）`), ...wa.slice(0, 3).map(([k, s]) => `${DOES[k] || k}：${mins(s)}`)]);
+    col(jac ? '朋友和内心交流 · 最近 7 天' : '和人物的互动 · 最近 7 天', P7.slice(0, 6).map(([x, v]) => `${x}：互动 ${v.met} 次，共 ${mins(v.s)}${v.a ? `，回答 ${v.a} 句` : ''}${v.q ? `，第一次答对 ${v.r}/${v.q} 题` : ''}${v.skip ? `，没有回应 ${v.skip} 次` : ''}`));
+    const F = Wk.ev.filter(e => e.feel || e.m && e.m !== 'unclear').slice(-6).map(e => { const t = new Date(e.at * 1000 + 288e5).toISOString(); return `${+t.slice(8, 10)}/${+t.slice(5, 7)} ${MOODN[e.feel || e.m] || ''}${e.feel ? '（他自己选的）' : `（推测，和 ${e.w} 聊天）`}${e.g ? `：${e.g}` : ''}`; }); col(`情绪 · 最近 7 天`, F); if (G.children.length) box.append(G);
+    // what to design next: only from what the numbers show
+    const T = []; if (Wk.sec >= 1800) { const talkS = Object.entries(Wk.ppl).filter(([x]) => x !== 'Word game').reduce((a, [, v]) => a + v.s, 0), low = P7.find(([, v]) => v.call >= 4 && v.met * 4 <= v.call), hot = wa[0], bad = P7.find(([, v]) => v.q >= 6 && v.r / v.q < .5);
+      if (hot) T.push(`${me}在“${DOES[hot[0]]}”上花的时间最多，新的学习内容放进这个活动里，他更可能愿意做。`); if (low) T.push(`${low[0]} 叫了他 ${low[1].call} 次，他只回应了 ${low[1].met} 次。可以换开场的话题，或者改成一起做一件事时再聊。`); if (talkS < Wk.sec * .08) T.push(jac ? '和朋友聊天的时间很少。可以把谈话放进骑车、训练这些他本来就在做的事里。' : '和人物说话的时间很少。可以让 Natalie 在他盖房子时边做边问。'); if (bad) T.push(`${bad[0]} 的问题第一次答对不到一半，可以先讲一点再问，或者降低难度。`); }
+    if (T.length) { const d = mk('div', 'er-tip'); d.append(mk('b', '', '接下来可以怎么设计：')); T.slice(0, 3).forEach(t => d.append(mk('p', '', t))); box.append(d); }
+    box.append(mk('p', 'er-t', `聊天只显示一句总结和推测的情绪，不显示原话，游戏里也告诉了${me}。推测不一定准。`)); return box;
+  }
   function focusBlock(kid, rows) {
     const box = mk('div', 'fcs');
     const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '🎯 Daily Focus Training'), mk('span', 'note', 'focus score 0–100 · last 30 days'));
@@ -795,7 +836,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const A = mk('div', 'col'), B = mk('div', 'col'); c.classList.add('cols'); h.remove(); c.append(A, B);
       const pg = progressBlock(kid, rows); pg.querySelector('.pt').append(mk('span', 'dayp' + (pts < 0 ? ' neg' : ''), `${pts > 0 ? '+' : ''}${pts} points`)); A.appendChild(pg);
       const sumB = day === KX.dayKey() && summaryBlock(kid); if (sumB) B.appendChild(sumB);
-      A.appendChild(coachBlock(kid)); const er = readingBlock(kid); if (er) A.appendChild(er); A.appendChild(chessBlock(kid)); B.appendChild(libraryBlock(kid));
+      A.appendChild(coachBlock(kid)); const er = readingBlock(kid); if (er) A.appendChild(er); A.appendChild(chessBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) A.appendChild(trailBlock(kid)); B.appendChild(libraryBlock(kid));
       const sp = speedBlock(kid); if (sp) setTimeout(() => B.appendChild(sp));
       if ((kid.apps || []).includes('focus')) A.appendChild(focusBlock(kid, rows));
 
@@ -1153,7 +1194,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (!data) {
       try { const c = JSON.parse(localStorage.getItem(OVC) || 'null'); if (c && c.from === from && c.to === to && c.data) { data = c.data; KX.setPlans(data.plans); render(); } } catch (e) { /* bad cache */ }
     }
-    loadGames(); if (Date.now() - readAt > 20000) loadReading(); status(data ? 'Updating…' : 'Loading…');
+    loadGames(); if (Date.now() - readAt > 20000) loadReading(); if (Date.now() - trailAt > 20000) loadTrail(); status(data ? 'Updating…' : 'Loading…');
     try {
       const fresh = await KX.parentOverview(from, to);
       if (n !== loadN) return;                 // a newer request (another day picked) is on its way
@@ -1182,7 +1223,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.164249';
+  const PAGE_VER = '20261226.170155';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

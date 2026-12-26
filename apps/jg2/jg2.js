@@ -91,7 +91,7 @@
       const n = seen[k] || 0; seen[k] = n + 1;
       const units = subjTopics(k).flatMap(t => [0, 1, 2].map(part => ({ topicId: t.id, part })));
       const u = units[(dayNo(d) * 2 + n) % units.length];
-      return { no: i + 1, subject: k, topicId: u.topicId, part: u.part, topic: (INDEX.find(t => t.id === u.topicId) || {}).topic || '' };
+      return { no: i + 1, n: i < 8 ? 4 : 5, subject: k, topicId: u.topicId, part: u.part, topic: (INDEX.find(t => t.id === u.topicId) || {}).topic || '' };
     });
   }
   St.daily = St.daily || {};
@@ -126,7 +126,7 @@
     const need = KX.appNeed ? KX.appNeed(APP, d) : NEED;
     const ok = pts >= need, nDone = P.filter(x => stepDone(d, x.no)).length;
     root.innerHTML = `<header class="head"><div><h1>Jacob SSP S3-S4 Studies</h1><p class="muted">Secondary 3 and 4 G2 · 2027 SEAB syllabus</p></div></header>
-      <div class="cols"><section class="list"><header><h2>Today's set</h2><p class="muted small">Work through the sections in order. Each section starts with a lesson on what its questions need, including topics not yet taught in school. Then complete the exercise. Answer the 5 questions to earn ${FIRST_PTS} points and open the next section. One short round of retry questions earns 1 more point, now or later today.</p></header><ol class="dsteps" id="dsteps"></ol></section>
+      <div class="cols"><section class="list"><header><h2>Today's set</h2><p class="muted small">Work through the sections in order. Each section starts with a lesson on what its questions need, including topics not yet taught in school. Then complete the exercise. Answer its 4 or 5 questions to earn ${FIRST_PTS} points and open the next section. One short round of retry questions earns 1 more point, now or later today.</p></header><ol class="dsteps" id="dsteps"></ol></section>
       <aside class="card side"><h2>Progress today</h2><dl><dt>Points</dt><dd>${pts} / 40</dd><dt>Sections completed</dt><dd>${nDone} / 10</dd></dl>
         <div class="meter big"><i style="width:${pts / 40 * 100}%"></i><b style="left:${need / 40 * 100}%" title="${need} points"></b></div>
         <p class="notice${ok ? ' ok' : ''}">${ok ? `You have ${need} points or more. No deduction tonight.` : `Get at least ${need} points here by 23:59, or do Focus Training today. If neither is done, 15 points are lost.`}</p></aside></div>
@@ -248,7 +248,7 @@
     const base = { subject: S.name, topic: P.topic, year: P.year }, cardText = c => `${c.title}\n${c.body}${c.example ? '\nWorked example: ' + c.example : ''}`;
     if (!st.read) {
       const C = (st.learn || (st.learn = {}))[0] || (st.learn[0] = { r: [] }); if (C.ok) { st.read = true; keep(); return dstep(d, x); }
-      if (!st.qs) { st.qs = shuffle(pool).slice(0, 5); if (st.old) st.qs[3] = mine; keep(); }   // today's questions are chosen first, so that only what they need is taught
+      if (!st.qs) { st.qs = shuffle(pool).slice(0, x.n); if (st.old) st.qs[x.n - 2] = mine; keep(); }   // today's questions are chosen first, so that only what they need is taught
       const Q5 = st.qs.filter(k => k < mine).map(k => rot[k]), cs = [...new Set(Q5.map(q => cardOf(q)))].sort((m, n) => m - n).map(i => P.cards[i]);
       const notesAll = () => { const n = mk('div'); cs.forEach(c => { n.appendChild(mk('h3', '', c.title)); c.body.split(/\n\s*\n/).forEach(t => n.appendChild(mk('p', '', t))); if (c.example) { n.appendChild(KXBook.example(c.example, EX)); } }); return n; };
       const O = { strict: true, always: true, keep: () => { st.notes = cs.map(c => c.title); keep(); }, okText: 'I understand. Go to the exercise', fallback: notesAll, onOk: () => dstep(d, x),
@@ -273,8 +273,8 @@
       else { intro.textContent = 'Preparing the questions…'; open = window.KXQuiz ? await KXQuiz.openFor(st, save, { passage: taught() || passage, title: P.topic, level, count: 2 }) : []; }
     }
     if (st.oldO && !st.quiz && open.length) { open = st.openQs = [{ ...st.oldO.o, old: label(st.oldO) }, ...open.filter(o => !o.old)].slice(0, 2); save(); }
-    const nOpen = Math.min(1, open.length);
-    intro.textContent = `Answer all 5 questions${nOpen ? ': 4 multiple-choice questions and 1 written answer' : ''}. Check each answer before going on. [${FIRST_PTS} points, and 1 more for the retry questions]`;
+    const nOpen = Math.min(1, open.length), N = st.qs ? st.qs.length : st.quiz ? 5 : x.n;   // a section that was started with 5 questions keeps them
+    intro.textContent = `Answer all ${N} questions${nOpen ? `: ${N - 1} multiple-choice questions and 1 written answer` : ''}. Check each answer before going on. [${FIRST_PTS} points, and 1 more for the retry questions]`;
     const know = [taught(), st.qs ? [...new Set(st.qs.filter(k => k < mine).map(k => cardOf(rot[k])))].map(i => cardText(P.cards[i])).join('\n\n') : passage].filter(Boolean).join('\n\n');
     guard = () => st.done || confirm('Leave this step? Your answers so far are kept.');
     // help with a question: before the answer the method only; after a mistake he learns it and says he understands before the retry list opens
@@ -326,7 +326,7 @@
     KXQuiz.mount(qbox, {
       id: { app: APP, lesson: `${d}:${x.no}`, done: full() }, max: 2, retryText: n => `Start the retry question${n === 1 ? '' : 's'} (1 more point)`, pickOpen: st.oldO && nOpen ? () => [0] : null,
       onFirst,
-      st, save, help, hold, fig, mcq: rot, pool: st.qs ? pool : null, pick: st.qs ? () => st.qs.slice(0, nOpen ? 4 : 5) : null, open, first: { mcq: nOpen ? 4 : 5, open: nOpen }, minWords: 3, lang: 'en',
+      st, save, help, hold, fig, mcq: rot, pool: st.qs ? pool : null, pick: st.qs ? () => st.qs.slice(0, nOpen ? N - 1 : N) : null, open, first: { mcq: nOpen ? N - 1 : N, open: nOpen }, minWords: 3, lang: 'en',
       text: { title: P.topic, level, passage: know },
       onPass: r => {
         guard = null;

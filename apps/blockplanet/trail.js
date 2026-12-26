@@ -1,0 +1,56 @@
+'use strict';
+/* What he does in his world, for Mum and Dad's page: how long, where, with whom, what he picked and which questions he knew.
+ * Everything is kept as counts and short notes. Words that he types himself are never kept, only a one-line summary and a feeling (game-friend function).
+ * One sitting (= one open page on one day) is one row on the server; it is sent again as a whole, so nothing is counted twice. */
+(function (J) {
+  const T = J.Trail = {}, R = Math.random, now = () => Math.round(Date.now() / 1000), day = () => new Date(Date.now() + 288e5).toISOString().slice(0, 10), mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+  const fresh = () => ({ v: 1, sec: 0, act: {}, at: {}, n: {}, call: {}, two: 0, tl: [], ev: [] });
+  let A = {}, D = fresh(), run = '', on = day(), dirty = false, cur = null, win = {}, wn = 0, built = 0, asked = 0;
+  const newRun = () => { run = 'r' + now().toString(36) + R().toString(36).slice(2, 8); }; newRun();
+  T.on = a => { A = a; }; T.data = () => D;
+  const add = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; dirty = true; };
+  T.n = k => { add(D.n, k); if (k === 'put' || k === 'dig') built = Date.now(); };
+  /** Somebody called him; whether he came shows in the talks. */
+  T.call = who => add(D.call, who);
+  const ev = o => { D.ev.push(o); if (D.ev.length > 220) D.ev.splice(0, D.ev.length - 220); dirty = true; };
+  /* ---------- what he is doing, second by second ---------- */
+  function kind(G) {
+    if (G.sky) return 'dragon'; if (G.train) return G.train.bus ? 'bus' : 'train'; if (G.spin) return 'wheel'; if (G.toy) return 'play'; if (G.foe) return 'fight'; if (J.Mates && J.Mates.riding && J.Mates.riding()) return 'ridechloe'; if (G.ride) return G.ride; if (G.fish) return 'fish';
+    if (G.bag) return 'bag'; if (Date.now() - built < 15000) return 'build'; if (J.Saff && J.Saff.active && J.Saff.active() && G.ents.some(e => e.kind === 'saff' && !e.gone)) return 'saff'; return Math.hypot(G.p.vx, G.p.vz) > .6 ? 'walk' : 'stand';
+  }
+  function flush() { const l = Object.entries(win).sort((a, b) => b[1] - a[1])[0]; if (l) { const z = D.tl[D.tl.length - 1], t = now(); if (z && z[1] === l[0] && t - z[0] - z[2] < 75) z[2] = t - z[0]; else D.tl.push([t - wn, l[0], wn]); if (D.tl.length > 300) D.tl.shift(); } win = {}; wn = 0; }
+  function second() {
+    if (day() !== on) { close(); on = day(); D = fresh(); newRun(); win = {}; wn = 0; } const G = A.G && A.G(); if (!G || document.hidden) return; const veil = !document.querySelector('#veil').hidden;
+    if (cur) { if (veil) { cur.s++; cur.seen = Date.now(); } else if (Date.now() - cur.seen > 20000) close(); }
+    if (veil && !cur || G.state !== 'play' && !veil) return; const k = veil ? 'talk' : kind(G); D.sec++; add(D.act, k); win[k] = (win[k] || 0) + 1; if (++wn >= 30) flush(); if (G.duo && G.duo.peer) D.two++; if (!veil && G.place && G.place.name && Math.hypot(G.place.x - G.p.x, G.place.z - G.p.z) < (G.place.r || 20) + 4) add(D.at, G.place.name);
+  }
+  setInterval(second, 1000);
+  /* ---------- talks, questions and choices: read from the panels, so that new people are noted too ---------- */
+  const DO = [[/^Natalie asks/, 'Natalie'], [/^You taught Natalie/, 'Natalie'], [/^You protected Natalie/, 'Natalie'], [/^Praying together/, 'Sapphire'], [/^Lunch with your friends/, 'Church friends'], [/^Mighty Burger|^(Rice|Drinks|Market) stall|^Bakery|^Minimart|^Bookshop/, ''], [/^Bible$/, ''], [/^Listen and find|^Match the words|^Spell/, 'words'], [/needs help$|^Thank you! –/, 'job'], [/^Your own dragon/, '']], ALIAS = { Sapph: 'Sapphire' };
+  const people = () => new Set([...Object.values(J.PEOPLE || {}).map(p => p.name), 'Natalie', 'Chloe', 'Teacher Yiling', 'Goh Sheen', 'Joy', 'Anson', 'Church friend', 'Sapphire', 'Sapph']);
+  let names = null; const who = p => { const h = p.querySelector('h2'), t = h ? h.textContent.trim() : ''; if (p.classList.contains('saff')) return ['Sapphire', /^Sapph/.test(t) ? '' : t]; const d = DO.find(r => r[0].test(t)); if (d) return [d[1] === 'job' ? t.replace(/ needs help$|^Thank you! – /, '') : d[1] === 'words' ? 'Word game' : d[1] || t, d[1] ? t : '']; names = names || people(); return names.has(t) ? [ALIAS[t] || t, ''] : null; };
+  function close() { const c = cur; cur = null; if (!c) return; delete c.seen; delete c.miss; if (!c.a && !c.q && c.x && !c.c.length) c.skip = 1; delete c.x; if (!c.c.length) delete c.c; if (!c.t) delete c.t; ev(c); }
+  function open(w, t) { const quiz = x => /^Natalie asks|^You taught/.test(x || ''); if (cur && cur.w === w && (cur.t === t || (!t || !cur.t) && (w !== 'Natalie' || quiz(t) === quiz(cur.t) || !cur.a && !cur.q))) { if (t) cur.t = t; cur.seen = Date.now(); return; } close(); cur = { at: now(), w, t, s: 0, a: 0, q: 0, r: 0, c: [], x: 0, miss: false, seen: Date.now() }; dirty = true; }
+  T.panel = p => { setTimeout(() => { if (!p.isConnected) return; const l = who(p); if (l) open(l[0], l[1]); if (p.querySelector('.log') && !p.querySelector('.seenby')) { const n = mk('p', 'seenby', 'Mum and Dad can see a short summary of this talk, not your exact words.'); p.querySelector('.log').after(n); } }, 0); };
+  const LEAVE = /^(Later|Skip|Bye|In five minutes|Another day|Stop$|I will think)/;
+  addEventListener('DOMContentLoaded', () => { const P = document.querySelector('#panel'); if (P) P.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !cur) return; const t = b.textContent.trim().slice(0, 60), c = cur; if (b.closest('.chips')) { c.c.push(t); if (c.c.length > 8) c.c.shift(); dirty = true; return; }
+    const f = b.closest('.four4, .four'); if (!f) { if (b.closest('.acts') && LEAVE.test(t)) c.x++; return; } const was = b.matches('.yes, .ok'); if (/^Lunch/.test(c.t || '')) { if (!c.c.length) c.c.push(t); return; }
+    setTimeout(() => { if (was) return; if (b.matches('.yes, .ok')) { c.q++; if (!c.miss) c.r++; c.miss = false; dirty = true; } else if (b.disabled) c.miss = true; }, 0);
+  }, true); });
+  /** The friend's answer brings a feeling and a one-line summary of the talk. */
+  if (window.KX && KX.gameFriend) { const ask = KX.gameFriend; KX.gameFriend = async (i, o) => { if (i && i.topic && cur && cur.t !== i.topic) { if (cur.a) { const w = cur.w; close(); open(w, i.topic); } else cur.t = i.topic; } const c = cur; if (c) { c.a++; dirty = true; } const r = await ask.call(KX, i, o); if (c && r) { if (r.mood) c.m = r.mood; if (r.gist) c.g = String(r.gist).slice(0, 90); if (r.care) c.care = 1; dirty = true; } return r; }; }
+  /* ---------- saving ---------- */
+  T.send = async () => { if (!dirty || D.sec < 20 || !KX.gameTrail) return; dirty = false; const o = JSON.parse(JSON.stringify(D)); if (cur) { const c = Object.assign({}, cur); delete c.seen; delete c.miss; delete c.x; o.ev.push(c); } try { await KX.gameTrail(run, o); } catch (e) { dirty = true; } };
+  setInterval(() => T.send(), 45000); document.addEventListener('visibilitychange', () => { if (document.hidden) T.send(); }); T.end = () => { close(); flush(); return T.send(); };
+  /* ---------- before he leaves: two taps, what was best and how he feels ---------- */
+  const NICE = { build: 'Building', walk: 'Exploring', bike: 'Riding my bike', ridechloe: 'Riding with Chloe', skates: 'Skating', dragon: 'Flying my dragon', train: 'The train', bus: 'The bus', play: 'The playground', wheel: 'The big wheel', fish: 'Fishing', fight: 'Being brave', kayak: 'The kayak' },
+    FEEL = [['happy', '😄', 'Happy'], ['calm', '🙂', 'Calm'], ['proud', '💪', 'Proud'], ['tired', '😴', 'Tired'], ['worried', '😟', 'Worried'], ['sad', '😢', 'Sad'], ['angry', '😠', 'Angry']];
+  T.bye = then => {
+    const K = KX.key('bp-bye'), o = KX.ls.get(K, {}) || {}, n = o.day === day() ? o.n : 0; if (D.sec < 300 || n >= 3 || Date.now() - asked < 12e5) { T.end(); return then(); } asked = Date.now(); close();
+    const did = Object.entries(D.act).filter(([k]) => NICE[k]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => NICE[k]), met = {}; D.ev.forEach(e => { if (e.w && (e.a || e.q)) met[e.w] = (met[e.w] || 0) + e.s; }); const ppl = Object.entries(met).filter(([w]) => w !== 'Word game').sort((a, b) => b[1] - a[1]).slice(0, 3).map(([w]) => `Talking with ${w}`), list = [...new Set([...did, ...ppl, 'Something else'])];
+    let best = ''; const go = f => { ev({ at: now(), w: 'bye', best, feel: f || '' }); KX.ls.set(K, { day: day(), n: n + 1 }); T.end(); then(); }, p = A.panel('<h2>Before you go</h2><p class="say">What did you like best today?</p><div class="chips byes"></div><p class="seenby">Mum and Dad can see your two answers.</p>', [['Skip', '', () => go('')]], () => go('')), box = p.querySelector('.byes'), say = p.querySelector('.say'); p.classList.add('wide', 'chat7');
+    const feel = () => { say.textContent = 'And how do you feel now?'; box.textContent = ''; FEEL.forEach(([k, i, t]) => { const b = mk('button', '', `${i} ${t}`); b.type = 'button'; b.onclick = () => { if (!['worried', 'sad', 'angry'].includes(k)) return go(k); say.textContent = 'Thank you for telling me. It gets lighter when you share it. Tell Mum or Dad about it today, just one sentence is enough.'; box.textContent = ''; const a = p.querySelector('.acts'); a.textContent = ''; const c = mk('button', 'b gold', 'Okay'); c.onclick = () => go(k); a.append(c); c.focus(); }; box.append(b); }); };
+    list.forEach(t => { const b = mk('button', '', t); b.type = 'button'; b.onclick = () => { best = t; feel(); }; box.append(b); });
+  };
+})(window.JM);

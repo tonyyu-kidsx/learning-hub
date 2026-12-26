@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.164249",
-    "released": "2026-12-26T16:42:49+08:00",
-    "notes": "爸爸讲故事: the question voice stops before the first answer"
+    "version": "20261226.170155",
+    "released": "2026-12-26T17:01:55+08:00",
+    "notes": "Minecraft daily trail for the parent page, Anson, shorter SSP day, natural voice for story questions"
   }
 }

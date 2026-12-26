@@ -27,7 +27,7 @@
     G.palT = 45 + R() * 35; pal.say(G, pal.line(G), 9, true); };
   /** Her words over her head; answer = he may answer (Enter, or a tap on them). */
   pal.say = (G, t, secs, answer, fn, word) => {
-    const e = G.ents.find(q => q.kind === 'natalie'); if (!e) return; pal.last = t; pal.open = !!answer; pal.fn = fn || null; if (!el) { el = document.createElement('div'); el.id = 'pal'; el.setAttribute('role', 'status'); el.onclick = () => { if (pal.open) pal.answer(); }; document.querySelector('#game').append(el); } el.replaceChildren(Object.assign(document.createElement('b'), { textContent: 'Natalie' }), document.createTextNode(t)); if (answer) el.append(Object.assign(document.createElement('small'), { textContent: `${B.touch() ? 'Tap here' : 'Press Enter'} to ${word || 'answer'}` })); el.hidden = false; shown = secs; place(G, e); if (B.read()) B.say(t);
+    const e = G.ents.find(q => q.kind === 'natalie'); if (!e) return; pal.last = t; if (answer && J.Trail) J.Trail.call('Natalie'); pal.open = !!answer; pal.fn = fn || null; if (!el) { el = document.createElement('div'); el.id = 'pal'; el.setAttribute('role', 'status'); el.onclick = () => { if (pal.open) pal.answer(); }; document.querySelector('#game').append(el); } el.replaceChildren(Object.assign(document.createElement('b'), { textContent: 'Natalie' }), document.createTextNode(t)); if (answer) el.append(Object.assign(document.createElement('small'), { textContent: `${B.touch() ? 'Tap here' : 'Press Enter'} to ${word || 'answer'}` })); el.hidden = false; shown = secs; place(G, e); if (B.read()) B.say(t);
   };
   /** Keep the words over her head, or at the side she stands on when she is out of sight. */
   function place(G, e) {

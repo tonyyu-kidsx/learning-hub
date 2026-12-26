@@ -860,6 +860,8 @@
     quizReviewSave: async (app, lesson, data) => { const s = KX.session(); return s ? call('quiz_review_save', { p_token: s.token, p_app: app, p_lesson: lesson, p_data: data }) : false; },
     quizReview: async (app, lesson) => { const s = KX.session(); return s ? call('quiz_review_get', { p_token: s.token, p_app: app, p_lesson: lesson }) : null; },
     // a quiz still being answered, so it opens the same on every computer and app (table quiz_progress)
+    /** One sitting in the block world (apps/blockplanet/trail.js); the whole sitting is sent again each time. */
+    gameTrail: async (run, data) => { const s = KX.session(); return s && LIVE ? call('game_trail_put', { p_token: s.token, p_app: 'blockplanet', p_run: run, p_data: data }) : false; },
     quizProgressSave: async (app, lesson, data) => { const s = KX.session(); return s ? call('quiz_progress_save', { p_token: s.token, p_app: app, p_lesson: lesson, p_data: data }) : false; },
     /** Beat Leap: playing time bought with points, 1 point = 1 minute. get / buy(minutes, key: the same key is never charged twice) / use(seconds) → { secs, total } */
     /** Every game, every few seconds (common/gamelock.js): is it locked by a parent? on = a round is running now. */
@@ -1149,6 +1151,8 @@
     libraryWeek: async done => { const s = KX.session(); if (!s || s.kid.username !== 'jacobgao') return null; const w = done ? await call('library_done', { p_token: s.token, p_book: done.book, p_chapter: done.n, p_day: done.day, p_title: done.title }) : await call('library_week', { p_token: s.token }); if (w) ls.set('kx-libweek', w); return w; },
     libraryPlan: w => { const t = dayKey(), i = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(new Date(t + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short' })); if (!w || t < w.from || t > w.to) return null; const due = !w.counts ? 0 : i >= 5 ? 3 : i >= 3 ? 2 : i >= 1 ? 1 : 0; return { left: Math.max(0, w.need - w.have), due, behind: w.have < due, last: i === 6 }; },
     parentReading: () => pcall('parent_reading', {}),
+    /** Jacob's and Joshua's block worlds, day by day: { username: { play, runs, words, saff } }. */
+    parentTrail: () => pcall('parent_trail', {}),
     readingPack: async (app, lesson) => { const s = KX.session(); return s && LIVE ? call('reading_pack', { p_token: s.token, p_app: app, p_lesson: lesson }) : null; },
     /** Short messages from Mum & Dad to one child: they pop up in the child's app and as a Mac notification. */
     parentNotes: (username, text, key) => pcall('parent_notes', { p_username: username || null, p_text: text || null, p_key: key || null }),
