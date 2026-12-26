@@ -209,6 +209,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .exl h3{margin:14px 0 4px}.exr{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.exd{font-weight:700}.exd small{display:block;color:var(--red);font-weight:700}
 .exc{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.exr select,.exr input,.exadd select,.exadd input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:600 15px Inter,sans-serif;background:#fff;color:var(--ink)}
 .extag{border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px}.extag.ok{background:#e0f3e6;color:#1f6837}.extag.no{background:#fbe6e6;color:#a32626}
+.exf{grid-column:1/-1;font-size:13.5px;font-weight:600;color:#9a4b00}.exf.ok{color:#1f6837}
 @media (max-width:640px){.exr{grid-template-columns:minmax(0,1fr) auto}.exd{grid-column:1/-1}.exd small{display:inline;margin-left:8px}.exc{grid-column:1/-1}.tabs{overflow-x:auto}.tabs button{flex:none;white-space:nowrap}}
 /* parent login: same wall of books and plain form as the children's page */
 .auth{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);place-items:stretch!important;padding:0!important;background:#fff url(../icons/login-shelf.svg) left center/52.4% 100% no-repeat!important}.auth[hidden]{display:none!important}
@@ -292,10 +293,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.111534"></script>
-<script src="../common/api.js?v=20261226.111534"></script>
-<script src="../common/tx.js?v=20261226.111534"></script>
-<script src="../common/speed.js?v=20261226.111534"></script>
+<script src="../common/config.js?v=20261226.113728"></script>
+<script src="../common/api.js?v=20261226.113728"></script>
+<script src="../common/tx.js?v=20261226.113728"></script>
+<script src="../common/speed.js?v=20261226.113728"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -426,7 +427,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (r.app === 'kmgeo') { const d = r.detail || {}; return [d.summary, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : '')].filter(Boolean).join(' · '); }
     if (r.app === 'jlibrary') return (r.detail && r.detail.summary) || '';
     if (r.app === 'babastory') { const d = r.detail || {}; return [d.summary, d.step === 'quiz' && d.tries > 1 ? `${d.tries} tries` : ''].filter(Boolean).join(' · '); }
-    if (r.app === 'kmexam') { const d = r.detail || {}; return [KX.EXAM_SUBJECTS[d.subject], d.summary, d.minutes ? `${d.minutes} min` : '', d.retake ? 'retake' : ''].filter(Boolean).join(' · '); }
+    if (r.app === 'kmexam') { const d = r.detail || {}; return [KX.EXAM_SUBJECTS[d.subject], d.summary, d.minutes ? `${d.minutes} min` : '', d.retake ? 'retake' : '', d.fix ? `retry list ${d.fix.ok} of ${d.fix.n} right` : ''].filter(Boolean).join(' · '); }
     if (r.app === 'chess') { const x = r.detail || {}; if (x.step === 'checkin') return '每日打卡奖励'; if (x.step === 'streak') return `连续 ${x.n} 天奖励`; return `${x.grade ? `等级 ${(+x.grade).toFixed(1)} · ` : ''}${x.title || ''}${x.result ? `：${{ won: '赢', draw: '和棋', lost: '输' }[x.result]}${x.moves ? `，${x.moves} 步` : ''}` : r.total ? ` · ${r.correct}/${r.total}` : ''}`; }
     if (r.app === 'gridteen' || r.app === 'dropkid' || r.app === 'beatleap') return (r.detail && r.detail.summary) || '';
     if (r.app === 'bible' || r.app === 'jbible') {
@@ -1034,19 +1035,21 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   function renderExams() {
     const box = $('#exams'), kid = shown().find(k => (k.apps || []).includes('kmexam')); box.replaceChildren(); if (!kid) return;
     const first = kid.display_name.split(' ')[0], c = mk('article', 'kid'), list = mk('div', 'exl'), msg = mk('div', 'saved'); msg.setAttribute('role', 'status');
-    c.append(mk('h2', '', `${first}'s exam papers`), mk('p', 'note', `One paper every Tuesday and Friday, with the subjects in turn. ${first} can do a paper up to a week early. Only the day a paper is due can lose points (−3). Change the subject or the day of any paper below; it saves at once.`));
+    c.append(mk('h2', '', `${first}'s exam papers`), mk('p', 'note', `One paper every Tuesday and Friday, with the subjects in turn. ${first} can do a paper up to a week early. Only the day a paper is due can lose points (−3). When ${first} makes mistakes, the paper counts and gives points only after the retry list (2 new questions of the same type for each mistake, 3 rounds at most) is finished. The retry list gives 1 more point for every 4 right answers, 3 at most, and never more than 15 together with the paper. Change the subject or the day of any paper below; it saves at once.`));
     const say = (t, bad) => { msg.textContent = t; msg.className = 'saved' + (bad ? ' err' : ''); };
     const run = async (p, ok) => { say('Saving…'); list.inert = true; try { draw(await p); say(ok); load(); } catch (e) { console.error(e); say(/closed/.test(String(e)) ? 'Not changed: this paper is already done.' : 'Not saved — check the connection.', true); try { draw(await KX.parentExamPlan(kid.username)); } catch (e2) { /* offline */ } } list.inert = false; };
     function draw(rows) {
       list.replaceChildren(); const t = KX.dayKey(), next = rows.filter(x => x.due >= t), past = rows.filter(x => x.due < t).reverse();
       const line = x => { const r = mk('div', 'exr'), nm = EXS.find(s => s[0] === x.subject)[1], no = `Paper ${+x.paper.slice(-2)}`, d = mk('div', 'exd', pretty(x.due)); if (x.due === t) d.appendChild(mk('small', '', 'due today')); r.appendChild(d);
-        if (x.done || x.due < t) { r.append(mk('div', 'exn', `${nm} · ${no}`), mk('span', 'extag ' + (x.done ? 'ok' : 'no'), x.done ? `✓ ${Math.round(x.score)}% · +${x.points}` : 'Missed')); return r; }
+        const f = x.fix, ft = f && (f.done ? `✍️ Retry list done: ${f.ok} of ${f.n} right${f.round > 1 ? ` in ${f.round} rounds` : ''}` : `✍️ Paper handed in${f.score != null ? ` (${f.score}%)` : ''}. Retry list not finished: ${f.checked} of ${f.n} questions done`), fx = () => { if (ft) r.append(mk('small', 'exf' + (f.done ? ' ok' : ''), ft)); };
+        const wait = f && !f.done && f.score != null && !x.done && x.due >= t;      // handed in: the subject and the day stay
+        if (x.done || x.due < t || wait) { r.append(mk('div', 'exn', `${nm} · ${no}`), mk('span', 'extag ' + (x.done ? 'ok' : 'no'), wait ? 'Not finished' : x.done ? `✓ ${Math.round(x.score)}% · +${x.points}` : 'Missed')); fx(); return r; }
         const s = exSelect(x.subject, `Subject of the paper on ${pretty(x.due)}`), i = exDate(x.due, `Day of the ${nm} paper`), a = mk('div', 'exc');
         s.onchange = () => run(KX.parentExamSet(kid.username, x.id, x.due, s.value), `Saved ✓ ${pretty(x.due)}: ${EXS.find(q => q[0] === s.value)[1]}.`);
         i.onchange = () => { if (!i.value || i.value < t || i.value > exLast()) { i.value = x.due; say('Choose today or a later day.', true); return; } run(KX.parentExamSet(kid.username, x.id, i.value, x.subject), `Saved ✓ The ${nm} paper is now due ${pretty(i.value)}.`); };
         a.append(s, i, mk('span', 'note', `${no}${x.added ? ' · added by you' : ''}`));
         if (x.added) { const b = mk('button', 'btn', 'Remove'); b.type = 'button'; b.onclick = () => run(KX.parentExamRemove(kid.username, x.id), 'Removed ✓'); a.appendChild(b); }
-        r.appendChild(a); return r; };
+        r.appendChild(a); fx(); return r; };
       list.append(mk('h3', '', 'Coming up'), ...next.map(line)); if (!next.length) list.appendChild(mk('div', 'empty', 'No papers planned.'));
       if (past.length) list.append(mk('h3', '', 'Last 30 days'), ...past.map(line));
     }
@@ -1143,7 +1146,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.111534';
+  const PAGE_VER = '20261226.113728';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

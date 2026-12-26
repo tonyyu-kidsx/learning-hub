@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.111534",
-    "released": "2026-12-26T11:15:34+08:00",
-    "notes": "Games: after falling below 30 points, Jacob and Joshua need 25 new points before the next unlock"
+    "version": "20261226.113728",
+    "released": "2026-12-26T11:37:28+08:00",
+    "notes": "Exam papers: the retry list must be finished before the paper counts, and it gives points too"
   }
 }

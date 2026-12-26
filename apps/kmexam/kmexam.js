@@ -3,6 +3,8 @@
  * The plan says which paper is due (every Tuesday and Friday, subjects in turn; may be done early) → answer every question (one at a time, can go back) → hand in → score + review of mistakes.
  * A paper scored 92% or more is "mastered": it is locked and needs the parent PIN to be done again.
  * Points: round(score ÷ 10 × 1.5) (0–15; raised by 50% on 24 Dec 2026), once per paper per day, added to the day's total like every other app.
+ * With mistakes, the points wait until the retry list is finished (26 Dec 2026), and no other paper can be opened before that.
+ * The retry list gives 1 point for every 4 right answers, 3 at most, never more than 15 together with the paper.
  * Papers: papers/index.js sets window.EXAM_INDEX; papers/<id>.js call EXAM_PAPER({...}). */
 (function () {
   const APP = 'kmexam', PASS = 92, PIN = '2356';
@@ -75,9 +77,10 @@
       r.innerHTML = `<div class="d"><b>${nice(x.due)}</b><small>${x.due === today() ? 'due today' : old ? '' : 'coming up'}</small></div>
         <div class="t"><b lang="${x.subject === 'hcl' ? 'zh-CN' : 'en'}"><span class="em">${S.emoji}</span>${esc(S.name)}${S.zh ? ' ' + S.zh : ''}: ${esc(p.title)}</b><small>${esc((p.topics || []).join(' · '))}${p.count ? ` · ${p.count} questions` : ''}</small></div><div class="a"></div>`;
       const a = r.querySelector('.a');
-      if (x.done) a.insertAdjacentHTML('beforeend', `<span class="tag ok">✓ ${Math.round(x.score)}% · +${x.points}</span>`); else if (old) a.insertAdjacentHTML('beforeend', '<span class="tag no">Missed</span>');
+      if (!x.done && f) a.appendChild(btnEl(`✍️ Finish the retry list (${f} left)`, '', () => openFix(x.paper)));
+      else if (x.done) a.insertAdjacentHTML('beforeend', `<span class="tag ok">✓ ${Math.round(x.score)}% · +${x.points}</span>`); else if (old) a.insertAdjacentHTML('beforeend', '<span class="tag no">Missed</span>');
       else { if (x.score != null) a.insertAdjacentHTML('beforeend', `<span class="tag no">${Math.round(x.score)}%, try again</span>`); a.appendChild(btnEl(dr ? `Continue (${answered(dr)} answered)` : 'Start ▶', x === first ? '' : 'ghost', () => open(x.paper, mastered(x.paper)))); }
-      if (x.done && f) a.appendChild(btnEl('✍️ Retry list', 'ghost small', () => openFix(x.paper)));
+      if (x.done && f) a.appendChild(btnEl(`✍️ Retry list (${f} left)`, 'small', () => openFix(x.paper)));
       c.appendChild(r);
     });
   }
@@ -115,6 +118,8 @@
   /* ---------- doing a paper ---------- */
   let P = null, A = [], cur = 0, retake = false, t0 = 0;
   async function open(id, unlocked) {
+    const due = INDEX.find(p => fixLeft(p.id));      // the retry list of an earlier paper comes first
+    if (due) return modal(`<h3>✍️ First, your retry list</h3><p class="muted">You still have ${fixLeft(due.id)} question${fixLeft(due.id) > 1 ? 's' : ''} to do from “${esc(due.title)}”. Finish them, then you can start a new paper.</p>`, [['Start my retry list', () => { closeModal(); openFix(due.id); }], ['Not now', closeModal, 'ghost']]);
     let paper;
     try { paper = await load(id); } catch (e) { return modal('<h3>Can’t open this paper</h3><p class="muted">Check the internet and try again.</p>', [['OK', closeModal]]); }
     P = paper; retake = !!unlocked;
@@ -197,18 +202,16 @@
     if (before == null) { r.days[today()] = score; pts = ptsOf(score); }
     else if (row && ptsOf(before) < 4 && ptsOf(score) >= 4) { r.days[today()] = score; pts = ptsOf(score); }      // too low the first time today: a better second try still counts for the plan
     St.drafts[P.id] = { none: true, at: Date.now() }; save(); pushDraft();
-    if (pts || score >= PASS) {
-      KX.submit(APP, { once: `${P.id}:${today()}${before != null ? ':2' : ''}`, points: pts, correct: right, total: Q.length,
-        detail: { paperId: P.id, paper: P.title, subject: P.subject, score, best: r.best, minutes: mins, retake, plan: row ? row.id : undefined, summary: `${P.title}: ${score}%` } });
-      if (row && pts >= 4) { row.done = true; row.points = pts; row.score = score; KX.ls.set(PKEY, PLAN); }
-    }
+    const pay = pts || score >= PASS ? { once: `${P.id}:${today()}${before != null ? ':2' : ''}`, points: pts, correct: right, total: Q.length,
+      detail: { paperId: P.id, paper: P.title, subject: P.subject, score, best: r.best, minutes: mins, retake, plan: row ? row.id : undefined, summary: `${P.title}: ${score}%` } } : null;
+    if (pay && right === Q.length) payOut(pay);      // with mistakes, the points come after the retry list
     const win = score >= PASS;
     const S = SUBJECTS.find(s => s.id === P.subject);
     $('#resultCard').className = 'card resultcard' + (win ? ' win' : '');
     $('#resultCard').innerHTML = `<div class="big">${score}%</div><h2>${win ? '🏆 Mastered!' : score >= 75 ? '👍 Good work!' : '💪 Keep practising!'}</h2>
       <p>${right} out of ${Q.length} right · ${mins} min · ${esc(S.name)}: ${esc(P.title)}</p>
       <p class="muted">${win ? `Great job! This paper is now done.${was >= PASS ? '' : ' It is locked so you can move on to the next paper.'}` : `Score ${PASS}% or more to master this paper. Look at your mistakes below, then try again!`}</p>
-      <span class="pts">${pts ? `+${pts} ⭐ points` : 'Points for this paper were already earned today'}</span>`;
+      <span class="pts">${!pts ? 'Points for this paper were already earned today' : right === Q.length ? `+${pts} ⭐ points` : `${pts} ⭐ points are waiting for you`}</span>`;
     const wrong = Q.map((q, i) => [q, i]).filter(([q, i]) => A[i] !== q.answer);
     $('#reviewCard').innerHTML = wrong.length
       ? `<h2>Let’s fix ${wrong.length === 1 ? 'this mistake' : `these ${wrong.length} mistakes`}</h2>` + wrong.map(([q, i]) => `<div class="rev" lang="${P.subject === 'hcl' ? 'zh-CN' : 'en'}">
@@ -217,10 +220,10 @@
           <div class="ex">💡 ${esc(q.explain)}</div></div>`).join('')
       : '<h2>✨ No mistakes at all!</h2>';
     if (wrong.length) {      // 2 questions of the same type for every mistake
-      St.fix[P.id] = { paper: P.id, title: P.title, subject: P.subject, round: 0, list: [], hist: [], at: Date.now(),
+      St.fix[P.id] = { paper: P.id, title: P.title, subject: P.subject, round: 0, list: [], hist: [], at: Date.now(), n0: wrong.length, score, pay,
         from: wrong.map(([q]) => ({ q: q.q, options: q.options, answer: q.answer, explain: q.explain, section: q.section, passage: q.passage })) };
-      keepFix(P.id);
-      $('#reviewCard').insertAdjacentHTML('afterbegin', `<div class="fixsum">✍️ Your retry list: <b>${wrong.length * 2} new questions</b> — 2 of the same type for each mistake. You do not need every question right on the paper, but let’s practise the ones you missed!</div>`);
+      keepFix(P.id, true); const more = fixPts(St.fix[P.id], 99);
+      $('#reviewCard').insertAdjacentHTML('afterbegin', `<div class="fixsum">✍️ Your retry list: <b>${wrong.length * 2} new questions</b> — 2 of the same type for each mistake. ${pts ? `Finish them to get your <b>${pts} points</b>${more ? `, and up to ${more} more for right answers` : ''}.${row && row.due === today() ? ' This paper is due today, so do them today.' : ''}` : 'Finish them before your next paper.'}</div>`);
       $('#doneBtn').textContent = '✍️ Start my retry list'; $('#doneBtn').onclick = () => openFix(P.id);
     } else { $('#doneBtn').textContent = 'Back to papers'; $('#doneBtn').onclick = renderHome; }
     show('result');
@@ -231,11 +234,26 @@
   /* ---------- the retry list: for every mistake, 2 NEW questions of the same type; when all are checked, every
    * wrong one gives 2 more of its type, until all are right. Kept here and on the server (any computer / app). ---------- */
   St.fix = St.fix || {};
+  const ROUNDS = 3;      // after the third round the list is finished, even if something is still wrong
+  function payOut(pay) {
+    KX.submit(APP, pay); const row = PLAN.find(x => x.id === pay.detail.plan);
+    if (row && pay.points >= 4) { row.done = true; row.points = pay.points; row.score = pay.detail.score; KX.ls.set(PKEY, PLAN); }
+  }
+  /** Points for the retry list itself: 1 for every 4 right answers (rounded up), 3 at most, and paper + retry list never above 15, the points of a paper without mistakes. */
+  const fixPts = (f, ok) => Math.max(0, Math.min(3, Math.ceil(ok / 4), 15 - Math.round((f.score == null ? rec(f.paper).best : f.score) / 10 * 1.5)));
+  /** The retry list is finished: now the points of the paper are given, once, and the points of the list. */
+  function endFix(id) {
+    const f = St.fix[id]; if (f.done) return; f.done = true; const all = f.hist.concat([f.list]).flat(), pay = f.pay, ok = all.filter(x => x.res && x.res.ok).length, extra = fixPts(f, ok); f.pay = null; f.paid = pay ? pay.points : 0; f.extra = extra;
+    if (pay) { pay.detail.fix = { n: all.length, ok, rounds: f.round }; payOut(pay); } keepFix(id, true);
+    if (extra) KX.submit(APP, { once: `${id}:fix:${today()}`, points: extra, correct: ok, total: all.length, detail: { paperId: id, paper: f.title, subject: f.subject, retry: true, summary: `Retry list, ${f.title}: ${ok} of ${all.length} right` } });
+    try { KXVoice.speak('Well done! You finished your retry list!', { lang: 'en-US' }); } catch (e) { /* ignore */ }
+  }
   const fixLeft = id => { const f = St.fix[id]; if (!f || f.done) return 0; return f.list.length ? f.list.filter(x => !x.res).length || f.list.filter(x => !x.res.ok).length * 2 : f.from.length * 2; };
   let fixT = 0;
-  function keepFix(id) {
+  const sendFix = id => KX.quizProgressSave(APP, 'fix:' + id, St.fix[id]).catch(() => {});
+  function keepFix(id, now) {
     const f = St.fix[id]; if (!f) return; f.at = Date.now(); save();
-    clearTimeout(fixT); if (KX.quizProgressSave) fixT = setTimeout(() => KX.quizProgressSave(APP, 'fix:' + id, f).catch(() => {}), 1000);
+    clearTimeout(fixT); if (KX.quizProgressSave) { if (now) sendFix(id); else fixT = setTimeout(() => sendFix(id), 1000); }
   }
   const words = t => new Set((String(t).toLowerCase().match(/[a-z]+|[\u4e00-\u9fff]/g) || []));
   async function pool(subject) {     // offline: questions from this subject's other papers
@@ -252,7 +270,7 @@
         const r = await KX.ai('similar-questions', { subject: f.subject === 'hcl' ? 'Higher Chinese' : f.subject, level: ['maths', 'science'].includes(f.subject) ? 'Singapore Primary 3' : f.subject === 'english' ? 'Singapore Primary 2 to 3' : 'Singapore Primary 2',
           items: part.map(x => ({ question: x.q, options: x.options, answer: x.answer, explain: x.explain, section: x.section, passage: x.passage ? pas(x.passage) : '' })) }, { timeout: 90000 });
         ((r && r.items) || []).forEach((it, k) => { out[i + k] = ((it && it.questions) || []).filter(q => q && q.q && Array.isArray(q.options) && q.options.length === 4 && q.answer >= 0 && q.answer <= 3)
-          .slice(0, 2).map(q => ({ q: q.q, options: q.options, answer: q.answer, explain: q.explain || '', passage: part[k].passage, ai: true })); });
+          .slice(0, 2).map(q => ({ q: q.q, options: q.options.every((o, j) => new RegExp('^' + 'ABCD'[j] + '[.)、．]\\s*').test(o)) ? q.options.map(o => o.replace(/^[A-D][.)、．]\s*/, '')) : q.options, answer: q.answer, explain: q.explain || '', passage: part[k].passage, ai: true })); });
       } catch (e) { /* offline below */ }
     }
     if (out.some(x => x.length < 2)) {          // AI unavailable: the closest questions of the same section from other papers
@@ -295,7 +313,7 @@
     const f = St.fix[id], box = $('#fixList'), bar = $('#fixBar'); box.innerHTML = ''; bar.innerHTML = '';
     const zh = f.subject === 'hcl';
     $('#fixTitle').textContent = f.round === 1 ? 'My retry list' : `My retry list · round ${f.round}`;
-    $('#fixInfo').textContent = 'Answer a question, then press “Check ✓” to see at once if it is right. When all are checked, each wrong one gives you 2 more of the same type.';
+    $('#fixInfo').textContent = 'Answer a question, then press “Check ✓” to see at once if it is right. When all are checked, each wrong one gives you 2 more of the same type (3 rounds at most).' + (f.pay && f.pay.points ? ` Your ${f.pay.points} points come when you finish.` : '') + (f.done || !fixPts(f, 99) ? '' : ` Right answers here give points too, up to ${fixPts(f, 99)}${f.pay && f.pay.points ? ' more' : ''}.`);
     if (!f.list.length) { box.innerHTML = '<p class="muted">No retry questions could be made right now. Check the internet and try again.</p>'; bar.appendChild(btnEl('Try again', '', e => { e.target.disabled = true; e.target.textContent = '⏳ Trying…'; f.list = []; openFix(id); })); return; }
     f.list.forEach((x, i) => {
       const d = document.createElement('div'); d.className = 'fixq'; d.lang = zh ? 'zh-CN' : 'en';
@@ -320,10 +338,10 @@
     const left = f.list.filter(x => !x.res).length, wrong = f.list.filter(x => x.res && !x.res.ok);
     if (left) { bar.innerHTML = `<p class="muted">${f.list.length - left} of ${f.list.length} checked</p>`; return; }
     const s = document.createElement('div'); s.className = 'fixsum' + (wrong.length ? '' : ' ok');
-    if (!wrong.length) {
-      s.textContent = `✓ All ${f.list.length} right${f.round > 1 ? ` (round ${f.round})` : ''}! You fixed your mistakes on this paper.`;
+    if (!wrong.length || f.round >= ROUNDS) {
+      endFix(id); s.className = 'fixsum ok';
+      s.textContent = (wrong.length ? `✓ Finished! ${f.list.length - wrong.length} of ${f.list.length} right in round ${f.round}. Read the answers of the red ones again, and ask Dad or Mum if one is still hard.` : `✓ All ${f.list.length} right${f.round > 1 ? ` (round ${f.round})` : ''}! You fixed your mistakes on this paper.`) + (f.paid || f.extra ? ` ${[f.paid ? `+${f.paid} for the paper` : '', f.extra ? `+${f.extra} for the retry list` : ''].filter(Boolean).join(', ')} ⭐` : '');
       bar.append(s, btnEl('Back to papers', 'big', renderHome));
-      if (!f.done) { f.done = true; keepFix(id); try { KXVoice.speak('Well done! You fixed all your mistakes!', { lang: 'en-US' }); } catch (e) { /* ignore */ } }
       return;
     }
     s.textContent = `${f.list.length - wrong.length} of ${f.list.length} right. Next: ${wrong.length * 2} new questions — 2 of the same type for each wrong one.`;
@@ -348,7 +366,7 @@
       let changed = false;
       ((o && o.results) || []).forEach(x => {
         const d = x.detail || {};
-        if (x.username !== HUB.kid.username || x.app !== APP || !d.paperId) return;
+        if (x.username !== HUB.kid.username || x.app !== APP || !d.paperId || d.retry) return;
         const r = rec(d.paperId);
         if ((d.score || 0) > r.best) { r.best = d.score; changed = true; }
         if (!r.days[x.day]) { r.days[x.day] = d.score || 0; changed = true; }
@@ -373,9 +391,9 @@
     if (changed) { save(); if (!$('#home').hidden) renderHome(); }
     if (mine) pushDraft();      // this computer has drafts the server does not
     for (const p of INDEX) {
-      if (St.fix[p.id] && St.fix[p.id].done) continue;
       const f = await KX.quizProgress(APP, 'fix:' + p.id).catch(() => null);
       if (f && f.from && (f.at || 0) > ((St.fix[p.id] && St.fix[p.id].at) || 0)) { St.fix[p.id] = f; save(); if (!$('#home').hidden) renderHome(); }
+      else if (St.fix[p.id] && St.fix[p.id].at > ((f && f.at) || 0)) sendFix(p.id);      // left too fast last time: the server gets it now
     }
   })();
 })();
