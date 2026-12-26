@@ -18,9 +18,9 @@
   let panelBack = null; const closePanel = () => { $('#veil').hidden = true; panelBack = null; };
   function panel(html, acts, back) { const p = $('#panel'); p.innerHTML = html; const a = mk('div', 'acts'); acts.forEach(([t, c, f]) => { const b = mk('button', 'b ' + c, t); b.onclick = () => { J.snd.play('click'); f(b); }; a.append(b); }); p.append(a); $('#veil').hidden = false; panelBack = back || null; const f = a.querySelector('button'); if (f && !touch) f.focus({ preventScroll: true }); if (J.Trail) J.Trail.panel(p); return p; }
   const note = (h, t, f) => { const go = f || closePanel, p = panel('<h2></h2><p></p>', [['OK', 'gold', go]], go); p.querySelector('h2').textContent = h; p.querySelector('p').textContent = t; };
-  /** Games are closed from 9:45 pm to 7:00 am (the server and gamelock.js keep this rule; here it is only explained). */
-  J.clock = () => Date.now(); const late = () => { const m = (Math.floor(J.clock() / 60000) + 480) % 1440; return !KXLock.extra && (m >= 1305 || m < 420); };
-  const tooLate = back => note('Too late to unlock today', 'Games are closed from 9:45 pm to 7:00 am, so that you can rest and sleep well. No points were used, and the play time you have left is kept.', back);
+  /** Games are closed from 9:52 pm to 7:00 am (the server and gamelock.js keep this rule; here it is only explained). */
+  J.clock = () => Date.now(); const late = () => { const m = (Math.floor(J.clock() / 60000) + 480) % 1440; return !KXLock.extra && (m >= 1312 || m < 420); };
+  const tooLate = back => note('Too late to unlock today', 'Games are closed from 9:52 pm to 7:00 am, so that you can rest and sleep well. No points were used, and the play time you have left is kept.', back);
   async function shop(then, title, back) {
     back = back || closePanel; panel('<h2>Unlock play time</h2><p>One moment…</p>', [['Close', '', back]], back); await loadTime(); if ($('#veil').hidden) return; if (then && left() >= 1) { closePanel(); then(); return; }
     if (late()) return tooLate(back);
