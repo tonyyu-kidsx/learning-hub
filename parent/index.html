@@ -291,10 +291,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.092500"></script>
-<script src="../common/api.js?v=20261226.092500"></script>
-<script src="../common/tx.js?v=20261226.092500"></script>
-<script src="../common/speed.js?v=20261226.092500"></script>
+<script src="../common/config.js?v=20261226.094508"></script>
+<script src="../common/api.js?v=20261226.094508"></script>
+<script src="../common/tx.js?v=20261226.094508"></script>
+<script src="../common/speed.js?v=20261226.094508"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -424,7 +424,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (r.app === 'jlibrary') return (r.detail && r.detail.summary) || '';
     if (r.app === 'babastory') { const d = r.detail || {}; return [d.summary, d.step === 'quiz' && d.tries > 1 ? `${d.tries} tries` : ''].filter(Boolean).join(' · '); }
     if (r.app === 'kmexam') { const d = r.detail || {}; return [KX.EXAM_SUBJECTS[d.subject], d.summary, d.minutes ? `${d.minutes} min` : '', d.retake ? 'retake' : ''].filter(Boolean).join(' · '); }
-    if (r.app === 'chess') { const x = r.detail || {}; return `${x.grade ? `等级 ${(+x.grade).toFixed(1)} · ` : ''}${x.title || ''}${x.result ? `：${{ won: '赢', draw: '和棋', lost: '输' }[x.result]}${x.moves ? `，${x.moves} 步` : ''}` : r.total ? ` · ${r.correct}/${r.total}` : ''}`; }
+    if (r.app === 'chess') { const x = r.detail || {}; if (x.step === 'checkin') return '每日打卡奖励'; if (x.step === 'streak') return `连续 ${x.n} 天奖励`; return `${x.grade ? `等级 ${(+x.grade).toFixed(1)} · ` : ''}${x.title || ''}${x.result ? `：${{ won: '赢', draw: '和棋', lost: '输' }[x.result]}${x.moves ? `，${x.moves} 步` : ''}` : r.total ? ` · ${r.correct}/${r.total}` : ''}`; }
     if (r.app === 'gridteen' || r.app === 'dropkid' || r.app === 'beatleap') return (r.detail && r.detail.summary) || '';
     if (r.app === 'bible' || r.app === 'jbible') {
       const d = r.detail || {};
@@ -578,6 +578,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (C.length > 1) { const W = 420, H = 130, l = 34, v = C.map(x => x.g), lo = Math.floor(Math.min(...v) - .3), hi = Math.ceil(Math.max(...v) + .3), t0 = Date.parse(a.day), t1 = Date.parse(z.day), x = d => l + 8 + (W - l - 44) * (Date.parse(d) - t0) / (t1 - t0), y = g => 18 + (H - 42) * (hi - g) / (hi - lo), f = mk('figure', 'er-c'), p = mk('div'); f.style.margin = '0'; f.append(mk('figcaption', '', `进步曲线 · ${df > 0 ? `比 ${dm((wk || a).day)} 高 ${df}` : df < 0 ? `比 ${dm((wk || a).day)} 低 ${-df}` : `和 ${dm((wk || a).day)} 一样`}`));
       p.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="象棋等级进步曲线">${[lo, hi].map(n => `<line x1="${l}" x2="${W}" y1="${y(n)}" y2="${y(n)}" stroke="#e2e8f0"/><text x="${l - 6}" y="${y(n) + 4}" text-anchor="end" font-size="11" fill="#5b6478">${n}</text>`).join('')}<path d="${C.map((c, k) => `${k ? 'L' : 'M'}${x(c.day)} ${y(c.g)}`).join('')}" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>${C.map(c => `<circle cx="${x(c.day)}" cy="${y(c.g)}" r="4" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>${dm(c.day)}：${c.g.toFixed(1)}</title></circle>`).join('')}<text x="${x(z.day) + 8}" y="${y(z.g) + 4}" font-size="12" font-weight="700" fill="#1f2937">${z.g.toFixed(1)}</text><text x="${x(a.day)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#5b6478">${dm(a.day)}</text><text x="${x(z.day)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#5b6478">${dm(z.day)}</text></svg>`; f.append(p); top.append(f); }
     const say = mk('div'); say.append(mk('p', '', `${CHR[i][1]}：${CHR[i][2]}。${nx ? `再高 ${(nx[0] - z.g).toFixed(1)} 就到“${nx[1]}”（${nx[0].toFixed(1)}）。` : ''}`), mk('p', 'er-t', `${dm(z.day)} 做了 ${z.steps}/3 项${z.n ? `，解题 ${z.ok}/${z.n} 第一次答对` : ''}${z.game ? `，对局${{ won: '赢了', draw: '和棋', lost: '输了' }[z.game] || ''}` : ''}。${kid.username === 'jacobgao' ? '半年目标 7.5。' : ''}`)); top.append(say); box.append(top);
+    { const q = R.chess_streak, nx = q && [[3, 5], [5, 8], [10, 15], [30, 30], [50, 50]].find(r => r[0] > q.n); if (q) box.append(mk('p', 'er-t', `🔥 连续 ${q.n} 天 · 今天${q.today ? '已打卡（+2 分）' : '还没有打卡'}${nx ? ` · 再 ${nx[0] - q.n} 天到连续 ${nx[0]} 天，奖励 ${nx[1]} 分` : ' · 已拿到全部连续奖励'} · 打卡和连续奖励共 ${q.sum} 分`)); }
     { const o = (readD || []).find(x => x.username !== kid.username && (x.chess || []).length), l = o && o.chess[o.chess.length - 1]; if (l) box.append(mk('p', 'er-t', `${o.username === 'jacobgao' ? '雅格' : '孔明'}现在是 ${l.g.toFixed(1)}。兄弟两人可以互相看到等级，也可以邀请对方下棋；水平差得多时，厉害的一方会少一个棋子。`)); }
     const D = mk('details', 'er-t'); D.append(mk('summary', '', '这个数字是什么意思？')); CHR.forEach(([g, n, x], k) => { const q = mk('p', '', `${k ? g.toFixed(1) + ' 起' : '3.5 以下'} · ${n}：${x}`); if (k === i) q.style.fontWeight = '700'; D.append(q); }); D.append(mk('p', '', '这是 app 按他的解题和对局估算的，不是官方等级分；大约乘以 200 就是常见的国际象棋分数。')); box.append(D); return box; }
   function readingBlock(kid) {
@@ -1134,7 +1135,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.092500';
+  const PAGE_VER = '20261226.094508';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
