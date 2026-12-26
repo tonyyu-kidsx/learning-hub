@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261226.081714';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261226.083437';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -63,6 +63,8 @@
   .kxring .yes{background:#22a559}.kxring .no{background:#e5484d}
   .kxring button:focus-visible{outline:3px solid #2f9bff;outline-offset:3px}
   .kxchat{all:initial;position:fixed;right:16px;top:70px;z-index:1300;width:min(360px,calc(100vw - 32px));display:flex;background:#fff;color:#1d2129;border:1px solid #d6dbe3;border-left:4px solid #0a6cff;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.2);font:14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif}
+  .kxnote{all:initial;position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:100000;pointer-events:none;box-sizing:border-box;width:max-content;max-width:min(560px,calc(100vw - 32px));padding:14px 22px 16px;background:#fff8e6;color:#2b2115;border:2px solid #2b2115;border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.35);text-align:center;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;animation:kxnote .22s ease-out}
+  .kxnote small{display:block;font-size:13px;font-weight:600;color:#8a4b12}.kxnote p{margin:4px 0 0;font-size:21px;line-height:1.4;font-weight:650;overflow-wrap:anywhere}.kxnote.out{opacity:0;transition:opacity .3s}@keyframes kxnote{from{opacity:0;transform:translate(-50%,-14px)}}@media(prefers-reduced-motion:reduce){.kxnote{animation:none}}
   .kxchat+.kxchat{top:160px}.kxchat+.kxchat+.kxchat{top:250px}
   .kxchat button{all:unset;cursor:pointer;box-sizing:border-box}.kxchat .go{flex:1;min-width:0;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.kxchat b{font-weight:650}.kxchat span{color:#475467;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
   .kxchat .x{padding:10px 12px;color:#667085}.kxchat button:focus-visible{outline:2px solid #0a6cff;outline-offset:-3px;border-radius:6px}
@@ -445,7 +447,7 @@
     paintPhone(); paintRule(KX.cachedStatus());
     if (lastProg && !KX.isHost()) paintSum(lastProg);
     if (s && !KX.isHost()) refreshPoints();
-    if (s) { vcWatch(); vcRingListen(); chatWatch(); }
+    if (s) { vcWatch(); vcRingListen(); chatWatch(); noteWatch(); }
   }
 
   /* ---------- Mummy's Video Call reminders (children): banner + sound 30, 15, 5 and 1 minutes before, and while it is open ---------- */
@@ -616,6 +618,20 @@
       if (!NAT() && document.visibilityState !== 'visible') try { if ('Notification' in window && Notification.permission === 'granted') { const w = new Notification(title, { body, tag: 'chat-' + thread, silent: true }); w.onclick = () => { window.focus(); w.close(); go(); }; } } catch (e) { /* not available */ }
     });
     if (tagged) { if (!NAT() || !(window.KX_NATIVE && window.KX_NATIVE.sounds)) tagChime(); } else if (!NAT()) chatDing();
+  }
+  /* ---------- Messages from Mum & Dad (parent page): a Mac notification, and a card on whatever page is open, for 3 seconds ---------- */
+  let noteT = 0, noteQ = [], noteOn = false;
+  function noteWatch() { const s = KX.session(); clearInterval(noteT); noteQ = []; if (!s || !['jacobgao', 'joshuagao'].includes(s.kid.username)) return; setTimeout(notePull, 1500); noteT = setInterval(notePull, 10000); }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && noteT) { notePull(); noteShow(); } });
+  async function notePull() {
+    const s = KX.session(); if (!s) return; const me = s.kid.username, get = k => +(localStorage.getItem(`kxnote:${k}:${me}`) || 0), put = (k, v) => localStorage.setItem(`kxnote:${k}:${me}`, String(v));
+    try { const l = await KX.kidNotes(); if (!KX.session() || KX.session().kid.username !== me) return;
+      l.forEach(n => { if (n.id > get('mac')) { put('mac', n.id); natNotify({ action: 'notify', id: 'note-' + n.id, title: '💌 Message from Mum & Dad', body: n.text, url: ROOT + 'index.html' }); } if (n.id > get('card') && !noteQ.some(q => q.id === n.id)) noteQ.push({ ...n, me }); }); noteShow(); } catch (e) { /* offline: next time */ }
+  }
+  function noteShow() {
+    if (noteOn || document.visibilityState !== 'visible') return; const n = noteQ.shift(), key = n && 'kxnote:card:' + n.me; if (!n) return; if (n.id <= +(localStorage.getItem(key) || 0)) return noteShow(); noteOn = true;
+    const c = mk('div', 'kxnote'); c.setAttribute('role', 'status'); c.append(mk('small', '', 'Message from Mum & Dad'), mk('p', '', n.text)); (document.fullscreenElement || document.body).append(c); setTimeout(() => { localStorage.setItem(key, String(n.id)); KX.kidNotes(n.id).catch(() => {}); }, 1500); if (!NAT()) chatDing();
+    setTimeout(() => c.classList.add('out'), 3000); setTimeout(() => { c.remove(); noteOn = false; noteShow(); }, 3300);
   }
   function natClear(id) { if (sessionStorage.getItem('kxclr:' + id) === '0') return; sessionStorage.setItem('kxclr:' + id, '0'); natPost({ action: 'clear', id }); }
   /** The sound for “somebody tagged me”: four quick rising notes, unlike the two-note message sound. */
