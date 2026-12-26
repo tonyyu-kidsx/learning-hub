@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.105841",
-    "released": "2026-12-26T10:58:41+08:00",
-    "notes": "Joshua: pinyin words in a real person's voice, and a button to talk to Natalie at any time in Joshua Minecraft"
+    "version": "20261226.110106",
+    "released": "2026-12-26T11:01:06+08:00",
+    "notes": "Joshua Minecraft: every third question from Natalie must be answered before the game goes on"
   }
 }

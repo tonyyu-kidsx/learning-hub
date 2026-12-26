@@ -264,3 +264,5 @@ body #cheer{border:4px solid var(--nail);box-shadow:inset 0 0 0 3px #8a6848;padd
 /* the chat button: under the small map, always there while he plays */
 #chatB{position:absolute;right:11px;top:228px;width:160px;min-height:44px;padding:6px 8px;border:3px solid #17110c;background:#8c3f63;box-shadow:inset 3px 3px 0 rgba(255,255,255,.22),inset -3px -3px 0 rgba(0,0,0,.3);color:#fff;font-family:inherit;font-size:18px;line-height:1.1;text-shadow:2px 2px 0 #17110c;cursor:pointer;z-index:2}#chatB[hidden]{display:none}#chatB:hover{background:#a54c76}#chatB:focus-visible{outline:3px solid var(--sun);outline-offset:2px}#game.clean #chatB,#game:has(#bag:not([hidden])) #chatB{display:none}#card{top:306px}
 @media(max-width:860px){#chatB{top:168px;width:104px;font-size:16px}#card{top:232px}}
+/* a wrong answer to a question that must be answered: a moment to think */
+.four4.think button:not(:disabled){opacity:.55;cursor:default}
