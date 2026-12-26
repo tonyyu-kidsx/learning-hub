@@ -196,7 +196,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 @media (max-width:640px){.prog{flex-direction:column;align-items:flex-start}.bar input{flex:1}.top{padding:10px 12px 0}.who{padding:12px 12px 0;grid-template-columns:1fr 1fr}.who button{padding:8px 10px;gap:8px}.who .av{width:32px;height:32px;font-size:14px}.who .sub,.who .pc{display:none}.status{display:none}main{padding:14px 12px 40px;gap:14px}.kid,.week{padding:16px}.big b{font-size:28px}.big{gap:12px}.res{grid-template-columns:64px minmax(0,1fr) auto}}
 .chips .lab{flex-basis:100%;background:none!important;padding:0!important;color:#475569!important;font-weight:700}
 /* the lock area: one short line for each game */
-#noteL{max-height:230px;overflow-y:auto}#note #noteM{height:auto;min-height:32px;padding:4px 0;margin:2px 0 -4px;background:none;border:0;color:#1d4ed8;font-weight:600;font-size:13.5px;cursor:pointer}#note{margin:0 0 10px;padding:9px 12px 10px;background:#fff;border:1px solid #dfe3ea;border-radius:12px}#note label{font-size:13.5px;color:#3b4454}#note label b{color:#1d2129}#note div{display:flex;gap:8px;margin-top:6px}#note input{flex:1;min-width:0;height:36px;padding:0 11px;border:1px solid #b9c1ce;border-radius:8px;font:inherit;font-size:16px;color:#1d2129;background:#fff}#note input:focus-visible,#note button:focus-visible{outline:2px solid #0a6cff;outline-offset:1px}#note button{height:36px;padding:0 18px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font:inherit;font-weight:600;cursor:pointer}#note button:disabled{opacity:.55}#note p{margin:5px 0 0;font-size:12.5px;color:#b42318}#note p:empty,#note ul:empty{display:none}#note ul{list-style:none;margin:7px 0 0;padding:0;display:grid;gap:3px}#note li{display:flex;gap:9px;font-size:13px;line-height:1.4}#note li span{flex:1;min-width:0;overflow-wrap:anywhere}#note li small{flex:none;font-size:12px;color:#5b6478}#note li small.ok{color:#137a4b}@media(max-width:560px){#note li{display:block}#note li small{display:block}}
+#noteL{max-height:230px;overflow-y:auto}#cheer{margin-top:9px;padding-top:8px;border-top:1px solid #e6e9ef;font-size:13px}#cheer b{font-weight:600;color:#1d2129}#cheer .plan{display:block;margin-top:5px;font-size:12px;line-height:1.45;color:#5b6478}#note #noteM{height:auto;min-height:32px;padding:4px 0;margin:2px 0 -4px;background:none;border:0;color:#1d4ed8;font-weight:600;font-size:13.5px;cursor:pointer}#note{margin:0 0 10px;padding:9px 12px 10px;background:#fff;border:1px solid #dfe3ea;border-radius:12px}#note label{font-size:13.5px;color:#3b4454}#note label b{color:#1d2129}#note div{display:flex;gap:8px;margin-top:6px}#note input{flex:1;min-width:0;height:36px;padding:0 11px;border:1px solid #b9c1ce;border-radius:8px;font:inherit;font-size:16px;color:#1d2129;background:#fff}#note input:focus-visible,#note button:focus-visible{outline:2px solid #0a6cff;outline-offset:1px}#note button{height:36px;padding:0 18px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font:inherit;font-weight:600;cursor:pointer}#note button:disabled{opacity:.55}#note p{margin:5px 0 0;font-size:12.5px;color:#b42318}#note p:empty,#note ul:empty{display:none}#note ul{list-style:none;margin:7px 0 0;padding:0;display:grid;gap:3px}#note li{display:flex;gap:9px;font-size:13px;line-height:1.4}#note li span{flex:1;min-width:0;overflow-wrap:anywhere}#note li small{flex:none;font-size:12px;color:#5b6478}#note li small.ok{color:#137a4b}@media(max-width:560px){#note li{display:block}#note li small{display:block}}
 #games article{padding:7px 12px!important;border-radius:12px;gap:0!important;row-gap:0!important}#games header{display:flex!important;align-items:center;gap:8px;margin:0!important;padding:0 0 4px!important;min-height:0!important}
 #games header>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:9px;row-gap:0}#games h2{margin:0!important;font-size:16px!important;line-height:1.3!important}#games .now,#games .sum{margin:0!important;padding:0!important;border:0!important;font-size:12.5px!important;line-height:1.35!important}#games .sum{color:#5b6478}
 #games .g{display:flex!important;align-items:center;gap:8px;margin:0!important;padding:3px 0!important;min-height:0!important}#games .g>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}#games .g b{font-size:13.5px!important;line-height:1.3}#games .g span{margin:0!important;font-size:12px!important;line-height:1.3!important}
@@ -278,7 +278,7 @@ main{padding:14px 20px 40px;gap:12px}
 </header>
 <main>
   <section class="gm" id="games" aria-label="Games now" hidden></section>
-  <form class="nt" id="note" hidden><label for="noteT">Send a message to <b></b></label><div><input id="noteT" maxlength="160" autocomplete="off" placeholder="Shows as a pop-up for 3 seconds and as a Mac notification"><button type="submit">Send</button></div><p id="noteS" role="status"></p><ul id="noteL"></ul><button type="button" id="noteM" aria-controls="noteL" hidden></button></form>
+  <form class="nt" id="note" hidden><label for="noteT">Send a message to <b></b></label><div><input id="noteT" maxlength="160" autocomplete="off" placeholder="Shows as a pop-up for 3 seconds and as a Mac notification"><button type="submit">Send</button></div><p id="noteS" role="status"></p><ul id="noteL"></ul><button type="button" id="noteM" aria-controls="noteL" hidden></button><section id="cheer" hidden></section></form>
   <div id="alerts" class="alerts" aria-live="polite"></div>
   <section class="kids" id="settings" hidden></section>
   <section class="pts-grid" id="points" hidden></section>
@@ -292,10 +292,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.101146"></script>
-<script src="../common/api.js?v=20261226.101146"></script>
-<script src="../common/tx.js?v=20261226.101146"></script>
-<script src="../common/speed.js?v=20261226.101146"></script>
+<script src="../common/config.js?v=20261226.102206"></script>
+<script src="../common/api.js?v=20261226.102206"></script>
+<script src="../common/tx.js?v=20261226.102206"></script>
+<script src="../common/speed.js?v=20261226.102206"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -535,6 +535,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const f = $('#note'), on = ['jacobgao', 'joshuagao'].includes(who) && (!KX.LIVE || KX.parentLoggedIn()); f.hidden = !on; if (!on) return; const i = $('#noteT'); if (noteWho !== who) { if (noteWho) noteDraft[noteWho] = i.value; i.value = noteDraft[who] || ''; noteWho = who; noteKey = ''; $('#noteS').textContent = ''; }
     f.querySelector('label b').textContent = who === 'jacobgao' ? 'Jacob 雅格' : 'Joshua 孔明'; const D = v => new Date(v).toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' }), d0 = KX.dayKey(), d1 = new Date(Date.parse(d0 + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10), t = v => `${D(v) >= d0 ? 'today' : D(v) === d1 ? 'yesterday' : ''} ${new Date(v).toLocaleTimeString('en-SG', { timeZone: 'Asia/Singapore', hour: 'numeric', minute: '2-digit' })}`.trim();   // only what was sent today and yesterday
     const N = ((notesD || {})[who] || []).filter(n => D(n.at) >= d1), all = !!noteAll[who], m = $('#noteM'); m.hidden = N.length < 3; m.textContent = all ? 'Show less' : `See all (${N.length})`; m.setAttribute('aria-expanded', all);
+    const A = (notesD || {})['auto:' + who], C = $('#cheer'); C.hidden = !A;   // the automatic lines, kept apart from the parents' own messages
+    if (A) { const P = notesD.plan || {}, h12 = v => v ? `${(+v.slice(0, 2) + 11) % 12 + 1}:${v.slice(3)} ${+v.slice(0, 2) < 12 ? 'am' : 'pm'}` : '', kind = { public: 'Public holiday', school: 'School holiday, training as usual', weekend: 'Weekend, after training', weekday: 'School day' }[P.typ] || '', ul = mk('ul'); A.forEach(n => { const l = mk('li'), late = Date.parse(n.exp) < Date.now(); l.append(mk('span', '', n.text), mk('small', n.seen || n.got ? 'ok' : '', n.seen ? `Shown ${t(n.seen)}` : n.got ? `Mac notification ${t(n.got)}` : late ? `Not delivered (${t(n.at)}), app closed or already started` : `Sent ${t(n.at)} · not shown yet`)); ul.append(l); });
+      C.replaceChildren(mk('b', '', 'Automatic encouragement today'), ul, mk('small', 'plan', `${A.length ? '' : 'None yet. '}${kind}${P.name && P.typ !== 'weekend' ? ` (${P.name})` : ''}${kind ? '. ' : ''}Reminders at ${h12(P.t1)} and ${h12(P.t2)}, only if he has not started learning. One line of praise after his first task.`)); }
     $('#noteL').replaceChildren(...(all ? N : N.slice(0, 2)).map(n => { const l = mk('li'); l.append(mk('span', '', n.text), mk('small', n.seen ? 'ok' : '', n.seen ? `Shown ${t(n.seen)}` : `Sent ${t(n.at)} · not shown yet`)); return l; }));
   }
   async function loadNotes() { if (KX.LIVE && !KX.parentLoggedIn()) { notesD = null; return paintNotes(); } try { notesD = await KX.parentNotes(); paintNotes(); } catch (e) { /* asked again soon */ } }
@@ -1140,7 +1143,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.101146';
+  const PAGE_VER = '20261226.102206';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
