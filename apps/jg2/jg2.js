@@ -72,7 +72,7 @@
   }
 
   /* ---------- dashboard ---------- */
-  let guard = null;
+  let guard = null, keepT = 0;
   if (window.KXNav) KXNav.guard = () => !guard || guard();
   /* ---------- today's set ---------- */
   const DAY0 = '2026-12-22', STEP_PTS = 4, NEED = 15, OPEN_SUBJ = ['sci', 'hum', 'nfs'];
@@ -104,16 +104,16 @@
     const need = KX.appNeed ? KX.appNeed(APP, d) : NEED;
     const ok = pts >= need, nDone = P.filter(x => stepDone(d, x.no)).length;
     root.innerHTML = `<header class="head"><div><h1>Jacob SSP S3-S4 Studies</h1><p class="muted">Secondary 3 and 4 G2 · 2027 SEAB syllabus</p></div></header>
-      <div class="cols"><section class="list"><header><h2>Today's set</h2><p class="muted small">Do the steps in order, about 40 minutes in all. Read a short part of the notes, then answer the questions. All right gives ${STEP_PTS} points. After a mistake you get a few new questions until all are right.</p></header><ol class="dsteps" id="dsteps"></ol></section>
+      <div class="cols"><section class="list"><header><h2>Today's set</h2><p class="muted small">Do the steps in order. Before each subject your coach teaches you only what today's questions need, also when you have not learned it at school. When you understand it, you do the questions and the retry questions of that subject, then go on to the next one. All right gives ${STEP_PTS} points. After a mistake you get a few new questions until all are right.</p></header><ol class="dsteps" id="dsteps"></ol></section>
       <aside class="card side"><h2>Progress today</h2><dl><dt>Points</dt><dd>${pts} / 40</dd><dt>Steps completed</dt><dd>${nDone} / 10</dd></dl>
         <div class="meter big"><i style="width:${pts / 40 * 100}%"></i><b style="left:${need / 40 * 100}%" title="${need} points"></b></div>
         <p class="notice${ok ? ' ok' : ''}">${ok ? `You have ${need} points or more. No deduction tonight.` : `Get at least ${need} points by 23:59. 20 to ${need - 1} points loses 15, under 20 loses 30.`}</p></aside></div>
       <div id="lib"></div>`;
     const ol = $('#dsteps');
     P.forEach(x => {
-      const S = SUBJ.find(s => s.key === x.subject), done = stepDone(d, x.no), next = x.no === nextNo, going = next && SS(d, x.no).read;
+      const S = SUBJ.find(s => s.key === x.subject), done = stepDone(d, x.no), next = x.no === nextNo, going = next && (SS(d, x.no).read || SS(d, x.no).learn), yr = (INDEX.find(t => t.id === x.topicId) || {}).year || '';
       const li = document.createElement('li'); li.className = 'dstep' + (done ? ' done' : next ? ' next' : '');
-      li.innerHTML = `<span class="no">${x.no}</span><span><b>${esc(x.topic)}</b><br><span class="muted small">${esc(S.name.split(' (')[0])} · Part ${x.part + 1} of 3${OPEN_SUBJ.includes(x.subject) ? ' · 1 written answer' : ''}</span></span>
+      li.innerHTML = `<span class="no">${x.no}</span><span><b>${esc(x.topic)}</b>${/4/.test(yr) ? `<span class="pill new">${yr === 'Sec 4' ? 'Sec 4 · new topic' : 'Sec 3–4'}</span>` : ''}<br><span class="muted small">${esc(S.name.split(' (')[0])} · Part ${x.part + 1} of 3${OPEN_SUBJ.includes(x.subject) ? ' · 1 written answer' : ''}</span></span>
         <span class="st">${done ? `Completed · +${STEP_PTS}` : going ? 'In progress' : 'Not started'}</span><span class="act"></span>`;
       if (done || next) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + (done ? ' ghost' : ''); b.textContent = done ? 'Review' : going ? 'Continue' : 'Start'; b.onclick = () => dstep(d, x); li.querySelector('.act').appendChild(b); }
       ol.appendChild(li);
@@ -177,6 +177,60 @@
     });
   }
 
+  /* ---------- the coach: teaches one idea, asks one check question, then asks him if he understands ----------
+   * C = { r: [{ L: lesson, ord, pick, ok }], ok: understood, hard: went on without being sure }. Kept with the step.
+   * o = { req: () => input for the server, okText, fallback: node shown when the coach cannot be reached, strict: "I understand" needs a right check answer, onOk } */
+  const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const bt = (x, c, fn) => { const b = mk('button', 'btn ' + (c || ''), x); b.type = 'button'; b.onclick = fn; return b; };
+  const lessonText = L => [L.intro, ...L.steps, L.example].join('\n');
+  const asking = new WeakMap();
+  /** One explanation from the server, added to C. Two calls at the same time share one request. */
+  function teach(C, o, said) {
+    if (!asking.has(C)) asking.set(C, (async () => {
+      const L = KX.studyCoach ? await KX.studyCoach({ ...o.req(), said: said || '', before: C.r.map(x => lessonText(x.L)).slice(-3), avoid: C.r.map(x => x.L.check.q).concat(o.req().avoid || []) }) : null;
+      if (L) { C.r.push({ L, ord: shuffle([0, 1, 2, 3]) }); o.keep(); } return !!L;
+    })().finally(() => asking.delete(C)));
+    return asking.get(C);
+  }
+  function coach(box, C, o) {
+    let fail = false;
+    const ok = hard => { C.ok = true; if (hard) C.hard = true; o.keep(); o.onOk(); };
+    const more = async said => { fail = false; const p = teach(C, o, said); draw(); fail = !(await p); if (box.isConnected || o.always) draw(); };
+    function draw() {
+      box.replaceChildren(); const now = C.r[C.r.length - 1], wait = asking.has(C);
+      C.r.forEach((x, n) => {
+        const last = x === now && !wait, w = mk(last ? 'div' : 'details', 'cl'); if (!last) w.appendChild(mk('summary', '', `Explanation ${n + 1}`));
+        w.appendChild(mk('p', 'ci', x.L.intro)); const ol = mk('ol', 'cs'); x.L.steps.forEach(s => ol.appendChild(mk('li', '', s.replace(/^\s*(step\s*)?\d+[.):]\s*/i, '')))); w.appendChild(ol);
+        if (x.L.example) { const e = mk('div', 'example'); e.append(mk('b', '', 'Worked example'), document.createTextNode(x.L.example)); w.appendChild(e); }
+        if (x.L.remember) { const e = mk('p', 'cr'); e.append(mk('b', '', 'Remember: '), x.L.remember); w.appendChild(e); }
+        if (last) w.appendChild(check(x)); box.appendChild(w);
+      });
+      if (wait) { const w = mk('p', 'cwait', C.r.length ? 'Your coach is finding another way to explain it…' : 'Your coach is getting the lesson ready…'); w.setAttribute('role', 'status'); box.appendChild(w); if (!C.r.length && o.fallback) box.appendChild(o.fallback()); return; }
+      if (fail || !now) {
+        box.appendChild(mk('p', 'cwait', 'Your coach cannot be reached right now. Try again in a moment.')); if (!now && o.fallback) box.appendChild(o.fallback());
+        const r = mk('div', 'row cf'); r.appendChild(bt('Try again', '', () => more(''))); if (fail && !C.ok) r.appendChild(bt(now ? 'I understand, go on' : 'I have read it and I understand', 'ghost', () => ok(true))); box.appendChild(r); return;
+      }
+      if (now.ok == null || C.ok) return;
+      const f = mk('div', 'cfeel'); f.appendChild(mk('h3', '', o.strict && !now.ok ? 'Not right yet. That is fine, let’s look at it again.' : 'Do you understand it now?'));
+      const t = mk('input'); t.type = 'text'; t.maxLength = 300; t.placeholder = 'What is not clear? (you can leave this empty)'; t.setAttribute('aria-label', 'What is not clear?');
+      const r = mk('div', 'row cf'), say = x => more(x + (t.value.trim() ? ` He writes: ${t.value.trim()}` : ''));
+      if (!o.strict || now.ok) r.appendChild(bt(o.okText, '', () => ok(false))); else r.appendChild(bt('I see my mistake. Ask me another one', '', () => say('He sees his mistake in the check question and wants a short explanation and one more check question.')));
+      r.append(bt('Not yet. Explain it another way', 'ghost', () => say('He does not fully understand yet. Explain it another way.')), bt('I am lost. Start from the basics', 'ghost', () => say('He is lost. Start from the very basics that come before this idea.')));
+      if (o.strict && !now.ok && C.r.length >= 4) r.appendChild(bt('Go on for now. I will ask the coach in the questions', 'ghost', () => ok(true)));
+      f.append(t, r); box.appendChild(f);
+    }
+    function check(x) {
+      const c = x.L.check, w = mk('div', 'cc'); w.append(mk('div', 'tag', 'Quick check'), mk('h3', '', c.q)); const os = mk('div', 'opts');
+      x.ord.forEach((j, n) => { const b = mk('button', 'opt' + (x.ok != null && j === c.answer ? ' good' : x.ok === false && j === x.pick ? ' badpick' : '')); b.type = 'button'; b.append(mk('span', 'k', 'ABCD'[n]), mk('span', '', c.options[j])); b.disabled = x.ok != null;
+        b.onclick = () => { x.pick = j; x.ok = j === c.answer; o.keep(); draw(); }; os.appendChild(b); });
+      w.appendChild(os); if (x.ok != null) { const e = mk('div', 'kxq-res ' + (x.ok ? 'ok' : 'bad'), (x.ok ? '✓ Right. ' : '✗ Not this one. ') + c.why); e.setAttribute('role', 'status'); w.appendChild(e); } return w;
+    }
+    if (!C.r.length && !C.ok) more(''); else if (asking.has(C)) { draw(); asking.get(C).then(g => { fail = !g; draw(); }); } else draw();
+  }
+  /** What the parent page shows: parts learned, explained again, help asked, still hard. */
+  const learnSum = st => { const L = Object.values(st.learn || {}), H = Object.values(st.help || {}), n = C => Math.max(0, C.r.length - 1);
+    return { parts: L.filter(C => C.ok).length, again: L.concat(H).reduce((t, C) => t + n(C), 0), help: H.filter(C => C.r.length).length, hard: L.some(C => C.hard || C.r.length > 2) ? (st.notes || []) : [] }; };
+
   /* ---------- a step of today's set: part of the notes, then questions ---------- */
   async function dstep(d, x) {
     guard = null; scrollTo(0, 0);
@@ -186,7 +240,12 @@
     const passage = cards.map(c => `${c.title}\n${c.body}${c.example ? '\nWorked example: ' + c.example : ''}`).join('\n\n');
     const level = `Secondary 3-4 G2 (Singapore, 2027 SEAB syllabus) ${S.name} lesson: ${P.topic}`;
     const wantOpen = OPEN_SUBJ.includes(x.subject);
-    if (wantOpen && !st.quiz && window.KXQuiz) KXQuiz.openFor(st, save, { passage, title: P.topic, level, count: 2 });   // gets ready while he reads
+    const rot = P.mcq.slice(x.part * 5).concat(P.mcq.slice(0, x.part * 5));   // the order in saved quizzes: never change it
+    // the 16 questions of a topic in the order of the notes, a third for each part: a step only asks what goes together
+    const wd = t => new Set((String(t || '').toLowerCase().match(/[a-z²]{3,}/g) || []).map(w => w.slice(0, 5)));
+    const cardOf = q => { const a = wd(q.subtopic), b = wd(`${q.subtopic} ${q.q}`); let best = 0, top = -1; P.cards.forEach((c, i) => { const ct = wd(c.title), cb = wd(`${c.body} ${c.example || ''}`); const v = (c.title === q.subtopic ? 1000 : 0) + [...a].filter(w => ct.has(w)).length * 10 + [...b].filter(w => cb.has(w)).length / 5; if (v > top) { top = v; best = i; } }); return best; };
+    const pool = P.mcq.map((q, k) => [cardOf(q), k]).sort((m, n) => m[0] - n[0] || m[1] - n[1]).slice([0, 6, 11][x.part], [6, 11, 16][x.part]).map(m => rot.indexOf(P.mcq[m[1]]));
+    const taught = () => { const C = (st.learn || {})[0], l = C && C.r[C.r.length - 1]; return l ? `${lessonText(l.L)}\n${l.L.remember}` : ''; };
     const notes = () => {
       const n = document.createElement('section'); n.className = 'card note';
       n.innerHTML = (x.part === 0 ? `<h2>What you will learn</h2><ul class="outcomes">${P.outcomes.map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : '') +
@@ -196,16 +255,27 @@
     };
     root.innerHTML = `<div class="crumb"><button type="button" id="bk">Today's set</button><span>/</span><span class="muted">Step ${x.no} of 10 · ${S.code} · ${esc(P.year)}</span></div>
       <div class="row"><h1 class="sp">${esc(P.topic)}</h1>
-      <div class="steps"><span class="${st.read ? 'ok' : 'on'}">${st.read ? '✓ ' : ''}Read part ${x.part + 1}/3</span><span class="${st.done ? 'ok' : st.read ? 'on' : ''}">${st.done ? '✓ ' : ''}Questions · +${STEP_PTS}</span></div></div>
+      <div class="steps"><span class="${st.read ? 'ok' : 'on'}">${st.read ? '✓ ' : ''}Learn first</span><span class="${st.done ? 'ok' : st.read ? 'on' : ''}">${st.done ? '✓ ' : ''}Questions · +${STEP_PTS}</span></div></div>
       <div id="body"></div>`;
     $('#bk').onclick = home;
     const body = $('#body');
+    // what he learned and asked is kept here and on the server, so another computer goes on from the same place
+    const lkey = `learn:${d}:${x.no}`, slim = C => ({ ...C, r: C.r.slice(-3) });
+    const keep = () => { st.lat = Date.now(); save(); clearTimeout(keepT); if (KX.quizProgressSave) keepT = setTimeout(() => KX.quizProgressSave(APP, lkey, { lat: st.lat, qs: st.qs, notes: st.notes, read: !!st.read, learn: st.learn, help: Object.fromEntries(Object.entries(st.help || {}).map(([k, C]) => [k, slim(C)])) }).catch(() => {}), 900); };
+    if (!st.done && KX.quizProgress) { const v = await KX.quizProgress(APP, lkey).catch(() => null); if (v && (v.lat || 0) > (st.lat || 0)) { st.lat = v.lat; st.learn = v.learn; if (v.qs) { st.qs = v.qs; st.notes = v.notes; } st.help = v.help; if (v.read) st.read = true; save(); } if (!body.isConnected) return; }
+    const base = { subject: S.name, topic: P.topic, year: P.year }, cardText = c => `${c.title}\n${c.body}${c.example ? '\nWorked example: ' + c.example : ''}`;
     if (!st.read) {
-      body.appendChild(notes());
-      const r = document.createElement('div'); r.className = 'navrow';
-      r.innerHTML = `<span class="muted small">The questions come from this part.</span><button class="btn big" id="go">Go to the questions</button>`;
-      body.appendChild(r);
-      $('#go').onclick = () => { st.read = true; save(); dstep(d, x); };
+      const C = (st.learn || (st.learn = {}))[0] || (st.learn[0] = { r: [] }); if (C.ok) { st.read = true; keep(); return dstep(d, x); }
+      if (!st.qs) { st.qs = shuffle(pool).slice(0, 5); keep(); }   // today's questions are chosen first, so that only what they need is taught
+      const Q5 = st.qs.map(k => rot[k]), cs = [...new Set(Q5.map(q => cardOf(q)))].sort((m, n) => m - n).map(i => P.cards[i]);
+      const full = () => { const n = mk('div'); cs.forEach(c => { n.appendChild(mk('h3', '', c.title)); c.body.split(/\n\s*\n/).forEach(t => n.appendChild(mk('p', '', t))); if (c.example) { const e = mk('div', 'example'); e.append(mk('b', '', 'Worked example'), document.createTextNode(c.example)); n.appendChild(e); } }); return n; };
+      const O = { strict: true, always: true, keep: () => { st.notes = cs.map(c => c.title); keep(); }, okText: 'Yes, I understand. Go to the questions', fallback: full, onOk: () => dstep(d, x),
+        req: () => ({ mode: 'lesson', ...base, title: cs.map(c => c.title).join(' · '), notes: cs.map(cardText).join('\n\n'), questions: Q5.map(q => ({ q: q.q, options: q.options })) }) };
+      const n = mk('section', 'card note'), h = mk('h2', '', cs.map(c => c.title).join(' · ')); h.style.marginTop = '4px';
+      n.append(mk('div', 'muted small', `Learn first: only what you need for today's questions${/4/.test(P.year) ? '. It is fine if this is all new to you' : ''}`), h);
+      const cb = mk('div'); n.appendChild(cb); const det = mk('details', 'full'); det.append(mk('summary', '', 'Read the notes'), full()); n.appendChild(det);
+      body.appendChild(n); coach(cb, C, O);
+      if (wantOpen && !st.quiz && window.KXQuiz) Promise.resolve(asking.get(C)).then(() => KXQuiz.openFor(st, save, { passage: taught() || passage, title: P.topic, level, count: 2 }));   // the written question is about what was taught, and gets ready while he learns
       return;
     }
     const nb = notes(); nb.hidden = true;
@@ -218,21 +288,41 @@
     let open = [];
     if (wantOpen) {
       if (st.quiz) open = st.openQs || [];
-      else { intro.textContent = 'Getting your questions ready…'; open = window.KXQuiz ? await KXQuiz.openFor(st, save, { passage, title: P.topic, level, count: 2 }) : []; }
+      else { intro.textContent = 'Getting your questions ready…'; open = window.KXQuiz ? await KXQuiz.openFor(st, save, { passage: taught() || passage, title: P.topic, level, count: 2 }) : []; }
     }
     const nOpen = Math.min(1, open.length);
     intro.textContent = `Answer 5 questions${nOpen ? ' — 4 to choose and 1 to write (a few key words are fine; the AI checks the meaning)' : ''}. Press “Check ✓” after each one. All right gives ${STEP_PTS} points.`;
-    const rot = P.mcq.slice(x.part * 5).concat(P.mcq.slice(0, x.part * 5));   // each part starts with different questions
+    const know = [taught(), st.qs ? [...new Set(st.qs.map(k => cardOf(rot[k])))].map(i => cardText(P.cards[i])).join('\n\n') : passage].filter(Boolean).join('\n\n');
     guard = () => st.done || confirm('Leave this step? Your answers so far are kept.');
+    // help with a question: before the answer the method only; after a mistake he learns it and says he understands before the retry list opens
+    const H = st.help || (st.help = {}), hk = (r, i, res) => `${r}:${i}${res ? 'x' : ''}`;
+    const help = h => {
+      if (st.done || h.res && h.res.ok) return null;
+      const id = hk(h.round, h.i, h.res), w = mk('div'), miss = !!h.res, right = h.m.correct || h.m.options[h.m.answer];
+      const go = () => {
+        const C = H[id] || (H[id] = { r: [] }), p = mk('div', 'helpbox'); w.replaceChildren(p);
+        const close = () => { w.replaceChildren(bt(miss ? '✓ I understand this now. Show it again' : 'Show the explanation again', 'ghost small helpbtn', () => { C.ok = true; go(); })); };
+        if (!miss && C.ok && !C.again) C.again = true;
+        coach(p, C, { strict: false, keep, okText: miss ? 'Yes, I understand my mistake' : 'Yes, I will try the question now', fallback: miss ? () => mk('p', '', h.m.explain || `A good answer: ${right}`) : null,
+          req: () => ({ mode: miss ? 'mistake' : 'question', ...base, title: cards.map(c => c.title).join(' · '), notes: know, question: h.m.q, options: h.m.options, correct: right + (miss && h.m.explain ? ` (${h.m.explain})` : ''), picked: h.pick || '', avoid: [h.m.q] }),
+          onOk: () => { close(); if (miss) h.refresh(); } });
+        if (C.ok) p.appendChild(bt('Close', 'ghost small', close));
+      };
+      if (miss && H[id] && H[id].ok) w.appendChild(bt('✓ I understand this now. Show it again', 'ghost small helpbtn', go));
+      else if (H[id] && H[id].r.length && !H[id].ok) go();
+      else w.appendChild(bt(miss ? 'Teach me this one' : 'I do not know how to do this. Teach me', (miss ? '' : 'ghost ') + 'small helpbtn', go));
+      return w;
+    };
+    const hold = q => { const n = q.list.filter((_, i) => q.res[i] && !q.res[i].ok && !(H[hk(q.round, i, true)] || {}).ok).length; return n ? `First learn from ${n === 1 ? 'your mistake' : `your ${n} mistakes`}: press “Teach me this one” under each wrong question. When you understand ${n === 1 ? 'it' : 'them'}, your retry list opens.` : ''; };
     KXQuiz.mount(qbox, {
       id: { app: APP, lesson: `${d}:${x.no}`, done: !!st.done },
-      st, save, mcq: rot, open, first: { mcq: nOpen ? 4 : 5, open: nOpen }, minWords: 3, lang: 'en',
-      text: { title: P.topic, level, passage },
+      st, save, help, hold, mcq: rot, pool: st.qs ? pool : null, pick: st.qs ? () => st.qs.slice(0, nOpen ? 4 : 5) : null, open, first: { mcq: nOpen ? 4 : 5, open: nOpen }, minWords: 3, lang: 'en',
+      text: { title: P.topic, level, passage: know },
       onPass: r => {
         guard = null;
         if (!st.done) {
           st.done = true; st.tries = r.tries; save();
-          award(STEP_PTS, { daily: d, dstep: x.no, subject: x.subject, topicId: P.id, topic: P.topic, part: x.part + 1, step: 'daily', stepName: `Step ${x.no}`, tries: r.tries, checkedBy: r.checkedBy,
+          award(STEP_PTS, { daily: d, dstep: x.no, subject: x.subject, topicId: P.id, topic: P.topic, part: x.part + 1, step: 'daily', stepName: `Step ${x.no}`, tries: r.tries, checkedBy: r.checkedBy, learn: learnSum(st),
             summary: `Step ${x.no}: ${S.name.split(' (')[0]} — ${P.topic} (part ${x.part + 1})${r.tries > 1 ? ` · try ${r.tries}` : ''}` }, r.firstRight || 0, r.firstTotal || 0);
           if (window.KXNav && KXNav.flyStar) KXNav.flyStar(STEP_PTS);
         }

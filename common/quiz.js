@@ -19,6 +19,7 @@
  *      question, which try, what was picked, right or wrong, the right answer. Kept in st.quiz.hist and in table quiz_reviews.
  *    Optional (Daily English Star): mcq may be an object { id: question } with pick() → first ids, like(wrongIds, justAnswered, useCount) → retry ids,
  *      fmt(text) → node, extra(question, previousQuestion, checked) → node shown above it, onAnswer(id, right, round).
+ *    help({ i, round, m, open, res, pick, refresh }) → node under a question (Jacob SSP: the coach); hold(quiz) → text while the retry list must wait, or ''.
  *    onPass({ tries, firstRight, firstTotal, checkedBy }) is called once when a list is all right. */
 (function () {
   const css = `
@@ -78,6 +79,7 @@
       const long = k => { const m = kind === 'm' && mcqAt(k); return m && m.options.every((o, i) => i === m.answer || o.length < m.options[m.answer].length) ? 1 : 0; };   // the longest option should not give the answer away
       return shuffle(poolKeys.filter(k => !exclude.includes(k))).sort((a, b) => (u[a] || 0) - (u[b] || 0) || long(a) - long(b)).slice(0, n);
     }
+    const poolM = () => opt.pool || opt.mcq.map((_, k) => k);   // pool: only these questions (Jacob SSP: the ones that go with today's lesson)
     async function moreMcqs(n) {   // ask the AI for new multiple-choice questions about the same text
       if (!n || !opt.text || !window.KX || !KX.ai) return [];
       try {
@@ -97,7 +99,7 @@
     }
     function start() {
       st.quiz = { round: 0, used: { m: [], o: [] }, gen: [], tries: 0, firstRight: null, firstTotal: null };
-      const m = opt.pick ? opt.pick() : pickFrom(opt.mcq.map((_, k) => k), opt.first.mcq, [], 'm');
+      const m = opt.pick ? opt.pick() : pickFrom(poolM(), opt.first.mcq, [], 'm');
       const o = pickFrom((opt.open || []).map((_, k) => k), (opt.first || {}).open || 0, [], 'o');
       newRound([...m.map(k => ({ t: 'm', k })), ...o.map(k => ({ t: 'o', k }))]);
     }
@@ -107,7 +109,7 @@
       const wrongO = cur.filter((it, i) => it.t === 'o' && q.res[i] && !q.res[i].ok);
       const curM = cur.filter(it => it.t === 'm').map(it => it.k), curO = cur.filter(it => it.t === 'o').map(it => it.k);
       let m = opt.like ? opt.like(cur.filter((it, i) => it.t === 'm' && q.res[i] && !q.res[i].ok).map(it => it.k), curM, useCount('m'))
-        : pickFrom(opt.mcq.map((_, k) => k).concat(q.gen.map((_, i) => 'g' + i)), wrongM * 2, curM, 'm');
+        : pickFrom(poolM().concat(q.gen.map((_, i) => 'g' + i)), wrongM * 2, curM, 'm');
       const uM = useCount('m'); const fresh = m.filter(k => !uM[k]);
       if (!opt.like && fresh.length < wrongM * 2) {   // not enough never-used questions → ask the AI for new ones
         const need = wrongM * 2 - fresh.length;
@@ -137,6 +139,7 @@
       q.list.forEach((it, i) => list.appendChild(it.t === 'm' ? mcqCard(it, i) : openCard(it, i)));
       summary();
     }
+    const addHelp = (card, x) => { const n = opt.help && !st.quiz.practice && opt.help({ ...x, refresh: () => { bar.replaceChildren(); summary(); } }); if (n) card.appendChild(n); };
     function mcqCard(it, i) {
       const q = st.quiz, m = mcqAt(it.k), res = q.res[i];
       const card = mk('div', 'q' + (res ? (res.ok ? ' right' : ' wrong') : ''));
@@ -160,6 +163,7 @@
       card.appendChild(opts);
       if (res) card.appendChild(mk('div', 'kxq-res ' + (res.ok ? 'ok' : 'bad'), res.ok ? `✓ Correct! ${m.explain || ''}` : `✗ The right answer is “${String(m.options[m.answer]).replace(/[.!?]$/, '')}”. ${m.explain || ''}`));
       else { chk.disabled = q.ans[i] == null; card.appendChild(chk); }
+      addHelp(card, { i, round: q.round, m, res, pick: res && q.ans[i] != null ? m.options[q.ans[i]] : '' });
       return card;
     }
     function openCard(it, i) {
@@ -209,6 +213,7 @@
         ta.oninput = () => { q.ans[i] = ta.value; save(); paint(); };
         card.append(chk, need);
       }
+      addHelp(card, { i, round: q.round, m: { q: o.q, options: [], correct: o.answer }, open: true, res, pick: res ? q.ans[i] : '' });
       return card;
     }
     function summary() {
@@ -229,6 +234,7 @@
       box2.append(`${right} of ${n} right. Your retry list: `, mk('b', '', [wm ? `${wm * 2} new question${wm * 2 > 1 ? 's' : ''} to choose` : '', wo ? `${wo} new question${wo > 1 ? 's' : ''} to write` : ''].filter(Boolean).join(' + ')),
         ' (2 new for each wrong choice question, 1 new for each wrong written one).');
       bar.appendChild(box2);
+      const wait = opt.hold && opt.hold(q); if (wait) { bar.appendChild(mk('p', 'kxq-wait', wait)); return; }
       bar.appendChild(btn('↻ Start my retry list', 'big', () => { q.counted = false; retry(); }));
     }
 

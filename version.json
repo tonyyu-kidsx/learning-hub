@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.122732",
-    "released": "2026-12-26T12:27:32+08:00",
-    "notes": "Jacob and Joshua need at least 50 points to unlock any game."
+    "version": "20261226.124626",
+    "released": "2026-12-26T12:46:26+08:00",
+    "notes": "SSP: the coach teaches what today's questions need first, helps with hard questions, and teaches each mistake before the retry list."
   }
 }

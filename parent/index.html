@@ -297,10 +297,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.122732"></script>
-<script src="../common/api.js?v=20261226.122732"></script>
-<script src="../common/tx.js?v=20261226.122732"></script>
-<script src="../common/speed.js?v=20261226.122732"></script>
+<script src="../common/config.js?v=20261226.124626"></script>
+<script src="../common/api.js?v=20261226.124626"></script>
+<script src="../common/tx.js?v=20261226.124626"></script>
+<script src="../common/speed.js?v=20261226.124626"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -445,7 +445,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (r.app === 'engstar') return [{ lesson: 'Lesson', review: 'Mixed review', test: 'Weekly revision test', writing: 'Writing' }[d.step], d.step !== 'review' && d.step !== 'test' && d.title, d.writing && { read: 'read the models', write: 'first version', rewrite: 'rewritten' }[d.writing], r.total ? `${r.correct}/${r.total} right first time` : '', d.rating].filter(Boolean).join(' · ');
     if (r.app === 'jwrite') return [d.title && `“${d.title}”`, `${d.score}/100`, d.first !== d.score ? `first version ${d.first}` : '', d.versions ? `${d.versions} versions` : '', d.talked ? `Mr Jack explained ${d.talked} changes` : ''].filter(Boolean).join(' · ');
     }
-    if (r.app === 'jg2') { const d = r.detail || {}; return [d.summary, d.minutes ? `${d.minutes} min` : ''].filter(Boolean).join(' · '); }
+    if (r.app === 'jg2') { const d = r.detail || {}, l = d.learn; return [d.summary, l && l.parts ? 'learned it first' : '', l && l.again ? `explained again ${l.again}×` : '', l && l.help ? `coach helped with ${l.help} ${l.help === 1 ? 'question' : 'questions'}` : '', l && l.hard && l.hard.length ? `found hard: ${l.hard.join(', ')}` : '', d.minutes ? `${d.minutes} min` : ''].filter(Boolean).join(' · '); }
     if (r.app === 'joshcomp') {
       const d = r.detail || {};
       return [d.stepName, d.title && `“${d.title}” (${d.date}, GE ${d.level})`, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : ''), r.total ? `${r.correct}/${r.total}` : '', d.checkedBy === 'ai' ? 'written answers checked by AI' : d.checkedBy === 'offline' ? 'written answers checked offline' : ''].filter(Boolean).join(' · ');
@@ -1173,7 +1173,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.122732';
+  const PAGE_VER = '20261226.124626';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

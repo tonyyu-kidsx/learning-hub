@@ -146,3 +146,19 @@ a{color:var(--brand)}
 /* listening questions */
 .listen{display:grid;gap:4px;margin:10px 0}.listen audio{width:100%;max-width:520px;height:44px}.listen small{color:var(--muted,#5f6b7a);font-size:14px}
 .script{margin-top:8px}.script summary{cursor:pointer;font-weight:600}.script p{white-space:pre-line;margin:8px 0 0;line-height:1.6}
+
+/* the coach */
+.cl{margin-top:14px}details.cl{border:1px solid var(--line);border-radius:4px;padding:10px 14px;color:var(--muted)}details.cl summary{cursor:pointer;font-weight:600;font-size:14px}
+.ci{font-size:17px;line-height:1.65;margin:0 0 12px;max-width:72ch}
+.cs{margin:0;padding-left:24px;max-width:72ch}.cs li{margin:0 0 10px;padding-left:4px;font-size:17px;line-height:1.6;white-space:pre-line}.cs li::marker{color:var(--brand);font-weight:600}
+.cr{margin:12px 0 0;max-width:72ch}
+.cc,.cfeel{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+.cc h3{white-space:pre-line;margin-top:4px}
+.cfeel input{width:100%;font:inherit;border:1px solid #aab4bf;border-radius:4px;padding:10px 12px;margin:12px 0}
+.cf{margin-top:4px}
+.cwait{color:var(--brand);font-weight:600;margin:14px 0}
+.full{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.full summary{cursor:pointer;font-weight:600;color:var(--brand)}
+.helpbox{margin-top:14px;border:1px solid #b9d2e8;border-radius:4px;background:#f7fafd;padding:4px 16px 16px}
+.helpbtn{margin:12px 0 0 10px}.pill.new{background:var(--brand-l);color:var(--brand);margin-left:8px}
+@media (max-width:600px){.helpbtn{margin-left:0}.cf .btn{width:100%}}
+.cc .kxq-res{margin-top:12px;padding:10px 14px;border-radius:4px;line-height:1.5}.cc .kxq-res.ok{background:var(--ok-l);color:var(--ok)}.cc .kxq-res.bad{background:var(--bad-l);color:var(--bad)}
