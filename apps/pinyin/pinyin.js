@@ -166,7 +166,7 @@ function renderHome() {
     b.setAttribute('aria-pressed', String(n === COUNT)); b.onclick = () => pickCount(n); if (runNow()) { b.disabled = true; b.title = '先把这一轮做完'; } cp.appendChild(b);
   });
   const run = runNow(), ds = run && run.day !== today() ? '上次没做完的,' : '';
-  $('#startBtn').textContent = run ? (run.n >= run.words.length ? '▶ 看成绩 ★' : `▶ ${ds}接着做(第 ${run.n + 1} / ${run.words.length} 题)`) : rounds.length ? '▶ 再练一次(还能得积分!)' : `▶ 开始今天的 ${COUNT} 题`;
+  $('#startBtn').textContent = run ? (run.n >= run.words.length ? ((f => f ? `▶ ${ds}接着改错(还有 ${f} 个词)` : '▶ 看成绩 ★')(run.fix ? run.fix.length : run.results.filter(x => !x).length)) : `▶ ${ds}接着做(第 ${run.n + 1} / ${run.words.length} 题)`) : rounds.length ? '▶ 再练一次(还能得积分!)' : `▶ 开始今天的 ${COUNT} 题`;
   const wk = $('#week'); wk.innerHTML = '';
   for (let n = 6; n >= 0; n--) {
     const d = new Date(); d.setDate(d.getDate() - n);
@@ -202,7 +202,7 @@ let runT = 0, runReady = null;
 const pushRun = () => { clearTimeout(runT); runT = 0; if (KX.quizProgressSave) KX.quizProgressSave('pinyin', 'run', S.run || { day: today(), none: true, at: S.runAt || Date.now() }).catch(() => {}); };
 function keepRun(done, typing) {
   S.runAt = Date.now();
-  S.run = done ? null : { id: st.id, day: st.day, n: st.results.length, results: st.results, answers: st.answers, words: st.words.map(w => w.hanzi), typing: st.grades ? [] : st.inputs.slice(), at: S.runAt };
+  S.run = done ? null : { id: st.id, day: st.day, n: st.results.length, results: st.results, answers: st.answers, words: st.words.map(w => w.hanzi), fix: st.fix || st.fixNext || null, typing: st.grades ? [] : st.inputs.slice(), at: S.runAt };
   save(); clearTimeout(runT);
   if (typing) runT = setTimeout(pushRun, 1200); else pushRun();
 }
@@ -223,16 +223,18 @@ async function startRound() {
   const r = runNow(), words = r ? r.words.map(h => BY[h]) : todaySet();
   st = { id: (r && (r.id || 'r' + r.at)) || 'r' + Date.now(), day: r ? r.day : today(), words, i: r ? r.n : 0, inputs: [], grades: null, results: r ? r.results.slice() : [], answers: r ? r.answers.slice() : [] };
   gems = 0; $('#gemN').textContent = '0';
-  if (st.i >= words.length) return finish();      // every question was answered, only the score was left
+  if (st.i >= words.length) {      // every question was answered: the wrong words first, then the score
+    st.fix = r && r.fix ? r.fix.slice() : wrongAt(); if (!st.fix.length) return finish();
+  }
   show('practice');
   loadQuestion(r && r.typing);
 }
 
 function loadQuestion(typed) {
-  const w = st.words[st.i];
+  const w = st.w = st.words[st.fix ? st.fix[0] : st.i];
   st.inputs = w.syls.map(() => ''); st.grades = null; sel = null;
-  $('#qNo').textContent = `第 ${st.i + 1} / ${st.words.length} 题` + (NEW_TODAY && w.hanzi === NEW_TODAY[0] ? ' · 🌟 今日生词' : '');
-  $('#xp').style.width = `${st.i / st.words.length * 100}%`;
+  $('#qNo').textContent = st.fix ? `改错 · 还有 ${st.fix.length} 个词` : `第 ${st.i + 1} / ${st.words.length} 题` + (NEW_TODAY && w.hanzi === NEW_TODAY[0] ? ' · 🌟 今日生词' : '');
+  $('#xp').style.width = `${st.fix ? 100 - st.fix.length / wrongAt().length * 100 : st.i / st.words.length * 100}%`;
   $('#starN').textContent = st.results.filter(Boolean).length;
   $('#pic').textContent = w.picture;
   $('#en').textContent = w.english;
@@ -250,7 +252,7 @@ function loadQuestion(typed) {
     cols.appendChild(c);
     renderTiles(i);
   });
-  setFeedback('1. 打拼音字母(v = ü)   2. 点蓝色的字母   3. 选 1–4 声   4. 回车检查', 'tip');
+  setFeedback(st.fix ? '改错:这个词刚才没写对,再写一次。全部改对就能拿到积分!' : '1. 打拼音字母(v = ü)   2. 点蓝色的字母   3. 选 1–4 声   4. 回车检查', 'tip');
   $('#tags').textContent = '';
   if (typed && typed.length === w.syls.length) typed.forEach((t, i) => { if (t) { st.inputs[i] = t; $('#in' + i).value = t; renderTiles(i); } });     // what was typed before leaving
   renderPicker(); renderAction();
@@ -317,13 +319,17 @@ function submitFrom(i) {
   check();
 }
 
+/** The words of this round that were wrong at the first try. */
+const wrongAt = () => st.words.map((_, k) => k).filter(k => !st.results[k]);
 function check() {
   if (st.grades) return;
   if (st.inputs.some(s => !s)) { setFeedback('还有空格没填哦 ✏️', 'warn'); Blocks.sound('bad'); return; }
-  const w = st.words[st.i];
+  const w = st.w;
   st.grades = w.syls.map((s, k) => P.grade(st.inputs[k], s));
   const ok = st.grades.every(g => g === 'correct');
-  st.results.push(ok); st.answers.push(st.inputs.join(' ')); keepRun();
+  if (st.fix) { const k = st.fix.shift(); if (!ok) st.fix.push(k); }      // a word that is still wrong comes back at the end
+  else { st.results.push(ok); st.answers.push(st.inputs.join(' ')); if (st.results.length >= st.words.length) { const f = wrongAt(); if (f.length) st.fixNext = f; } }
+  keepRun();
   sel = null;
   w.syls.forEach((s, k) => {
     const inp = $('#in' + k); inp.disabled = true; inp.classList.add(st.grades[k] === 'correct' ? 'good' : 'bad');
@@ -340,7 +346,7 @@ function check() {
     setFeedback(`✘ ${why}  正确答案:${w.display}`, 'bad'); Blocks.sound('bad');
   }
   $('#starN').textContent = st.results.filter(Boolean).length;
-  $('#xp').style.width = `${(st.i + 1) / st.words.length * 100}%`;
+  $('#xp').style.width = `${st.fix ? 100 - st.fix.length / wrongAt().length * 100 : (st.i + 1) / st.words.length * 100}%`;
   $('#tags').textContent = '练习点:' + FOCUS.filter(t => w.tags.has(t)).join(' · ');
   renderAction();
   $('#actBtn').focus();
@@ -348,12 +354,15 @@ function check() {
 
 function next() {
   if (!st.grades) return;
-  if (st.i + 1 < st.words.length) { st.i++; loadQuestion(); } else finish();
+  if (st.fix) { if (st.fix.length) loadQuestion(); else finish(); }
+  else if (st.i + 1 < st.words.length) { st.i++; loadQuestion(); }
+  else if (st.fixNext) { st.fix = st.fixNext; keepRun(); loadQuestion(); toast(`先把 ${st.fix.length} 个词改对,再看成绩!`); }
+  else finish();
 }
 
 function renderAction() {
   const b = $('#actBtn');
-  if (st.grades) { b.className = 'btn blue big'; b.textContent = st.i + 1 < st.words.length ? '下一题 ▶' : '看成绩 ★'; }
+  if (st.grades) { b.className = 'btn blue big'; b.textContent = (st.fix ? st.fix.length : st.i + 1 < st.words.length) ? '下一题 ▶' : !st.fix && st.fixNext ? `改错(${st.fixNext.length} 个词)▶` : '看成绩 ★'; }
   else { b.className = 'btn green big'; b.textContent = '✔ 检查'; }
 }
 
@@ -446,7 +455,7 @@ async function finish() {
   $('#rDouble').textContent = doubled ? '达到 95%,星星翻倍!' : '达到 95% 星星就能翻倍哦';
   $('#rPoints').textContent = `+${correct}`;
   const up = $('#rUpload'); up.textContent = '正在上传积分… Saving points…';
-  KX.submit('pinyin', { once: st.id, points: correct, correct, total, detail: { percent, wrong: wrong.map(x => x.w.hanzi) } })
+  KX.submit('pinyin', { once: st.id, points: correct, correct, total, detail: { percent, wrong: wrong.map(x => x.w.hanzi), ...(wrong.length ? { fixed: true } : {}) } })
     .then(ok => { up.textContent = ok ? '✔ 积分已记录,爸爸妈妈能看到啦 · Points saved' : '离线中,联网后会自动上传 · Will upload when online'; });
 
   const wl = $('#wrongList'); wl.innerHTML = '';
@@ -493,8 +502,8 @@ if (session) {
   $('#quitBtn').onclick = () => { if (runT) pushRun(); renderHome(); toast('✔ 已保存,下次接着做'); };
   if (!PSET.picture) document.querySelector('.piccol').hidden = true;
   if (!PSET.sound) document.querySelector('.speak').hidden = true;
-  $('#sayBtn').onclick = () => say(st.words[st.i]);
-  $('#slowBtn').onclick = () => say(st.words[st.i], true);
+  $('#sayBtn').onclick = () => say(st.w);
+  $('#slowBtn').onclick = () => say(st.w, true);
   $('#actBtn').onclick = () => (st.grades ? next() : check());
   document.querySelectorAll('#tones button').forEach(b => { b.onclick = () => setTone(+b.dataset.t); });
   $('#againBtn').onclick = startRound;

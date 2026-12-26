@@ -293,10 +293,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.113728"></script>
-<script src="../common/api.js?v=20261226.113728"></script>
-<script src="../common/tx.js?v=20261226.113728"></script>
-<script src="../common/speed.js?v=20261226.113728"></script>
+<script src="../common/config.js?v=20261226.120548"></script>
+<script src="../common/api.js?v=20261226.120548"></script>
+<script src="../common/tx.js?v=20261226.120548"></script>
+<script src="../common/speed.js?v=20261226.120548"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -484,7 +484,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const apps = (kid.apps || []).filter(a => !KX.isPaused(a, kid.username)).map(a => ({ app: a, complete: data.complete ? full.has(a) : undefined, points: early(a) != null ? early(a) : rows.filter(r => r.app === a).reduce((t, r) => t + r.points, 0), done: !!fin[a] && fin[a] < day, optional: KX.isOptional(a, day, kid.username) }));
     const p = KX.progressOf(apps);
     const mark = (kid.settings && kid.settings.points && kid.settings.points.star_pct) || KX.RULES.starPct[kid.username] || KX.RULES.starPctDefault;
-    const need = Math.ceil(p.total * mark / 100), have = apps.filter(a => !a.done && !a.optional && a.points >= KX.RULES.starMin).length;
+    const need = Math.ceil(p.total * mark / 100), have = apps.filter(a => !a.done && !a.optional && a.points >= KX.RULES.starMin && (!KX.strictApp(a.app, day, kid.username) || a.complete)).length;
     const box = mk('div', 'prog');
     const ring = mk('div', 'ring'); ring.appendChild(KX.donut(p.pct, { size: 76, stroke: 9, label: `${p.pct}% of apps done` }));
     ring.appendChild(mk('b', '', `${p.pct}%`));
@@ -999,7 +999,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const rl = mk('article', 'kid');
     rl.appendChild(mk('h3', '', 'How points work (the children see the same rules)'));
     const ul = mk('ul'); ul.className = 'rules'; KX.RULES.text.forEach(t => ul.appendChild(mk('li', '', t))); rl.appendChild(ul);
-    rl.appendChild(mk('p', 'note', 'Every night at 23:59:59 Singapore time the day is counted automatically (from 22 Dec 2026): −3 (Joshua, from 23 Dec) / −2 (Jacob) for each app under 4 points (Jacob: Comprehension −10, SSP or Focus Training −15 when neither is done, English Writing −15 on Monday, Friday and Sunday; Joshua: 爸爸讲故事 −2 when no new story was finished), the Star Day bonus and streak rewards. Star Day needs 4+ points in at least 70% of Joshua’s apps and 80% of Jacob’s apps. Finished apps (all 12 World Explorer lessons, all 36 Exam Papers at 92%+) stop counting automatically, and a notice appears at the top of this page.'));
+    rl.appendChild(mk('p', 'note', 'Every night at 23:59:59 Singapore time the day is counted automatically (from 22 Dec 2026): −3 (Joshua, from 23 Dec) / −2 (Jacob) for each app under 4 points (Jacob: Comprehension −10, SSP or Focus Training −15 when neither is done, English Writing −15 on Monday, Friday and Sunday; Joshua: 爸爸讲故事 −2 when no new story was finished with its 4 questions right; from 27 Dec Daily Reading and Chinese reading count as done only when every step is done, the questions too), the Star Day bonus and streak rewards. Star Day needs 4+ points in at least 70% of Joshua’s apps and 80% of Jacob’s apps. Finished apps (all 12 World Explorer lessons, all 36 Exam Papers at 92%+) stop counting automatically, and a notice appears at the top of this page.'));
     box.appendChild(rl);
   }
 
@@ -1146,7 +1146,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.113728';
+  const PAGE_VER = '20261226.120548';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

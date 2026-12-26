@@ -11,6 +11,7 @@
   const HUB = PREVIEW ? (KX.session() || { kid: { chinese_name: '孔明', username: 'preview' } }) : KX.requireApp(APP);
   if (!HUB) return;
   const NOPTS = PREVIEW || (KX.isHost && KX.isHost());   // preview and Mummy's account: listen and answer, no points
+  const MUST = !NOPTS && !!KX.strictApp && KX.strictApp('babastory');   // 孔明: the day counts only with the 4 questions right
   const submit = (app, r) => NOPTS ? Promise.resolve(false) : KX.submit(app, r);
   const $ = s => document.querySelector(s);
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -416,8 +417,8 @@
         [['回到故事', 'ghost', () => renderStory(S.id)], ['再做一次题', '', () => openQuiz(n)]]);
     } else {
       modal(`<div class="big">🎉</div><h2>听完了《${esc(ep.title)}》</h2>${pts ? `<div class="pts">⭐ +1 分${NOPTS ? '（不计分）' : ''}</div>` : ''}
-        <p>现在回答 4 个小问题。全部答对，再得 <b>+4</b> 分！</p>`,
-        [['等一下再做', 'ghost', () => renderStory(S.id)], ['开始答题 ›', 'gold', () => openQuiz(n)]]);
+        <p>现在回答 4 个小问题。全部答对，再得 <b>+4</b> 分${MUST ? '，今天的故事才算完成' : ''}！</p>`,
+        [...(MUST ? [] : [['等一下再做', 'ghost', () => renderStory(S.id)]]), ['开始答题 ›', 'gold', () => openQuiz(n)]]);
     }
   }
 

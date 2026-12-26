@@ -23,11 +23,12 @@
   .kxt-sum b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
   .kxt .pos{color:#2f8a3a}.kxt .neg{color:#c23b3b}
   .kxt-day{position:sticky;top:0;background:#fff;padding:10px 0 4px;font-weight:800;font-size:13px;color:#6d6896;display:flex;justify-content:space-between;border-bottom:1px solid #eeeaf8;z-index:1}
-  .kxt-row{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f4f2fa}
-  @media (max-width:480px){.kxt-row{grid-template-columns:40px 1fr auto;gap:8px}.kxt-range b{min-width:0;flex-basis:100%;order:-1}.kxt select{flex:1}.kxt-seg button{padding:0 10px}}
+  .kxt-row{display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f4f2fa}
+  @media (max-width:480px){.kxt-row{grid-template-columns:56px 1fr auto;gap:8px}.kxt-range b{min-width:0;flex-basis:100%;order:-1}.kxt select{flex:1}.kxt-seg button{padding:0 10px}}
   .kxt-t{font-size:12.5px;color:#6d6896;font-weight:700;font-variant-numeric:tabular-nums}
   .kxt-n{font-weight:800}
   .kxt-d{font-size:13px;color:#6d6896}
+  .kxt-g{display:inline-block;margin-top:3px;font-size:13px;font-weight:800;color:#4a5672;font-variant-numeric:tabular-nums}.kxt-g.up{color:#2f8a3a}
   .kxt-p{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
   .kxt-x{margin-left:6px;min-height:28px!important;padding:0 8px!important;font-size:12px!important;background:#fbe6e6!important;color:#a12f2f!important}
   .kxt-wait{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;background:#fff3cd;color:#8a5a00;border-radius:6px;padding:1px 6px}
@@ -85,7 +86,7 @@
         return [appName(r.category), [...new Set(bits)].join(' · ')];
       }
       case 'bonus': return ['🌟 Star Day 奖励', d.need ? `${d.have}/${d.apps} 个 app 得到 4 分以上（需要 ${d.need} 个）` : 'app 得到 4 分以上'];
-      case 'penalty': if (d.week) return ['⚠️ 雅格图书馆：本周没读够', `只读完 ${d.have}/${d.need} 章`]; return [`⚠️ 未完成：${appName(r.category)}`, `当天 ${d.points != null ? d.points : 0} 分 — 需要 ${d.need || 4} 分才算完成`];
+      case 'penalty': if (d.week) return ['⚠️ 雅格图书馆：本周没读够', `只读完 ${d.have}/${d.need} 章`]; return [`⚠️ 未完成：${appName(r.category)}`, /^Not finished/.test(r.note || '') ? `当天 ${d.points} 分，但是题目没有做完` : `当天 ${d.points != null ? d.points : 0} 分 — 需要 ${d.need || 4} 分才算完成`];
       case 'streak': return r.category === 'journal' ? ['📔 日记连续奖励', `连续 ${d.days || ''} 天`] : (r.category === 'days40' ? ['🔥 连续奖励', `连续 ${d.days || ''} 天每天 40 分以上`] : ['🔥 Star Day 连续奖励', `连续 ${d.days || ''} 个 Star Day`]);
       case 'reward': if (r.category === 'family') return ['🎁 家长加分', r.note || '']; return [`🎁 奖励：${catLabel('reward', r.category)}`, [r.note, d.amount && d.unit ? `${d.amount} ${d.unit === 'km' ? '公里' : d.unit}` : ''].filter(Boolean).join(' · ')];
       case 'deduct': if (r.category === 'family') return ['➖ 家长扣分', r.note || ''];
@@ -106,7 +107,7 @@
         return [appName(r.category), [...new Set(bits)].join(' · ')];
       }
       case 'bonus': return ['🌟 Star Day bonus', d.need ? `${d.have} of ${d.apps} apps got 4+ points (needed ${d.need})` : 'Apps got 4+ points'];
-      case 'penalty': if (d.week) return ['⚠️ Jacob Library: weekly reading not done', `${d.have} of ${d.need} chapters`]; return [`⚠️ App not done: ${appName(r.category)}`, `${d.points != null ? d.points : 0} points that day — needed ${d.need || 4} to count as done`];
+      case 'penalty': if (d.week) return ['⚠️ Jacob Library: weekly reading not done', `${d.have} of ${d.need} chapters`]; return [`⚠️ App not done: ${appName(r.category)}`, /^Not finished/.test(r.note || '') ? `${d.points} points that day, but the questions were not finished` : `${d.points != null ? d.points : 0} points that day — needed ${d.need || 4} to count as done`];
       case 'streak': return r.category === 'journal' ? ['📔 Journal streak', `${(d.days || '')} days in a row`] : r.category === 'days40' ? ['🔥 Streak reward', `${(d.days || '')} days in a row with 40+ points`] : ['🔥 Star Day streak', `${(d.days || '')} Star Days in a row`];
       case 'reward': if (r.category === 'family') return ['🎁 Reward from parent', r.note || '']; return [`🎁 Reward: ${catLabel('reward', r.category)}`, [r.note, d.amount && d.unit ? `${d.amount} ${d.unit}` : ''].filter(Boolean).join(' · ')];
       case 'deduct': if (r.category === 'family') return ['➖ Points deducted by parent', r.note || ''];
@@ -120,6 +121,15 @@
         return [`💵 Redeemed: ${catLabel('redeem', r.category)}`, r.note || ''];
       default: return [r.kind, r.note || ''];
     }
+  }
+  /** Progress of an app row against the time before: [text, better?] or null. The server adds r.prog = { u: unit, v: now, was: the time before }. */
+  function progress(r) {
+    const g = r.prog; if (!g || g.v == null) return null; const z = Z(lang), v = +g.v, was = g.was == null ? null : +g.was, n = Math.round((v - (was || 0)) * 10) / 10, low = g.u === 'sec' || g.u === 'secq', up = was != null && (low ? n < 0 : n > 0);
+    if (g.u === 'clear' && was != null && v <= was) return null;      // an easier level played again is not a step back
+    const now = { level: z ? `等级 ${v}` : `Level ${v}`, clear: z ? `过到第 ${v} 关` : `Level ${v} cleared`, pct: z ? `第一次就答对 ${v}%` : `${v}% right first time`, mark: z ? `${v} 分` : `Score ${v}`, sec: z ? `最快 ${v} 秒` : `Best ${v} s`, secq: z ? `每题 ${v} 秒` : `${v} s a question`, words: z ? `${v} 字` : `${v} words`, cards: z ? `记住 ${v} 张` : `${v} cards remembered` }[g.u]; if (!now) return null;
+    const a = Math.abs(n), un = g.u === 'pct' ? '%' : low ? (z ? ' 秒' : ' s') : '';
+    const diff = was == null ? (z ? '第一次记录' : 'first record') : !n ? (z ? '和上次一样' : 'same as last time') : low ? (z ? `比上次${up ? '快' : '慢'} ${a}${un}` : `${a}${un} ${up ? 'faster' : 'slower'} than last time`) : (z ? `比上次 ${signed(n)}${un}` : `${signed(n)}${un} from last time`);
+    return [`${up ? '📈 ' : ''}${now} · ${diff}`, up];
   }
   const TYPE_IDS = ['all', 'app', 'bonus', 'penalty', 'reward', 'deduct', 'redeem'];
   const typeOk = (t, r) => t === 'all' || r.kind === t || (t === 'bonus' && r.kind === 'streak');
@@ -215,6 +225,7 @@
         const mid = mk('div'); const n = mk('div', 'kxt-n', title);
         if (r.pending) n.appendChild(mk('span', 'kxt-wait', w().wait));
         mid.append(n); if (desc) mid.appendChild(mk('div', 'kxt-d', desc));
+        const g = r.kind === 'app' && progress(r); if (g) mid.appendChild(mk('div', 'kxt-g' + (g[1] ? ' up' : ''), g[0]));
         const p = mk('div', 'kxt-p ' + (r.points < 0 ? 'neg' : 'pos'), signed(r.points));
         if (opt.onDelete && r.id && ['reward', 'deduct', 'redeem'].includes(r.kind) && r.category !== 'gametime' && (!opt.canDelete || opt.canDelete(r))) {
           const x = mk('button', 'kxt-x', Z(lang) ? '撤销' : 'Undo'); x.type = 'button'; x.title = Z(lang) ? '删除这一条（按错了）' : 'Remove this entry (made by mistake)';

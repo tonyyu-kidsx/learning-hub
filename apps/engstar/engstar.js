@@ -54,7 +54,8 @@
   function today() {
     const d = S.day; if (d && d.d === TODAY) return d;
     const n = { d: TODAY };
-    if (testDue()) n.test = { week: ROTA ? TODAY : weekend };
+    if (d && d.test && d.test.handed && !d.test.done) n.test = d.test;       // handed in, but the mistakes are not fixed yet
+    else if (testDue()) n.test = { week: ROTA ? TODAY : weekend };
     else if (d && d.lesson && !d.lesson.done) n.lesson = d.lesson;           // an unfinished lesson waits for the next day
     else n.lesson = { u: nextUnit(), st: {} };
     if (!n.test && UNITS.some(u => taught(u.id))) n.review = { st: {} };
@@ -75,8 +76,8 @@
     const order = shuffle(st).sort((a, b) => use(a) - use(b)), out = []; order.forEach(k => ids.filter(i => Q[i].st === k).forEach(i => out.push(i))); least(ids.filter(i => !Q[i].st)).forEach(i => out.push(i)); return out.slice(0, n);
   }
   const bySt = ids => { const o = []; ids.forEach(i => { if (o.includes(i)) return; o.push(i); if (Q[i].st) ids.forEach(j => { if (Q[j].st === Q[i].st && !o.includes(j)) o.push(j); }); }); return o; };
-  function like(wrong, now) {      // retry list: 2 new questions of the same part for each wrong one
-    const out = []; wrong.forEach(w => { const u = Q[w].u; let a = some(u, 2, now.concat(out)); if (a.length < 2) a = a.concat(least(U[u].q.map(x => x[0]).filter(i => !out.includes(i) && !a.includes(i) && i !== w)).slice(0, 2 - a.length)); out.push(...a); }); return bySt(out);
+  function like(wrong, now) {      // retry list: new questions of the same part for each wrong one (2 each, or 1 each when there are more than 5)
+    const n = wrong.length > 5 ? 1 : 2, out = []; wrong.forEach(w => { const u = Q[w].u; let a = some(u, n, now.concat(out)); if (a.length < n) a = a.concat(least(U[u].q.map(x => x[0]).filter(i => !out.includes(i) && !a.includes(i) && i !== w)).slice(0, n - a.length)); out.push(...a); }); return bySt(out);
   }
   function mix(n) {                // weak and learning parts first (about 70%), the rest from mastered parts
     const on = UNITS.filter(u => taught(u.id) && !(S.day.lesson && S.day.lesson.u === u.id)).map(u => u.id), pool = on.length ? on : UNITS.filter(u => taught(u.id)).map(u => u.id);
@@ -112,7 +113,7 @@
     const lb = mk('div', 'levelbox'); lb.append(mk('span', 'small muted', 'Mastered'), mk('b', '', `${m} / ${UNITS.length}`)); h.append(hl, lb); root.appendChild(h);
     const c = mk('section', 'card'); c.appendChild(mk('h2', '', dayDone() ? '✓ All done for today. Well done!' : 'Today'));
     const row = (i, t, s, ok, label, fn, pts) => { const r = mk('div', 'es-row' + (ok ? ' ok' : '')), x = mk('div'); x.append(mk('b', '', t), mk('small', '', s)); r.append(mk('span', 'i', ok ? '✓' : i), x); if (ok) { const g = mk('div', 'row'); g.append(mk('span', 'pt', `+${pts}`), btn('Look again', 'ghost small', fn)); r.appendChild(g); } else r.appendChild(btn(label, '', fn)); c.appendChild(r); };
-    if (d.test) row('⏱️', 'Weekly revision test', `${TEST_MIN} minutes · mostly the parts you are still learning · up to ${PTS.test} points`, d.test.done, d.test.keys ? 'Continue ▶' : 'Start ▶', testPage, d.test.points);
+    if (d.test) row('⏱️', 'Weekly revision test', `${TEST_MIN} minutes · mostly the parts you are still learning · up to ${PTS.test} points`, d.test.done, d.test.handed ? 'Fix my mistakes ▶' : d.test.keys ? 'Continue ▶' : 'Start ▶', testPage, d.test.points);
     if (d.lesson) { const u = U[d.lesson.u]; row('📘', `Lesson: ${u.t}`, `${SN[u.s] || u.s} · Primary ${u.lv.slice(1)}${taught(u.id) && !d.lesson.done && !d.lesson.st.quiz ? ' · let’s learn it again' : ''} · ${PTS.lesson} points`, d.lesson.done, d.lesson.st.quiz ? 'Continue ▶' : 'Start ▶', lessonPage, PTS.lesson); }
     if (d.review) row('🔁', 'Mixed review', `8 questions from earlier lessons · ${PTS.review} points`, d.review.done, d.review.st.quiz ? 'Continue ▶' : 'Start ▶', reviewPage, PTS.review);
     const w = mission(), ws = wstep(w); row('✍️', `Writing: ${w.t}`, `${['Step 1: read two model compositions aloud', 'Step 2: plan and write', 'Step 3: type it again with the corrections'][ws]} · ${PTS.writing} points`, false, d.w ? 'Next step ▶' : 'Start ▶', () => writePage(w)); if (d.w) c.lastChild.querySelector('small').textContent += ' · today’s writing is done, this is extra';
@@ -148,21 +149,23 @@
   let tick = 0;
   function testPage() {
     const t = S.day.test; page('Weekly revision test', `${TEST_N} questions · ${TEST_MIN} minutes`);
-    if (t.done) { testResult(t); return; }
+    if (t.done || t.handed) { testResult(t); return; }
     if (!t.keys) { const c = mk('section', 'card es-teach'); c.append(mk('p', '', 'This is a quiet test. You can change your answers until you hand it in. You will see what is right or wrong at the end.'), btn(`Start the ${TEST_MIN} minutes ▶`, 'big', () => { t.keys = mix(TEST_N); t.ord = t.keys.map(k => shuffle([0, 1, 2, 3])); t.ans = {}; t.end = Date.now() + TEST_MIN * 60000; save(); testPage(); })); root.appendChild(c); return; }
     const bar = mk('div', 'es-time'), left = mk('span'), n = mk('span'); bar.append(left, n); root.appendChild(bar); const paint = () => { n.textContent = `${Object.keys(t.ans).length} of ${t.keys.length} answered`; };
     t.keys.forEach((k, i) => { const m = Q[k], q = mk('div', 'q'), ex = extra(m, i ? Q[t.keys[i - 1]] : null, false); if (ex) q.appendChild(ex); const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), fmt(m.q)); q.appendChild(h); const os = mk('div', 'opts');
       t.ord[i].forEach((j, x) => { const b = mk('button', 'opt' + (t.ans[i] === j ? ' sel' : '')); b.type = 'button'; b.setAttribute('aria-pressed', String(t.ans[i] === j)); b.append(mk('span', 'k', 'ABCD'[x]), mk('span', '', m.options[j])); b.onclick = () => { t.ans[i] = j; save(); os.querySelectorAll('.opt').forEach(y => { y.classList.toggle('sel', y === b); y.setAttribute('aria-pressed', String(y === b)); }); paint(); }; os.appendChild(b); }); q.appendChild(os); root.appendChild(q); });
-    const finish = () => { clearInterval(tick); t.done = true; t.n = t.keys.length; t.right = t.keys.filter((k, i) => t.ans[i] === Q[k].answer).length; t.points = Math.round(t.right / t.n * PTS.test); t.keys.forEach((k, i) => note(k, t.ans[i] === Q[k].answer, 1)); const by = {}; t.keys.forEach((k, i) => { const b = by[Q[k].u] = by[Q[k].u] || [0, 0]; b[1]++; if (t.ans[i] === Q[k].answer) b[0]++; }); t.by = by;
-      S.tests.push({ u: taughtN(), week: t.week, d: TODAY, right: t.right, n: t.n }); save(); award(`T:${t.week}`, 'test', t.points, { correct: t.right, total: t.n, detail: { title: 'Weekly revision test', weak: Object.keys(by).filter(u => by[u][0] / by[u][1] < .7).map(u => U[u].t).slice(0, 8) } }); testPage(); };
+    const finish = () => { clearInterval(tick); t.handed = true; t.n = t.keys.length; t.right = t.keys.filter((k, i) => t.ans[i] === Q[k].answer).length; t.points = Math.round(t.right / t.n * PTS.test); t.keys.forEach((k, i) => note(k, t.ans[i] === Q[k].answer, 1)); const by = {}; t.keys.forEach((k, i) => { const b = by[Q[k].u] = by[Q[k].u] || [0, 0]; b[1]++; if (t.ans[i] === Q[k].answer) b[0]++; }); t.by = by;
+      S.tests.push({ u: taughtN(), week: t.week, d: TODAY, right: t.right, n: t.n }); save(); if (t.right === t.n) endTest(t); testPage(); };
     root.appendChild(btn('✓ Hand in my test', 'big', () => { const miss = t.keys.length - Object.keys(t.ans).length; if (!miss || confirm(`${miss} question${miss > 1 ? 's are' : ' is'} not answered yet. Hand in anyway?`)) finish(); }));
     const clock = () => { const s = Math.max(0, Math.round((t.end - Date.now()) / 1000)); left.textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; bar.classList.toggle('low', s < 300); if (!s) finish(); }; paint(); clock(); if (!t.done) tick = setInterval(clock, 1000);
   }
+  /** The points of a test are given when every mistake has been fixed (all new questions right). */
+  function endTest(t) { t.done = true; save(); const by = t.by; award(`T:${t.week}`, 'test', t.points, { correct: t.right, total: t.n, detail: { title: 'Weekly revision test', weak: Object.keys(by).filter(u => by[u][0] / by[u][1] < .7).map(u => U[u].t).slice(0, 8) } }); }
   function testResult(t) {
-    const c = mk('section', 'card'); c.append(mk('h2', '', `${t.right} of ${t.n} right · +${t.points} points`), mk('p', 'muted', 'How each part went:')); const g = mk('div', 'es-chips'); Object.keys(t.by).forEach(u => { const [a, b] = t.by[u]; g.appendChild(mk('span', 'es-chip ' + (a / b >= .85 ? 'm' : a / b >= .7 ? 'l' : 'w'), `${U[u].t}: ${a} of ${b}`)); }); c.appendChild(g); root.appendChild(c);
+    const c = mk('section', 'card'); c.append(mk('h2', '', t.done ? `${t.right} of ${t.n} right · +${t.points} points` : `${t.right} of ${t.n} right. Fix your mistakes to get your +${t.points} points`), mk('p', 'muted', 'How each part went:')); const g = mk('div', 'es-chips'); Object.keys(t.by).forEach(u => { const [a, b] = t.by[u]; g.appendChild(mk('span', 'es-chip ' + (a / b >= .85 ? 'm' : a / b >= .7 ? 'l' : 'w'), `${U[u].t}: ${a} of ${b}`)); }); c.appendChild(g); root.appendChild(c);
     const wrong = t.keys.map((k, i) => [k, i]).filter(([k, i]) => t.ans[i] !== Q[k].answer); if (!wrong.length) return;
     const x = mk('section', 'card'); x.append(mk('h2', '', 'Let’s fix these')); wrong.forEach(([k, i]) => { const m = Q[k], q = mk('div', 'q wrong'), h = mk('h3'); h.appendChild(fmt(m.q)); q.append(h, mk('p', '', `Your answer: ${t.ans[i] == null ? 'none' : m.options[t.ans[i]]}`), mk('div', 'kxq-res ok', `✓ ${m.options[m.answer]}. ${m.explain}`)); x.appendChild(q); });
-    const box = mk('div'); x.appendChild(box); t.fix = t.fix || {}; const go = () => { box.replaceChildren(); quiz(box, t.fix, () => like(wrong.slice(0, 5).map(z => z[0]), t.keys), () => party('You fixed your mistakes!', 0)); }; if (t.fix.quiz) go(); else box.appendChild(btn('Try new questions like these ▶', 'big', go)); root.appendChild(x);
+    const box = mk('div'); x.appendChild(box); t.fix = t.fix || {}; const go = () => { box.replaceChildren(); quiz(box, t.fix, () => like(wrong.map(z => z[0]), t.keys), () => { const first = !t.done; if (first) endTest(t); party('You fixed your mistakes!', first ? t.points : 0); }); }; if (t.fix.quiz) go(); else box.append(mk('p', 'muted', t.done ? 'All fixed.' : `${wrong.length} mistake${wrong.length > 1 ? 's' : ''} to fix. When all the new questions are right, your test is finished.`), btn(t.done ? 'Practise again ▶' : 'Fix my mistakes ▶', 'big', go)); root.appendChild(x);
   }
 
   /* ---------- writing ---------- */

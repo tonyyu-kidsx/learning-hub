@@ -441,7 +441,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
   /** Points this app loses at 23:59:59 tonight if it stays under 4 points (finished apps never lose any). */
   function atRisk(id, pts) {
     const c = KX.cachedStatus(); const a = c && (c.apps || []).find(x => x.app === id);
-    if ((a && a.done) || KX.isOptional(id) || (pts || 0) >= KX.appNeed(id)) return 0;
+    if ((a && a.done) || KX.isOptional(id) || KX.dayOk(id, pts)) return 0;
     return Math.abs(id === 'jg2' ? KX.appMiss(id, undefined, undefined, pts) : a && a.miss != null ? a.miss : KX.appMiss(id));
   }
   /** What an app without a deduction today says at the bottom of its card. */
@@ -452,6 +452,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     if (pl && pl.state === 'due' && pt) return `⚠️ ${pt}${need > KX.RULES.starMin && (pl.choices || []).length < 2 ? ` (${need}+ points)` : ''}, or lose ${n} points at 23:59`;
     if (id === 'kmexam') { const x = KX.examNext(); return `⚠️ ${x ? KX.EXAM_SUBJECTS[x.subject] + ' paper' : 'Exam paper'} due today: hand it in by 23:59 or lose ${n} points`; }
     if (id === 'jwrite') return `⚠️ Writing due today: reach 60 marks by 23:59 or lose ${n} points`;
+    if (KX.strictApp(id)) return `⚠️ ${id === 'babastory' ? 'Hear a new story and get its 4 questions right' : pts ? 'Not finished: do every step, the questions too' : 'Do every step today, the questions too'}, or lose ${n} points at 23:59`;
     if (need > KX.RULES.starMin) return `⚠️ Get ${need}+ points today (${pts || 0} so far) — under ${need} you lose ${n} points at 23:59`;
     return pts ? `⚠️ ${need - pts} more point${need - pts > 1 ? 's' : ''} needed today — or lose ${n} point${n === 1 ? '' : 's'} at 23:59`
                : `⚠️ Not done today — you will lose ${n} point${n === 1 ? '' : 's'} at 23:59`; };

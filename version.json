@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.113728",
-    "released": "2026-12-26T11:37:28+08:00",
-    "notes": "Exam papers: the retry list must be finished before the paper counts, and it gives points too"
+    "version": "20261226.120548",
+    "released": "2026-12-26T12:05:48+08:00",
+    "notes": "Joshua: mistakes must be fixed in Pinyin and the English revision test before the points are given; Dad's stories, Daily Reading and Chinese reading are done only when the questions are done (from 27 Dec). Transactions show the progress since last time."
   }
 }
