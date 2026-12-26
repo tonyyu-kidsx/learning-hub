@@ -22,7 +22,7 @@
   /** The picture of an explanation: steps with captions, played with the voice or by itself. */
   function picture(x, t, zh, no) {
     if (zh || !window.KXScene || !x.L.visual || x.L.visual.kind === 'none') return null; const s = KXScene.make(x.L.visual); if (!s) return null;
-    const w = mk('div', 'cvis'), sb = mk('div', 'stagebox'), cap = mk('p', 'cvcap'), bar = mk('div', 'cvbar'), dots = mk('div', 'dots'), V = window.KXVoice; let i = 0, timer = 0, on = false, seen = false; sb.appendChild(s.el); for (let k = 0; k < s.n; k++) dots.appendChild(mk('i'));
+    const w = mk('div', 'cvis'), sb = mk('div', 'stagebox'), cap = mk('p', 'cvcap'), bar = mk('div', 'cvbar'), dots = mk('div', 'dots'), V = window.KXTalk; let i = 0, timer = 0, on = false, seen = false; sb.appendChild(s.el); for (let k = 0; k < s.n; k++) dots.appendChild(mk('i'));
     const go = k => { i = Math.max(0, Math.min(s.n - 1, k)); s.go(i); cap.textContent = s.say[i] || ''; [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i)); bk.disabled = i === 0; nx.disabled = i === s.n - 1; }, quiet = () => { clearTimeout(timer); timer = 0; on = false; face(); }, face = () => { play.textContent = on ? t.stop : seen ? t.anim2 : t.anim; };
     const run = k => { go(k); on = true; seen = true; face(); timer = setTimeout(() => { if (!w.isConnected || k >= s.n - 1) quiet(); else run(k + 1); }, Math.max(2800, (s.say[k] || '').length * 75)); };
     const stop = () => { if (V) V.stop(); quiet(); };
@@ -32,7 +32,7 @@
   }
   /** Reads the newest explanation aloud and marks the part being read. */
   function voice(w, x, t, zh, pic) {
-    const V = window.KXVoice; if (!V || !V.can) return null;
+    const V = window.KXTalk; if (!V || !V.can) return null;
     const bar = mk('div', 'cvoice'), b = bt('', 'ghost small cvb', () => { if (on) V.stop(); else go(); }), s = mk('span', 'cvs'), lb = mk('label', 'cva'), ck = mk('input'); let on = false;
     s.setAttribute('role', 'status'); ck.type = 'checkbox'; ck.checked = V.auto; ck.onchange = () => { V.auto = ck.checked; }; lb.append(ck, t.auto); bar.append(b, s, lb);
     const face = () => { b.textContent = on ? t.stop : spoken.has(x) ? t.again2 : t.listen; }, mark = n => { const f = n - at; if (pic && f >= 0 && f < pic.s.n) { pic.go(f); if (f === 0) { const r = pic.w.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 10) pic.w.scrollIntoView({ behavior: 'smooth', block: r.height > innerHeight - 80 ? 'start' : 'center' }); } } w.querySelectorAll('[data-v]').forEach(e => e.classList.toggle('spk', +e.dataset.v === n)); if (pic) pic.w.querySelector('.cvcap').classList.toggle('spk', f >= 0 && f < pic.s.n); };
@@ -46,7 +46,7 @@
   function coach(box, C, o) {
     let fail = false; const t = o.zh ? ZH : EN;
     const ok = hard => { C.ok = true; if (hard) C.hard = true; o.keep(); o.onOk(); };
-    const more = async said => { fail = false; if (window.KXVoice && KXVoice.auto && (box.offsetParent || !box.isConnected)) KXVoice.prepare(o.zh); const p = teach(C, o, said); draw(); fail = !(await p); if (box.isConnected || o.always) draw(); };
+    const more = async said => { fail = false; if (window.KXTalk && KXTalk.auto && (box.offsetParent || !box.isConnected)) KXTalk.prepare(o.zh); const p = teach(C, o, said); draw(); fail = !(await p); if (box.isConnected || o.always) draw(); };
     function draw() {
       box.replaceChildren(); const now = C.r[C.r.length - 1], wait = asking.has(C);
       C.r.forEach((x, n) => {
@@ -75,7 +75,7 @@
     function check(x) {
       const c = x.L.check, w = mk('div', 'cc'); w.append(mk('div', 'pnow', t.check), mk('h3', '', c.q)); const os = mk('div', 'opts');
       x.ord.forEach((j, n) => { const b = mk('button', 'opt' + (x.ok != null && j === c.answer ? ' good' : x.ok === false && j === x.pick ? ' badpick' : '')); b.type = 'button'; b.append(mk('span', 'k', (window.KXKeys || 'ABCD')[n]), mk('span', '', c.options[j])); b.disabled = x.ok != null;
-        b.onclick = () => { x.pick = j; x.ok = j === c.answer; spoken.add(x); if (window.KXVoice) KXVoice.stop(); o.keep(); draw(); }; os.appendChild(b); });
+        b.onclick = () => { x.pick = j; x.ok = j === c.answer; spoken.add(x); if (window.KXTalk) KXTalk.stop(); o.keep(); draw(); }; os.appendChild(b); });
       w.appendChild(os); if (x.ok != null) { const e = mk('div', 'kxq-res ' + (x.ok ? 'ok' : 'bad'), (x.ok ? t.right : t.wrong) + c.why); e.setAttribute('role', 'status'); w.appendChild(e); } return w;
     }
     if (!C.r.length && !C.ok) more(''); else if (asking.has(C)) { draw(); asking.get(C).then(g => { fail = !g; draw(); }); } else draw();

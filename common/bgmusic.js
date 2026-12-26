@@ -38,6 +38,11 @@ window.KXBg = (function () {
     };
     KXVoice.stop = () => { const r = stop(); if (talk) free(++n); return r; };
   }
+  // the same for the lesson voice (coachvoice.js)
+  if (window.KXTalk) {
+    const play = KXTalk.play; let n = 0;
+    KXTalk.play = (parts, zh, o) => { const id = ++n; talk = 1; clearTimeout(talkT); update(); return play(parts, zh, { ...o, state: (st, p) => { if (id === n && /off|fail/.test(st)) { talk = 0; update(); } o.state(st, p); } }); };
+  }
   document.addEventListener('visibilitychange', update);
   return {
     mount(o = {}) {

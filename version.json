@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.143213",
-    "released": "2026-12-26T14:32:13+08:00",
-    "notes": "Jacob's SSP studies and Joshua's exam papers now look and read like textbooks"
+    "version": "20261226.143419",
+    "released": "2026-12-26T14:34:19+08:00",
+    "notes": "Background music and the older read-aloud voice work again beside the new lesson voice"
   }
 }

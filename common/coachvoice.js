@@ -1,6 +1,6 @@
 'use strict';
 /* The coach's voice: reads an explanation aloud. The speech is made on this computer, a few sentences at the same time, so nothing is sent anywhere.
- * KXVoice.can: this device can do it · prepare(zh): gets ready while the coach is thinking · play(parts, zh, { on(n), state(s, pct), end() }) · stop() */
+ * KXTalk.can: this device can do it · prepare(zh): gets ready while the coach is thinking · play(parts, zh, { on(n), state(s, pct), end() }) · stop() */
 (function () {
   let over = null; try { over = localStorage.getItem('kx-voice-base'); } catch (e) { }
   const B = new URL(over || 'https://tonyyu-kidsx.github.io/learning-hub-voice/', location.href).href, CACHE = 'kx-voice-1', me = document.currentScript.src;
@@ -75,5 +75,5 @@
   }
   addEventListener('pagehide', () => { stop(); close(); });
   let auto = true; try { auto = localStorage.getItem('kx-coach-voice') !== 'off'; } catch (e) { }
-  window.KXVoice = { can, prepare, play, stop, get auto() { return auto; }, set auto(v) { auto = v; try { localStorage.setItem('kx-coach-voice', v ? 'on' : 'off'); } catch (e) { } }, _: { cut, enText } };
+  window.KXTalk = { can, prepare, play, stop, get auto() { return auto; }, set auto(v) { auto = v; try { localStorage.setItem('kx-coach-voice', v ? 'on' : 'off'); } catch (e) { } }, _: { cut, enText } };
 })();
