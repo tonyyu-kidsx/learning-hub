@@ -20,7 +20,7 @@
   T.meet = o => ev(JSON.parse(JSON.stringify(o)));
   /* ---------- what he is doing, second by second ---------- */
   function kind(G) {
-    if (G.sky) return 'dragon'; if (G.train) return G.train.bus ? 'bus' : 'train'; if (G.spin) return 'wheel'; if (G.toy) return 'play'; if (G.foe) return 'fight'; if (J.Mates && J.Mates.riding && J.Mates.riding()) return 'ridechloe'; if (J.Road.on()) return 'roadtalk'; if (G.ride) return G.ride; if (G.fish) return 'fish';
+    if (G.sky) return J.JAC ? G.sky.who ? 'flymate' : 'fly' : 'dragon'; if (G.train) return G.train.bus ? 'bus' : 'train'; if (G.spin) return 'wheel'; if (G.toy) return 'play'; if (G.foe) return 'fight'; if (J.Mates && J.Mates.riding && J.Mates.riding()) return 'ridechloe'; if (J.Road.on()) return 'roadtalk'; if (G.ride) return G.ride; if (G.fish) return 'fish';
     if (G.bag) return 'bag'; if (Date.now() - built < 15000) return 'build'; if (J.Saff && J.Saff.active && J.Saff.active() && G.ents.some(e => e.kind === 'saff' && !e.gone)) return 'saff'; return Math.hypot(G.p.vx, G.p.vz) > .6 ? 'walk' : 'stand';
   }
   function flush() { const l = Object.entries(win).sort((a, b) => b[1] - a[1])[0]; if (l) { const z = D.tl[D.tl.length - 1], t = now(); if (z && z[1] === l[0] && t - z[0] - z[2] < 75) z[2] = t - z[0]; else D.tl.push([t - wn, l[0], wn]); if (D.tl.length > 300) D.tl.shift(); } win = {}; wn = 0; }
@@ -49,7 +49,7 @@
   T.send = async () => { if (!dirty || D.sec < 20 || !KX.gameTrail) return; dirty = false; const o = JSON.parse(JSON.stringify(D)); if (cur) { const c = Object.assign({}, cur); delete c.seen; delete c.miss; delete c.x; o.ev.push(c); } try { await KX.gameTrail(run, o); } catch (e) { dirty = true; } };
   setInterval(() => T.send(), 45000); document.addEventListener('visibilitychange', () => { if (document.hidden) T.send(); }); T.end = () => { close(); flush(); return T.send(); };
   /* ---------- before he leaves: two taps, what was best and how he feels ---------- */
-  const NICE = { build: 'Building', walk: 'Exploring', bike: 'Riding my bike', ridechloe: 'Riding with Chloe', skates: 'Skating', dragon: 'Flying my dragon', train: 'The train', bus: 'The bus', play: 'The playground', wheel: 'The big wheel', fish: 'Fishing', roadtalk: 'Going along with a friend', fight: 'Being brave', kayak: 'The kayak' },
+  const NICE = { build: 'Building', walk: 'Exploring', bike: 'Riding my bike', ridechloe: 'Riding with Chloe', skates: 'Skating', dragon: 'Flying my dragon', fly: 'Flying', flymate: 'Flying with a friend', train: 'The train', bus: 'The bus', play: 'The playground', wheel: 'The big wheel', fish: 'Fishing', roadtalk: 'Going along with a friend', fight: 'Being brave', kayak: 'The kayak' },
     FEEL = [['happy', '😄', 'Happy'], ['calm', '🙂', 'Calm'], ['proud', '💪', 'Proud'], ['tired', '😴', 'Tired'], ['worried', '😟', 'Worried'], ['sad', '😢', 'Sad'], ['angry', '😠', 'Angry']];
   T.bye = then => {
     const K = KX.key('bp-bye'), o = KX.ls.get(K, {}) || {}, n = o.day === day() ? o.n : 0; if (D.sec < 300 || n >= 3 || Date.now() - asked < 12e5) { T.end(); return then(); } asked = Date.now(); close();

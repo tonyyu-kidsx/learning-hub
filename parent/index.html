@@ -298,10 +298,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261227.074533"></script>
-<script src="../common/api.js?v=20261227.074533"></script>
-<script src="../common/tx.js?v=20261227.074533"></script>
-<script src="../common/speed.js?v=20261227.074533"></script>
+<script src="../common/config.js?v=20261227.075226"></script>
+<script src="../common/api.js?v=20261227.075226"></script>
+<script src="../common/tx.js?v=20261227.075226"></script>
+<script src="../common/speed.js?v=20261227.075226"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -728,9 +728,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   let trailD = null, trailAt = 0;
   async function loadTrail() { if (KX.LIVE && !KX.parentLoggedIn()) return; try { trailD = await KX.parentTrail(); trailAt = Date.now(); document.querySelectorAll('.etrail').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (!k) return; const open = [...e.querySelectorAll('details')].map(d => d.open), n = trailBlock(k); n.querySelectorAll('details').forEach((d, i) => { d.open = !!open[i]; }); e.replaceWith(n); }); } catch (e) { /* tried again in a minute */ } }
   setInterval(() => { if (!document.hidden && Date.now() - trailAt > 55000) loadTrail(); }, 60000);
-  const DOES = { build: '盖房子、挖矿', walk: '到处走走看看', stand: '停下来看', talk: '聊天和答题', bag: '整理背包、做东西', bike: '骑自行车', skates: '滑冰鞋滑行', ridechloe: '和 Chloe 一起骑车', roadtalk: '边走边和朋友聊天', dragon: '骑龙飞行', train: '坐地铁', bus: '坐巴士', play: '游乐场', wheel: '摩天轮', fish: '钓鱼', fight: '保护朋友、打怪物', kayak: '划船', saff: '和 Sapphire 散步' },
-    MOODN = { happy: '😄 开心', calm: '🙂 平静', proud: '💪 自豪', tired: '😴 累', stressed: '😣 有压力', worried: '😟 担心', sad: '😢 难过', angry: '😠 生气' }, TOPIC = { feelings: '心情', friends: '朋友', training: '训练和压力', school: '学校', parents: '爸爸妈妈', joshua: '弟弟孔明', dream: '梦想', faith: '信仰', open: '自己想说的事' }, BEST = { 'Building': '盖房子', 'Exploring': '到处探索', 'Riding my bike': '骑自行车', 'Riding with Chloe': '和 Chloe 骑车', 'Skating': '滑行', 'Flying my dragon': '骑龙飞行', 'The train': '坐地铁', 'The bus': '坐巴士', 'The playground': '游乐场', 'The big wheel': '摩天轮', 'Fishing': '钓鱼', 'Being brave': '勇敢保护朋友', 'The kayak': '划船', 'Something else': '别的事' };
-  const SHOP = /^(Workplace|Brick Corner|Furniture shop|Hawker centre|Yoshinoya|Weapon Shop|Mighty Burger|My money|Bakery|Minimart|Bookshop|(Rice|Drinks|Market) stall)$/, WHAT = e => SHOP.test(e.w || '') ? '看看、买东西' : e.on ? `${e.on === 'bike' ? '一起骑车' : '一起走路'}，聊“${TOPIC[e.t] || '近况'}”${e.inv ? `，她邀请他${INV[e.inv] || '一起去玩'}，他${e.yes ? '去了' : '说今天不去'}` : ''}` : /^Natalie asks a|^You taught/.test(e.t || '') ? '听故事、教生词' : /^Natalie asks/.test(e.t || '') ? '回答 Natalie 的问题' : /^You protected/.test(e.t || '') ? '打跑坏孩子，保护了 Natalie' : /^Praying/.test(e.t || '') ? '一起祷告' : /^Lunch/.test(e.t || '') ? '一起吃午饭' : /needs help|^Thank you/.test(e.t || '') ? '帮忙做事' : TOPIC[e.t] ? `聊“${TOPIC[e.t]}”` : e.w === 'Sapphire' && e.t && e.q ? `一起读《${e.t}》` : e.a ? '聊天' : e.q ? '答题' : '打招呼';
+  const DOES = { build: '盖房子、挖矿', walk: '到处走走看看', stand: '停下来看', talk: '聊天和答题', bag: '整理背包、做东西', bike: '骑自行车', skates: '滑冰鞋滑行', ridechloe: '和 Chloe 一起骑车', roadtalk: '边走边和朋友聊天', dragon: '骑龙飞行', fly: '戴螺旋桨飞行', flymate: '和朋友一起飞行', train: '坐地铁', bus: '坐巴士', play: '游乐场', wheel: '摩天轮', fish: '钓鱼', fight: '保护朋友、打怪物', kayak: '划船', saff: '和 Sapphire 散步' },
+    MOODN = { happy: '😄 开心', calm: '🙂 平静', proud: '💪 自豪', tired: '😴 累', stressed: '😣 有压力', worried: '😟 担心', sad: '😢 难过', angry: '😠 生气' }, TOPIC = { feelings: '心情', friends: '朋友', training: '训练和压力', school: '学校', parents: '爸爸妈妈', joshua: '弟弟孔明', dream: '梦想', faith: '信仰', open: '自己想说的事' }, BEST = { 'Building': '盖房子', 'Exploring': '到处探索', 'Riding my bike': '骑自行车', 'Riding with Chloe': '和 Chloe 骑车', 'Skating': '滑行', 'Flying my dragon': '骑龙飞行', Flying: '飞行', 'Flying with a friend': '和朋友一起飞', 'The train': '坐地铁', 'The bus': '坐巴士', 'The playground': '游乐场', 'The big wheel': '摩天轮', 'Fishing': '钓鱼', 'Being brave': '勇敢保护朋友', 'The kayak': '划船', 'Something else': '别的事' };
+  const SHOP = /^(Workplace|Brick Corner|Furniture shop|Hawker centre|Yoshinoya|Weapon Shop|Mighty Burger|My money|Bakery|Minimart|Bookshop|(Rice|Drinks|Market) stall)$/, WHAT = e => SHOP.test(e.w || '') ? '看看、买东西' : e.on === 'fly' ? `一起飞行${e.t ? `，聊“${TOPIC[e.t] || '近况'}”` : ''}` : e.on ? `${e.on === 'bike' ? '一起骑车' : '一起走路'}，聊“${TOPIC[e.t] || '近况'}”${e.inv ? `，她邀请他${INV[e.inv] || '一起去玩'}，他${e.yes ? '去了' : '说今天不去'}` : ''}` : /^Natalie asks a|^You taught/.test(e.t || '') ? '听故事、教生词' : /^Natalie asks/.test(e.t || '') ? '回答 Natalie 的问题' : /^You protected/.test(e.t || '') ? '打跑坏孩子，保护了 Natalie' : /^Praying/.test(e.t || '') ? '一起祷告' : /^Lunch/.test(e.t || '') ? '一起吃午饭' : /needs help|^Thank you/.test(e.t || '') ? '帮忙做事' : TOPIC[e.t] ? `聊“${TOPIC[e.t]}”` : e.w === 'Sapphire' && e.t && e.q ? `一起读《${e.t}》` : e.a ? '聊天' : e.q ? '答题' : '打招呼';
   /** Everything of some days in one: seconds for each activity, people, feelings. */
   function trailSum(runs) {
     const o = { sec: 0, act: {}, at: {}, n: {}, ppl: {}, ev: [], tl: [], bits: [], adv: { did: [], rock: [], built: [], race: [], lvl: 0 }, two: 0 }, P = w => o.ppl[w] || (o.ppl[w] = { call: 0, met: 0, a: 0, q: 0, r: 0, s: 0, skip: 0 });
@@ -758,12 +758,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const no = ask(W.bits).filter(x => !x.ok).slice(-4).reverse(); if (no.length) box.append(mk('p', 'er-t', `${me}第一次没答对的（过几天会再出）：${no.map(x => x.t).join('；')}`)); return box;
   }
   /** The three small adventures of the day, the stones, and what each boy builds or flies. */
-  const ADV = [[/^Place \d+ blocks of/, '按图纸放方块'], [/^Place/, '放方块'], [/^Dig/, '挖方块'], [/stones for/, '找石头'], [/builder/, '答盖房子的小问题'], [/^Ride/, '骑车或滑冰'], [/^Talk/, '在路上和朋友聊天'], [/^Visit/, '去两个地方'], [/ring race/, '金环赛'], [/^Fly/, '骑龙飞行'], [/sky questions/, '答天空的题目'], [/^Feed/, '喂龙']], BUILT = { 'Bike shelter': '自行车棚', 'Garden wall with a gate': '花园围墙和门', Footbridge: '小桥', 'Open-air stage': '露天舞台', 'Reading hut': '阅读小屋', 'Lookout tower': '瞭望塔' }, ROCK = { Quartz: '石英', Calcite: '方解石', Pyrite: '黄铁矿', Hematite: '赤铁矿', Malachite: '孔雀石', Granite: '花岗岩', Basalt: '玄武岩', Marble: '大理石', Sandstone: '砂岩', 'Ammonite fossil': '菊石化石', Graphite: '石墨', Amber: '琥珀' };
+  const ADV = [[/^Place \d+ blocks of/, '按图纸放方块'], [/^Place/, '放方块'], [/^Dig/, '挖方块'], [/stones for/, '找石头'], [/builder/, '答盖房子的小问题'], [/^Ride/, '骑车或滑冰'], [/^Talk/, '在路上和朋友聊天'], [/^Visit/, '去两个地方'], [/ring race/, '金环赛'], [/^Fly/, '飞行'], [/sky questions/, '答天空的题目'], [/^Feed/, '喂龙']], BUILT = { 'Bike shelter': '自行车棚', 'Garden wall with a gate': '花园围墙和门', Footbridge: '小桥', 'Open-air stage': '露天舞台', 'Reading hut': '阅读小屋', 'Lookout tower': '瞭望塔' }, ROCK = { Quartz: '石英', Calcite: '方解石', Pyrite: '黄铁矿', Hematite: '赤铁矿', Malachite: '孔雀石', Granite: '花岗岩', Basalt: '玄武岩', Marble: '大理石', Sandstone: '砂岩', 'Ammonite fossil': '菊石化石', Graphite: '石墨', Amber: '琥珀' };
   function advBlock(D, W, jac, w) {
     const box = mk('div', 'tr-cash'), a = D.adv, b = W.adv, zh = t => (ADV.find(x => x[0].test(t)) || [0, t])[1], uniq = l => [...new Set(l)]; box.append(mk('b', '', '🧭 每日小冒险'));
     if (!b.did.length && !b.rock.length && !b.built.length && !b.race.length) { box.append(mk('p', 'er-t', jac ? '还没有记录。每天有 3 个小任务，还可以按图纸盖建筑、收集石头。都是自愿的，不扣分。' : '还没有记录。每天有 3 个小任务，还有天空金环赛、龙升级和收集石头。都是自愿的，不扣分。')); return box; }
     box.append(mk('p', '', `${w}完成 ${a.did.length}/3 个${a.did.length ? `：${a.did.map(zh).join('、')}` : ''}。最近 7 天一共完成 ${b.did.length} 个。`));
-    if (jac) box.append(mk('p', 'er-t', b.built.length ? `最近 7 天按图纸盖好：${uniq(b.built).map(x => BUILT[x] || x).join('、')}` : '最近 7 天还没有盖完一张图纸。')); else box.append(mk('p', 'er-t', `${b.race.length ? `最近 7 天飞完金环赛 ${b.race.length} 次，最快 ${Math.min(...b.race)} 秒` : '最近 7 天还没有飞完金环赛'}${b.lvl ? ` · 龙升到第 ${b.lvl} 级` : ''}`));
+    if (jac) box.append(mk('p', 'er-t', b.built.length ? `最近 7 天按图纸盖好：${uniq(b.built).map(x => BUILT[x] || x).join('、')}` : '最近 7 天还没有盖完一张图纸。')), b.race.length && box.append(mk('p', 'er-t', `最近 7 天飞完金环赛 ${b.race.length} 次，最快 ${Math.min(...b.race)} 秒`)); else box.append(mk('p', 'er-t', `${b.race.length ? `最近 7 天飞完金环赛 ${b.race.length} 次，最快 ${Math.min(...b.race)} 秒` : '最近 7 天还没有飞完金环赛'}${b.lvl ? ` · 龙升到第 ${b.lvl} 级` : ''}`));
     if (b.rock.length) box.append(mk('p', 'er-t', `最近 7 天找到的石头：${uniq(b.rock).map(x => ROCK[x] || x).join('、')}（每种都有一小段科学知识）`)); return box;
   }
   function trailBlock(kid) {
@@ -789,7 +789,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const F = Wk.ev.filter(e => e.feel || e.m && e.m !== 'unclear').slice(-6).map(e => { const t = new Date(e.at * 1000 + 288e5).toISOString(); return `${+t.slice(8, 10)}/${+t.slice(5, 7)} ${MOODN[e.feel || e.m] || ''}${e.feel ? '（他自己选的）' : `（推测，和 ${e.w} 聊天）`}${e.g ? `：${e.g}` : ''}`; }); col(`情绪 · 最近 7 天`, F); if (G.children.length) box.append(G);
     // what to design next: only from what the numbers show
     const T = []; if (Wk.sec >= 1800) { const talkS = Object.entries(Wk.ppl).filter(([x]) => x !== 'Word game').reduce((a, [, v]) => a + v.s, 0), low = P7.find(([, v]) => v.call >= 4 && v.met * 4 <= v.call), hot = wa[0], bad = P7.find(([, v]) => v.q >= 6 && v.r / v.q < .5);
-      const inG = hot && (jac ? ['build', 'bike', 'skates'] : ['dragon']).includes(hot[0]); if (inG && Wk.bits.length + Wk.ev.filter(e => e.on).length) T.push(`${me}在“${DOES[hot[0]]}”上花的时间最多，学习内容和聊天已经放进这个活动。先看几天他答不答、答对多少，再决定要不要加。`); else if (hot && !inG) T.push(`${me}在“${DOES[hot[0]]}”上花的时间最多，新的学习内容放进这个活动里，他更可能愿意做。`); if (low) T.push(`${low[0]} 叫了他 ${low[1].call} 次，他只回应了 ${low[1].met} 次。可以换开场的话题，或者改成一起做一件事时再聊。`); if (talkS < Wk.sec * .08) T.push(jac ? '和朋友聊天的时间很少。现在骑车和走路时会碰到 Chloe 或 Sapphire。如果他常常不理，可以换开场的话题。' : '和人物说话的时间很少。可以让 Natalie 在他盖房子时边做边问。'); if (bad) T.push(`${bad[0]} 的问题第一次答对不到一半，可以先讲一点再问，或者降低难度。`); }
+      const inG = hot && (jac ? ['build', 'bike', 'skates', 'fly', 'flymate'] : ['dragon']).includes(hot[0]); if (inG && Wk.bits.length + Wk.ev.filter(e => e.on).length) T.push(`${me}在“${DOES[hot[0]]}”上花的时间最多，学习内容和聊天已经放进这个活动。先看几天他答不答、答对多少，再决定要不要加。`); else if (hot && !inG) T.push(`${me}在“${DOES[hot[0]]}”上花的时间最多，新的学习内容放进这个活动里，他更可能愿意做。`); if (low) T.push(`${low[0]} 叫了他 ${low[1].call} 次，他只回应了 ${low[1].met} 次。可以换开场的话题，或者改成一起做一件事时再聊。`); if (talkS < Wk.sec * .08) T.push(jac ? '和朋友聊天的时间很少。现在骑车和走路时会碰到 Chloe 或 Sapphire。如果他常常不理，可以换开场的话题。' : '和人物说话的时间很少。可以让 Natalie 在他盖房子时边做边问。'); if (bad) T.push(`${bad[0]} 的问题第一次答对不到一半，可以先讲一点再问，或者降低难度。`); }
     if (T.length) { const d = mk('div', 'er-tip'); d.append(mk('b', '', '接下来可以怎么设计：')); T.slice(0, 3).forEach(t => d.append(mk('p', '', t))); box.append(d); }
     box.append(mk('p', 'er-t', `聊天只显示一句总结和推测的情绪，不显示原话，游戏里也告诉了${me}。推测不一定准。`)); return box;
   }
@@ -1264,7 +1264,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261227.074533';
+  const PAGE_VER = '20261227.075226';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
