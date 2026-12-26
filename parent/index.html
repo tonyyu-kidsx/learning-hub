@@ -298,10 +298,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.174117"></script>
-<script src="../common/api.js?v=20261226.174117"></script>
-<script src="../common/tx.js?v=20261226.174117"></script>
-<script src="../common/speed.js?v=20261226.174117"></script>
+<script src="../common/config.js?v=20261226.180027"></script>
+<script src="../common/api.js?v=20261226.180027"></script>
+<script src="../common/tx.js?v=20261226.180027"></script>
+<script src="../common/speed.js?v=20261226.180027"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -310,7 +310,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 {
   const $ = s => document.querySelector(s);
   const COLORS = ['#2563eb', '#7c3aed', '#c98a00', '#b23a3a'];
-  const APPN = { jbible: 'Daily Bible Studies', beatleap: 'Beat Leap', chess: 'J&J Chess', minecraft: 'Minecraft', blockplanet: 'Joshua Minecraft', engstar: 'Daily English Star', jwrite: 'Jacob English Writing', jlibrary: 'Jacob Library', pinyin: 'Pinyin Practice', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', jcomp: 'Jacob Daily Comprehension', joshcomp: 'Joshua Comprehension', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读', mathmine: 'Speed Math Mine', bible: 'Jacob Daily Bible', gridteen: 'Gravity Grid', dropkid: 'Rainbow Block Drop', kmexam: '孔明 Exam Papers', kmgeo: 'World Explorer', babastory: '爸爸讲故事', jg2: 'Jacob SSP S3-S4 Studies', journal: 'Daily Journal', focus: 'Daily Focus Training' };
+  const APPN = { jbible: 'Daily Bible Studies', beatleap: 'Beat Leap', chess: 'J&J Chess', typing: 'Ten Fingers', minecraft: 'Minecraft', blockplanet: 'Joshua Minecraft', engstar: 'Daily English Star', jwrite: 'Jacob English Writing', jlibrary: 'Jacob Library', pinyin: 'Pinyin Practice', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', jcomp: 'Jacob Daily Comprehension', joshcomp: 'Joshua Comprehension', reading: 'Joshua Daily Reading', cnreading: '孔明一二年级每日一读', mathmine: 'Speed Math Mine', bible: 'Jacob Daily Bible', gridteen: 'Gravity Grid', dropkid: 'Rainbow Block Drop', kmexam: '孔明 Exam Papers', kmgeo: 'World Explorer', babastory: '爸爸讲故事', jg2: 'Jacob SSP S3-S4 Studies', journal: 'Daily Journal', focus: 'Daily Focus Training' };
   const appOf = (id, u) => ((KX.APPS.find(x => x.id === id) || {}).names || {})[u] && id === 'blockplanet' ? KX.APPS.find(x => x.id === id).names[u] : APPN[id];   // the block world has its own name for each child
   KX.APPS.forEach(a => { if (!APPN[a.id]) APPN[a.id] = a.name; });   // a new app always has a name here
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -457,6 +457,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (r.app === 'babastory') { const d = r.detail || {}; return [d.summary, d.step === 'quiz' && d.tries > 1 ? `${d.tries} tries` : ''].filter(Boolean).join(' · '); }
     if (r.app === 'kmexam') { const d = r.detail || {}; return [KX.EXAM_SUBJECTS[d.subject], d.summary, d.minutes ? `${d.minutes} min` : '', d.retake ? 'retake' : '', d.fix ? `retry list ${d.fix.ok} of ${d.fix.n} right${d.fix.hints ? `, ${d.fix.hints} with a hint` : ''}` : ''].filter(Boolean).join(' · '); }
     if (r.app === 'chess') { const x = r.detail || {}; if (x.step === 'checkin') return '每日打卡奖励'; if (x.step === 'streak') return `连续 ${x.n} 天奖励`; return `${x.grade ? `等级 ${(+x.grade).toFixed(1)} · ` : ''}${x.title || ''}${x.result ? `：${{ won: '赢', draw: '和棋', lost: '输' }[x.result]}${x.moves ? `，${x.moves} 步` : ''}${x.easy ? '（对手已按他的水平调低）' : ''}` : r.total ? ` · ${r.correct}/${r.total}` : ''}`; }
+    if (r.app === 'typing') { const d = r.detail || {}; return `第 ${d.round} 次 · 15–24 关全过 · 每分钟 ${d.wpm} 词 · 准确率 ${d.acc}%`; }
     if (r.app === 'gridteen' || r.app === 'dropkid' || r.app === 'beatleap') return (r.detail && r.detail.summary) || '';
     if (r.app === 'bible' || r.app === 'jbible') {
       const d = r.detail || {};
@@ -614,7 +615,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   const speedCache = {};
   /* ---- English reading: the teacher's report of the day and the last 7 days ---- */
   let readD = null, readAt = 0;
-  async function loadReading() { if (KX.LIVE && !KX.parentLoggedIn()) return; try { readD = await KX.parentReading(); readAt = Date.now(); document.querySelectorAll('.echess[data-kid]').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (k) e.replaceWith(chessBlock(k)); }); document.querySelectorAll('.eread:not(.echess)').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid), n = k && readingBlock(k); if (n) e.replaceWith(n); }); document.querySelectorAll('.elib').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (k) e.replaceWith(libraryBlock(k)); }); document.querySelectorAll('.ecoach').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid), open = e.querySelector('details'); if (k) { const n = coachBlock(k), d = n.querySelector('details'); if (open && d) d.open = open.open; e.replaceWith(n); } }); } catch (e) { /* asked again in a minute */ } }
+  async function loadReading() { if (KX.LIVE && !KX.parentLoggedIn()) return; try { readD = await KX.parentReading(); readAt = Date.now(); document.querySelectorAll('.echess[data-kid]').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (k) e.replaceWith(e.classList.contains('etype') ? typingBlock(k) : chessBlock(k)); }); document.querySelectorAll('.eread:not(.echess)').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid), n = k && readingBlock(k); if (n) e.replaceWith(n); }); document.querySelectorAll('.elib').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (k) e.replaceWith(libraryBlock(k)); }); document.querySelectorAll('.ecoach').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid), open = e.querySelector('details'); if (k) { const n = coachBlock(k), d = n.querySelector('details'); if (open && d) d.open = open.open; e.replaceWith(n); } }); } catch (e) { /* asked again in a minute */ } }
   setInterval(() => { if (!document.hidden && Date.now() - readAt > 55000) loadReading(); }, 60000);
   const SKILL = { detail: '找细节', inference: '推断', vocabulary: '词义', main_idea: '主旨', purpose: '写作用意', cause: '因果', sequence: '顺序', written: '书面回答' };
   /** Chess: his grade in the app, what it means for somebody who does not play, and how it grows. */
@@ -627,6 +628,15 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     { const q = R.chess_streak, nx = q && [[3, 5], [5, 8], [10, 15], [30, 30], [50, 50]].find(r => r[0] > q.n); if (q) box.append(mk('p', 'er-t', `🔥 连续 ${q.n} 天 · 今天${q.today ? '已打卡（+2 分）' : '还没有打卡'}${nx ? ` · 再 ${nx[0] - q.n} 天到连续 ${nx[0]} 天，奖励 ${nx[1]} 分` : ' · 已拿到全部连续奖励'} · 打卡和连续奖励共 ${q.sum} 分`)); }
     { const o = (readD || []).find(x => x.username !== kid.username && (x.chess || []).length), l = o && o.chess[o.chess.length - 1]; if (l) box.append(mk('p', 'er-t', `${o.username === 'jacobgao' ? '雅格' : '孔明'}现在是 ${l.g.toFixed(1)}。兄弟两人可以互相看到等级，也可以邀请对方下棋；水平差得多时，厉害的一方会少一个棋子。`)); }
     const D = mk('details', 'er-t'); D.append(mk('summary', '', '这个数字是什么意思？')); CHR.forEach(([g, n, x], k) => { const q = mk('p', '', `${k ? g.toFixed(1) + ' 起' : '3.5 以下'} · ${n}：${x}`); if (k === i) q.style.fontWeight = '700'; D.append(q); }); D.append(mk('p', '', '这是 app 按他的解题和对局估算的，不是官方等级分；大约乘以 200 就是常见的国际象棋分数。')); box.append(D); return box; }
+  /** Ten Fingers: speed against the first check, accuracy, levels passed, rounds today, the keys he misses. */
+  function typingBlock(kid) { const R = (readD || []).find(x => x.username === kid.username), Q = R && R.typing, box = mk('section', 'fcs eread echess etype'); box.dataset.kid = kid.username; box.lang = 'zh'; if (!Q) { box.hidden = true; return box; }
+    { const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '⌨️ 十指打字'), mk('span', 'note', 'Ten Fingers')); box.append(hd); } const nm = kid.username === 'jacobgao' ? '雅格' : '孔明'; if (!Q.v) { box.append(mk('p', 'er-t', `${nm}还没有开始。第一次打开会先测现在的速度，之后每一关的要求都从这个速度算起。`)); return box; }
+    const H = (Q.hist || []).filter(x => x.d <= day), z = H[H.length - 1], lv = Q.lv || {}, ok = Object.keys(lv).filter(n => lv[n].ok).map(Number), last = ok.filter(n => n >= 15).length, top = mk('div', 'er-ge'), num = mk('div', 'er-now'), dm = d => `${+d.slice(8)}/${+d.slice(5, 7)}`; num.append(mk('small', '', '现在的速度'), mk('b', '', (+Q.v).toFixed(1)), mk('small', '', '每分钟英文词')); top.append(num);
+    const HA = H; if (H.filter(x => x.w).length > 1) { const H = HA.filter(x => x.w), z = H[H.length - 1], W = 420, h = 130, l = 34, v = H.map(x => x.w), lo = Math.max(0, Math.floor(Math.min(...v) - 1)), hi = Math.ceil(Math.max(...v) + 1), t0 = Date.parse(H[0].d), t1 = Date.parse(z.d), x = d => l + 8 + (W - l - 44) * (Date.parse(d) - t0) / (t1 - t0), y = g => 18 + (h - 42) * (hi - g) / (hi - lo), f = mk('figure', 'er-c'), p = mk('div'); f.style.margin = '0'; f.append(mk('figcaption', '', '每天的平均速度'));
+      p.innerHTML = `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="打字速度进步曲线">${[lo, hi].map(n => `<line x1="${l}" x2="${W}" y1="${y(n)}" y2="${y(n)}" stroke="#e2e8f0"/><text x="${l - 6}" y="${y(n) + 4}" text-anchor="end" font-size="11" fill="#5b6478">${n}</text>`).join('')}<path d="${H.map((c, k) => `${k ? 'L' : 'M'}${x(c.d)} ${y(c.w)}`).join('')}" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>${H.map(c => `<circle cx="${x(c.d)}" cy="${y(c.w)}" r="4" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>${dm(c.d)}：每分钟 ${c.w} 词，准确率 ${c.a}%</title></circle>`).join('')}<text x="${x(z.d) + 8}" y="${y(z.w) + 4}" font-size="12" font-weight="700" fill="#1f2937">${z.w}</text><text x="${x(H[0].d)}" y="${h - 6}" text-anchor="middle" font-size="11" fill="#5b6478">${dm(H[0].d)}</text><text x="${x(z.d)}" y="${h - 6}" text-anchor="middle" font-size="11" fill="#5b6478">${dm(z.d)}</text></svg>`; f.append(p); top.append(f); }
+    const say = mk('div'), up = +(Q.v - Q.v0).toFixed(1), rd = (Q.days || {})[day] || 0; say.append(mk('p', '', `第一次测试是每分钟 ${Q.v0} 词，${up > 0 ? `现在快了 ${up}` : up < 0 ? `现在慢了 ${-up}` : '现在一样'}。目标是 ${Q.v0 >= 35 ? '60，因为他起点已经很快' : '40，熟练十指打字的成人大约是这个速度'}。`), mk('p', 'er-t', `${z ? `${dm(z.d)}：准确率 ${z.a}%，练了 ${z.l} 关次。` : ''}24 关里过了 ${ok.length} 关，最后 10 关里过了 ${last} 关。${day === KX.dayKey() ? '今天' : '当天'}完成 ${rd}/3 次，得 ${rd * 10} 分。${rd < 3 && ((Q.round || {}).p || []).length ? `正在进行的一次里，最后 10 关已过 ${Q.round.p.filter(n => n >= 15).length} 关。` : ''}`));
+    const K = Object.entries(Q.keys || {}).filter(([k, a]) => k !== ' ' && a[1] >= 2 && a[0] + a[1] >= 6).map(([k, a]) => [k, a[1] / (a[0] + a[1])]).sort((a, b) => b[1] - a[1]).slice(0, 5); if (K.length) say.append(mk('p', 'er-t', `最容易打错的键：${K.map(([k, e]) => `${k.toUpperCase()}（${Math.round(e * 100)}% 错）`).join('、')}。练习会自动多出这些键。`));
+    if (!top.querySelector('figure')) say.style.gridColumn = 'span 2'; top.append(say); box.append(top); box.append(mk('p', 'er-t', '每关要准确率 87% 以上，还要达到当天的速度要求。每过一关，要求提高一点；连续两次太慢，就降一点。键盘看不出他用的是哪根手指，偶尔在旁边看一眼手会很有帮助。不做不扣分。')); return box; }
   function readingBlock(kid) {
     if (!['jacobgao', 'joshuagao'].includes(kid.username)) return null;
     const box = mk('section', 'fcs eread'), R = (readD || []).find(x => x.username === kid.username), young = kid.username === 'joshuagao'; box.dataset.kid = kid.username; box.lang = 'zh';
@@ -847,7 +857,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const A = mk('div', 'col'), B = mk('div', 'col'); c.classList.add('cols'); h.remove(); c.append(A, B);
       const pg = progressBlock(kid, rows); pg.querySelector('.pt').append(mk('span', 'dayp' + (pts < 0 ? ' neg' : ''), `${pts > 0 ? '+' : ''}${pts} points`)); A.appendChild(pg);
       const sumB = day === KX.dayKey() && summaryBlock(kid); if (sumB) B.appendChild(sumB);
-      A.appendChild(coachBlock(kid)); const er = readingBlock(kid); if (er) A.appendChild(er); A.appendChild(chessBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) A.appendChild(trailBlock(kid)); B.appendChild(libraryBlock(kid));
+      A.appendChild(coachBlock(kid)); const er = readingBlock(kid); if (er) A.appendChild(er); A.appendChild(chessBlock(kid)); A.appendChild(typingBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) A.appendChild(trailBlock(kid)); B.appendChild(libraryBlock(kid));
       const sp = speedBlock(kid); if (sp) setTimeout(() => B.appendChild(sp));
       if ((kid.apps || []).includes('focus')) A.appendChild(focusBlock(kid, rows));
 
@@ -1234,7 +1244,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.174117';
+  const PAGE_VER = '20261226.180027';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

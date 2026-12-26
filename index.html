@@ -350,6 +350,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     gridteen: { g: 'linear-gradient(135deg,#5ee7ff,#6b4bff)', s: 'rgba(59,47,143,.6)', c: '#3b2f8f' },
     minecraft: { g: 'linear-gradient(135deg,#6cc04a,#2f6b2a)', s: 'rgba(47,107,42,.6)', c: '#2f6b2a' },
     blockplanet: { g: 'linear-gradient(135deg,#58e0a4,#174c58)', s: 'rgba(23,76,88,.6)', c: '#1f7a72' },
+    typing: { g: 'linear-gradient(135deg,#5b7482,#2b3942)', s: 'rgba(43,57,66,.45)', c: '#2b3942' },
     chess: { g: 'linear-gradient(135deg,#17a05f,#0f7746)', s: 'rgba(15,119,70,.45)', c: '#12874f' },
     beatleap: { g: 'linear-gradient(180deg,#6fc3fb 0 62%,#5fce3e 62%)', s: 'rgba(90,47,214,.6)', c: '#5a2fd6' },
     dropkid: { g: 'linear-gradient(135deg,#ffb347,#ff5fa2)', s: 'rgba(224,69,127,.6)', c: '#e0457f' },
@@ -371,7 +372,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
   /* ---------- 雅格: Trainer HQ (original creature-trainer style; no third-party characters or logos) ---------- */
   const TYPES = {   // each app gets an elemental "type" for its card colour and badge
     jwrite: ['🖋️', 'INK', '#8fb8ff'], rbteen: ['⚡', 'ELECTRIC', '#ffd23f'], jcomp: ['🔮', 'PSYCHIC', '#c77dff'], bible: ['✨', 'LIGHT', '#ffb547'],
-    blockplanet: ['🚲', 'RIDE', '#36b6ff'], minecraft: ['⛏️', 'BUILD', '#7ddc55'], beatleap: ['🎵', 'SOUND', '#ff5fd2'], chess: ['♞', 'MIND', '#e9b85f'], gridteen: ['❄️', 'ICE', '#5ee7ff'], jg2: ['🛡️', 'STEEL', '#9fb4d9'], journal: ['🌿', 'NATURE', '#5dffa8'], focus: ['🎯', 'FOCUS', '#ff3d7f'],
+    blockplanet: ['🚲', 'RIDE', '#36b6ff'], minecraft: ['⛏️', 'BUILD', '#7ddc55'], beatleap: ['🎵', 'SOUND', '#ff5fd2'], chess: ['♞', 'MIND', '#e9b85f'], typing: ['⌨️', 'SPEED', '#7fd6a0'], gridteen: ['❄️', 'ICE', '#5ee7ff'], jg2: ['🛡️', 'STEEL', '#9fb4d9'], journal: ['🌿', 'NATURE', '#5dffa8'], focus: ['🎯', 'FOCUS', '#ff3d7f'],
   };
   const typeOf = id => TYPES[id] || ['💠', 'ENERGY', '#00d1ff'];
   // Original trainer emblem: a hexagonal badge with an inner energy core.
@@ -430,7 +431,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const rk = riskText(a.id, pts);
       const ft = mk('div', 'tfoot'); ft.append(mk('span', 'tstatus' + (done ? ' ok' : ''), a.soon ? 'COMING SOON · 即将开放' : done ? KX.isScheduled(a.id) && offText(a.id, '') || '✓ MISSION CLEAR' : KX.isOptional(a.id) ? offText(a.id, 'BONUS GAME · NO DEDUCTION') : pts >= need ? 'KEEP GOING · NOT FINISHED' : pts ? `${need - pts} XP TO CLEAR` : 'NOT STARTED'), mk('span', 'go-pill', a.soon ? 'LOCKED 🔒' : done ? 'PLAY AGAIN ▸' : 'START ▸'));
       b.append(top, orb, txt, hp);
-      if (rk) b.appendChild(mk('span', 'trisk', rk)); else if (a.id !== 'vcall' && a.id !== 'beatleap' && a.id !== 'blockplanet' && a.id !== 'minecraft') b.appendChild(ghost('trisk'));
+      if (rk) b.appendChild(mk('span', 'trisk', rk)); else if (a.id !== 'vcall' && a.id !== 'typing' && a.id !== 'beatleap' && a.id !== 'blockplanet' && a.id !== 'minecraft') b.appendChild(ghost('trisk'));
       b.appendChild(ft);
       b.dataset.app = a.id; if (a.soon) { b.disabled = true; b.classList.add('soon'); b.setAttribute('aria-label', `${a.name} — coming soon`); } else b.onclick = () => { location.href = a.path; };
       box.appendChild(b);
@@ -463,7 +464,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     pinyin: ['Oak', '#b98b4e', '🔤'], rightbrain: ['Amethyst', '#9b6bd6', '🧠'], reading: ['Bookshelf', '#8a5a2b', '📖'],
     cnreading: ['Bamboo', '#7cb342', '📗'], mathmine: ['Iron ore', '#9aa3ad', '⛏️'], dropkid: ['Rainbow gem', '#e0457f', '🌈'],
     kmexam: ['Gold', '#f2b632', '📝'], kmgeo: ['Grass', '#5fa83a', '🌍'], joshcomp: ['Crystal', '#2ec4c4', '📖'], journal: ['Paper', '#e8dcc0', '📔'],
-    babastory: ['Night sky', '#2b3a6b', '🌙'], blockplanet: ['Grass', '#4f9a3a', '🟩'], minecraft: ['Grass and dirt', '#4f9a3a', '⛏️'], beatleap: ['Note', '#c2479f', '🎵'],
+    babastory: ['Night sky', '#2b3a6b', '🌙'], blockplanet: ['Grass', '#4f9a3a', '🟩'], minecraft: ['Grass and dirt', '#4f9a3a', '⛏️'], beatleap: ['Note', '#c2479f', '🎵'], typing: ['Iron', '#6d7f8a', '⌨️'],
     horrible: ['Slime green', '#3f7f24', '🧪'], engstar: ['Star stone', '#3f6fd9', '⭐'], jbible: ['Purple glass', '#8a57b5', '✝️'],
   };
   const matOf = id => MATS[id] || ['Stone', '#8b8f98', '⭐'];
@@ -534,7 +535,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const hp = mk('div', 'bhp' + (done ? ' done' : '')); const ht = mk('div', 'bhp-top'); ht.append(mk('span', '', '今天 Today'), mk('span', '', `⭐ ${pts} / ${mx}`));
       const hb = mk('div', 'bhp-bar'); const on = Math.min(10, Math.round(pts / mx * 10)); for (let k = 0; k < 10; k++) hb.appendChild(mk('i', k < on ? 'on' : '')); hp.append(ht, hb);
       b.append(top, mk('span', 'd', a.desc), hp);
-      const rk = riskText(a.id, pts); if (rk) b.appendChild(mk('span', 'brisk', rk)); else if (a.id !== 'vcall' && a.id !== 'beatleap' && a.id !== 'blockplanet' && a.id !== 'minecraft') b.appendChild(ghost('brisk'));
+      const rk = riskText(a.id, pts); if (rk) b.appendChild(mk('span', 'brisk', rk)); else if (a.id !== 'vcall' && a.id !== 'typing' && a.id !== 'beatleap' && a.id !== 'blockplanet' && a.id !== 'minecraft') b.appendChild(ghost('brisk'));
       const ft = mk('div', 'bfoot'); ft.append(mk('span', 'bstatus' + (done ? ' ok' : ''), a.soon ? 'Coming soon · 即将开放' : done ? KX.isScheduled(a.id) && offText(a.id, '') || '✓ Done · 完成' : KX.isOptional(a.id) ? offText(a.id, 'Bonus game · no deduction') : pts >= need ? '还没做完 · Keep going' : pts ? `${need - pts} more to go` : 'Not started'), mk('span', 'bbtn', done ? '再玩 ▸' : '开始 ▸'));
       b.appendChild(ft);
       b.dataset.app = a.id; if (a.soon) { b.disabled = true; b.classList.add('soon'); b.setAttribute('aria-label', `${a.name} — coming soon`); } else b.onclick = () => { location.href = a.path; };
