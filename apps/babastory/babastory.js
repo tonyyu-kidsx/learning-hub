@@ -473,12 +473,19 @@
       if (ep !== me || $('#quiz').hidden) return;
       if (d && d.round != null && (d.at || 0) > ((R.qp && R.qp.at) || 0)) { R.round = d.round; R.qp = d; save(); }
     }
-    startRound();
+    Q.again = null; startRound();
   }
   let qpT = 0;
+  const ONE = HUB.kid.username === 'jacobgao';   // 雅格: only the wrong questions are replaced, 1 new one for each
+  /** New questions for the wrong ones of this round: never one just asked, the least used first. */
+  function replaceWrong(R) {
+    const now = Q.set.map(x => x.qi), used = ((R.qp && R.qp.used) || []).concat(now), n = i => used.filter(x => x === i).length, w = Q.results.filter(x => !x).length;
+    const free = shuffle(ep.questions.map((_, i) => i).filter(i => !now.includes(i))).sort((a, b) => n(a) - n(b)).slice(0, w);
+    return { used, set: free.map(qi => ({ qi, order: shuffle([0, 1, 2, 3]) })) };
+  }
   if (PREVIEW) window.BS_DEBUG = { quiz: n => { rec(n).listened = true; return openQuiz(n); } };   // testing in preview only
-  function keepRound(R) {
-    R.qp = { round: R.round || 0, set: Q.set, results: Q.results.slice(), at: Date.now() }; save();
+  function keepRound(R, used) {
+    used = used || (R.qp && R.qp.used); R.qp = { round: R.round || 0, set: Q.set, ...(used ? { used } : {}), results: Q.results.slice(), at: Date.now() }; save();
     clearTimeout(qpT); const n = ep.n, d = R.qp;
     if (KX.quizProgressSave && !NOPTS) qpT = setTimeout(() => KX.quizProgressSave(APP, String(n), d).catch(() => {}), 800);
   }
@@ -487,8 +494,10 @@
     Q.n = ep.n; Q.i = 0; Q.results = [];
     Q.set = shuffle([0, 1, 2, 3].map(j => k * 4 + j)).map(qi => ({ qi, order: shuffle([0, 1, 2, 3]) }));
     const P = R.qp;
-    if (!R.quiz && P && P.set && P.set.length === 4 && P.round === (R.round || 0) && P.results.length < 4) { Q.set = P.set; Q.results = P.results.slice(); Q.i = Q.results.length; }   // carry on where it stopped
-    $('#qRound').textContent = R.quiz ? '复习模式 · 不加分' : R.tries ? `第 ${R.tries + 1} 次 · 全部答对得 +4 分` : '4 道题全部答对，得 +4 分';
+    if (!R.quiz && P && P.set && (P.set.length === 4 || ONE && P.set.length) && P.round === (R.round || 0) && P.results.length < P.set.length) { Q.set = P.set; Q.results = P.results.slice(); Q.i = Q.results.length; }   // carry on where it stopped
+    else if (Q.again) Q.set = Q.again;
+    Q.again = null; const L = Q.set.length, All = L === 1 ? '答对' : '全部答对';
+    $('#qRound').textContent = R.quiz ? '复习模式 · 不加分' : R.tries ? `第 ${R.tries + 1} 次 · ${L < 4 ? `${L} 道新题，` : ''}${All}得 +4 分` : '4 道题全部答对，得 +4 分';
     renderQ();
   }
   function paintDots() {
@@ -514,7 +523,7 @@
     stopQ(); paintDots();
     const { qi, order } = Q.set[Q.i], q = ep.questions[qi];
     const card = $('#qCard'); card.innerHTML = '';
-    card.appendChild(mk('div', 'qn', `第 ${Q.i + 1} 题 / 共 4 题`));
+    card.appendChild(mk('div', 'qn', `第 ${Q.i + 1} 题 / 共 ${Q.set.length} 题`));
     const qq = mk('div', 'qq'); const h = mk('h2'); const qToks = lineEls(q.lines[0], h);
     const qSay = mk('button', 'say', '🔊'); qSay.type = 'button'; qSay.setAttribute('aria-label', '听题目');
     qq.append(h, qSay); card.appendChild(qq);
@@ -546,14 +555,14 @@
     fb.innerHTML = ok ? `<b>✓</b><div><strong>答对了！</strong> ${esc(q.why)}</div>`
       : `<b>✗</b><div><strong>不对哦。</strong>正确答案是 <strong>${'ABCD'[order.indexOf(q.answer)]}</strong>。${esc(q.why)}</div>`;
     $('#qCard').appendChild(fb);
-    const foot = mk('div', 'qfoot'); const nx = mk('button', 'btn gold big', Q.i < 3 ? '下一题 ›' : '看结果 ›'); nx.type = 'button';
-    nx.onclick = () => { if (Q.i < 3) { Q.i++; renderQ(); } else endRound(); };
+    const foot = mk('div', 'qfoot'); const nx = mk('button', 'btn gold big', Q.i < Q.set.length - 1 ? '下一题 ›' : '看结果 ›'); nx.type = 'button';
+    nx.onclick = () => { if (Q.i < Q.set.length - 1) { Q.i++; renderQ(); } else endRound(); };
     foot.appendChild(nx); $('#qCard').appendChild(foot); nx.focus();
   }
   function endRound() {
-    const R = rec(ep.n), right = Q.results.filter(Boolean).length, S = storyOf(ep.n);
-    R.round = (R.round || 0) + 1; Q.set = []; Q.results = []; keepRound(R);      // the next round starts fresh, everywhere
-    if (right === 4) {
+    const R = rec(ep.n), right = Q.results.filter(Boolean).length, all = right === Q.set.length, w = Q.set.length - right, S = storyOf(ep.n), nx = ONE && !all ? replaceWrong(R) : null;
+    R.round = (R.round || 0) + 1; Q.set = nx && !R.quiz ? nx.set : []; Q.results = []; keepRound(R, nx ? nx.used : []); Q.again = nx && nx.set;      // the next round starts fresh, everywhere
+    if (all) {
       let pts = 0;
       if (!R.quiz) { R.quiz = true; if (!R.pQ) { R.pQ = true; pts = 4; submit(APP, { once: `${ep.n}:quiz`, points: 4, correct: 4, total: 4, detail: { ep: ep.n, step: 'quiz', title: ep.title, tries: R.tries + 1, summary: `《${ep.title}》4 题全对${R.tries ? `（第 ${R.tries + 1} 次）` : ''}` } }); } }
       save();
@@ -564,8 +573,8 @@
     } else {
       if (!R.quiz) R.tries = (R.tries || 0) + 1;
       save();
-      modal(`<div class="big">💪</div><h2>答对了 ${right} 题</h2><p>没关系！换一组<b>新的问题</b>，再试一次。全部答对就能得 +4 分。</p>`,
-        [['再听一遍故事', 'ghost', () => openPlayer(ep.n)], ['换一组新题 ›', 'gold', () => startRound()]]);
+      modal(`<div class="big">💪</div><h2>答对了 ${right} 题</h2><p>没关系！${ONE ? `答错的 ${w} 题换成 <b>${w} 道新题</b>，再试一次。${w === 1 ? '答对' : '全部答对'}` : '换一组<b>新的问题</b>，再试一次。全部答对'}就能得 +4 分。</p>`,
+        [['再听一遍故事', 'ghost', () => openPlayer(ep.n)], [ONE ? `做 ${w} 道新题 ›` : '换一组新题 ›', 'gold', () => startRound()]]);
     }
   }
   function paintAuto() { const b = $('#autoRead'); b.textContent = St.auto ? '🔊 自动读题：开' : '🔇 自动读题：关'; b.setAttribute('aria-pressed', St.auto ? 'true' : 'false'); }

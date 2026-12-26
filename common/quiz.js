@@ -6,6 +6,7 @@
  *  • When every question in the list is checked: all right → the step is passed. Otherwise a RETRY LIST is made:
  *      each wrong multiple-choice question → 2 NEW multiple-choice questions;
  *      each wrong written question → 1 NEW written question.
+ *    Jacob: 1 NEW question of the same kind for each wrong one, also for multiple choice (PER).
  *    (e.g. 2 MCQs and 1 written wrong → retry list of 4 MCQs + 1 written). Retry questions are never in the list just
  *    answered; questions never used before come first. If the lesson runs out of multiple-choice questions, new ones
  *    are written by the AI about the same text; only if that fails is an older question reused.
@@ -60,6 +61,7 @@
   function mount(box, opt) {
     if (!styled) { const s = mk('style'); s.textContent = css; document.head.appendChild(s); styled = true; }
     const bk = document.body.classList.contains('book'), CK = bk ? 'Check answer' : 'Check ✓';
+    const PER = window.KX && KX.session && ((KX.session() || {}).kid || {}).username === 'jacobgao' ? 1 : 2;   // new choice questions for each wrong one
     const st = opt.st, minWords = opt.minWords || 2, pid = opt.id && opt.id.app && opt.id.lesson ? opt.id : null;
     let pushT = 0;
     const push = () => {      // a copy on the server, a moment after the last change
@@ -110,16 +112,16 @@
       const wrongO = cur.filter((it, i) => it.t === 'o' && q.res[i] && !q.res[i].ok);
       const curM = cur.filter(it => it.t === 'm').map(it => it.k), curO = cur.filter(it => it.t === 'o').map(it => it.k);
       let m = opt.like ? opt.like(cur.filter((it, i) => it.t === 'm' && q.res[i] && !q.res[i].ok).map(it => it.k), curM, useCount('m'))
-        : pickFrom(poolM().concat(q.gen.map((_, i) => 'g' + i)), wrongM * 2, curM, 'm');
+        : pickFrom(poolM().concat(q.gen.map((_, i) => 'g' + i)), wrongM * PER, curM, 'm');
       const uM = useCount('m'); const fresh = m.filter(k => !uM[k]);
-      if (!opt.like && fresh.length < wrongM * 2) {   // not enough never-used questions → ask the AI for new ones
-        const need = wrongM * 2 - fresh.length;
+      if (!opt.like && fresh.length < wrongM * PER) {   // not enough never-used questions → ask the AI for new ones
+        const need = wrongM * PER - fresh.length;
         bar.replaceChildren(mk('span', 'muted', 'Making new questions…'));
         const made = await moreMcqs(need);
         made.forEach(g => { q.gen.push(g); });
         if (made.length) {
           const genKeys = made.map((_, i) => 'g' + (q.gen.length - made.length + i));
-          m = fresh.concat(genKeys).concat(m.filter(k => uM[k])).slice(0, wrongM * 2);
+          m = fresh.concat(genKeys).concat(m.filter(k => uM[k])).slice(0, wrongM * PER);
         }
       }
       let o = pickFrom((opt.open || []).map((_, k) => k), wrongO.length, curO, 'o');
@@ -232,8 +234,8 @@
         return;
       }
       const wm = q.list.filter((it, i) => it.t === 'm' && !q.res[i].ok).length, wo = q.list.filter((it, i) => it.t === 'o' && !q.res[i].ok).length;
-      box2.append(`${right} of ${n} right. Your retry list: `, mk('b', '', [wm ? `${wm * 2} new question${wm * 2 > 1 ? 's' : ''} to choose` : '', wo ? `${wo} new question${wo > 1 ? 's' : ''} to write` : ''].filter(Boolean).join(' + ')),
-        ' (2 new for each wrong choice question, 1 new for each wrong written one).');
+      box2.append(`${right} of ${n} right. Your retry list: `, mk('b', '', [wm ? `${wm * PER} new question${wm * PER > 1 ? 's' : ''} to choose` : '', wo ? `${wo} new question${wo > 1 ? 's' : ''} to write` : ''].filter(Boolean).join(' + ')),
+        PER === 1 ? ' (1 new question of the same type for each wrong one).' : ' (2 new for each wrong choice question, 1 new for each wrong written one).');
       bar.appendChild(box2);
       const wait = opt.hold && opt.hold(q); if (wait) { bar.appendChild(mk('p', 'kxq-wait', wait)); return; }
       bar.appendChild(btn(bk ? 'Start the retry questions' : '↻ Start my retry list', 'big', () => { q.counted = false; retry(); }));

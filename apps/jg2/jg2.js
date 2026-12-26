@@ -1,7 +1,7 @@
 'use strict';
 /* Jacob G2 Revision — Sec 3 & 4 G2 (2027 SEAB syllabus), English only.
- * Dashboard → subject → topic: Learn (notes, worked examples, key terms) → Practice (8 of 16 MCQs; any wrong = a
- * new set until all 8 are right) · Wrong-answer review (spaced: right twice on different days to clear) ·
+ * Dashboard → subject → topic: Learn (notes, worked examples, key terms) → Practice (8 of 16 MCQs; each wrong one = 1 new
+ * question of the same level until all are right) · Wrong-answer review (spaced: right twice on different days to clear) ·
  * Mock test (timed, mixed topics, results by topic) · Progress (accuracy by topic and level).
  * Points: Learn 2 + Practice 8 once per topic · review session (5+ questions) 2 once a day · mock test
  * round(score/10) once a day. Content: topics/index.js (G2_INDEX) + topics/<id>.js (G2_TOPIC). */
@@ -9,7 +9,7 @@
  * subjects shuffled each day (round 1 = all 5 subjects, round 2 = all 5 again), so all 40 points always mean every subject.
  * A step = one part of a topic's notes (a topic has 3 parts; each subject moves on through its topics day by day) + questions
  * with instant feedback (4 multiple choice; Science, Humanities and Nutrition also 1 written answer checked by the AI). Any
- * wrong answer → a retry list (2 new MCQs per wrong MCQ, a new written question per wrong one) until all right → +4.
+ * wrong answer → a retry list (1 new MCQ per wrong MCQ, a new written question per wrong one) until all right → +4.
  * 10 × 4 = 40 a day; the goal is 15 (SSP or Focus Training, one a day). Topic library, review and mocks open after the set, no points. */
 (function () {
   const APP = 'jg2';
@@ -371,29 +371,31 @@
   }
   const firstMissing = set => set.findIndex(q => q.pick == null);
 
-  /* ---------- practice (all 8 right, new set on a miss) ---------- */
+  /* ---------- practice (all 8 right; each wrong one is replaced by 1 new question) ---------- */
   let pqT = 0;
   async function practice(P) {
-    let tries = 0, set = [], firstScore = null;
+    let tries = 0, set = [], firstScore = null, used = [];
     // the set being answered is kept here and on the server, so leaving (or another computer / the other app) keeps it
     const key = `p:${P.id}`, r0 = T(P.id);
     const keep = (done) => {
-      T(P.id).cur = { tries, firstScore, done: !!done, at: Date.now(), set: set.map(({ el, locked, ...q }) => q) }; save();
+      T(P.id).cur = { tries, firstScore, used, done: !!done, at: Date.now(), set: set.map(({ el, locked, ...q }) => q) }; save();
       clearTimeout(pqT); const c = T(P.id).cur;
       if (KX.quizProgressSave) pqT = setTimeout(() => KX.quizProgressSave(APP, key, c).catch(() => {}), 1000);
     };
     if (KX.quizProgress) { const d = await KX.quizProgress(APP, key).catch(() => null); if (d && d.set && (d.at || 0) > ((r0.cur && r0.cur.at) || 0)) { r0.cur = d; save(); } }
     const newSet = (resume) => {
       scrollTo(0, 0);
-      if (resume) { tries = resume.tries || 1; firstScore = resume.firstScore == null ? null : resume.firstScore; set = resume.set.map(q => Object.assign({}, q, { locked: false })); }
+      if (resume) { used = resume.used || resume.set.map(q => q.id); tries = resume.tries || 1; firstScore = resume.firstScore == null ? null : resume.firstScore; set = resume.set.map(q => Object.assign({}, q, { locked: false })); }
       else {
         tries++;
-        const seen = new Set(set.map(q => q.id));
-        set = shuffle(P.mcq.filter(q => !seen.has(q.id))).concat(shuffle(P.mcq.filter(q => seen.has(q.id)))).slice(0, 8).map(q => prep(q, P.id));
+        const last = new Set(set.map(q => q.id)), miss = set.filter(q => q.pick !== q.answer), n = id => used.filter(x => x === id).length;
+        const pool = shuffle(P.mcq.filter(q => !last.has(q.id))).sort((a, b) => n(a.id) - n(b.id));
+        set = (miss.length ? miss.map(w => { const free = pool.filter(q => n(q.id) === n(pool[0].id)), q = free.find(x => x.level === w.level) || pool[0]; pool.splice(pool.indexOf(q), 1); return q; }) : pool.slice(0, 8)).map(q => prep(q, P.id));
+        used = used.concat(set.map(q => q.id));
         keep();
       }
       root.innerHTML = header(P, 'quiz') + `<section class="card"><div class="row"><h2 class="sp">Practice${tries > 1 ? ` · try ${tries}` : ''}</h2><button class="btn ghost small" id="notes">Notes</button></div>
-        <p class="muted small">Extra practice, no points. Answer all 8 questions. A score of 8/8 completes the topic.</p><div id="ql"></div>
+        <p class="muted small">Extra practice, no points. ${tries > 1 ? `${set.length === 1 ? 'This new question replaces the one' : `These ${set.length} new questions replace the ones`} you got wrong.` : 'Answer all 8 questions. Each wrong answer brings 1 new question. All right completes the topic.'}</p><div id="ql"></div>
         <div class="row"><button class="btn big" id="ck">Check answers</button><span class="score" id="sc"></span></div></section>`;
       $('#bk').onclick = () => subject(P.subject); $('#notes').onclick = () => learn(P, 1);
       drawQs($('#ql'), set, q => `${LEVEL[q.level] || ''}${q.subtopic ? ' · ' + q.subtopic : ''}`, () => keep());
@@ -404,19 +406,19 @@
         set.forEach(q => { stat(P.id, q.level, q.pick === q.answer); if (q.pick !== q.answer) St.wrong[q.id] = { topic: P.id, box: 0, due: addDays(today(), 1) }; });
         if (firstScore == null) firstScore = right;
         keep(true); guard = null;
-        $('#sc').textContent = `${right} / 8`;
-        if (right === 8) {
+        $('#sc').textContent = `${right} / ${set.length}`;
+        if (right === set.length) {
           const r = T(P.id);
           if (!r.quiz) { r.quiz = true; r.tries = tries; r.first = firstScore; save();
-            award(10, { topicId: P.id, topic: P.topic, subject: P.subject, step: 'quiz', stepName: 'Learn + Practice', tries, summary: `${P.topic}: Learn + Practice 8/8${tries > 1 ? ` (try ${tries})` : ''}` }, 8, 8); }
+            award(10, { topicId: P.id, topic: P.topic, subject: P.subject, step: 'quiz', stepName: 'Learn + Practice', tries, summary: `${P.topic}: Learn + Practice, all right${tries > 1 ? ` (try ${tries})` : ''}` }, 8, 8); }
           delete T(P.id).cur; save(); if (KX.quizProgressSave) KX.quizProgressSave(APP, key, { done: true, at: Date.now() }).catch(() => {});
           $('#ck').textContent = 'Back to topics'; $('#ck').className = 'btn big'; $('#ck').onclick = () => subject(P.subject);
-        } else { $('#ck').textContent = 'Try a new set'; $('#ck').onclick = () => newSet(); }
+        } else { $('#ck').textContent = set.length - right === 1 ? 'Try 1 new question' : `Try ${set.length - right} new questions`; $('#ck').onclick = () => newSet(); }
       };
     };
     const c = T(P.id).cur;
     if (c && c.set && c.set.length && !c.done) newSet(c);
-    else { if (c && c.done && c.set) { tries = c.tries || 0; set = c.set; firstScore = c.firstScore == null ? null : c.firstScore; } newSet(); }
+    else { if (c && c.done && c.set) { tries = c.tries || 0; used = c.used || c.set.map(q => q.id); set = c.set; firstScore = c.firstScore == null ? null : c.firstScore; } newSet(); }
   }
 
   /* ---------- wrong-answer review (spaced) ---------- */

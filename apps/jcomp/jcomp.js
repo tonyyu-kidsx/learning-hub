@@ -359,7 +359,7 @@
     const toggle = () => { story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 Look at the article again' : 'Hide the article'; };
     const qbox = mk('div'); qbox.style.marginTop = '12px'; box.appendChild(qbox);
     // Shared quiz (common/quiz.js): a Check button on every question, a model sentence for written answers, and a
-    // retry list of 2 new choice questions per wrong one and 1 new written question per wrong one — never repeating the list just done.
+    // retry list of 1 new choice question per wrong one and 1 new written question per wrong one — never repeating the list just done.
     // A lesson not started yet gets 2 written questions (written by the AI for this article, checked by the AI) in place of
     // 2 multiple-choice ones: 6 + 2 = 8. If the AI is not available, all 8 are multiple choice.
     const text = { title: L.title, level: `Secondary school (age 15-16, Singapore), ${L.category || ''} article`, passage: L.paragraphs.join('\n\n') };
@@ -367,7 +367,7 @@
     const open = p.quiz || done(L.date, 'comp') ? (p.openQs || []) : await writtenFor(p, L);
     wait.remove();
     const nOpen = Math.min(2, open.length);
-    if (!done(L.date, 'comp')) intro.textContent = `Answer 8 questions${nOpen ? ' — 6 to choose and 2 to write a short answer (key words are fine; the AI checks the meaning)' : ''}. Press “Check ✓” on each one to see at once if it is right. When all are checked: each wrong choice question gives you 2 new ones${nOpen ? ', each wrong written question 1 new one' : ''}, until all are right.`;
+    if (!done(L.date, 'comp')) intro.textContent = `Answer 8 questions${nOpen ? ' — 6 to choose and 2 to write a short answer (key words are fine; the AI checks the meaning)' : ''}. Press “Check ✓” on each one to see at once if it is right. When all are checked: each wrong question is replaced by 1 new question of the same type, until all are right.`;
     KXQuiz.mount(qbox, {
       id: { app: 'jcomp', lesson: L.date, done: done(L.date, 'comp') },
       st: p, save, mcq: L.mcq, open, first: { mcq: 8 - nOpen, open: nOpen }, minWords: 3,

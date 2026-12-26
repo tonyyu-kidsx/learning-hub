@@ -2,7 +2,7 @@
 /* Horrible Science: read along with the original audiobook on the real book pages. Every word lights up as the narrator says it
  * and the pages turn by themselves. Any section can be opened, in any order, and as many a day as you like.
  * Points: listen to a section to the end, then get all 5 questions right (no voice) = 6, once per section. A wrong answer
- * brings a new set of 5. Listening alone = no points ("Incomplete"). The Introduction has no questions: listening finishes it.
+ * brings a new set of 5 (Jacob: 1 new question for each wrong one). Listening alone = no points ("Incomplete"). The Introduction has no questions: listening finishes it.
  * A bonus app: never a deduction; there is no daily maximum.
  * books/index.js (HS_LIB: books → sections) · one section: books/<book>/NN.js (HS_SEC: p = page numbers, pt = when each page
  * comes up (1/100 s), w = [page index, x, y, w, h in 1/10000 of the page, start in 1/100 s], q = question sets).
@@ -373,6 +373,14 @@
   }
 
   /* ---------- 5 questions, no voice ---------- */
+  const ONE = HUB.kid.username === 'jacobgao';      // Jacob: only the wrong ones are replaced. The retry list is R.qp.items = [[set, question], …], R.qp.used = every one he had
+  function replaceWrong(S, R, right) {
+    const now = R.qp && R.qp.items && R.qp.set === R.set ? R.qp.items : S.q[R.set % S.q.length].map((_, i) => [R.set % S.q.length, i]), key = x => x.join(':');
+    const used = ((R.qp && R.qp.set === R.set && R.qp.used) || []).concat(now.map(key)), cnt = x => used.filter(u => u === key(x)).length, text = new Set(now.map(([s, i]) => S.q[s][i][0]));
+    const pool = S.q.flatMap((q, s) => q.map((_, i) => [s, i])).filter(([s, i]) => !text.has(S.q[s][i][0])).map(x => [x, cnt(x), Math.random()]).sort((a, b) => a[1] - b[1] || a[2] - b[2]), out = [];
+    for (const [x] of pool) { const t = S.q[x[0]][x[1]][0]; if (out.length < right.filter(r => !r).length && !text.has(t)) { text.add(t); out.push(x); } }
+    return out.length ? { items: out, used } : {};
+  }
   async function openQuiz(id, n, keep) {
     stopAll(); const me = opening; let S;
     try { S = await load(id, n); } catch (e) { modal('<h2>The questions did not load</h2><p>Check the internet connection, then try again.</p>', [['OK', 'cta', () => {}]]); return; }
@@ -386,14 +394,14 @@
       if (d && d.set != null && (d.at || 0) > ((R.qp && R.qp.at) || 0)) { R.set = d.set; R.qp = d; save(); }
     }
     show('quiz');
-    const set = S.q[R.set % S.q.length];
+    const more = ONE && R.qp && R.qp.set === R.set && R.qp.items ? { items: R.qp.items, used: R.qp.used } : {}, set = more.items ? more.items.map(([s, i]) => S.q[s][i]) : S.q[R.set % S.q.length], N = set.length, Nq = `${N} new question${N === 1 ? '' : 's'}`;
     if (!(keep && QZ && QZ.id === id && QZ.n === n && QZ.set === R.set)) QZ = { id, n, set: R.set, pick: R.qp && R.qp.set === R.set ? (R.qp.pick || []).slice() : [] };
-    const keepPicks = () => { R.qp = { set: R.set, pick: QZ ? QZ.pick.slice() : [], at: Date.now() }; save(); pushQP(id, n, R.qp); };
+    const keepPicks = () => { R.qp = { set: R.set, pick: QZ ? QZ.pick.slice() : [], ...more, at: Date.now() }; save(); pushQP(id, n, R.qp); };
     const pg = i => X.p[i] - b.shift;      // printed page number
     $('#qKick').textContent = `${b.title} · ${partOf(b, sec)}`;
     $('#qTitle').textContent = sec.title;
     $('#qInfo').textContent = R.done ? 'You already got these right. Try them again for fun.'
-      : `${R.tries ? `Try ${R.tries + 1}: a new set of questions. ` : ''}Get all 5 right${NOPTS ? '' : ` for +${PTS} points`}.`;
+      : `${R.tries ? `Try ${R.tries + 1}: ${more.items ? `${Nq} for the ${N === 1 ? 'one' : `${N}`} you got wrong` : 'a new set of questions'}. ` : ''}${N === 1 ? 'Get it right' : `Get all ${N} right`}${NOPTS ? '' : ` for +${PTS} points`}.`;
     const ol = $('#qs'); ol.innerHTML = ''; const pick = QZ.pick;
     set.forEach((q, i) => {
       const li = mk('li', 'q'); li.appendChild(mk('span', 'qn', String(i + 1))); const body = mk('div', 'qb');
@@ -425,23 +433,23 @@
         li.classList.add('checked', right[i] ? 'right' : 'wrong'); li.querySelectorAll('.hintbtn,.hint').forEach(x => x.remove());
         const os = li.querySelectorAll('.opt'); os[set[i][2]].classList.add('ans'); if (!right[i]) os[pick[i]].classList.add('bad');
       });
-      const k = right.filter(Boolean).length; R.tries++; save(); QZ = null;
-      setTimeout(() => { R.qp = { set: R.set, pick: [], at: Date.now() }; save(); pushQP(id, n, R.qp); }, 0);   // the next set, everywhere
+      const k = right.filter(Boolean).length, next = ONE && k < N ? replaceWrong(S, R, right) : {}, w = N - k, W1 = `${w} new question${w === 1 ? '' : 's'}`; R.tries++; save(); QZ = null;
+      setTimeout(() => { R.qp = { set: R.set, pick: [], ...next, at: Date.now() }; save(); pushQP(id, n, R.qp); }, 0);   // the next set, everywhere
       if (k === set.length) {
         const first = !R.done; R.done = true; R.set++;
         if (first && !NOPTS) {
           St.days[KX.dayKey()] = today() + PTS;
-          KX.submit(APP, { once: `${id}:${n}`, points: PTS, correct: k, total: set.length, detail: { book: id, section: n, title: `${b.title}: ${sec.title}`, tries: R.tries, summary: `${b.title} · ${sec.title}: all 5 right${R.tries > 1 ? ` (try ${R.tries})` : ''}` } });
+          KX.submit(APP, { once: `${id}:${n}`, points: PTS, correct: 5, total: 5, detail: { book: id, section: n, title: `${b.title}: ${sec.title}`, tries: R.tries, summary: `${b.title} · ${sec.title}: all 5 right${R.tries > 1 ? ` (try ${R.tries})` : ''}` } });
         }
         save();
         const nx = b.sections[n];
-        modal(`<div class="splatres"><b>5/5</b></div><h2>Horribly brilliant!</h2><p>${first && !NOPTS ? `<b>+${PTS} points.</b> ` : ''}You finished <b>${esc(sec.title)}</b>.</p>`,
+        modal(`<div class="splatres"><b>${k}/${N}</b></div><h2>Horribly brilliant!</h2><p>${first && !NOPTS ? `<b>+${PTS} points.</b> ` : ''}You finished <b>${esc(sec.title)}</b>.</p>`,
           [['Contents', 'ghost', () => renderBook(id)], nx ? [`Next: ${secName(nx)}`, 'cta', () => go(b, nx)] : ['All books', 'cta', () => renderLibrary()]]);
       } else {
         R.set++; save();
-        btn.textContent = 'Try 5 new questions'; btn.disabled = false; btn.onclick = () => openQuiz(id, n);
-        modal(`<div class="splatres bad"><b>${k}/${set.length}</b></div><h2>So close!</h2><p>The right answers are in green. Look at them, then try a new set of 5${NOPTS ? '' : ` to win the ${PTS} points`}.</p>`,
-          [['Look at the answers', 'ghost', () => {}], ['New questions', 'cta', () => openQuiz(id, n)]]);
+        btn.textContent = `Try ${ONE ? W1 : '5 new questions'}`; btn.disabled = false; btn.onclick = () => openQuiz(id, n);
+        modal(`<div class="splatres bad"><b>${k}/${set.length}</b></div><h2>So close!</h2><p>The right answers are in green. Look at them, then try ${ONE ? W1 : 'a new set of 5'}${NOPTS ? '' : ` to win the ${PTS} points`}.</p>`,
+          [['Look at the answers', 'ghost', () => {}], [ONE && w === 1 ? 'New question' : 'New questions', 'cta', () => openQuiz(id, n)]]);
       }
     };
   }

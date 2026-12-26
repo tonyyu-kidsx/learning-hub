@@ -348,7 +348,7 @@
 
   /* ================= step 3: questions ================= */
   // Shared quiz (common/quiz.js): 7 multiple-choice + 1 written question (written and checked by the AI; 8 multiple choice
-  // if the AI is not available). “Check ✓” on each question; when all are checked, each wrong choice question → 2 new ones and
+  // if the AI is not available). “Check ✓” on each question; when all are checked, each wrong choice question → 2 new ones (Jacob: 1) and
   // a wrong written question → 1 new one on the retry list, never repeating the list just done, until all are right.
   async function stepComp(box, L) {
     const p = prog(L.date);
