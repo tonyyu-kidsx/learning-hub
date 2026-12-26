@@ -211,7 +211,7 @@
     art.appendChild(mk('div', 'cat', `${icon(L.category)} ${L.category}`));
     art.appendChild(mk('h2', 'atitle', L.title));
     if (L.dek) art.appendChild(mk('p', 'dek', L.dek));
-    const at = {}; (L.images || []).forEach(p => { (at[p.after] = at[p.after] || []).push(p); });
+    const at = {}; (L.images || []).slice(0, 2).forEach(p => { (at[p.after] = at[p.after] || []).push(p); });
     L.paragraphs.forEach((t, i) => {
       const p = mk('p'); if (withWords) p.appendChild(wrapText(t, L.glossary)); else p.textContent = t;
       art.appendChild(p);
