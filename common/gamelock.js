@@ -33,9 +33,11 @@
   window.KXLock = {
     get locked() { return locked; }, get night() { return night; }, clock: () => Date.now(), toNight, /** for the hourly break (rest.js) */ rest: () => on,
     start(id, hooks) { app = id; on = hooks; beat(); setInterval(() => { if (!document.hidden) beat(); }, 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); }); },
-    /** Below 30 points no game can be unlocked (the server says so too): the child is told to earn first. */
-    MIN: 30, need: points => `You need at least 30 points to unlock a game. Do a learning app and earn ${30 - points} more!`,
-    after: rest => rest < 30 ? ' Then you need to earn points before you can unlock again.' : '',
+    /** Below 30 points no game can be unlocked. For the two boys: after that, 25 new points must be earned first, even when 30 is reached sooner.
+        The server decides and sends `need`, the points still to earn (0 = can unlock). */
+    short: (points, need) => need == null ? Math.max(0, 30 - points) : need,
+    need: (points, left) => left <= 25 && mine() ? `Your points went below 30. Now you need 25 new points before the next unlock. Still to earn: ${left}. Do a learning app!` : `You need at least 30 points to unlock a game. Do a learning app and earn ${left} more!`,
+    after: rest => rest < 30 ? ` Then you need to earn ${mine() ? Math.max(25, 30 - rest) : 30 - rest} points before you can unlock again.` : '',
     async earn() { try { await on.stop(); } catch (e) { /* saved on this computer */ } home(); },
     /** A purchase was refused because of the lock: ask at once. */
     check: beat,
