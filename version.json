@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.144449",
-    "released": "2026-12-26T14:44:49+08:00",
-    "notes": "Chess: the computer players now adjust to Jacob's own level"
+    "version": "20261226.152154",
+    "released": "2026-12-26T15:21:54+08:00",
+    "notes": "Breaks count tasks and games in a row only; Jacob has no breaks for now"
   }
 }

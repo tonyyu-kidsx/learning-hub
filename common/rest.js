@@ -1,4 +1,4 @@
-/* Jacob and Joshua: after 60 minutes of screen time, a 13-minute break. The server keeps the count, so it is one count for every app and every device.
+/* Jacob and Joshua: after 60 minutes of tasks and games in a row, a 13-minute break. The home page does not count; 13 minutes without tasks and games starts the hour again. A child can have no breaks (kids.settings rest = off; Jacob for now). The server keeps the count, so it is one count for every app and every device.
    Games and the home page: a countdown first (the last 5 minutes), then the game saves and the break covers the screen.
    Learning pages: never interrupted, and a break never starts while the child is learning on another computer. It starts when the child is back on the home page or opens a game. Video calls are never covered.
    Loaded by nav.js. A game may offer  KXLock.rest() → { stop, open, asking }  or  window.KXRestHook = { stop, open }. */
@@ -9,10 +9,11 @@
   function step(s, mode, on, now) {
     s = Object.assign({ used: 0, seen: 0, at: 0, until: 0, n: 0, learn: 0 }, s); if (s.until > now) return s;
     const gap = (now - s.seen) / 1000; if (gap >= BREAK) { s.used = 0; s.at = 0; } if (!on) return s;
-    if (gap <= 45) s.used += Math.max(0, gap); s.seen = now; if (mode === 'learn') { s.learn = now; return s; }
+    if (mode !== 'home') { if (gap <= 45) s.used += Math.max(0, gap); s.seen = now; } else if (s.used < HOUR) s.at = 0;
+    if (mode === 'learn') { s.learn = now; return s; }
     if (now - s.learn < 40000) { s.at = 0; return s; }   // learning on another computer: wait
     if (s.at && now >= s.at - 1500 && now <= s.at + 20000) { s.until = now + BREAK * 1000; s.used = 0; s.at = 0; s.n++; }
-    else if ((!s.at || now > s.at + 20000) && s.used >= SOON) s.at = now + Math.max(HOUR - s.used, mode === 'game' ? 60 : 20) * 1000;
+    else if ((!s.at || now > s.at + 20000) && s.used >= (mode === 'home' ? HOUR : SOON)) s.at = now + Math.max(HOUR - s.used, mode === 'game' ? 60 : 20) * 1000;
     return s;
   }
   window.KXRest = { step };
@@ -50,7 +51,7 @@
     if (box || CALL) return; noPill(); style(); done = false; box = mk('div', 'kxr'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Break time'); box.tabIndex = -1; box.innerHTML = SCENE;
     const m = mk('div', 'kxr-m'), t = mk('div', 'kxr-t'), ul = mk('ul'), b = mk('button', '', 'Continue'); t.setAttribute('role', 'timer');
     [['Eyes', 'Look at something far away.'], ['Water', 'Drink a full glass.'], ['Body', 'Stand up, stretch and walk.']].forEach(([h, x]) => { const li = mk('li'); li.append(mk('b', '', h), x); ul.append(li); });
-    b.type = 'button'; b.hidden = true; b.onclick = uncover; m.append(t, mk('h2', '', 'Time for a break'), mk('p', '', GAME ? 'You had one hour of screen time. Your game is saved.' : 'You had one hour of screen time. Everything opens again when the clock reaches zero.'), ul, b); box.append(m); host().append(box);
+    b.type = 'button'; b.hidden = true; b.onclick = uncover; m.append(t, mk('h2', '', 'Time for a break'), mk('p', '', GAME ? 'You had one hour of tasks and games without a break. Your game is saved.' : 'You had one hour of tasks and games without a break. Everything opens again when the clock reaches zero.'), ul, b); box.append(m); host().append(box);
     if (document.exitPointerLock) try { document.exitPointerLock(); } catch (e) { /* none */ } if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); box.focus({ preventScroll: true });
     document.querySelectorAll('audio,video').forEach(a => { if (!a.paused) a.pause(); }); if (window.speechSynthesis) speechSynthesis.cancel();
     const h = hook(); stopping = Promise.resolve().then(() => h.stop && h.stop()).catch(e => console.error(e)); paintBox();
@@ -66,8 +67,8 @@
 
   async function beat() {
     if (busy || document.hidden || !KX.session()) return; busy = true; const md = mode(), on = active();
-    try { const r = await KX.restBeat(md, on), now = Date.now(); if (r && box && !done && r.left <= 0 && S.until - now > 5000) early = true; if (r) S = { used: r.used, seen: on ? now : S.seen, at: r.at == null ? 0 : now + r.at * 1000, until: r.left > 0 ? now + r.left * 1000 : 0, n: r.n }; wait = !!(r && r.wait); }
-    catch (e) { S = step(S, md, on, Date.now()); /* no connection: this computer counts */ }
+    try { const r = await KX.restBeat(md, on), now = Date.now(); if (r && box && !done && r.left <= 0 && S.until - now > 5000) early = true; if (r) S = { used: r.used, seen: on ? now : S.seen, at: r.at == null ? 0 : now + r.at * 1000, until: r.left > 0 ? now + r.left * 1000 : 0, n: r.n, ...(r.off ? { off: true } : {}) }; wait = !!(r && r.wait); }
+    catch (e) { if (!S.off) S = step(S, md, on, Date.now()); /* no connection: this computer counts */ }
     busy = false; keep(); tick();
   }
   function tick() {

@@ -297,10 +297,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.144449"></script>
-<script src="../common/api.js?v=20261226.144449"></script>
-<script src="../common/tx.js?v=20261226.144449"></script>
-<script src="../common/speed.js?v=20261226.144449"></script>
+<script src="../common/config.js?v=20261226.152154"></script>
+<script src="../common/api.js?v=20261226.152154"></script>
+<script src="../common/tx.js?v=20261226.152154"></script>
+<script src="../common/speed.js?v=20261226.152154"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -548,7 +548,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     box.replaceChildren(...mine.map(k => {
       const first = k.username === 'jacobgao' ? 'Jacob' : 'Joshua', live = k.games.find(g => g.playing && !g.locked), all = k.games.length && k.games.every(g => g.locked), nm = g => appOf(g.app, k.username) || (KX.APPS.find(x => x.id === g.app) || {}).name || g.app;
       const DL = stale() || k.night ? [] : doingLines(k), a = mk('article', DL.some(x => !x.brk) ? 'live' : ''), h = mk('header'), t = mk('div'), set = (b, key, apps, on) => { b.type = 'button'; b.dataset.k = k.username + key; b.onclick = () => setLock(k.username, apps, on, b); return b; };
-      t.append(mk('h2', '', first), mk('span', 'sum', `${k.used} ${k.used === 1 ? 'unlock' : 'unlocks'} · ${k.spent} points · ${k.need > 0 ? `must earn ${k.need} more ${k.need === 1 ? 'point' : 'points'} before the next unlock` : 'can unlock'} · closed 9:45 pm–7:00 am`), mk('span', 'now', stale() ? 'No connection now. Trying again…' : k.night ? '🌙 Games closed until 7:00 am' : DL.length ? '' : all ? '🔒 games locked' : '')); if (DL.length) t.lastChild.append(...lineEls(DL)); if (k.rest && !stale()) t.append(mk('span', 'sum', (k.rest.left > 0 ? `☕ On a break, ${Math.ceil(k.rest.left / 60)} min left` : k.rest.used >= 3600 ? 'Break is due. It starts when he finishes his task' : `Screen: ${Math.floor(k.rest.used / 60)} of 60 min before the next 13-minute break`) + (k.rest.n ? ` · ${k.rest.n} ${k.rest.n === 1 ? 'break' : 'breaks'} today` : ''))); h.append(t, set(mk('button', all ? 'on' : '', all ? 'Unlock all' : 'Lock all'), '*', k.games.map(g => g.app), !all)); a.append(h);
+      t.append(mk('h2', '', first), mk('span', 'sum', `${k.used} ${k.used === 1 ? 'unlock' : 'unlocks'} · ${k.spent} points · ${k.need > 0 ? `must earn ${k.need} more ${k.need === 1 ? 'point' : 'points'} before the next unlock` : 'can unlock'} · closed 9:45 pm–7:00 am`), mk('span', 'now', stale() ? 'No connection now. Trying again…' : k.night ? '🌙 Games closed until 7:00 am' : DL.length ? '' : all ? '🔒 games locked' : '')); if (DL.length) t.lastChild.append(...lineEls(DL)); if (k.rest && !stale()) t.append(mk('span', 'sum', k.rest.off ? '13-minute breaks are off' : (k.rest.left > 0 ? `☕ On a break, ${Math.ceil(k.rest.left / 60)} min left` : k.rest.used >= 3600 ? 'Break is due. It starts when he finishes his task' : `${Math.floor(k.rest.used / 60)} of 60 min of tasks and games in a row before the next 13-minute break`) + (k.rest.n ? ` · ${k.rest.n} ${k.rest.n === 1 ? 'break' : 'breaks'} today` : ''))); h.append(t, set(mk('button', all ? 'on' : '', all ? 'Unlock all' : 'Lock all'), '*', k.games.map(g => g.app), !all)); a.append(h);
       k.games.forEach(g => { const r = mk('div', 'g'), d = mk('div'), b = set(mk('button', g.locked ? 'on' : '', g.locked ? 'Unlock' : 'Lock'), g.app, [g.app], !g.locked); b.setAttribute('aria-label', `${g.locked ? 'Unlock' : 'Lock'} ${nm(g)} for ${first}`); d.append(mk('b', '', nm(g)), mk('span', '', `${g.locked ? '🔒 ' : ''}${g.today ? `${spell(g.today)} today` : 'not played'}${g.left != null ? ` · ${Math.floor(g.left / 60)} min left` : ''}`)); r.append(d, b); a.append(r); });
       a.title = 'All games are closed from 9:45 pm to 7:00 am'; if (gamesErr[k.username]) a.append(mk('div', 'err', gamesErr[k.username])); return a;
     })); if (keep) { const b = [...box.querySelectorAll('button')].find(x => x.dataset.k === keep); if (b) b.focus({ preventScroll: true }); }
@@ -1178,7 +1178,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.144449';
+  const PAGE_VER = '20261226.152154';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
