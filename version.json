@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.214801",
-    "released": "2026-12-26T21:48:01+08:00",
-    "notes": "Games: at 9:45 pm the boys can choose 20 more minutes, until 10:05 pm"
+    "version": "20261226.215048",
+    "released": "2026-12-26T21:50:48+08:00",
+    "notes": "Parent page: 15 or 30 more minutes of games after 9:45 pm"
   }
 }
