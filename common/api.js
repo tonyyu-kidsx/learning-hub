@@ -318,9 +318,11 @@
   /** One short line for a card or a chip. */
   function planText(p, u) {
     if (!p) return ''; const nm = id => { const a = APPS.find(x => x.id === id) || { name: id }; return id === 'jg2' ? 'SSP' : id === 'focus' ? 'Focus Training' : (a.names || {})[u] || a.name; }, ch = p.choices || [], wk = `${p.have} of ${p.days} days done this week`;
-    if (p.kind === 'rota') { const nx = p.next ? new Date(p.next + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
-      return p.state === 'later' || p.state === 'rest' ? (nx ? `Next turn: ${nx}` : 'Not today') : p.state === 'extra' ? '✓ Extra practice done' : ''; }
-    if (p.kind === 'daily' && p.state === 'done') return '✓ That is all for SSP and Focus today';
+    if (['rota', 'daily', 'dates'].includes(p.kind)) {      // scheduled apps: an app done early shows the date after the one that is already done
+      const nx = p.next ? (p.subject ? KX.EXAM_SUBJECTS[p.subject] + ', ' : '') + new Date(p.next + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+      if (['extra', 'ahead'].includes(p.state)) return `✓ Done early${nx ? ` · next: ${nx}` : ''}`;
+      if (['later', 'rest', 'other'].includes(p.state)) return nx ? `Scheduled: ${nx}` : 'Not scheduled this week';
+      if (p.state === 'done') return nx ? `✓ Done · next: ${nx}` : ''; if (p.kind !== 'daily') return ''; }
     switch (p.state) {
       case 'free': return p.note || 'Free choice';
       case 'skip': return 'Not needed today';
@@ -332,6 +334,8 @@
       default: return p.group.length > 1 ? 'Your choice for today' : p.days < 7 ? wk : '';
     }
   }
+  /** Scheduled = it has its own days (taking turns, one of two, papers and writing); not a free bonus app. */
+  const isScheduled = (app, d = dayKey(), u) => { const p = planOf(app, d, u); return !!p && ['rota', 'daily', 'dates'].includes(p.kind); };
   /** This week's timetable (Joshua): which of the English apps, and Chinese reading, has its turn on which day. */
   function weekStrip(u, d = dayKey()) {
     const en = planOf('reading', d, u), cn = planOf('cnreading', d, u), rows = [['English', en], ['中文', cn]].filter(r => r[1] && r[1].kind === 'rota' && r[1].week); if (!rows.length) return null;
@@ -351,16 +355,16 @@
     const chip = (id, cls, sub) => { const b = mk('button', cls, name(id)); b.type = 'button'; b.append(mk('small', '', sub)); b.onclick = () => go(id); return b; };
     const pair = planOf('jg2', d, u), box = mk('section', 'kxpb');
     if (pair && (pair.group || []).length === 2 && pair.group.includes('focus')) {
-      const G = ['jg2', 'focus'], miss = Math.abs(appMiss('jg2', d, u)), done = G.find(id => (planOf(id, d, u) || {}).state === 'done' || ptsOf(id) >= appNeed(id, d)); box.append(mk('h3', '', done ? `✓ ${name(done)} is done for today` : 'Choose one today: SSP Studies or Focus Training'));
-      const c = mk('div', 'c'); G.forEach((id, i) => { if (i) c.append(mk('b', 'or', 'or')); const n = appNeed(id, d), p = ptsOf(id); c.append(chip(id, p >= n || id === done ? 'ok' : done ? 'no' : '', p >= n || id === done ? (p >= n ? `✓ Done · ${p} points` : '✓ Done') : done ? 'Not needed today' : `${n} points finish it · you have ${p}`)); });
-      box.append(c, mk('p', '', done ? `You do not need ${name(G.find(x => x !== done))} today. Nothing is lost tonight for these two.` : `One is enough: when one is finished, you do not need the other. If neither is finished by 23:59, you lose ${miss} points, once.`)); return box;
+      const G = ['jg2', 'focus'], ahead = pair.state === 'ahead', nxd = pair.next ? day(pair.next) : 'tomorrow', miss = Math.abs(appMiss('jg2', d, u)), done = G.find(id => (planOf(id, d, u) || {}).state === 'done' || ptsOf(id) >= appNeed(id, d)); box.append(mk('h3', '', done ? `✓ ${name(done)} is done for today` : ahead ? '✓ Today is already done: you did it early' : 'Choose one today: SSP Studies or Focus Training'));
+      const c = mk('div', 'c'); G.forEach((id, i) => { if (i) c.append(mk('b', 'or', 'or')); const n = appNeed(id, d), p = ptsOf(id); c.append(chip(id, p >= n || id === done ? 'ok' : done || ahead ? 'no' : '', p >= n || id === done ? (p >= n ? `✓ Done · ${p} points` : '✓ Done') : done || ahead ? `Scheduled: ${nxd}` : `${n} points finish it · you have ${p}`)); });
+      box.append(c, mk('p', '', done || ahead ? `Next: ${nxd}. ${G.every(id => ptsOf(id) >= appNeed(id, d)) ? '' : 'You can do it early: you get the points at once, and that day is then done.'}` : `One is enough: when one is finished, you do not need the other. If neither is finished by 23:59, you lose ${miss} points, once.`)); return box;
     }
     const en = planOf('reading', d, u), cn = planOf('cnreading', d, u); if (!en || en.kind !== 'rota') return null;
-    const must = [en, cn].filter(p => p && p.kind === 'rota' && p.today).map(p => p.today), ok = id => (planOf(id, d, u) || {}).state === 'done' || (!strictApp(id, d, u) && ptsOf(id) >= appNeed(id, d)), left = must.filter(id => !ok(id));
-    box.append(mk('h3', '', !must.length ? 'No reading app today' : !left.length ? '✓ Today’s reading is done' : `Your turn today: ${left.map(name).join(' and ')}`));
+    const early = ['reading', 'joshcomp', 'engstar', 'cnreading'].filter(id => (planOf(id, d, u) || {}).state === 'ahead'), must = [en, cn].filter(p => p && p.kind === 'rota' && p.today).map(p => p.today), ok = id => (planOf(id, d, u) || {}).state === 'done' || (!strictApp(id, d, u) && ptsOf(id) >= appNeed(id, d)), left = must.filter(id => !ok(id));
+    box.append(mk('h3', '', !must.length ? early.length ? `✓ Already done early: ${early.map(name).join(' and ')}` : 'No reading app today' : !left.length ? '✓ Today’s reading is done' : `Your turn today: ${left.map(name).join(' and ')}`));
     if (must.length) { const c = mk('div', 'c'); must.forEach(id => c.append(chip(id, ok(id) ? 'ok' : '', ok(id) ? '✓ Done' : 'Do this one today'))); box.append(c); }
     const rest = (en.group || []).filter(id => id !== en.today), nxt = (en.group || []).map(id => [(planOf(id, d, u) || {}).next, id]).filter(x => x[0]).sort()[0], lose = Math.abs(appMiss('reading', d, u));
-    box.append(mk('p', '', `${en.today ? `You do one English app a day, and they take turns. ${rest.map(name).join(' and ')} rest today, so you lose nothing for them.` : `The three English apps rest today.${nxt ? ` Next: ${name(nxt[1])} on ${day(nxt[0])}.` : ''}`}${cn && cn.kind === 'rota' && !cn.today && cn.next ? ` ${name('cnreading')} is next on ${day(cn.next)}.` : ''}${left.length ? ` Not done by 23:59: −${lose} points${left.length > 1 ? ' for each' : ''}.` : ''}`));
+    box.append(mk('p', '', `${en.today ? `You do one English app a day, and they take turns. ${rest.map(name).join(' and ')} are scheduled for other days, so you lose nothing for them today.` : `${early.some(id => id !== 'cnreading') ? 'Today’s English app is already done.' : 'The three English apps have no turn today.'}${nxt ? ` Next: ${name(nxt[1])} on ${day(nxt[0])}.` : ''}`}${cn && cn.kind === 'rota' && !cn.today && cn.next ? ` ${name('cnreading')} is next on ${day(cn.next)}.` : ''} You can do a scheduled app early: you get the points at once, and its next day is then done.${left.length ? ` Not done by 23:59: −${lose} points${left.length > 1 ? ' for each' : ''}.` : ''}`));
     const w = weekStrip(u, d); if (w) { const t = w.querySelector('.t'); if (t) t.textContent = 'This week'; box.append(w); } return box;
   }
   const parseDay = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -738,7 +742,7 @@
   let flushing = null;
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, JBIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isPaused, isOptional, strictApp, dayOk, planOf, planText, setPlans, weekStrip, planBox, rotaApp, WEEK, inWeek, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, JBIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isPaused, isOptional, strictApp, dayOk, planOf, isScheduled, planText, setPlans, weekStrip, planBox, rotaApp, WEEK, inWeek, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },
@@ -934,6 +938,7 @@
     parentOverview: async (from, to) => {   // host logins (Esther) are not children: leave them out of the parent page
       const d = await pcall('parent_overview', { p_from: from, p_to: to });
       if (d && Array.isArray(d.kids)) d.kids = d.kids.filter(k => !(k.settings && k.settings.role === 'host'));
+      if (d && d.plans2) d.plans = (d.plans || []).concat(d.plans2);      // papers and writing
       if (d && d.dues) EXAM_DAYS = new Set(d.dues.filter(x => x.app === 'kmexam').map(x => x.day));
       return d;
     },

@@ -43,7 +43,7 @@
     $('#statBox').innerHTML = `<b>${done} / ${all}</b><span class="small muted">papers mastered</span>`;
     renderPlan();
     const box = $('#papers'); box.innerHTML = '';
-    const planned = new Set(PLAN.filter(x => x.due >= today() && !x.done).map(x => x.paper));     // these are in the plan above
+    const planned = new Set(coming().map(x => x.paper));     // these are in the plan above
     const list = INDEX.filter(p => !planned.has(p.id) && (rec(p.id).tries || draftOf(p.id) || fixLeft(p.id)));
     $('#oldHead').hidden = !list.length;
     list.forEach(p => {
@@ -64,18 +64,19 @@
   const PKEY = KX.key(APP + '-plan'), subj = id => SUBJECTS.find(s => s.id === id) || SUBJECTS[0];
   let PLAN = KX.ls.get(PKEY, []), planLoaded = false;
   const nice = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const coming = () => PLAN.filter(x => x.due >= today() && !x.done).slice(0, 3);      // the next papers; a paper done early leaves this list
   const openRow = paper => PLAN.find(x => x.paper === paper && x.due >= today() && !x.done);
   async function loadPlan() { try { const p = await KX.examPlan(); if (Array.isArray(p)) { PLAN = p; KX.ls.set(PKEY, p); } } catch (e) { /* offline: the plan kept on this computer */ } planLoaded = true; if (!$('#home').hidden) renderHome(); }
   function renderPlan() {
     const c = $('#plan'); c.innerHTML = '<h2>Due next</h2>';
-    const now = PLAN.filter(x => x.due >= today()), past = PLAN.filter(x => x.due < today()).reverse().slice(0, 6);
-    if (!now.length) c.insertAdjacentHTML('beforeend', `<p class="muted">${planLoaded ? 'No paper is due this week.' : 'Loading your papers…'}</p>`);
+    const now = coming(), past = PLAN.filter(x => x.due < today() || x.done).reverse().slice(0, 6);
+    if (!now.length) c.insertAdjacentHTML('beforeend', `<p class="muted">${planLoaded ? 'No paper is scheduled.' : 'Loading your papers…'}</p>`);
     const first = now.find(x => !x.done);
     now.concat(past).forEach(x => {
-      const p = INDEX.find(q => q.id === x.paper) || { title: x.paper, topics: [], count: '' }, S = subj(x.subject), old = x.due < today(), dr = draftOf(x.paper), f = fixLeft(x.paper);
-      if (old && x === past[0]) c.insertAdjacentHTML('beforeend', '<h3 class="planpast">Earlier</h3>');
+      const p = INDEX.find(q => q.id === x.paper) || { title: x.paper, topics: [], count: '' }, S = subj(x.subject), old = x.due < today() || x.done, dr = draftOf(x.paper), f = fixLeft(x.paper);
+      if (old && x === past[0]) c.insertAdjacentHTML('beforeend', '<h3 class="planpast">Done and earlier</h3>');
       const r = document.createElement('div'); r.className = 'due' + (x.due === today() && !x.done ? ' isnow' : '');
-      r.innerHTML = `<div class="d"><b>${nice(x.due)}</b><small>${x.due === today() ? 'due today' : old ? '' : 'coming up'}</small></div>
+      r.innerHTML = `<div class="d"><b>${nice(x.due)}</b><small>${x.done ? (x.due > today() ? 'done early' : '') : x.due === today() ? 'due today' : old ? '' : 'coming up'}</small></div>
         <div class="t"><b lang="${x.subject === 'hcl' ? 'zh-CN' : 'en'}"><span class="em">${S.emoji}</span>${esc(S.name)}${S.zh ? ' ' + S.zh : ''}: ${esc(p.title)}</b><small>${esc((p.topics || []).join(' · '))}${p.count ? ` · ${p.count} questions` : ''}</small></div><div class="a"></div>`;
       const a = r.querySelector('.a');
       if (!x.done && f) a.appendChild(btnEl(`✍️ Finish the retry list (${f} left)`, '', () => openFix(x.paper)));

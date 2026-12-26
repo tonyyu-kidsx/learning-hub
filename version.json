@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.125203",
-    "released": "2026-12-26T12:52:03+08:00",
-    "notes": "Exam papers: a Hint button teaches how to do a hard question without the answer. Questions done with a hint come back as new ones until no hint is needed."
+    "version": "20261226.130330",
+    "released": "2026-12-26T13:03:30+08:00",
+    "notes": "Scheduled apps can be done early: points at once, and the next date moves on. Optional is now only for free apps."
   }
 }

@@ -428,7 +428,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const hb = mk('div', 'thp-bar'); const hi = mk('i'); hi.style.width = '0%'; hb.appendChild(hi); hp.append(ht, hb);
       requestAnimationFrame(() => requestAnimationFrame(() => { hi.style.width = `${Math.min(100, pts / mx * 100)}%`; }));
       const rk = riskText(a.id, pts);
-      const ft = mk('div', 'tfoot'); ft.append(mk('span', 'tstatus' + (done ? ' ok' : ''), a.soon ? 'COMING SOON · 即将开放' : done ? '✓ MISSION CLEAR' : KX.isOptional(a.id) ? offText(a.id, 'BONUS GAME · NO DEDUCTION') : pts >= need ? 'KEEP GOING · NOT FINISHED' : pts ? `${need - pts} XP TO CLEAR` : 'NOT STARTED'), mk('span', 'go-pill', a.soon ? 'LOCKED 🔒' : done ? 'PLAY AGAIN ▸' : 'START ▸'));
+      const ft = mk('div', 'tfoot'); ft.append(mk('span', 'tstatus' + (done ? ' ok' : ''), a.soon ? 'COMING SOON · 即将开放' : done ? KX.isScheduled(a.id) && offText(a.id, '') || '✓ MISSION CLEAR' : KX.isOptional(a.id) ? offText(a.id, 'BONUS GAME · NO DEDUCTION') : pts >= need ? 'KEEP GOING · NOT FINISHED' : pts ? `${need - pts} XP TO CLEAR` : 'NOT STARTED'), mk('span', 'go-pill', a.soon ? 'LOCKED 🔒' : done ? 'PLAY AGAIN ▸' : 'START ▸'));
       b.append(top, orb, txt, hp);
       if (rk) b.appendChild(mk('span', 'trisk', rk)); else if (a.id !== 'vcall' && a.id !== 'beatleap' && a.id !== 'blockplanet' && a.id !== 'minecraft') b.appendChild(ghost('trisk'));
       b.appendChild(ft);
@@ -535,7 +535,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const hb = mk('div', 'bhp-bar'); const on = Math.min(10, Math.round(pts / mx * 10)); for (let k = 0; k < 10; k++) hb.appendChild(mk('i', k < on ? 'on' : '')); hp.append(ht, hb);
       b.append(top, mk('span', 'd', a.desc), hp);
       const rk = riskText(a.id, pts); if (rk) b.appendChild(mk('span', 'brisk', rk)); else if (a.id !== 'vcall' && a.id !== 'beatleap' && a.id !== 'blockplanet' && a.id !== 'minecraft') b.appendChild(ghost('brisk'));
-      const ft = mk('div', 'bfoot'); ft.append(mk('span', 'bstatus' + (done ? ' ok' : ''), a.soon ? 'Coming soon · 即将开放' : done ? '✓ Done · 完成' : KX.isOptional(a.id) ? offText(a.id, 'Bonus game · no deduction') : pts >= need ? '还没做完 · Keep going' : pts ? `${need - pts} more to go` : 'Not started'), mk('span', 'bbtn', done ? '再玩 ▸' : '开始 ▸'));
+      const ft = mk('div', 'bfoot'); ft.append(mk('span', 'bstatus' + (done ? ' ok' : ''), a.soon ? 'Coming soon · 即将开放' : done ? KX.isScheduled(a.id) && offText(a.id, '') || '✓ Done · 完成' : KX.isOptional(a.id) ? offText(a.id, 'Bonus game · no deduction') : pts >= need ? '还没做完 · Keep going' : pts ? `${need - pts} more to go` : 'Not started'), mk('span', 'bbtn', done ? '再玩 ▸' : '开始 ▸'));
       b.appendChild(ft);
       b.dataset.app = a.id; if (a.soon) { b.disabled = true; b.classList.add('soon'); b.setAttribute('aria-label', `${a.name} — coming soon`); } else b.onclick = () => { location.href = a.path; };
       box.appendChild(b);
@@ -551,7 +551,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     { const old = $('#homeView .kxpb'), w = KX.planBox && KX.planBox(kid.username, id => { const t = $(`#apps [data-app="${id}"]`); if (t) t.click(); else location.href = KX.appById(id).path; }); if (old) old.remove(); if (w) $('#apps').before(w); }
     drawApps(kid, perApp); KXFeast.tile($('#apps')); markApps(kid, perApp); KXHome.attach($('#apps'), kid.username, () => renderApps(kid, perApp));
   }
-  /** MUST = loses points tonight when not done (DONE = finished for today); OPTIONAL = never loses points (also finished apps, and writing on days when none is due). */
+  /** MUST = loses points tonight when not done (DONE = finished for today); SCHEDULED = has its own days, not today (can be done early); OPTIONAL = never loses points. */
   function markApps(kid, perApp) {
     if (!(KX.THEMES || {})[kid.username]) return;
     const c = KX.cachedStatus();
@@ -559,9 +559,9 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const id = t.dataset.app, a = c && (c.apps || []).find(x => x.app === id), opt = KX.isOptional(id) || !!(a && a.done);
       const pts = (perApp && perApp[id]) || 0, ok = !opt && pts >= KX.appNeed(id) && KX.doneToday(id, pts);
       const pl = KX.planOf(id), two = pl && pl.state === 'due' && (pl.choices || []).length > 1; if (two) { t.classList.add('k-must'); t.appendChild(mk('span', 'ktag', 'CHOOSE 1')); t.setAttribute('aria-label', `${t.getAttribute('aria-label') || ''}, choose one of two today`); return; }
-      const plan = pl && ['daily', 'rota'].includes(pl.kind) || (pl && (pl.group || []).length > 1), say = !plan ? '' : pl.state === 'done' ? '✓ DONE' : pl.state === 'other' ? 'NOT NEEDED' : '';   // one of two, or taking turns
-      if (say) { t.classList.add(pl.state === 'done' ? 'k-done' : 'k-opt'); t.appendChild(mk('span', 'ktag', say)); t.setAttribute('aria-label', `${t.getAttribute('aria-label') || ''}, ${pl.state === 'done' ? 'done today' : 'not needed today'}`); return; }
-      t.classList.add(opt ? 'k-opt' : ok ? 'k-done' : 'k-must'); t.appendChild(mk('span', 'ktag', opt ? (id === 'jlibrary' && (KX.session() || { kid: {} }).kid.username === 'jacobgao' ? 'WEEKLY' : pl && pl.state === 'open' ? 'THIS WEEK' : pl && pl.kind === 'rota' && pl.state !== 'extra' ? 'NOT TODAY' : 'OPTIONAL') : ok ? '✓ DONE' : 'MUST'));
+      const plan = pl && ['daily', 'rota', 'dates'].includes(pl.kind) || (pl && (pl.group || []).length > 1), say = !plan ? '' : pl.state === 'done' ? '✓ DONE' : pl.state === 'extra' ? '✓ DONE EARLY' : KX.isScheduled(id) && pl.optional ? 'SCHEDULED' : '', fin = pl && ['done', 'extra'].includes(pl.state);   // one of two, or taking turns
+      if (say) { t.classList.add(fin ? 'k-done' : 'k-opt'); t.appendChild(mk('span', 'ktag', say)); t.setAttribute('aria-label', `${t.getAttribute('aria-label') || ''}, ${fin ? 'done today' : 'scheduled for another day'}`); return; }
+      t.classList.add(opt ? 'k-opt' : ok ? 'k-done' : 'k-must'); t.appendChild(mk('span', 'ktag', opt ? (id === 'jlibrary' && (KX.session() || { kid: {} }).kid.username === 'jacobgao' ? 'WEEKLY' : pl && pl.state === 'open' ? 'THIS WEEK' : 'OPTIONAL') : ok ? '✓ DONE' : 'MUST'));
       t.setAttribute('aria-label', `${t.getAttribute('aria-label') || ''}, ${opt ? 'optional' : ok ? 'done today' : 'must do today'}`);
     });
   }

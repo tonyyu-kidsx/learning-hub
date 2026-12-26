@@ -11,8 +11,8 @@
   const root = document.getElementById('app'), TODAY = KX.dayKey(), FIRST = '2026-12-27', T = window.JW_TASKS, F = window.JW_FORMS, TARGET = 60;
   const add = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10), dow = d => new Date(d + 'T12:00:00Z').getUTCDay();
   const nice = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-  // every writing day up to one week ahead; the task belongs to the date, so it never changes
-  const DUES = []; for (let d = FIRST, i = 0; d <= add(TODAY > FIRST ? TODAY : FIRST, 7); d = add(d, 1)) if ([1, 5, 0].includes(dow(d))) { DUES.push({ d, t: T[i % T.length], again: i >= T.length }); i++; }
+  // every writing day up to two weeks ahead; the task belongs to the date, so it never changes
+  const DUES = []; for (let d = FIRST, i = 0; d <= add(TODAY > FIRST ? TODAY : FIRST, 14); d = add(d, 1)) if ([1, 5, 0].includes(dow(d))) { DUES.push({ d, t: T[i % T.length], again: i >= T.length }); i++; }
   const PTS = s => s >= 90 ? 15 : s >= 80 ? 14 : s >= 70 ? 13 : 12;
   const SK = KX.key('jwrite-v1'); let S = Object.assign({ w: {} }, KX.ls.get(SK, {})), pT = 0, wr = null;
   const save = () => { S.at = Date.now(); KX.ls.set(SK, S); clearTimeout(pT); pT = setTimeout(() => KX.quizProgressSave(APP, 'state', S).catch(() => {}), 1500); };
@@ -20,15 +20,15 @@
 
   function home() {
     if (wr) { wr.close(); wr = null; } root.replaceChildren(); scrollTo(0, 0);
-    const h = mk('header', 'hero'), l = mk('div'); l.append(mk('h1', '', 'Jacob English Writing'), mk('p', 'muted', 'Three compositions a week: due every Monday, Friday and Sunday. You can write them early.'));
+    const h = mk('header', 'hero'), l = mk('div'); l.append(mk('h1', '', 'Jacob English Writing'), mk('p', 'muted', 'Three compositions a week: due every Monday, Friday and Sunday. You can write them early: you get the points at once, and that day is then done.'));
     const done = Object.values(S.w).filter(x => x.done), lb = mk('div', 'levelbox'); lb.append(mk('span', 'small muted', 'Average score'), mk('b', '', done.length ? String(Math.round(done.reduce((t, x) => t + x.score, 0) / done.length)) : '–')); h.append(l, lb); root.appendChild(h);
-    const now = DUES.filter(x => x.d >= TODAY), old = DUES.filter(x => x.d < TODAY).reverse();
-    const row = x => { const s = of(x.d), r = mk('div', 'jw-due'), d = mk('div', 'd', nice(x.d)); d.appendChild(mk('small', '', x.d === TODAY ? 'due today' : x.d < TODAY ? '' : 'coming up')); const m = mk('div'); m.append(mk('b', '', x.t.t), mk('span', 's', `${F[x.t.f].t} · ${x.t.min} to ${x.t.max} words${x.again ? ' · second time: aim higher' : ''}`));
-      const a = mk('div', 'jw-act'); if (s.done) a.append(mk('span', 'jw-tag ok', `✓ ${s.score}/100 · +${s.pts}`), btn('Read it', 'ghost small', () => write(x))); else { if (s.score != null) a.append(mk('span', 'jw-tag no', `${s.score}/100, not passed yet`)); else if (x.d < TODAY) a.append(mk('span', 'jw-tag no', 'missed')); a.append(btn(s.go ? 'Continue' : 'Start', x.d === now[0].d ? '' : 'ghost', () => write(x))); }
+    const early = x => x.d > TODAY && of(x.d).done, now = DUES.filter(x => x.d >= TODAY && !of(x.d).done).slice(0, 3), old = DUES.filter(x => x.d < TODAY || of(x.d).done).reverse();
+    const row = x => { const s = of(x.d), r = mk('div', 'jw-due'), d = mk('div', 'd', nice(x.d)); d.appendChild(mk('small', '', early(x) ? 'done early' : x.d === TODAY ? 'due today' : x.d < TODAY ? '' : 'coming up')); const m = mk('div'); m.append(mk('b', '', x.t.t), mk('span', 's', `${F[x.t.f].t} · ${x.t.min} to ${x.t.max} words${x.again ? ' · second time: aim higher' : ''}`));
+      const a = mk('div', 'jw-act'); if (s.done) a.append(mk('span', 'jw-tag ok', `✓ ${s.score}/100 · +${s.pts}`), btn('Read it', 'ghost small', () => write(x))); else { if (s.score != null) a.append(mk('span', 'jw-tag no', `${s.score}/100, not passed yet`)); else if (x.d < TODAY) a.append(mk('span', 'jw-tag no', 'missed')); a.append(btn(s.go ? 'Continue' : 'Start', now[0] && x.d === now[0].d ? '' : 'ghost', () => write(x))); }
       r.append(d, m, a); return r; };
     const c = mk('section', 'card'); c.append(mk('h2', '', 'Due next'), ...now.map(row)); root.appendChild(c);
     const g = mk('section', 'card'); g.append(mk('h2', '', 'How it works')); const u = mk('ul'); u.style.lineHeight = '1.6'; ['Plan, write, and hand it in. It is marked out of 100.', 'Then Mr Jack goes through it with you, one change at a time. He explains with his voice, asks you, and explains again until it is clear.', 'Now write the whole piece again yourself. It is marked again. Keep improving until you reach 60.', 'Points: 60 to 69 gives 12, 70 to 79 gives 13, 80 to 89 gives 14, 90 and above gives 15.', 'If the piece is not at 60 by 23:59 on its due day, you lose 15 points. Other days: no deduction.'].forEach(t => u.appendChild(mk('li', '', t))); g.appendChild(u); root.appendChild(g);
-    if (old.length) { const o = mk('section', 'card'); o.append(mk('h2', '', 'Earlier pieces'), ...old.map(row)); root.appendChild(o); }
+    if (old.length) { const o = mk('section', 'card'); o.append(mk('h2', '', 'Done and earlier'), ...old.map(row)); root.appendChild(o); }
   }
 
   function write(x) {

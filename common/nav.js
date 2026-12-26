@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261226.125203';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261226.130330';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -1018,7 +1018,7 @@
         const app = KX.appById(a.app); const nm = app ? `${app.emoji} ${(app.names && app.names[((KX.session() || {}).kid || {}).username]) || APP_EN[a.app] || app.name}` : a.app;
         if (a.done) { apps.appendChild(mk('span', 'fin', `${nm} 🏁 finished`)); return; }
         const mx = KX.dailyMax(a.app, s.kid.settings);
-        if (a.optional) { apps.appendChild(mk('span', a.points ? 'ok' : '', `${nm} ${a.points}/${mx} · bonus`)); return; }
+        if (a.optional) { apps.appendChild(mk('span', a.points ? 'ok' : '', `${nm} ${a.points}/${mx} · ${KX.isScheduled(a.app) ? 'scheduled' : 'bonus'}`)); return; }
         apps.appendChild(mk('span', KX.isComplete(a) ? 'ok' : a.points === 0 ? 'zero' : '', `${nm} ${a.points}/${mx}${KX.isComplete(a) ? ' ✓' : ''}`));
       });
       const need = st.star_need, have = st.star_have || 0;

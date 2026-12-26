@@ -297,10 +297,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.125203"></script>
-<script src="../common/api.js?v=20261226.125203"></script>
-<script src="../common/tx.js?v=20261226.125203"></script>
-<script src="../common/speed.js?v=20261226.125203"></script>
+<script src="../common/config.js?v=20261226.130330"></script>
+<script src="../common/api.js?v=20261226.130330"></script>
+<script src="../common/tx.js?v=20261226.130330"></script>
+<script src="../common/speed.js?v=20261226.130330"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -523,7 +523,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     apps.filter(a => !a.optional).forEach(a => chips.appendChild(tag(a, mk('span', a.done ? 'fin' : KX.isComplete(a) ? 'ok' : a.points ? 'part' : 'zero',
       `${appOf(a.app, kid.username) || a.app} ${a.done ? '🏁' : `${a.points}/${KX.dailyMax(a.app, kid.settings, kid.username)}${KX.isComplete(a) ? ' ✓' : ''}`}`))));
     txt.appendChild(chips);
-    const opt = apps.filter(a => a.optional);
+    const sch = apps.filter(a => a.optional && KX.isScheduled(a.app, day, kid.username)), opt = apps.filter(a => a.optional && !sch.includes(a)), kText = a => KX.planText(KX.planOf(a.app, day, kid.username), kid.username);
+    if (sch.length) {      // taking turns, one of two, papers and writing: not today, can be done early
+      const sc = mk('div', 'chips optl'); sc.appendChild(mk('span', 'lab', `📅 Scheduled, can be done early (${sch.length})`));
+      sch.forEach(a => { const pt = kText(a); sc.appendChild(tag(a, mk('span', a.points ? 'got' : '', `${appOf(a.app, kid.username) || a.app}${a.points ? ` +${a.points}` : ''}${pt ? ` · ${pt}` : ''}`))); });
+      txt.appendChild(sc);
+    }
     if (opt.length) {
       const next = a => { const d = new Date(day + 'T12:00:00Z'); for (let i = 0; i < 7; i++) { d.setUTCDate(d.getUTCDate() + 1); const k = d.toISOString().slice(0, 10); if (!KX.isOptional(a, k, kid.username)) return new Date(k + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); } return ''; };
       const oc = mk('div', 'chips optl'); oc.appendChild(mk('span', 'lab', `🎈 Optional, no points lost (${opt.length})`));
@@ -1062,12 +1067,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   function renderExams() {
     const box = $('#exams'), kid = shown().find(k => (k.apps || []).includes('kmexam')); box.replaceChildren(); if (!kid) return;
     const first = kid.display_name.split(' ')[0], c = mk('article', 'kid'), list = mk('div', 'exl'), msg = mk('div', 'saved'); msg.setAttribute('role', 'status');
-    c.append(mk('h2', '', `${first}'s exam papers`), mk('p', 'note', `One paper every Tuesday and Friday, with the subjects in turn. ${first} can do a paper up to a week early. Only the day a paper is due can lose points (−3). When ${first} makes mistakes, the paper counts and gives points only after the retry list (2 new questions of the same type for each mistake, 3 rounds at most) is finished. The retry list gives 1 more point for every 4 right answers, 3 at most, and never more than 15 together with the paper. Change the subject or the day of any paper below; it saves at once.`));
+    c.append(mk('h2', '', `${first}'s exam papers`), mk('p', 'note', `One paper every Tuesday and Friday, with the subjects in turn. ${first} can do a paper early: the points count at once, and the next date shown is the paper after it. Only the day a paper is due can lose points (−3). When ${first} makes mistakes, the paper counts and gives points only after the retry list (2 new questions of the same type for each mistake, 3 rounds at most) is finished. The retry list gives 1 more point for every 4 right answers, 3 at most, and never more than 15 together with the paper. Change the subject or the day of any paper below; it saves at once.`));
     const say = (t, bad) => { msg.textContent = t; msg.className = 'saved' + (bad ? ' err' : ''); };
     const run = async (p, ok) => { say('Saving…'); list.inert = true; try { draw(await p); say(ok); load(); } catch (e) { console.error(e); say(/closed/.test(String(e)) ? 'Not changed: this paper is already done.' : 'Not saved — check the connection.', true); try { draw(await KX.parentExamPlan(kid.username)); } catch (e2) { /* offline */ } } list.inert = false; };
     function draw(rows) {
-      list.replaceChildren(); const t = KX.dayKey(), next = rows.filter(x => x.due >= t), past = rows.filter(x => x.due < t).reverse();
-      const line = x => { const r = mk('div', 'exr'), nm = EXS.find(s => s[0] === x.subject)[1], no = `Paper ${+x.paper.slice(-2)}`, d = mk('div', 'exd', pretty(x.due)); if (x.due === t) d.appendChild(mk('small', '', 'due today')); r.appendChild(d);
+      list.replaceChildren(); const t = KX.dayKey(), next = rows.filter(x => x.due >= t && !x.done), past = rows.filter(x => x.due < t || x.done).reverse();
+      const line = x => { const r = mk('div', 'exr'), nm = EXS.find(s => s[0] === x.subject)[1], no = `Paper ${+x.paper.slice(-2)}`, d = mk('div', 'exd', pretty(x.due)); if (x.due === t && !x.done) d.appendChild(mk('small', '', 'due today')); if (x.due > t && x.done) d.appendChild(mk('small', '', 'done early')); r.appendChild(d);
         const f = x.fix, ft = f && (f.done ? `✍️ Retry list done: ${f.ok} of ${f.n} right${f.round > 1 ? ` in ${f.round} rounds` : ''}` : `✍️ Paper handed in${f.score != null ? ` (${f.score}%)` : ''}${f.hints ? `, ${f.hints} ${f.hints === 1 ? 'hint' : 'hints'} used` : ''}. Retry list not finished: ${f.checked} of ${f.n} questions done`), fx = () => { if (ft) r.append(mk('small', 'exf' + (f.done ? ' ok' : ''), ft)); };
         const wait = f && !f.done && f.score != null && !x.done && x.due >= t;      // handed in: the subject and the day stay
         if (x.done || x.due < t || wait) { r.append(mk('div', 'exn', `${nm} · ${no}`), mk('span', 'extag ' + (x.done ? 'ok' : 'no'), wait ? 'Not finished' : x.done ? `✓ ${Math.round(x.score)}% · +${x.points}` : 'Missed')); fx(); return r; }
@@ -1078,7 +1083,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         if (x.added) { const b = mk('button', 'btn', 'Remove'); b.type = 'button'; b.onclick = () => run(KX.parentExamRemove(kid.username, x.id), 'Removed ✓'); a.appendChild(b); }
         r.appendChild(a); fx(); return r; };
       list.append(mk('h3', '', 'Coming up'), ...next.map(line)); if (!next.length) list.appendChild(mk('div', 'empty', 'No papers planned.'));
-      if (past.length) list.append(mk('h3', '', 'Last 30 days'), ...past.map(line));
+      if (past.length) list.append(mk('h3', '', 'Done and earlier'), ...past.map(line));
     }
     const add = mk('div', 'exadd'), s = exSelect('maths', 'Subject of the new paper'), i = exDate(KX.dayKey(), 'Day of the new paper'), b = mk('button', 'btn go', 'Add paper'); b.type = 'button';
     b.onclick = () => { if (!i.value || i.value < KX.dayKey() || i.value > exLast()) { say('Choose today or a later day.', true); return; } b.disabled = true; run(KX.parentExamSet(kid.username, null, i.value, s.value), `Added ✓ ${EXS.find(q => q[0] === s.value)[1]}, ${pretty(i.value)}.`).then(() => { b.disabled = false; }); };
@@ -1173,7 +1178,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.125203';
+  const PAGE_VER = '20261226.130330';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
