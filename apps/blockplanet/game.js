@@ -74,7 +74,7 @@
   }
 
   /* ---------- menu ---------- */
-  const place = () => { const b = [...document.querySelectorAll('nav.kxn, .kxn-phone, .kxn-bro')].filter(e => e.offsetHeight).pop(); scrollTo(0, 0); document.documentElement.style.setProperty('--nav', (b ? Math.max(0, Math.round(b.getBoundingClientRect().bottom)) : 0) + 'px'); };
+  const place = () => { scrollTo(0, 0); const b = Math.max(0, ...[...document.querySelectorAll('nav.kxn, .kxn-phone, .kxn-bro, .kxn-sum')].filter(e => e.offsetHeight).map(e => Math.round(e.getBoundingClientRect().bottom))); document.documentElement.style.setProperty('--nav', b + 'px'); };
   /** Your own worlds and the ones for two, the last played first; a new one from your brother stands on top. */
   const allWorlds = () => [...planets.filter(w => !w.gone), ...duos].sort((a, b) => (b.t || b.made) - (a.t || a.made));
   async function loadDuos() { const k = KX.key('bp-duos'); try { const l = await J.Duo.list(); KX.ls.set(k, l); if (JSON.stringify(l) === JSON.stringify(duos)) return; duos = l; } catch (e) { if (duos.length) return; duos = KX.ls.get(k, []); } if (!G && !$('#menu').hidden) menu(); }

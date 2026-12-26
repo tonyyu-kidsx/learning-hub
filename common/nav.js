@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261226.185039';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261226.212352';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -212,6 +212,7 @@
   .kxn-sum .grp.kxn-td{background:#eef4ff;border:1px solid #d3e2fb}
   .kxn-sum .grp.kxn-yd{background:#fff;border:1px solid #e3e9f3}
   .kxn-sum .t{color:#0f2350;font-weight:700}
+  .kxn-sum .kxn-cur b{font-size:14px;font-weight:800;color:#12303f}
   .kxn-sum .c{background:#fff;border:1px solid #e3e9f3;padding:2px 8px}
   .kxn-sum button{color:#1f6feb;font-weight:700}
   .kxn-sum .sep{background:#e3e9f3}
@@ -803,7 +804,9 @@
     if (pts != null) ruleEl.append(' · ', mk('b', '', `so far today: ${pts}`));
     const after = sumEl && sumEl.isConnected ? sumEl : phone && phone.isConnected ? phone : bar; if (after.nextSibling !== ruleEl) after.after(ruleEl);
   }
-  /** Strip under the top bar: today's points from Mum and Dad, and how yesterday went. */
+  /** The app of this page (some apps share one page and differ in ?g=). */
+  function curApp() { const g = new URLSearchParams(location.search).get('g'); return KX.APPS.find(a => { const [f, q] = a.path.split('?'); return location.pathname.includes('/' + f.replace('index.html', '')) && (!q || q === 'g=' + g); }) || null; }
+  /** Strip under the top bar: the app in use now, today's points from Mum and Dad, and how yesterday went. */
   let sumEl = null;
   function paintSum(st) {
     if (!bar || !KX.session() || !st || !st.yesterday) { if (sumEl && !KX.session()) { sumEl.remove(); sumEl = null; } return; }
@@ -829,8 +832,11 @@
       .filter(Boolean).forEach(c => yd.appendChild(c));
     const net = mk('span', 'c ' + (y.net >= 0 ? 'pos' : 'neg')); net.append('= ', mk('b', '', sg(y.net || 0))); yd.appendChild(net);
     const more = mk('button', '', 'Details ›'); more.type = 'button'; more.onclick = () => openHistory({ mode: 'day' });
+    const cur = curApp(), bro = sumEl.querySelector('.kxn-bro');
+    if (cur) { const g = mk('div', 'grp kxn-cur'); g.append(mk('span', 't', 'Now:'), mk('b', '', `${cur.emoji ? cur.emoji + ' ' : ''}${(cur.names && cur.names[KX.session().kid.username]) || APP_EN[cur.id] || cur.name}`)); inner.append(g); }
+    if (bro) inner.append(bro);
     inner.append(today, yd, more);
-    sumEl.replaceChildren(inner);
+    const was = sumEl.offsetHeight; sumEl.replaceChildren(inner); if (sumEl.offsetHeight !== was) dispatchEvent(new Event('resize'));
   }
 
   /** Today's progress ring: share of today's apps that are fully done (finished apps left out). */

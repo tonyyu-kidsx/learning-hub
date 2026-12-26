@@ -50,5 +50,5 @@ kbd{font:600 13px ui-monospace,Menlo,monospace;opacity:.7;margin-left:6px}
 .ptsbig{font-size:76px;font-weight:700;letter-spacing:-.03em;line-height:1;margin:14px 0 26px}.ptsbig small{font-size:20px;font-weight:500;letter-spacing:0;color:var(--dim)}#results .big-btn{margin-top:26px}
 @media (max-width:760px){.home{padding:28px 18px 60px}.hd{grid-template-columns:1fr;gap:26px}.pi{grid-template-columns:30px 1fr auto;gap:12px}.pi .lv{display:none}.opts{grid-template-columns:1fr 1fr}.six{grid-template-columns:repeat(3,1fr)}.mx{gap:20px}.top{padding:8px 14px;gap:10px}.top .dots,.pbar{display:none}.paper{width:74px}.steps{gap:10px}.pr{grid-template-columns:140px 1fr 32px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}.breathe .dot{transition-duration:inherit!important}}
-body.training .kxn-sum{display:none!important}
+body.training .kxn-sum-in{padding-top:2px;padding-bottom:2px}body.training .kxn-sum-in>*:not(.kxn-cur):not(.kxn-bro){display:none!important}
 #run .kxm{flex:1;display:grid;place-items:center}

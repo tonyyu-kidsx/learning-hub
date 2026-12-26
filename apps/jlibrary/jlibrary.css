@@ -16,7 +16,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--gilt);outline
 .demo{background:#1f6feb;color:#fff;text-align:center;font:13px/1.5 -apple-system,system-ui,sans-serif;padding:3px 10px}
 
 /* the hub's top bar, logo and footer keep their own style; only the daily summary strip and footer step aside while reading */
-body.reading .kxn-sum,body.reading .kxn-foot{display:none!important}
+body.reading .kxn-foot{display:none!important}body.reading .kxn-sum-in{padding-top:2px;padding-bottom:2px}body.reading .kxn-sum-in>*:not(.kxn-cur):not(.kxn-bro){display:none!important}
 
 /* ---------- home: a white panelled bookcase against a quiet wall ---------- */
 body.home{background:#eef2f5;color:#1d2b3e}

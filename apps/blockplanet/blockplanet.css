@@ -2,7 +2,7 @@
 :root{--ink:#e9fbf6;--deep:#0d2b33;--panel:#123c45;--line:#2a6a72;--gold:#ffd15c;--coral:#ff7a6b;--mint:#58e0a4;--nav:0px}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;min-height:100%}body{background:radial-gradient(120% 90% at 80% -10%,#3b7f8c 0,#174c58 42%,#0d2b33 100%) fixed;color:var(--ink);font:500 16px/1.45 ui-rounded,"SF Pro Rounded","PingFang SC",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-body.playing .kxn-sum{display:none!important}body.playing{overflow:hidden;overscroll-behavior:none}
+body.playing .kxn-sum-in{padding-top:2px;padding-bottom:2px}body.playing .kxn-sum-in>*:not(.kxn-cur):not(.kxn-bro){display:none!important}body.playing{overflow:hidden;overscroll-behavior:none}
 .demo{background:#ffe9a8;color:#553c00;text-align:center;font-size:13px;padding:4px}
 .b{font:700 15px/1 inherit;font-family:inherit;color:var(--ink);background:#1d535d;border:0;border-radius:12px;padding:13px 18px;min-height:44px;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22);transition:transform .12s,filter .12s}.b:hover{filter:brightness(1.12)}.b:active{transform:translateY(2px)}.b:disabled{opacity:.45;cursor:default}
 .b.gold{background:var(--gold);color:#3a2a00}.b.red{background:#a83f3a}.b.tiny{padding:12px 14px}.b.s{min-height:36px;padding:9px 12px;font-size:14px;border-radius:10px}
