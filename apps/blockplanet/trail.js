@@ -14,6 +14,8 @@
   T.call = who => add(D.call, who);
   /** A little learning on the way (bits.js): t = its title, ok 1 / 0, nothing = he only saw it. */
   T.bit = o => { (D.bits = D.bits || []).push(Object.assign({ at: now() }, o)); dirty = true; };
+  /** Adventures (adv.js): did, rock, built, race = lists; lvl = the dragon's level. */
+  T.adv = (k, v) => { const o = D.adv = D.adv || {}; if (k === 'lvl') o.lvl = v; else { const l = o[k] = o[k] || []; if (l.length < 60) l.push(v); } dirty = true; };
   const ev = o => { D.ev.push(o); if (D.ev.length > 220) D.ev.splice(0, D.ev.length - 220); dirty = true; };
   T.meet = o => ev(JSON.parse(JSON.stringify(o)));
   /* ---------- what he is doing, second by second ---------- */
