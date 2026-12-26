@@ -11,7 +11,8 @@
   const TOYS = [['rocket', 1], ['orchid', 2], ['cookie', 2], ['snowball', 4]], SENT = new Set([...MENU.map(m => m[0]), 'burger_set']);
   const near = r => { const G = A.G(), q = G.duo && G.duo.peer; return q && Math.hypot(q.x - G.p.x, q.z - G.p.z) < r ? q : null; }, M = () => J.Duo.mate, pic = (id, n) => { const i = mk('span', 'pic'); i.style.backgroundImage = `url(${J.icon(id)})`; if (n > 1) i.append(mk('b', '', n)); return i; };
   const put = (id, n) => { const G = A.G(), g = { id, n }; if (!A.give(g)) A.drop(G.p.x, G.p.y + 1, G.p.z, g.id, g.n); };
-  D.shop = () => {
+  D.shop = () => J.Cash.shop('burger');
+  D.swap = () => {
     const G = A.G(), done = () => A.resume(), p = A.panel('<h2>Mighty Burger</h2><p class="purse" aria-live="polite">Choose your food. Then choose what you give for it.</p><div class="who4"></div><div class="menu8"></div><div class="give4"></div>', [['Sell for emeralds', '', () => J.isle.shop('burger')], ['Done', 'gold', done]], done); p.classList.add('wide');
     const say = p.querySelector('.purse'), grid = p.querySelector('.menu8'), pay = p.querySelector('.give4'), who = p.querySelector('.who4'); let pick = null, forHim = false;
     if (near(24)) ['For me', `For ${M()}`].forEach((t, i) => { const b = mk('button', i ? '' : 'on', t); b.onclick = () => { forHim = !!i; [...who.children].forEach(q => q.classList.toggle('on', q === b)); }; who.append(b); });
