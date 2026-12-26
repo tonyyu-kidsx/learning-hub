@@ -1,15 +1,16 @@
 /* Jacob and Joshua: after 60 minutes of screen time, a 13-minute break. The server keeps the count, so it is one count for every app and every device.
    Games and the home page: a countdown first (the last 5 minutes), then the game saves and the break covers the screen.
-   Learning pages: never interrupted. The break starts when the child is back on the home page or opens a game. Video calls are never covered.
+   Learning pages: never interrupted, and a break never starts while the child is learning on another computer. It starts when the child is back on the home page or opens a game. Video calls are never covered.
    Loaded by nav.js. A game may offer  KXLock.rest() → { stop, open, asking }  or  window.KXRestHook = { stop, open }. */
 (function () {
   'use strict';
   const HOUR = 3600, SOON = 3300, BREAK = 780, MIN = 60000;
   /** The same rule as _rest_step in the database: used without a connection, and by the demo. Times in ms, used in seconds. */
   function step(s, mode, on, now) {
-    s = Object.assign({ used: 0, seen: 0, at: 0, until: 0, n: 0 }, s); if (s.until > now) return s;
+    s = Object.assign({ used: 0, seen: 0, at: 0, until: 0, n: 0, learn: 0 }, s); if (s.until > now) return s;
     const gap = (now - s.seen) / 1000; if (gap >= BREAK) { s.used = 0; s.at = 0; } if (!on) return s;
-    if (gap <= 45) s.used += Math.max(0, gap); s.seen = now; if (mode === 'learn') return s;
+    if (gap <= 45) s.used += Math.max(0, gap); s.seen = now; if (mode === 'learn') { s.learn = now; return s; }
+    if (now - s.learn < 40000) { s.at = 0; return s; }   // learning on another computer: wait
     if (s.at && now >= s.at - 1500 && now <= s.at + 20000) { s.until = now + BREAK * 1000; s.used = 0; s.at = 0; s.n++; }
     else if ((!s.at || now > s.at + 20000) && s.used >= SOON) s.at = now + Math.max(HOUR - s.used, mode === 'game' ? 60 : 20) * 1000;
     return s;
@@ -18,12 +19,14 @@
   const ses = window.KX && KX.session(), path = location.pathname, app = (path.match(/\/apps\/([a-z0-9]+)\//) || [])[1] || '';
   if (!ses || !KX.restBeat || !['jacobgao', 'joshuagao'].includes(ses.kid.username) || /\/(parent|share)\//.test(path)) return;
   const GAME = ['beatleap', 'blockplanet', 'blockdrop', 'minecraft'].includes(app), CALL = app === 'vcall', KEY = 'kx-rest-' + ses.kid.username, mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
-  let S = Object.assign({ used: 0, seen: 0, at: 0, until: 0, n: 0 }, KX.ls.get(KEY, {})), touched = Date.now(), pill = null, box = null, done = false, busy = false, asked = 0, triedAt = 0, told = false, stopping = null;
+  let S = Object.assign({ used: 0, seen: 0, at: 0, until: 0, n: 0 }, KX.ls.get(KEY, {})), touched = Date.now(), pill = null, box = null, done = false, busy = false, asked = 0, triedAt = 0, told = false, stopping = null, wait = false, early = false; const opened = Date.now();
   const keep = () => KX.ls.set(KEY, S), hook = () => (window.KXLock && KXLock.rest && KXLock.rest()) || window.KXRestHook || {}, host = () => document.fullscreenElement || document.body;
   ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(n => window.addEventListener(n, () => { touched = Date.now(); }, { passive: true, capture: true })); document.addEventListener('timeupdate', () => { touched = Date.now(); }, true);
   const active = () => Date.now() - touched < 5 * MIN || !!window.__vcInCall || !!(window.speechSynthesis && speechSynthesis.speaking);
   /** In a game, a question or a story on the screen is finished first (at most 10 minutes). */
   const asking = () => { const h = hook(); if (!GAME || !h.asking || !h.asking()) { asked = 0; return false; } asked = asked || Date.now(); return Date.now() - asked < 10 * MIN; };
+  /** A learning page that was open before the break began is never covered: finish first, the break is on the home page. */
+  const spared = () => !!app && !GAME && !CALL && opened < S.until - BREAK * 1000;
   const mode = () => GAME ? asking() ? 'learn' : 'game' : app ? 'learn' : 'home';
 
   const css = `.kxr-p{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99994;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:9px 18px 9px 11px;border-radius:14px;background:#fff;color:#1d3340;box-shadow:0 3px 0 #b9cbd2,0 10px 26px rgba(12,34,46,.25);font:700 16px/1.25 -apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI",sans-serif;pointer-events:none}
@@ -36,9 +39,9 @@
 @media(max-width:640px){.kxr{grid-template-rows:170px 1fr}.kxr-m{grid-template-columns:1fr;padding:18px 18px 26px;align-content:start}.kxr-t,.kxr ul,.kxr button{grid-column:1;grid-row:auto}.kxr ul{grid-template-columns:1fr;gap:8px;margin-top:14px}.kxr h2{font-size:25px}.kxr-p{width:max-content;font-size:15px}.kxr-p.last{font-size:16px}}`;
   const style = () => { if (!document.getElementById('kxr-css')) { const s = mk('style'); s.id = 'kxr-css'; s.textContent = css; document.head.append(s); } };
   const clock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
-  function paintPill(ms, ask) {
+  function paintPill(ms, ask, other) {
     style(); if (!pill) { pill = mk('div', 'kxr-p' + (GAME ? '' : ' low')); pill.append(mk('b'), mk('span')); pill.setAttribute('role', 'status'); } if (pill.parentNode !== host()) host().append(pill);
-    const last = ms <= MIN && !ask, t = ask ? 'Break' : clock(ms), x = ask ? 'Finish this first, then it is time for your break.' : last ? GAME ? 'Break is starting. Your game saves by itself.' : 'Break is starting.' : 'until your 13-minute break';
+    const last = ms <= MIN && !ask, t = ask ? 'Break' : clock(ms), x = other ? 'Finish your learning first, then it is time for your break.' : ask ? 'Finish this first, then it is time for your break.' : last ? GAME ? 'Break is starting. Your game saves by itself.' : 'Break is starting.' : 'until your 13-minute break';
     pill.classList.toggle('last', last); if (pill.firstChild.textContent !== t) { pill.firstChild.textContent = t; pill.firstChild.setAttribute('aria-hidden', 'true'); } if (pill.lastChild.textContent !== x) pill.lastChild.textContent = x;
   }
   const noPill = () => { if (pill) pill.remove(); pill = null; };
@@ -55,7 +58,7 @@
   function paintBox() {
     if (box.parentNode !== host()) host().append(box); const left = S.until - Date.now(), t = box.querySelector('.kxr-t'), x = clock(left); if (t.textContent !== x) t.textContent = x;
     const p = Math.min(1, Math.max(0, 1 - left / (BREAK * 1000))), sun = box.querySelector('.sun'); sun.setAttribute('cx', 120 + 960 * p); sun.setAttribute('cy', 200 - 130 * Math.sin(Math.PI * p));
-    if (left <= 0 && !done) { done = true; box.querySelector('h2').textContent = 'Break finished'; box.querySelector('p').textContent = 'Well done. You can go on now.'; const b = box.querySelector('button'); b.hidden = false; b.focus({ preventScroll: true }); }
+    if (left <= 0 && !done) { done = true; box.querySelector('h2').textContent = 'Break finished'; box.querySelector('p').textContent = early ? 'Your parent ended this break early. You can go on now.' : 'Well done. You can go on now.'; early = false; const b = box.querySelector('button'); b.hidden = false; b.focus({ preventScroll: true }); }
     else if (left > 0 && done) { box.remove(); box = null; cover(); }
   }
   async function uncover() { if (S.until > Date.now()) return; const h = hook(); await stopping; if (box) box.remove(); box = null; touched = Date.now(); if (h.open) h.open(); beat(); }
@@ -63,12 +66,13 @@
 
   async function beat() {
     if (busy || document.hidden || !KX.session()) return; busy = true; const md = mode(), on = active();
-    try { const r = await KX.restBeat(md, on), now = Date.now(); if (r) S = { used: r.used, seen: on ? now : S.seen, at: r.at == null ? 0 : now + r.at * 1000, until: r.left > 0 ? now + r.left * 1000 : 0, n: r.n }; }
+    try { const r = await KX.restBeat(md, on), now = Date.now(); if (r && box && !done && r.left <= 0 && S.until - now > 5000) early = true; if (r) S = { used: r.used, seen: on ? now : S.seen, at: r.at == null ? 0 : now + r.at * 1000, until: r.left > 0 ? now + r.left * 1000 : 0, n: r.n }; wait = !!(r && r.wait); }
     catch (e) { S = step(S, md, on, Date.now()); /* no connection: this computer counts */ }
     busy = false; keep(); tick();
   }
   function tick() {
-    const now = Date.now(); if (box) return paintBox(); if (S.until > now) return cover(); if (document.hidden) return;
+    const now = Date.now(); if (box) return paintBox(); if (S.until > now && !spared()) return cover(); if (document.hidden) return;
+    if (wait && (GAME || !app)) { paintPill(0, true, true); return; }
     const ask = asking(), ms = S.at - now;
     if (S.at && ms > -20000 && (GAME || !app)) { if (ask) { if (ms < MIN) paintPill(0, true); else paintPill(ms); return; } paintPill(ms); if (ms <= 0 && now - triedAt > 1500) { triedAt = now; beat(); } return; }
     noPill();

@@ -33,7 +33,9 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .who .nm{font-weight:700;font-size:16px;line-height:1.2}
 .who .nm small{font-weight:500;color:var(--muted);margin-left:4px}
 .who .sub{font-size:13px;color:var(--muted)}
-.onl{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:13px;font-weight:600;color:#5b6478;white-space:nowrap}.onl[hidden]{display:none}.onl::before{content:"";width:9px;height:9px;border-radius:50%;background:#aab1bf}.onl.on{color:#157a3c}.onl.on::before{background:#1fa950}@media(max-width:760px){.onl:not([hidden]){display:flex;margin:1px 0;font-size:12.5px}}
+.onl{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:13px;font-weight:600;color:#5b6478;white-space:nowrap}.onl[hidden]{display:none}.onl::before{content:"";width:9px;height:9px;border-radius:50%;background:#aab1bf}.onl.on{color:#157a3c}.onl.on::before{background:#1fa950}.onl.brk{color:#96500a}.onl.brk::before{background:#e08a1e}
+#brk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:8px}#brk[hidden]{display:none}#brk>div{display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;border-radius:12px;background:#fff4e2;color:#4a2c06;font-size:16px}#brk span{flex:1;min-width:0}#brk small{display:block;font-size:14px;color:#7a4a12}#brk button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#96500a;color:#fff;font:700 16px/1 inherit;font-family:inherit;cursor:pointer}#brk button:disabled{opacity:.6}#brk button:focus-visible{outline:3px solid #1d3340;outline-offset:2px}
+@media(max-width:760px){.onl:not([hidden]){display:flex;margin:1px 0;font-size:12.5px}}
 .who .sub b{color:var(--ink);font-weight:600}
 .who .pc{margin-left:auto;font-weight:700;font-size:14px;color:var(--blue);background:#e0ecff;border-radius:999px;padding:3px 10px}
 .in{max-width:1100px;margin:0 auto}
@@ -278,6 +280,7 @@ main{padding:14px 20px 40px;gap:12px}
   </div>
 </header>
 <main>
+  <div id="brk" role="status" hidden></div>
   <section class="gm" id="games" aria-label="Games now" hidden></section>
   <form class="nt" id="note" hidden><label for="noteT">Send a message to <b></b></label><div><input id="noteT" maxlength="160" autocomplete="off" placeholder="Shows as a pop-up for 3 seconds and as a Mac notification"><button type="submit">Send</button></div><p id="noteS" role="status"></p><ul id="noteL"></ul><button type="button" id="noteM" aria-controls="noteL" hidden></button><section id="cheer" hidden></section></form>
   <div id="alerts" class="alerts" aria-live="polite"></div>
@@ -293,10 +296,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.120548"></script>
-<script src="../common/api.js?v=20261226.120548"></script>
-<script src="../common/tx.js?v=20261226.120548"></script>
-<script src="../common/speed.js?v=20261226.120548"></script>
+<script src="../common/config.js?v=20261226.121753"></script>
+<script src="../common/api.js?v=20261226.121753"></script>
+<script src="../common/tx.js?v=20261226.121753"></script>
+<script src="../common/speed.js?v=20261226.121753"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -332,7 +335,19 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     }); paintOnline();
   }
   /** Online: he is in any app right now (the apps report every few seconds). Without a connection nothing is claimed. */
-  function paintOnline() { document.querySelectorAll('.onl').forEach(e => { const k = (gamesD || []).find(x => x.username === e.dataset.kid); e.hidden = !k || stale(); if (e.hidden) return; const g = k.games.find(x => x.playing), on = !!(k.now || g), s = on ? 'Online' : 'Offline'; e.classList.toggle('on', on); if (e.textContent !== s) e.textContent = s; }); }
+  function paintOnline() { document.querySelectorAll('.onl').forEach(e => { const k = (gamesD || []).find(x => x.username === e.dataset.kid); e.hidden = !k || stale(); if (e.hidden) return; const g = k.games.find(x => x.playing), rest = !!k.rest && k.rest.left > 0, on = !rest && !!(k.now || g), s = rest ? 'Break' : on ? 'Online' : 'Offline'; e.classList.toggle('on', on); e.classList.toggle('brk', rest); if (e.textContent !== s) e.textContent = s; }); paintBreaks(); }
+  /** Under the two tabs: who is on the 13-minute break now, and a button that ends it. */
+  const brkErr = {}, ending = {};
+  function paintBreaks() {
+    const box = $('#brk'), L = stale() ? [] : (gamesD || []).filter(k => k.rest && k.rest.left > 0); sig = JSON.stringify(L.map(k => [k.username, Math.ceil(k.rest.left / 60), !!ending[k.username], brkErr[k.username]])); if (box.dataset.sig === sig) return; box.dataset.sig = sig; box.hidden = !L.length; const act = document.activeElement, keep = act && box.contains(act) ? act.dataset.k : '';
+    box.replaceChildren(...L.map(k => { const u = k.username, first = u === 'jacobgao' ? 'Jacob' : 'Joshua', r = mk('div'), t = mk('span', '', `${first} is on a break`), b = mk('button', '', ending[u] ? 'Ending…' : 'End break'); t.append(mk('small', '', brkErr[u] || `${Math.ceil(k.rest.left / 60)} min left`)); b.type = 'button'; b.dataset.k = u; b.disabled = !!ending[u]; b.setAttribute('aria-label', `End the break for ${first}`); b.onclick = () => endBreak(u); r.append(t, b); return r; }));
+    if (keep) { const b = [...box.querySelectorAll('button')].find(x => x.dataset.k === keep); if (b) b.focus({ preventScroll: true }); }
+  }
+  async function endBreak(u) {
+    if (ending[u]) return; ending[u] = true; delete brkErr[u]; paintBreaks(); const n = ++gamesN;
+    try { const r = await KX.parentRestEnd(u); if (n === gamesN) { gamesD = r; gamesAt = Date.now(); } } catch (e) { brkErr[u] = 'Not ended. Check the connection and try again.'; }
+    delete ending[u]; paintGames(); paintHere();
+  }
   function repaint() { render(); if (tab === 'settings') renderSettings(); if (tab === 'points') renderPoints(); if (tab === 'journal') renderJournals(); if (tab === 'exams') renderExams(); }
   $('#demo').hidden = KX.LIVE;
   $('#day').value = day;
@@ -1146,7 +1161,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.120548';
+  const PAGE_VER = '20261226.121753';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

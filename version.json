@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.120548",
-    "released": "2026-12-26T12:05:48+08:00",
-    "notes": "Joshua: mistakes must be fixed in Pinyin and the English revision test before the points are given; Dad's stories, Daily Reading and Chinese reading are done only when the questions are done (from 27 Dec). Transactions show the progress since last time."
+    "version": "20261226.121753",
+    "released": "2026-12-26T12:17:53+08:00",
+    "notes": "The hourly break waits while Jacob or Joshua is learning on any computer and never covers a learning page. The parent page shows Break and can end it at any time."
   }
 }
