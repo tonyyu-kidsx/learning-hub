@@ -6,7 +6,11 @@
 (function () {
   const APP = 'jcomp';
   const START = '2026-12-21';
-  const WPM_MAX = 350;   // reading faster than this means the article was skimmed
+  /* Has he really read it? Normal silent reading of these articles with understanding is about 200 words a minute.
+   * The 1 point needs all three: 85% of the normal time on the article, every paragraph on the screen for at least half
+   * of its own normal time, and the end of the article reached. Time does not count in another window or on a page left standing. */
+  const WPM = 200, TIME_MIN = 0.85, PART_MIN = 0.5;
+  const SPEED = KX.LIVE ? 1 : Math.max(1, +new URLSearchParams(location.search).get('speed') || 1);   // tests only
 
   const session = KX.requireApp(APP);
   if (!session) return;
@@ -72,7 +76,7 @@
     save();
     KX.submit(APP, { once: `${L.date}:${stepId}`, points: pts, correct: extra.correct || 0, total: extra.total || 0,
       detail: { date: L.date, title: L.title, category: L.category, step: stepId, stepName: st.en, tries: extra.tries || 1,
-                minutes: extra.seconds ? Math.round(extra.seconds / 6) / 10 : undefined } });
+                minutes: extra.seconds ? Math.round(extra.seconds / 6) / 10 : undefined, normal: extra.normal ? Math.round(extra.normal / 6) / 10 : undefined, early: extra.early || undefined } });
     return pts;
   }
 
@@ -289,8 +293,7 @@
   }
   function stepRead(box, L) {
     if (!prog(L.date).quiz && !done(L.date, 'comp') && !L.made) KXQuiz.openFor(prog(L.date), save, openOpts(L));   // written questions get ready while he reads
-    const minSec = Math.round(L.words / WPM_MAX * 60);
-    box.appendChild(mk('p', 'muted', 'Read the whole article carefully. Words with dots may be new — point at them to see a picture and a simple explanation. When you have finished, press the button at the end.'));
+    box.appendChild(mk('p', 'muted', 'Read the whole article carefully. Words with dots may be new — point at them to see a picture and a simple explanation.'));
     const art = article(L, true); attachPopups(art, L.glossary); box.appendChild(art);
     if (L.why) box.appendChild(mk('p', 'note', `💡 Why it matters: ${L.why}`));
     const end = mk('div', 'readend');
@@ -299,21 +302,52 @@
       end.append(mk('div', 'note ok', '✓ You have read this article.'), btn('Next: Comprehension ▶', 'big green', nextStep));
       return;
     }
-    const t0 = Date.now();
+    /* ---------- the reading check ---------- */
+    const p = prog(L.date), paras = [...art.children].filter(e => e.tagName === 'P' && !e.classList.contains('dek'));
+    const words = L.paragraphs.map(t => KX.countWords(t)), total = words.reduce((a, n) => a + n, 0), key = `${words.length}:${total}`;
+    const normal = total / WPM * 60, need = Math.round(normal * TIME_MIN), part = words.map(n => n / WPM * 60 * PART_MIN);
+    if (!p.rd || p.rd.key !== key) p.rd = { key, sec: 0, parts: words.map(() => 0), end: false, early: 0 };
+    const R = p.rd, read = i => R.parts[i] >= part[i], missing = () => paras.findIndex((_, i) => !read(i)), left = () => Math.max(0, need - R.sec);
+    const ok = () => R.end && missing() < 0 && left() <= 0;
+    box.querySelector('p').append(mk('b', '', ` This article normally takes about ${Math.round(normal / 60) || 1} minutes. Read every part down to the end to earn your 1 point.`));
+    const back = () => { const i = missing(), e = i < 0 ? (R.end ? art : end) : paras[i]; e.scrollIntoView({ behavior: 'smooth', block: i < 0 ? 'end' : 'center' }); if (i >= 0) { e.classList.remove('goback'); void e.offsetWidth; e.classList.add('goback'); } };
+    const why = mk('div', 'rcheck'); why.setAttribute('role', 'alert'); why.hidden = true;
     const b = btn('✓ I have finished reading', 'big', () => {
-      const sec = (Date.now() - t0) / 1000;
-      const pts = award(L, 'read', { seconds: sec });
-      celebrate(box, L, pts, 'Well read!');
-      b.remove(); hint.remove();
+      if (ok()) { save(); const pts = award(L, 'read', { seconds: R.sec, normal, early: R.early }); clearInterval(readTimer); bar.remove(); why.remove(); b.remove(); celebrate(box, L, pts, 'Well read!'); return; }
+      R.early++; save();
+      const n = paras.filter((_, i) => !read(i)).length, ul = mk('ul');
+      if (n) ul.append(mk('li', '', n === 1 ? '1 part went by too fast. Go back and read it.' : `${n} parts went by too fast. Go back and read them.`));
+      if (left() > 0) ul.append(mk('li', '', `You have read for ${mmss(R.sec)}. This article needs at least ${mmss(need)}.`));
+      if (!R.end) ul.append(mk('li', '', 'You have not reached the end of the article yet.'));
+      why.replaceChildren(mk('b', '', 'Not finished yet, so no point for now'), ul, btn(n ? 'Go to the part I missed' : 'Read it once more', 'green', () => { if (missing() >= 0) back(); else art.scrollIntoView({ behavior: 'smooth', block: 'start' }); })); why.hidden = false;
     });
-    const hint = mk('div', 'small muted', '');
-    b.disabled = true;
-    end.append(b, hint);
-    readTimer = setInterval(() => {
-      const left = minSec - (Date.now() - t0) / 1000;
-      if (left <= 0) { b.disabled = false; hint.textContent = ''; clearInterval(readTimer); }
-      else hint.textContent = `Take your time — the button opens in ${mmss(left)} (an article like this takes at least ${mmss(minSec)} to read properly).`;
-    }, 500);
+    end.append(why, b);
+    const bar = mk('div', 'rbar'), msg = mk('span', 'rm'), tm = mk('span', 'rt'), fill = mk('i'), track = mk('div', 'rtrack'), go = btn('Go back', 'small', back); msg.setAttribute('role', 'status'); track.append(fill); bar.append(msg, go, tm, track); box.append(bar);
+    let last = Date.now(), pos = scrollY, stay = 0, passed = 0, n = 0;
+    const tick = () => {
+      const now = Date.now(), dt = Math.min(1.5, (now - last) / 1000) * SPEED; last = now;
+      const away = document.hidden || !document.hasFocus(), H = innerHeight;
+      if (Math.abs(scrollY - pos) > 60) { pos = scrollY; stay = 0; }
+      const seen = [], over = [];
+      paras.forEach((e, i) => { const q = e.getBoundingClientRect(), v = Math.min(q.bottom, H) - Math.max(q.top, 0); if (v >= q.height * 0.6 || v >= H * 0.5) seen.push(i); else if (q.bottom < 0 && !read(i)) over.push(i); });
+      let still = false;
+      if (!away) {
+        stay += dt; still = stay > 15 + seen.reduce((a, i) => a + words[i], 0) / WPM * 60 * 2;   // twice the normal time for what is on the screen
+        if (seen.length && !still) { R.sec += dt; const i = seen.find(j => !read(j)); if (i != null) R.parts[i] += dt; }
+        const z = paras[paras.length - 1].getBoundingClientRect(); if (z.bottom > 0 && z.bottom <= H) R.end = true;
+      }
+      passed = over.length ? passed + dt / SPEED : 0;
+      const m = missing(), done1 = ok(), skip = !done1 && passed > 2;
+      paras.forEach((e, i) => e.classList.toggle('isread', read(i)));
+      const text = away ? 'Paused. Come back to the article to go on.' : done1 ? 'You have read it all. Press the button at the end.' : skip ? 'You went past a part you have not read yet.' : still ? 'Are you still reading? Scroll on when you are ready.' : m < 0 && R.end ? 'Every part is done. Look back over it until the time is up.' : 'Read each part. Its line turns green when it is done.';
+      if (msg.textContent !== text) msg.textContent = text;
+      bar.className = 'rbar' + (done1 ? ' good' : skip || still || away ? ' warn' : ''); go.hidden = !skip;
+      tm.textContent = `${paras.filter((_, i) => read(i)).length}/${paras.length} parts · ${mmss(Math.min(R.sec, need))} of ${mmss(need)}`;
+      fill.style.width = `${Math.min(100, R.sec / need * 100)}%`;
+      if (done1) why.hidden = true; b.classList.toggle('green', done1);
+      if (++n % 10 === 0) save();
+    };
+    tick(); readTimer = setInterval(tick, 500);
   }
 
   /* ================= step 2: comprehension ================= */
