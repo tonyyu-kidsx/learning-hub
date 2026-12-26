@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261226.141258';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261226.143213';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -275,7 +275,7 @@
   function blockTheme() {
     const s = KX.session(); if (!s || (KX.THEMES || {})[s.kid.username] !== 'blocks') return;
     if (/\/apps\/rightbrain\//.test(location.pathname)) return;   // has its own printed-book look
-    if (!/\/apps\//.test(location.pathname) || /\/apps\/(pinyin|mathmine|blockdrop|beatleap|minecraft|blockplanet|vcall|babastory|jlibrary|horrible|kmgeo|chess)\//.test(location.pathname)) return;   // 爸爸讲故事 keeps its own storybook look, World Explorer its atlas look
+    if (!/\/apps\//.test(location.pathname) || /\/apps\/(pinyin|mathmine|blockdrop|beatleap|minecraft|blockplanet|vcall|babastory|jlibrary|horrible|kmgeo|kmexam|chess)\//.test(location.pathname)) return;   // 爸爸讲故事 keeps its own storybook look, World Explorer its atlas look
     if (window.KXFeast && KXFeast.today && /\/apps\/jbible\//.test(location.pathname)) return;   // a feast day has its own look
     document.documentElement.classList.add('kx-blocks');
     const add = (href, media) => { const l = mk('link'); l.rel = 'stylesheet'; l.href = href; if (media) { l.media = 'print'; l.onload = () => { l.media = 'all'; }; } document.head.appendChild(l); };

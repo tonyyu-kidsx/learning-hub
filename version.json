@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.141258",
-    "released": "2026-12-26T14:12:58+08:00",
-    "notes": "Explanations in Jacob's SSP and Joshua's Exam Papers now have pictures and step-by-step animations for maths and science. Play the whole explanation again, or only the animation."
+    "version": "20261226.143213",
+    "released": "2026-12-26T14:32:13+08:00",
+    "notes": "Jacob's SSP studies and Joshua's exam papers now look and read like textbooks"
   }
 }

@@ -59,6 +59,7 @@
 
   function mount(box, opt) {
     if (!styled) { const s = mk('style'); s.textContent = css; document.head.appendChild(s); styled = true; }
+    const bk = document.body.classList.contains('book'), CK = bk ? 'Check answer' : 'Check ✓';
     const st = opt.st, minWords = opt.minWords || 2, pid = opt.id && opt.id.app && opt.id.lesson ? opt.id : null;
     let pushT = 0;
     const push = () => {      // a copy on the server, a moment after the last change
@@ -133,9 +134,9 @@
       list.replaceChildren(); bar.replaceChildren();
       const q = st.quiz;
       const nm = q.list.filter(x => x.t === 'm').length, no = q.list.filter(x => x.t === 'o').length;
-      list.appendChild(mk('div', 'kxq-round', q.round === 1 ? `First try · ${nm} to choose${no ? ` + ${no} to write` : ''}` :
+      list.appendChild(mk('div', 'kxq-round', bk ? (q.round === 1 ? 'Exercise' : `Exercise: retry ${q.round - 1}`) : q.round === 1 ? `First try · ${nm} to choose${no ? ` + ${no} to write` : ''}` :
         `Retry ${q.round - 1} · ${nm ? `${nm} new to choose` : ''}${nm && no ? ' + ' : ''}${no ? `${no} new to write` : ''}`));
-      list.appendChild(mk('p', 'muted', 'Answer a question, then press “Check ✓” to see if it is right. When every question is checked, you will see if you need a retry.'));
+      if (!bk) list.appendChild(mk('p', 'muted', 'Answer a question, then press “Check ✓” to see if it is right. When every question is checked, you will see if you need a retry.'));
       q.list.forEach((it, i) => list.appendChild(it.t === 'm' ? mcqCard(it, i) : openCard(it, i)));
       summary();
     }
@@ -145,10 +146,10 @@
       const card = mk('div', 'q' + (res ? (res.ok ? ' right' : ' wrong') : ''));
       const ex = opt.extra && opt.extra(m, i ? mcqAt(q.list[i - 1].k) : null, !!res); if (ex) card.appendChild(ex);
       const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), fmt(m.q));
-      if (isGen(it.k)) h.appendChild(mk('span', 'kxq-new', 'NEW'));
-      card.appendChild(h);
+      if (!bk && isGen(it.k)) h.appendChild(mk('span', 'kxq-new', 'NEW'));
+      card.appendChild(h); const fg = opt.fig && opt.fig(m); if (fg) card.appendChild(fg);
       const opts = mk('div', 'opts'); opts.setAttribute('role', 'radiogroup');
-      const chk = btn('Check ✓', 'kxq-check small', () => {
+      const chk = btn(CK, 'kxq-check small', () => {
         if (q.ans[i] == null || q.res[i]) return;
         q.res[i] = { ok: q.ans[i] === m.answer }; if (opt.onAnswer) opt.onAnswer(it.k, q.res[i].ok, q.round); save(); render();
       });
@@ -161,7 +162,7 @@
         opts.appendChild(b);
       });
       card.appendChild(opts);
-      if (res) card.appendChild(mk('div', 'kxq-res ' + (res.ok ? 'ok' : 'bad'), res.ok ? `✓ Correct! ${m.explain || ''}` : `✗ The right answer is “${String(m.options[m.answer]).replace(/[.!?]$/, '')}”. ${m.explain || ''}`));
+      if (res) card.appendChild(mk('div', 'kxq-res ' + (res.ok ? 'ok' : 'bad'), res.ok ? `${bk ? 'Correct.' : '✓ Correct!'} ${m.explain || ''}` : `${bk ? 'Incorrect. The answer is' : '✗ The right answer is'} “${String(m.options[m.answer]).replace(/[.!?]$/, '')}”. ${m.explain || ''}`));
       else { chk.disabled = q.ans[i] == null; card.appendChild(chk); }
       addHelp(card, { i, round: q.round, m, res, pick: res && q.ans[i] != null ? m.options[q.ans[i]] : '' });
       return card;
@@ -178,17 +179,17 @@
         return c;
       }
       const card = mk('div', 'q' + (res ? (res.ok ? ' right' : ' wrong') : ''));
-      const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), document.createTextNode(o.q)); h.appendChild(mk('span', 'tag', '✍️ write'));
+      const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), document.createTextNode(o.q)); h.appendChild(mk('span', 'tag', bk ? '(written answer)' : '✍️ write'));
       card.appendChild(h);
-      const ta = mk('textarea'); ta.placeholder = opt.placeholder || 'A few key words are enough…'; ta.setAttribute('aria-label', o.q);
+      const ta = mk('textarea'); ta.placeholder = opt.placeholder || (bk ? 'Write your answer here. Key words are accepted.' : 'A few key words are enough…'); ta.setAttribute('aria-label', o.q);
       ta.spellcheck = false; ta.value = q.ans[i] || '';
       card.appendChild(ta);
       if (res) {
         ta.readOnly = true;
-        card.appendChild(mk('div', 'kxq-res ' + (res.ok ? 'ok' : 'bad'), (res.ok ? '✓ ' : '✗ ') + (res.feedback || (res.ok ? 'Good answer!' : 'Not quite.'))));
-        const md = mk('div', 'kxq-model'); md.append(mk('b', '', 'A good answer'), document.createTextNode(o.answer)); card.appendChild(md);
+        card.appendChild(mk('div', 'kxq-res ' + (res.ok ? 'ok' : 'bad'), (bk ? (res.ok ? 'Correct. ' : 'Incorrect. ') : res.ok ? '✓ ' : '✗ ') + (res.feedback || (bk ? '' : res.ok ? 'Good answer!' : 'Not quite.'))));
+        const md = mk('div', 'kxq-model'); md.append(mk('b', '', bk ? 'Model answer' : 'A good answer'), document.createTextNode(o.answer)); card.appendChild(md);
       } else {
-        const chk = btn('Check ✓', 'kxq-check small', async () => {
+        const chk = btn(CK, 'kxq-check small', async () => {
           if (words(ta.value).length < minWords) return;
           chk.disabled = true; chk.textContent = 'Checking…'; ta.readOnly = true;
           let r = null; const by = 'ai';
@@ -225,7 +226,7 @@
       save();
       const box2 = mk('div', 'kxq-sum' + (right === n ? ' ok' : ''));
       if (right === n) {
-        box2.textContent = `✓ All ${n} right${q.round > 1 ? ` (after ${q.round - 1} retr${q.round > 2 ? 'ies' : 'y'})` : ' on the first try'}!`;
+        box2.textContent = `${bk ? '' : '✓ '}All ${n} right${q.round > 1 ? ` (after ${q.round - 1} retr${q.round > 2 ? 'ies' : 'y'})` : ' on the first try'}${bk ? '.' : '!'}`;
         bar.appendChild(box2);
         if (!q.passed) { q.passed = true; save(); upload(st, save, opt.id); opt.onPass({ tries: q.tries, firstRight: q.firstRight, firstTotal: q.firstTotal, checkedBy: q.checkedBy || 'none' }); }
         return;
@@ -235,7 +236,7 @@
         ' (2 new for each wrong choice question, 1 new for each wrong written one).');
       bar.appendChild(box2);
       const wait = opt.hold && opt.hold(q); if (wait) { bar.appendChild(mk('p', 'kxq-wait', wait)); return; }
-      bar.appendChild(btn('↻ Start my retry list', 'big', () => { q.counted = false; retry(); }));
+      bar.appendChild(btn(bk ? 'Start the retry questions' : '↻ Start my retry list', 'big', () => { q.counted = false; retry(); }));
     }
 
     // ---- review: every try of a finished quiz ----
@@ -271,7 +272,7 @@
         const m = it.t === 'm' ? mcqAt(it.k) : opens[it.k]; if (!m) return null;
         const c = mk('div', 'q' + (res ? (res.ok ? ' right' : ' wrong') : ''));
         c.appendChild(mk('span', 'kxr-try ' + (res ? (res.ok ? 'ok' : '') : 'na'), res ? `${label} · ${res.ok ? '✓ right' : '✗ wrong'}` : label));
-        const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), fmt(m.q)); if (it.t === 'o') h.appendChild(mk('span', 'tag', '✍️ write')); c.appendChild(h);
+        const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), fmt(m.q)); const fg = it.t === 'm' && opt.fig && opt.fig(m); if (it.t === 'o') h.appendChild(mk('span', 'tag', bk ? '(written answer)' : '✍️ write')); c.appendChild(h); if (fg) c.appendChild(fg);
         if (it.t === 'm') {
           const os = mk('div', 'opts');
           (it.order || m.options.map((_, j) => j)).forEach((j, n) => {
@@ -283,7 +284,7 @@
           c.appendChild(os); if (m.explain) c.appendChild(mk('div', 'kxq-res ' + (res && !res.ok ? 'bad' : 'ok'), m.explain));
         } else {
           if (res) { const me = mk('div', 'kxr-me'); me.append(mk('b', '', 'Your answer'), document.createTextNode(pick || '')); c.appendChild(me); if (res.feedback) c.appendChild(mk('div', 'kxq-res ' + (res.ok ? 'ok' : 'bad'), (res.ok ? '✓ ' : '✗ ') + res.feedback)); }
-          const md = mk('div', 'kxq-model'); md.append(mk('b', '', 'A good answer'), document.createTextNode(m.answer)); c.appendChild(md);
+          const md = mk('div', 'kxq-model'); md.append(mk('b', '', bk ? 'Model answer' : 'A good answer'), document.createTextNode(m.answer)); c.appendChild(md);
         }
         return c;
       }

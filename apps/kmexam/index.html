@@ -12,16 +12,17 @@
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
 <title>孔明 Exam Papers</title>
 <link rel="stylesheet" href="kmexam.css">
+<link rel="stylesheet" href="../../common/book.css">
 </head>
-<body>
+<body class="book exam">
 <div id="demo" class="demo" hidden>Demo mode — data is saved only in this browser.</div>
 
 <!-- Home: the papers that are due, then the papers done before -->
 <main id="home" class="wrap" hidden>
   <header class="hero">
     <div>
-      <h1>📝 孔明 Exam Papers</h1>
-      <p class="muted">Maths and Science are Primary 3 level, English is Primary 2 and 3, Higher Chinese is Primary 2. There is one paper every <b>Tuesday and Friday</b>, and you can do it early: you get the points at once, and that day is then done. Score <b>92% or more</b> and the paper is mastered! If a question is too hard, press <b>Hint</b>: the teacher shows you how to do it, and later you get a new question like it. If you make mistakes, finish the <b>retry list</b> to get your points.</p>
+      <h1>孔明 Exam Papers</h1>
+      <p class="muted">Primary 3 Mathematics and Science, Primary 2 and 3 English, Primary 2 Higher Chinese. One paper is set every <b>Tuesday and Friday</b>. It may be done early. A paper is mastered at <b>92%</b>. Press <b>Hint</b> to be shown the method; a new question of the same type is set later. After a mistake, complete the <b>retry list</b> to receive the points.</p>
     </div>
     <div class="statbox" id="statBox"></div>
   </header>
@@ -33,7 +34,7 @@
 <!-- Doing a paper -->
 <main id="exam" class="wrap" hidden>
   <div class="examtop">
-    <button class="btn ghost small" id="exitBtn" type="button">‹ Papers</button>
+    <button class="btn ghost small" id="exitBtn" type="button">Papers</button>
     <div class="examtitle"><small id="exSubject"></small><b id="exTitle"></b></div>
     <div class="count" id="exCount"></div>
   </div>
@@ -43,13 +44,14 @@
     <div id="passage" class="passage" hidden></div>
     <div class="section" id="qSection"></div>
     <h2 class="qtext" id="qText"></h2>
+    <div id="qFig"></div>
     <div class="opts" id="opts" role="radiogroup"></div>
     <div id="hint"></div>
   </section>
   <div class="navrow">
-    <button class="btn ghost" id="prevBtn" type="button">‹ Back</button>
-    <button class="btn" id="nextBtn" type="button">Next ›</button>
-    <button class="btn green" id="submitBtn" type="button" hidden>✓ Check my answers</button>
+    <button class="btn ghost" id="prevBtn" type="button">Previous</button>
+    <button class="btn" id="nextBtn" type="button">Next</button>
+    <button class="btn green" id="submitBtn" type="button" hidden>Hand in</button>
   </div>
 </main>
 
@@ -62,7 +64,7 @@
 
 <!-- the retry list: 2 questions of the same type for every mistake -->
 <main id="fix" class="wrap" hidden>
-  <div class="row"><button class="btn ghost small" id="fixBack" type="button">‹ Papers</button></div>
+  <div class="row"><button class="btn ghost small" id="fixBack" type="button">Papers</button></div>
   <section class="card">
     <p class="small muted" id="fixKick"></p>
     <h2 id="fixTitle">My retry list</h2>
@@ -82,9 +84,11 @@
 <script src="../../common/coachvoice.js"></script>
 <script src="../../common/scenes.js"></script>
 <script src="../../common/scenes-sci.js"></script>
+<script src="../../common/book.js"></script>
 <script src="../../common/coach.js"></script>
 <script>window.__exPapers = {}; window.EXAM_PAPER = P => { window.__exPapers[P.id] = P; };</script>
 <script src="papers/index.js"></script>
+<script src="papers/figs.js"></script>
 <script src="kmexam.js"></script>
 </body>
 </html>

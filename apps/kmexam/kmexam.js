@@ -16,11 +16,16 @@
   $('#demo').hidden = KX.LIVE;
 
   const SUBJECTS = [
-    { id: 'maths', name: 'Maths', emoji: '🔢' },
-    { id: 'english', name: 'English', emoji: '🔤' },
-    { id: 'hcl', name: 'Higher Chinese', zh: '高级华文', emoji: '🀄' },
-    { id: 'science', name: 'Science', emoji: '🔬' },
+    { id: 'maths', level: 'Primary 3', name: 'Maths' },
+    { id: 'english', level: 'Primary 2–3', name: 'English' },
+    { id: 'hcl', level: 'Primary 2', name: 'Higher Chinese', zh: '高级华文' },
+    { id: 'science', level: 'Primary 3', name: 'Science' },
   ];
+  const KEYS = window.KXKeys = ['(1)', '(2)', '(3)', '(4)'], FIGS = window.EXAM_FIGS || {}; let sub = null;      // options are numbered as in primary school papers
+  const figOf = (id, i) => KXBook.fig((FIGS[id] || {})[i]);
+  KXBook.watch(document.body, () => sub === 'maths' ? {} : sub === 'science' ? { science: true } : { tables: true });
+  /** The text of a question: a bar graph described in words is drawn as a real graph. */
+  const passageEl = x => { const w = document.createElement('div'), gr = KXBook.graphOf(x); w.innerHTML = `<h3>${esc(x.title || '')}</h3>`; const f = gr && KXBook.fig(gr); if (f) { w.appendChild(f); return w; } x.text.split(/\n\s*\n/).forEach(t => { const p = document.createElement('p'); p.textContent = t; w.appendChild(p); }); return w; };
   const INDEX = window.EXAM_INDEX || [];
   const KEY = KX.key(APP + '-v1');
   const St = Object.assign({ papers: {}, drafts: {} }, KX.ls.get(KEY, {}));
@@ -38,7 +43,7 @@
   /* ---------- home ---------- */
   function show(id) { ['home', 'exam', 'result', 'fix'].forEach(x => { $('#' + x).hidden = x !== id; }); scrollTo(0, 0); }
   function renderHome() {
-    show('home');
+    show('home'); sub = null;
     const all = INDEX.length, done = INDEX.filter(p => mastered(p.id)).length;
     $('#statBox').innerHTML = `<b>${done} / ${all}</b><span class="small muted">papers mastered</span>`;
     renderPlan();
@@ -51,10 +56,10 @@
       const b = document.createElement('button'); b.type = 'button';
       b.className = 'paper' + (m ? ' mastered' : r.tries ? ' tried' : '');
       const draft = draftOf(p.id);
-      b.innerHTML = `${m ? '<span class="lock" aria-hidden="true">🔒</span>' : ''}<span class="num">${esc(subj(p.subject).name)} · Paper ${+p.id.slice(-2)} · ${p.count} questions</span>
+      b.innerHTML = `${m ? '<span class="lock" aria-hidden="true"></span>' : ''}<span class="num">${esc(subj(p.subject).name)} · Paper ${+p.id.slice(-2)} · ${p.count} questions</span>
         <h3>${esc(p.title)}</h3><span class="tp">${esc((p.topics || []).join(' · '))}</span>
-        <span class="st">${m ? `⭐ Mastered · best ${r.best}%` : r.tries ? `Best ${r.best}% · try for ${PASS}%` : 'Not tried yet'}</span>
-        <span class="go">${m ? 'Done! Ask a parent to unlock a retake' : draft ? `Continue ▶ (${answered(draft)} answered)` : 'Start ▶'}</span>${fixLeft(p.id) ? `<span class="fixtag">✍️ Retry list: ${fixLeft(p.id)} question${fixLeft(p.id) > 1 ? 's' : ''} to do</span>` : ''}`;
+        <span class="st">${m ? `Mastered · best ${r.best}%` : r.tries ? `Best ${r.best}% · try for ${PASS}%` : 'Not tried yet'}</span>
+        <span class="go">${m ? 'A parent can unlock a retake' : draft ? `Continue (${answered(draft)} answered)` : 'Start'}</span>${fixLeft(p.id) ? `<span class="fixtag">Retry list: ${fixLeft(p.id)} question${fixLeft(p.id) > 1 ? 's' : ''} to do</span>` : ''}`;
       b.onclick = () => (fixLeft(p.id) ? openFix(p.id) : m ? askPin(p) : open(p.id));
       box.appendChild(b);
     });
@@ -77,12 +82,12 @@
       if (old && x === past[0]) c.insertAdjacentHTML('beforeend', '<h3 class="planpast">Done and earlier</h3>');
       const r = document.createElement('div'); r.className = 'due' + (x.due === today() && !x.done ? ' isnow' : '');
       r.innerHTML = `<div class="d"><b>${nice(x.due)}</b><small>${x.done ? (x.due > today() ? 'done early' : '') : x.due === today() ? 'due today' : old ? '' : 'coming up'}</small></div>
-        <div class="t"><b lang="${x.subject === 'hcl' ? 'zh-CN' : 'en'}"><span class="em">${S.emoji}</span>${esc(S.name)}${S.zh ? ' ' + S.zh : ''}: ${esc(p.title)}</b><small>${esc((p.topics || []).join(' · '))}${p.count ? ` · ${p.count} questions` : ''}</small></div><div class="a"></div>`;
+        <div class="t"><b lang="${x.subject === 'hcl' ? 'zh-CN' : 'en'}">${esc(S.name)}${S.zh ? ' ' + S.zh : ''}: ${esc(p.title)}</b><small>${esc((p.topics || []).join(' · '))}${p.count ? ` · ${p.count} questions` : ''}</small></div><div class="a"></div>`;
       const a = r.querySelector('.a');
-      if (!x.done && f) a.appendChild(btnEl(`✍️ Finish the retry list (${f} left)`, '', () => openFix(x.paper)));
-      else if (x.done) a.insertAdjacentHTML('beforeend', `<span class="tag ok">✓ ${Math.round(x.score)}% · +${x.points}</span>`); else if (old) a.insertAdjacentHTML('beforeend', '<span class="tag no">Missed</span>');
-      else { if (x.score != null) a.insertAdjacentHTML('beforeend', `<span class="tag no">${Math.round(x.score)}%, try again</span>`); a.appendChild(btnEl(dr ? `Continue (${answered(dr)} answered)` : 'Start ▶', x === first ? '' : 'ghost', () => open(x.paper, mastered(x.paper)))); }
-      if (x.done && f) a.appendChild(btnEl(`✍️ Retry list (${f} left)`, 'small', () => openFix(x.paper)));
+      if (!x.done && f) a.appendChild(btnEl(`Finish the retry list (${f} left)`, '', () => openFix(x.paper)));
+      else if (x.done) a.insertAdjacentHTML('beforeend', `<span class="tag ok">${Math.round(x.score)}% · +${x.points}</span>`); else if (old) a.insertAdjacentHTML('beforeend', '<span class="tag no">Missed</span>');
+      else { if (x.score != null) a.insertAdjacentHTML('beforeend', `<span class="tag no">${Math.round(x.score)}%, try again</span>`); a.appendChild(btnEl(dr ? `Continue (${answered(dr)} answered)` : 'Start', x === first ? '' : 'ghost', () => open(x.paper, mastered(x.paper)))); }
+      if (x.done && f) a.appendChild(btnEl(`Retry list (${f} left)`, 'small', () => openFix(x.paper)));
       c.appendChild(r);
     });
   }
@@ -102,7 +107,7 @@
       if (v === PIN) { closeModal(); open(p.id, true); }
       else { $('#pinErr').textContent = 'That PIN is not right.'; $('#pin').select(); }
     };
-    modal(`<h3>🔒 Paper mastered</h3><p class="muted">You already scored ${rec(p.id).best}% on “${esc(p.title)}”. A parent can type the PIN to unlock a retake.</p>
+    modal(`<h3>Paper mastered</h3><p class="muted">You already scored ${rec(p.id).best}% on “${esc(p.title)}”. A parent can type the PIN to unlock a retake.</p>
       <input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Parent PIN"><div class="err" id="pinErr"></div>`,
       [['Unlock', tryPin], ['Cancel', closeModal, 'ghost']], () => { const i = $('#pin'); i.focus(); i.onkeydown = e => { if (e.key === 'Enter') tryPin(); }; });
   }
@@ -123,11 +128,11 @@
   /** H: where the hint of this question is kept ({ c: explanations, n: 1 = a hint was used }); keep(): save it; used(): the first explanation has come. */
   function hintBox(box, { q, subject, H, keep, used }) {
     const zh = subject === 'hcl', { bt, coach, mk } = window.KXCoach; box.replaceChildren();
-    const shut = () => box.replaceChildren(bt(H.n ? (zh ? '💡 再看提示' : '💡 See the hint again') : (zh ? '💡 提示：教我怎么做' : '💡 Hint: teach me how'), 'ghost small hintbtn', go));
+    const shut = () => box.replaceChildren(bt(H.n ? (zh ? '再看提示' : 'Hint (shown before)') : (zh ? '提示' : 'Hint'), 'ghost small hintbtn', go));
     function go() {
       const C = H.c || (H.c = { r: [] }), p = mk('div', 'hintbox'), b = mk('div'); C.ok = false; box.replaceChildren(p); p.appendChild(b);
       const pas = q.passage && ((window.__exPapers[q.from || (P && P.id)] || {}).passages || []).find(x => x.id === q.passage);
-      coach(b, C, { zh, strict: false, okText: zh ? '懂了！我自己做' : 'Yes! I will do it myself now', onOk: shut, keep: () => { if (C.r.length && !H.n) { H.n = 1; used(); } keep(); },
+      coach(b, C, { zh, strict: false, okText: zh ? '懂了，自己做' : 'I understand. I will do it myself', onOk: shut, keep: () => { if (C.r.length && !H.n) { H.n = 1; used(); } keep(); },
         req: () => ({ mode: 'question', who: 'p3', lang: zh ? 'zh' : '', subject: SUBJECTS.find(s => s.id === subject).name, topic: q.section || '', year: LEVEL(subject), notes: pas ? `${pas.title || ''}\n${pas.text}` : '', question: q.q, options: q.options, correct: q.options[q.answer], avoid: [q.q] }) });
       p.appendChild(bt(zh ? '关闭' : 'Close', 'ghost small', shut));
     }
@@ -139,15 +144,15 @@
   let P = null, A = [], HN = {}, cur = 0, retake = false, t0 = 0;
   async function open(id, unlocked) {
     const due = INDEX.find(p => fixLeft(p.id));      // the retry list of an earlier paper comes first
-    if (due) return modal(`<h3>✍️ First, your retry list</h3><p class="muted">You still have ${fixLeft(due.id)} question${fixLeft(due.id) > 1 ? 's' : ''} to do from “${esc(due.title)}”. Finish them, then you can start a new paper.</p>`, [['Start my retry list', () => { closeModal(); openFix(due.id); }], ['Not now', closeModal, 'ghost']]);
+    if (due) return modal(`<h3>First, your retry list</h3><p class="muted">You still have ${fixLeft(due.id)} question${fixLeft(due.id) > 1 ? 's' : ''} to do from “${esc(due.title)}”. Finish them, then you can start a new paper.</p>`, [['Start my retry list', () => { closeModal(); openFix(due.id); }], ['Not now', closeModal, 'ghost']]);
     let paper;
     try { paper = await load(id); } catch (e) { return modal('<h3>Can’t open this paper</h3><p class="muted">Check the internet and try again.</p>', [['OK', closeModal]]); }
-    P = paper; retake = !!unlocked;
+    P = paper; sub = P.subject; retake = !!unlocked;
     const d0 = draftOf(id), d = d0 && d0.n === P.questions.length ? d0 : null;
     A = d ? d.a.slice() : Array(P.questions.length).fill(null);
     HN = d && d.h ? JSON.parse(JSON.stringify(d.h)) : {}; cur = d ? d.cur : 0; t0 = Date.now() - (d ? d.ms : 0);
     const S = SUBJECTS.find(s => s.id === P.subject) || SUBJECTS[0];
-    $('#exSubject').textContent = `${S.emoji} ${S.name}${S.zh ? ' ' + S.zh : ''}`;
+    $('#exSubject').textContent = `${S.level} ${S.zh ? '高级华文 Higher Chinese' : S.name === 'Maths' ? 'Mathematics' : S.name} · Practice Paper ${+P.id.slice(-2)}`;
     $('#exTitle').textContent = P.title;
     show('exam'); drawDots(); drawQ();
   }
@@ -173,16 +178,16 @@
     const q = P.questions[cur];
     const pass = q.passage && (P.passages || []).find(x => x.id === q.passage);
     const pb = $('#passage');
-    if (pass) { pb.hidden = false; pb.innerHTML = `<h3>${esc(pass.title || '')}</h3>` + pass.text.split(/\n\s*\n/).map(t => `<p>${esc(t)}</p>`).join(''); }
+    if (pass) { pb.hidden = false; pb.replaceChildren(passageEl(pass)); }
     else pb.hidden = true;
     $('#qSection').textContent = q.section || '';
-    $('#qText').textContent = `${cur + 1}. ${q.q}`;
+    $('#qText').innerHTML = `<span class="num">${cur + 1}</span>`; $('#qText').append(q.q); const fg = figOf(P.id, cur); $('#qFig').replaceChildren(...(fg ? [fg] : []));
     $('#qText').lang = P.subject === 'hcl' ? 'zh-CN' : 'en';
     const box = $('#opts'); box.innerHTML = '';
     q.options.forEach((o, i) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', String(A[cur] === i));
-      b.innerHTML = `<span class="k">${'ABCD'[i]}</span><span>${esc(o)}</span>`;
+      b.innerHTML = `<span class="k">${KEYS[i]}</span><span>${esc(o)}</span>`;
       b.onclick = () => {
         A[cur] = i; keepDraft(); drawDots();
         [...box.children].forEach((c, j) => c.setAttribute('aria-checked', String(j === i)));
@@ -208,7 +213,7 @@
     if (left.length) return modal(`<h3>Not finished yet</h3><p class="muted">You have not answered question${left.length > 1 ? 's' : ''} ${left.slice(0, 8).join(', ')}${left.length > 8 ? '…' : ''}.</p>`,
       [['Go to question ' + left[0], () => { closeModal(); cur = left[0] - 1; drawQ(); }], ['Hand in anyway', () => { closeModal(); handIn(); }, 'ghost']]);
     modal('<h3>Hand in your paper?</h3><p class="muted">Did you check your answers? You can tap a number above to look again.</p>',
-      [['✓ Hand in', () => { closeModal(); handIn(); }, 'green'], ['Check again', closeModal, 'ghost']]);
+      [['Hand in', () => { closeModal(); handIn(); }, 'green'], ['Check again', closeModal, 'ghost']]);
   };
   if (window.KXNav) KXNav.guard = () => $('#exam').hidden || (keepDraft(), true);
 
@@ -230,26 +235,26 @@
     const win = score >= PASS;
     const S = SUBJECTS.find(s => s.id === P.subject);
     $('#resultCard').className = 'card resultcard' + (win ? ' win' : '');
-    $('#resultCard').innerHTML = `<div class="big">${score}%</div><h2>${win ? '🏆 Mastered!' : score >= 75 ? '👍 Good work!' : '💪 Keep practising!'}</h2>
+    $('#resultCard').innerHTML = `<div class="big">${score}%</div><h2>${win ? 'Mastered' : score >= 75 ? 'Good' : 'More practice needed'}</h2>
       <p>${right} out of ${Q.length} right · ${mins} min · ${esc(S.name)}: ${esc(P.title)}</p>
-      <p class="muted">${win ? `Great job! This paper is now done.${was >= PASS ? '' : ' It is locked so you can move on to the next paper.'}` : `Score ${PASS}% or more to master this paper. Look at your mistakes below, then try again!`}</p>
-      <span class="pts">${!pts ? 'Points for this paper were already earned today' : !again.length ? `+${pts} ⭐ points` : `${pts} ⭐ points are waiting for you`}</span>`;
+      <p class="muted">${win ? `This paper is completed.${was >= PASS ? '' : ' It is locked so you can move on to the next paper.'}` : `Score ${PASS}% or more to master this paper. Study the corrections below.`}</p>
+      <span class="pts">${!pts ? 'Points for this paper were already earned today' : !again.length ? `+${pts} points` : `${pts} points are waiting for you`}</span>`;
     const wrong = Q.map((q, i) => [q, i]).filter(([q, i]) => A[i] !== q.answer);
     $('#reviewCard').innerHTML = wrong.length
-      ? `<h2>Let’s fix ${wrong.length === 1 ? 'this mistake' : `these ${wrong.length} mistakes`}</h2>` + wrong.map(([q, i]) => `<div class="rev" lang="${P.subject === 'hcl' ? 'zh-CN' : 'en'}">
-          <div class="q">${i + 1}. ${esc(q.q)}</div>
-          <div class="a">${A[i] == null ? '<span class="no">(no answer)</span>' : `<span class="no">${'ABCD'[A[i]]}. ${esc(q.options[A[i]])}</span>`} → <span class="yes">${'ABCD'[q.answer]}. ${esc(q.options[q.answer])}</span></div>
-          <div class="ex">💡 ${esc(q.explain)}</div></div>`).join('')
-      : '<h2>✨ No mistakes at all!</h2>';
+      ? `<h2>Corrections</h2>` + wrong.map(([q, i]) => `<div class="rev" lang="${P.subject === 'hcl' ? 'zh-CN' : 'en'}">
+          <div class="q"><span class="num">${i + 1}</span>${esc(q.q)}</div>
+          <div class="a">${A[i] == null ? '<span class="no">(no answer)</span>' : `<span class="no">${KEYS[A[i]]} ${esc(q.options[A[i]])}</span>`} → <span class="yes">${KEYS[q.answer]} ${esc(q.options[q.answer])}</span></div>
+          <div class="ex"><b>Explanation</b> ${esc(q.explain)}</div></div>`).join('')
+      : '<h2>All answers are correct.</h2>';
     if (again.length) {      // 2 questions of the same type for every mistake
       St.fix[P.id] = { paper: P.id, title: P.title, subject: P.subject, round: 0, list: [], hist: [], at: Date.now(), n0: wrong.length, hints, score, pay,
         from: again.map(([q, i]) => ({ one: A[i] === q.answer || undefined, q: q.q, options: q.options, answer: q.answer, explain: q.explain, section: q.section, passage: q.passage })) };
       keepFix(P.id, true); const more = fixPts(St.fix[P.id], 99), nNew = fixLeft(P.id);
-      $('#reviewCard').insertAdjacentHTML('afterbegin', `<div class="fixsum">✍️ Your retry list: <b>${nNew} new question${nNew === 1 ? '' : 's'}</b> — ${[wrong.length ? '2 of the same type for each mistake' : '', again.length > wrong.length ? '1 for each question you did with a hint' : ''].filter(Boolean).join(', and ')}. ${pts ? `Finish them to get your <b>${pts} points</b>${more ? `, and up to ${more} more for right answers` : ''}.${row && row.due === today() ? ' This paper is due today, so do them today.' : ''}` : 'Finish them before your next paper.'}</div>`);
-      $('#doneBtn').textContent = '✍️ Start my retry list'; $('#doneBtn').onclick = () => openFix(P.id);
+      $('#reviewCard').insertAdjacentHTML('afterbegin', `<div class="fixsum">Your retry list: <b>${nNew} new question${nNew === 1 ? '' : 's'}</b> — ${[wrong.length ? '2 of the same type for each mistake' : '', again.length > wrong.length ? '1 for each question you did with a hint' : ''].filter(Boolean).join(', and ')}. ${pts ? `Finish them to get your <b>${pts} points</b>${more ? `, and up to ${more} more for right answers` : ''}.${row && row.due === today() ? ' This paper is due today, so do them today.' : ''}` : 'Finish them before your next paper.'}</div>`);
+      $('#doneBtn').textContent = 'Start my retry list'; $('#doneBtn').onclick = () => openFix(P.id);
     } else { $('#doneBtn').textContent = 'Back to papers'; $('#doneBtn').onclick = renderHome; }
     show('result');
-    try { KXVoice.speak(win ? 'Excellent! You mastered this paper!' : `You scored ${score} percent.`, { lang: 'en-US' }); } catch (e) { /* ignore */ }
+    try { KXVoice.speak(win ? 'Excellent. You have mastered this paper.' : `You scored ${score} percent.`, { lang: 'en-US' }); } catch (e) { /* ignore */ }
   }
   $('#doneBtn').onclick = renderHome;
 
@@ -292,7 +297,7 @@
     if (KX.ai) for (let i = 0; i < items.length; i += 6) {
       const part = items.slice(i, i + 6);
       try {
-        const r = await KX.ai('similar-questions', { subject: f.subject === 'hcl' ? 'Higher Chinese' : f.subject, level: ['maths', 'science'].includes(f.subject) ? 'Singapore Primary 3' : f.subject === 'english' ? 'Singapore Primary 2 to 3' : 'Singapore Primary 2',
+        const r = await KX.ai('similar-questions', { subject: f.subject === 'hcl' ? 'Higher Chinese' : f.subject, level: LEVEL(f.subject) + ', neutral exam paper wording',
           items: part.map(x => ({ question: x.q, options: x.options, answer: x.answer, explain: x.explain, section: x.section, passage: x.passage ? pas(x.passage) : '' })) }, { timeout: 90000 });
         ((r && r.items) || []).forEach((it, k) => { out[i + k] = ((it && it.questions) || []).filter(q => q && q.q && Array.isArray(q.options) && q.options.length === 4 && q.answer >= 0 && q.answer <= 3)
           .slice(0, 2).map(q => ({ q: q.q, options: q.options.every((o, j) => new RegExp('^' + 'ABCD'[j] + '[.)、．]\\s*').test(o)) ? q.options.map(o => o.replace(/^[A-D][.)、．]\s*/, '')) : q.options, answer: q.answer, explain: q.explain || '', passage: part[k].passage, ai: true })); });
@@ -320,14 +325,14 @@
   }
   async function openFix1(id) {
     show('fix'); $('#fixKick').textContent = ''; $('#fixInfo').textContent = ''; $('#fixBar').innerHTML = '';
-    $('#fixList').innerHTML = '<p class="muted">⏳ Opening your retry list…</p>';
+    $('#fixList').innerHTML = '<p class="muted">Opening your retry list…</p>';
     let f = St.fix[id];
     if (KX.quizProgress) { const d = await KX.quizProgress(APP, 'fix:' + id).catch(() => null); if (d && d.from && (d.at || 0) > ((f && f.at) || 0)) { f = St.fix[id] = d; save(); } }
     if (!f) return renderHome();
     try { await load(id); } catch (e) { /* passages may be missing offline */ }
-    show('fix'); $('#fixKick').textContent = `${(SUBJECTS.find(s => s.id === f.subject) || SUBJECTS[0]).name}: ${f.title}`;
+    show('fix'); sub = f.subject; $('#fixKick').textContent = `${(SUBJECTS.find(s => s.id === f.subject) || SUBJECTS[0]).name}: ${f.title}`;
     if (!f.list.length && !f.done) {
-      $('#fixList').innerHTML = '<p class="muted">⏳ Making your retry questions — new ones of the same type…</p>'; $('#fixBar').innerHTML = ''; $('#fixInfo').textContent = '';
+      $('#fixList').innerHTML = '<p class="muted">Making your retry questions — new ones of the same type…</p>'; $('#fixBar').innerHTML = ''; $('#fixInfo').textContent = '';
       const made = await similar(f, f.from);
       f.round = 1; f.list = made.flatMap((qs, k) => qs.slice(0, f.from[k].one ? 1 : 2).map(q => Object.assign(q, { src: k, pick: null, res: null }))); keepFix(id);
       if ($('#fix').hidden) return;
@@ -338,25 +343,25 @@
     const f = St.fix[id], box = $('#fixList'), bar = $('#fixBar'); box.innerHTML = ''; bar.innerHTML = '';
     const zh = f.subject === 'hcl';
     $('#fixTitle').textContent = f.round === 1 ? 'My retry list' : `My retry list · round ${f.round}`;
-    $('#fixInfo').textContent = 'Answer a question, then press “Check ✓” to see at once if it is right. When all are checked, each wrong one gives you 2 more of the same type (3 rounds at most). You can press Hint again; a question done with a hint gives you 1 new one, until you need no hint.' + (f.pay && f.pay.points ? ` Your ${f.pay.points} points come when you finish.` : '') + (f.done || !fixPts(f, 99) ? '' : ` Right answers here give points too, up to ${fixPts(f, 99)}${f.pay && f.pay.points ? ' more' : ''}.`);
-    if (!f.list.length) { box.innerHTML = '<p class="muted">No retry questions could be made right now. Check the internet and try again.</p>'; bar.appendChild(btnEl('Try again', '', e => { e.target.disabled = true; e.target.textContent = '⏳ Trying…'; f.list = []; openFix(id); })); return; }
+    $('#fixInfo').textContent = 'Answer a question, then press “Check answer”. When all are checked, each wrong one gives you 2 more of the same type (3 rounds at most). You can press Hint again; a question done with a hint gives you 1 new one, until you need no hint.' + (f.pay && f.pay.points ? ` Your ${f.pay.points} points come when you finish.` : '') + (f.done || !fixPts(f, 99) ? '' : ` Right answers here give points too, up to ${fixPts(f, 99)}${f.pay && f.pay.points ? ' more' : ''}.`);
+    if (!f.list.length) { box.innerHTML = '<p class="muted">No retry questions could be made right now. Check the internet and try again.</p>'; bar.appendChild(btnEl('Try again', '', e => { e.target.disabled = true; e.target.textContent = 'Trying…'; f.list = []; openFix(id); })); return; }
     f.list.forEach((x, i) => {
       const d = document.createElement('div'); d.className = 'fixq'; d.lang = zh ? 'zh-CN' : 'en';
       const src = f.from[x.src] || {};
-      d.innerHTML = `<span class="from">${f.round === 1 ? `Like question: ${esc(String(src.q || '').slice(0, 60))}${String(src.q || '').length > 60 ? '…' : ''}` : 'Same type again'}</span><h3>${i + 1}. ${esc(x.q)}</h3>`;
+      d.innerHTML = `<span class="from">${f.round === 1 ? `Like question: ${esc(String(src.q || '').slice(0, 60))}${String(src.q || '').length > 60 ? '…' : ''}` : 'Same type again'}</span><h3><span class="num">${i + 1}</span>${esc(x.q)}</h3>`;
       const p = x.passage && window.__exPapers[f.paper] && (window.__exPapers[f.paper].passages || []).find(y => y.id === x.passage);
-      if (p) { const dt = document.createElement('details'); dt.innerHTML = `<summary>📖 Read the passage</summary><p>${esc(p.text)}</p>`; d.appendChild(dt); }
+      if (p) { const dt = document.createElement('details'); const gr = KXBook.graphOf(p); dt.innerHTML = `<summary>${gr ? 'Bar graph' : 'Passage'}</summary>`; dt.open = !!gr; dt.appendChild(passageEl(p)); d.appendChild(dt); }
       const o = document.createElement('div'); o.className = 'opts';
       x.options.forEach((t, k) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(x.pick === k));
-        b.innerHTML = `<span class="k">${'ABCD'[k]}</span><span>${esc(t)}</span>`;
+        b.innerHTML = `<span class="k">${KEYS[k]}</span><span>${esc(t)}</span>`;
         if (x.res) { b.disabled = true; if (k === x.answer) b.classList.add('good'); else if (k === x.pick) b.classList.add('bad'); }
         else b.onclick = () => { x.pick = k; keepFix(id); [...o.children].forEach((y, j) => y.setAttribute('aria-checked', String(j === k))); chk.disabled = false; };
         o.appendChild(b);
       });
       d.appendChild(o); if (!x.res) { const hb = document.createElement('div'); d.appendChild(hb); hintBox(hb, { q: { ...x, section: src.section, from: f.paper }, subject: f.subject, H: x.h || (x.h = {}), keep: () => keepFix(id), used: () => {} }); }
-      const chk = btnEl('Check ✓', 'small', () => { if (x.pick == null) return; x.res = { ok: x.pick === x.answer }; if (x.h) x.h = x.h.n ? { n: 1 } : undefined; keepFix(id); drawFix(id); });
-      if (x.res) { const r = document.createElement('div'); r.className = 'res ' + (x.res.ok ? 'ok' : 'no'); r.textContent = (x.res.ok ? `✓ Correct! ${x.explain || ''}` : `✗ The right answer is ${'ABCD'[x.answer]}. ${x.explain || ''}`) + (x.h && x.h.n ? ' 💡 You used a hint, so you get a new one like it.' : ''); d.appendChild(r); }
+      const chk = btnEl('Check answer', 'small', () => { if (x.pick == null) return; x.res = { ok: x.pick === x.answer }; if (x.h) x.h = x.h.n ? { n: 1 } : undefined; keepFix(id); drawFix(id); });
+      if (x.res) { const r = document.createElement('div'); r.className = 'res ' + (x.res.ok ? 'ok' : 'no'); r.textContent = (x.res.ok ? `Correct. ${x.explain || ''}` : `Incorrect. The answer is ${KEYS[x.answer]} ${x.explain || ''}`) + (x.h && x.h.n ? ' You used a hint, so you get a new one like it.' : ''); d.appendChild(r); }
       else { chk.disabled = x.pick == null; chk.style.marginTop = '10px'; d.appendChild(chk); }
       box.appendChild(d);
     });
@@ -365,13 +370,13 @@
     const s = document.createElement('div'); s.className = 'fixsum' + (wrong.length ? '' : ' ok');
     if (!todo.length) {
       endFix(id); s.className = 'fixsum ok';
-      s.textContent = (wrong.length ? `✓ Finished! ${f.list.length - wrong.length} of ${f.list.length} right in round ${f.round}. Read the answers of the red ones again, and ask Dad or Mum if one is still hard.` : `✓ All ${f.list.length} right${f.round > 1 ? ` (round ${f.round})` : ''}! You fixed your mistakes on this paper.`) + (f.paid || f.extra ? ` ${[f.paid ? `+${f.paid} for the paper` : '', f.extra ? `+${f.extra} for the retry list` : ''].filter(Boolean).join(', ')} ⭐` : '');
+      s.textContent = (wrong.length ? `Finished. ${f.list.length - wrong.length} of ${f.list.length} right in round ${f.round}. Read the answers of the red ones again, and ask Dad or Mum if one is still hard.` : `All ${f.list.length} right${f.round > 1 ? ` (round ${f.round})` : ''}. The corrections for this paper are complete.`) + (f.paid || f.extra ? ` ${[f.paid ? `+${f.paid} for the paper` : '', f.extra ? `+${f.extra} for the retry list` : ''].filter(Boolean).join(', ')} points` : '');
       bar.append(s, btnEl('Back to papers', 'big', renderHome));
       return;
     }
     s.textContent = `${f.list.length - wrong.length} of ${f.list.length} right${nHint ? `, ${nHint} with a hint` : ''}. Next: ${nTodo} new question${nTodo === 1 ? '' : 's'} of the same type${nHint ? '. Try to do them without a hint' : ''}.`;
-    bar.append(s, btnEl('↻ Start the next round', 'big', async () => {
-      bar.innerHTML = '<p class="muted">⏳ Making new questions…</p>';
+    bar.append(s, btnEl('Start the next round', 'big', async () => {
+      bar.innerHTML = '<p class="muted">Making new questions…</p>';
       const made = await similar(f, todo.map(t => t.x));
       if (!made.some(qs => qs.length)) { drawFix(id); $('#fixBar').insertAdjacentHTML('beforeend', '<p class="muted">New questions could not be made right now. Check the internet and try again.</p>'); return; }
       f.hist.push(f.list); f.round++;

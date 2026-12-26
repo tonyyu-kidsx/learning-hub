@@ -28,6 +28,9 @@
     { key: 'nfs', name: 'Nutrition and Food Science', code: 'K235' },
   ];
   const LEVEL = { 1: 'L1 · Recall', 2: 'L2 · Understanding', 3: 'L3 · Application', 4: 'L4 · Analysis' };
+  const EX = { example: 'Worked Example' }, FIGS = window.G2_FIGS || {}, fig = q => KXBook.fig(FIGS[q.id]);
+  let sub = null;      // subject on the page: how maths is set
+  KXBook.watch(document.body, () => sub === 'math' ? { vars: true } : sub === 'sci' ? { vars: true, science: true } : { tables: true });
   const INDEX = window.G2_INDEX || [];
   const today = () => KX.dayKey();
   const addDays = (d, n) => { const t = new Date(d + 'T12:00:00'); t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10); };
@@ -99,13 +102,14 @@
   const setDone = d => plan(d).every(x => stepDone(d, x.no));
 
   function home() {
+    sub = null;
     guard = null; scrollTo(0, 0);
     const d = today(), P = plan(d), pts = setPts(d), nextNo = (P.find(x => !stepDone(d, x.no)) || {}).no;
     const need = KX.appNeed ? KX.appNeed(APP, d) : NEED;
     const ok = pts >= need, nDone = P.filter(x => stepDone(d, x.no)).length;
     root.innerHTML = `<header class="head"><div><h1>Jacob SSP S3-S4 Studies</h1><p class="muted">Secondary 3 and 4 G2 · 2027 SEAB syllabus</p></div></header>
-      <div class="cols"><section class="list"><header><h2>Today's set</h2><p class="muted small">Do the steps in order. Before each subject your coach teaches you only what today's questions need, also when you have not learned it at school. When you understand it, you do the questions and the retry questions of that subject, then go on to the next one. All right gives ${STEP_PTS} points. After a mistake you get a few new questions until all are right.</p></header><ol class="dsteps" id="dsteps"></ol></section>
-      <aside class="card side"><h2>Progress today</h2><dl><dt>Points</dt><dd>${pts} / 40</dd><dt>Steps completed</dt><dd>${nDone} / 10</dd></dl>
+      <div class="cols"><section class="list"><header><h2>Today's set</h2><p class="muted small">Work through the sections in order. Each section starts with a lesson on what its questions need, including topics not yet taught in school. Then complete the exercise. If an answer is wrong, new questions of the same type follow until all are right. Each completed section earns ${STEP_PTS} points.</p></header><ol class="dsteps" id="dsteps"></ol></section>
+      <aside class="card side"><h2>Progress today</h2><dl><dt>Points</dt><dd>${pts} / 40</dd><dt>Sections completed</dt><dd>${nDone} / 10</dd></dl>
         <div class="meter big"><i style="width:${pts / 40 * 100}%"></i><b style="left:${need / 40 * 100}%" title="${need} points"></b></div>
         <p class="notice${ok ? ' ok' : ''}">${ok ? `You have ${need} points or more. No deduction tonight.` : `Get at least ${need} points by 23:59. 20 to ${need - 1} points loses 15, under 20 loses 30.`}</p></aside></div>
       <div id="lib"></div>`;
@@ -171,7 +175,7 @@
       const r = T(t.id), a = acc(t.id);
       const b = document.createElement('button'); b.type = 'button'; b.className = 'topic';
       b.innerHTML = `<span class="num">${t.id.split('-')[1]}</span><span><b>${esc(t.topic)}</b><br><span class="meta">${esc(t.year)}${t.strand ? ' · ' + esc(t.strand) : ''} · ${t.n} questions</span></span>
-        <span>${r.quiz ? '<span class="pill ok">✓ Mastered</span>' : r.learn ? '<span class="pill warn">Practice next</span>' : '<span class="pill">Start</span>'}${a != null ? `<span class="pill ${a >= 80 ? 'ok' : a >= 60 ? 'warn' : 'bad'}">${a}%</span>` : ''}</span>`;
+        <span>${r.quiz ? '<span class="pill ok">Mastered</span>' : r.learn ? '<span class="pill warn">Practice next</span>' : '<span class="pill">Start</span>'}${a != null ? `<span class="pill ${a >= 80 ? 'ok' : a >= 60 ? 'warn' : 'bad'}">${a}%</span>` : ''}</span>`;
       b.onclick = () => topic(t.id);
       $('#tl').appendChild(b);
     });
@@ -186,7 +190,7 @@
   async function dstep(d, x) {
     guard = null; scrollTo(0, 0);
     let P; try { P = await load(x.topicId); } catch (e) { return modal('<h3>Could not open this step</h3><p class="muted">Check the internet and try again.</p>', [['OK', closeModal]]); }
-    const S = SUBJ.find(s => s.key === x.subject), st = SS(d, x.no);
+    const S = SUBJ.find(s => s.key === x.subject), st = SS(d, x.no); sub = x.subject;
     const per = Math.ceil(P.cards.length / 3); let cards = P.cards.slice(x.part * per, x.part * per + per); if (!cards.length) cards = P.cards.slice(-1);
     const passage = cards.map(c => `${c.title}\n${c.body}${c.example ? '\nWorked example: ' + c.example : ''}`).join('\n\n');
     const level = `Secondary 3-4 G2 (Singapore, 2027 SEAB syllabus) ${S.name} lesson: ${P.topic}`;
@@ -199,14 +203,14 @@
     const taught = () => { const C = (st.learn || {})[0], l = C && C.r[C.r.length - 1]; return l ? `${lessonText(l.L)}\n${l.L.remember}` : ''; };
     const notes = () => {
       const n = document.createElement('section'); n.className = 'card note';
-      n.innerHTML = (x.part === 0 ? `<h2>What you will learn</h2><ul class="outcomes">${P.outcomes.map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : '') +
-        cards.map(c => `<h2>${esc(c.title)}</h2>` + c.body.split(/\n\s*\n/).map(t => `<p>${esc(t)}</p>`).join('') + (c.example ? `<div class="example"><b>Worked example</b>${esc(c.example)}</div>` : '')).join('') +
+      n.innerHTML = (x.part === 0 ? `<h2>Learning outcomes</h2><ul class="outcomes">${P.outcomes.map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : '') +
+        cards.map(c => `<h2>${esc(c.title)}</h2>` + c.body.split(/\n\s*\n/).map(t => `<p>${esc(t)}</p>`).join('') + (c.example ? `${KXBook.example(c.example, EX).outerHTML}` : '')).join('') +
         (x.part === 2 ? `<h2 style="margin-top:18px">Key terms</h2><div class="terms">${P.terms.map(t => `<div><b>${esc(t.term)}</b>${esc(t.meaning)}</div>`).join('')}</div>` : '');
       return n;
     };
-    root.innerHTML = `<div class="crumb"><button type="button" id="bk">Today's set</button><span>/</span><span class="muted">Step ${x.no} of 10 · ${S.code} · ${esc(P.year)}</span></div>
-      <div class="row"><h1 class="sp">${esc(P.topic)}</h1>
-      <div class="steps"><span class="${st.read ? 'ok' : 'on'}">${st.read ? '✓ ' : ''}Learn first</span><span class="${st.done ? 'ok' : st.read ? 'on' : ''}">${st.done ? '✓ ' : ''}Questions · +${STEP_PTS}</span></div></div>
+    root.innerHTML = `<div class="crumb"><button type="button" id="bk">Today's set</button><span>/</span><span class="muted">Section ${x.no} of 10 · ${S.code} · ${esc(P.year)}</span></div>
+      <div class="row"><h1 class="sp chap"><small>${esc(S.name.split(' (')[0])} · Chapter ${+P.id.split('-')[1]}.${x.part + 1}</small>${esc(P.topic)}</h1>
+      <div class="steps"><span class="${st.read ? 'ok' : 'on'}">Lesson</span><span class="${st.done ? 'ok' : st.read ? 'on' : ''}">Exercise</span></div></div>
       <div id="body"></div>`;
     $('#bk').onclick = home;
     const body = $('#body');
@@ -219,12 +223,12 @@
       const C = (st.learn || (st.learn = {}))[0] || (st.learn[0] = { r: [] }); if (C.ok) { st.read = true; keep(); return dstep(d, x); }
       if (!st.qs) { st.qs = shuffle(pool).slice(0, 5); keep(); }   // today's questions are chosen first, so that only what they need is taught
       const Q5 = st.qs.map(k => rot[k]), cs = [...new Set(Q5.map(q => cardOf(q)))].sort((m, n) => m - n).map(i => P.cards[i]);
-      const full = () => { const n = mk('div'); cs.forEach(c => { n.appendChild(mk('h3', '', c.title)); c.body.split(/\n\s*\n/).forEach(t => n.appendChild(mk('p', '', t))); if (c.example) { const e = mk('div', 'example'); e.append(mk('b', '', 'Worked example'), document.createTextNode(c.example)); n.appendChild(e); } }); return n; };
-      const O = { strict: true, always: true, keep: () => { st.notes = cs.map(c => c.title); keep(); }, okText: 'Yes, I understand. Go to the questions', fallback: full, onOk: () => dstep(d, x),
+      const full = () => { const n = mk('div'); cs.forEach(c => { n.appendChild(mk('h3', '', c.title)); c.body.split(/\n\s*\n/).forEach(t => n.appendChild(mk('p', '', t))); if (c.example) { n.appendChild(KXBook.example(c.example, EX)); } }); return n; };
+      const O = { strict: true, always: true, keep: () => { st.notes = cs.map(c => c.title); keep(); }, okText: 'I understand. Go to the exercise', fallback: full, onOk: () => dstep(d, x),
         req: () => ({ mode: 'lesson', ...base, title: cs.map(c => c.title).join(' · '), notes: cs.map(cardText).join('\n\n'), questions: Q5.map(q => ({ q: q.q, options: q.options })) }) };
       const n = mk('section', 'card note'), h = mk('h2', '', cs.map(c => c.title).join(' · ')); h.style.marginTop = '4px';
-      n.append(mk('div', 'muted small', `Learn first: only what you need for today's questions${/4/.test(P.year) ? '. It is fine if this is all new to you' : ''}`), h);
-      const cb = mk('div'); n.appendChild(cb); const det = mk('details', 'full'); det.append(mk('summary', '', 'Read the notes'), full()); n.appendChild(det);
+      n.append(mk('div', 'muted small', `Lesson${/4/.test(P.year) ? ' · Secondary 4 topic, taught from the beginning' : ''}`), h);
+      const cb = mk('div'); n.appendChild(cb); const det = mk('details', 'full'); det.append(mk('summary', '', 'Full notes for this section'), full()); n.appendChild(det);
       body.appendChild(n); coach(cb, C, O);
       if (wantOpen && !st.quiz && window.KXQuiz) Promise.resolve(asking.get(C)).then(() => KXQuiz.openFor(st, save, { passage: taught() || passage, title: P.topic, level, count: 2 }));   // the written question is about what was taught, and gets ready while he learns
       return;
@@ -239,10 +243,10 @@
     let open = [];
     if (wantOpen) {
       if (st.quiz) open = st.openQs || [];
-      else { intro.textContent = 'Getting your questions ready…'; open = window.KXQuiz ? await KXQuiz.openFor(st, save, { passage: taught() || passage, title: P.topic, level, count: 2 }) : []; }
+      else { intro.textContent = 'Preparing the questions…'; open = window.KXQuiz ? await KXQuiz.openFor(st, save, { passage: taught() || passage, title: P.topic, level, count: 2 }) : []; }
     }
     const nOpen = Math.min(1, open.length);
-    intro.textContent = `Answer 5 questions${nOpen ? ' — 4 to choose and 1 to write (a few key words are fine; the AI checks the meaning)' : ''}. Press “Check ✓” after each one. All right gives ${STEP_PTS} points.`;
+    intro.textContent = `Answer all 5 questions${nOpen ? ': 4 multiple-choice questions and 1 written answer' : ''}. Check each answer before going on. [${STEP_PTS} points]`;
     const know = [taught(), st.qs ? [...new Set(st.qs.map(k => cardOf(rot[k])))].map(i => cardText(P.cards[i])).join('\n\n') : passage].filter(Boolean).join('\n\n');
     guard = () => st.done || confirm('Leave this step? Your answers so far are kept.');
     // help with a question: before the answer the method only; after a mistake he learns it and says he understands before the retry list opens
@@ -252,22 +256,22 @@
       const id = hk(h.round, h.i, h.res), w = mk('div'), miss = !!h.res, right = h.m.correct || h.m.options[h.m.answer];
       const go = () => {
         const C = H[id] || (H[id] = { r: [] }), p = mk('div', 'helpbox'); w.replaceChildren(p);
-        const close = () => { w.replaceChildren(bt(miss ? '✓ I understand this now. Show it again' : 'Show the explanation again', 'ghost small helpbtn', () => { C.ok = true; go(); })); };
+        const close = () => { w.replaceChildren(bt('Show the explanation again', 'ghost small helpbtn', () => { C.ok = true; go(); })); };
         if (!miss && C.ok && !C.again) C.again = true;
-        coach(p, C, { strict: false, keep, okText: miss ? 'Yes, I understand my mistake' : 'Yes, I will try the question now', fallback: miss ? () => mk('p', '', h.m.explain || `A good answer: ${right}`) : null,
+        coach(p, C, { strict: false, keep, okText: miss ? 'I understand my mistake' : 'I understand. Back to the question', fallback: miss ? () => mk('p', '', h.m.explain || `A good answer: ${right}`) : null,
           req: () => ({ mode: miss ? 'mistake' : 'question', ...base, title: cards.map(c => c.title).join(' · '), notes: know, question: h.m.q, options: h.m.options, correct: right + (miss && h.m.explain ? ` (${h.m.explain})` : ''), picked: h.pick || '', avoid: [h.m.q] }),
           onOk: () => { close(); if (miss) h.refresh(); } });
         if (C.ok) p.appendChild(bt('Close', 'ghost small', close));
       };
-      if (miss && H[id] && H[id].ok) w.appendChild(bt('✓ I understand this now. Show it again', 'ghost small helpbtn', go));
+      if (miss && H[id] && H[id].ok) w.appendChild(bt('Show the explanation again', 'ghost small helpbtn', go));
       else if (H[id] && H[id].r.length && !H[id].ok) go();
-      else w.appendChild(bt(miss ? 'Teach me this one' : 'I do not know how to do this. Teach me', (miss ? '' : 'ghost ') + 'small helpbtn', go));
+      else w.appendChild(bt(miss ? 'Explain my mistake' : 'Show me the method', (miss ? '' : 'ghost ') + 'small helpbtn', go));
       return w;
     };
-    const hold = q => { const n = q.list.filter((_, i) => q.res[i] && !q.res[i].ok && !(H[hk(q.round, i, true)] || {}).ok).length; return n ? `First learn from ${n === 1 ? 'your mistake' : `your ${n} mistakes`}: press “Teach me this one” under each wrong question. When you understand ${n === 1 ? 'it' : 'them'}, your retry list opens.` : ''; };
+    const hold = q => { const n = q.list.filter((_, i) => q.res[i] && !q.res[i].ok && !(H[hk(q.round, i, true)] || {}).ok).length; return n ? `Press “Explain my mistake” under ${n === 1 ? 'the wrong answer' : `each of the ${n} wrong answers`}. The retry questions open when you have understood ${n === 1 ? 'it' : 'them'}.` : ''; };
     KXQuiz.mount(qbox, {
       id: { app: APP, lesson: `${d}:${x.no}`, done: !!st.done },
-      st, save, help, hold, mcq: rot, pool: st.qs ? pool : null, pick: st.qs ? () => st.qs.slice(0, nOpen ? 4 : 5) : null, open, first: { mcq: nOpen ? 4 : 5, open: nOpen }, minWords: 3, lang: 'en',
+      st, save, help, hold, fig, mcq: rot, pool: st.qs ? pool : null, pick: st.qs ? () => st.qs.slice(0, nOpen ? 4 : 5) : null, open, first: { mcq: nOpen ? 4 : 5, open: nOpen }, minWords: 3, lang: 'en',
       text: { title: P.topic, level, passage: know },
       onPass: r => {
         guard = null;
@@ -279,9 +283,9 @@
         }
         const nx = plan(d).find(y => !stepDone(d, y.no));
         const row = document.createElement('div'); row.className = 'navrow';
-        row.innerHTML = `<b class="okmsg">Step ${x.no} completed · +${STEP_PTS} points</b>`;
+        row.innerHTML = `<b class="okmsg">Section ${x.no} completed · ${STEP_PTS} points</b>`;
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn big';
-        b.textContent = nx ? `Next: step ${nx.no} — ${SUBJ.find(s => s.key === nx.subject).name.split(' (')[0]} ›` : 'Back to the list';
+        b.textContent = nx ? `Next section: ${SUBJ.find(s => s.key === nx.subject).name.split(' (')[0]}` : 'Back to the list';
         b.onclick = () => (nx ? dstep(d, nx) : home());
         row.appendChild(b); qc.appendChild(row);
       },
@@ -291,14 +295,14 @@
   /* ---------- topic: learn ---------- */
   async function topic(id) {
     let P; try { P = await load(id); } catch (e) { return modal('<h3>Could not open this topic</h3><p class="muted">Check the internet and try again.</p>', [['OK', closeModal]]); }
-    const r = T(id);
+    const r = T(id); sub = P.subject;
     if (r.learn && !r.quiz) return practice(P); else learn(P, 0);
   }
   function header(P, step) {
     const S = SUBJ.find(s => s.key === P.subject), r = T(P.id);
     return `<div class="crumb"><button type="button" id="bk">${esc(S.name)}</button><span>/</span><span class="muted">${S.code} · ${esc(P.year)}${P.strand ? ' · ' + esc(P.strand) : ''} · ${esc(P.syllabus_version)}</span></div>
       <div class="row"><h1 class="sp">${esc(P.topic)}</h1>
-      <div class="steps"><span class="${r.learn ? 'ok' : step === 'learn' ? 'on' : ''}">${r.learn ? '✓ ' : ''}Learn</span><span class="${r.quiz ? 'ok' : step === 'quiz' ? 'on' : ''}">${r.quiz ? '✓ ' : ''}Practice</span></div></div>`;
+      <div class="steps"><span class="${r.learn ? 'ok' : step === 'learn' ? 'on' : ''}">${r.learn ? '' : ''}Learn</span><span class="${r.quiz ? 'ok' : step === 'quiz' ? 'on' : ''}">${r.quiz ? '' : ''}Practice</span></div></div>`;
   }
   function learn(P, i) {
     guard = null; scrollTo(0, 0);
@@ -308,7 +312,7 @@
     $('#bk').onclick = () => subject(P.subject);
     const nb = $('#nb');
     if (i === 0) {
-      nb.innerHTML = `<h2>What you will learn</h2><ul class="outcomes">${P.outcomes.map(o => `<li>${esc(o)}</li>`).join('')}</ul>
+      nb.innerHTML = `<h2>Learning outcomes</h2><ul class="outcomes">${P.outcomes.map(o => `<li>${esc(o)}</li>`).join('')}</ul>
         ${P.subtopics && P.subtopics.length ? `<p class="muted small" style="margin-top:12px">Subtopics: ${P.subtopics.map(esc).join(' · ')}</p>` : ''}`;
     } else if (i === pages - 1) {
       nb.innerHTML = `<h2>Key terms</h2><div class="terms">${P.terms.map(t => `<div><b>${esc(t.term)}</b>${esc(t.meaning)}</div>`).join('')}</div>
@@ -316,7 +320,7 @@
     } else {
       const c = P.cards[i - 1];
       nb.innerHTML = `<h2>${esc(c.title)}</h2>` + c.body.split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join('') +
-        (c.example ? `<div class="example"><b>Worked example</b>${esc(c.example)}</div>` : '');
+        (c.example ? `${KXBook.example(c.example, EX).outerHTML}` : '');
     }
     $('#pv').disabled = i === 0; $('#pv').onclick = () => learn(P, i - 1);
     $('#nx').textContent = i === pages - 1 ? (T(P.id).quiz ? 'Practise again' : 'Start practice') : 'Next';
@@ -347,7 +351,7 @@
     box.innerHTML = '';
     set.forEach((q, i) => {
       const d = document.createElement('div'); d.className = 'q';
-      d.innerHTML = `<div class="tag">${i + 1} · ${esc(tagFn(q))}</div><h3>${qHTML(q.q)}</h3>`; if (q.la) d.appendChild(recording(q));
+      d.innerHTML = `<div class="tag">${esc(tagFn(q))}</div><h3><span class="num">${i + 1}</span>${qHTML(q.q)}</h3>`; const fg = fig(q); if (fg) d.appendChild(fg); if (q.la) d.appendChild(recording(q));
       const o = document.createElement('div'); o.className = 'opts'; o.setAttribute('role', 'radiogroup');
       q.options.forEach((t, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(q.pick === k));
         b.innerHTML = `<span class="k">${'ABCD'[k]}</span><span>${esc(t)}</span>`;
@@ -361,7 +365,7 @@
     let right = 0;
     set.forEach(q => { q.locked = true; const bs = q.el.querySelectorAll('.opt'); bs[q.answer].classList.add('right');
       if (q.pick === q.answer) right++; else { if (q.pick != null) bs[q.pick].classList.add('wrong'); }
-      const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = (q.pick === q.answer ? '✓ ' : '✗ ') + q.explain; q.el.appendChild(ex);
+      const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = (q.pick === q.answer ? 'Correct. ' : 'Incorrect. ') + q.explain; q.el.appendChild(ex);
       if (q.listen) { const t = document.createElement('details'); t.className = 'script'; t.innerHTML = `<summary>Read the recording</summary><p>${esc(q.listen)}</p>`; q.el.appendChild(t); } });
     return right;
   }
@@ -389,7 +393,7 @@
         keep();
       }
       root.innerHTML = header(P, 'quiz') + `<section class="card"><div class="row"><h2 class="sp">Practice${tries > 1 ? ` · try ${tries}` : ''}</h2><button class="btn ghost small" id="notes">Notes</button></div>
-        <p class="muted small">Extra practice (no points). Answer all 8 — you need 8/8 to master the topic; any mistake gives you a fresh set.</p><div id="ql"></div>
+        <p class="muted small">Extra practice, no points. Answer all 8 questions. A score of 8/8 completes the topic.</p><div id="ql"></div>
         <div class="row"><button class="btn big" id="ck">Check answers</button><span class="score" id="sc"></span></div></section>`;
       $('#bk').onclick = () => subject(P.subject); $('#notes').onclick = () => learn(P, 1);
       drawQs($('#ql'), set, q => `${LEVEL[q.level] || ''}${q.subtopic ? ' · ' + q.subtopic : ''}`, () => keep());
@@ -406,7 +410,7 @@
           if (!r.quiz) { r.quiz = true; r.tries = tries; r.first = firstScore; save();
             award(10, { topicId: P.id, topic: P.topic, subject: P.subject, step: 'quiz', stepName: 'Learn + Practice', tries, summary: `${P.topic}: Learn + Practice 8/8${tries > 1 ? ` (try ${tries})` : ''}` }, 8, 8); }
           delete T(P.id).cur; save(); if (KX.quizProgressSave) KX.quizProgressSave(APP, key, { done: true, at: Date.now() }).catch(() => {});
-          $('#ck').textContent = '✓ Mastered — back to topics'; $('#ck').className = 'btn big'; $('#ck').onclick = () => subject(P.subject);
+          $('#ck').textContent = 'Back to topics'; $('#ck').className = 'btn big'; $('#ck').onclick = () => subject(P.subject);
         } else { $('#ck').textContent = 'Try a new set'; $('#ck').onclick = () => newSet(); }
       };
     };
@@ -502,7 +506,7 @@
       <section class="card"><h2>By question level</h2><table class="bytopic"><tr><th>Level</th><th>Answered</th><th>Accuracy</th></tr>
       ${Object.entries(lv).map(([k, [a, r]]) => `<tr><td>${LEVEL[k]}</td><td>${a}</td><td>${a ? Math.round(r / a * 100) + '%' : '–'}</td></tr>`).join('')}</table></section>
       ${SUBJ.map(s => { const list = subjTopics(s.key); if (!list.length) return ''; return `<section class="card"><h2>${esc(s.name)}</h2><table class="bytopic"><tr><th>Topic</th><th>Year</th><th>Status</th><th>Accuracy</th></tr>
-        ${list.map(t => { const r = T(t.id), a = acc(t.id); return `<tr><td>${esc(t.topic)}</td><td>${esc(t.year)}</td><td>${r.quiz ? `✓ mastered${r.tries > 1 ? ` (try ${r.tries})` : ''}` : r.learn ? 'learning' : '—'}</td><td>${a != null ? a + '%' : '–'}</td></tr>`; }).join('')}</table></section>`; }).join('')}
+        ${list.map(t => { const r = T(t.id), a = acc(t.id); return `<tr><td>${esc(t.topic)}</td><td>${esc(t.year)}</td><td>${r.quiz ? `mastered${r.tries > 1 ? ` (try ${r.tries})` : ''}` : r.learn ? 'learning' : '—'}</td><td>${a != null ? a + '%' : '–'}</td></tr>`; }).join('')}</table></section>`; }).join('')}
       <section class="card"><h2>Mock tests</h2>${St.mocks.length ? `<table class="bytopic"><tr><th>Date</th><th>Subject</th><th>Questions</th><th>Score</th></tr>${St.mocks.slice(-10).reverse().map(m => `<tr><td>${m.day}</td><td>${m.sub}</td><td>${m.n}</td><td>${m.score}%</td></tr>`).join('')}</table>` : '<p class="muted">No mock tests yet.</p>'}</section>`;
     $('#bk').onclick = home;
   }
