@@ -292,10 +292,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.102206"></script>
-<script src="../common/api.js?v=20261226.102206"></script>
-<script src="../common/tx.js?v=20261226.102206"></script>
-<script src="../common/speed.js?v=20261226.102206"></script>
+<script src="../common/config.js?v=20261226.102833"></script>
+<script src="../common/api.js?v=20261226.102833"></script>
+<script src="../common/tx.js?v=20261226.102833"></script>
+<script src="../common/speed.js?v=20261226.102833"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -536,7 +536,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     f.querySelector('label b').textContent = who === 'jacobgao' ? 'Jacob 雅格' : 'Joshua 孔明'; const D = v => new Date(v).toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' }), d0 = KX.dayKey(), d1 = new Date(Date.parse(d0 + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10), t = v => `${D(v) >= d0 ? 'today' : D(v) === d1 ? 'yesterday' : ''} ${new Date(v).toLocaleTimeString('en-SG', { timeZone: 'Asia/Singapore', hour: 'numeric', minute: '2-digit' })}`.trim();   // only what was sent today and yesterday
     const N = ((notesD || {})[who] || []).filter(n => D(n.at) >= d1), all = !!noteAll[who], m = $('#noteM'); m.hidden = N.length < 3; m.textContent = all ? 'Show less' : `See all (${N.length})`; m.setAttribute('aria-expanded', all);
     const A = (notesD || {})['auto:' + who], C = $('#cheer'); C.hidden = !A;   // the automatic lines, kept apart from the parents' own messages
-    if (A) { const P = notesD.plan || {}, h12 = v => v ? `${(+v.slice(0, 2) + 11) % 12 + 1}:${v.slice(3)} ${+v.slice(0, 2) < 12 ? 'am' : 'pm'}` : '', kind = { public: 'Public holiday', school: 'School holiday, training as usual', weekend: 'Weekend, after training', weekday: 'School day' }[P.typ] || '', ul = mk('ul'); A.forEach(n => { const l = mk('li'), late = Date.parse(n.exp) < Date.now(); l.append(mk('span', '', n.text), mk('small', n.seen || n.got ? 'ok' : '', n.seen ? `Shown ${t(n.seen)}` : n.got ? `Mac notification ${t(n.got)}` : late ? `Not delivered (${t(n.at)}), app closed or already started` : `Sent ${t(n.at)} · not shown yet`)); ul.append(l); });
+    if (A) { const P = (who === 'jacobgao' ? notesD.plan : notesD['plan:' + who]) || {}, tr = who === 'jacobgao', h12 = v => v ? `${(+v.slice(0, 2) + 11) % 12 + 1}:${v.slice(3)} ${+v.slice(0, 2) < 12 ? 'am' : 'pm'}` : '', kind = { public: 'Public holiday', school: tr ? 'School holiday, training as usual' : 'School holiday', weekend: tr ? 'Weekend, after training' : 'Weekend', weekday: 'School day' }[P.typ] || '', ul = mk('ul'); A.forEach(n => { const l = mk('li'), late = Date.parse(n.exp) < Date.now(); l.append(mk('span', '', n.text), mk('small', n.seen || n.got ? 'ok' : '', n.seen ? `Shown ${t(n.seen)}` : n.got ? `Mac notification ${t(n.got)}` : late ? `Not delivered (${t(n.at)}), app closed or already started` : `Sent ${t(n.at)} · not shown yet`)); ul.append(l); });
       C.replaceChildren(mk('b', '', 'Automatic encouragement today'), ul, mk('small', 'plan', `${A.length ? '' : 'None yet. '}${kind}${P.name && P.typ !== 'weekend' ? ` (${P.name})` : ''}${kind ? '. ' : ''}Reminders at ${h12(P.t1)} and ${h12(P.t2)}, only if he has not started learning. One line of praise after his first task.`)); }
     $('#noteL').replaceChildren(...(all ? N : N.slice(0, 2)).map(n => { const l = mk('li'); l.append(mk('span', '', n.text), mk('small', n.seen ? 'ok' : '', n.seen ? `Shown ${t(n.seen)}` : `Sent ${t(n.at)} · not shown yet`)); return l; }));
   }
@@ -1143,7 +1143,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.102206';
+  const PAGE_VER = '20261226.102833';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
