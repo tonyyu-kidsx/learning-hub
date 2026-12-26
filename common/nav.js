@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261226.173320';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261226.174117';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -348,7 +348,7 @@
   }
 
   function build() {
-    blockTheme(); hereWatch(); lockWatch(); libraryWatch(); readWatch(); { const r = document.createElement('script'); r.src = ROOT + 'common/rest.js?v=' + WEB_VER; document.head.append(r); }
+    blockTheme(); hereWatch(); lockWatch(); libraryWatch(); readWatch(); { const r = document.createElement('script'); r.src = ROOT + 'common/rest.js?v=' + WEB_VER; document.head.append(r); const q = document.createElement('script'); q.src = ROOT + 'common/bro.js?v=' + WEB_VER; document.head.append(q); }
     const st = mk('style'); st.textContent = css; document.head.appendChild(st);
     bar = mk('nav', 'kxn'); bar.setAttribute('aria-label', 'J&J Learning Space');
     document.body.prepend(bar);

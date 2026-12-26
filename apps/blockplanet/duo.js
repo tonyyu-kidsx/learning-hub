@@ -11,7 +11,7 @@
   D.make = async (mode, name) => { const key = mode + '-' + Date.now().toString(36), now = Date.now(); await KX.duo.make(key, Math.random() * 1e9 | 0, name); return D.world({ key, name, by: U(), made: now, t: now }); };
   /** Everything the server has of this world, in the shape game.js opens. */
   D.open = async w => {
-    const r = await KX.duo.open(w.key, Math.random() * 1e9 | 0), o = { head: r.head || null, edits: new Map(), be: {}, regs: {}, sent: {}, room: r.meta.room }; w.seed = Number(r.meta.seed);
+    const r = await KX.duo.open(w.key, Math.random() * 1e9 | 0), o = { head: r.head || null, edits: new Map(), be: {}, regs: {}, sent: {}, room: r.meta.room, base: r.meta.base || null }; w.seed = Number(r.meta.seed);
     for (const n in r.regs) { const q = r.regs[n]; for (const k in q.c) { const [x, z] = k.split(',').map(Number); o.edits.set(J.ckey(x, z), J.dec(q.c[k])); } Object.assign(o.be, q.be || {}); }
     if (r.time) o.time = r.time.t; return o;
   };

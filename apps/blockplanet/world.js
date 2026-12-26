@@ -18,7 +18,7 @@
     };
   }
   const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-  const key = J.ckey = (cx, cz) => (cx + 32768) * 65536 + cz + 32768;
+  const key = J.ckey = (cx, cz) => (cx + 32768) * 65536 + cz + 32768; J.unkey = k => [Math.floor(k / 65536) - 32768, k % 65536 - 32768];
   const at = (x, y, z) => y << 8 | z << 4 | x;
 
   J.World = function (seed) {
