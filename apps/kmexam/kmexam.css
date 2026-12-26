@@ -141,3 +141,7 @@ h1,h2,h3{margin:0;line-height:1.25}
 .cfeel input{width:100%;font:inherit;font-size:17px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
 .cf{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.cwait{font-weight:700;color:var(--brand-d);margin:14px 0}
 .hintbox>.btn{margin-top:14px}
+
+/* the coach's voice */
+.cvoice{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px}.cvoice .cvb{min-width:96px}.cvs{font-size:14px;opacity:.8}.cva{display:flex;align-items:center;gap:6px;font-size:14px;margin-left:auto;cursor:pointer}.cva input{width:18px;height:18px;margin:0}
+.spk{background:rgba(255,205,64,.28);box-shadow:0 0 0 6px rgba(255,205,64,.28);border-radius:3px}
