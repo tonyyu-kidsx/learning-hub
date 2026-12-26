@@ -50,7 +50,7 @@
       desc: 'Write about your day · read and edit old entries', color: '#8a5cc2', only: ['joshuagao', 'jacobgao', 'clarisse', 'april', 'natalie'] },
     { id: 'kmgeo', name: 'World Explorer', en: 'Geography · 12 lessons', emoji: '🌍', path: 'apps/kmgeo/index.html',
       desc: 'Learn about our world, lesson by lesson · listen, read, then 8 quiz questions', color: '#0b7a75', only: ['joshuagao', 'clarisse', 'april'] },
-    { id: 'kmexam', name: '孔明 Exam Papers', en: 'P3 Maths · P2–P3 English · 高级华文', emoji: '📝', path: 'apps/kmexam/index.html',
+    { id: 'kmexam', name: '孔明 Exam Papers', en: 'P3 Maths · P3 Science · P2–P3 English · 高级华文', emoji: '📝', path: 'apps/kmexam/index.html',
       desc: 'Practice papers, all multiple choice · score 92% to master a paper', color: '#2f5fb3', only: ['joshuagao'] },
     { id: 'vcall', name: 'Mummy Videocall/Chat', en: 'Video call · chat · share screen · draw', emoji: '📞', path: 'apps/vcall/index.html',
       desc: 'Call Mummy, or chat with Mummy and the group: text, voice, pictures, files, drawings · no points, never a deduction', color: '#e4572e', only: ['joshuagao', 'jacobgao', 'esther', 'april', 'natalie'],
@@ -100,14 +100,14 @@
     horrible: { need: 6, missed: 0 },   // Horrible Science: 6 points a chapter, never a deduction (25 Dec 2026)
     jbible: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, engstar: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, jwrite: { from: '2026-12-27', days: [1, 5, 0], missed: -15 },   // supabase update_37: English Star counts from 26 Dec; Jacob's writing is due Mon, Fri, Sun
     starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
-    finishedNeed: { kmgeo: 12, kmexam: 36 },                          // apps that can be finished (then they stop counting)
+    finishedNeed: { kmgeo: 12, kmexam: 44 },                          // apps that can be finished (then they stop counting)
     streak: [[3, 10], [7, 30], [14, 50], [30, 100]], streakEvery: [30, 100],      // streak rewards (days in a row with 40+ points)
     streakPts: 40,                                                                  // a streak day = 40+ points (apps + Parent rewards − deductions)
     journalEvery: [[7, 15], [30, 50]],                                             // journal streak: every 7th day +15, every 30th +50
     text: [
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
-      '🏁 Finished apps (all 12 World Explorer lessons, or all 36 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
+      '🏁 Finished apps (all 12 World Explorer lessons, or all 44 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
       '⭕ Progress chart: Pinyin, Daily Reading, Comprehension, World Explorer, Speed Math, Journal, Daily English Star and Daily Bible Studies count only when every step is finished. Other apps count from 4 points (Focus Training from 10, SSP Studies from 15).',
       '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. One of SSP (15 points) or Focus Training (10 points) every day; neither done → −15 once.',
       '⭐ Daily English Star (Joshua): lesson 6 · mixed review 4 · one writing step 5. After every 3 lessons a 35-minute revision test, up to 10 points, replaces the lesson and the review. Under 4 points on its day → −3.',
@@ -269,7 +269,7 @@
   const countWords = t => (String(t || '').match(/[\u4e00-\u9fff]|[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
   /* Demo copy of the database's daily settling (same rules as supabase/update_4_points.sql). */
   const starPct = u => RULES.starPct[u] || RULES.starPctDefault;
-  /** Day an app was finished (World Explorer: all 12 quizzes; Exam Papers: all 36 papers at 92%+), or null. */
+  /** Day an app was finished (World Explorer: all 12 quizzes; Exam Papers: all 44 papers at 92%+), or null. */
   function demoFinished(db, k, app) {
     const need = RULES.finishedNeed[app]; if (!need) return null;
     const first = {};
@@ -291,7 +291,7 @@
     const c = KX.cachedStatus(); return c && c.exam ? c.exam.some(x => x.due === d) : RULES.kmexam.days.includes(new Date(d + 'T12:00:00Z').getUTCDay());
   }
   /* Demo copy of the plan (supabase update_42) */
-  const EX_NEXT = { maths: 'english', english: 'hcl', hcl: 'maths' };
+  const EX_NEXT = { maths: 'english', english: 'hcl', hcl: 'science', science: 'maths' };
   function demoExam(db) {
     const E = db.exam = db.exam || [], t = dayKey(); let made = false;
     for (let i = 0; i < 28; i++) { const d = addDays(t, i); if (!RULES.kmexam.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()) || E.some(x => x.slot === d)) continue;
@@ -299,7 +299,7 @@
     if (made) ls.set(DEMO, db);
     return E.map(x => { const r = db.results.filter(q => q.app === 'kmexam' && (q.detail || {}).plan === x.id && q.day <= x.due), p = Math.max(0, ...r.map(q => q.points)); return { id: x.id, due: x.due, subject: x.subject, paper: x.paper, added: !x.slot, points: p, done: p >= 4, score: r.length ? Math.max(...r.map(q => q.detail.score)) : null }; }).sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : a.id - b.id);
   }
-  function demoPick(db, s) { for (let n = 1; n <= 12; n++) { const id = `${s}-${pad(n)}`; if (!db.exam.some(x => x.paper === id) && !db.results.some(r => (r.detail || {}).paperId === id)) return id; } return s + '-01'; }
+  function demoPick(db, s) { for (let n = 1; n <= (s === 'science' ? 8 : 12); n++) { const id = `${s}-${pad(n)}`; if (!db.exam.some(x => x.paper === id) && !db.results.some(r => (r.detail || {}).paperId === id)) return id; } return s + '-01'; }
   /** Apps a parent put away for now: no card on the child's home page, no play time to buy or use. The app stays assigned, so the Mac app keeps the game locked. */
   const PAUSED = { joshuagao: ['minecraft'], jacobgao: ['minecraft'] }, isPaused = (app, u) => (PAUSED[u === undefined ? ((KX.session() || {}).kid || {}).username : u] || []).includes(app);
   /* The week's plan (server: week_plan, app_plan): which apps are due today when the child picks the days or one of two apps.
@@ -1100,7 +1100,7 @@
     parentExamRemove: (username, id) => pcall('parent_exam_remove', { p_username: username, p_id: id }),
     /** The next paper that is not done yet, from the points status on this computer. */
     examNext: () => { const c = KX.cachedStatus(), e = LIVE ? (c && c.exam) || [] : demoExam(demoDb()); return e.find(x => !x.done && x.due >= dayKey()) || null; },
-    EXAM_SUBJECTS: { maths: 'Maths', english: 'English', hcl: 'Higher Chinese' },
+    EXAM_SUBJECTS: { maths: 'Maths', english: 'English', hcl: 'Higher Chinese', science: 'Science' },
     parentAdjust: (username, kind, category, points, note, day, detail) =>
       pcall('parent_adjust', { p_username: username, p_kind: kind, p_category: category, p_points: points, p_note: note, p_day: day, p_detail: detail || {} }),
     parentDeleteAdjust: id => pcall('parent_delete_adjust', { p_id: id }),

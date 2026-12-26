@@ -4,7 +4,7 @@
 (function (J) {
   const M = J.Mates = { lines: () => LINES() }, R = Math.random; let A = {}, last = [];
   const pick = l => { const f = l.filter(t => !last.includes(t)), t = (f.length ? f : l)[R() * (f.length || l.length) | 0]; last = [t, ...last].slice(0, 8); return t; }, mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
-  const NAME = { chloe: 'Chloe', yiling: 'Teacher Yiling', gohsheen: 'Goh Sheen', joy: 'Joy', ethan: 'Ethan', saff: 'Saff', churchboy1: 'Church friend', churchboy2: 'Church friend' }, REST = ['gohsheen', 'joy', 'ethan', 'churchboy1', 'churchboy2'];
+  const NAME = { chloe: 'Chloe', yiling: 'Teacher Yiling', gohsheen: 'Goh Sheen', joy: 'Joy', ethan: 'Ethan', saff: 'Sapph', churchboy1: 'Church friend', churchboy2: 'Church friend' }, REST = ['gohsheen', 'joy', 'ethan', 'churchboy1', 'churchboy2'];
   M.on = a => { A = a; }; M.has = k => J.JAC && k in NAME; M.away = () => false; M.riding = () => false; M.draw = () => {};
   /* ---------- what they say ---------- */
   const CALL = ['Jacob! Over here! I have been waiting for you!', 'Jacob, you came! Come and tell me about your week, pleeease!', 'Finally! Jacob, I need my favourite teacher today!'], BACK = ['Jacob, wait! You did not finish teaching me. Pleeease come back!', 'Nooo, do not run away! I still do not get this question!'],

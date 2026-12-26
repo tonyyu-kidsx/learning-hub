@@ -291,10 +291,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.083437"></script>
-<script src="../common/api.js?v=20261226.083437"></script>
-<script src="../common/tx.js?v=20261226.083437"></script>
-<script src="../common/speed.js?v=20261226.083437"></script>
+<script src="../common/config.js?v=20261226.083747"></script>
+<script src="../common/api.js?v=20261226.083747"></script>
+<script src="../common/tx.js?v=20261226.083747"></script>
+<script src="../common/speed.js?v=20261226.083747"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -446,7 +446,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     return [d.stepName, d.summary && d.summary !== d.stepName ? d.summary : '', !d.summary && d.title ? `“${d.title}”` : '', d.tries > 1 ? `${d.tries} tries` : ''].filter(Boolean).join(' · ');
   }
 
-  /** Apps a child has finished (World Explorer: all 12 lessons; Exam Papers: all 36 papers at 92%+).
+  /** Apps a child has finished (World Explorer: all 12 lessons; Exam Papers: all 44 papers at 92%+).
    *  They no longer count for Star Day or deductions; the parent can unassign them here. */
   function renderAlerts() {
     const box = $('#alerts'); box.replaceChildren();
@@ -1017,7 +1017,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#tExams').onclick = () => showTab('exams');
 
   /* ---------- 孔明 Exam Papers: what is due and when. Add a paper, change its subject, move it to another day ---------- */
-  const EXS = [['maths', '🔢 Maths'], ['english', '🔤 English'], ['hcl', '🀄 Higher Chinese']];
+  const EXS = [['maths', '🔢 Maths'], ['english', '🔤 English'], ['hcl', '🀄 Higher Chinese'], ['science', '🔬 Science']];
   const exLast = () => { const d = new Date(KX.dayKey() + 'T12:00'); d.setDate(d.getDate() + 90); return KX.dayKey(d); };
   function exSelect(v, label) { const s = mk('select'); s.setAttribute('aria-label', label); EXS.forEach(([id, n]) => { const o = mk('option', '', n); o.value = id; if (id === v) o.selected = true; s.appendChild(o); }); return s; }
   function exDate(v, label) { const i = mk('input'); i.type = 'date'; i.value = v; i.min = KX.dayKey(); i.max = exLast(); i.setAttribute('aria-label', label); return i; }
@@ -1133,7 +1133,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.083437';
+  const PAGE_VER = '20261226.083747';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

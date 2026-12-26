@@ -16,6 +16,7 @@
     { id: 'maths', name: 'Maths', emoji: '🔢' },
     { id: 'english', name: 'English', emoji: '🔤' },
     { id: 'hcl', name: 'Higher Chinese', zh: '高级华文', emoji: '🀄' },
+    { id: 'science', name: 'Science', emoji: '🔬' },
   ];
   const INDEX = window.EXAM_INDEX || [];
   const KEY = KX.key(APP + '-v1');
@@ -248,7 +249,7 @@
     if (KX.ai) for (let i = 0; i < items.length; i += 6) {
       const part = items.slice(i, i + 6);
       try {
-        const r = await KX.ai('similar-questions', { subject: f.subject === 'hcl' ? 'Higher Chinese' : f.subject, level: f.subject === 'maths' ? 'Singapore Primary 3' : f.subject === 'english' ? 'Singapore Primary 2 to 3' : 'Singapore Primary 2',
+        const r = await KX.ai('similar-questions', { subject: f.subject === 'hcl' ? 'Higher Chinese' : f.subject, level: ['maths', 'science'].includes(f.subject) ? 'Singapore Primary 3' : f.subject === 'english' ? 'Singapore Primary 2 to 3' : 'Singapore Primary 2',
           items: part.map(x => ({ question: x.q, options: x.options, answer: x.answer, explain: x.explain, section: x.section, passage: x.passage ? pas(x.passage) : '' })) }, { timeout: 90000 });
         ((r && r.items) || []).forEach((it, k) => { out[i + k] = ((it && it.questions) || []).filter(q => q && q.q && Array.isArray(q.options) && q.options.length === 4 && q.answer >= 0 && q.answer <= 3)
           .slice(0, 2).map(q => ({ q: q.q, options: q.options, answer: q.answer, explain: q.explain || '', passage: part[k].passage, ai: true })); });
