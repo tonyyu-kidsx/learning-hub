@@ -24,14 +24,15 @@
     const box = o => { for (const k in o) { if (!/^-?\d+,\d+,-?\d+$/.test(k)) continue; known[k] = JSON.stringify(o[k]); if (!o[k]) delete G.be[k]; else if (G.be[k]) Object.assign(G.be[k], o[k]); else G.be[k] = o[k]; } A.look(); };
     const ch = KX.channel('duo-' + room, m => {
       if (off || !m || m.u === me) return; const p = d.peer;
-      if (m.k === 'hi') { ch.send({ k: 'log', u: me, e: [...log.values()].slice(-4000), be: G.be, t: G.time }); say(); if (!p) A.tip(`${MATE} came into the world!`, 5); }
+      if (m.k === 'hi') { ch.send({ k: 'log', u: me, e: [...log.values()].slice(-4000), be: G.be, t: G.time }); say(); ch.send({ k: 'c', u: me, m: J.Chat.list(), old: 1 }); if (!p) A.tip(`${MATE} came into the world!`, 5); }
+      if (m.k === 'c') { J.Chat.hear(m); return; }
       if (m.k === 'bye') { d.peer = null; A.tip(`${MATE} has left the world.`, 4); return; }
       if (m.k === 'h') { if (p && Number.isFinite(m.d) && m.d > 0 && Number.isFinite(m.x) && Number.isFinite(m.z)) A.struck(Math.min(m.d, 40), m.x, m.z, m.by === 'natalie'); return; }
       if (m.k === 'f') { if (p) J.Diner.hear(m); return; }
       if (m.k === 'e') apply(m.e); if (m.k === 'log') { apply(m.e); box(m.be || {}); } if (m.k === 'be') box(m.be || {}); if (m.t > G.time + 1) lastTime = G.time = m.t;
       if (m.k === 'p' && [m.x, m.y, m.z, m.a, m.b].every(Number.isFinite)) { const q = d.peer || (d.peer = { u: m.u, x: m.x, y: m.y, z: m.z, yaw: m.a, walk: 0, vx: 0, vz: 0, age: 0, hurt: 0 }); q.to = [m.x, m.y, m.z, m.a]; q.pitch = m.b; q.id = J.items[m.i] ? m.i : 0; q.ride = m.r; q.st = m.s; q.hp = Number.isFinite(m.h) ? m.h : 20; q.seen = performance.now(); if (!p) A.tip(`${MATE} is here too!`, 4); }
     });
-    ch.onopen = () => ch.send({ k: 'hi', u: me });
+    J.Chat.enter(G.w); ch.onopen = () => { ch.send({ k: 'hi', u: me }); ch.send({ k: 'c', u: me, m: J.Chat.list(), old: 1 }); };
     const say = () => { const p = G.p, h = p.inv[p.sel]; ch.send({ k: 'p', u: me, x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), a: +p.yaw.toFixed(2), b: +p.pitch.toFixed(2), i: h ? h.id : 0, h: Math.ceil(p.hp), r: G.train ? 'train' : G.sky ? 'dragon' : G.ride || '', s: G.state === 'dead' ? 'dead' : G.state }); };
     /** Runs on a clock of its own, so a paused game still shows what the brother builds. */
     const beat = setInterval(() => {
@@ -44,9 +45,10 @@
     d.tick = dt => { const q = d.peer; if (!q || !q.to) return; const [x, y, z, a] = q.to, k = Math.min(1, dt * 11), ox = q.x, oz = q.z; if (Math.hypot(x - q.x, y - q.y, z - q.z) > 14) { q.x = x; q.y = y; q.z = z; } q.x += (x - q.x) * k; q.y += (y - q.y) * k; q.z += (z - q.z) * k; q.yaw += Math.atan2(Math.sin(a - q.yaw), Math.cos(a - q.yaw)) * k; q.vx = (q.x - ox) / dt; q.vz = (q.z - oz) / dt; if (!q.ride) q.walk += Math.hypot(q.x - ox, q.z - oz) * 5; q.age += dt; q.hurt = Math.max(0, q.hurt - dt); };
     /** Hit the brother. His own screen counts it, with his armour and shield. */
     d.hit = (n, x, z, by) => { if (!d.peer) return; d.peer.hurt = .4; ch.send({ k: 'h', u: me, d: +n.toFixed(1), x: +x.toFixed(2), z: +z.toFixed(2), by }); };
+    d.chat = o => ch.send(Object.assign({ k: 'c', u: me }, o));
     d.send = o => ch.send(Object.assign({ k: 'f', u: me }, o));
     d.draw = (B, X, Y, Z, s, l) => { const q = d.peer; if (!q || Math.hypot(q.x - X, q.z - Z) > 90) return; const up = q.ride === 'bike' ? .34 : q.ride === 'skates' ? .1 : q.ride === 'dragon' ? .8 : 0; if (q.ride === 'dragon') J.Fly.peer(B, q, X, Y, Z, s, l); J.drawMob(B, { looks: LOOK, x: q.x, y: q.y + up, z: q.z, yaw: q.yaw + Math.PI, walk: q.walk, vx: q.ride ? 0 : q.vx, vz: q.ride ? 0 : q.vz, hurt: q.hurt, age: q.age }, X, Y, Z, s, l, q.age); const m = () => new J.Pose().t(q.x - X, q.y - Y, q.z - Z).ry(q.yaw + Math.PI); if (q.ride === 'bike') J.drawItem(B, m().t(0, .5, 0).ry(1.57).s(1.5), J.K.bike, s, l); else if (q.id && q.ride !== 'dragon') J.drawItem(B, m().t(-.36, .78 + up, .32).ry(1.57).s(J.flatTex(q.id) ? .55 : .3), q.id, s, l); };
-    d.close = () => { off = true; clearInterval(beat); W.set = set; if (out.length) ch.send({ k: 'e', u: me, e: out }); ch.send({ k: 'bye', u: me }); setTimeout(() => ch.close(), 500); };
+    d.close = () => { off = true; J.Chat.leave(); clearInterval(beat); W.set = set; if (out.length) ch.send({ k: 'e', u: me, e: out }); ch.send({ k: 'bye', u: me }); setTimeout(() => ch.close(), 500); };
     addEventListener('pagehide', () => { if (!off) d.close(); }, { once: true });
     return d;
   };
