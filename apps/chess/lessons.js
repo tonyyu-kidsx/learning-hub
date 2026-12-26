@@ -3,12 +3,37 @@
    card: [text, fen, arrows/squares, move to show]; task: [question, fen, "moves" (his, reply, his…), hint, why] */
 window.CH_LESSONS = [
  // ---- Stage 1: strong basics
- { id: 'rules', s: 1, th: 'hanging', x: 1, t: 'How the pieces move', c: [
-  ['The rook goes straight, the bishop goes diagonally, and the queen does both. They cannot jump over pieces.', '4k3/8/8/8/3Q4/8/8/4K3 w - - 0 1'],
-  ['The knight jumps in an L: two squares straight, one to the side. The king goes one step. A pawn walks forward and captures diagonally.', '4k3/8/8/3p4/3N4/8/4P3/4K3 w - - 0 1']],
-  k: [['Take the pawn with the knight.', '4k3/8/8/8/3N4/8/2p5/6K1 w - - 0 1', 'd4c2', 'Two down, one to the side.', 'The knight jumps in an L.'],
-      ['Take the rook with the bishop.', '4k3/8/8/6r1/8/8/3B4/6K1 w - - 0 1', 'd2g5', 'Bishops stay on one colour.', 'The way along the diagonal was free.'],
-      ['A pawn captures diagonally. Take the knight.', '4k3/8/8/3n4/4P3/8/8/4K3 w - - 0 1', 'e4d5', 'One step forward to the side.', 'Pawns walk straight, but they capture diagonally.']] },
+ /* the first six: one piece after another, for somebody who has never played. g: take every pawn, [text, fen] */
+ { id: 'lines', s: 1, x: 1, th: 'hanging', t: 'The rook and the bishop', c: [
+  ['The rook goes straight: forward, back or to the side, as far as the way is free.', '8/8/8/8/3R4/8/8/8 w - - 0 1', 'd4d8'],
+  ['The bishop goes diagonally. A bishop on a light square stays on light squares for ever.', '8/8/8/8/4B3/8/8/8 w - - 0 1', 'e4h7']],
+  g: [['Take both pawns with the rook.', '8/8/8/p3p3/8/8/8/R7 w - - 0 1'], ['Four pawns, one rook. Look for the shortest way.', '8/3p2p1/8/8/3R4/8/p5p1/8 w - - 0 1'], ['Now the bishop. Take both pawns.', '8/5p2/8/8/2p5/8/8/5B2 w - - 0 1'], ['Three pawns for the bishop.', '8/2p5/8/p7/5p2/8/8/2B5 w - - 0 1']], k: [] },
+ { id: 'royal', s: 1, x: 1, th: 'hanging', t: 'The queen and the king', c: [
+  ['The queen goes like a rook and like a bishop. She is the strongest piece.', '8/8/8/8/3Q4/8/8/8 w - - 0 1', 'd4h8'],
+  ['The king goes one step in every direction. He may never step onto a square that is attacked.', '8/8/8/8/3K4/8/8/8 w - - 0 1', 'd4e5']],
+  g: [['Take both pawns with the queen.', '8/8/8/3p3p/8/8/8/3Q4 w - - 0 1'], ['Four pawns for the queen.', '8/p5p1/8/8/8/1p4p1/8/Q7 w - - 0 1'], ['Now the king. Step by step.', '8/8/8/8/4p3/4p3/4K3/8 w - - 0 1'], ['Careful: one pawn guards the other. Which one can the king take first?', '8/8/4p3/3p4/8/2K5/8/8 w - - 0 1']], k: [] },
+ { id: 'knight', s: 1, x: 1, th: 'hanging', t: 'The knight', c: [
+  ['The knight jumps: two squares straight and one to the side. It is the only piece that can jump over others.', '8/8/8/2ppp3/2pNp3/2ppp3/8/8 w - - 0 1', 'd4f5'],
+  ['After every jump the knight stands on the other colour.', '8/8/8/8/8/2N5/8/8 w - - 0 1', 'c3e4']],
+  g: [['Take both pawns with the knight.', '8/8/8/3p4/8/2p5/8/1N6 w - - 0 1'], ['The pawn is so near, but the knight needs two jumps.', '8/8/8/4p3/3N4/8/8/8 w - - 0 1'], ['Four pawns, four jumps. Can you see the way?', '8/p7/2p5/4p3/8/5p2/8/6N1 w - - 0 1']], k: [] },
+ { id: 'pawn', s: 1, x: 1, th: 'promotion', t: 'The pawn', c: [
+  ['The pawn walks one step forward. From its first square it may go two steps. It never goes back.', '8/8/8/8/8/8/4P3/8 w - - 0 1', 'e2e4'],
+  ['The pawn walks straight, but it captures diagonally.', '8/8/8/3p4/4P3/8/8/8 w - - 0 1', 'e4d5']],
+  g: [['Take every pawn, always diagonally.', '8/8/8/3p4/2p5/3p4/4P3/8 w - - 0 1']],
+  k: [['The pawn has reached the end of the board. Take one more step and choose a new piece.', '8/3P4/8/8/7k/8/8/K7 w - - 0 1', 'd7d8', 'One step forward, then choose the strongest piece.', 'A pawn on the last rank becomes a queen. That is why even a small pawn is important.'],
+      ['Take the knight with the pawn.', '4k3/8/8/3n4/4P3/8/8/4K3 w - - 0 1', 'e4d5', 'Pawns capture diagonally.', 'One step diagonally, and the knight is yours.']] },
+ { id: 'check', s: 1, x: 1, th: 'defence', t: 'Check!', c: [
+  ['When a piece attacks the king, that is check.', '4k3/8/8/8/8/8/8/R5K1 w - - 0 1', 'a1a8'],
+  ['There are three ways out of check: run, block, or capture.', 'k3r3/8/8/8/8/8/3P1P2/3RKB2 w - - 0 1', 'f1e2']],
+  k: [['Give check with the rook.', '3k4/8/8/8/8/8/5PPP/R5K1 w - - 0 1', 'a1a8|a1d1', 'Get onto the same line as the king.', 'The rook looks straight at the king.'],
+      ['You are in check. Run!', '4r1k1/5ppp/8/8/8/8/3P1PPP/4K3 w - - 0 1', 'e1d1', 'Which square next to your king is safe?', 'On this square the rook cannot reach your king.'],
+      ['You are in check. Block it.', 'k3r3/8/8/8/8/8/3P1P2/3RKB2 w - - 0 1', 'f1e2', 'Put a piece between the rook and your king.', 'The bishop stands in the way.'],
+      ['You are in check. Capture!', '4k3/8/8/8/8/8/3PrP2/3NKN2 w - - 0 1', 'e1e2', 'Nobody protects the rook.', 'The king may capture too, when the piece is not protected.']] },
+ { id: 'castle', s: 1, x: 1, th: 'opening', t: 'Castling', c: [
+  ['Once in a game the king and the rook may move together. The king goes two squares, and the rook jumps over him.', '4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1', 'e1g1'],
+  ['You may castle only if neither of them has moved, the way is free, and the king does not go through check.', '4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1']],
+  k: [['Castle on the short side.', '4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1', 'e1g1', 'Move the king two squares towards the rook.', 'Now the king is safe behind his pawns, and the rook is in the game.'],
+      ['Castle on the long side.', '4k3/8/8/8/8/8/PPP5/R3K3 w Q - 0 1', 'e1c1', 'The king moves two squares here too.', 'The way is longer, but the king still goes two squares.']] },
  { id: 'values', s: 1, th: 'hanging', t: 'What is each piece worth?', c: [
   ['A pawn is worth 1 point, a knight 3, a bishop 3, a rook 5 and a queen 9. The king has no price: if he is trapped, the game is over.', '4k3/8/8/8/8/8/8/RNBQKBNR w KQ - 0 1'],
   ['Before every capture, count. Here the rook could take the knight, but a pawn guards it. You would win 3 points and lose 5.', '4k3/8/3p4/4n3/8/8/8/4RK2 w - - 0 1', 'e1e5 d6e5']],

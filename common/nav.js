@@ -6,11 +6,11 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261226.084735';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261226.091634';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
-  const APP_EN = { jbible: 'Bible Studies', beatleap: 'Beat Leap', chess: 'Chess Journey', minecraft: 'Minecraft', blockplanet: (((KX.session() || {}).kid || {}).username === 'jacobgao') ? '雅格的世界' : 'Joshua Minecraft', engstar: 'English Star', jwrite: 'Writing', horrible: 'Horrible Science', jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
+  const APP_EN = { jbible: 'Bible Studies', beatleap: 'Beat Leap', chess: 'J&J Chess', minecraft: 'Minecraft', blockplanet: (((KX.session() || {}).kid || {}).username === 'jacobgao') ? '雅格的世界' : 'Joshua Minecraft', engstar: 'English Star', jwrite: 'Writing', horrible: 'Horrible Science', jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
 
   const css = `
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
@@ -626,12 +626,13 @@
   async function notePull() {
     const s = KX.session(); if (!s) return; const me = s.kid.username, get = k => +(localStorage.getItem(`kxnote:${k}:${me}`) || 0), put = (k, v) => localStorage.setItem(`kxnote:${k}:${me}`, String(v));
     try { const l = await KX.kidNotes(); if (!KX.session() || KX.session().kid.username !== me) return;
-      l.forEach(n => { if (n.id > get('mac')) { put('mac', n.id); natNotify({ action: 'notify', id: 'note-' + n.id, title: '💌 Message from Mum & Dad', body: n.text, url: ROOT + 'index.html' }); } if (n.id > get('card') && !noteQ.some(q => q.id === n.id)) noteQ.push({ ...n, me }); }); noteShow(); } catch (e) { /* offline: next time */ }
+      l.filter(n => n.chess).forEach(n => { if (localStorage.getItem('kxchess:' + me) === n.chess) return; localStorage.setItem('kxchess:' + me, n.chess); natNotify({ action: 'notify', id: 'chess-' + n.chess, title: '♞ J&J Chess', body: n.text, url: ROOT + 'apps/chess/index.html' }); if (!/\/apps\/chess\//.test(location.pathname)) noteQ.push({ ...n, me }); });
+      l.filter(n => !n.chess).forEach(n => { if (n.id > get('mac')) { put('mac', n.id); natNotify({ action: 'notify', id: 'note-' + n.id, title: '💌 Message from Mum & Dad', body: n.text, url: ROOT + 'index.html' }); } if (n.id > get('card') && !noteQ.some(q => q.id === n.id)) noteQ.push({ ...n, me }); }); noteShow(); } catch (e) { /* offline: next time */ }
   }
   function noteShow() {
-    if (noteOn || document.visibilityState !== 'visible') return; const n = noteQ.shift(), key = n && 'kxnote:card:' + n.me; if (!n) return; if (n.id <= +(localStorage.getItem(key) || 0)) return noteShow(); noteOn = true;
-    const c = mk('div', 'kxnote'); c.setAttribute('role', 'status'); c.append(mk('small', '', 'Message from Mum & Dad'), mk('p', '', n.text)); (document.fullscreenElement || document.body).append(c); setTimeout(() => { localStorage.setItem(key, String(n.id)); KX.kidNotes(n.id).catch(() => {}); }, 1500); if (!NAT()) chatDing();
-    setTimeout(() => c.classList.add('out'), 3000); setTimeout(() => { c.remove(); noteOn = false; noteShow(); }, 3300);
+    if (noteOn || document.visibilityState !== 'visible') return; const n = noteQ.shift(), key = n && 'kxnote:card:' + n.me; if (!n) return; if (!n.chess && n.id <= +(localStorage.getItem(key) || 0)) return noteShow(); noteOn = true;
+    const c = mk('div', 'kxnote'); c.setAttribute('role', 'status'); c.append(mk('small', '', n.chess ? 'J&J Chess' : 'Message from Mum & Dad'), mk('p', '', n.text)); (document.fullscreenElement || document.body).append(c); if (n.chess) { c.style.cursor = 'pointer'; c.onclick = () => { location.href = ROOT + 'apps/chess/index.html'; }; } else setTimeout(() => { localStorage.setItem(key, String(n.id)); KX.kidNotes(n.id).catch(() => {}); }, 1500); if (!NAT()) chatDing();
+    const T1 = n.chess ? 7000 : 3000; setTimeout(() => c.classList.add('out'), T1); setTimeout(() => { c.remove(); noteOn = false; noteShow(); }, T1 + 300);
   }
   function natClear(id) { if (sessionStorage.getItem('kxclr:' + id) === '0') return; sessionStorage.setItem('kxclr:' + id, '0'); natPost({ action: 'clear', id }); }
   /** The sound for “somebody tagged me”: four quick rising notes, unlike the two-note message sound. */

@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" href="../../icons/favicon-64.png">
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
-<title>Chess Journey</title>
+<title>J&amp;J Chess</title>
 <link rel="stylesheet" href="cast.css">
 <link rel="stylesheet" href="chess.css">
 </head>
@@ -19,7 +19,7 @@
 <script src="../../common/config.js"></script>
 <script src="../../common/api.js"></script>
 <script src="../../common/nav.js"></script>
-<script>window.KX_VOICE_MORE = 'https://tonyyu-kidsx.github.io/learning-hub-horrible1/jill/';</script>
+<script>window.CH_XI = !!(window.KX && KX.session() && KX.session().kid.username === 'joshuagao'); window.KX_VOICE_MORE = 'https://tonyyu-kidsx.github.io/learning-hub-horrible1/' + (CH_XI ? 'xigua/' : 'jill/');</script>
 <script src="../../common/voice.js"></script>
 <script src="engine.js"></script>
 <script src="board.js"></script>
@@ -27,6 +27,7 @@
 <script src="sfx.js"></script>
 <script src="jill.js"></script>
 <script src="lessons.js"></script>
+<script>if (window.CH_XI) document.write('<script src="xigua.js"><\/script>');</script>
 <script src="puzzles.js"></script>
 <script src="chess.js"></script>
 </body>
