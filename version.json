@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.095228",
-    "released": "2026-12-26T09:52:28+08:00",
-    "notes": "Parent page: two newest messages, See all for the rest"
+    "version": "20261226.095957",
+    "released": "2026-12-26T09:59:57+08:00",
+    "notes": "Parent page: Online and Offline on the child tabs"
   }
 }

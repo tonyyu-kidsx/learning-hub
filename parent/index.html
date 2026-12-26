@@ -33,6 +33,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .who .nm{font-weight:700;font-size:16px;line-height:1.2}
 .who .nm small{font-weight:500;color:var(--muted);margin-left:4px}
 .who .sub{font-size:13px;color:var(--muted)}
+.onl{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:13px;font-weight:600;color:#5b6478;white-space:nowrap}.onl[hidden]{display:none}.onl::before{content:"";width:9px;height:9px;border-radius:50%;background:#aab1bf}.onl.on{color:#157a3c}.onl.on::before{background:#1fa950}@media(max-width:760px){.onl:not([hidden]){display:flex;margin:1px 0;font-size:12.5px}}
 .who .sub b{color:var(--ink);font-weight:600}
 .who .pc{margin-left:auto;font-weight:700;font-size:14px;color:var(--blue);background:#e0ecff;border-radius:999px;padding:3px 10px}
 .in{max-width:1100px;margin:0 auto}
@@ -291,10 +292,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.095228"></script>
-<script src="../common/api.js?v=20261226.095228"></script>
-<script src="../common/tx.js?v=20261226.095228"></script>
-<script src="../common/speed.js?v=20261226.095228"></script>
+<script src="../common/config.js?v=20261226.095957"></script>
+<script src="../common/api.js?v=20261226.095957"></script>
+<script src="../common/tx.js?v=20261226.095957"></script>
+<script src="../common/speed.js?v=20261226.095957"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -321,14 +322,16 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const on = kid.username === who, st = (data.status || {})[kid.username] || {};
       const b = mk('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(on)); if (on) b.className = 'on';
       const av = mk('span', 'av', kid.display_name[0]); av.style.background = colorOf(kid);
-      const t = mk('span'); const nm = mk('div', 'nm', kid.display_name.split(' ')[0]); nm.appendChild(mk('small', '', kid.chinese_name));
+      const t = mk('span'); const nm = mk('div', 'nm', kid.display_name.split(' ')[0]); nm.appendChild(mk('small', '', kid.chinese_name)); if (['jacobgao', 'joshuagao'].includes(kid.username)) { const o = mk('span', 'onl'); o.dataset.kid = kid.username; o.hidden = true; nm.append(o); }
       const sub = mk('div', 'sub'); sub.append('Total ', mk('b', '', String(st.total != null ? st.total : (data.totals || {})[kid.username] || 0)), ' · Today ', mk('b', '', String(st.today || 0)));
       t.append(nm, sub); b.append(av, t);
       if (st.apps) { const pg = KX.progressOf(st.apps); if (pg.total) { const pc = mk('span', 'pc', `${pg.pct}%`); pc.title = `Today: ${pg.done} of ${pg.total} apps done`; b.appendChild(pc); } }
       b.onclick = () => { if (who === kid.username) return; who = kid.username; localStorage.setItem('kx-parent-kid', who); repaint(); };
       box.appendChild(b);
-    });
+    }); paintOnline();
   }
+  /** Online: he is in any app right now (the apps report every few seconds). Without a connection nothing is claimed. */
+  function paintOnline() { document.querySelectorAll('.onl').forEach(e => { const k = (gamesD || []).find(x => x.username === e.dataset.kid); e.hidden = !k || stale(); if (e.hidden) return; const g = k.games.find(x => x.playing), on = !!(k.now || g), s = on ? 'Online' : 'Offline'; e.classList.toggle('on', on); if (e.textContent !== s) e.textContent = s; }); }
   function repaint() { render(); if (tab === 'settings') renderSettings(); if (tab === 'points') renderPoints(); if (tab === 'journal') renderJournals(); if (tab === 'exams') renderExams(); }
   $('#demo').hidden = KX.LIVE;
   $('#day').value = day;
@@ -519,7 +522,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     })); if (keep) { const b = [...box.querySelectorAll('button')].find(x => x.dataset.k === keep); if (b) b.focus({ preventScroll: true }); }
   }
   /** The tag of the app a child has open right now gets a moving dot; it goes with the child from app to app. */
-  function paintHere(root) {
+  function paintHere(root) { paintOnline();
     (root || document).querySelectorAll('.herenow').forEach(e => {
       const k = (gamesD || []).find(x => x.username === e.dataset.kid), n = k && k.now, first = e.dataset.kid === 'jacobgao' ? 'Jacob' : 'Joshua', box = e.closest('.prog'); let hit = false;
       box.querySelectorAll('[data-app]').forEach(t => { const on = !!n && t.dataset.app === n.app; hit = hit || on; t.classList.toggle('here', on); const b = t.querySelector('.hb'); if (b && !on) b.remove(); if (on) (b || t.appendChild(mk('b', 'hb'))).textContent = `${first} is here`; });
@@ -1137,7 +1140,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.095228';
+  const PAGE_VER = '20261226.095957';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
