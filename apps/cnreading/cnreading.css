@@ -128,6 +128,9 @@ input.spell.bad{border-color:var(--bad);background:var(--bad-l)} input.spell.ok{
 .pop .ex{margin-top:6px;color:var(--muted);font-style:italic;font-size:15px}
 .say{border:0;background:var(--brand-l);color:var(--brand-d);border-radius:999px;min-width:38px;height:38px;cursor:pointer;font-size:18px}
 .say:hover{background:#f2c9dd}
+.say.txt{padding:0 14px;font:700 15px/1 inherit;font-family:inherit;white-space:nowrap}.say.on{background:var(--brand-d);color:#fff}.vhead .say{margin-left:auto}
+.pygiven{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 4px}.pygiven b{font-size:22px}.pygiven span{font-size:15px;color:var(--muted)}
+.credit{font-size:13px;color:var(--muted);text-align:center;margin:18px 0 0}.credit a{color:inherit}
 
 .celebrate{text-align:center;padding:26px;border-radius:22px;background:linear-gradient(135deg,#fff7dc,#ffe9c9);border:2px solid #f5cf7a;margin:12px 0}
 .celebrate .big{font-size:44px}
@@ -216,3 +219,4 @@ input.spell.bad{border-color:var(--bad);background:var(--bad-l)} input.spell.ok{
 /* step 1: paragraphs ticked off */
 .lookbtn{display:block;margin:0 0 18px auto;font-family:var(--ui);letter-spacing:0}
 .lookbtn:disabled{color:var(--ok);border-color:transparent;background:var(--ok-l);opacity:1}
+.qpy rt{font:600 14px/1.1 var(--ui);color:var(--brand);letter-spacing:0;text-align:center;user-select:none}.nopy .qpy rt{display:none}

@@ -29,6 +29,17 @@
   /** What the voice should say for questions and words with 多音字 (the text on screen stays the same): 长(zhǎng)出, 教(jiāo), 系(jì), 副词“地”(de, the voice says dì) … */
   const SAYFIX = {"大黄南瓜长在哪里？": "大黄南瓜涨在哪里？", "蝴蝶要为含羞草做什么？": "蝴蝶要位含羞草做什么？", "陈老师在教大家做什么？": "陈老师在交大家做什么？", "后来，土豆姑娘的身上长出了什么？": "后来，土豆姑娘的身上涨出了什么？", "谁给儿子系鞋带？": "谁给儿子记鞋带？", "小班的孩子教南瓜星上的人做什么？": "小班的孩子交南瓜星上的人做什么？", "系鞋带": "记鞋带", "年长的猴子听了，说了什么？": "年涨的猴子听了，说了什么？", "年长的猴子生气后做了什么？": "年涨的猴子生气后做了什么？", "年长": "年涨", "系上": "记上", "长耳朵兔为什么没空陪小老虎玩？": "长耳朵兔为什么没控陪小老虎玩？", "这只小松鼠叫什么名字？": "这支小松鼠叫什么名字？", "鸡妈妈要教小鸡什么本领？": "鸡妈妈要交小鸡什么本领？", "这只伤心的小鸡长得怎么样？": "这支伤心的小鸡涨得怎么样？", "这只小鸡为什么不愿意捉？": "这支小鸡为什么不愿意捉？", "最后，那只小鸡怎么样了？": "最后，那支小鸡怎么样了？", "小蜗牛有空时喜欢做什么？": "小蜗牛有控时喜欢做什么？", "菜畦里种着什么？": "菜畦里众着什么？", "白菜是谁种的？": "白菜是谁众的？", "谁教小熊过桥的办法？": "谁交小熊过桥的办法？", "小白兔为什么想为大家报仇？": "小白兔为什么想位大家报仇？", "和萝卜鼠玩泥巴时，雨鞋当成了什么？": "和萝卜鼠玩泥巴时，雨鞋荡成了什么？", "小喜鹊为小田鼠做了什么？": "小喜鹊位小田鼠做了什么？", "几天后，地上长出了什么？": "几天后，地上涨出了什么？", "比划": "比话", "最后他们为什么满意地笑了？": "最后他们为什么满意的笑了？"};
   const say = (text, rate = 1) => KXVoice.speak(SAYFIX[text] || text, { lang: 'zh-CN', rate });
+  /* Words: a real person's recording (Audio-CMN), the same voice as 拼音练习; words without one are spoken from their pinyin. No connection → the old voice. */
+  const WORDS_AT = 'https://tonyyu-kidsx.github.io/learning-hub-horrible1/pinyin/'; let wordEl = null, wordSeq = 0;
+  const hushWord = () => { wordSeq++; if (wordEl) wordEl.pause(); };
+  function sayWord(word, b) {
+    KXVoice.stop(); const my = ++wordSeq, id = KXVoice.vid('zh', word), e = wordEl = wordEl || new Audio(); let over = false;
+    document.querySelectorAll('.say.on').forEach(x => x.classList.remove('on')); if (b) b.classList.add('on'); const off = () => { if (b) b.classList.remove('on'); };
+    const old = () => { if (over || my !== wordSeq) return; over = true; clearTimeout(late); e.pause(); off(); say(word); };
+    const late = setTimeout(old, 5000); e.onplaying = () => clearTimeout(late); e.onended = off; e.onpause = off; e.onerror = old; e.src = `${WORDS_AT}${id.slice(0, 2)}/${id}.m4a`;
+    const p = e.play(); if (p) p.catch(x => { if (x.name !== 'AbortError') old(); });
+  }
+  const sayBtn = (word, text) => { const b = mk('button', 'say' + (text ? ' txt' : ''), text ? `🔊 ${text}` : '🔊'); b.type = 'button'; b.title = '听一听'; b.setAttribute('aria-label', `听 ${word}`); b.onclick = ev => { ev.stopPropagation(); sayWord(word, b); }; return b; };
   const native = () => window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.native && window.KX_NATIVE && window.KX_NATIVE.video;
   const hanzi = t => (String(t).match(/[一-鿿]/g) || []).length;
 
@@ -76,7 +87,7 @@
       if (a.tone === 5) {
         if (!marks.length) return 'correct';
         if (marks.length > 1) return 'extra';
-        return 'wrongTone';
+        return marks[0][0] === a.markIndex ? 'correct' : 'wrongPos';   // the same as in 拼音练习
       }
       if (!marks.length) return 'missing';
       if (marks.length > 1) return 'extra';
@@ -86,6 +97,11 @@
     }
     return { TONED, REV, isVowel, base, toned, clean, syl, grade, MSG };
   })();
+  /* Words whose last sound is light in daily speech although the dictionary gives it a tone. */
+  const SOFT = new Set(['打算', '位置', '力量', '礼物', '感激', '邻居', '意见', '照顾', '仔细']);
+  /** Which syllables have no clear tone: they are never asked in a choice, and any tone counts when typed. */
+  const softOf = v => { const t = v.py.split(' '); return t.map((x, k) => /[05]$/.test(x) || !/\d$/.test(x) || (k === t.length - 1 && SOFT.has(v.word))); };
+  const isSoft = v => softOf(v).some(Boolean);
   const pyShow = py => py.split(' ').map(x => P.syl(x).display).join(' ');
 
   /** Three wrong pinyin spellings for a word: a changed tone, a confusable initial or final, two changed tones. */
@@ -102,7 +118,7 @@
     put(sy.map((x, k) => k === i1 ? letters(x) + otherTone(tone(x)) : x));
     // 2. confusable sounds
     const SWAP = [['zh', 'z'], ['ch', 'c'], ['sh', 's'], ['z', 'zh'], ['c', 'ch'], ['s', 'sh'], ['n', 'l'], ['l', 'n'], ['f', 'h'], ['h', 'f']];
-    const FIN = [['ing', 'in'], ['in', 'ing'], ['eng', 'en'], ['en', 'eng'], ['ang', 'an'], ['an', 'ang']];
+    const FIN = [['ang', 'an'], ['an', 'ang']];   // not in / ing, en / eng: too close to tell apart in a choice
     const tries = [];
     sy.forEach((x, k) => {
       const l = letters(x);
@@ -332,6 +348,12 @@
     L.glossary.forEach(g => list.push(Object.assign({ vocab: false }, g)));
     return list;
   }
+  /** A question or an answer with the pinyin above its hard words (made by content-tools/cnreading/qpy.py). */
+  function withPy(L, text) {
+    const f = document.createDocumentFragment(); let i = 0;
+    ((L.qpy || {})[text] || []).forEach(([w, py]) => { const j = text.indexOf(w, i); if (j < 0) return; f.append(text.slice(i, j)); const rb = mk('ruby', 'qpy', w); rb.append(mk('rt', '', pyShow(py))); f.append(rb); i = j + w.length; });
+    f.append(text.slice(i)); return f;
+  }
   function wrapText(text, entries) {
     const forms = entries.map((e, i) => [e.word, i]).sort((a, b) => b[0].length - a[0].length);
     const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -378,9 +400,7 @@
       });
       pop.appendChild(mk('div', 'py', pyShow(e.py)));
       const w = mk('div', 'w'); w.append(mk('span', 'zh', e.word));
-      const sb = mk('button', 'say', '🔊'); sb.type = 'button'; sb.title = '听一听'; sb.setAttribute('aria-label', `听 ${e.word}`);
-      sb.onclick = ev => { ev.stopPropagation(); say(e.word); };
-      w.appendChild(sb);
+      if (e.vocab) w.appendChild(sayBtn(e.word)); else { const sb = mk('button', 'say', '🔊'); sb.type = 'button'; sb.title = '听一听'; sb.setAttribute('aria-label', `听 ${e.word}`); sb.onclick = ev => { ev.stopPropagation(); hushWord(); say(e.word); }; w.appendChild(sb); }
       pop.appendChild(w);
       pop.appendChild(mk('div', 'def', e.en));
       if (e.vocab) pop.appendChild(mk('div', 'small muted', '⭐ 今天的词语 — 后面的练习会考到'));
@@ -419,7 +439,7 @@
 
   /* ================= step 2: read aloud on camera ================= */
   let rec = null;   // { stream, recorder, chunks, bytes, t0, timer }
-  function stopEverything() {
+  function stopEverything() { hushWord();
     hidePop();
     KXVoice.stop();
     if (rec) {
@@ -606,18 +626,16 @@
     const bar = mk('div', 'bar'); box.appendChild(bar);
     function build() {
       list.replaceChildren(); bar.replaceChildren();
-      const qs = shuffle(L.vocab).map(v => ({ v, py: pyShow(v.py), pys: shuffle([pyShow(v.py), ...pyWrong(v.py)]), ens: shuffle([v.en, ...v.enWrong]), pp: null, ep: null }));
+      const qs = shuffle(L.vocab).map(v => ({ v, py: pyShow(v.py), soft: isSoft(v), pys: isSoft(v) ? [] : shuffle([pyShow(v.py), ...pyWrong(v.py)]), ens: shuffle([v.en, ...v.enWrong]), pp: null, ep: null }));
       const check = btn('检查答案', 'big', () => {
         p.vocabTries = (p.vocabTries || 0) + 1; save();
         let right = 0;
         qs.forEach(q => {
-          const okP = q.pp === q.py, okE = q.ep === q.v.en, ok = okP && okE; if (ok) right++;
-          markGroup(q.gp, q.py, q.pp); markGroup(q.ge, q.v.en, q.ep);
+          const okP = q.soft || q.pp === q.py, okE = q.ep === q.v.en, ok = okP && okE; if (ok) right++;
+          if (!q.soft) markGroup(q.gp, q.py, q.pp); markGroup(q.ge, q.v.en, q.ep);
           q.card.classList.add(ok ? 'right' : 'wrong');
           const msg = ok ? '✓ 全对！' : [okP ? '' : `拼音应该是 ${q.py}`, okE ? '' : `意思是 “${q.v.en}”`].filter(Boolean).join('；');
           const vd = mk('div', 'verdict ' + (ok ? 'ok' : 'bad'), (ok ? '' : '✗ ') + msg + ' ');
-          const sb = mk('button', 'say', '🔊'); sb.type = 'button'; sb.setAttribute('aria-label', `听 ${q.v.word}`); sb.onclick = () => say(q.v.word);
-          vd.appendChild(sb);
           q.card.appendChild(vd);
         });
         bar.replaceChildren(mk('span', 'score', `做对 ${right} / ${qs.length} 个词`));
@@ -630,14 +648,15 @@
         }
       });
       check.disabled = true;
-      const ready = () => { check.disabled = qs.some(q => !q.pp || !q.ep); };
+      const ready = () => { check.disabled = qs.some(q => !(q.soft || q.pp) || !q.ep); };
       qs.forEach((q, i) => {
         const card = mk('div', 'q vq');
         const head = mk('div', 'vhead');
-        head.append(mk('span', 'num', `${i + 1}.`), mk('span', 'emo', q.v.emoji || '📘'), mk('span', 'vword zh', q.v.word));
+        head.append(mk('span', 'num', `${i + 1}.`), mk('span', 'emo', q.v.emoji || '📘'), mk('span', 'vword zh', q.v.word), sayBtn(q.v.word, '听一听'));
         card.appendChild(head);
         card.appendChild(mk('div', 'lbl', '拼音'));
-        q.gp = optionGroup(q.pys, o => { q.pp = o; ready(); }, `${q.v.word} 的拼音`); q.gp.classList.add('py'); card.appendChild(q.gp);
+        if (q.soft) { const g = mk('p', 'pygiven'); g.append(mk('b', '', q.py), mk('span', '', '有一个音读得很轻，这里不用选。听一听，跟着读一遍。')); card.appendChild(g); }
+        else { q.gp = optionGroup(q.pys, o => { q.pp = o; ready(); }, `${q.v.word} 的拼音`); q.gp.classList.add('py'); card.appendChild(q.gp); }
         card.appendChild(mk('div', 'lbl', 'English'));
         q.ge = optionGroup(q.ens, o => { q.ep = o; ready(); }, `${q.v.word} 的英文意思`); card.appendChild(q.ge);
         q.card = card; list.appendChild(card);
@@ -656,14 +675,13 @@
     function round() { order = shuffle(L.vocab); results = []; i = 0; show(); }
     function show() {
       const v = order[i];
-      const syls = v.py.split(' ').map(P.syl);
+      const syls = v.py.split(' ').map(P.syl), soft = softOf(v);
       st = { inputs: syls.map(() => ''), graded: null }; sel = null;
       card.replaceChildren();
       const pg = mk('div', 'prog'); order.forEach((_, k) => pg.appendChild(mk('i', k < i ? (results[k] ? 'on' : 'off') : k === i ? 'cur' : ''))); card.appendChild(pg);
       card.appendChild(mk('div', 'small muted', `第 ${i + 1} / ${order.length} 个词`));
       const top = mk('div', 'pytop'); top.append(mk('span', 'emo', v.emoji || '✏️'), mk('span', 'en', v.en));
-      const hear = mk('button', 'say', '🔊'); hear.type = 'button'; hear.title = '听一听'; hear.setAttribute('aria-label', `听 ${v.word}`); hear.onclick = () => say(v.word);
-      top.appendChild(hear); card.appendChild(top);
+      top.appendChild(sayBtn(v.word, '听一听')); card.appendChild(top);
       const cols = mk('div', 'cols');
       const ins = [], tiles = [], hints = [];
       [...v.word].forEach((ch, k) => {
@@ -690,7 +708,7 @@
       const act = btn('检查 ✓', 'big', () => {
         if (st.graded) { i++; if (i < order.length) show(); else finish(); return; }
         if (st.inputs.some(s => !s)) { fb.textContent = '还有空格没填哦 ✏️'; fb.className = 'fb warn'; const e = st.inputs.findIndex(s => !s); ins[e].focus(); return; }
-        st.graded = syls.map((s, k) => P.grade(st.inputs[k], s));
+        st.graded = syls.map((s, k) => P.grade(st.inputs[k], soft[k] ? Object.assign({}, s, { tone: 5 }) : s));
         const ok = st.graded.every(g => g === 'correct');
         results.push(ok);
         sel = null;
@@ -742,7 +760,7 @@
       const list = mk('div', 'pysum');
       order.forEach((v, k) => {
         const r = mk('div', 'q ' + (results[k] ? 'right' : 'wrong'));
-        r.append(mk('b', 'zh', v.word + '  '), mk('span', 'pyl', pyShow(v.py)));
+        r.append(mk('b', 'zh', v.word + '  '), mk('span', 'pyl', pyShow(v.py) + ' '), sayBtn(v.word));
         r.appendChild(mk('div', 'verdict ' + (results[k] ? 'ok' : 'bad'), results[k] ? '✓ 写对了' : '✗ 这个没写对'));
         list.appendChild(r);
       });
@@ -765,9 +783,10 @@
     p.seen = p.seen || {};
     box.appendChild(mk('p', 'muted', `回答 ${ASK} 个问题。全部答对才能得分；有一个不对，就会换一些新的问题再做一遍。`));
     const rd = btn('📖 再看看故事', 'ghost small', () => toggleStory()); box.appendChild(rd);
-    const story = mk('div', 'article zh story'); story.hidden = true; story.style.margin = '12px 0';
-    addParas(story, L, t => mk('p', '', t.tok.map(x => x[0]).join(''))); box.appendChild(story);
-    const toggleStory = () => { story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 再看看故事' : '把故事收起来'; };
+    // the same story as in 认字 and 朗读: pinyin above the hard words, a click shows the picture and the English
+    const pyb = pyToggle(box), tip = mk('p', 'muted small', '难的字上面有拼音，点一下能看图片和英文意思。'), story = storyArticle(L); story.style.margin = '12px 0'; box.append(' ', pyb, tip, story);
+    tip.hidden = story.hidden = true;
+    const toggleStory = () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); tip.hidden = story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 再看看故事' : '把故事收起来'; };
     const list = mk('div'); list.style.marginTop = '12px'; box.appendChild(list);
     const bar = mk('div', 'bar'); box.appendChild(bar);
     let lastSet = [];
@@ -805,11 +824,11 @@
       check.disabled = true;
       qs.forEach((q, i) => {
         const card = mk('div', 'q');
-        const h = mk('h3', 'zh'); h.append(mk('span', 'num', `${i + 1}.`), document.createTextNode(q.m.q));
+        const h = mk('h3', 'zh'); h.append(mk('span', 'num', `${i + 1}.`), withPy(L, q.m.q));
         const sb = mk('button', 'say', '🔊'); sb.type = 'button'; sb.title = '听题目'; sb.setAttribute('aria-label', '听题目'); sb.onclick = () => say(q.m.q); h.appendChild(sb);
         card.appendChild(h);
         q.group = optionGroup(q.opts.map(o => o.o), o => { q.pick = q.opts.find(x => x.o === o); check.disabled = qs.some(x => !x.pick); }, q.m.q);
-        q.group.classList.add('zh');
+        q.group.classList.add('zh'); q.group.querySelectorAll('.ot').forEach((e, k) => e.replaceChildren(withPy(L, q.opts[k].o)));
         card.appendChild(q.group);
         q.card = card; list.appendChild(card);
       });
