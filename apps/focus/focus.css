@@ -127,3 +127,4 @@ textarea:focus{outline:2px solid var(--c1)}
   .flank{font-size:46px}.stroop{font-size:44px}
 }
 @media (prefers-reduced-motion:reduce){.wave.on i{animation:none;height:40px}.gtime i,.ptrack i{transition:none}}
+.q .why{margin:0;padding:10px 12px;border-left:3px solid currentColor;border-radius:8px;background:rgba(255,255,255,.06);line-height:1.5}

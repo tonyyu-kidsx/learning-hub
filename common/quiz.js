@@ -21,6 +21,7 @@
  *    Optional (Daily English Star): mcq may be an object { id: question } with pick() → first ids, like(wrongIds, justAnswered, useCount) → retry ids,
  *      fmt(text) → node, extra(question, previousQuestion, checked) → node shown above it, onAnswer(id, right, round).
  *    help({ i, round, m, open, res, pick, refresh }) → node under a question (Jacob SSP: the coach); hold(quiz) → text while the retry list must wait, or ''.
+ *    max: at most this many tries (Jacob SSP: 2); after the last one the quiz is finished, also with wrong answers. onFirst(quiz): the first try is complete. pickOpen() → first written ids.
  *    onPass({ tries, firstRight, firstTotal, checkedBy }) is called once when a list is all right. */
 (function () {
   const css = `
@@ -103,7 +104,7 @@
     function start() {
       st.quiz = { round: 0, used: { m: [], o: [] }, gen: [], tries: 0, firstRight: null, firstTotal: null };
       const m = opt.pick ? opt.pick() : pickFrom(poolM(), opt.first.mcq, [], 'm');
-      const o = pickFrom((opt.open || []).map((_, k) => k), (opt.first || {}).open || 0, [], 'o');
+      const o = opt.pickOpen ? opt.pickOpen() : pickFrom((opt.open || []).map((_, k) => k), (opt.first || {}).open || 0, [], 'o');
       newRound([...m.map(k => ({ t: 'm', k })), ...o.map(k => ({ t: 'o', k }))]);
     }
     async function retry() {
@@ -147,6 +148,7 @@
       const q = st.quiz, m = mcqAt(it.k), res = q.res[i];
       const card = mk('div', 'q' + (res ? (res.ok ? ' right' : ' wrong') : ''));
       const ex = opt.extra && opt.extra(m, i ? mcqAt(q.list[i - 1].k) : null, !!res); if (ex) card.appendChild(ex);
+      if (m.old) card.appendChild(mk('p', 'muted small', m.old));
       const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), fmt(m.q));
       if (!bk && isGen(it.k)) h.appendChild(mk('span', 'kxq-new', 'NEW'));
       card.appendChild(h); const fg = opt.fig && opt.fig(m); if (fg) card.appendChild(fg);
@@ -181,6 +183,7 @@
         return c;
       }
       const card = mk('div', 'q' + (res ? (res.ok ? ' right' : ' wrong') : ''));
+      if (o.old) card.appendChild(mk('p', 'muted small', o.old));
       const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), document.createTextNode(o.q)); h.appendChild(mk('span', 'tag', bk ? '(written answer)' : '✍️ write'));
       card.appendChild(h);
       const ta = mk('textarea'); ta.placeholder = opt.placeholder || (bk ? 'Write your answer here. Key words are accepted.' : 'A few key words are enough…'); ta.setAttribute('aria-label', o.q);
@@ -225,11 +228,17 @@
       const right = q.list.filter((_, i) => q.res[i].ok).length;
       if (q.round === 1 && q.firstRight == null) { q.firstRight = right; q.firstTotal = n; }
       if (!q.counted) { q.tries = (q.tries || 0) + 1; q.counted = true; }
-      save();
+      save(); if (opt.onFirst) opt.onFirst(q);
       const box2 = mk('div', 'kxq-sum' + (right === n ? ' ok' : ''));
       if (right === n) {
         box2.textContent = `${bk ? '' : '✓ '}All ${n} right${q.round > 1 ? ` (after ${q.round - 1} retr${q.round > 2 ? 'ies' : 'y'})` : ' on the first try'}${bk ? '.' : '!'}`;
         bar.appendChild(box2);
+        if (!q.passed) { q.passed = true; save(); upload(st, save, opt.id); opt.onPass({ tries: q.tries, firstRight: q.firstRight, firstTotal: q.firstTotal, checkedBy: q.checkedBy || 'none' }); }
+        return;
+      }
+      if (opt.max && q.round >= opt.max) {      // the last try: finished, also with wrong answers (they come back another day)
+        box2.textContent = `${right} of ${n} right. These questions are finished.`; bar.appendChild(box2);
+        const w = opt.hold && opt.hold(q); if (w) { bar.appendChild(mk('p', 'kxq-wait', w)); return; }
         if (!q.passed) { q.passed = true; save(); upload(st, save, opt.id); opt.onPass({ tries: q.tries, firstRight: q.firstRight, firstTotal: q.firstTotal, checkedBy: q.checkedBy || 'none' }); }
         return;
       }
@@ -238,7 +247,7 @@
         PER === 1 ? ' (1 new question of the same type for each wrong one).' : ' (2 new for each wrong choice question, 1 new for each wrong written one).');
       bar.appendChild(box2);
       const wait = opt.hold && opt.hold(q); if (wait) { bar.appendChild(mk('p', 'kxq-wait', wait)); return; }
-      bar.appendChild(btn(bk ? 'Start the retry questions' : '↻ Start my retry list', 'big', () => { q.counted = false; retry(); }));
+      bar.appendChild(btn(opt.retryText ? opt.retryText(wm * PER + wo) : bk ? 'Start the retry questions' : '↻ Start my retry list', 'big', () => { q.counted = false; retry(); }));
     }
 
     // ---- review: every try of a finished quiz ----
@@ -247,7 +256,7 @@
       const q = st.quiz, opens = (st.openQs && st.openQs.length ? st.openQs : null) || (opt.id && opt.id.open) || opt.open || [];
       const rounds = (q.hist || []).concat({ r: q.round, list: q.list, ans: q.ans, res: q.res });
       const ord = n => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'), name = n => n === 1 ? '1st try' : `${ord(n)} try (retry ${n - 1})`;
-      const top = mk('div', 'kxr-top'); top.append(mk('b', '', q.round === 1 ? '✓ Finished — all right on the first try' : `✓ Finished — all right on the ${ord(q.round)} try`));
+      const top = mk('div', 'kxr-top'); top.append(mk('b', '', q.list.some((_, i) => q.res[i] && !q.res[i].ok) ? '✓ Finished' : q.round === 1 ? '✓ Finished — all right on the first try' : `✓ Finished — all right on the ${ord(q.round)} try`));
       if (q.firstRight != null) top.append(`${q.firstRight} of ${q.firstTotal} right on the first try. `);
       top.append('Here is every question from every try, with the right answers.'); list.appendChild(top);
       const body = mk('div'), flt = mk('div', 'kxr-f'); list.append(flt, body);
