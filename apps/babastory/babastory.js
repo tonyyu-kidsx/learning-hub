@@ -423,9 +423,12 @@
   }
 
   /* ---------------- 选择题 ---------------- */
-  let qAudio = null, qQueue = [], qGen = 0, qRaf = 0;
+  let qAudio = null, qQueue = [], qGen = 0, qRaf = 0, qTick = 0;
   const Q = { n: null, set: [], i: 0, results: [] };
   function clearHi() { cancelAnimationFrame(qRaf); document.querySelectorAll('.w.on').forEach(x => x.classList.remove('on')); document.querySelectorAll('.say.on').forEach(x => x.classList.remove('on')); }
+  /** Where to stop a line. The first recordings mark the end of a line at the very start of the next one (0.9 s of silence before it),
+   *  the new ones at the end of the last word. Stop in the silence, well before the next line. */
+  const stopAt = (q, L) => { const a = q.lines[0], b = q.lines[1]; return b && b.at - a.to < 300 ? Math.max(L.at + 300, L.to - 600) : L.to + 180; };
   /** Play parts of a question's audio one after another, lighting up each word: segs = [{from, to, toks: [{el, s}], btn}] (ms). */
   function playSegs(src, segs) {
     stopQ();
@@ -437,16 +440,19 @@
       clearHi();
       const sg = qQueue.shift(); if (!sg) return;
       if (sg.btn) sg.btn.classList.add('on');
+      let over = false;
+      const end = () => { if (over || gen !== qGen) return; over = true; clearInterval(qTick); a.pause(); setTimeout(next, 260); };
       const go = () => {
         if (gen !== qGen) return;
         a.currentTime = sg.from / 1000;
         a.play().catch(() => {});
+        clearInterval(qTick); qTick = setInterval(() => { if (gen !== qGen) clearInterval(qTick); else if (a.currentTime * 1000 >= sg.to || a.ended) end(); }, 40);   // also when the screen is not being redrawn
         const loop = () => {
           if (gen !== qGen) return;
           const ms = a.currentTime * 1000;
           let k = -1; for (let j = 0; j < sg.toks.length; j++) if (sg.toks[j].s <= ms + 40) k = j;
           sg.toks.forEach((t, j) => t.el.classList.toggle('on', j === k));
-          if (ms >= sg.to - 30 || a.ended) { a.pause(); setTimeout(next, 260); return; }
+          if (over) return; if (ms >= sg.to || a.ended) { end(); return; }
           qRaf = requestAnimationFrame(loop);
         };
         qRaf = requestAnimationFrame(loop);
@@ -455,7 +461,7 @@
     };
     next();
   }
-  function stopQ() { qGen++; qQueue = []; if (qAudio) qAudio.pause(); clearHi(); }
+  function stopQ() { qGen++; clearInterval(qTick); qQueue = []; if (qAudio) qAudio.pause(); clearHi(); }
 
   async function openQuiz(n) {
     stopAll();
@@ -528,7 +534,7 @@
     const qSay = mk('button', 'say', '🔊'); qSay.type = 'button'; qSay.setAttribute('aria-label', '听题目');
     qq.append(h, qSay); card.appendChild(qq);
     const opts = mk('div', 'opts'); card.appendChild(opts);
-    const qSeg = [{ from: q.lines[0].at, to: q.lines[0].to, toks: qToks, btn: qSay }];   // the question only: answers are read when their own 🔊 is pressed
+    const qSeg = [{ from: q.lines[0].at, to: stopAt(q, q.lines[0]), toks: qToks, btn: qSay }];   // the question only: answers are read when their own 🔊 is pressed
     const optEls = [];
     order.forEach((oi, pos) => {
       const L = q.lines[oi + 1];
@@ -536,7 +542,7 @@
       const k = mk('span', 'k', 'ABCD'[pos]); const t = mk('span', 't'); const toks = lineEls(L, t);
       const sy = mk('button', 'say', '🔊'); sy.type = 'button'; sy.setAttribute('aria-label', '听这个答案');
       o.append(k, t, sy); opts.appendChild(o); optEls.push(o);
-      const seg = { from: L.at, to: L.to, toks, btn: sy };
+      const seg = { from: L.at, to: stopAt(q, L), toks, btn: sy };
       sy.onclick = ev => { ev.stopPropagation(); playSegs(q.audio, [seg]); };
       const pick = () => answer(pos, oi, optEls, opts);
       o.onclick = pick; o.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } };

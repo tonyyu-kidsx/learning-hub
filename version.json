@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.154750",
-    "released": "2026-12-26T15:47:50+08:00",
-    "notes": "Jacob: SSP sections give 3 points at once, one round of retry questions gives 1 more; Focus Training swaps a missed question once; missed questions come back days later"
+    "version": "20261226.164249",
+    "released": "2026-12-26T16:42:49+08:00",
+    "notes": "爸爸讲故事: the question voice stops before the first answer"
   }
 }
