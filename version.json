@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.153343",
-    "released": "2026-12-26T15:33:43+08:00",
-    "notes": "Jacob: each wrong question is replaced by one new question of the same type"
+    "version": "20261226.153750",
+    "released": "2026-12-26T15:37:50+08:00",
+    "notes": "Total points update by themselves within seconds, for the children and on the parent page"
   }
 }

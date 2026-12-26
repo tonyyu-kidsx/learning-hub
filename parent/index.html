@@ -297,10 +297,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261226.153343"></script>
-<script src="../common/api.js?v=20261226.153343"></script>
-<script src="../common/tx.js?v=20261226.153343"></script>
-<script src="../common/speed.js?v=20261226.153343"></script>
+<script src="../common/config.js?v=20261226.153750"></script>
+<script src="../common/api.js?v=20261226.153750"></script>
+<script src="../common/tx.js?v=20261226.153750"></script>
+<script src="../common/speed.js?v=20261226.153750"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -577,7 +577,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#note').onsubmit = async e => { e.preventDefault(); const i = $('#noteT'), b = $('#note button[type=submit]'), s = $('#noteS'), u = who, v = i.value.trim(); if (!v || b.disabled) return; b.disabled = true; b.textContent = 'Sending…'; s.textContent = ''; noteKey = noteKey || `${u}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`; try { notesD = await KX.parentNotes(u, v, noteKey); noteKey = ''; noteDraft[u] = ''; if (who === u) i.value = ''; paintNotes(); } catch (x) { s.textContent = /too many/.test(x.message) ? 'That is enough messages for one day (60).' : 'Not sent. Check the connection and try again.'; } b.disabled = false; b.textContent = 'Send'; };
   $('#noteM').onclick = () => { noteAll[who] = !noteAll[who]; paintNotes(); };
   $('#noteT').oninput = () => { noteKey = ''; }; setInterval(() => { if (!document.hidden && !$('#note button[type=submit]').disabled) loadNotes(); }, 10000); document.addEventListener('visibilitychange', () => { if (!document.hidden) loadNotes(); });
-  async function loadGames() { if (!notesD) loadNotes(); if (KX.LIVE && !KX.parentLoggedIn()) { gamesD = null; return paintGames(); } const n = ++gamesN; try { const r = await KX.parentGames(); if (n === gamesN) { gamesD = r; gamesAt = Date.now(); paintGames(); paintHere(); } } catch (e) { if (stale()) { paintGames(); paintHere(); } /* asked again soon */ } }
+  /** Points changed on any computer (a task done, a game bought, points given or taken): the totals and the lists follow within seconds. */
+  let ptsSig = '', txLists = [];
+  function pointsMoved() { const sig = JSON.stringify((gamesD || []).map(k => [k.username, k.pts && k.pts.m])); if (!gamesD || sig === ptsSig) return; const first = !ptsSig; ptsSig = sig; if (first && data && gamesD.every(k => !k.pts || (data.totals || {})[k.username] === k.pts.total)) return; load(); if (tab === 'points') txLists.forEach(t => t.reload()); }
+  async function loadGames() { if (!notesD) loadNotes(); if (KX.LIVE && !KX.parentLoggedIn()) { gamesD = null; return paintGames(); } const n = ++gamesN; try { const r = await KX.parentGames(); if (n === gamesN) { gamesD = r; gamesAt = Date.now(); paintGames(); paintHere(); pointsMoved(); } } catch (e) { if (stale()) { paintGames(); paintHere(); } /* asked again soon */ } }
   async function setLock(u, apps, on, b) { b.disabled = true; b.textContent = on ? 'Locking…' : 'Opening…'; const n = ++gamesN; delete gamesErr[u]; try { const r = await KX.parentGames(u, apps, on); if (n === gamesN) gamesD = r; } catch (e) { gamesErr[u] = 'Not saved. Check the connection and try again.'; } paintGames(); }
   setInterval(() => { if (!document.hidden && !$('#games button:disabled')) loadGames(); }, 3000); document.addEventListener('visibilitychange', () => { if (!document.hidden) loadGames(); });
 
@@ -951,7 +954,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
   /* ---------- Points & Transactions ---------- */
   function renderPoints() {
-    const box = $('#points'); box.innerHTML = '';
+    const box = $('#points'); box.innerHTML = ''; txLists = [];
     shown().forEach(kid => {
       const first = kid.display_name.split(' ')[0];
       const c = mk('article', 'kid');
@@ -1026,7 +1029,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         onLoaded: res => { if (res && res.status) { (data.status = data.status || {})[kid.username] = res.status; paintStat(res.status); } },
         onDelete: r => KX.parentDeleteAdjust(r.id),
       });
-      box.appendChild(c);
+      txLists.push(txc); box.appendChild(c);
     });
     const rl = mk('article', 'kid');
     rl.appendChild(mk('h3', '', 'How points work (the children see the same rules)'));
@@ -1178,7 +1181,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261226.153343';
+  const PAGE_VER = '20261226.153750';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

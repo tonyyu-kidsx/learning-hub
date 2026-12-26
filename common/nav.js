@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261226.153343';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261226.153750';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -356,6 +356,8 @@
     window.addEventListener('kx:changed', () => { if (!flying) refreshPoints(); });
     window.addEventListener('kx:earned', e => flyStar((e.detail && e.detail.points) || 0));
     setInterval(paintPhone, 30000);
+    let ptsBusy = false; const ptsLook = async () => { if (ptsBusy || flying || document.hidden || KX.isHost() || !KX.session()) return; ptsBusy = true; try { await KX.pointsWatch(); } catch (e) { /* offline: next time */ } ptsBusy = false; };
+    setInterval(ptsLook, 4000); document.addEventListener('visibilitychange', ptsLook); window.addEventListener('focus', ptsLook); window.addEventListener('online', ptsLook);   // points changed anywhere: the bar shows it within seconds
     let lastFocus = 0;   // coming back to the window refreshes the points at most every 30 s
     window.addEventListener('focus', () => { if (Date.now() - lastFocus > 30000) { lastFocus = Date.now(); refreshPoints(); } if (onHome() && Date.now() - appsAt > 30000) checkApps(); });
     window.addEventListener('pageshow', e => { if (e.persisted) render(); });
@@ -773,10 +775,11 @@
     setTimeout(() => location.reload(), 900);
   }
 
+  let ptsNo = 0;
   async function refreshPoints() {
     if (!KX.session() || !ptsN) return;
-    const st = await KX.status();
-    if (!st) return;
+    const n = ++ptsNo, st = await KX.status();
+    if (!st || n !== ptsNo) return;      // a newer answer is on its way
     countTo(ptsN, lastPts, st.today); countTo(totN, lastTot, st.total);
     if (lastPts != null && st.today > lastPts && !flying) bump(ptsBtn);
     lastPts = st.today; lastTot = st.total; lastStreak = st.streak || 0;

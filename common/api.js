@@ -546,7 +546,8 @@
       kid_notes_all(a) { const db = demoDb(), u = db.sessions[a.p_token], g = a.p_got && (db.notes || []).find(n => n.id === a.p_got); if (g && !g.got) { g.got = new Date().toISOString(); ls.set(DEMO, db); } return demo.kid_notes_get(a).filter(n => !n.kind || Date.parse(n.exp) > Date.now()); },
       kid_notes_get(a) { const db = demoDb(), u = db.sessions[a.p_token], l = (db.notes || []).filter(n => n.u === u), q = a.p_seen && l.find(n => n.id === a.p_seen); if (q && !q.seen) { q.seen = new Date().toISOString(); ls.set(DEMO, db); } return l.filter(n => !n.seen).slice(0, 5).reverse(); },
       parent_rest_end(a) { const db = demoDb(), r = (db.rest || {})[a.p_username]; if (r) { r.until = 0; r.used = 0; r.at = 0; ls.set(DEMO, db); } return this.parent_games({}); },
-      parent_games(a) { const db = demoDb(); if (a.p_username) { db.glock = db.glock || {}; a.p_apps.forEach(x => { db.glock[a.p_username + '|' + x] = a.p_on; (db.glockAt = db.glockAt || {})[a.p_username + '|' + x] = Date.now(); }); ls.set(DEMO, db); } return ['jacobgao', 'joshuagao'].map(u => ({ username: u, rest: u === 'jacobgao' ? { off: true, used: 0, left: 0, n: 0 } : (r => r ? { used: Date.now() - r.seen < 780000 ? Math.round(r.used) : 0, left: Math.max(0, Math.ceil((r.until - Date.now()) / 1000)), n: r.n } : null)((db.rest || {})[u]), now: (h => h && Date.now() - h.seen < 40000 ? { app: h.app, secs: Math.round((Date.now() - h.from) / 1000) } : null)((db.here || {})[u]), ...demo.gstate(db, u), need: demo.gneed(db, u), games: ['blockplanet', 'beatleap'].map(app => { const g = (db.gplay || {})[u + '|' + app] || {}; return { app, locked: !!(db.glock || {})[u + '|' + app], today: Math.round(g.secs || 0), playing: Date.now() - (g.seen || 0) < 14000, session: Math.round(((g.seen || 0) - (g.from || 0)) / 1000), seen: g.seen, left: ((app === 'beatleap' ? db.game : db.play) || {})[u] || 0 }; }) })); },
+      kid_points_mark(a) { const db = demoDb(), st = demo.kid_home({ p_token: a.p_token, p_day: dayKey() }); return st && st.status ? { today: st.status.today, total: st.status.total, m: [dayKey(), st.status.today, st.status.total, (db.results || []).length].join(':') } : null; },
+      parent_games(a) { const db = demoDb(); if (a.p_username) { db.glock = db.glock || {}; a.p_apps.forEach(x => { db.glock[a.p_username + '|' + x] = a.p_on; (db.glockAt = db.glockAt || {})[a.p_username + '|' + x] = Date.now(); }); ls.set(DEMO, db); } return ['jacobgao', 'joshuagao'].map(u => ({ username: u, rest: u === 'jacobgao' ? { off: true, used: 0, left: 0, n: 0 } : (r => r ? { used: Date.now() - r.seen < 780000 ? Math.round(r.used) : 0, left: Math.max(0, Math.ceil((r.until - Date.now()) / 1000)), n: r.n } : null)((db.rest || {})[u]), now: (h => h && Date.now() - h.seen < 40000 ? { app: h.app, secs: Math.round((Date.now() - h.from) / 1000) } : null)((db.here || {})[u]), ...demo.gstate(db, u), need: demo.gneed(db, u), pts: (k => { if (!k) return null; const t = demoStatus(db, k, dayKey()); return { today: t.today, total: t.total, m: [dayKey(), t.today, t.total, (db.results || []).length].join(':') }; })(db.kids.find(k => k.username === u)), games: ['blockplanet', 'beatleap'].map(app => { const g = (db.gplay || {})[u + '|' + app] || {}; return { app, locked: !!(db.glock || {})[u + '|' + app], today: Math.round(g.secs || 0), playing: Date.now() - (g.seen || 0) < 14000, session: Math.round(((g.seen || 0) - (g.from || 0)) / 1000), seen: g.seen, left: ((app === 'beatleap' ? db.game : db.play) || {})[u] || 0 }; }) })); },
     play_time_buy(a) { const o = demo.play_time_get(a), db = demoDb(), u = db.sessions[a.p_token]; if (o.need > 0) throw new Error('need 30 points'); if (o.total < a.p_minutes) throw new Error('not enough points');
       db.ledger.push({ id: uid(), username: u, day: dayKey(), kind: 'redeem', category: 'gametime', points: -a.p_minutes, note: '', detail: { app: a.p_app, amount: a.p_minutes }, created_at: new Date().toISOString() });
       db.play = db.play || {}; db.play[u] = (db.play[u] || 0) + a.p_minutes * 60; ls.set(DEMO, db); return demo.play_time_get(a); },
@@ -1107,6 +1108,11 @@
       wait.forEach(o => { st.total += o.p_points; if (o.p_day === dayKey()) { st.today += o.p_points; const a = (st.apps || []).find(x => x.app === o.p_app); if (a) a.points += o.p_points; } });
       return st;
     },
+    /** Did the points change on the server (another computer, a parent, a game bought, the night count)? Then everything on the page that shows points is refreshed. */
+    async pointsWatch() {
+      const s = KX.session(); if (!s) return; const r = await call('kid_points_mark', { p_token: s.token }); if (!r || !KX.session() || KX.session().token !== s.token) return;
+      if (ptsMark !== r.m) { const st = KX.cachedStatus(); ptsMark = r.m; if (ptsSeen || !st || st.total !== r.total || st.today !== r.today) changed(); } ptsSeen = true;
+    },
     /** All points changes (app points, bonuses, penalties, streaks, parent rewards/deductions/redeems) in a date range. */
     async transactions(from, to) {
       const s = KX.session(); if (!s) return null;
@@ -1275,6 +1281,7 @@
   }
   /** A star flies to the top bar (common/nav.js listens). */
   function earned(points) { try { window.dispatchEvent(new CustomEvent('kx:earned', { detail: { points } })); } catch (e) { /* old browser */ } }
+  let ptsMark = null, ptsSeen = false;
   let homeP = null, homeAt = 0, homeDay = '';
   function changed() {
     homeAt = 0; try { window.dispatchEvent(new Event('kx:changed')); } catch (e) { /* old browser */ } }
