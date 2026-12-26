@@ -127,7 +127,7 @@
       '🌙 爸爸讲故事: each new story heard to the end +1, all 4 questions right +4. Joshua: one new story every day with its 4 questions right, or −2. Jacob: a bonus app, never a deduction.',
       '📚 Jacob Library (Jacob): every week, Monday to Sunday, finish at least 3 chapters of one book. Not done by Sunday 23:59 → −10. First week: 28 December to 3 January.',
       '📅 The plan. Joshua: one English app a day, Monday to Friday, in turn: Daily Reading, Comprehension, Daily English Star. The day is set for him; the others cost nothing that day. Chinese reading on Wednesday, Saturday and Sunday. Jacob: SSP (15 points) or Focus Training every day, his choice; the Journal every day, 40 words, +14 points. 28 December to 3 January: Joshua’s right-brain training with 3 games he picks.',
-      '🎮 Unlocking a game needs at least 30 points. For Jacob and Joshua: when the total falls below 30, 25 new points must be earned before the next unlock (from 26 December).',
+      '🎮 Unlocking a game needs at least 50 points for Jacob and Joshua (30 for others). When their total falls below 50, 25 new points must be earned before the next unlock (from 26 December).',
       '🎁 Mum and Dad can add reward points or take points away.',
       '🚗 Daddy\'s Drive 爸爸接送 (Jacob): each one-way trip costs 30 points.',
       '💵 Spend points: 10 points = $1 · 1 point = 1 minute of screen time (from 25 December).',
@@ -504,8 +504,8 @@
     },
     game_time_get(a) { const db = demoDb(), u = db.sessions[a.p_token]; if (!u) throw new Error('not logged in');
       const sum = l => (l || []).filter(x => x.username === u || x.kid === u).reduce((t, x) => t + x.points, 0); return { secs: (db.glock || {})[u + '|beatleap'] ? 0 : (db.game || {})[u] || 0, total: sum(db.results) + sum(db.ledger), need: demo.gneed(db, u) }; },
-    /** Points still to earn before the next unlock: after falling below 30, 25 new points and 30 or more in all. Same rule as _unlock_need on the server. */
-    gneed(db, u) { let tot = 0, got = 0, shut = true; [...(db.results || []).filter(x => x.kid === u || x.username === u), ...(db.ledger || []).filter(x => x.username === u)].filter(x => x.points).sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)).forEach(x => { tot += x.points; if (shut) { if (x.points > 0) got += x.points; if (got >= 25 && tot >= 30) shut = false; } else if (tot < 30) { shut = true; got = 0; } }); return !['jacobgao', 'joshuagao'].includes(u) ? Math.max(0, 30 - tot) : shut ? Math.max(25 - got, 30 - tot, 0) : 0; },
+    /** Points still to earn before the next unlock: 50 or more in all for the two boys (30 for others), and 25 new points after falling below 50. Same rule as _unlock_need on the server. */
+    gneed(db, u) { const mn = ['jacobgao', 'joshuagao'].includes(u) ? 50 : 30; let tot = 0, got = 0, shut = true; [...(db.results || []).filter(x => x.kid === u || x.username === u), ...(db.ledger || []).filter(x => x.username === u)].filter(x => x.points).sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)).forEach(x => { tot += x.points; if (shut) { if (x.points > 0) got += x.points; if (got >= 25 && tot >= mn) shut = false; } else if (tot < mn && x.points < 0) { shut = true; got = 0; } }); return mn === 30 ? Math.max(0, 30 - tot) : Math.max(shut ? 25 - got : 0, mn - tot, 0); },
     game_time_buy(a) { const o = demo.game_time_get(a), db = demoDb(), u = db.sessions[a.p_token]; if (o.need > 0) throw new Error('need 30 points'); if (o.total < a.p_minutes) throw new Error('not enough points');
       db.ledger.push({ id: uid(), username: u, day: dayKey(), kind: 'redeem', category: 'gametime', points: -a.p_minutes, note: '', detail: { app: 'beatleap', amount: a.p_minutes }, created_at: new Date().toISOString() });
       db.game = db.game || {}; db.game[u] = (db.game[u] || 0) + a.p_minutes * 60; ls.set(DEMO, db); return demo.game_time_get(a); },

@@ -33,11 +33,12 @@
   window.KXLock = {
     get locked() { return locked; }, get night() { return night; }, clock: () => Date.now(), toNight, /** for the hourly break (rest.js) */ rest: () => on,
     start(id, hooks) { app = id; on = hooks; beat(); setInterval(() => { if (!document.hidden) beat(); }, 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); }); },
-    /** Below 30 points no game can be unlocked. For the two boys: after that, 25 new points must be earned first, even when 30 is reached sooner.
+    /** The fewest points a game can be unlocked with: 50 for the two boys, 30 for everybody else. When the boys go below 50, 25 new points must be earned too.
         The server decides and sends `need`, the points still to earn (0 = can unlock). */
-    short: (points, need) => need == null ? Math.max(0, 30 - points) : need,
-    need: (points, left) => left <= 25 && mine() ? `Your points went below 30. Now you need 25 new points before the next unlock. Still to earn: ${left}. Do a learning app!` : `You need at least 30 points to unlock a game. Do a learning app and earn ${left} more!`,
-    after: rest => rest < 30 ? ` Then you need to earn ${mine() ? Math.max(25, 30 - rest) : 30 - rest} points before you can unlock again.` : '',
+    short: (points, need) => need == null ? Math.max(0, KXLock.min() - points) : need,
+    min: () => mine() ? 50 : 30,
+    need: (points, left) => mine() && left > 50 - points ? `Your points went below 50. Now you need 25 new points before the next unlock. Still to earn: ${left}. Do a learning app!` : `You need at least ${KXLock.min()} points to unlock a game. Do a learning app and earn ${left} more!`,
+    after: rest => rest < KXLock.min() ? ` Then you need to earn ${mine() ? Math.max(25, 50 - rest) : 30 - rest} points before you can unlock again.` : '',
     async earn() { try { await on.stop(); } catch (e) { /* saved on this computer */ } home(); },
     /** A purchase was refused because of the lock: ask at once. */
     check: beat,

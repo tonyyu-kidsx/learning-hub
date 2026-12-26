@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261226.122509",
-    "released": "2026-12-26T12:25:09+08:00",
-    "notes": "The parent page shows one line for each computer: Doing, or Break while the hourly break covers it."
+    "version": "20261226.122732",
+    "released": "2026-12-26T12:27:32+08:00",
+    "notes": "Jacob and Joshua need at least 50 points to unlock any game."
   }
 }
