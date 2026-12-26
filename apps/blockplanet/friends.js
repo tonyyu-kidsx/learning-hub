@@ -39,7 +39,7 @@
       friends: ['Is there somebody who may be lonely in your class? What could you do for that person?', ['Yes, I know somebody.', 'I could say hello.', 'I am not sure.']],
       parents: ['What is one thing that your parents did for you, that you only noticed later?', ['They drive me to training.', 'They work very hard.', 'I have to think.']] } };
   const FALL = ['Thank you for telling me. What was the most important part of it for you?', 'I hear you. That makes sense to me.', 'I am glad that you said it out loud. Tell Mum or Dad one sentence about it today, okay?'];
-  F.topics = TOPIC; F.on = () => {}; if (!J.JAC) return; let A = {}, wait = 240; const KEY = KX.key('bp-heart'), today = () => new Date(J.clock() + 288e5).toISOString().slice(0, 10);
+  F.topics = TOPIC; F.on = () => {}; F.hold = () => {}; if (!J.JAC) return; let A = {}, wait = 240; const KEY = KX.key('bp-heart'), today = () => new Date(J.clock() + 288e5).toISOString().slice(0, 10);
   F.on = a => { A = a; }; const st = () => { const s = KX.ls.get(KEY, {}) || {}; if (s.day !== today()) { s.day = today(); s.called = 0; s.deaf = 0; } s.last = s.last || {}; return s; }, keep = s => KX.ls.set(KEY, s);
   const over = () => { A.hush(); A.resume(); wait = Math.max(wait, 420); }, start = () => { A.stop(); J.Pal.hush(); };
   /** One talk, up to four answers. topic '' = he brings his own subject. */
@@ -52,10 +52,12 @@
   F.open = who => { start(); if (!who) return menu('Your friends', 'Who would you like to talk to?', Object.keys(NAME).map(k => [NAME[k], Object.keys(SAY[k]).map(t => TOPIC[t]).join(', '), () => F.open(k)])); menu(NAME[who], 'What would you like to talk about?', [...Object.keys(SAY[who]).map(t => [TOPIC[t], '', () => F.talk(who, t)]), ['Something else', '', () => F.talk(who, '')]], () => F.open()); };
   /** The friend and the subject that he has not had for the longest time; never the subject of the last talk again. */
   F.next = () => { const s = st(), l = Object.keys(SAY).flatMap(k => Object.keys(SAY[k]).map(t => [k, t, (s.last[k + t] || 0) + R()])), old = t => Math.max(...l.filter(q => q[1] === t).map(q => q[2])); return l.filter(q => q[1] !== s.lastTopic).sort((a, b) => old(a[1]) - old(b[1]) || a[2] - b[2] || R() - .5)[0]; };
-  /** Now and then somebody sends a word: the first after four minutes, later about every nine; at most six a day, fewer when he does not answer. */
+  /** For a meeting on the road (meet.js): her subject that he has not had for the longest time. */
+  F.pick = who => { const s = st(), t = Object.keys(SAY[who]).filter(t => t !== s.lastTopic).sort((a, b) => (s.last[who + a] || 0) - (s.last[who + b] || 0))[0]; s.last[who + t] = Date.now(); s.lastTopic = t; keep(s); return [t, SAY[who][t]]; }; F.hold = () => { wait = Math.max(wait, 420); };
+  /** Now and then somebody sends a word: the first after four minutes, later about every nine; at most three a day, fewer when he does not answer. */
   F.tick = (G, dt) => {
-    wait -= dt; if (wait > 0) return; const s = st(); if (s.called >= 6 || s.deaf >= 3) { wait = 600; return; }
-    if (G.state !== 'play' || G.bag || G.foe || G.train || G.lap || G.toy || G.view || J.Pal.open || J.Cards.on() || J.Saff.active() || J.Mates.riding() || J.Lab.busy()) { wait = 8; return; }
+    wait -= dt; if (wait > 0) return; const s = st(); if (s.called >= 3 || s.deaf >= 3) { wait = 600; return; }
+    if (G.state !== 'play' || G.bag || G.foe || G.train || G.lap || G.toy || G.view || J.Pal.open || J.Cards.on() || J.Saff.active() || J.Mates.riding() || J.Lab.busy() || J.Road.on() || J.Bits.busy()) { wait = 8; return; }
     const [k, t] = F.next(), x = SAY[k][t][0]; s.called++; s.deaf++; s.last[k + t] = Date.now(); keep(s); wait = 540; J.Mates.bubble(k, x, 20, () => F.talk(k, t), true); if (A.read()) A.say(x, k);
   };
 })(window.JM);

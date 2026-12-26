@@ -12,10 +12,13 @@
   T.n = k => { add(D.n, k); if (k === 'put' || k === 'dig') built = Date.now(); };
   /** Somebody called him; whether he came shows in the talks. */
   T.call = who => add(D.call, who);
+  /** A little learning on the way (bits.js): t = its title, ok 1 / 0, nothing = he only saw it. */
+  T.bit = o => { (D.bits = D.bits || []).push(Object.assign({ at: now() }, o)); dirty = true; };
   const ev = o => { D.ev.push(o); if (D.ev.length > 220) D.ev.splice(0, D.ev.length - 220); dirty = true; };
+  T.meet = o => ev(JSON.parse(JSON.stringify(o)));
   /* ---------- what he is doing, second by second ---------- */
   function kind(G) {
-    if (G.sky) return 'dragon'; if (G.train) return G.train.bus ? 'bus' : 'train'; if (G.spin) return 'wheel'; if (G.toy) return 'play'; if (G.foe) return 'fight'; if (J.Mates && J.Mates.riding && J.Mates.riding()) return 'ridechloe'; if (G.ride) return G.ride; if (G.fish) return 'fish';
+    if (G.sky) return 'dragon'; if (G.train) return G.train.bus ? 'bus' : 'train'; if (G.spin) return 'wheel'; if (G.toy) return 'play'; if (G.foe) return 'fight'; if (J.Mates && J.Mates.riding && J.Mates.riding()) return 'ridechloe'; if (J.Road.on()) return 'roadtalk'; if (G.ride) return G.ride; if (G.fish) return 'fish';
     if (G.bag) return 'bag'; if (Date.now() - built < 15000) return 'build'; if (J.Saff && J.Saff.active && J.Saff.active() && G.ents.some(e => e.kind === 'saff' && !e.gone)) return 'saff'; return Math.hypot(G.p.vx, G.p.vz) > .6 ? 'walk' : 'stand';
   }
   function flush() { const l = Object.entries(win).sort((a, b) => b[1] - a[1])[0]; if (l) { const z = D.tl[D.tl.length - 1], t = now(); if (z && z[1] === l[0] && t - z[0] - z[2] < 75) z[2] = t - z[0]; else D.tl.push([t - wn, l[0], wn]); if (D.tl.length > 300) D.tl.shift(); } win = {}; wn = 0; }
@@ -26,7 +29,7 @@
   }
   setInterval(second, 1000);
   /* ---------- talks, questions and choices: read from the panels, so that new people are noted too ---------- */
-  const DO = [[/^Natalie asks/, 'Natalie'], [/^(The magnet table|The water tank|Living or not\?|The light table)$/, 'Science Centre'], [/^(Workplace|My money|Brick Corner|Furniture shop|Hawker centre)$/, ''], [/^You taught Natalie/, 'Natalie'], [/^You protected Natalie/, 'Natalie'], [/^Praying together/, 'Sapphire'], [/^Lunch with your friends/, 'Church friends'], [/^Mighty Burger|^(Rice|Drinks|Market) stall|^Bakery|^Minimart|^Bookshop/, ''], [/^Bible$/, ''], [/^Listen and find|^Match the words|^Spell/, 'words'], [/needs help$|^Thank you! –/, 'job'], [/^Your own dragon/, '']], ALIAS = { Sapph: 'Sapphire' };
+  const DO = [[/^Natalie asks/, 'Natalie'], [/^(The magnet table|The water tank|Living or not\?|The light table)$/, 'Science Centre'], [/^(Workplace|My money|Brick Corner|Furniture shop|Hawker centre|Yoshinoya|Weapon Shop)$/, ''], [/^You taught Natalie/, 'Natalie'], [/^You protected Natalie/, 'Natalie'], [/^Praying together/, 'Sapphire'], [/^Lunch with your friends/, 'Church friends'], [/^Mighty Burger|^(Rice|Drinks|Market) stall|^Bakery|^Minimart|^Bookshop/, ''], [/^Bible$/, ''], [/^Listen and find|^Match the words|^Spell/, 'words'], [/needs help$|^Thank you! –/, 'job'], [/^Your own dragon/, '']], ALIAS = { Sapph: 'Sapphire' };
   const people = () => new Set([...Object.values(J.PEOPLE || {}).map(p => p.name), 'Natalie', 'Chloe', 'Teacher Yiling', 'Goh Sheen', 'Joy', 'Anson', 'Church friend', 'Sapphire', 'Sapph']);
   let names = null; const who = p => { const h = p.querySelector('h2'), t = h ? h.textContent.trim() : ''; if (p.classList.contains('saff')) return ['Sapphire', /^Sapph/.test(t) ? '' : t]; const d = DO.find(r => r[0].test(t)); if (d) return [d[1] === 'job' ? t.replace(/ needs help$|^Thank you! – /, '') : d[1] === 'words' ? 'Word game' : d[1] || t, d[1] ? t : '']; names = names || people(); return names.has(t) ? [ALIAS[t] || t, ''] : null; };
   function close() { const c = cur; cur = null; if (!c) return; delete c.seen; delete c.miss; if (!c.a && !c.q && c.x && !c.c.length) c.skip = 1; delete c.x; if (!c.c.length) delete c.c; if (!c.t) delete c.t; ev(c); }
@@ -44,7 +47,7 @@
   T.send = async () => { if (!dirty || D.sec < 20 || !KX.gameTrail) return; dirty = false; const o = JSON.parse(JSON.stringify(D)); if (cur) { const c = Object.assign({}, cur); delete c.seen; delete c.miss; delete c.x; o.ev.push(c); } try { await KX.gameTrail(run, o); } catch (e) { dirty = true; } };
   setInterval(() => T.send(), 45000); document.addEventListener('visibilitychange', () => { if (document.hidden) T.send(); }); T.end = () => { close(); flush(); return T.send(); };
   /* ---------- before he leaves: two taps, what was best and how he feels ---------- */
-  const NICE = { build: 'Building', walk: 'Exploring', bike: 'Riding my bike', ridechloe: 'Riding with Chloe', skates: 'Skating', dragon: 'Flying my dragon', train: 'The train', bus: 'The bus', play: 'The playground', wheel: 'The big wheel', fish: 'Fishing', fight: 'Being brave', kayak: 'The kayak' },
+  const NICE = { build: 'Building', walk: 'Exploring', bike: 'Riding my bike', ridechloe: 'Riding with Chloe', skates: 'Skating', dragon: 'Flying my dragon', train: 'The train', bus: 'The bus', play: 'The playground', wheel: 'The big wheel', fish: 'Fishing', roadtalk: 'Going along with a friend', fight: 'Being brave', kayak: 'The kayak' },
     FEEL = [['happy', '😄', 'Happy'], ['calm', '🙂', 'Calm'], ['proud', '💪', 'Proud'], ['tired', '😴', 'Tired'], ['worried', '😟', 'Worried'], ['sad', '😢', 'Sad'], ['angry', '😠', 'Angry']];
   T.bye = then => {
     const K = KX.key('bp-bye'), o = KX.ls.get(K, {}) || {}, n = o.day === day() ? o.n : 0; if (D.sec < 300 || n >= 3 || Date.now() - asked < 12e5) { T.end(); return then(); } asked = Date.now(); close();

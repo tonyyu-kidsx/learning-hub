@@ -913,6 +913,7 @@
       /** Five English words = 10 minutes, no points, twice a day. Without a key: only how many are left today. */
       quiz: async (key, words, tries) => call('play_time_quiz', { p_token: KX.session().token, p_app: 'blockplanet', p_key: key || null, p_words: words || null, p_tries: tries || 0 }),
     },
+    kidLearn: () => { const s = KX.session(); return s ? call('kid_learn', { p_token: s.token }) : Promise.resolve(null); },
     quizProgress: async (app, lesson) => { const s = KX.session(); return s ? call('quiz_progress_get', { p_token: s.token, p_app: app, p_lesson: lesson }) : null; },
 
     async points() {

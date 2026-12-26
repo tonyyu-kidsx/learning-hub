@@ -5,6 +5,8 @@
   const load = () => list || (list = fetch(`${BASE}list.json?d=${Math.floor(Date.now() / 36e5)}`).then(r => r.ok ? r.json() : {}).catch(() => ({})));
   N.stop = () => { seq++; if (el) { el.onerror = null; el.pause(); } if (N.high) { N.high = false; try { speechSynthesis.cancel(); } catch (e) { /* silent */ } } };
   const high = t => { if (J.JAC) return KXVoice.speak(t, { lang: 'en-US', rate: .98 }); const S = window.speechSynthesis, V = S ? S.getVoices().filter(v => /^en/i.test(v.lang)) : [], v = ['Samantha', 'Ava', 'Allison', 'Zoe', 'Karen', 'Moira'].map(n => V.find(v => v.name.includes(n))).find(Boolean) || V[0]; if (!v) return KXVoice.speak(t, { lang: 'en-US', rate: .95 }); const u = new SpeechSynthesisUtterance(t.replace(/([a-z])\1{2,}/gi, '$1$1')); u.voice = v; u.lang = v.lang; u.pitch = 1.75; u.rate = .95; N.high = true; S.cancel(); S.speak(u); };
+  /** Only when it is recorded: a question he can also read is better silent than in a computer voice. */
+  N.only = t => load().then(l => { if (l[KXVoice.vid('en', t)]) N.say(t); });
   N.say = t => { N.stop(); KXVoice.stop(); const my = seq; load().then(l => { if (my !== seq) return; if (!Object.keys(l).length) return KXVoice.speak(t, { lang: 'en-US', rate: .95 }); const id = KXVoice.vid('en', t); if (!l[id]) return high(t); el = el || new Audio(); el.src = `${BASE}${id.slice(0, 2)}/${id}.m4a`; const bad = () => { if (my === seq) { seq++; high(t); } }; el.onerror = bad; const p = el.play(); if (p) p.catch(e => { if (e.name !== 'AbortError') bad(); }); }); };
 })(window.JM);
 /* Natalie talks while she walks beside Joshua: a kind word, or something to do together. Never while he reads, fights or is in a window. */
