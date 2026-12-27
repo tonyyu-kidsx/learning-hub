@@ -303,10 +303,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261227.212703"></script>
-<script src="../common/api.js?v=20261227.212703"></script>
-<script src="../common/tx.js?v=20261227.212703"></script>
-<script src="../common/speed.js?v=20261227.212703"></script>
+<script src="../common/config.js?v=20261227.213717"></script>
+<script src="../common/api.js?v=20261227.213717"></script>
+<script src="../common/tx.js?v=20261227.213717"></script>
+<script src="../common/speed.js?v=20261227.213717"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -830,7 +830,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const f = mk('div', 'trk-f'), wrap = mk('div'); TRF.forEach(([k, t]) => { const b = mk('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', k === trF); b.onclick = () => { trF = k; f.querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', TRF[i][0] === k)); draw(); }; f.append(b); }); box.append(f, wrap);
     function draw() {
       const was = [...wrap.querySelectorAll('details')].map(x => x.open); wrap.replaceChildren(...all.slice().reverse().map(([d, l], i) => {
-        const s = l.filter(x => trF === 'all' || x.c.includes(trF)), g = mk('details', 'trk-d'), u = mk('ol', 'tr-l'); g.open = was.length ? was[i] : !i; g.append(mk('summary', '', `${dm2(d)}${d === KX.dayKey() ? '（今天）' : ''} · ${s.length ? `${s.length} 条` : '没有记录'}`));
+        const s = l.filter(x => trF === 'all' || x.c.includes(trF)).reverse(), g = mk('details', 'trk-d'), u = mk('ol', 'tr-l'); g.open = was.length ? was[i] : !i; g.append(mk('summary', '', `${dm2(d)}${d === KX.dayKey() ? '（今天）' : ''} · ${s.length ? `${s.length} 条` : '没有记录'}`));
         s.forEach(x => { const li = mk('li'), t = mk('span', '', `${x.i} ${x.x}`); if (x.id && jac) { const b = mk('button', 'trk-b', '查看聊天内容'); b.type = 'button'; b.onclick = () => openTalk(kid.username, d, x); t.append(' ', b); } else if (x.e && x.e.c && x.e.c.length) t.append(mk('small', '', ` 他选的回答：“${x.e.c.join('”“')}”`)); li.append(mk('time', '', hmT(x.at)), t); u.append(li); }); g.append(u); return g; }));
     }
     draw(); return box;
@@ -1499,7 +1499,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261227.212703';
+  const PAGE_VER = '20261227.213717';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
