@@ -38,7 +38,7 @@
   const INDEX = window.JOSH_INDEX || [];
   const TODAY = KX.dayKey();
   const open = d => d <= TODAY;
-  const ROTA = !P1 && session.kid.username === 'joshuagao' && TODAY >= '2026-12-26', turn = d => !ROTA || d < '2026-12-26' || KX.rotaApp(d) === APP;   // his Comprehension days are set by the plan
+  const ROTA = !P1 && session.kid.username === 'joshuagao' && TODAY >= '2026-12-26', turn = d => !ROTA || d < '2026-12-26' || d === TODAY || Object.values(S.lessons[d] || {}).some(x => x && x.done);   // it takes turns with two other apps (KX.planOf): today's story, and the ones he has read
   const todayLesson = () => ROTA ? INDEX.find(x => x.date === TODAY && turn(TODAY)) || null : INDEX.find(x => x.date === TODAY) || (TODAY < START ? INDEX[0] : INDEX[INDEX.length - 1]);
 
   function loadLesson(date) {
@@ -99,7 +99,7 @@
       card.append(mid, btn(n === 0 ? 'Start ▶' : n < STEPS.length ? 'Continue ▶' : 'Done ✓ See my answers', 'big', () => openLesson(t.date)));
       tc.appendChild(card);
       if (ROTA && !t.fresh) { t.fresh = 1; KXQuiz.pack(APP, t.date, prog(t.date), save).then(L => { if (!L) return; ['title', 'category', 'blurb', 'level', 'words'].forEach(k => { if (L[k] != null) t[k] = L[k]; }); if (!$('#home').hidden) renderHome(); }).catch(() => { t.fresh = 0; }); }
-    } else if (ROTA) { const c = mk('div', 'card'), d = new Date(), who = KX.APPS.find(a => a.id === KX.rotaApp(TODAY)); let nx = ''; for (let i = 0; i < 14 && !nx; i++) { d.setDate(d.getDate() + 1); if (turn(KX.dayKey(d))) nx = KX.dayKey(d); }
+    } else if (ROTA) { const c = mk('div', 'card'), d = new Date(), who = null, nx = (KX.planOf(APP) || {}).next || (d.setDate(d.getDate() + 1), KX.dayKey(d));
       c.append(mk('h2', '', who ? `Today is the day for ${who.name}` : 'No English app today: a rest day'), mk('p', '', `Your next Comprehension story opens on ${pretty(nx, true)}.`)); tc.appendChild(c);
     } else tc.appendChild(mk('div', 'card', 'No stories found.'));
 

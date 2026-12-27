@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261227.103720';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261227.105952';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -264,6 +264,16 @@
     if (typeof KXNav.guard === 'function' && !KXNav.guard()) return;
     stopVoice(); go();
   }
+
+  /* Apps that take turns: the page of an app whose turn it is not stays closed until the one of today is finished. A page that was open stays open. */
+  (function turns() {
+    const s = KX.session(), m = location.pathname.match(/\/apps\/(jg2|focus|reading|joshcomp|engstar)\//); if (!s || !m || !KX.turnFirst) return; let box = null, iv = 0;
+    const look = () => { const p = KX.planOf(m[1]); if (!p) return; const f = KX.turnFirst(m[1]); if (!f) { clearInterval(iv); if (box) { box.remove(); box = null; } return; } if (box) return;
+      const nm = id => { const a = KX.appsFor(s.kid.username).find(x => x.id === id) || KX.appById(id); return id === 'jg2' ? 'SSP Studies' : id === 'focus' ? 'Focus Training' : a.name; }, mk = (t, x, c) => { const e = document.createElement(t); if (x) e.textContent = x; if (c) e.style.cssText = c; return e; }, up = new URL('../../', location.href).href, link = (x, h, c) => { const a = mk('a', x, 'display:flex;align-items:center;justify-content:center;min-height:54px;padding:6px 18px;border-radius:13px;text-decoration:none;font:800 18px/1.25 Inter,system-ui,sans-serif;' + c); a.href = h; return a; };
+      box = mk('div', '', 'position:fixed;inset:0;z-index:99990;display:grid;place-items:center;padding:18px;background:#16202ef2'); box.id = 'kx-turn'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Whose turn it is'); const c = mk('div', '', 'box-sizing:border-box;width:min(520px,100%);background:#fff;color:#1b2430;border-radius:20px;padding:26px 24px;display:grid;gap:12px;text-align:center;font:500 18px/1.5 Inter,system-ui,sans-serif');
+      const go = link(`Open ${nm(f)}`, up + KX.appById(f).path, 'background:#1b6e3c;color:#fff'); c.append(mk('h2', `${nm(f)} comes first`, 'margin:0;font:800 25px/1.25 Inter,system-ui,sans-serif;color:#1b2430'), mk('p', `They take turns, and now it is the turn of ${nm(f)}. ${nm(m[1])} opens as soon as ${nm(f)} is finished.`, 'margin:0 0 4px;color:#1b2430'), go, link('Home', up + 'index.html', 'background:#e9eef4;color:#1b2430')); box.append(c); document.body.append(box); go.focus(); };
+    const start = () => { look(); iv = setInterval(look, 3000); }; if (document.body) start(); else addEventListener('DOMContentLoaded', start);
+  })();
 
   let progBtn = null, lastProg = null;
   let bar, ptsBtn, ptsN, totBtn, totN, stkBtn, stkN, phone, lastPts = null, lastTot = null, lastStreak = null, flying = 0;

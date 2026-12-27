@@ -1,4 +1,4 @@
-/* Jacob's home page: Coach Jill reminds him, with her own voice, of the two most important things (SSP Studies and Focus Training) and of today's
+/* Jacob's home page: Coach Jill reminds him, with her own voice, of the most important thing today (SSP Studies or Focus Training: they take turns), prays a short prayer with him, and of today's
    chapter in Jacob Library (none finished by 23:59 = −5). Loaded by nav.js. The recordings: content-tools/voice/jill.py with coach_home_lines.json. */
 (function () {
   'use strict';
@@ -6,10 +6,18 @@
   const ROOT = new URL('../', document.querySelector('script[src*="common/jill.js"]').src).href, V = window.KX_JILL_BASE || 'https://tonyyu-kidsx.github.io/learning-hub-horrible1/jill/';
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const LIB = (ses.kid.apps || []).includes('jlibrary'), GO = { focus: 'apps/focus/index.html', jg2: ((KX.APPS || []).find(a => a.id === 'jg2') || {}).path || 'apps/jg2/index.html' };
-  const HI = [['5df3c7518193', 'Hi Jacob, this is Coach Jill. The two most important things today are SSP and Focus Training. Start with one of them now, while your mind is fresh. You have got this!'],
-    ['b9aaa3a976ef', 'Jacob, it is Coach Jill. Champions do the big things first, and your big things are SSP and Focus Training. Give me your best effort. I believe in you!'],
-    ['a830c29731e4', 'Hey Jacob, Coach Jill here. Every strong day starts with SSP or Focus Training. One good session today makes you better tomorrow. Let\'s go!']],
-    LATE = ['c4610e885c18', 'Jacob, this is Coach Jill. The day is not over, and you can still win it. SSP and Focus Training come first. Sit down, take one deep breath, and start. I am cheering for you!'],
+  const HI = {jg2: [["3fbe2d549b09", "Hi Jacob, this is Coach Jill. Now it is the turn of SSP. It is the most important thing today, so start while your mind is fresh. You have got this!"],
+      ["54e3754fc52c", "Jacob, it is Coach Jill. Champions do the big thing first, and today your big thing is SSP. Give me your best effort!"],
+      ["ea823abd22d9", "Hey Jacob, Coach Jill here. A strong day starts with SSP. One good session today makes you better tomorrow. Let's go!"]],
+    focus: [["ca50adc12fb9", "Hi Jacob, this is Coach Jill. Now it is the turn of Focus Training. It is the most important thing today, so start while your mind is fresh. You have got this!"],
+      ["fdd810a4e53c", "Jacob, it is Coach Jill. Champions do the big thing first, and today your big thing is Focus Training. Give me your best effort!"],
+      ["49e56a51db30", "Hey Jacob, Coach Jill here. A strong day starts with Focus Training. One good session today makes you better tomorrow. Let's go!"]] },
+    LATE = {jg2: ["9a5c6648786a", "Jacob, this is Coach Jill. The day is not over, and you can still win it. SSP comes first. Sit down, take one deep breath, and start. I am cheering for you!"], focus: ["0fea405fe5ed", "Jacob, this is Coach Jill. The day is not over, and you can still win it. Focus Training comes first. Sit down, take one deep breath, and start. I am cheering for you!"] },
+    /* a short prayer together before he starts: God gives the strength to finish today, and she believes in him */
+    PRAY = [["499d87d21438", "Let us pray together first. Dear God, please give us strength today, and help Jacob to finish his work. Amen. I believe in you, Jacob. We will make it today!"],
+      ["b06ea8d490f1", "Before you start, let us pray together. Lord, thank you for Jacob. Give him a clear mind and a strong heart, so that he can finish his work today. Amen. I know you can do it, Jacob!"],
+      ["08c3d7cdf13e", "Pray with me, Jacob. Father God, be with us today. Give us the strength to begin, and the strength to finish. In Jesus' name, amen. God is with you, and I believe in you!"]],
+    PRAYL = ["cf95d668988d", "Let us pray together. Dear God, Jacob may be tired now. Please give him new strength, so that he can still finish today. Amen. I believe in you, Jacob. You will make it!"],
     BOOK = [['3f11a4bcd4f0', 'And do not forget your book. Read today\'s chapter, or you lose five points tonight. Go and read it soon, it is a good one!'], ['b594da112176', 'After that, open your book. One chapter today keeps your five points safe. Go for it, Jacob!']],
     LEFT = ['124d03580c98', 'Great work, Jacob! Coach Jill is proud of you. Only one thing is left: today\'s chapter. If you do not read it today, you lose five points. Go and read it now!'],
     ALL = ['5683e313d20f', 'Jacob, this is Coach Jill. Your training is done and your chapter is read. That is how a champion works. Well done!'];
@@ -18,6 +26,8 @@
   let week = null, busy = false, au = null, tk = 0, wait = null;
 
   const trained = () => ['jg2', 'focus'].some(id => (KX.planOf(id) || {}).state === 'done' || (((KX.cachedStatus() || {}).apps || []).find(x => x.app === id) || {}).points >= KX.appNeed(id));
+  /** SSP and Focus Training take turns: the one of today (the one after it only when this one is finished). */
+  const turnNow = () => (KX.planOf('jg2') || {}).turn || ((KX.planOf('focus') || {}).state === 'due' ? 'focus' : 'jg2');
   const read = () => !LIB || !!(week && week.today);
   /** Today's chapter: this week's book first, then the one he read last, else another book every day. */
   async function book() {
@@ -47,7 +57,7 @@
     const t = mk('div', 't'), x = mk('div', 'x'), bt = (k, n, f) => { const e = mk('button'); e.type = 'button'; e.innerHTML = I[k]; e.title = n; e.setAttribute('aria-label', n); e.onclick = f; x.append(e); };
     bt('say', 'Hear Coach Jill again', () => talk(lines)); bt('no', 'Close', () => { hush(); w.remove(); });
     t.append(mk('h2', '', 'Coach Jill'), ...lines.map(l => mk('p', '', l[1])));
-    if (st[0] === 'T') { const r = mk('div', 'r'); [['jg2', 'Start SSP Studies'], ['focus', 'Start Focus Training']].forEach(([id, n]) => { const a = mk('a', '', n); a.href = ROOT + GO[id]; r.append(a); }); t.append(r); }
+    if (st[0] === 'T') { const r = mk('div', 'r'); [['jg2', 'Start SSP Studies'], ['focus', 'Start Focus Training']].filter(([id]) => id === turnNow()).forEach(([id, n]) => { const a = mk('a', '', n); a.href = ROOT + GO[id]; r.append(a); }); t.append(r); }
     w.append(CAST.jill(st === '--' ? 'cheer' : 'wave', st === '--' ? 'grin' : 'smile'), t, x);
     if (b && st[1] === 'B') { const a = mk('a', 'b'), i = mk('i'), s = mk('span'); a.href = ROOT + b.url; i.style.background = b.tone || '#1f4e79'; s.append(mk('b', '', `Today’s book: ${b.title}`), mk('span', '', b.text), mk('br'), mk('em', '', 'Not read by 23:59: −5 points')); a.append(i, s, mk('u', '', 'Read now')); w.append(a); }
     document.body.append(w);
@@ -60,8 +70,8 @@
       if (LIB) try { week = await KX.libraryWeek() || week; } catch (e) { week = week || KX.ls.get('kx-libweek', null); if (week && !(week.today && (week.chapters || []).some(c => c.day === KX.dayKey()))) week.today = 0; } tile();
       const d = mem(), st = (trained() ? '-' : 'T') + (read() ? '-' : 'B'), fresh = st !== d.st && st[0] === '-';
       if (!force && !(d.n < 4 && Date.now() - d.at > 54e5 && st !== '--') && !(fresh && (st === '-B' || d.n))) { busy = false; return; }
-      const b = st[1] === 'B' ? await book().catch(() => null) : null, day = Math.floor(Date.now() / 864e5), hi = +new Date(Date.now() + 288e5).getUTCHours() >= 18 ? LATE : HI[(day + d.n) % HI.length];
-      const lines = st === '--' ? [ALL] : st === '-B' ? [LEFT] : st[1] === 'B' ? [hi, BOOK[d.n % 2]] : [hi];
+      const b = st[1] === 'B' ? await book().catch(() => null) : null, day = Math.floor(Date.now() / 864e5), tn = turnNow(), hi = +new Date(Date.now() + 288e5).getUTCHours() >= 18 ? LATE[tn] : HI[tn][(day + d.n) % 3];
+      const lines = st === '--' ? [ALL] : st === '-B' ? [LEFT] : [hi, hi === LATE[tn] ? PRAYL : PRAY[(day + d.n) % PRAY.length], ...(st[1] === 'B' ? [BOOK[d.n % 2]] : [])];
       if (!window.CAST) { const c = mk('link'); c.rel = 'stylesheet'; c.href = ROOT + 'apps/chess/cast.css'; document.head.append(c); await src('apps/chess/cast.js'); }
       if (!document.getElementById('kx-jillc')) { const s = mk('style'); s.id = 'kx-jillc'; s.textContent = CSS; document.head.append(s); }
       KX.ls.set(K, { d: d.d, n: d.n + 1, at: Date.now(), st }); card(st, lines, b); if (!KX.quiet()) talk(lines);

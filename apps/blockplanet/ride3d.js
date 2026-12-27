@@ -124,6 +124,8 @@
   const SF = 'precision highp float;varying vec2 u;uniform vec3 f,r,w,H,O,L,Q;uniform vec2 t;uniform float s,m;float h(vec3 p){return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.55);}void main(){vec3 d=normalize(f+r*u.x*t.x+w*u.y*t.y);float y=clamp(d.y,0.,1.);vec3 c=mix(O,H,pow(y,.55));float a=max(0.,dot(d,L));c+=Q*(pow(a,900.)*1.6+pow(a,14.)*.22)*(1.-s);if(s>0.){vec3 e=d*70.,i=floor(e);float k=h(i);if(k>.985){float z=length(fract(e)-.5);c+=vec3(.9,.95,1.)*s*smoothstep(.28,.0,z)*(.6+.4*sin(m*3.+k*900.));}c+=s*vec3(.22,.08,.3)*pow(max(0.,1.-abs(dot(d,normalize(vec3(.4,.8,-.3))))*2.2),2.);}gl_FragColor=vec4(c,1.);}';
   let cache = null;
   J.Ride3D = {
+    /** Shapes and small sums, used by the slow rides too (view3d.js). */
+    kit: { Mesh, SV, SF, add, dot, cross, norm, mixN, mix3 },
     /** Prepares the track and the places while he is still at the counter. */
     ready() { if (!cache) { const T = build(); cache = { T, Z: world(T) }; } return cache; },
     start(root, o) {
