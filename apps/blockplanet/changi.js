@@ -8,7 +8,7 @@
     { id: 'cafe', name: 'Rainforest Café', a: .42, col: [.2, .55, .35] }, { id: 'toys', name: 'Little Wings Gifts', a: -.42, col: [.2, .42, .75] },
     { id: 'candy', name: 'Candy Cloud', a: PI - .42, col: [.93, .45, .62] }, { id: 'books', name: 'World Books', a: PI + .42, col: [.85, .55, .2] }
   ].map(s => ({ ...s, x: C(s.a) * 31, z: N(s.a) * 31, y: 6.4 }));
-  AT.push({ id: 'slide', name: 'Giant slide', x: 20, z: 24, y: 14.5 }, { id: 'quiz', name: 'Airport Quiz', x: -11, z: -55, y: 6.6 }, { id: 'checkin', name: 'Terminal 1 check-in', x: 5, z: -62, y: 6.6 }, { id: 'exit', name: 'Back to the city', x: 0, z: 41, y: 5.6 });
+  AT.push({ id: 'slide', name: 'Giant slide', x: 20, z: 24, y: 14.5 }, { id: 'quiz', name: 'Airport Quiz', x: -11, z: -55, y: 6.6 }, { id: 'guide', name: 'Visitors: be a tour guide', x: -7, z: -38, y: 3.9 }, { id: 'checkin', name: 'Terminal 1 check-in', x: 5, z: -62, y: 6.6 }, { id: 'exit', name: 'Back to the city', x: 0, z: 41, y: 5.6 });
   const SL = { x: 24, z: 28, h: 12, r: 3.4, n: 2.6 }, slideAt = u => { const a = .8 + u * SL.n * 2 * PI, r = u > .93 ? SL.r + (u - .93) * 40 : SL.r; return [SL.x + C(a) * r, SL.h * (1 - Math.min(1, u * 1.05)) + .35, SL.z + N(a) * r]; };
   J.Hall = { AT, slideAt, build() {
     J.Abroad.kit.reset(77); const M = Mesh(), W = local(M, 0, 0, 0), ring = (r0, r1, y, col, n = 64, skip) => { for (let i = 0; i < n; i++) { const a = i / n * 2 * PI, b = (i + 1) / n * 2 * PI; if (skip && skip((a + b) / 2)) continue; const k = i % 2 ? 1 : .955; W.quad([C(a) * r0, y, N(a) * r0], [C(b) * r0, y, N(b) * r0], [C(b) * r1, y, N(b) * r1], [C(a) * r1, y, N(a) * r1], col.map(v => v * k)); } }, wall = (r, y0, y1, col, n = 64, skip, g) => { for (let i = 0; i < n; i++) { const a = i / n * 2 * PI, b = (i + 1) / n * 2 * PI; if (skip && skip((a + b) / 2)) continue; W.quad([C(b) * r, y0, N(b) * r], [C(a) * r, y0, N(a) * r], [C(a) * r, y1, N(a) * r], [C(b) * r, y1, N(b) * r], col, g); } };
@@ -58,6 +58,7 @@
     };
     const staff = (x, z, yaw, top, skin, hair, cut) => ({ x, z, yaw, look: { top, skin, hair, cut, leg: [.18, .18, .24] } }), desk = [staff(-1, -67.6, 0, [.35, .2, .45], [.93, .74, .58], [.12, .1, .1], 'long'), staff(5, -67.6, 0, [.35, .2, .45], [.62, .44, .32], [.1, .08, .08]), staff(11, -67.6, 0, [.35, .2, .45], [.96, .8, .68], [.45, .3, .18], 'long'), staff(-13, -60, 0, [.12, .45, .55], [.88, .67, .5], [.12, .1, .1])];
     AT.slice(0, 4).forEach((s, i) => { const a = s.a + PI, x = s.x + C(a) * .45, z = s.z + N(a) * .45; desk.push(staff(x, z, Math.atan2(-s.x, -s.z), s.col, [[.9, .7, .54], [.98, .82, .7], [.7, .5, .38], [.93, .74, .58]][i], [.15, .1, .1], i % 2 ? 'long' : '')); });
+    ['v_emma', 'v_kenji', 'v_sofia'].forEach((k, i) => desk.push({ x: -8.6 + i * 1.6, z: -39.6 - (i % 2) * .7, yaw: .1 - i * .1, look: J.PEOPLE[k] }));
     return { mesh: M, can, draw, day, AT, staff: desk, things: { fall0: fall[0], fall1: fall[1], fall2: fall[2] } };
   } };
 })(window.JM);
