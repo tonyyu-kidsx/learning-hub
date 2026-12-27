@@ -156,6 +156,7 @@
     const later = W.later = (x, y, z, t) => { const k = x + ',' + y + ',' + z; if (due.has(k)) return; due.add(k); W.sched.push([now + t, x, y, z, k]); };
     W.standsOn = function (id, x, y, z, m) {
       const b = BL[id], u = W.get(x, y - 1, z); switch (id) {
+        case K.stone_plate: case K.oak_plate: case K.ember_wire: return !!SOLID[u] && !BL[u].leaves;
         case K.torch: { if (!(m & 7)) return SOLID[u] && !BL[u].leaves; const d = J.DIR[(m & 7) - 1]; return !!OPAQ[W.get(x - d[0], y, z - d[1])]; }
         case K.ladder: { const d = J.DIR[m & 3]; return !!OPAQ[W.get(x - d[0], y, z - d[1])]; }
         case K.cactus: return (u === K.sand || u === K.cactus) && !J.DIR.some(d => SOLID[W.get(x + d[0], y, z + d[1])]);
@@ -212,7 +213,7 @@
   const texId = new Uint16Array(256 * 6); BL.forEach((b, i) => b.tex.forEach((t, f) => { texId[i * 6 + f] = J.layer[t]; }));
   // the "front" picture (index 4) turned to where the block looks
   const turn = [[0, 1, 2, 3, 4, 5], [5, 4, 2, 3, 0, 1], [1, 0, 2, 3, 5, 4], [4, 5, 2, 3, 1, 0]];    // facing south, west, north, east
-  J.texOf = (id, m, f) => { const b = BL[id]; if (b.face && f !== 2 && f !== 3) return texId[id * 6 + turn[m & 3][f]]; if (id === K.oak_door) return J.layer[m & 8 ? 'door_top' : 'door_bottom']; if (id === K.bed) return f === 2 ? J.layer[m & 8 ? 'bed_head' : 'bed_top'] : f === 3 ? J.layer.oak_planks : J.layer.bed_side; if (id === K.wheat_crop) return J.layer['wheat' + (m & 7)]; return texId[id * 6 + f]; };
+  J.texOf = (id, m, f) => { const b = BL[id]; if (b.face && f !== 2 && f !== 3) return texId[id * 6 + turn[m & 3][f]]; if (id === K.ember_wire) return J.layer[m & 1 ? 'wire_on' : 'wire']; if (id === K.oak_door) return J.layer[m & 8 ? 'door_top' : 'door_bottom']; if (id === K.bed) return f === 2 ? J.layer[m & 8 ? 'bed_head' : 'bed_top'] : f === 3 ? J.layer.oak_planks : J.layer.bed_side; if (id === K.wheat_crop) return J.layer['wheat' + (m & 7)]; return texId[id * 6 + f]; };
   function vert(B, x, y, z, layer, u, v, s, l, r, g, b, fl) { const i = B.n * 16, h = i >> 1; B.u16[h] = x; B.u16[h + 1] = y; B.u16[h + 2] = z; B.u16[h + 3] = layer; const q = B.u8; q[i + 8] = u; q[i + 9] = v; q[i + 10] = s; q[i + 11] = l; q[i + 12] = r > 255 ? 255 : r; q[i + 13] = g > 255 ? 255 : g; q[i + 14] = b > 255 ? 255 : b; q[i + 15] = fl; B.n++; }
   const ao = [0, 0, 0, 0], sk = [0, 0, 0, 0], la = [0, 0, 0, 0];
   J.build = function (W, c) {
@@ -239,7 +240,7 @@
         const planes = b.shape === 'crop' ? [[.25, 0, .25, 1], [.75, 0, .75, 1], [0, .25, 1, .25], [0, .75, 1, .75]] : [[.12, .12, .88, .88], [.12, .88, .88, .12]], dy = b.shape === 'crop' ? -1 / 16 : 0;
         for (const [xa, za, xb, zb] of planes) for (const back of [0, 1]) for (const [cu, cv] of CO) { const t = back ? 1 - cu : cu; vert(solid, Math.max(0, x + (t ? xb : xa) + jx) * 256, Math.max(0, y + cv + dy) * 256, Math.max(0, z + (t ? zb : za) + jz) * 256, lay, cu * 16, (1 - cv) * 16, s, l, R, G, Bb, cv && b.shape !== 'crop' && b.key !== 'cactus' ? 2 : 4); }
       } else {
-        const gate = id === K.portal, near = b.shape === 'fence' ? (dx, dz) => { const q = pid[p + dx * PX + dz * PZ]; return q === id || OPAQ[q]; } : null, own = pli[p];
+        const gate = id === K.portal, near = b.shape === 'fence' ? (dx, dz) => { const q = pid[p + dx * PX + dz * PZ]; return q === id || OPAQ[q]; } : b.shape === 'wire' ? (dx, dz) => { const a = p + dx * PX + dz * PZ, q = pid[a]; return q === id || q === K.tnt || q === K.oak_door || BL[q].shape === 'plate' || pid[a - PY] === id && !OPAQ[q] || pid[a + PY] === id; } : null, own = pli[p];
         for (const q of J.boxes(id, m, near)) for (let f = 0; f < 6; f++) {
           const o = FO[f], U = FU[f], V = FV[f], ax = f >> 1, edge = f & 1 ? q[ax] === 0 : q[ax + 3] === 16, nb = pid[p + FNo[f]]; if (edge && OPAQ[nb] || gate && nb === id) continue; const o2 = pli[p + FNo[f]]; let s = own >> 4, l = own & 15; if (!OPAQ[nb]) { s = Math.max(s, o2 >> 4); l = Math.max(l, o2 & 15); } if (b.op === 15 || b.shape === 'stairs' || b.shape === 'slab') { const u = pli[p + PY]; s = Math.max(s, (u >> 4)); l = Math.max(l, u & 15); }
           const w = (b.light ? 1 : SH[f]) * 255, lay = J.texOf(id, m, f), P = [];
