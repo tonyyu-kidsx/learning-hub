@@ -142,7 +142,7 @@
     };
     /** Change one block: light, picture, saved list, and a nudge to everything next to it. */
     W.set = function (x, y, z, id, meta, quiet) {
-      if (y < 0 || y >= CH) return false; const c = chunk(x >> 4, z >> 4); if (!c) return false; meta = meta || 0; const j = at(x & 15, y, z & 15), old = c.id[j]; if (old === id && c.me[j] === meta) return false;
+      if (y < 0 || y >= CH) return false; const c = chunk(x >> 4, z >> 4); if (!c) return false; meta = meta || 0; const j = at(x & 15, y, z & 15), old = c.id[j]; if (old === id && c.me[j] === meta) return false; if (W.log) W.log.push([x, y, z, old, c.me[j], id, meta]);
       c.id[j] = id; c.me[j] = meta; if (y > c.top) c.top = y; const k = key(x >> 4, z >> 4); let e = W.edits.get(k); if (!e) W.edits.set(k, e = new Map()); e.set(j, id | meta << 8); if (W.onEdit) W.onEdit(x >> 4, z >> 4); soil(x, z);
       if (OP[old] !== OP[id] || LT[old] !== LT[id]) for (const sh of [4, 0]) {
         const v = c.li[j], l = v >> sh & 15; let back = []; if (l) { c.li[j] = sh ? v & 15 : v & 240; back = unspread([x, y, z, l], sh); }
@@ -157,7 +157,8 @@
     W.standsOn = function (id, x, y, z, m) {
       const b = BL[id], u = W.get(x, y - 1, z); switch (id) {
         case K.stone_plate: case K.oak_plate: case K.ember_wire: return !!SOLID[u] && !BL[u].leaves;
-        case K.torch: { if (!(m & 7)) return SOLID[u] && !BL[u].leaves; const d = J.DIR[(m & 7) - 1]; return !!OPAQ[W.get(x - d[0], y, z - d[1])]; }
+        case K.white_carpet: case K.red_carpet: case K.orange_carpet: case K.yellow_carpet: case K.green_carpet: case K.blue_carpet: case K.pink_carpet: case K.black_carpet: return !!u && !!SOLID[u]; case K.pic_sea: case K.pic_hill: case K.pic_bloom: case K.pic_space: { const d = J.DIR[m & 3]; return !!OPAQ[W.get(x - d[0], y, z - d[1])]; }
+        case K.lever: case K.button: case K.torch: { if (!(m & 7)) return SOLID[u] && !BL[u].leaves; const d = J.DIR[(m & 7) - 1]; return !!OPAQ[W.get(x - d[0], y, z - d[1])]; }
         case K.ladder: { const d = J.DIR[m & 3]; return !!OPAQ[W.get(x - d[0], y, z - d[1])]; }
         case K.cactus: return (u === K.sand || u === K.cactus) && !J.DIR.some(d => SOLID[W.get(x + d[0], y, z + d[1])]);
         case K.sugar_cane: return u === K.sugar_cane || (u === K.sand || u === K.dirt || u === K.grass) && J.DIR.some(d => W.get(x + d[0], y - 1, z + d[1]) === K.water);
@@ -240,7 +241,7 @@
         const planes = b.shape === 'crop' ? [[.25, 0, .25, 1], [.75, 0, .75, 1], [0, .25, 1, .25], [0, .75, 1, .75]] : [[.12, .12, .88, .88], [.12, .88, .88, .12]], dy = b.shape === 'crop' ? -1 / 16 : 0;
         for (const [xa, za, xb, zb] of planes) for (const back of [0, 1]) for (const [cu, cv] of CO) { const t = back ? 1 - cu : cu; vert(solid, Math.max(0, x + (t ? xb : xa) + jx) * 256, Math.max(0, y + cv + dy) * 256, Math.max(0, z + (t ? zb : za) + jz) * 256, lay, cu * 16, (1 - cv) * 16, s, l, R, G, Bb, cv && b.shape !== 'crop' && b.key !== 'cactus' ? 2 : 4); }
       } else {
-        const gate = id === K.portal, near = b.shape === 'fence' ? (dx, dz) => { const q = pid[p + dx * PX + dz * PZ]; return q === id || OPAQ[q]; } : b.shape === 'wire' ? (dx, dz) => { const a = p + dx * PX + dz * PZ, q = pid[a]; return q === id || q === K.tnt || q === K.oak_door || BL[q].shape === 'plate' || pid[a - PY] === id && !OPAQ[q] || pid[a + PY] === id; } : null, own = pli[p];
+        const gate = id === K.portal, near = b.shape === 'fence' ? (dx, dz) => { const q = pid[p + dx * PX + dz * PZ]; return q === id || OPAQ[q]; } : b.shape === 'wire' ? (dx, dz) => { const a = p + dx * PX + dz * PZ, q = pid[a]; return q === id || q === K.tnt || q === K.oak_door || q === K.lamp || q === K.lamp_on || BL[q].shape === 'plate' || BL[q].shape === 'switch' || pid[a - PY] === id && !OPAQ[q] || pid[a + PY] === id; } : null, own = pli[p];
         for (const q of J.boxes(id, m, near)) for (let f = 0; f < 6; f++) {
           const o = FO[f], U = FU[f], V = FV[f], ax = f >> 1, edge = f & 1 ? q[ax] === 0 : q[ax + 3] === 16, nb = pid[p + FNo[f]]; if (edge && OPAQ[nb] || gate && nb === id) continue; const o2 = pli[p + FNo[f]]; let s = own >> 4, l = own & 15; if (!OPAQ[nb]) { s = Math.max(s, o2 >> 4); l = Math.max(l, o2 & 15); } if (b.op === 15 || b.shape === 'stairs' || b.shape === 'slab') { const u = pli[p + PY]; s = Math.max(s, (u >> 4)); l = Math.max(l, u & 15); }
           const w = (b.light ? 1 : SH[f]) * 255, lay = J.texOf(id, m, f), P = [];
