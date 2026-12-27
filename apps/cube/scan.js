@@ -1,0 +1,42 @@
+'use strict';
+/* The coach looks at a real cube through the camera. Everything happens in this page: small colour samples are read from the picture, nothing is stored or sent.
+ * 3x3: the six sides in any order and any way up (the centres and the pieces tell how they belong together). 2x2 and leaf cube: in the order that the page shows. */
+window.CubeScan = (() => {
+  const C = CUBE, SZ = 120, ORDER = [2, 1, 5, 4, 0, 3], REF = [[222, 200, 45], [238, 120, 35], [35, 150, 80], [222, 224, 224], [185, 30, 40], [25, 75, 170]];
+  const lin = v => (v /= 255) > .04045 ? Math.pow((v + .055) / 1.055, 2.4) : v / 12.92, lab = ([r, g, b]) => { r = lin(r); g = lin(g); b = lin(b); const f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, x = f((.4124 * r + .3576 * g + .1805 * b) / .9505), y = f(.2126 * r + .7152 * g + .0722 * b), z = f((.0193 * r + .1192 * g + .9505 * b) / 1.089); return [116 * y - 16, 500 * (x - y), 200 * (y - z)]; };
+  const dist = (p, q) => Math.hypot((p[0] - q[0]) * .4, p[1] - q[1], p[2] - q[2]), RL = REF.map(lab);
+  const upOf = f => f === 0 ? [0, 0, -1] : f === 3 ? [0, 0, 1] : [0, 1, 0], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  /** The squares of a side as they look from outside: [slot number, x, y] with x and y from -1 to 1. */
+  const cells = (k, f) => { const T = C.P[k], U = upOf(f), R = cross(U, C.N[f]), h = k === 'leaf' ? 1 : T.n / 2; return T.S.map((s, i) => s.f === f && !s.ghost ? [i, C.dot(s.p, R) / h, -C.dot(s.p, U) / h] : null).filter(Boolean); };
+  /** Mean colour and unevenness of every square in one picture. */
+  function sample(ctx, k, f) { const d = ctx.getImageData(0, 0, SZ, SZ).data, r = k === '3' ? 6 : k === '2' ? 10 : 6; return cells(k, f).map(([, x, y]) => { const cx = Math.round((x + 1) / 2 * SZ), cy = Math.round((y + 1) / 2 * SZ), m = [0, 0, 0]; let n = 0, q = 0; for (let j = cy - r; j <= cy + r; j++) for (let i = cx - r; i <= cx + r; i++) { const o = (j * SZ + i) * 4; for (let c = 0; c < 3; c++) m[c] += d[o + c]; const l = d[o] + d[o + 1] + d[o + 2]; q += l * l; n++; } const s = m[0] + m[1] + m[2]; return { c: m.map(v => v / n), dev: Math.sqrt(Math.max(0, q / n - (s / n) ** 2)) / 3 }; }); }
+  const vivid = c => { const a = Math.max(...c), b = Math.min(...c); return a > 45 && ((a - b) / a > .36 || a > 120 && (a - b) / a < .3); };
+  /** Six groups of the same size: every colour is there equally often, so odd light matters much less. */
+  function name(k, faces) {
+    const P = faces.flatMap((l, a) => l.map((c, j) => ({ a, j, v: lab(c) }))), cap = P.length / 6; let seed = RL.map(v => v.slice());
+    if (k === '3') { const m = faces.map(l => lab(l[4])); let best = null; const go = (i, used, l, c) => { if (best && c >= best.c) return; if (i === 6) { best = { c, l: l.slice() }; return; } for (let q = 0; q < 6; q++) if (!used[q]) { used[q] = 1; l.push(q); go(i + 1, used, l, c + dist(m[i], RL[q])); l.pop(); used[q] = 0; } }; go(0, [], [], 0); best.l.forEach((q, i) => { seed[q] = m[i]; }); P.forEach(p => { if (p.j === 4) p.fix = best.l[p.a]; }); }
+    for (let t = 0; t < 5; t++) { const L = [], left = Array(6).fill(cap); P.forEach(p => { p.q = -1; if (p.fix != null) { p.q = p.fix; left[p.fix]--; } }); P.forEach(p => { if (p.q < 0) { const d = seed.map(s => dist(p.v, s)), lo = Math.min(...d); d.forEach((x, q) => L.push([x - lo * .5, p, q])); } }); L.sort((a, b) => a[0] - b[0]); for (const [, p, q] of L) if (p.q < 0 && left[q]) { p.q = q; left[q]--; } seed = seed.map((s, q) => { const g = P.filter(p => p.q === q); return s.map((_, i) => g.reduce((a, p) => a + p.v[i], 0) / g.length); }); }
+    return faces.map((l, a) => l.map((_, j) => P.find(p => p.a === a && p.j === j).q));
+  }
+  const spin = (l, r) => { const n = Math.sqrt(l.length); for (; r > 0; r--) { const o = []; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) o.push(l[(n - 1 - x) * n + y]); l = o; } return l; };
+  /** Named sides -> a cube. ok: {st, names}; otherwise {err, col} with the best guess for the hand correction. */
+  function build(k, sides) {
+    const T = C.P[k], at = k === '3' ? sides.map(l => l[4]) : ORDER; if (k === '3' && new Set(at).size !== 6) return { err: 'same' }; const by = []; at.forEach((f, i) => { by[f] = sides[i]; }); const ix = [0, 1, 2, 3, 4, 5].map(f => cells(k, f).map(c => c[0])), base = Array(T.S.length).fill(null); T.S.forEach((s, i) => { if (s.ghost) base[i] = s.f; });
+    const N = k === 'leaf' ? 2 : 4, V = by.map((l, f) => Array.from({ length: N }, (_, r) => { if (k !== 'leaf') return spin(l, r); if (!r) return l; const o = l.slice(), c = cells(k, f).map((_, j) => j).filter(j => !T.S[ix[f][j]].leaf); [o[c[0]], o[c[1]]] = [l[c[1]], l[c[0]]]; return o; })), put = r => { const s = base.slice(); r.forEach((q, f) => ix[f].forEach((i, j) => { s[i] = V[f][q][j]; })); return s; };
+    const good = [], PC = T.pieces.map(p => p.s), legal = new Set(PC.map(s => s.map(i => T.S[i].f).sort().join())), r = [0, 0, 0, 0, 0, 0], cnt = N ** 6; let some = 0;
+    for (let a = 0; a < cnt; a++) { let q = a, turned = 0; for (let f = 0; f < 6; f++) { r[f] = q % N; q = q / N | 0; if (r[f]) turned++; } const s = put(r); if (k !== 'leaf') { const seen = new Set(); let ok = true; for (const p of PC) { const key = p.map(i => s[i]).sort().join(); if (!legal.has(key) || seen.has(key)) { ok = false; break; } seen.add(key); } if (!ok) continue; some = 1; } good.push([turned, s]); }
+    good.sort((a, b) => a[0] - b[0]); for (const [, s] of good.slice(0, 400)) { const o = C.read(k, s); if (!o.err) return { st: o.st, names: o.names, col: s }; } return { err: some && k === '3' ? 'wrong' : 'unsure', col: good.length ? good[0][1] : put([0, 0, 0, 0, 0, 0]) };
+  }
+  /** Runs the camera in a box. on.side(n) after every side, on.done(result) at the end. */
+  function run(box, k, on) {
+    const v = document.createElement('video'), fr = document.createElement('div'), cv = document.createElement('canvas'), ctx = cv.getContext('2d', { willReadFrequently: true }); cv.width = cv.height = SZ; v.muted = true; v.playsInline = true; fr.className = 'fr k' + k; let str = null, tm = 0, off = false, old = null, calm = 0, moved = true, got = [], last = 0; const now = () => performance.now(); box.append(v, fr);
+    if (k === 'leaf') fr.innerHTML = '<svg viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-1-1A2 2 0 0 1 1 1A2 2 0 0 1-1-1z"/></svg>'; else for (let i = 0; i < C.P[k].n ** 2; i++) fr.append(document.createElement('i'));
+    const stop = () => { off = true; clearInterval(tm); if (str) str.getTracks().forEach(t => t.stop()); str = null; v.srcObject = null; };
+    const look = () => { if (v.readyState < 2 || !v.videoWidth) return null; const w = v.videoWidth, h = v.videoHeight, q = Math.min(w, h) * .7; ctx.drawImage(v, (w - q) / 2, (h - q) / 2, q, q, 0, 0, SZ, SZ); return sample(ctx, k, ORDER[got.length]); };
+    const take = s => { got.push(s.map(x => x.c)); moved = false; calm = 0; last = now(); fr.classList.add('ok'); setTimeout(() => fr.classList.remove('ok'), 300); on.side(got.length); if (got.length === 6) { stop(); setTimeout(() => on.done(build(k, name(k, got))), 60); } };
+    const tick = () => { if (off || document.hidden) return; const s = look(); if (!s) return; const d = old ? Math.max(...s.map((x, i) => old[i] ? Math.hypot(...x.c.map((c, j) => c - old[i].c[j])) : 99)) : 99, fine = s.every(x => x.dev < 20 && vivid(x.c)); old = s; if (d > 26 || !fine) { if (d > 26) moved = true; calm = 0; fr.classList.toggle('near', fine); return; } fr.classList.add('near'); const prev = got[got.length - 1], other = !prev || Math.max(...s.map((x, i) => Math.hypot(...x.c.map((c, j) => c - prev[i][j])))) > 45; const twin = k === '3' && got.some(g => dist(lab(g[4]), lab(s[4].c)) < 9); if (moved && other && !twin && now() - last > 450 && ++calm >= 3) take(s); };
+    (async () => { try { str = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false }); } catch (e) { if (!off) on.none(); return; } if (off) return stop(); v.srcObject = str; try { await v.play(); } catch (e) { /* starts by itself */ } on.open(); tm = setInterval(tick, 110); })();
+    return { stop, now() { if (off || !str) return; const s = look(); if (s) take(s); }, back() { if (got.length) { got.pop(); moved = true; on.side(got.length, 1); } }, get n() { return got.length; } };
+  }
+  return { run, build, name, cells, spin, ORDER };
+})();

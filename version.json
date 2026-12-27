@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261227.122748",
-    "released": "2026-12-27T12:27:48+08:00",
-    "notes": "Cube Coach; shorter stories for Natalie; Coach Jill's bonus message"
+    "version": "20261227.123232",
+    "released": "2026-12-27T12:32:32+08:00",
+    "notes": "Cube Coach looks at the cube through the camera and helps from there"
   }
 }

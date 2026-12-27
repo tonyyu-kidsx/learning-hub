@@ -301,10 +301,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261227.122748"></script>
-<script src="../common/api.js?v=20261227.122748"></script>
-<script src="../common/tx.js?v=20261227.122748"></script>
-<script src="../common/speed.js?v=20261227.122748"></script>
+<script src="../common/config.js?v=20261227.123232"></script>
+<script src="../common/api.js?v=20261227.123232"></script>
+<script src="../common/tx.js?v=20261227.123232"></script>
+<script src="../common/speed.js?v=20261227.123232"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -644,7 +644,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const hd = mk('div', 'fcs-h'), J = kid.username === 'jacobgao', nm = J ? '雅格' : '孔明'; hd.append(mk('h3', '', '魔方教练'), mk('span', 'note', 'Cube Coach')); box.append(hd); if (!Q.at) { box.append(mk('p', 'er-t', `${nm}还没有开始。${J ? '他会从枫叶魔方学起，手里拿着真的魔方，一步一步学到三阶。' : '他可以计时练二阶和三阶，忘了哪一步，教练会提醒。'}`)); return box; }
     const N = { leaf: ['枫叶魔方', 3], 2: ['二阶', 4], 3: ['三阶', 10] }, P = { meet: '认识魔方', moves: '转动的字母', corners: '四个角', leaves: '六片叶子', daisy: '小雏菊', cross: '白色十字', layer: '白色角块', middle: '中间层', ycross: '黄色十字', yedges: '对好棱块', place: '角块归位', twist: '转正角块' }, sec = m => m >= 6e4 ? `${Math.floor(m / 6e4)} 分 ${(m % 6e4 / 1000).toFixed(1)} 秒` : `${(m / 1000).toFixed(1)} 秒`, dm = d => `${+d.slice(8)}/${+d.slice(5, 7)}`, avg = l => l.reduce((a, b) => a + b, 0) / l.length;
     (J ? ['leaf', '2', '3'] : ['3', '2']).forEach(k => { const ln = (Q.learn || {})[k] || [], t = ((Q.T || {})[k] || []).filter(x => KX.dayKey(new Date(x[0])) <= day), b = []; if (J) b.push(ln.length ? `学会 ${ln.length}/${N[k][1]} 步${ln.length < N[k][1] ? `，最近一步是“${P[ln[ln.length - 1]]}”` : '，全部学完'}` : '还没有开始'); if (t.length) { b.push(`最快 ${sec(Math.min(...t.map(x => x[1])))}`); if (t.length >= 5) b.push(`最近 5 次平均 ${sec(avg(t.slice(-5).map(x => x[1])))}`); if (t.length >= 10) b.push(`最早 5 次平均 ${sec(avg(t.slice(0, 5).map(x => x[1])))}`); b.push(`计时 ${t.length} 次`); } else if (!J) b.push('还没有计时'); if (!J && ln.length) b.push(`在屏幕上复习过 ${ln.length} 步`); const p = mk('p', ''); p.append(mk('b', '', N[k][0] + '：'), b.join('，') + '。'); box.append(p); });
-    const d = (Q.days || {})[day] || {}, w = Object.entries(Q.days || {}).filter(([x]) => x <= day).sort().slice(-7), pt = ((Q.chk || {})[day] || []).length * 5; box.append(mk('p', 'er-t', `${day === KX.dayKey() ? '今天' : dm(day)}：计时 ${d.solves || 0} 次，独立做完 ${d.checks || 0} 步，得 ${pt} 分（每天最多 10 分，不扣分）。${w.length > 1 ? `最近练习的日子：${w.map(([x, v]) => `${dm(x)} ${(v.solves || 0) + (v.checks || 0)} 次`).join('，')}。` : ''}计时是他自己按的，app 看不到真的魔方。`)); return box; }
+    const d = (Q.days || {})[day] || {}, w = Object.entries(Q.days || {}).filter(([x]) => x <= day).sort().slice(-7), pt = ((Q.chk || {})[day] || []).length * 5; box.append(mk('p', 'er-t', `${day === KX.dayKey() ? '今天' : dm(day)}：计时 ${d.solves || 0} 次，独立做完 ${d.checks || 0} 步，得 ${pt} 分（每天最多 10 分，不扣分）。${w.length > 1 ? `最近练习的日子：${w.map(([x, v]) => `${dm(x)} ${(v.solves || 0) + (v.checks || 0)} 次`).join('，')}。` : ''}计时是他自己按的。`)); { const st = (Q.stuck || []).filter(x => x[0] <= day && Date.parse(day) - Date.parse(x[0]) < 14 * 864e5), c = {}; st.forEach(x => { const n = `${N[x[1]][0]}的${P[x[2]] || x[2]}`; c[n] = (c[n] || 0) + 1; }); const l = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 4); if (l.length) box.append(mk('p', 'er-t', `最近两周请教练看过魔方的地方：${l.map(([n, v]) => `${n} ${v} 次`).join('，')}。次数多的就是他的难点。`)); } return box; }
   function typingBlock(kid) { const R = (readD || []).find(x => x.username === kid.username), Q = R && R.typing, box = mk('section', 'fcs eread echess etype'); box.dataset.kid = kid.username; box.lang = 'zh'; if (!Q) { box.hidden = true; return box; }
     { const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '⌨️ 十指打字'), mk('span', 'note', 'Ten Fingers')); box.append(hd); } const nm = kid.username === 'jacobgao' ? '雅格' : '孔明'; if (!Q.v) { box.append(mk('p', 'er-t', `${nm}还没有开始。第一次打开会先测现在的速度，之后每一关的要求都从这个速度算起。`)); return box; }
     const H = (Q.hist || []).filter(x => x.d <= day), z = H[H.length - 1], lv = Q.lv || {}, ok = Object.keys(lv).filter(n => lv[n].ok).map(Number), last = ok.filter(n => n >= 15).length, top = mk('div', 'er-ge'), num = mk('div', 'er-now'), dm = d => `${+d.slice(8)}/${+d.slice(5, 7)}`; num.append(mk('small', '', '现在的速度'), mk('b', '', (+Q.v).toFixed(1)), mk('small', '', '每分钟英文词')); top.append(num);
@@ -1368,7 +1368,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261227.122748';
+  const PAGE_VER = '20261227.123232';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
