@@ -13,8 +13,8 @@
   const WARM = { chloe: ['Thank you for telling me. I am glad that we talked.', 'I get that. You are not the only one, believe me.'], saff: ['Thank you for telling me, Jacob. That makes sense.', 'I hear you. It is good that you said it out loud.'] };
   M.lines = () => Object.fromEntries(['chloe', 'saff'].map(k => [k, [...HI[k].bike, ...HI[k].foot, ...Object.values(COME[k]).map(q => q[0]), ...Object.values(BYE[k]), ...WARM[k], ...(J.Fly.mates ? J.Fly.mates()[k] : [])]])); M.on9 = () => {};
   let A = {}; M.set = a => { A = a; }; if (!J.JAC) return;
-  const NAME = { chloe: 'Chloe', saff: 'Sapphire' }, KEY = KX.key('bp-road'), today = () => new Date(J.clock() + 288e5).toISOString().slice(0, 10), st = () => { const s = KX.ls.get(KEY, {}) || {}; if (s.day !== today()) { s.day = today(); s.n = 0; s.deaf = 0; } s.i = s.i || 0; return s; }, keep = s => KX.ls.set(KEY, s);
-  const MAX = 4, GAP = 420, wheels = G => G.ride === 'bike' || G.ride === 'skates'; let gone = 0, wait = 150, m = null, el = null, told = 0;
+  const NAME = Object.assign({ chloe: 'Chloe', saff: 'Sapphire' }, J.Guide.NAME), KEY = KX.key('bp-road'), today = () => new Date(J.clock() + 288e5).toISOString().slice(0, 10), st = () => { const s = KX.ls.get(KEY, {}) || {}; if (s.day !== today()) { s.day = today(); s.n = 0; s.deaf = 0; } s.i = s.i || 0; return s; }, keep = s => KX.ls.set(KEY, s);
+  const MAX = 8, GAP = 420, wheels = G => G.ride === 'bike' || G.ride === 'skates'; let gone = 0, wait = 150, m = null, el = null, told = 0;
   M.on = () => !!m; M.who = () => m && !m.last ? NAME[m.who] : ''; const rec = on => { m.tr = []; m.id = J.Trail.talk(NAME[m.who], m.tr, '', on); }; M.idle = () => !m || !!m.fly && !m.last && !!m.asked && !!el && el.hidden && !m.busy;
   const say = (t, who) => { if (A.read()) A.say(t, who); };
   /* ---------- her words, with up to three answers ---------- */
@@ -31,14 +31,23 @@
   }
   const poof = () => { for (let i = 0; i < 12; i++) A.puff(m.x + (R() - .5), m.y + R() * 1.6, m.z + (R() - .5), 'white', { col: [1, .85, .4], s: .07 }); };
   M.draw = (B, G, X, Y, Z, li) => {
-    if (!m || m.y === undefined || m.fly) return; const [s, l] = li(m.x, m.y + 1, m.z), on = m.bike; J.drawMob(B, { looks: on ? Object.assign({}, J.PEOPLE[m.who], { hat: [.98, .98, 1], skirt: false, bare: null }) : J.PEOPLE[m.who], x: m.x, y: m.y + (on ? .34 : 0), z: m.z, yaw: m.yaw + Math.PI, walk: m.turn * (on ? 1.4 : 5), vx: 0, vz: 0, hurt: 0, age: G.age }, X, Y, Z, s, l, G.age);
-    if (on) J.fun.bike(B, new J.Pose().t(m.x - X, m.y - Y, m.z - Z).ry(m.yaw + Math.PI), m.turn * 2.8, s, l, m.who === 'chloe' ? [.97, .97, .98] : [.35, .6, .5]);
+    if (!m || m.y === undefined || m.fly) return; const [s, l] = li(m.x, m.y + 1, m.z), on = m.bike; J.drawMob(B, { looks: on ? Object.assign({}, J.PEOPLE[m.who], { hat: m.who === 'steven' ? [.85, .12, .12] : [.98, .98, 1], skirt: false, bare: null }) : J.PEOPLE[m.who], x: m.x, y: m.y + (on ? .34 : 0), z: m.z, yaw: m.yaw + Math.PI, walk: m.turn * (on ? 1.4 : 5), vx: 0, vz: 0, hurt: 0, age: G.age }, X, Y, Z, s, l, G.age);
+    if (on) J.fun.bike(B, new J.Pose().t(m.x - X, m.y - Y, m.z - Z).ry(m.yaw + Math.PI), m.turn * 2.8, s, l, m.who === 'chloe' ? [.97, .97, .98] : m.who === 'steven' ? [.9, .2, .18] : [.35, .6, .5]);
   };
   /* ---------- the meeting ---------- */
   function note(extra) { J.Trail.meet(Object.assign({ at: m.at, w: NAME[m.who], t: m.topic, s: Math.round(m.s), a: m.a, q: 0, r: 0, on: m.fly ? 'fly' : m.bike ? 'bike' : 'walk' }, m.c.length ? { c: m.c } : {}, m.mood ? { m: m.mood } : {}, m.gist ? { g: m.gist } : {}, m.care ? { care: 1 } : {}, m.id ? { id: m.id } : {}, extra)); }
-  function end(extra) { note(extra); poof(); m = null; if (el) el.hidden = true; wait = GAP; gone = 0; J.Friends.hold(); J.Cash.soon(300); }
-  const part = k => { const t = BYE[m.who][k]; words(t, [], null, 5); m.over = k === 'busy' ? { skip: m.a ? undefined : 1 } : { inv: m.inv, yes: 0 }; };
+  function end(extra) { note(extra); poof(); const g = m.guide; m = null; if (el) el.hidden = true; wait = g ? 260 : GAP; gone = 0; J.Friends.hold(); J.Cash.soon(300); }
+  const part = k => { const t = m.guide ? J.Guide.BUSY[m.who] : BYE[m.who][k]; words(t, [], null, 5); m.over = m.guide ? (m.stay = 0, { skip: m.a ? undefined : 1 }) : k === 'busy' ? { skip: m.a ? undefined : 1 } : { inv: m.inv, yes: 0 }; };
+  /** A teacher or Steven comes along (mentors.js, steven.js): the talk is a list of steps. */
+  M.come = (who, topic, steps, stay = 0) => { const G = A.G(), p = G.p; if (m) end({}); if (G.ents.some(e => e.kind === who && !e.gone && Math.hypot(e.x - p.x, e.z - p.z) < 60)) G.ents.forEach(e => { if (e.kind === who) e.gone = true; }); m = { who, topic, steps, stay, guide: true, at: Math.round(Date.now() / 1000), s: 0, a: 0, c: [], x: p.x, y: p.y, z: p.z, yaw: p.yaw, f: 9, r: 1.8, turn: 0, bike: wheels(G), talk: [] }; rec(m.bike ? 'bike' : 'walk'); place(G, 1); J.Trail.call(NAME[who]); J.snd.play('pop', .5); run(); };
+  const long = t => Math.max(3.6, t.length / 13 + 1);
+  function run() {
+    let q = m.steps.shift(); if (typeof q === 'function') q = q(m); if (!q) { if (m.steps.length) return run(); m.over = m.over || {}; if (m.s < m.stay) { el.hidden = true; m.t = m.stay - m.s; } else m.t = .05; return; }
+    if (!q.o) { words(q.t, [], null, long(q.t)); m.then = run; } else words(q.t, q.o, (t, i) => { m.a++; m.c.push(t.slice(0, 60)); const s = st(); s.deaf = 0; keep(s); const r = (q.f && q.f(i, m)) || q.r && q.r[i], go = q.go && q.go(i); if (go) return end({}); if (r) { words(r, [], null, long(r)); m.then = run; } else run(); }, 30);
+    if (q.x) el.append(mk('small', 'fact', q.x));
+  }
   function begin(G) {
+    { const s = st(); s.g = !s.g; if (s.g) { s.n++; keep(s); const g = J.Guide.road(); if (g && !G.ents.some(e => e.kind === g.who && !e.gone && Math.hypot(e.x - G.p.x, e.z - G.p.z) < 60)) return M.come(g.who, g.topic, g.steps); } keep(s); }
     const s = st(), away = J.Mates.away('chloe') || G.ents.some(e => e.kind === 'chloe' && !e.gone && Math.hypot(e.x - G.p.x, e.z - G.p.z) < 45), who = s.i % 2 && !away ? 'chloe' : s.i % 2 || !G.ents.some(e => e.kind === 'saff' && !e.gone) ? 'saff' : away ? '' : 'chloe'; if (!who) { wait = 60; return; }
     const KIND = ['beef', 'work', 'milo', 'treat', 'home'], inv = KIND[F(s.i / 2 + (s.i % 2) * 2) % 5]; s.i++; s.n++; keep(s); const p = G.p; m = { who, inv, at: Math.round(Date.now() / 1000), s: 0, a: 0, c: [], x: p.x, y: p.y, z: p.z, yaw: p.yaw, f: 9, r: 1.8, turn: 0, bike: wheels(G), talk: [] }; rec(m.bike ? 'bike' : 'walk'); place(G, 1);
     J.Trail.call(NAME[who]); const [topic, q] = J.Friends.pick(who); m.topic = topic; const hi = pick(HI[who][m.bike ? 'bike' : 'foot']); m.talk.push({ who, text: `${hi} ${q[0]}` }); words(hi, [], null, 4.5); J.snd.play('pop', .5); m.then = () => words(q[0], q[1], answer);

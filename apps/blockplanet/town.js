@@ -201,7 +201,7 @@
       mark('hawker', (a, b) => { fill(a, 0, b, a + 18, 0, b + 12, K.court_tile); for (const x of [0, 9, 18]) for (const z of [0, 12]) fill(a + x, 1, b + z, a + x, 5, b + z, K.white_wall); fill(a, 6, b, a + 18, 6, b + 12, K.roof_tile); fill(a + 3, 7, b + 3, a + 15, 7, b + 9, K.roof_tile); stall(a + 1, b + 4, K.red_wool, 'rice', 'Rice stall'); stall(a + 6, b + 4, K.yellow_wool, 'drinks', 'Drinks stall'); stall(a + 11, b + 4, K.green_wool, 'market', 'Market stall'); for (const x of [3, 8, 13]) for (const z of [8, 11]) table(a + x, b + z); for (const x of [4, 9, 14]) set(a + x, 5, b + 9, K.glowstone); folk('hawker', a + 10, b + 6); stamp('Hawker centre', a + 9, b + 14, 13, 1, 0); });
       place('Bukit Timah hill', 236, 168, 26, 20); place('Reservoir', 345, 141, 22, 1, Math.PI / 2); place('East Coast Park', 520, 332, 20, 1); place('Jurong', 122, 262, 26); place('Tuas', 72, 310, 24); place('Kranji', 158, 118, 20); place('Punggol', 470, 104, 22); place('Woodlands', 230, 100, 20);
       // once round the island on the road
-      const pts = []; let left = 0; for (const q of segs(LOOP)) { let t = left; while (t < q.l) { pts.push([X0 + q.a + q.u * t + .5, Z0 + q.b + q.v * t + .5]); t += 46; } left = t - q.l; } if (Math.hypot(pts[pts.length - 1][0] - pts[0][0], pts[pts.length - 1][1] - pts[0][1]) < 14) pts.pop(); T.courses.push({ id: 'round', name: 'Round Singapore', how: 'bike', laps: 1, pts, y: H + 1 }); T.km = segs(LOOP).reduce((a, q) => a + q.l, 0); folk('bikecoach', 474, 315, 1, 0, 'round'); T.coast = COAST; T.loop = LOOP; T.home = [250, 267];
+      const pts = []; let left = 0; for (const q of segs(LOOP)) { let t = left; while (t < q.l) { pts.push([X0 + q.a + q.u * t + .5, Z0 + q.b + q.v * t + .5]); t += 46; } left = t - q.l; } if (Math.hypot(pts[pts.length - 1][0] - pts[0][0], pts[pts.length - 1][1] - pts[0][1]) < 14) pts.pop(); T.courses.push({ id: 'round', name: 'Round Singapore', how: 'bike', laps: 1, pts, y: H + 1 }); T.km = segs(LOOP).reduce((a, q) => a + q.l, 0); folk('bikecoach', 474, 315, 1, 0, 'round'); if (JAC) folk('steven', 478, 315, 1, 0); T.coast = COAST; T.loop = LOOP; T.home = [250, 267];
       T.spawn = [X0 + 250.5, H + 1.05, Z0 + 267.5];
     }
     const B = {};
@@ -213,7 +213,7 @@
     };
     B.sports = () => {
       // sports school: hall, sprint track, pool
-      block(156, 8, 188, 24, 3, K.white_wall, K.rink); door(170, 174, 24); text(172, 14, 25, 'SPORTS', K.rink, 1, K.white_wall); text(172, 8, 25, 'SCHOOL', K.rink, 1, K.white_wall); fill(158, 0, 30, 186, 0, 38, K.track); for (let z = 30; z <= 38; z += 2) fill(158, 0, z, 186, 0, z, K.white_wall); pool(160, 46, 184, 56, 3); for (let z = 49; z < 56; z += 3) for (let x = 160; x <= 184; x += 2) set(x, -3, z, K.rink); fill(156, 0, 62, 188, 0, 76, K.grass); for (let x = 158; x < 188; x += 6) tree(x, 68); place('Singapore Sports School', 172, 28, 20); folk('schoolcoach', 166, 28);
+      block(156, 8, 188, 24, 3, K.white_wall, K.rink); door(170, 174, 24); text(172, 14, 25, 'SPORTS', K.rink, 1, K.white_wall); text(172, 8, 25, 'SCHOOL', K.rink, 1, K.white_wall); fill(158, 0, 30, 186, 0, 38, K.track); for (let z = 30; z <= 38; z += 2) fill(158, 0, z, 186, 0, z, K.white_wall); pool(160, 46, 184, 56, 3); for (let z = 49; z < 56; z += 3) for (let x = 160; x <= 184; x += 2) set(x, -3, z, K.rink); fill(156, 0, 62, 188, 0, 76, K.grass); for (let x = 158; x < 188; x += 6) tree(x, 68); place('Singapore Sports School', 172, 28, 20); folk('schoolcoach', 166, 28); if (JAC) { folk('mslilian', 169, 26); folk('mrcheah', 176, 27); folk('mssabrina', 180, 26); }
     };
     B.mrt = () => {
       // MRT: a line on pillars, a station, a train
@@ -276,7 +276,7 @@
     };
     const all = (...k) => k.forEach(n => B[n]());
     if (sg) { island(); return T; }
-    road(84); if (JAC) folk('bikecoach', 25, 80, 1, Math.PI); if (JAC) all('stadium', 'sports', 'mrt', 'bus', 'alexis', 'church', 'skateJ', 'sentosa'); else all('primary', 'tan', 'field', 'pool', 'skateK', 'kindle', 'park', 'homes');
+    road(84); if (JAC) { folk('bikecoach', 25, 80, 1, Math.PI); folk('steven', 29, 80, 1, Math.PI); } if (JAC) all('stadium', 'sports', 'mrt', 'bus', 'alexis', 'church', 'skateJ', 'sentosa'); else all('primary', 'tan', 'field', 'pool', 'skateK', 'kindle', 'park', 'homes');
     T.spawn = [X0 + T.home[0] + .5, H + 1.05, Z0 + T.home[1] + .5]; return T;
   };
   J.Town.H = H;

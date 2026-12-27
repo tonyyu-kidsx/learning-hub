@@ -394,3 +394,10 @@ body #cheer{border:4px solid var(--nail);box-shadow:inset 0 0 0 3px #8a6848;padd
 .fposter{line-height:0}.fposter canvas{display:block;width:100%;height:clamp(120px,30vh,260px);object-fit:cover;image-rendering:pixelated}.fmenu{grid-template-columns:repeat(4,1fr)!important}.fmenu canvas{width:100%;image-rendering:pixelated}.fcut{display:flex;justify-content:center;margin:0 0 12px}.fcut canvas{image-rendering:pixelated;border:3px solid var(--nail);max-width:100%;height:auto;width:auto;min-height:190px}.fphoto img{image-rendering:pixelated}
 @media(max-width:860px){.fmenu{grid-template-columns:1fr 1fr!important}.fcut canvas{min-height:0;width:100%}}
 @media(min-width:861px){#panel .cgrid:has(>div:nth-child(4)){grid-template-columns:repeat(4,1fr)}#panel:has(.cgrid>div:nth-child(4)){width:min(1180px,96vw);max-width:none}}
+
+/* the teachers and Steven */
+#roadq small.fact{margin-top:5px;font-weight:700;color:#2c6b3f}.g3{grid-template-columns:1fr}.g3 button{min-height:48px;font-size:17px}
+.smenu button{min-height:74px;justify-content:center;text-align:center}.smenu button span{display:block;font:500 15px/1.3 "Avenir Next",ui-rounded,system-ui,sans-serif;text-shadow:none}.smenu button.off{opacity:.62}
+.sbook{max-height:min(52vh,460px);overflow:auto;display:grid;gap:5px;margin:8px 0}.sbook h3{margin:10px 0 2px;font-weight:400;font-size:19px;color:#ffe08a}.sbook details{background:#f8f0dd;color:#2a1c12;text-shadow:none;padding:8px 12px;font:500 16px/1.4 "Avenir Next",ui-rounded,system-ui,sans-serif}.sbook details.off{background:rgba(248,240,221,.16);color:#e9dfca}.sbook summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-weight:700}.sbook details.off summary{cursor:default;font-weight:500}.sbook summary i{font-style:normal;font-weight:500;color:#2c6b3f}.sbook p{margin:6px 0 0}
+#coaster.race .us-sp{display:none}
+#coaster.race .us-say{left:14px;right:auto;bottom:auto;top:27%}
