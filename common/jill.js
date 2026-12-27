@@ -23,6 +23,9 @@
     ALL = ['5683e313d20f', 'Jacob, this is Coach Jill. Your training is done and your chapter is read. That is how a champion works. Well done!'];
   /* each time a task is finished, or today's progress has gone up by 7% or more: praise, on to the next task, and in turn the rule of Star Day and of the streak */
   const CHEER = [["dd58232803a1", "Yes, Jacob! One more task is done. Coach Jill saw that, and I am proud of you."], ["f2d22fdc4c05", "That is how it is done, Jacob! You finished it. Keep that energy going."], ["9a6f719306c9", "Great work, Jacob! Your day grows stronger with every task."]], MORE = [["d38f1d039df3", "Look at your progress, Jacob! It just jumped up. Keep going!"], ["6aca50dbfd75", "You are moving forward, Jacob. Step by step, you are winning this day."]], ON = [["dbdafacc76e6", "Now let us finish all the tasks of today. One after another. You can do it!"], ["77b095177625", "Do not stop here. Drink some water, and start the next task. Finish strong today!"]], STAR = ["903674d2fa87", "Remember Star Day: get four points or more in at least eighty percent of your apps, and you get twenty bonus points."], STARGOT = ["03d0a3f1a569", "And look, you have reached Star Day! Twenty bonus points are coming to you tonight. Fantastic!"], STREAK = ["98f6473a567e", "Remember your streak: forty points or more today keeps it going. Three days in a row give you ten bonus points, and seven days give you thirty."], STREAKGOT = ["559900234167", "You have your forty points today, so your streak is safe. Come back tomorrow, and make it longer!"], DONE = ["bad4eea4de55", "Jacob, every task of today is done! One hundred percent. You gave your best, and I am so proud of you. Enjoy the rest of your day, champion!"];
+  /* free play time from Dad: she tells him twice, in the Mac app */
+  const GIFT = [[["17fe47ac7e1f", "Jacob, this is Coach Jill, and I have good news! You get thirty minutes of free Minecraft time. It is a bonus, because you studied so well today."], ["d83ee2f1a432", "Go and have fun, Jacob. You earned it!"]],
+    [["8480fad3c6f7", "Jacob, do not forget your bonus! Thirty free minutes of Minecraft are waiting for you, and they cost no points."], ["b5f6574aa50c", "You worked really well today, so go and enjoy it!"]]];
   const src = f => new Promise((ok, no) => { const e = mk('script'); e.src = ROOT + f; e.onload = ok; e.onerror = no; document.head.append(e); });
   const K = KX.key('jill-home'), mem = () => { const d = KX.ls.get(K, null); return d && d.d === KX.dayKey() ? d : { d: KX.dayKey(), n: 0, at: 0, st: '' }; };
   let week = null, busy = false, au = null, tk = 0, wait = null;
@@ -79,9 +82,15 @@
     if (!window.CAST) { const c = mk('link'); c.rel = 'stylesheet'; c.href = ROOT + 'apps/chess/cast.css'; document.head.append(c); await src('apps/chess/cast.js'); }
     if (!document.getElementById('kx-jillc')) { const s = mk('style'); s.id = 'kx-jillc'; s.textContent = CSS; document.head.append(s); }
   }
+  let giftAt = 0;
+  async function gift() {
+    if (!window.KX_NATIVE && !/[?&]gift/.test(location.search) || KX.quiet() || Date.now() - giftAt < 24e4) return false; let l = []; try { l = await KX.bonus() || []; } catch (e) { return false; } const g = l[0]; giftAt = Date.now(); if (!g) return false;
+    const lines = GIFT[Math.min(1, g.told)]; await ready(); card('--', lines, null); const w = document.getElementById('kx-jill'), a = mk('a', '', `Play: ${g.min} free minutes`), r = mk('div', 'r'), ap = (KX.APPS || []).find(x => x.id === g.app); if (ap) { a.href = ROOT + ap.path; r.append(a); w.querySelector('.t').append(r); } talk(lines); KX.bonus(g.id).catch(() => 0); return true;
+  }
   /** At most 4 times a day, 90 minutes apart; at once when the training is done and only the chapter is left, and once when everything is done. */
   async function look(force) {
     if (busy || document.hidden || !KX.session() || document.getElementById('kx-jill')) return; busy = true;
+    if (!force && await gift()) { busy = false; return; }
     try {
       if (LIB) try { week = await KX.libraryWeek() || week; } catch (e) { week = week || KX.ls.get('kx-libweek', null); if (week && !(week.today && (week.chapters || []).some(c => c.day === KX.dayKey()))) week.today = 0; } tile();
       const d = mem(), st = (trained() ? '-' : 'T') + (read() ? '-' : 'B'), fresh = st !== d.st && st[0] === '-', c = news();

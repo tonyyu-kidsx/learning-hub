@@ -32,6 +32,8 @@
       desc: 'A lesson, puzzles and one game a day at your own level, exam games, and matches against your brother · up to 10 points, never a deduction', color: '#1f5f43', only: ['jacobgao', 'joshuagao'] },
     { id: 'typing', name: 'Ten Fingers', en: 'Touch typing · 24 levels', emoji: '⌨️', icon: 'icons/typing.svg', path: 'apps/typing/index.html',
       desc: 'Learn to type with ten fingers. Pass the last ten levels for 10 points, up to 3 rounds a day. Never a deduction', color: '#2b3942', only: ['jacobgao', 'joshuagao'] },
+    { id: 'cube', name: 'Cube Coach', en: 'Leaf cube · 2×2 · 3×3', emoji: '🧊', icon: 'icons/cube.svg', path: 'apps/cube/index.html',
+      desc: 'Learn or train with a real cube in your hand. A part solved on the screen without help: 5 points, two parts a day. Never a deduction', color: '#1c4fa8', only: ['jacobgao', 'joshuagao'] },
     { id: 'jbible', name: 'Daily Bible Studies', en: 'Pray · Story · 6 questions', emoji: '✝️', path: 'apps/jbible/index.html',
       desc: 'One Bible story a day in Primary 3–4 English: prayer, read along, then 6 questions', color: '#7b4fa3', only: ['joshuagao', 'clarisse', 'natalie'] },
     { id: 'gridteen', name: 'Gravity Grid', en: 'Falling blocks · 3 levels', emoji: '🧱', path: 'apps/blockdrop/index.html?g=teen',
@@ -262,8 +264,8 @@
     }
     const seed = { kids: [
       { username: 'esther', display_name: 'Esther', chinese_name: '', pw: null, apps: ['vcall'], settings: { role: 'host' } },
-      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'beatleap', 'blockplanet', 'kmexam', 'kmgeo', 'joshcomp', 'engstar', 'jbible', 'journal', 'vcall', 'chess', 'typing'] },
-      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'beatleap', 'jg2', 'journal', 'focus', 'jwrite', 'vcall', 'jlibrary', 'blockplanet', 'chess', 'typing'] },
+      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'beatleap', 'blockplanet', 'kmexam', 'kmgeo', 'joshcomp', 'engstar', 'jbible', 'journal', 'vcall', 'chess', 'typing', 'cube'] },
+      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'beatleap', 'jg2', 'journal', 'focus', 'jwrite', 'vcall', 'jlibrary', 'blockplanet', 'chess', 'typing', 'cube'] },
     ], sessions: {}, results: [], ledger: [], settled: {}, journal: [] };
     ls.set(DEMO, seed);
     return seed;
@@ -375,7 +377,7 @@
   /** Old timetable by date (the real turns come from the database: planOf). */
   function rotaApp(d) { if (d < '2026-12-28') return null; const e = parseDay(d); if (!(e.getDay() % 6)) return null; let n = 0; for (const x = parseDay('2026-12-28'); x < e; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) n++; return ['reading', 'joshcomp', 'engstar'][n % 3]; }
   const isOptional = (app, d = dayKey(), u) => { const p = planOf(app, d, u); return p ? !!p.optional : optionalRule(app, d, u); };
-  const optionalRule = (app, d = dayKey(), u) => app === 'vcall' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'chess' || app === 'typing' || app === 'beatleap' || app === 'blockplanet' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
+  const optionalRule = (app, d = dayKey(), u) => app === 'vcall' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'chess' || app === 'typing' || app === 'cube' || app === 'beatleap' || app === 'blockplanet' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
     || (app === 'kmexam' && d >= RULES.kmexam.from && !examDue(d)) || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
   const appNeed = (app, d = dayKey()) => app === 'jg2' && d >= SSP.from ? SSP.need : app === 'horrible' ? RULES.horrible.need : app === 'babastory' ? (d >= RULES.strict.from ? 4 : RULES.babastory.need) : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
   const strictApp = (app, d = dayKey(), u) => d >= RULES.strict.from && RULES.strict.apps.includes(app) && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.strict.kid;
@@ -543,7 +545,7 @@
       library_week() { return demo.library_db(); }, library_done(a) { return demo.library_db(a); },
       parent_reading() {
         const back = n => { const d = new Date(dayKey() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
-        return [['jacobgao', 'jcomp', 9.2, 8, [8, null, 7, 6, 0, 7, 7]], ['joshuagao', 'reading', 4.2, 6, [6, 4, null, 1, 3, 5, null]]].map(([username, app, text, total, r]) => ({ username, app, library: app === 'jcomp' ? demo.library_db() : null, typing: ls.get('kx-typing:' + username, {}), chess: (app === 'jcomp' ? [5, 5, 5.1, 5.3, 5.2, 5.4, 5.6] : [1.8, 1.8, 2, 2.1, 2.3, 2.4, 2.6]).map((g, i) => ({ day: back(12 - 2 * i), g, steps: 3, ok: 6, n: 8, game: 'won' })), chess_streak: { today: app === 'jcomp', n: app === 'jcomp' ? 4 : 2, days: [], got: [], sum: app === 'jcomp' ? 13 : 4 },
+        return [['jacobgao', 'jcomp', 9.2, 8, [8, null, 7, 6, 0, 7, 7]], ['joshuagao', 'reading', 4.2, 6, [6, 4, null, 1, 3, 5, null]]].map(([username, app, text, total, r]) => ({ username, app, library: app === 'jcomp' ? demo.library_db() : null, typing: ls.get('kx-typing:' + username, {}), cube: ls.get('kx-cube:' + username, {}), chess: (app === 'jcomp' ? [5, 5, 5.1, 5.3, 5.2, 5.4, 5.6] : [1.8, 1.8, 2, 2.1, 2.3, 2.4, 2.6]).map((g, i) => ({ day: back(12 - 2 * i), g, steps: 3, ok: 6, n: 8, game: 'won' })), chess_streak: { today: app === 'jcomp', n: app === 'jcomp' ? 4 : 2, days: [], got: [], sum: app === 'jcomp' ? 13 : 4 },
           week: r.map((right, i) => ({ day: back(6 - i), read: right != null, right, total: right == null ? null : total, tries: 2, minutes: 6.5, title: 'Sample lesson' })),
           ge: r.map((v, i) => v != null ? { day: back(6 - i), ge: +(text + Math.max(-1.5, (100 * v / total - 75) / 25)).toFixed(1), n: Math.min(3, i + 1), text, pct: Math.round(100 * v / total) } : null).filter(Boolean),
           reports: [{ day: back(0), lesson: back(0), title: 'Sample lesson', headline: '示例：主旨抓得准，推断要多练', summary: '这是演示数据。孩子读完了文章，第一次就答对了大部分题目。', strengths: ['能说出文章的主旨。'], work_on: ['推断题要回到原文找依据。'], week: '这是演示数据：7 天里读了 5 天。', tip: '请孩子用自己的话讲讲文章里最有意思的一件事。', strong_skill: 'main_idea', weak_skill: 'inference', from: text, level: +(text + .1).toFixed(1) }] }));
@@ -1187,6 +1189,8 @@
     readingPack: async (app, lesson) => { const s = KX.session(); return s && LIVE ? call('reading_pack', { p_token: s.token, p_app: app, p_lesson: lesson }) : null; },
     /** Short messages from Mum & Dad to one child: they pop up in the child's app and as a Mac notification. */
     parentNotes: (username, text, key) => pcall('parent_notes', { p_username: username || null, p_text: text || null, p_key: key || null }),
+    /** Free play time from a parent: what the child was not told twice yet. told = the id he was just told about. */
+    bonus: told => { const s = KX.session(); return s && LIVE ? call('kid_bonus', { p_token: s.token, p_told: told || null }) : Promise.resolve(KX.__bonus || []); },
     kidNotes: (seen, got) => { const s = KX.session(); return s ? call('kid_notes_all', { p_token: s.token, p_seen: seen || null, p_got: got || null }) : Promise.resolve([]); },
     /** The chess school of the two brothers: levels, invitations and moves. */
     chess: { home: (lv, pz, gm) => call('chess_home', { p_token: KX.session().token, p_lv: lv || null, p_pz: pz || null, p_gm: gm || null }), ask: (side, odds) => call('chess_ask', { p_token: KX.session().token, p_side: side, p_odds: odds || '' }), act: (id, what, n, uci) => call('chess_do', { p_token: KX.session().token, p_id: id, p_what: what, p_n: n == null ? null : n, p_uci: uci || null }) },
@@ -1260,6 +1264,7 @@
       case 'journal': return JOURNAL_PTS[u || ((KX.session() || {}).kid || {}).username] || 10;
       case 'vcall': case 'beatleap': case 'blockplanet': case 'minecraft': return 0;
       case 'chess': return 12;   // lesson 2, puzzles 2, game 2, wins up to 10 together, and 2 for the check-in; streak rewards come on top
+      case 'cube': return 10;   // 2 parts of 5; the server checks each one (_cube_points)
       case 'typing': return 30;   // 3 rounds of 10; the server checks each round (_typing_points)
       case 'jlibrary': return 2;   // one section of up to 50 minutes
       case 'focus': return RULES.from1224.cap.focus;

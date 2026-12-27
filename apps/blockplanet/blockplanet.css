@@ -386,3 +386,5 @@ body #cheer{border:4px solid var(--nail);box-shadow:inset 0 0 0 3px #8a6848;padd
 #gateFx{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:3;background:radial-gradient(circle at 50% 50%,rgba(190,110,255,.25),rgba(110,40,200,.8) 60%,rgba(50,10,110,.95));transition:opacity .15s}#gateFx.go{opacity:1!important;transition:none}
 .gatehow{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:center;text-align:left}.gatehow ol{margin:0;padding-left:22px;display:grid;gap:9px;font-size:18px;line-height:1.4}.gateart{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}.gateart i{aspect-ratio:1;border-radius:3px}.gateart .o{background:#221932;box-shadow:inset 0 0 0 2px #3f2f5e}.gateart .p{background:#8a3fe0}.gateart .c{border:2px dashed #7b7490}
 @media(max-width:600px){.gatehow{grid-template-columns:1fr;justify-items:center}.gateart{width:120px}}
+/* Natalie pleads for a story: her words bounce a little when they change */
+#panel.beg .say{animation:beg .5s ease-out}@keyframes beg{0%{transform:translateY(0)}35%{transform:translateY(-7px)}70%{transform:translateY(2px)}}
