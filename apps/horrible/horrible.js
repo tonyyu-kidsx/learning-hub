@@ -418,7 +418,7 @@
         const hint = mk('div', 'hint'); hint.hidden = true;
         hint.append(mk('span', '', `The answer is on page ${pg(q[3])} of the book. Read it again, then come back!`));
         const go = mk('button', 'cta small', `📖 Open page ${pg(q[3])}`); go.type = 'button'; go.onclick = () => openPlayer(id, n, { page: q[3] }); hint.append(go);
-        hb.onclick = () => { hint.hidden = !hint.hidden; hb.setAttribute('aria-expanded', String(!hint.hidden)); };
+        hb.onclick = () => { hint.hidden = !hint.hidden; if (!hint.hidden && window.KXTrace) KXTrace.help(); hb.setAttribute('aria-expanded', String(!hint.hidden)); };
         body.append(hb, hint);
       }
       li.appendChild(body); ol.appendChild(li);
@@ -428,7 +428,7 @@
     paintCheck();
     $('#qListen').onclick = () => openPlayer(id, n, { page: 0 });
     btn.onclick = () => {
-      const right = set.map((q, i) => pick[i] === q[2]);
+      const right = set.map((q, i) => pick[i] === q[2]); set.forEach((q, i) => { if (window.KXAttn) KXAttn.answer({ ok: right[i], first: !R.tries, words: `${q[0]} ${q[1].join(' ')}`.split(/\s+/).length, q: q[0], k: b.title }); });
       [...ol.children].forEach((li, i) => {
         li.classList.add('checked', right[i] ? 'right' : 'wrong'); li.querySelectorAll('.hintbtn,.hint').forEach(x => x.remove());
         const os = li.querySelectorAll('.opt'); os[set[i][2]].classList.add('ans'); if (!right[i]) os[pick[i]].classList.add('bad');

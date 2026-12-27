@@ -92,7 +92,7 @@
   /** One right answer among buttons (.opt, data-i): click it or press its number. */
   function pickOne(stage, api, L, right, next, reveal) {
     let over = false;
-    const judge = i => { const all = [...stage.querySelectorAll('.opt')]; if (over || !all[i]) return; over = true; offKeys(); const ok = i === right, ch = ok ? L.ok() : L.no(), fb = $('#fb', stage); all[right].classList.add('yes'); if (!ok) all[i].classList.add('no'); if (reveal) reveal(); fb.textContent = ok ? `Right${ch === 'up' ? ', level up' : ''}` : `The marked one is right${ch === 'down' ? '. A little easier next' : ''}`; fb.className = 'fb ' + (ok ? 'good' : 'bad'); ok ? good() : bad(); api.after(ok ? 900 : 2200, next); };
+    const judge = i => { const all = [...stage.querySelectorAll('.opt')]; if (over || !all[i]) return; over = true; offKeys(); const ok = i === right, ch = (window.KXAttn && KXAttn.answer({ ok, skip: true }), ok ? L.ok() : L.no()), fb = $('#fb', stage); all[right].classList.add('yes'); if (!ok) all[i].classList.add('no'); if (reveal) reveal(); fb.textContent = ok ? `Right${ch === 'up' ? ', level up' : ''}` : `The marked one is right${ch === 'down' ? '. A little easier next' : ''}`; fb.className = 'fb ' + (ok ? 'good' : 'bad'); ok ? good() : bad(); api.after(ok ? 900 : 2200, next); };
     stage.querySelectorAll('.opt').forEach(b => { b.onclick = () => judge(+b.dataset.i); }); onKeys(e => { const n = Number(e.key); if (n) judge(n - 1); });
   }
   const ALL = [

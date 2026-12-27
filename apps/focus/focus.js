@@ -252,7 +252,7 @@
     const t0 = Date.now();
     const tick = every(() => { const left = Math.max(0, GAME_SEC - (Date.now() - t0) / 1000); ti.style.width = `${left / GAME_SEC * 100}%`; tl.textContent = mmss(left); if (left <= 0) over = true; }, 200);
     const result = (ok, msg, rt) => {
-      total++; if (ok) right++; if (rt) rts.push(rt);
+      total++; if (ok) right++; if (rt) rts.push(rt); if (window.KXAttn) KXAttn.answer({ ok, skip: true });
       sc.textContent = `${right} / ${total}`;
       fb.className = 'fb ' + (ok ? 'ok' : 'bad'); fb.textContent = msg || (ok ? '✓ Correct' : '✗ Not quite');
       later(() => { fb.textContent = ''; if (over) finish(); else next(); }, ok ? 450 : 900);
@@ -518,7 +518,7 @@
       const chk = btn('Check answers ✓', 'big', () => {
         st.tries++;
         const wrongK = set.map((qi, k) => sel[k] === pool[qi].answer ? -1 : k).filter(k => k >= 0);
-        if (st.first == null) { st.first = set.length - wrongK.length; }
+        set.forEach((qi, k) => { const q = pool[qi]; if (window.KXAttn) KXAttn.answer({ ok: !wrongK.includes(k), first: st.first == null, words: `${q.q} ${q.options.join(' ')}`.split(/\s+/).length, q: q.q, k: step === 'deep' ? 'Deep dive' : 'Listen & answer' }); }); if (st.first == null) { st.first = set.length - wrongK.length; }
         const picked = Object.assign({}, sel); st.pick = {}; keep();
         cards.forEach((card, k) => { const ok = !wrongK.includes(k); card.classList.add(ok ? 'right' : 'wrong'); card.querySelectorAll('.opt').forEach(x => { x.disabled = true; });
           if (ok) card.querySelectorAll('.opt')[picked[k]].classList.add('good'); else { const q = pool[set[k]], os = card.querySelectorAll('.opt'); os[picked[k]].classList.add('badsel'); os[q.answer].classList.add('good'); card.appendChild(mk('p', 'why', `The answer is “${String(q.options[q.answer]).replace(/[.!?]$/, '')}”. ${q.explain || ''}`)); } });

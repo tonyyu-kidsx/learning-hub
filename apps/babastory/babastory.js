@@ -554,7 +554,7 @@
     if (opts.classList.contains('done')) return;
     stopQ(); opts.classList.add('done');
     const { qi, order } = Q.set[Q.i], q = ep.questions[qi];
-    const ok = oi === q.answer;
+    const ok = oi === q.answer; if (window.KXTrace) KXTrace.ans({ ok, q: $('#qCard h2').textContent, k: ep.title });
     Q.results.push(ok); paintDots(); if (!rec(ep.n).quiz) keepRound(rec(ep.n));
     optEls.forEach((el, p) => { const o = order[p]; if (o === q.answer) el.classList.add('right'); else if (p === pos) el.classList.add('wrong'); else el.classList.add('dim'); });
     const fb = mk('div', 'fb ' + (ok ? 'ok' : 'no'));

@@ -333,7 +333,7 @@
     if (!done(L.date, 'comp')) box.appendChild(mk('p', 'muted', P1 ? 'Answer 4 questions. Press “Check ✓” on each one to see at once if it is right. If one is wrong, you get 2 new questions, until every answer is right.' : 'Answer 8 questions: choose the answer for 6, and write your own answer for 2 (a few key words are enough). Press “Check ✓” on each one to see at once if it is right. When all are checked, each wrong choice question gives 2 new ones and each wrong written question gives 1 new one on your retry list.'));
     const rd = btn('📖 Look at the story again', 'ghost small', () => toggle()); box.appendChild(rd);
     const story = storyView(L, false); story.hidden = true; story.style.margin = '12px 0'; box.appendChild(story);
-    const toggle = () => { story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 Look at the story again' : 'Hide the story'; };
+    const toggle = () => { story.hidden = !story.hidden; if (window.KXTrace) KXTrace.look(!story.hidden); rd.textContent = story.hidden ? '📖 Look at the story again' : 'Hide the story'; };
     const qbox = mk('div'); qbox.style.marginTop = '12px'; box.appendChild(qbox);
     // Shared quiz (common/quiz.js): a Check button on every question, a model sentence for written answers, and a
     // retry list of 2 new choice questions per wrong one and 1 new written question per wrong one — never repeating the list just done.

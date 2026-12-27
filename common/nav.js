@@ -6,7 +6,7 @@
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
 (function () {
-  const WEB_VER = '20261227.123232';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261227.123743';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -340,7 +340,7 @@
   }
 
   function build() {
-    blockTheme(); hereWatch(); lockWatch(); readWatch(); { const u = ((KX.session() || {}).kid || {}).username, f = { jacobgao: 'jill', joshuagao: 'xihome' }[u]; if (f && onHome()) { const j = document.createElement('script'); j.src = ROOT + `common/${f}.js?v=` + WEB_VER; document.head.append(j); } } { const r = document.createElement('script'); r.src = ROOT + 'common/rest.js?v=' + WEB_VER; document.head.append(r); const q = document.createElement('script'); q.src = ROOT + 'common/bro.js?v=' + WEB_VER; document.head.append(q); if (!onHome()) { const a = document.createElement('script'); a.src = ROOT + 'common/attn.js?v=' + WEB_VER; document.head.append(a); } }
+    blockTheme(); hereWatch(); lockWatch(); readWatch(); { const u = ((KX.session() || {}).kid || {}).username, f = { jacobgao: 'jill', joshuagao: 'xihome' }[u]; if (f && onHome()) { const j = document.createElement('script'); j.src = ROOT + `common/${f}.js?v=` + WEB_VER; document.head.append(j); } } { const r = document.createElement('script'); r.src = ROOT + 'common/rest.js?v=' + WEB_VER; document.head.append(r); const q = document.createElement('script'); q.src = ROOT + 'common/bro.js?v=' + WEB_VER; document.head.append(q); if (!onHome()) { const a = document.createElement('script'); a.src = ROOT + 'common/attn.js?v=' + WEB_VER; document.head.append(a); if (!window.KXTrace && !document.querySelector('script[src*="common/trace.js"]')) { const t = document.createElement('script'); t.src = ROOT + 'common/trace.js?v=' + WEB_VER; document.head.append(t); } } }
     const st = mk('style'); st.textContent = css; document.head.appendChild(st);
     bar = mk('nav', 'kxn'); bar.setAttribute('aria-label', 'J&J Learning Space');
     document.body.prepend(bar);

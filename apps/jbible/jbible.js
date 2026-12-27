@@ -353,7 +353,7 @@
     const p = prog(L.date), was = done(L.date, 'comp');
     const intro = mk('p', 'muted', ''); box.appendChild(intro);
     const text = mk('div', 'scripture'); text.hidden = true; text.style.margin = '12px auto'; text.appendChild(mk('h2', '', L.title)); storyText(L).forEach(v => text.appendChild(v.p));
-    const rd = btn('📖 Look at the story again', 'ghost small', () => { text.hidden = !text.hidden; rd.textContent = text.hidden ? '📖 Look at the story again' : 'Hide the story'; });
+    const rd = btn('📖 Look at the story again', 'ghost small', () => { text.hidden = !text.hidden; if (window.KXTrace) KXTrace.look(!text.hidden); rd.textContent = text.hidden ? '📖 Look at the story again' : 'Hide the story'; });
     box.append(rd, text);
     const qbox = mk('div'); qbox.style.marginTop = '12px'; box.appendChild(qbox);
     const wait = mk('p', 'muted', '⏳ Getting your questions ready…'); qbox.appendChild(wait);

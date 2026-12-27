@@ -255,7 +255,7 @@
     let right = 0;
     set.forEach(q => {
       q.locked = true; q.el.querySelectorAll('.hintbtn,.hint').forEach(x => x.remove()); const bs = [...q.el.querySelectorAll('.opt')];
-      bs[q.answer].classList.add('right');
+      bs[q.answer].classList.add('right'); if (window.KXAttn) KXAttn.answer({ ok: q.pick === q.answer, first: true, words: `${q.q} ${q.options.join(' ')}`.split(/\s+/).length, q: q.q });
       if (q.pick === q.answer) right++; else { bs[q.pick].classList.add('wrong'); q.el.appendChild(mk('div', 'ex', q.explain)); }
     });
     $('#qScore').textContent = `${right} / 8 right`;

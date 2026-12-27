@@ -358,7 +358,7 @@
     text.appendChild(mk('h2', '', L.ref));
     L.verses.forEach(([v, t, head]) => { if (head) text.appendChild(mk('h3', 'vhead', head)); const pe = mk('p', 'verse'); pe.append(mk('span', 'vn', String(v)), document.createTextNode(t)); text.appendChild(pe); });
     box.appendChild(text);
-    const toggle = () => { text.hidden = !text.hidden; rd.textContent = text.hidden ? '📖 Look at the chapter again' : 'Hide the chapter'; };
+    const toggle = () => { text.hidden = !text.hidden; if (window.KXTrace) KXTrace.look(!text.hidden); rd.textContent = text.hidden ? '📖 Look at the chapter again' : 'Hide the chapter'; };
     const qbox = mk('div'); qbox.style.marginTop = '12px'; box.appendChild(qbox);
     const passage = L.verses.map(([v, t]) => `${v} ${t}`).join('\n');
     const level = 'Teenager (age 15-16) reading the Bible (World English Bible); ask about what happens and what it means in the chapter';

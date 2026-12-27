@@ -326,7 +326,7 @@ function check() {
   if (st.inputs.some(s => !s)) { setFeedback('还有空格没填哦 ✏️', 'warn'); Blocks.sound('bad'); return; }
   const w = st.w;
   st.grades = w.syls.map((s, k) => P.grade(st.inputs[k], s));
-  const ok = st.grades.every(g => g === 'correct'); if (window.KXAttn) KXAttn.answer({ ok, first: !st.fix });
+  const ok = st.grades.every(g => g === 'correct'); if (window.KXAttn) KXAttn.answer({ ok, first: !st.fix, q: w.hanzi });
   if (st.fix) { const k = st.fix.shift(); if (!ok) st.fix.push(k); }      // a word that is still wrong comes back at the end
   else { st.results.push(ok); st.answers.push(st.inputs.join(' ')); if (st.results.length >= st.words.length) { const f = wrongAt(); if (f.length) st.fixNext = f; } }
   keepRun();

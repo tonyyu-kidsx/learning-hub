@@ -130,7 +130,7 @@
     const zh = subject === 'hcl', { bt, coach, mk } = window.KXCoach; box.replaceChildren();
     const shut = () => box.replaceChildren(bt(H.n ? (zh ? '再看提示' : 'Hint (shown before)') : (zh ? '提示' : 'Hint'), 'ghost small hintbtn', go));
     function go() {
-      const C = H.c || (H.c = { r: [] }), p = mk('div', 'hintbox'), b = mk('div'); C.ok = false; box.replaceChildren(p); p.appendChild(b);
+      const C = H.c || (H.c = { r: [] }), p = mk('div', 'hintbox'), b = mk('div'); if (window.KXTrace) KXTrace.help(); C.ok = false; box.replaceChildren(p); p.appendChild(b);
       const pas = q.passage && ((window.__exPapers[q.from || (P && P.id)] || {}).passages || []).find(x => x.id === q.passage);
       coach(b, C, { zh, strict: false, okText: zh ? '懂了，自己做' : 'I understand. I will do it myself', onOk: shut, keep: () => { if (C.r.length && !H.n) { H.n = 1; used(); } keep(); },
         req: () => ({ mode: 'question', who: 'p3', lang: zh ? 'zh' : '', subject: SUBJECTS.find(s => s.id === subject).name, topic: q.section || '', year: LEVEL(subject), notes: pas ? `${pas.title || ''}\n${pas.text}` : '', question: q.q, options: q.options, correct: q.options[q.answer], avoid: [q.q] }) });
@@ -219,7 +219,7 @@
 
   /* ---------- results ---------- */
   function handIn() {
-    const Q = P.questions, right = Q.filter((q, i) => A[i] === q.answer).length;
+    const Q = P.questions, right = Q.filter((q, i) => A[i] === q.answer).length; Q.forEach((q, i) => { if (window.KXAttn) KXAttn.answer({ ok: A[i] === q.answer, first: !retake, words: `${q.q} ${q.options.join(' ')}`.split(/\s+/).length, q: q.q, k: q.section || P.subject }); });
     const score = Math.round(right / Q.length * 100), mins = Math.max(1, Math.round((Date.now() - t0) / 60000));
     const r = rec(P.id), was = r.best;
     r.tries++; r.best = Math.max(r.best, score);

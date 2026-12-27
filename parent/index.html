@@ -241,6 +241,7 @@ main{padding:14px 20px 40px;gap:12px}
 .pt .herenow{display:inline-block;margin:0 0 0 10px;padding:3px 11px;border-radius:999px;background:#fff0c2;color:#6b4700;font-size:13px;line-height:1.45;font-weight:700;vertical-align:1px}.pt .herenow.on{background:#0f7a5a;color:#fff}.pt .herenow:empty{display:none}.pt .herenow.on{background:none;padding:0}.pt .herenow .dl{display:inline-block;margin:2px 6px 2px 0;padding:3px 11px;border-radius:999px;background:#0f7a5a;color:#fff}.pt .herenow .dl.brk{background:#ffe3b8;color:#6e3a05}.prog .chips span.here.brk{background:#96500a!important;box-shadow:0 0 0 3px #ffdca6}.prog .chips .brk .hb{color:#6e3a05}.prog .chips .brk .hb::before{background:#e08a1e;animation:none}
 .pts-grid .kid{align-content:start}.kid .rules{align-self:start}.pts-grid{gap:12px;align-items:start}.pts-grid .kid,#settings .kid,#journals .kid,#exams .kid{padding:16px;gap:12px}
 @media(max-width:760px){.col .prog{display:block}.col .prog .ring{float:left;margin:0 12px 4px 0}.col .prog .chips{clear:both}.col .prog .chips span{font-size:12px;padding:3px 8px}}
+.eins h4{margin:14px 0 6px;font-size:15px}.ins-n{margin:0;padding:0;list-style:none;display:grid;gap:6px}.ins-n li{padding:8px 12px;border-radius:8px;background:#fff4dc;color:#4f3a0e;line-height:1.5}.ins-n li.g{background:#e8f5ec;color:#1d4a2c}.ins-n b{margin-right:8px}.ins-a{border-top:1px solid #dfe5e2;padding:2px 0}.ins-a summary{cursor:pointer;padding:9px 0;display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between}.ins-a summary::before{content:'▸';margin-right:-4px;color:#5a6b66}.ins-a[open] summary::before{content:'▾'}.ins-a summary b{flex:1;min-width:150px}.ins-a summary span{color:#4b5b56;font-variant-numeric:tabular-nums}.ins-a p{margin:0 0 6px 18px;line-height:1.5}.ins-a p b{display:inline-block;min-width:68px;font-weight:700}.ins-a .w{color:#8a4b0b}.ins-a .g{color:#1c6b44}
 .ans-s{margin:6px 0 10px;padding:10px 14px;border-radius:10px;background:#e8f5ec;color:#1d4a2c}.ans-s.mid{background:#fff4dc;color:#5c4310}.ans-s.hi{background:#fdeae4;color:#7a2a12}
 .ans-w{overflow-x:auto}.ans-t{border-collapse:collapse;width:100%;font-size:15px}.ans-t th,.ans-t td{padding:7px 10px;border-bottom:1px solid #e2e8f0;text-align:left;font-weight:400;white-space:nowrap}.ans-t th{color:#5b6478}.ans-l{margin:8px 0;padding-left:22px}.ans-l li{margin:7px 0}.ans-l b{display:block;font-weight:600}.ans-l span{color:#5b6478;font-size:14px}
 .turnsw{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;font-weight:700}.turnsw button{min-height:42px;padding:0 16px;border:0;border-radius:10px;background:#1f4e79;color:#fff;font:700 16px/1.2 inherit;font-family:inherit;cursor:pointer}.turnsw button:disabled{opacity:.55}
@@ -301,10 +302,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261227.123232"></script>
-<script src="../common/api.js?v=20261227.123232"></script>
-<script src="../common/tx.js?v=20261227.123232"></script>
-<script src="../common/speed.js?v=20261227.123232"></script>
+<script src="../common/config.js?v=20261227.123743"></script>
+<script src="../common/api.js?v=20261227.123743"></script>
+<script src="../common/tx.js?v=20261227.123743"></script>
+<script src="../common/speed.js?v=20261227.123743"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -846,17 +847,63 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const W7 = [6, 5, 4, 3, 2, 1, 0].map(n => { const t = new Date(day + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); }).map(d => [d, of(d)]); if (W7.filter(x => x[1].length).length > 1) box.append(mk('p', 'er-t', `最近 7 天：${W7.filter(x => x[1].length).map(([d, l]) => `${+d.slice(8)}/${+d.slice(5, 7)} ${mean(l)}%`).join(' · ')}`));
     const g = mk('details'); g.append(mk('summary', '', '这个分数怎么来的'), mk('p', 'er-t', '每个任务从 100% 开始：离开页面、很久没有动作、题目还没读完就答而且答错、乱点、后半段赶着做，会扣；回看原文或笔记，会加一点。听录音、朗读、祷告和闭眼训练时没有动作，不扣。离开超过 10 分钟算休息，不扣。'), mk('p', 'er-t', '电脑看不到他的眼睛和心思，所以只作参考：安静思考可能被看成停着，坐在屏幕前发呆不到一两分钟也看不出来。游戏、电影和通话不计。')); box.append(g); return box;
   }
+  /* ---------- every learning app of Jacob and Joshua: how it goes, what to notice (parent_insight; common/trace.js, attn.js) ---------- */
+  let insD = null, insAt = 0;
+  async function loadInsight() { if (KX.LIVE && !KX.parentLoggedIn() || !KX.parentInsight) return; insAt = Date.now(); try { insD = await KX.parentInsight() || insD; document.querySelectorAll('.eins').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (!k) return; const o = new Set([...e.querySelectorAll('details[open]')].map(d => d.dataset.a)), n = insightBlock(k); n.querySelectorAll('details').forEach(d => { d.open = o.has(d.dataset.a); }); e.replaceWith(n); }); } catch (e) { insAt = 0; } }
+  const INS_SKIP = ['blockplanet', 'beatleap', 'minecraft', 'gridteen', 'dropkid', 'vcall', 'chess', 'typing', 'cube', 'doudizhu'];   // games and the apps with a card of their own
+  const SUBJ = { nfs: 'Nutrition and Food Science', eng: 'English', math: 'Mathematics', maths: 'Mathematics', sci: 'Science', science: 'Science', hum: 'Humanities', english: 'English', chinese: '中文', hcl: '高级华文', dnt: 'Design & Technology' };
+  /** What the records of one app say. now = the seven days up to the chosen day, was = the three weeks before. */
+  function insightOf(u, a) {
+    const ago = n => { const t = new Date(day + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); }, a7 = ago(6), a28 = ago(27);
+    const R = insD.res.filter(r => r[0] === u && r[1] === a && r[2] <= day && r[2] >= a28), now = R.filter(r => r[2] >= a7), was = R.filter(r => r[2] < a7), T = insD.day.filter(x => x.u === u && x.d <= day && x.d >= a7), S = { t: 0, aw: 0, as: 0, n: 0, r: 0, q: 0, h: 0, lk: 0 };
+    T.forEach(x => { const s = x.S && x.S[a]; if (s) Object.keys(S).forEach(k => { S[k] += s[k] || 0; }); }); const it = T.flatMap(x => (x.it || []).filter(i => i.a === a && i.ok !== undefined));
+    const asks = l => l.filter(r => r[5] >= 2 && !['babastory', 'journal', 'jwrite', 'rightbrain'].includes(a) && !['report', 'games', 'write'].includes(r[7].s) && !(a === 'rbteen')), acc = l => { const q = asks(l), n = q.reduce((s, r) => s + r[5], 0); return n >= 5 ? [Math.round(100 * q.reduce((s, r) => s + Math.min(r[4], r[5]), 0) / n), n] : null; };
+    const by = {}; asks(R).forEach(r => { const k = r[7].k || r[7].n; if (!k) return; const b = by[k] = by[k] || [0, 0]; b[0] += Math.min(r[4], r[5]); b[1] += r[5]; }); const grp = Object.entries(by).filter(x => x[1][1] >= 5).map(([k, [c, n]]) => [SUBJ[k] || k, Math.round(100 * c / n), n]).sort((x, y) => x[1] - y[1]);
+    const tr = now.filter(r => r[7].tr && (r[5] || a === 'babastory')).map(r => r[7].tr), at = now.filter(r => r[7].at).map(r => r[7].at), avg = l => l.length ? l.reduce((x, y) => x + y, 0) / l.length : 0, wrong = {}; if (a === 'pinyin') R.forEach(r => (r[7].wr || []).forEach(w => { wrong[w] = (wrong[w] || 0) + 1; })); it.filter(i => !i.ok && i.r === 1 && i.q.length < 24).forEach(i => { if (a !== 'pinyin') wrong[i.q] = (wrong[i.q] || 0) + 1; });
+    const seen = new Set(R.filter(r => r[6] > 0 || r[5]).map(r => r[2])), idle = T.filter(x => x.S && x.S[a] && x.S[a].t > 240 && !R.some(r => r[2] === x.d));
+    return { R, now, was, S, it, acc: acc(now), acc0: acc(was), grp, tries: avg(tr), maxTry: Math.max(0, ...tr), foc: at.length ? Math.round(avg(at)) : 0, wrong: Object.entries(wrong).sort((x, y) => y[1] - x[1]), days: new Set(now.map(r => r[2])).size, last: [...seen].sort().pop() || '', pts: now.reduce((s, r) => s + r[6], 0), idle, late: now.filter(r => r[3] >= 1305 || r[3] < 360).length };
+  }
+  /** What to notice: [weight, good?, text]. */
+  function insightSigns(u, a, x) {
+    const l = [], n = APPN[a] || a, D = x.acc && x.acc0 ? x.acc[0] - x.acc0[0] : 0, opt = KX.isOptional(a, day, u);
+    if (x.acc && x.acc[0] < 60) l.push([4, 0, `第一次只答对 ${x.acc[0]}%，内容可能偏难，或者没看完就答`]); if (D <= -12) l.push([4, 0, `正确率从 ${x.acc0[0]}% 降到 ${x.acc[0]}%`]); if (D >= 12) l.push([2, 1, `正确率从 ${x.acc0[0]}% 升到 ${x.acc[0]}%，值得夸一夸`]);
+     if (x.tries >= 3) l.push([3, 0, `平均要做 ${x.tries.toFixed(1)} 次才通过，最多 ${x.maxTry} 次，可能在猜答案`]);
+    if (x.grp.length > 1 && x.grp[0][1] < 65) l.push([3, 0, `最弱的部分是「${x.grp[0][0]}」，只答对 ${x.grp[0][1]}%`]); if (x.foc && x.foc < 60) l.push([3, 0, `专注程度只有 ${x.foc}%`]); if (x.foc >= 90 && x.now.length >= 4) l.push([1, 1, `很专注，平均 ${x.foc}%`]);
+    const fast = x.now.filter(r => r[7].m && r[7].nm && r[7].m < r[7].nm * .5).length, ea = x.now.filter(r => r[7].ea).length; if (fast) l.push([3, 0, `有 ${fast} 次读得太快，不到正常时间的一半`]); else if (ea >= 2) l.push([2, 0, `有 ${ea} 次还没读完就想去答题`]);
+    if (a === 'kmexam') { const q = x.now.filter(r => r[7].m && r[5] >= 10 && !r[7].rt && r[7].m * 60 / r[5] < 20); if (q.length) l.push([3, 0, `「${q[q.length - 1][7].ti}」${q[q.length - 1][5]} 题只用了 ${Math.round(q[q.length - 1][7].m)} 分钟，做得很赶，提醒他检查`]); }
+    const hot = x.it.map(i => signs(i)).filter(s => s.length), heavy = hot.filter(s => s.some(y => y[0] > 1)).length; if (heavy || hot.length >= 3) l.push([heavy ? 4 : 2, 0, `有 ${hot.length} 题的做法值得问一问（${heavy ? '粘贴、复制，或打字快得不寻常' : '没读完就答对，或离开页面后答对'}）`]); else if (x.acc && x.acc[0] >= 95 && x.acc[1] >= 20 && x.tries < 1.5) l.push([1, 1, `几乎全对（${x.acc[0]}%），可以试难一点的`]);
+    if (x.S.aw >= 6) l.push([2, 0, `做题时离开页面 ${x.S.aw} 次`]); if (x.S.n >= 10 && x.S.h >= x.S.n * .5) l.push([2, 0, `一半以上的题先看提示`]); if (x.idle.length) l.push([2, 0, `有 ${x.idle.length} 天打开了却没有完成`]); if (x.late >= 3) l.push([2, 0, `有 ${x.late} 次在晚上 9:45 以后才做`]);
+    if (x.last && !opt && (Date.parse(day) - Date.parse(x.last)) / 864e5 >= 7) l.push([2, 0, `已经 ${Math.round((Date.parse(day) - Date.parse(x.last)) / 864e5)} 天没做`]); const w2 = x.wrong.filter(w => w[1] >= 2); if (w2.length) l.push([2, 0, `反复错：${w2.slice(0, 6).map(w => `${w[0]}（${w[1]} 次）`).join('、')}`]);
+    return l.map(([w, g, t]) => ({ w, g, t, a, n }));
+  }
+  function insightBlock(kid) {
+    const box = mk('section', 'fcs eread eins'), jac = kid.username === 'jacobgao'; box.dataset.kid = kid.username; box.lang = 'zh'; const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', `📊 ${jac ? '雅格' : '孔明'}每个 app 学得怎样`), mk('span', 'note', '最近 7 天')); box.append(hd);
+    if (!insD || !insD.res) { box.append(mk('p', 'note', insAt ? '正在读取…' : '还没有记录。')); return box; } const u = kid.username, L = (kid.apps || []).filter(a => !INS_SKIP.includes(a)).map(a => { const x = insightOf(u, a); return [a, x, x.R.length || x.S.t > 60 ? insightSigns(u, a, x) : []]; });
+    const all = L.flatMap(x => x[2]).sort((p, q) => q.w - p.w).filter((y, i, z) => z.slice(0, i).filter(o => o.a === y.a && o.g === y.g).length < 2), bad = all.filter(s => !s.g).slice(0, 5), good = all.filter(s => s.g).slice(0, 3), li = s => { const e = mk('li', s.g ? 'g' : ''); e.append(mk('b', '', s.n), document.createTextNode(s.t)); return e; };
+    if (bad.length) { box.append(mk('h4', '', '值得留意')); const l = mk('ul', 'ins-n'); l.append(...bad.map(li)); box.append(l); } if (good.length) { box.append(mk('h4', '', '进步和做得好的')); const l = mk('ul', 'ins-n'); l.append(...good.map(li)); box.append(l); } if (!all.length) box.append(mk('p', '', '这 7 天没有特别要留意的。'));
+    box.append(mk('h4', '', '每个 app')); L.sort((p, q) => q[1].now.length - p[1].now.length).forEach(([a, x, s]) => {
+      const d = mk('details', 'ins-a'); d.dataset.a = a; const m = mk('summary'); m.append(mk('b', '', APPN[a] || a), mk('span', '', !x.R.length ? '4 周内没有记录' : !x.now.length ? `这 7 天没做，上次 ${+x.last.slice(8) || '—'}/${+x.last.slice(5, 7) || ''}` : [`${x.days} 天`, x.acc && `答对 ${x.acc[0]}%${x.acc0 ? x.acc[0] - x.acc0[0] >= 5 ? ' ↑' : x.acc[0] - x.acc0[0] <= -5 ? ' ↓' : '' : ''}`, x.foc && `专注 ${x.foc}%`, `${x.pts > 0 ? '+' : ''}${x.pts} 分`].filter(Boolean).join(' · '))); d.append(m);
+      const P = (t, v) => { if (v) { const p = mk('p'); p.append(mk('b', '', t), document.createTextNode(v)); d.append(p); } }, mt = x.now.reduce((t, r) => t + (+r[7].m || 0), 0);
+      if (x.R.length || x.S.t > 60) {
+        P('答题', x.acc && `第一次答对 ${x.acc[0]}%（${x.acc[1]} 题）${x.acc0 ? `，之前 3 周 ${x.acc0[0]}%（${x.acc0[1]} 题）` : ''}`); P('次数', x.tries && (x.tries < 1.05 ? '都是一次通过' : `平均 ${x.tries.toFixed(1)} 次通过，最多 ${x.maxTry} 次`)); P('时间', [x.S.t > 60 ? `用了 ${mins(x.S.t)}` : mt ? `记录到 ${Math.round(mt)} 分钟` : '', x.S.n && x.S.q ? `每题约 ${Math.max(1, Math.round(x.S.q / x.S.n))} 秒` : ''].filter(Boolean).join('，'));
+        P('做法', [x.S.lk && `回看原文 ${x.S.lk} 次`, x.S.h && `看提示 ${x.S.h} 次`, x.S.aw && `离开页面 ${x.S.aw} 次，共 ${mins(x.S.as)}`, x.foc && `专注 ${x.foc}%`].filter(Boolean).join('，')); P('分类', x.grp.length > 1 && x.grp.slice(0, 5).map(g => `${g[0]} ${g[1]}%（${g[2]} 题）`).join('，')); P('常错', x.wrong.slice(0, 8).map(w => w[0] + (w[1] > 1 ? `（${w[1]} 次）` : '')).join('、'));
+        if (a === 'mathmine') { const k = {}; x.R.forEach(r => { if (r[7].k && r[7].av) (k[r[7].k] = k[r[7].k] || []).push(+r[7].av); }); P('速度', Object.entries(k).map(([n, l]) => [n, l.reduce((p, q) => p + q, 0) / l.length]).sort((p, q) => q[1] - p[1]).slice(0, 4).map(([n, v]) => `${n} 每题 ${v.toFixed(1)} 秒`).join('，')); }
+        if (['jwrite', 'kmexam'].includes(a)) P('成绩', x.R.filter(r => r[7].sc != null).slice(-5).map(r => `${r[7].ti || ''} ${r[7].sc}`).join('，')); if (['rbteen', 'rightbrain'].includes(a)) { const k = {}; x.now.forEach(r => { if (r[7].k) (k[r[7].k] = k[r[7].k] || []).push(r[7]); }); P('练习', Object.entries(k).map(([n, l]) => `${n} ${l.length} 次${l.some(o => o.lv) ? `，到第 ${Math.max(...l.map(o => o.lv || 0))} 级` : ''}`).join('；')); }
+        if (a === 'focus') P('专注分', x.R.filter(r => r[7].s === 'report' && r[7].fo).slice(-6).map(r => `${+r[2].slice(8)}/${+r[2].slice(5, 7)} ${r[7].fo}`).join('，')); const still = x.now.flatMap(r => r[7].st || []); P('还没答好', still.slice(-3).join('；')); s.forEach(y => { d.append(mk('p', y.g ? 'g' : 'w', y.t)); });
+      } box.append(d); });
+    if (!L.some(x => x[1].acc0)) box.append(mk('p', 'er-t', '之前的记录还不够，满一周后会自动比较进步还是退步。')); box.append(mk('p', 'er-t', '每题用时、提示、回看和离开页面，从 27/12 的新版开始记录；答对率和次数来自以前的成绩。这些是提醒，不是结论，最好再问问他。游戏、下棋、打字和魔方在各自的卡片里。')); return box;
+  }
   function answerBlock(kid) {
     const box = mk('section', 'fcs eread eans'); box.dataset.kid = kid.username; box.lang = 'zh'; if (kid.username !== 'jacobgao') { box.hidden = true; return box; }
-    const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '🔎 雅格每天怎么做题'), mk('span', 'note', '英文阅读题 · SSP')); box.append(hd); if (!ansD) { box.append(mk('p', 'note', ansAt ? '还没有记录。' : '正在读取…')); return box; }
+    const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '🔎 雅格每天怎么做题'), mk('span', 'note', '所有要答题的 app')); box.append(hd); if (!ansD) { box.append(mk('p', 'note', ansAt ? '还没有记录。' : '正在读取…')); return box; }
     const of = d => { const m = new Map(); ansD.filter(r => r.day === d).forEach(r => (r.it || []).forEach(x => { const o = m.get(x.id); if (!o || (x.at || 0) >= (o.at || 0)) m.set(x.id, x); })); const l = [...m.values()], q = l.filter(x => x.ok !== undefined).sort((a, b) => a.at - b.at); return { q, les: l.filter(x => x.t === 'L'), hot: q.map(x => [x, signs(x)]).filter(x => x[1].length) }; };
     const mid = l => { const a = l.map(x => x.sec).sort((x, y) => x - y); return a.length ? Math.round(a[a.length >> 1]) : 0; }, sum = (l, k) => l.reduce((a, x) => a + (x[k] || 0), 0), D = of(day), w = day === KX.dayKey() ? '今天' : '这一天', heavy = D.hot.filter(x => x[1].some(y => y[0] > 1)).length;
     if (!D.q.length) box.append(mk('p', '', `${w}还没有作答记录。`)); else {
       const strong = heavy > 0 || D.hot.length >= 3 && D.hot.length >= D.q.length * .4, st = mk('p', 'ans-s' + (strong ? ' hi' : D.hot.length ? ' mid' : '')); st.append(mk('b', '', strong ? `建议${w === '今天' ? '今天' : ''}和他聊一聊` : D.hot.length ? `有 ${D.hot.length} 题值得问一问` : '没有看到特别的迹象'), `　${w}答了 ${D.q.length} 题${D.hot.length && strong ? `，其中 ${D.hot.length} 题值得问一问` : ''}。`); box.append(st);
       const tb = mk('table', 'ans-t'), row = (h, l, r, c, a, x) => { const t = mk('tr'); [h, l, r, c, a, x].forEach((v, i) => t.append(mk(i && tb.children.length ? 'td' : 'th', '', v))); tb.append(t); }; row('', '题数', '第一次答对', '每题用时', '回看原文/笔记', '看 hint');
-      [['jcomp', '英文阅读题'], ['jg2', 'SSP']].forEach(([a, n]) => { const l = D.q.filter(x => x.a === a), f = l.filter(x => x.r === 1); if (l.length) row(n, `${l.length}`, `${f.filter(x => x.ok).length}/${f.length}`, `${mid(l)} 秒`, sum(l, 'lk') ? `${sum(l, 'lk')} 次，${sum(l, 'ls') < 60 ? sum(l, 'ls') + ' 秒' : mins(sum(l, 'ls'))}` : '没有', a === 'jg2' ? `${l.filter(x => x.h).length} 题` : '—'); }); const wrap = mk('div', 'ans-w'); wrap.append(tb); box.append(wrap);
+      [['jcomp', '英文阅读题'], ['jg2', 'SSP'], ...[...new Set(D.q.map(x => x.a))].filter(a => a !== 'jcomp' && a !== 'jg2').map(a => [a, APPN[a] || a])].forEach(([a, n]) => { const l = D.q.filter(x => x.a === a), f = l.filter(x => x.r === 1); if (l.length) row(n, `${l.length}`, `${f.filter(x => x.ok).length}/${f.length}`, `${mid(l)} 秒`, sum(l, 'lk') ? `${sum(l, 'lk')} 次，${sum(l, 'ls') < 60 ? sum(l, 'ls') + ' 秒' : mins(sum(l, 'ls'))}` : '没有', a === 'jg2' ? `${l.filter(x => x.h).length} 题` : '—'); }); const wrap = mk('div', 'ans-w'); wrap.append(tb); box.append(wrap);
       if (D.les.length) box.append(mk('p', 'er-t', `SSP 看讲解：${D.les.map(x => `${x.q} ${mins(x.sec)}`).join(' · ')}`)); box.append(mk('p', 'er-t', `答题时离开页面 ${sum(D.q, 'aw')} 次，共 ${sum(D.q, 'as')} 秒 · 粘贴答案 ${D.q.filter(x => x.ps >= 20).length} 题 · 复制页面文字 ${D.q.filter(x => x.cp >= 30).length} 题`));
-      if (D.hot.length) { const u = mk('ol', 'ans-l'); D.hot.slice().sort((a, b) => sum(b[1], 0) - sum(a[1], 0)).slice(0, 8).forEach(([x, l]) => { const li = mk('li'); li.append(mk('b', '', `${x.a === 'jg2' ? 'SSP' : '阅读'}：${x.q}${x.q.length > 108 ? '…' : ''}`), mk('span', '', l.map(y => y[1]).join('；'))); u.append(li); }); box.append(u, mk('p', 'er-t', '可以这样问：“这题你是怎么想的？给我讲讲为什么选这个。”请他不看屏幕，用自己的话说。说得清楚，就是他自己会的。')); }
+      if (D.hot.length) { const u = mk('ol', 'ans-l'); D.hot.slice().sort((a, b) => sum(b[1], 0) - sum(a[1], 0)).slice(0, 8).forEach(([x, l]) => { const li = mk('li'); li.append(mk('b', '', `${x.a === 'jg2' ? 'SSP' : x.a === 'jcomp' ? '阅读' : APPN[x.a] || x.a}：${x.q}${x.q.length > 108 ? '…' : ''}`), mk('span', '', l.map(y => y[1]).join('；'))); u.append(li); }); box.append(u, mk('p', 'er-t', '可以这样问：“这题你是怎么想的？给我讲讲为什么选这个。”请他不看屏幕，用自己的话说。说得清楚，就是他自己会的。')); }
       const g = mk('details'), all = mk('ul', 'ans-l'); g.append(mk('summary', '', `看${w}每一题`)); D.q.forEach(x => { const li = mk('li'); li.append(mk('b', '', `${x.ok ? '✓' : '✗'} ${x.q || '（题目没有记录）'}`), mk('span', '', [`${Math.round(x.sec)} 秒`, x.r > 1 && 'retry', x.lk && `回看 ${x.lk} 次`, x.h && '看了 hint', x.aw && `离开 ${x.aw} 次 ${x.as} 秒`, x.t === 'o' && `写了 ${x.n || 0} 个字符`].filter(Boolean).join(' · '))); all.append(li); }); g.append(all); box.append(g);
     }
     const W7 = [6, 5, 4, 3, 2, 1, 0].map(n => { const t = new Date(day + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); }).map(d => [d, of(d)]).filter(x => x[1].q.length); if (W7.length > 1) box.append(mk('p', 'er-t', `最近 7 天：${W7.map(([d, o]) => `${+d.slice(8)}/${+d.slice(5, 7)} 答 ${o.q.length} 题，每题 ${mid(o.q)} 秒，值得问 ${o.hot.length} 题`).join(' · ')}`));
@@ -981,7 +1028,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const A = mk('div', 'col'), B = mk('div', 'col'); c.classList.add('cols'); h.remove(); c.append(A, B);
       const pg = progressBlock(kid, rows); pg.querySelector('.pt').append(mk('span', 'dayp' + (pts < 0 ? ' neg' : ''), `${pts > 0 ? '+' : ''}${pts} points`)); A.appendChild(pg);
       const sumB = day === KX.dayKey() && summaryBlock(kid); if (sumB) B.appendChild(sumB);
-      A.appendChild(coachBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) A.appendChild(attnBlock(kid)); const er = readingBlock(kid); if (er) A.appendChild(er); if (kid.username === 'jacobgao') A.appendChild(answerBlock(kid)); A.appendChild(chessBlock(kid)); A.appendChild(cubeBlock(kid)); A.appendChild(typingBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) A.appendChild(trailBlock(kid)); B.appendChild(libraryBlock(kid));
+      A.appendChild(coachBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) { A.appendChild(attnBlock(kid)); A.appendChild(insightBlock(kid)); } const er = readingBlock(kid); if (er) A.appendChild(er); if (kid.username === 'jacobgao') A.appendChild(answerBlock(kid)); A.appendChild(chessBlock(kid)); A.appendChild(cubeBlock(kid)); A.appendChild(typingBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) A.appendChild(trailBlock(kid)); B.appendChild(libraryBlock(kid));
       const sp = speedBlock(kid); if (sp) setTimeout(() => B.appendChild(sp));
       if ((kid.apps || []).includes('focus')) A.appendChild(focusBlock(kid, rows));
 
@@ -1339,7 +1386,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (!data) {
       try { const c = JSON.parse(localStorage.getItem(OVC) || 'null'); if (c && c.from === from && c.to === to && c.data) { data = c.data; KX.setPlans(data.plans); render(); } } catch (e) { /* bad cache */ }
     }
-    loadGames(); if (Date.now() - readAt > 20000) loadReading(); if (Date.now() - trailAt > 20000) loadTrail(); if (Date.now() - ansAt > 20000) loadAnswers(); status(data ? 'Updating…' : 'Loading…');
+    loadGames(); if (Date.now() - readAt > 20000) loadReading(); if (Date.now() - trailAt > 20000) loadTrail(); if (Date.now() - ansAt > 20000) loadAnswers(); if (Date.now() - insAt > 120000) loadInsight(); status(data ? 'Updating…' : 'Loading…');
     try {
       const fresh = await KX.parentOverview(from, to);
       if (n !== loadN) return;                 // a newer request (another day picked) is on its way
@@ -1368,7 +1415,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261227.123232';
+  const PAGE_VER = '20261227.123743';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

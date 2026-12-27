@@ -1185,6 +1185,8 @@
     parentTrail: () => pcall('parent_trail', {}),
     parentWorlds: () => pcall('parent_worlds', {}),
     /** How Jacob worked on his reading and SSP questions, one row for each day and computer (trace.js). */
+    /** Both boys, every learning app: results of 28 days in short form, and how they worked. */
+    parentInsight: () => pcall('parent_insight', {}),
     parentAnswers: () => pcall('parent_answers', {}),
     readingPack: async (app, lesson) => { const s = KX.session(); return s && LIVE ? call('reading_pack', { p_token: s.token, p_app: app, p_lesson: lesson }) : null; },
     /** Short messages from Mum & Dad to one child: they pop up in the child's app and as a Mac notification. */

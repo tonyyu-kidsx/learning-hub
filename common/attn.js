@@ -29,7 +29,8 @@
   setInterval(tick, 500); setInterval(keep, 5000); addEventListener('blur', tick); addEventListener('focus', tick); addEventListener('pagehide', keep); document.addEventListener('visibilitychange', () => { tick(); keep(); });
   addEventListener('pointerdown', e => { const t = now(); if (e.target.closest && e.target.closest('canvas,[data-tap],.kb,.keys')) return; clicks = clicks.filter(x => t - x < 1500); clicks.push(t); if (clicks.length >= 6) { D.tap++; clicks = []; } }, { passive: true, capture: true });
   window.KXAttn = {
-    answer({ ok, words = 0, first = true }) { tick(); const s = qAct / 1000; qAct = 0; if (!first) return; D.n++; D.q.push([+s.toFixed(1), ok ? 1 : 0]); if (D.q.length > 120) D.q.shift(); if (!ok && s < Math.max(1.6, words / 330 * 60)) D.hs++; keep(); },
+    /** q: the question, k: its kind or skill (both go to trace.js). When one button checks a whole set, only the first call carries the time. */
+    answer({ ok, words = 0, first = true, q = '', k = '', skip = false }) { tick(); if (window.KXTrace && (q || skip)) KXTrace.ans({ ok, words, first, q, k, skip }); const s = qAct / 1000; qAct = 0; if (!first) return; D.n++; D.q.push([+s.toFixed(1), ok ? 1 : 0]); if (D.q.length > 120) D.q.shift(); if (!ok && s > .05 && s < Math.max(1.6, words / 330 * 60)) D.hs++; keep(); },
     look() { D.lk++; },
     take(id) {
       tick(); if (id && id !== app && !(id === 'reading' && app === 'reading')) return null; const x = D; x.best = Math.max(x.best, x.run); D = fresh(); qAct = 0; keep(); if (x.t < 40) return null;

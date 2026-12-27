@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261227.123232",
-    "released": "2026-12-27T12:32:32+08:00",
-    "notes": "Cube Coach looks at the cube through the camera and helps from there"
+    "version": "20261227.123743",
+    "released": "2026-12-27T12:37:43+08:00",
+    "notes": "Parent page: how each app goes, what to notice; every learning app records time, hints and looking back"
   }
 }

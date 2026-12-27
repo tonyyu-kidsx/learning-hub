@@ -631,7 +631,7 @@
         p.vocabTries = (p.vocabTries || 0) + 1; save();
         let right = 0;
         qs.forEach(q => {
-          const okP = q.soft || q.pp === q.py, okE = q.ep === q.v.en, ok = okP && okE; if (ok) right++;
+          const okP = q.soft || q.pp === q.py, okE = q.ep === q.v.en, ok = okP && okE; if (ok) right++; if (window.KXAttn) KXAttn.answer({ ok: ok, first: p.vocabTries === 1, words: 0, q: q.v.zh || q.v.w || q.v.word || q.py, k: '词语' });
           if (!q.soft) markGroup(q.gp, q.py, q.pp); markGroup(q.ge, q.v.en, q.ep);
           q.card.classList.add(ok ? 'right' : 'wrong');
           const msg = ok ? '✓ 全对！' : [okP ? '' : `拼音应该是 ${q.py}`, okE ? '' : `意思是 “${q.v.en}”`].filter(Boolean).join('；');
@@ -710,7 +710,7 @@
         if (st.inputs.some(s => !s)) { fb.textContent = '还有空格没填哦 ✏️'; fb.className = 'fb warn'; const e = st.inputs.findIndex(s => !s); ins[e].focus(); return; }
         st.graded = syls.map((s, k) => P.grade(st.inputs[k], soft[k] ? Object.assign({}, s, { tone: 5 }) : s));
         const ok = st.graded.every(g => g === 'correct');
-        results.push(ok);
+        results.push(ok); if (window.KXAttn) KXAttn.answer({ ok: ok, first: true, words: 0, q: syls.map(s => s.display).join(' '), k: '拼音' });
         sel = null;
         syls.forEach((s, k) => { ins[k].disabled = true; ins[k].classList.add(st.graded[k] === 'correct' ? 'good' : 'bad'); hints[k].textContent = st.graded[k] === 'correct' ? '✔' : s.display; hints[k].className = 'hint show'; drawTiles(k); });
         drawPicker();
@@ -807,7 +807,7 @@
         p.compTries = (p.compTries || 0) + 1; save();
         let right = 0;
         qs.forEach(q => {
-          const ok = q.pick.right; if (ok) right++;
+          const ok = q.pick.right; if (ok) right++; if (window.KXAttn) KXAttn.answer({ ok: ok, first: p.compTries === 1, words: Math.round(q.m.q.length / 2), q: q.m.q, k: '阅读理解' });
           q.group.locked = true;
           q.group.querySelectorAll('.opt').forEach((o, k) => { if (q.opts[k].right) o.classList.add('good'); else if (q.opts[k] === q.pick) o.classList.add('badpick'); });
           q.card.classList.add(ok ? 'right' : 'wrong');
