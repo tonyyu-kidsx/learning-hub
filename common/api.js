@@ -62,7 +62,7 @@
     { id: 'babastory', name: '爸爸讲故事', en: '听故事 · 逐词高亮 · 4 道选择题', emoji: '🌙', path: 'apps/babastory/index.html',
       desc: '挑一个故事听,听完答 4 道题:听完新故事 +1 · 全对 +4', color: '#1f2a4d', only: ['joshuagao', 'jacobgao', 'esther', 'april', 'natalie'], names: { april: '孔明的故事', natalie: '孔明的故事' } },
     { id: 'jlibrary', name: 'Jacob Library', en: 'Classic books · listen and read along', emoji: '📚', path: 'apps/jlibrary/index.html',
-      desc: 'At least 3 chapters of one book every week · +2 points for each section finished', color: '#4a5568', only: ['jacobgao', 'esther'] },
+      desc: 'One chapter every day, or −5 · +2 points for each section finished', color: '#4a5568', only: ['jacobgao', 'esther'] },
     { id: 'horrible', name: 'Horrible Science', en: 'Read along with the audiobook · 5 questions', emoji: '🧪', path: 'apps/horrible/index.html',
       desc: 'One section a day from the contents page · listen and read along, then get all 5 questions right for 6 points · never a deduction', color: '#2d6a1f', only: ['joshuagao', 'jacobgao', 'april'] },
     { id: 'engstar', name: 'Daily English Star', en: 'Grammar · editing · listening · writing', emoji: '⭐', path: 'apps/engstar/index.html',
@@ -85,9 +85,9 @@
   const JCOMP_STEPS = [{ id: 'read', en: 'Read', points: 1 }, { id: 'comp', en: 'Comprehension', points: 8 }];
   const JOSHCOMP_STEPS = [{ id: 'read', en: 'Read', points: 2 }, { id: 'comp', en: 'Questions', points: 8 }];
   /** Steps of a Jacob Daily Bible chapter and the points each earns (once per chapter). */
-  /** Daily Focus Training (雅格): 20 points a day. Under 4 points in a day = −10 (not −2). */
-  const FOCUS_STEPS = [{ id: 'pray', en: 'Prayer', points: 2 }, { id: 'games', en: 'Focus games', points: 5 }, { id: 'listen', en: 'Listen & answer', points: 5 },
-    { id: 'deep', en: 'Deep dive', points: 3 }, { id: 'write', en: 'Think & write', points: 5 }];
+  /** Daily Focus Training (雅格): every step is worth double since 27 Dec 2026, 20 points a day at most (cap below); 10 points finish the day. */
+  const FOCUS_STEPS = [{ id: 'pray', en: 'Prayer', points: 4 }, { id: 'games', en: 'Focus games', points: 10 }, { id: 'listen', en: 'Listen & answer', points: 10 },
+    { id: 'deep', en: 'Deep dive', points: 6 }, { id: 'write', en: 'Think & write', points: 10 }];
   const BIBLE_STEPS = [{ id: 'pray', en: 'Prayer', points: 1 }, { id: 'read', en: 'Read', points: 2 }, { id: 'comp', en: 'Questions', points: 5 }];
   const JBIBLE_STEPS = [{ id: 'pray', en: 'Prayer', points: 1 }, { id: 'read', en: 'Story', points: 2 }, { id: 'comp', en: 'Questions', points: 5 }];   // 孔明 Daily Bible Studies, once per story
   /** Points rules (the database applies them: supabase/update_4_points.sql). */
@@ -96,7 +96,7 @@
     missedBy: { focus: -10, jcomp: -10, jg2: -10 },                                         // apps that lose more than 2 when not done
     from1223: { day: '2026-12-23', optional: ['gridteen', 'dropkid'], need: { focus: 10, jg2: 25 }, missedBy: { focus: -15, jg2: -10 }, missedKid: { joshuagao: -3, clarisse: -3, april: -3 } },   // rules from 23 Dec 2026
     from1225: { day: '2026-12-25', missedKid: { clarisse: -1, april: -1 } },   // supabase update_40: 1 point for each app not done
-    from1224: { day: '2026-12-24', jg2: { full: 20, low: -30, miss: -15 }, cap: { rbteen: 17, bible: 8, jcomp: 9 } },   // from 24 Dec 2026: SSP 20–24 points −15, under 20 −30; most points a day per app (supabase update_28)
+    from1224: { day: '2026-12-24', jg2: { full: 20, low: -30, miss: -15 }, cap: { rbteen: 17, bible: 8, jcomp: 9, focus: 20 } },   // from 24 Dec 2026: SSP 20–24 points −15, under 20 −30; most points a day per app (supabase update_28)
     kmexam: { from: '2026-12-25', days: [2, 5] },   // 孔明 Exam Papers: only the days in the plan count (every Tuesday and Friday, or as the parent changed it; supabase update_42)
     babastory: { need: 1, from: '2026-12-25', kid: 'joshuagao', missed: -2 },   // 孔明: one new story a day (from 27 Dec with its 4 questions right); a bonus app for the others
     strict: { from: '2026-12-27', kid: 'joshuagao', apps: ['reading', 'cnreading', 'babastory'] },   // 孔明: done for the day only when the questions are done too (database: app_strict, app_done)
@@ -112,7 +112,7 @@
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
       '🏁 Finished apps (all 12 World Explorer lessons, or all 44 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
       '⭕ Progress chart: Pinyin, Daily Reading, Comprehension, World Explorer, Speed Math, Journal, Daily English Star and Daily Bible Studies count only when every step is finished. Other apps count from 4 points (Focus Training from 10, SSP Studies from 15).',
-      '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. One of SSP (15 points) or Focus Training (10 points) every day; neither done → −15 once.',
+      '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. One of SSP (15 points) or Focus Training (10 points) every day; neither done → −21 once (−15 until 27 December).',
       '⭐ Daily English Star (Joshua): lesson 6 · mixed review 4 · one writing step 5. After every 3 lessons a 35-minute revision test, up to 10 points, replaces the lesson and the review. Under 4 points on its day → −3.',
       '✝️ Daily Bible Studies (Joshua): prayer 1 · story 2 · questions 5. Under 4 points → −3, from 25 December.',
       '📝 孔明 Exam Papers (Joshua): one paper every Tuesday and Friday, chosen for you, with the subjects in turn: Maths, English, Higher Chinese. You may do it up to a week early. With mistakes, the paper counts only when the retry list is finished (2 new questions for each mistake, 3 rounds at most); the list gives +1 for every 4 right answers, up to +3, and never more than 15 with the paper. Not finished with 4 or more points by the end of its day → −3. No deduction on other days. Mum and Dad can change the subject or the day, or add a paper.',
@@ -121,19 +121,19 @@
       '🎯 SSP S3-S4 Studies: one set a day, 10 steps in a fixed order (every subject, shuffled daily). Each section = a lesson + 5 questions → +3 at once, then one short round of retry questions → +1 more, up to 40. The next section opens without the retry. The goal is 15 points.',
       '🔝 Most points a day for Jacob: Right-Brain Training 17 · Daily Bible 8 · Daily Comprehension 9. In Right-Brain Training only games really played earn points; Box Breathing is a warm-up without points.',
       '⏱ Right-brain speed games (Joshua: Number Hunt · Jacob: Schulte Table and Mental Rotation) have a target time: the average of your three best times until 3 January 2027, then 5% faster every Monday. Slower than the target = no points, but you can try again.',
-      '🎯 Daily Focus Training pays points for a finished quiz. A wrong question is explained and swapped once for a new one, then you go on. Listening alone earns nothing.',
+      '🎯 Daily Focus Training: every module is worth double, 20 points a day at most. Points come with a finished quiz: 10 after Module 3, 16 after Module 4, 20 after Module 5. A wrong question is explained and swapped once for a new one, then you go on. Listening alone earns nothing.',
       '🔥 Streak: every day with 40 or more points (from apps and Parent rewards, minus Parent deductions) keeps your streak going. Miss 40 and it starts again. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
       '📞 Mummy Videocall/Chat: no points and never a deduction — call or write to Mummy any time.',
-      '🎈 Free apps, never a deduction and not part of the Star Day count: Beat Leap, Minecraft, Joshua Minecraft and Jacob’s “雅格的世界” (they cost 1 point a minute), Horrible Science (+6 a chapter), Jacob Library (+2 a section; its weekly plan is below), 爸爸讲故事 (Jacob), Videocall/Chat and the falling-block games.',
+      '🎈 Free apps, never a deduction and not part of the Star Day count: Beat Leap, Minecraft, Joshua Minecraft and Jacob’s “雅格的世界” (they cost 1 point a minute), Horrible Science (+6 a chapter), Jacob Library (+2 a section; its daily chapter is below), 爸爸讲故事 (Jacob), Videocall/Chat and the falling-block games.',
       '🌙 爸爸讲故事: each new story heard to the end +1, all 4 questions right +4. Joshua: one new story every day with its 4 questions right, or −2. Jacob: a bonus app, never a deduction.',
-      '📚 Jacob Library (Jacob): every week, Monday to Sunday, finish at least 3 chapters of one book. Not done by Sunday 23:59 → −10. First week: 28 December to 3 January.',
+      '📚 Jacob Library (Jacob): finish at least one chapter every day, from 27 December. No chapter finished by 23:59 → −5. The goal of the week is 3 or more chapters of the same book.',
       '📅 The plan. Joshua: one English app a day, Monday to Friday, in turn: Daily Reading, Comprehension, Daily English Star. The day is set for him; the others cost nothing that day. Chinese reading on Wednesday, Saturday and Sunday. Jacob: SSP (15 points) or Focus Training every day, his choice; the Journal every day, 40 words, +14 points. 28 December to 3 January: Joshua’s right-brain training with 3 games he picks.',
       '🎮 Unlocking a game needs at least 50 points for Jacob and Joshua (30 for others). When their total falls below 50, 25 new points must be earned before the next unlock (from 26 December).',
       '🎁 Mum and Dad can add reward points or take points away.',
       '🚗 Daddy\'s Drive 爸爸接送 (Jacob): each one-way trip costs 30 points.',
       '💵 Spend points: 10 points = $1 · 1 point = 1 minute of screen time (from 25 December).',
-      '🕛 Every night at 23:59:59 (Singapore time) the day is counted: −3 (Joshua) / −2 (Jacob) for each app under 4 points (Jacob: Comprehension −10, SSP or Focus −15 when neither is done, English Writing −15 on its days), Star Day bonus and streak rewards. Your total can go below zero.',
+      '🕛 Every night at 23:59:59 (Singapore time) the day is counted: −3 (Joshua) / −2 (Jacob) for each app under 4 points (Jacob: Comprehension −10, SSP or Focus −21 when neither is done, no chapter read in Jacob Library −5, English Writing −15 on its days), Star Day bonus and streak rewards. Your total can go below zero.',
     ],
   };
   const JOURNAL_PTS = { jacobgao: 14 };   // 10 for everyone else
@@ -309,7 +309,7 @@
   /* The week's plan (server: week_plan, app_plan): which apps are due today when the child picks the days or one of two apps.
      Child: today's plan comes with the points status. Parent page: setPlans() with the days of the overview. */
   const WEEK = { from: '2026-12-28', to: '2027-01-03', pick: { joshuagao: 3 } }, inWeek = d => d >= WEEK.from && d <= WEEK.to;
-  const SSP = { from: '2026-12-25', need: 15, miss: -15 };   // one of SSP or Focus Training a day; SSP counts from 15 points
+  const SSP = { from: '2026-12-25', need: 15, miss: -15, more: { from: '2026-12-28', miss: -21 } };   // one of SSP or Focus Training a day; SSP counts from 15 points
   let PLANS = null;
   const setPlans = rows => { PLANS = {}; (rows || []).forEach(x => { PLANS[`${x.username}|${x.app}|${x.day}`] = x.plan; }); };
   function planOf(app, d = dayKey(), u) {
@@ -380,7 +380,7 @@
   /** Safe tonight for the logged-in child? Enough points, and for the strict apps every step with its questions. */
   const dayOk = (app, pts) => (strictApp(app) ? doneToday(app, pts || 0) : (pts || 0) >= appNeed(app));
   const NO_LOSS = ['natalie'];   // only earns points: no nightly deduction (kids.settings.no_loss)
-  const appMiss = (app, d = dayKey(), user, points = 0) => { if (NO_LOSS.includes(user || ((KX.session() || {}).kid || {}).username)) return 0; if (app === 'jg2' && d >= SSP.from) return SSP.miss; if (app === 'horrible') return RULES.horrible.missed; if (app === 'babastory' && (user || ((KX.session() || {}).kid || {}).username) === RULES.babastory.kid) return RULES.babastory.missed; if (d >= RULES.from1225.day && RULES.from1225.missedKid[user]) return RULES.from1225.missedKid[user]; if (app === 'jwrite') return RULES.jwrite.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
+  const appMiss = (app, d = dayKey(), user, points = 0) => { if (NO_LOSS.includes(user || ((KX.session() || {}).kid || {}).username)) return 0; if ((app === 'jg2' || app === 'focus') && d >= SSP.more.from) return SSP.more.miss; if (app === 'jg2' && d >= SSP.from) return SSP.miss; if (app === 'horrible') return RULES.horrible.missed; if (app === 'babastory' && (user || ((KX.session() || {}).kid || {}).username) === RULES.babastory.kid) return RULES.babastory.missed; if (d >= RULES.from1225.day && RULES.from1225.missedKid[user]) return RULES.from1225.missedKid[user]; if (app === 'jwrite') return RULES.jwrite.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
     return m === RULES.missed && d >= RULES.from1223.day && RULES.from1223.missedKid[user] ? RULES.from1223.missedKid[user] : m; };   // Joshua: −3 from 23 Dec 2026
   function demoSettle(db, k) {
     db.ledger = db.ledger || []; db.settled = db.settled || {}; db.journal = db.journal || [];
@@ -534,7 +534,7 @@
     library_db(a) { const db = demoDb(), t = dayKey(), d = new Date(t + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); const from = d.toISOString().slice(0, 10); d.setUTCDate(d.getUTCDate() + 6); const to = d.toISOString().slice(0, 10);
         db.lib = db.lib || []; if (a && !db.lib.some(x => x.book === a.p_book && x.n === a.p_chapter)) { db.lib.push({ book: a.p_book, n: a.p_chapter, day: a.p_day, title: a.p_title }); ls.set(DEMO, db); }
         const c = db.lib.filter(x => x.day >= from && x.day <= to), by = {}; c.forEach(x => { by[x.book] = (by[x.book] || 0) + 1; }); const book = Object.keys(by).sort((x, y) => by[y] - by[x])[0] || null;
-        return { from, to, need: 3, miss: -10, counts: from >= '2026-12-28', book, title: book && c.find(x => x.book === book).title, have: book ? by[book] : 0, chapters: c }; },
+        return { from, to, need: 3, miss: -5, daily: true, today: c.filter(x => x.day === t).length, counts: from >= '2026-12-28', book, title: book && c.find(x => x.book === book).title, have: book ? by[book] : 0, chapters: c }; },
       library_week() { return demo.library_db(); }, library_done(a) { return demo.library_db(a); },
       parent_reading() {
         const back = n => { const d = new Date(dayKey() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
@@ -1249,7 +1249,7 @@
       case 'chess': return 12;   // lesson 2, puzzles 2, game 2, wins up to 10 together, and 2 for the check-in; streak rewards come on top
       case 'typing': return 30;   // 3 rounds of 10; the server checks each round (_typing_points)
       case 'jlibrary': return 2;   // one section of up to 50 minutes
-      case 'focus': return FOCUS_STEPS.reduce((t, s) => t + s.points, 0);
+      case 'focus': return RULES.from1224.cap.focus;
       case 'kmexam': return 15;      // a paper: round(score ÷ 10 × 1.5), raised by 50% on 24 Dec 2026
       case 'kmgeo': return 10;
       case 'engstar': return 15;   // lesson 6 + review 4 + one writing step 5

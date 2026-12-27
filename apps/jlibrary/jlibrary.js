@@ -2,7 +2,7 @@
 /* Jacob Library: long classic books, English only. Listen and read along; every word lights up as it is spoken.
  * books/index.js (JLIB: books → sections of up to 50 minutes → chapters) · one chapter: books/<book>/NN.js (JLIB_CH:
  * p = paragraphs, t = word starts in 1/20 s, each counted from the word before; the first `heads` paragraphs are the heading).
- * Points: +2 once per section, when every chapter in it has been heard. Optional app: never a deduction.
+ * Points: +2 once per section, when every chapter in it has been heard. Jacob: one finished chapter a day, or −5 (settle_one in the database).
  * Built by content-tools/jlibrary/tools (texts.py → align.py → build.py). */
 (function () {
   const APP = 'jlibrary', PTS = 2, NEED = 0.9;
@@ -53,7 +53,7 @@
     const box = $('#week'), w = Week, p = PLAN && w && KX.libraryPlan(w); box.hidden = !p; if (!p) return; box.innerHTML = '';
     const b = bookOf(w.book) || St.recent.map(bookOf).find(x => x && nextCh(x)) || bookOf('peterpan') || LIB[0];
     const got = w.chapters.filter(c => c.book === b.id).sort((x, y) => x.n - y.n), todo = chaptersOf(b).filter(c => !peek(b.id, c.n).done && !got.some(g => g.n === c.n)), days = ['by Tuesday', 'by Thursday', 'by Saturday'];
-    const hd = mk('div', 'wk-h'); hd.append(mk('h2', '', 'This week’s reading plan'), mk('p', '', p.left ? `${w.have} of ${w.need} chapters done. Finish ${p.left} more of one book by Sunday 23:59${w.counts ? `, or lose ${-w.miss} points` : '. Points count from Monday'}.` : 'Done for this week. Anything more you read is a bonus.')); box.append(hd);
+    const hd = mk('div', 'wk-h'); hd.append(mk('h2', '', 'This week’s reading plan'), mk('p', '', `${w.today ? '✓ Today’s chapter is read. No points lost tonight.' : `Finish one chapter by 23:59 today, or lose ${-w.miss} points.`} ${p.left ? `This week: ${w.have} of ${w.need} chapters of one book.` : 'The goal of this week is reached.'}`)); box.append(hd);
     const row = mk('ol', 'wk-r');
     for (let i = 0; i < w.need; i++) {
       const g = got[i], c = g ? chMeta(b, g.n) : todo[i - got.length], li = mk('li', g ? 'ok' : i < p.due ? 'late' : ''); if (!c) break;

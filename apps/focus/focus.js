@@ -1,8 +1,8 @@
 'use strict';
-/* Daily Focus Training — 雅格 (15–16), English only. About 25–30 minutes a day, 20 points (under 4 points = −10).
- *  1 Prayer (3 min, +2) → 2 Focus games: observe · spot the difference · rule hunt · memory · noise filter (~8 min, +5)
+/* Daily Focus Training — 雅格 (15–16), English only. About 25–30 minutes a day, 20 points at most (since 27 Dec 2026 every step counts double, KX.FOCUS_STEPS; 10 points finish the day).
+ *  1 Prayer (3 min) → 2 Focus games: observe · spot the difference · rule hunt · memory · noise filter (~8 min); both are paid with Module 5
  *  → 3 Listen to a 5-minute lesson (text never shown), 5 MCQs; a wrong question is swapped for a new one until all are right,
- *    then the key points (+5) → 4 Deep dive (3 min, 30% harder), 3 MCQs the same way (+3)
+ *    then the key points (+10) → 4 Deep dive (3 min, 30% harder), 3 MCQs the same way (+6)
  *  → 5 Two written answers (30+ words each), checked by AI (offline: key words) (+5) → Focus report (score 0–100, trend).
  * Lessons: lessons/index.js (FOCUS_INDEX) + lessons/<date>.js (FOCUS_LESSON). Testing: ?fast=1 shortens every timer. */
 (function () {
@@ -67,16 +67,18 @@
     if (d.done[step]) return 0;
     d.done[step] = true; save();
     const s = STEPS.find(x => x.id === step);
-    // No points for warm-up alone: Prayer and Focus games are paid only when Module 3's questions are finished.
+    // No points for warm-up alone: Prayer and Focus games are paid with the last module, so that the full 20 points need the whole training.
+    // 20 points a day is the limit (KX.capLeft, and the database: app_cap).
     let pts = HOLD.includes(step) ? 0 : s.points, held = 0;
-    if (step === 'listen') { held = HOLD.filter(h => d.done[h]).reduce((t, h) => t + STEPS.find(x => x.id === h).points, 0); pts += held; }
+    if (step === 'write') { held = HOLD.filter(h => d.done[h]).reduce((t, h) => t + STEPS.find(x => x.id === h).points, 0); pts += held; }
+    pts = Math.max(0, Math.min(pts, KX.capLeft(APP))); (d.paid = d.paid || {})[step] = pts; save();
     KX.submit(APP, { once: `${today}:${step}`, points: pts, correct: extra.correct || 0, total: extra.total || 0,
       detail: Object.assign({ step, stepName: s.en, title: L && L.title, subject: L && L.subject, lesson: entry && entry.date,
-        summary: `${s.en}${held ? ` (+${held} from Prayer & games)` : ''}${L ? ' · ' + L.title : ''}` }, extra) });
+        summary: `${s.en}${held ? ' (with Prayer & games)' : ''}${L ? ' · ' + L.title : ''}` }, extra) });
     return pts;
   }
   const HOLD = ['pray', 'games'];
-  const ptsLabel = (id, done) => HOLD.includes(id) && !D().done.listen ? (done ? '✓ · paid at Module 3' : `${STEPS.find(x => x.id === id).points} PTS · paid at Module 3`) : done ? `+${STEPS.find(x => x.id === id).points} ✓` : `${STEPS.find(x => x.id === id).points} PTS`;
+  const ptsLabel = (id, done) => HOLD.includes(id) && !D().done.write ? (done ? '✓ · paid at Module 5' : `${STEPS.find(x => x.id === id).points} PTS · paid at Module 5`) : done ? (p => p ? `+${p} ✓` : '✓')((D().paid || {})[id]) : `${STEPS.find(x => x.id === id).points} PTS`;
   // Steps already done today on another computer count as done here too.
   async function syncFromServer() {
     try {
@@ -105,7 +107,7 @@
     const l = mk('div');
     l.append(mk('div', 'kick', `Daily Focus Training · ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}`));
     l.append(mk('h1', '', doneCount() === STEPS.length ? `All modules clear, ${first}. 🔥` : doneCount() ? `Welcome back, ${first}. Let’s keep going.` : `Ready to focus, ${first}?`));
-    l.append(mk('p', 'mu', L ? `Today’s lesson: ${L.subject} — “${L.title}”. About 25–30 minutes, 20 points. The points for Prayer and games are paid when you finish Module 3’s questions. A question you miss is explained and swapped once, then you go on. Get 10 points here or 15 in SSP Studies today, or lose 15 at 23:59. Put your phone away and close other tabs.` : 'Today’s lesson is not ready yet — you can still do Modules 1 and 2.'));
+    l.append(mk('p', 'mu', L ? `Today’s lesson: ${L.subject} — “${L.title}”. About 25–30 minutes. Every module is worth double now, up to 20 points a day: 10 after Module 3, 16 after Module 4, 20 after Module 5 (Prayer and games are paid there). A question you miss is explained and swapped once, then you go on. Get 10 points here or 15 in SSP Studies today, or lose ${Math.abs(KX.appMiss('focus', today))} at 23:59. Put your phone away and close other tabs.` : 'Today’s lesson is not ready yet — you can still do Modules 1 and 2.'));
     const tr = mk('div'); tr.append(mk('div', 'kick', 'Focus score · last 14 days'));
     const bars = mk('div', 'trend');
     for (let i = 13; i >= 0; i--) { const dt = new Date(); dt.setDate(dt.getDate() - i); const k = KX.dayKey(dt); const v = S.hist[k];
