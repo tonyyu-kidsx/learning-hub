@@ -303,10 +303,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261227.222939"></script>
-<script src="../common/api.js?v=20261227.222939"></script>
-<script src="../common/tx.js?v=20261227.222939"></script>
-<script src="../common/speed.js?v=20261227.222939"></script>
+<script src="../common/config.js?v=20261227.223553"></script>
+<script src="../common/api.js?v=20261227.223553"></script>
+<script src="../common/tx.js?v=20261227.223553"></script>
+<script src="../common/speed.js?v=20261227.223553"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -771,7 +771,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   setInterval(() => { if (!document.hidden && Date.now() - ansAt > 55000) loadAnswers(); }, 60000);
   const DOES = { build: '盖房子、挖矿', walk: '到处走走看看', stand: '停下来看', talk: '聊天和答题', bag: '整理背包、做东西', bike: '骑自行车', skates: '滑冰鞋滑行', ridechloe: '和 Chloe 一起骑车', roadtalk: '边走边和朋友聊天', dragon: '骑龙飞行', fly: '戴螺旋桨飞行', flymate: '和朋友一起飞行', train: '坐地铁', bus: '坐巴士', play: '游乐场', wheel: '摩天轮', fish: '钓鱼', fight: '保护朋友、打怪物', kayak: '划船', saff: '和 Sapphire 散步' },
     MOODN = { happy: '😄 开心', calm: '🙂 平静', proud: '💪 自豪', tired: '😴 累', stressed: '😣 有压力', worried: '😟 担心', sad: '😢 难过', angry: '😠 生气' }, TOPIC = { feelings: '心情', friends: '朋友', training: '训练和压力', school: '学校', parents: '爸爸妈妈', joshua: '弟弟孔明', dream: '梦想', faith: '信仰', open: '自己想说的事', cheer: '老师的鼓励', bike: '公路车', build: '盖房子', bikes: '自行车', trains: '地铁', games: '游戏和工具', food: '吃的', films: '电影', silly: '有趣的选择题', riddle: '猜谜语', story: '连载故事《The Lost Map》', miss: '提醒他说说话', tag: '抓人游戏', hunt: '找礼物', blocks: '比赛放方块' }, BEST = { 'Building': '盖房子', 'Exploring': '到处探索', 'Riding my bike': '骑自行车', 'Riding with Chloe': '和 Chloe 骑车', 'Skating': '滑行', 'Flying my dragon': '骑龙飞行', Flying: '飞行', 'Flying with a friend': '和朋友一起飞', 'The train': '坐地铁', 'The bus': '坐巴士', 'The playground': '游乐场', 'The big wheel': '摩天轮', 'Fishing': '钓鱼', 'Being brave': '勇敢保护朋友', 'The kayak': '划船', 'Something else': '别的事' };
-  const SHOP = /^(Workplace|Brick Corner|Furniture shop|Hawker centre|Yoshinoya|Weapon Shop|Star Cinema|Golden Prata House|Harbour Seafood|Kampong Sweets|Service Corner|Carousel|Splash River|Bumper cars|Dino Dig|River cruise|Night safari|Trishaw ride|Photo booth|Haircut|Universal Studio|Mount Faber Cable Car|Singapore Flyer|East Coast Speedboat|Sentosa Firework Show|Mighty Burger|My money|Bakery|Minimart|Bookshop|(Rice|Drinks|Market) stall)$/, WHAT = e => SHOP.test(e.w || '') ? '看看、买东西' : e.on === 'fly' ? `一起飞行${e.t ? `，聊“${TOPIC[e.t] || '近况'}”` : ''}` : e.on ? `${e.on === 'bike' ? '一起骑车' : '一起走路'}，聊“${TOPIC[e.t] || '近况'}”${e.inv ? `，她邀请他${INV[e.inv] || '一起去玩'}，他${e.yes ? '去了' : '说今天不去'}` : ''}` : /^Natalie asks a|^You taught/.test(e.t || '') ? '听故事、教生词' : /^Natalie asks/.test(e.t || '') ? '回答 Natalie 的问题' : /^You protected/.test(e.t || '') ? '打跑坏孩子，保护了 Natalie' : /^Praying/.test(e.t || '') ? '一起祷告' : /^Lunch/.test(e.t || '') ? '一起吃午饭' : /needs help|^Thank you/.test(e.t || '') ? '帮忙做事' : TOPIC[e.t] ? `聊“${TOPIC[e.t]}”` : e.w === 'Sapphire' && e.t && e.q ? `一起读《${e.t}》` : e.a ? '聊天' : e.q ? '答题' : '打招呼';
+  const SHOP = /^(Workplace|Brick Corner|Furniture shop|Hawker centre|Coffee shop|Yoshinoya|Weapon Shop|Star Cinema|Golden Prata House|Harbour Seafood|Kampong Sweets|Service Corner|Carousel|Splash River|Bumper cars|Dino Dig|River cruise|Night safari|Trishaw ride|Photo booth|Haircut|Universal Studio|Mount Faber Cable Car|Singapore Flyer|East Coast Speedboat|Sentosa Firework Show|Mighty Burger|My money|Bakery|Minimart|Bookshop|(Rice|Drinks|Market) stall)$/, WHAT = e => SHOP.test(e.w || '') ? '看看、买东西' : e.on === 'fly' ? `一起飞行${e.t ? `，聊“${TOPIC[e.t] || '近况'}”` : ''}` : e.on ? `${e.on === 'bike' ? '一起骑车' : '一起走路'}，聊“${TOPIC[e.t] || '近况'}”${e.inv ? `，她邀请他${INV[e.inv] || '一起去玩'}，他${e.yes ? '去了' : '说今天不去'}` : ''}` : /^Natalie asks a|^You taught/.test(e.t || '') ? '听故事、教生词' : /^Natalie asks/.test(e.t || '') ? '回答 Natalie 的问题' : /^You protected/.test(e.t || '') ? '打跑坏孩子，保护了 Natalie' : /^Praying/.test(e.t || '') ? '一起祷告' : /^Lunch/.test(e.t || '') ? '一起吃午饭' : /needs help|^Thank you/.test(e.t || '') ? '帮忙做事' : TOPIC[e.t] ? `聊“${TOPIC[e.t]}”` : e.w === 'Sapphire' && e.t && e.q ? `一起读《${e.t}》` : e.a ? '聊天' : e.q ? '答题' : '打招呼';
   /** Before 27 Dec 2026 every page after a meeting with Sapphire was noted as hers: put that right when it is shown. */
   const evFix = e => e.w !== 'Sapphire' || !e.t || TOPIC[e.t] || e.on || e.a || e.q || /^Praying/.test(e.t) ? e : SHOP.test(e.t) || /Speedboat|Firework/.test(e.t) ? { ...e, w: e.t, t: '', skip: 0 } : null;
   /* ---------- the track: every day, minute by minute, with whom, and the talks to open ---------- */
@@ -845,7 +845,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
   const mins = s => s < 60 ? '不到 1 分钟' : `${Math.round(s / 60)} 分钟`;
   /** The money of the game: what he earned, saved and spent, and for whom. */
-  const WORK = { 'Read an article': '读文章', 'Read a story': '读故事', Pinyin: '拼音', Maths: '数学', 'Lesson with Ms Tan': '在 Alexis 跟 Ms Tan 上课', 'Lesson with Steven': '跟 Steven 学公路车', 'Race prize': '公路车比赛奖金', 'Teach science': '教小朋友科学', 'Reading to Natalie': '给 Natalie 读故事', 'Teach riding': '教骑车（英文语法）', "Builder's note": '盖房子时的小知识', 'Sky question': '骑龙答题', 'Question on the way': '走路、骑车、飞行时答题', "Natalie's question": '走路时回答 Natalie' }, INV = { work: '去工作赚钱', milo: '去喝 Milo', beef: '去吃吉野家', home: '去看家具', treat: '请她吃东西、看电影或坐过山车' }, FROM = { mist: '以前的错题', now: '现在在学的', new: '新知识' };
+  const WORK = { 'Building with 1 star': '盖出 1 星的房子', 'Building with 2 stars': '盖出 2 星的房子', 'Building with 3 stars': '盖出 3 星的好房子', 'Building with 4 stars': '盖出 4 星的好房子', 'Building with 5 stars': '盖出 5 星的漂亮房子', 'Airport quiz': '机场答题', 'Read an article': '读文章', 'Read a story': '读故事', Pinyin: '拼音', Maths: '数学', 'Lesson with Ms Tan': '在 Alexis 跟 Ms Tan 上课', 'Lesson with Steven': '跟 Steven 学公路车', 'Race prize': '公路车比赛奖金', 'Teach science': '教小朋友科学', 'Reading to Natalie': '给 Natalie 读故事', 'Teach riding': '教骑车（英文语法）', "Builder's note": '盖房子时的小知识', 'Sky question': '骑龙答题', 'Question on the way': '走路、骑车、飞行时答题', "Natalie's question": '走路时回答 Natalie' }, INV = { work: '去工作赚钱', milo: '去喝 Milo', beef: '去吃吉野家', home: '去看家具', treat: '请她吃东西、看电影或坐过山车' }, FROM = { mist: '以前的错题', now: '现在在学的', new: '新知识' };
   function cashBlock(cash, jac) {
     const box = mk('div', 'tr-cash'), tx = (cash && cash.tx) || [], b0 = (cash && cash.base) || { w: 0, j: 0 }, me = jac ? '雅格' : '孔明'; box.append(mk('b', '', '💰 赚钱、存钱和花钱')); if (!tx.length && !b0.w && !b0.j) { box.append(mk('p', 'er-t', `还没有记录。${me}在游戏里工作一次后就会显示。`)); return box; }
     const dOf = x => new Date((x[1] + 28800) * 1000).toISOString().slice(0, 10), t7 = new Date(day + 'T12:00:00Z'); t7.setUTCDate(t7.getUTCDate() - 6); const from = t7.toISOString().slice(0, 10), W = tx.filter(x => dOf(x) >= from && dOf(x) <= day), sum = (l, ...k) => l.filter(x => k.includes(x[2])).reduce((a, x) => a + x[3], 0), T = tx.filter(x => dOf(x) === day);
@@ -1501,7 +1501,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261227.222939';
+  const PAGE_VER = '20261227.223553';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
