@@ -256,13 +256,13 @@
       const n = mk('section', 'card note'), h = mk('h2', '', cs.map(c => c.title).join(' · ')); h.style.marginTop = '4px';
       n.append(mk('div', 'muted small', `Lesson${/4/.test(P.year) ? ' · Secondary 4 topic, taught from the beginning' : ''}`), h);
       const cb = mk('div'); n.appendChild(cb); const det = mk('details', 'full'); det.append(mk('summary', '', 'Full notes for this section'), notesAll()); n.appendChild(det);
-      body.appendChild(n); coach(cb, C, O);
+      body.appendChild(n); coach(cb, C, O); if (window.KXTrace) KXTrace.lesson(`${d}:${x.no}`, `${S.name.split(' (')[0]}: ${P.topic}`);
       if (wantOpen && !st.quiz && window.KXQuiz) Promise.resolve(asking.get(C)).then(() => KXQuiz.openFor(st, save, { passage: taught() || passage, title: P.topic, level, count: 2 }));   // the written question is about what was taught, and gets ready while he learns
       return;
     }
     const nb = notes(); nb.hidden = true;
     const tg = document.createElement('button'); tg.type = 'button'; tg.className = 'btn ghost small'; tg.textContent = 'Show the notes';
-    tg.onclick = () => { nb.hidden = !nb.hidden; tg.textContent = nb.hidden ? 'Show the notes' : 'Hide notes'; };
+    if (window.KXTrace) KXTrace.look(false); tg.onclick = () => { nb.hidden = !nb.hidden; if (window.KXTrace) KXTrace.look(!nb.hidden); tg.textContent = nb.hidden ? 'Show the notes' : 'Hide notes'; };
     const qc = document.createElement('section'); qc.className = 'card';
     const intro = document.createElement('p'); intro.className = 'muted small';
     const qbox = document.createElement('div');
@@ -283,6 +283,7 @@
       if (full() || h.res && h.res.ok) return null;
       const id = hk(h.round, h.i, h.res), w = mk('div'), miss = !!h.res, right = h.m.correct || h.m.options[h.m.answer];
       const go = () => {
+        if (!miss && window.KXTrace) KXTrace.hint({ app: APP, lesson: `${d}:${x.no}` }, h.round, h.i);
         const C = H[id] || (H[id] = { r: [] }), p = mk('div', 'helpbox'); w.replaceChildren(p);
         const close = () => { w.replaceChildren(bt('Show the explanation again', 'ghost small helpbtn', () => { C.ok = true; go(); })); };
         if (!miss && C.ok && !C.again) C.again = true;

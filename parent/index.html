@@ -241,6 +241,8 @@ main{padding:14px 20px 40px;gap:12px}
 .pt .herenow{display:inline-block;margin:0 0 0 10px;padding:3px 11px;border-radius:999px;background:#fff0c2;color:#6b4700;font-size:13px;line-height:1.45;font-weight:700;vertical-align:1px}.pt .herenow.on{background:#0f7a5a;color:#fff}.pt .herenow:empty{display:none}.pt .herenow.on{background:none;padding:0}.pt .herenow .dl{display:inline-block;margin:2px 6px 2px 0;padding:3px 11px;border-radius:999px;background:#0f7a5a;color:#fff}.pt .herenow .dl.brk{background:#ffe3b8;color:#6e3a05}.prog .chips span.here.brk{background:#96500a!important;box-shadow:0 0 0 3px #ffdca6}.prog .chips .brk .hb{color:#6e3a05}.prog .chips .brk .hb::before{background:#e08a1e;animation:none}
 .pts-grid .kid{align-content:start}.kid .rules{align-self:start}.pts-grid{gap:12px;align-items:start}.pts-grid .kid,#settings .kid,#journals .kid,#exams .kid{padding:16px;gap:12px}
 @media(max-width:760px){.col .prog{display:block}.col .prog .ring{float:left;margin:0 12px 4px 0}.col .prog .chips{clear:both}.col .prog .chips span{font-size:12px;padding:3px 8px}}
+.ans-s{margin:6px 0 10px;padding:10px 14px;border-radius:10px;background:#e8f5ec;color:#1d4a2c}.ans-s.mid{background:#fff4dc;color:#5c4310}.ans-s.hi{background:#fdeae4;color:#7a2a12}
+.ans-w{overflow-x:auto}.ans-t{border-collapse:collapse;width:100%;font-size:15px}.ans-t th,.ans-t td{padding:7px 10px;border-bottom:1px solid #e2e8f0;text-align:left;font-weight:400;white-space:nowrap}.ans-t th{color:#5b6478}.ans-l{margin:8px 0;padding-left:22px}.ans-l li{margin:7px 0}.ans-l b{display:block;font-weight:600}.ans-l span{color:#5b6478;font-size:14px}
 </style>
 </head>
 <body>
@@ -298,10 +300,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261227.094059"></script>
-<script src="../common/api.js?v=20261227.094059"></script>
-<script src="../common/tx.js?v=20261227.094059"></script>
-<script src="../common/speed.js?v=20261227.094059"></script>
+<script src="../common/config.js?v=20261227.100744"></script>
+<script src="../common/api.js?v=20261227.100744"></script>
+<script src="../common/tx.js?v=20261227.100744"></script>
+<script src="../common/speed.js?v=20261227.100744"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -378,7 +380,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       lines.push(`📖 Daily Reading${titles.length ? ` “${titles.join('”, “')}”` : ''}: ${rd.map(r => (r.detail && r.detail.stepName) || 'step').join(', ')} → ${rd.reduce((s, r) => s + r.points, 0)} pts`);
     }
     const tb = rows.filter(r => r.app === 'rbteen');
-    if (tb.length) lines.push(`🧠 Right-brain: ${tb.length} game${tb.length > 1 ? 's' : ''} finished → ${tb.reduce((s, r) => s + r.points, 0)} pts`);
+    if (tb.length) { const work = tb.filter(r => r.detail && r.detail.game !== 'Box Breathing'), nw = tb.some(r => r.detail && r.detail.passes != null), ok = new Set(work.filter(r => r.detail.pass || r.points > 0).map(r => r.detail.game)).size; lines.push(`🧠 Right-brain: ${work.length} exercise${work.length === 1 ? '' : 's'} played, ${ok} passed → ${tb.reduce((s, r) => s + r.points, 0)} pts${nw && ok < 3 ? ' (points open at 3 passed)' : ''}`); }
     const jc = rows.filter(r => r.app === 'jcomp');
     if (jc.length) {
       const titles = [...new Set(jc.map(r => r.detail && r.detail.title).filter(Boolean))];
@@ -617,7 +619,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   const speedCache = {};
   /* ---- English reading: the teacher's report of the day and the last 7 days ---- */
   let readD = null, readAt = 0;
-  async function loadReading() { if (KX.LIVE && !KX.parentLoggedIn()) return; try { readD = await KX.parentReading(); readAt = Date.now(); document.querySelectorAll('.echess[data-kid]').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (k) e.replaceWith(e.classList.contains('etype') ? typingBlock(k) : chessBlock(k)); }); document.querySelectorAll('.eread:not(.echess)').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid), n = k && readingBlock(k); if (n) e.replaceWith(n); }); document.querySelectorAll('.elib').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (k) e.replaceWith(libraryBlock(k)); }); document.querySelectorAll('.ecoach').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid), open = e.querySelector('details'); if (k) { const n = coachBlock(k), d = n.querySelector('details'); if (open && d) d.open = open.open; e.replaceWith(n); } }); } catch (e) { /* asked again in a minute */ } }
+  async function loadReading() { if (KX.LIVE && !KX.parentLoggedIn()) return; try { readD = await KX.parentReading(); readAt = Date.now(); document.querySelectorAll('.echess[data-kid]').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (k) e.replaceWith(e.classList.contains('etype') ? typingBlock(k) : chessBlock(k)); }); document.querySelectorAll('.eread:not(.echess):not(.etrail):not(.eans)').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid), n = k && readingBlock(k); if (n) e.replaceWith(n); }); document.querySelectorAll('.elib').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (k) e.replaceWith(libraryBlock(k)); }); document.querySelectorAll('.ecoach').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid), open = e.querySelector('details'); if (k) { const n = coachBlock(k), d = n.querySelector('details'); if (open && d) d.open = open.open; e.replaceWith(n); } }); } catch (e) { /* asked again in a minute */ } }
   setInterval(() => { if (!document.hidden && Date.now() - readAt > 55000) loadReading(); }, 60000);
   const SKILL = { detail: '找细节', inference: '推断', vocabulary: '词义', main_idea: '主旨', purpose: '写作用意', cause: '因果', sequence: '顺序', written: '书面回答' };
   /** Chess: his grade in the app, what it means for somebody who does not play, and how it grows. */
@@ -728,19 +730,20 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   let trailD = null, trailAt = 0;
   async function loadTrail() { if (KX.LIVE && !KX.parentLoggedIn()) return; try { trailD = await KX.parentTrail(); trailAt = Date.now(); document.querySelectorAll('.etrail').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (!k) return; const open = [...e.querySelectorAll('details')].map(d => d.open), n = trailBlock(k); n.querySelectorAll('details').forEach((d, i) => { d.open = !!open[i]; }); e.replaceWith(n); }); } catch (e) { /* tried again in a minute */ } }
   setInterval(() => { if (!document.hidden && Date.now() - trailAt > 55000) loadTrail(); }, 60000);
+  setInterval(() => { if (!document.hidden && Date.now() - ansAt > 55000) loadAnswers(); }, 60000);
   const DOES = { build: '盖房子、挖矿', walk: '到处走走看看', stand: '停下来看', talk: '聊天和答题', bag: '整理背包、做东西', bike: '骑自行车', skates: '滑冰鞋滑行', ridechloe: '和 Chloe 一起骑车', roadtalk: '边走边和朋友聊天', dragon: '骑龙飞行', fly: '戴螺旋桨飞行', flymate: '和朋友一起飞行', train: '坐地铁', bus: '坐巴士', play: '游乐场', wheel: '摩天轮', fish: '钓鱼', fight: '保护朋友、打怪物', kayak: '划船', saff: '和 Sapphire 散步' },
     MOODN = { happy: '😄 开心', calm: '🙂 平静', proud: '💪 自豪', tired: '😴 累', stressed: '😣 有压力', worried: '😟 担心', sad: '😢 难过', angry: '😠 生气' }, TOPIC = { feelings: '心情', friends: '朋友', training: '训练和压力', school: '学校', parents: '爸爸妈妈', joshua: '弟弟孔明', dream: '梦想', faith: '信仰', open: '自己想说的事' }, BEST = { 'Building': '盖房子', 'Exploring': '到处探索', 'Riding my bike': '骑自行车', 'Riding with Chloe': '和 Chloe 骑车', 'Skating': '滑行', 'Flying my dragon': '骑龙飞行', Flying: '飞行', 'Flying with a friend': '和朋友一起飞', 'The train': '坐地铁', 'The bus': '坐巴士', 'The playground': '游乐场', 'The big wheel': '摩天轮', 'Fishing': '钓鱼', 'Being brave': '勇敢保护朋友', 'The kayak': '划船', 'Something else': '别的事' };
   const SHOP = /^(Workplace|Brick Corner|Furniture shop|Hawker centre|Yoshinoya|Weapon Shop|Star Cinema|Mighty Burger|My money|Bakery|Minimart|Bookshop|(Rice|Drinks|Market) stall)$/, WHAT = e => SHOP.test(e.w || '') ? '看看、买东西' : e.on === 'fly' ? `一起飞行${e.t ? `，聊“${TOPIC[e.t] || '近况'}”` : ''}` : e.on ? `${e.on === 'bike' ? '一起骑车' : '一起走路'}，聊“${TOPIC[e.t] || '近况'}”${e.inv ? `，她邀请他${INV[e.inv] || '一起去玩'}，他${e.yes ? '去了' : '说今天不去'}` : ''}` : /^Natalie asks a|^You taught/.test(e.t || '') ? '听故事、教生词' : /^Natalie asks/.test(e.t || '') ? '回答 Natalie 的问题' : /^You protected/.test(e.t || '') ? '打跑坏孩子，保护了 Natalie' : /^Praying/.test(e.t || '') ? '一起祷告' : /^Lunch/.test(e.t || '') ? '一起吃午饭' : /needs help|^Thank you/.test(e.t || '') ? '帮忙做事' : TOPIC[e.t] ? `聊“${TOPIC[e.t]}”` : e.w === 'Sapphire' && e.t && e.q ? `一起读《${e.t}》` : e.a ? '聊天' : e.q ? '答题' : '打招呼';
   /** Everything of some days in one: seconds for each activity, people, feelings. */
   function trailSum(runs) {
-    const o = { sec: 0, act: {}, at: {}, n: {}, ppl: {}, ev: [], tl: [], bits: [], read: [], vault: [], films: [], church: [], tan: [], adv: { did: [], rock: [], built: [], race: [], lvl: 0 }, two: 0 }, P = w => o.ppl[w] || (o.ppl[w] = { call: 0, met: 0, a: 0, q: 0, r: 0, s: 0, skip: 0 });
-    runs.forEach(({ d, day: run }) => { o.sec += d.sec || 0; o.two += d.two || 0; ['act', 'at', 'n'].forEach(k => Object.entries(d[k] || {}).forEach(([x, v]) => { o[k][x] = (o[k][x] || 0) + v; })); Object.entries(d.call || {}).forEach(([w, v]) => { P(w).call += v; }); (d.tl || []).forEach(x => o.tl.push(x)); (d.bits || []).forEach(x => o.bits.push(x)); (d.vault || []).forEach(x => o.vault.push(x)); (d.tan || []).forEach(x => o.tan.push(x)); (d.church || []).forEach(x => o.church.push(x)); (d.films || []).forEach(x => o.films.push(x)); (d.read || []).forEach(x => o.read.push({ ...x, run })); if (d.adv) { ['did', 'rock', 'built', 'race'].forEach(k => (d.adv[k] || []).forEach(x => o.adv[k].push(x))); o.adv.lvl = Math.max(o.adv.lvl, d.adv.lvl || 0); }
+    const o = { sec: 0, lrn: {}, act: {}, at: {}, n: {}, ppl: {}, ev: [], tl: [], bits: [], read: [], vault: [], films: [], church: [], tan: [], adv: { did: [], rock: [], built: [], race: [], lvl: 0 }, two: 0 }, P = w => o.ppl[w] || (o.ppl[w] = { call: 0, met: 0, a: 0, q: 0, r: 0, s: 0, skip: 0 });
+    runs.forEach(({ d, day: run }) => { o.sec += d.sec || 0; o.two += d.two || 0; ['act', 'at', 'n', 'lrn'].forEach(k => Object.entries(d[k] || {}).forEach(([x, v]) => { o[k][x] = (o[k][x] || 0) + v; })); Object.entries(d.call || {}).forEach(([w, v]) => { P(w).call += v; }); (d.tl || []).forEach(x => o.tl.push(x)); (d.bits || []).forEach(x => o.bits.push(x)); (d.vault || []).forEach(x => o.vault.push(x)); (d.tan || []).forEach(x => o.tan.push(x)); (d.church || []).forEach(x => o.church.push(x)); (d.films || []).forEach(x => o.films.push(x)); (d.read || []).forEach(x => o.read.push({ ...x, run })); if (d.adv) { ['did', 'rock', 'built', 'race'].forEach(k => (d.adv[k] || []).forEach(x => o.adv[k].push(x))); o.adv.lvl = Math.max(o.adv.lvl, d.adv.lvl || 0); }
       (d.ev || []).forEach(e => { o.ev.push(e); if (e.w === 'bye') return; const p = P(e.w); if (e.skip) p.skip++; else p.met++; p.a += e.a || 0; p.q += e.q || 0; p.r += e.r || 0; p.s += e.s || 0; }); });
     o.ev.sort((a, b) => a.at - b.at); o.tl.sort((a, b) => a[0] - b[0]); return o;
   }
   const mins = s => s < 60 ? '不到 1 分钟' : `${Math.round(s / 60)} 分钟`;
   /** The money of the game: what he earned, saved and spent, and for whom. */
-  const WORK = { 'Read an article': '读文章', 'Read a story': '读故事', Pinyin: '拼音', Maths: '数学', 'Lesson with Ms Tan': '在 Alexis 跟 Ms Tan 上课', 'Teach science': '教小朋友科学', 'Teach riding': '教骑车（英文语法）', "Builder's note": '盖房子时的小知识', 'Sky question': '骑龙答题', 'Question on the way': '走路、骑车、飞行时答题', "Natalie's question": '走路时回答 Natalie' }, INV = { work: '去工作赚钱', milo: '去喝 Milo', beef: '去吃吉野家', home: '去看家具', treat: '请她吃东西或看电影' }, FROM = { mist: '以前的错题', now: '现在在学的', new: '新知识' };
+  const WORK = { 'Read an article': '读文章', 'Read a story': '读故事', Pinyin: '拼音', Maths: '数学', 'Lesson with Ms Tan': '在 Alexis 跟 Ms Tan 上课', 'Teach science': '教小朋友科学', 'Reading to Natalie': '给 Natalie 读故事', 'Teach riding': '教骑车（英文语法）', "Builder's note": '盖房子时的小知识', 'Sky question': '骑龙答题', 'Question on the way': '走路、骑车、飞行时答题', "Natalie's question": '走路时回答 Natalie' }, INV = { work: '去工作赚钱', milo: '去喝 Milo', beef: '去吃吉野家', home: '去看家具', treat: '请她吃东西或看电影' }, FROM = { mist: '以前的错题', now: '现在在学的', new: '新知识' };
   function cashBlock(cash, jac) {
     const box = mk('div', 'tr-cash'), tx = (cash && cash.tx) || [], b0 = (cash && cash.base) || { w: 0, j: 0 }, me = jac ? '雅格' : '孔明'; box.append(mk('b', '', '💰 赚钱、存钱和花钱')); if (!tx.length && !b0.w && !b0.j) { box.append(mk('p', 'er-t', `还没有记录。${me}在游戏里工作一次后就会显示。`)); return box; }
     const dOf = x => new Date((x[1] + 28800) * 1000).toISOString().slice(0, 10), t7 = new Date(day + 'T12:00:00Z'); t7.setUTCDate(t7.getUTCDate() - 6); const from = t7.toISOString().slice(0, 10), W = tx.filter(x => dOf(x) >= from && dOf(x) <= day), sum = (l, ...k) => l.filter(x => k.includes(x[2])).reduce((a, x) => a + x[3], 0), T = tx.filter(x => dOf(x) === day);
@@ -783,8 +786,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /** Joshua reads to Natalie at the library: twice on a day with more than 1.5 hours of play. */
   function readBlock(D, W, sec, w) {
     const box = mk('div', 'tr-cash'), l = [...D.read].sort((a, b) => a.at - b.at), n = l.filter(x => x.must).length, hm = t => new Date(t * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Singapore' }); box.append(mk('b', '', '📖 去图书馆给 Natalie 读故事')), box.append(mk('p', '', `${w}必读完成 ${n}/2 次${l.length > n ? `，自己多读了 ${l.length - n} 次` : ''}。`));
-    if (l.length) box.append(mk('p', 'er-t', l.map(x => `${hm(x.at)}《${x.t}》${x.ok < 0 ? '（没有麦克风，听不到他有没有读出声）' : `（${x.n} 页里有 ${x.ok} 页听到他读出声）`}`).join(' · ')));
-    box.append(mk('p', 'er-t', `玩到大约 25 分钟去第一次，70 分钟以后去第二次，两次至少隔 40 分钟，不能跳过。${n < 2 && sec >= 5400 ? '已经玩超过一个半小时，还没读完的那次，他一回到游戏就会先去读。' : ''}`)); return box;
+    if (l.length) box.append(mk('p', 'er-t', l.map(x => `${hm(x.at)}《${x.t}》${x.ok < 0 ? '（没有麦克风，听不到他有没有读出声）' : x.said >= 0 ? `（${x.n} 页里有 ${x.said} 页和原文对得上${x.d ? `，赚 $${x.d}` : '，没有赚到钱'}）` : x.said === -1 ? `（${x.ok}/${x.n} 页听到他出声，没有核对内容，没有赚钱）` : `（${x.n} 页里有 ${x.ok} 页听到他读出声）`}`).join(' · ')));
+    box.append(mk('p', 'er-t', `玩到大约 25 分钟去第一次，70 分钟以后去第二次，两次至少隔 40 分钟，不能跳过。读的时候要开麦克风，声音只在他的电脑上和原文比对，比完就丢掉。读完整个故事赚 $8；一页读三次还对不上，可以继续，但那一页不算。${n < 2 && sec >= 5400 ? '已经玩超过一个半小时，还没读完的那次，他一回到游戏就会先去读。' : ''}`)); return box;
   }
   /** The three small adventures of the day, the stones, and what each boy builds or flies. */
   const ADV = [[/^Place \d+ blocks of/, '按图纸放方块'], [/^Place/, '放方块'], [/^Dig/, '挖方块'], [/stones for/, '找石头'], [/builder/, '答盖房子的小问题'], [/^Ride/, '骑车或滑冰'], [/^Talk/, '在路上和朋友聊天'], [/^Visit/, '去两个地方'], [/ring race/, '金环赛'], [/^Fly/, '飞行'], [/sky questions/, '答天空的题目'], [/^Feed/, '喂龙']], BUILT = { 'Bike shelter': '自行车棚', 'Garden wall with a gate': '花园围墙和门', Footbridge: '小桥', 'Open-air stage': '露天舞台', 'Reading hut': '阅读小屋', 'Lookout tower': '瞭望塔' }, ROCK = { Quartz: '石英', Calcite: '方解石', Pyrite: '黄铁矿', Hematite: '赤铁矿', Malachite: '孔雀石', Granite: '花岗岩', Basalt: '玄武岩', Marble: '大理石', Sandstone: '砂岩', 'Ammonite fossil': '菊石化石', Graphite: '石墨', Amber: '琥珀' };
@@ -795,6 +798,38 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (jac) box.append(mk('p', 'er-t', b.built.length ? `最近 7 天按图纸盖好：${uniq(b.built).map(x => BUILT[x] || x).join('、')}` : '最近 7 天还没有盖完一张图纸。')), b.race.length && box.append(mk('p', 'er-t', `最近 7 天飞完金环赛 ${b.race.length} 次，最快 ${Math.min(...b.race)} 秒`)); else box.append(mk('p', 'er-t', `${b.race.length ? `最近 7 天飞完金环赛 ${b.race.length} 次，最快 ${Math.min(...b.race)} 秒` : '最近 7 天还没有飞完金环赛'}${b.lvl ? ` · 龙升到第 ${b.lvl} 级` : ''}`));
     if (b.rock.length) box.append(mk('p', 'er-t', `最近 7 天找到的石头：${uniq(b.rock).map(x => ROCK[x] || x).join('、')}（每种都有一小段科学知识）`)); return box;
   }
+  /* ---------- Jacob: how he worked on his reading and SSP questions (common/trace.js). Signs to ask about, never proof. ---------- */
+  let ansD = null, ansAt = 0;
+  async function loadAnswers() { if (KX.LIVE && !KX.parentLoggedIn() || !KX.parentAnswers) return; try { ansD = await KX.parentAnswers(); ansAt = Date.now(); document.querySelectorAll('.eans').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (!k) return; const o = [...e.querySelectorAll('details')].map(d => d.open), n = answerBlock(k); n.querySelectorAll('details').forEach((d, i) => { d.open = !!o[i]; }); e.replaceWith(n); }); } catch (e) { /* tried again in a minute */ } }
+  /** Why a question is worth asking about: [weight, text]. Normal reading is about 200 words a minute; nobody reads and thinks at 400. */
+  const signs = x => {
+    const l = [], full = Math.round(x.w / 200 * 60); if (x.ps >= 20) l.push([2, `粘贴了 ${x.ps} 个字符的答案`]); if (x.cp >= 30) l.push([2, `答题前复制了页面上的文字（${x.cp} 个字符）`]);
+    if (x.t === 'o' && x.n >= 60 && !(x.ps >= 20) && x.n / Math.max(1, x.sec) > 7) l.push([2, `${x.n} 个字符只用了 ${Math.round(x.sec)} 秒，比一般打字快很多`]);
+    if (x.ok && x.as >= 8) l.push([1, `答题中离开页面 ${x.aw} 次，共 ${x.as} 秒，回来后答对`]); if (x.t === 'm' && x.ok && x.w && x.sec < x.w / 400 * 60) l.push([1, `只用了 ${Math.max(1, Math.round(x.sec))} 秒就答对，读完题目和选项一般要 ${full} 秒左右`]); return l;
+  };
+  function answerBlock(kid) {
+    const box = mk('section', 'fcs eread eans'); box.dataset.kid = kid.username; box.lang = 'zh'; if (kid.username !== 'jacobgao') { box.hidden = true; return box; }
+    const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '🔎 雅格每天怎么做题'), mk('span', 'note', '英文阅读题 · SSP')); box.append(hd); if (!ansD) { box.append(mk('p', 'note', ansAt ? '还没有记录。' : '正在读取…')); return box; }
+    const of = d => { const m = new Map(); ansD.filter(r => r.day === d).forEach(r => (r.it || []).forEach(x => { const o = m.get(x.id); if (!o || (x.at || 0) >= (o.at || 0)) m.set(x.id, x); })); const l = [...m.values()], q = l.filter(x => x.ok !== undefined).sort((a, b) => a.at - b.at); return { q, les: l.filter(x => x.t === 'L'), hot: q.map(x => [x, signs(x)]).filter(x => x[1].length) }; };
+    const mid = l => { const a = l.map(x => x.sec).sort((x, y) => x - y); return a.length ? Math.round(a[a.length >> 1]) : 0; }, sum = (l, k) => l.reduce((a, x) => a + (x[k] || 0), 0), D = of(day), w = day === KX.dayKey() ? '今天' : '这一天', heavy = D.hot.filter(x => x[1].some(y => y[0] > 1)).length;
+    if (!D.q.length) box.append(mk('p', '', `${w}还没有作答记录。`)); else {
+      const strong = heavy > 0 || D.hot.length >= 3 && D.hot.length >= D.q.length * .4, st = mk('p', 'ans-s' + (strong ? ' hi' : D.hot.length ? ' mid' : '')); st.append(mk('b', '', strong ? `建议${w === '今天' ? '今天' : ''}和他聊一聊` : D.hot.length ? `有 ${D.hot.length} 题值得问一问` : '没有看到特别的迹象'), `　${w}答了 ${D.q.length} 题${D.hot.length && strong ? `，其中 ${D.hot.length} 题值得问一问` : ''}。`); box.append(st);
+      const tb = mk('table', 'ans-t'), row = (h, l, r, c, a, x) => { const t = mk('tr'); [h, l, r, c, a, x].forEach((v, i) => t.append(mk(i && tb.children.length ? 'td' : 'th', '', v))); tb.append(t); }; row('', '题数', '第一次答对', '每题用时', '回看原文/笔记', '看 hint');
+      [['jcomp', '英文阅读题'], ['jg2', 'SSP']].forEach(([a, n]) => { const l = D.q.filter(x => x.a === a), f = l.filter(x => x.r === 1); if (l.length) row(n, `${l.length}`, `${f.filter(x => x.ok).length}/${f.length}`, `${mid(l)} 秒`, sum(l, 'lk') ? `${sum(l, 'lk')} 次，${sum(l, 'ls') < 60 ? sum(l, 'ls') + ' 秒' : mins(sum(l, 'ls'))}` : '没有', a === 'jg2' ? `${l.filter(x => x.h).length} 题` : '—'); }); const wrap = mk('div', 'ans-w'); wrap.append(tb); box.append(wrap);
+      if (D.les.length) box.append(mk('p', 'er-t', `SSP 看讲解：${D.les.map(x => `${x.q} ${mins(x.sec)}`).join(' · ')}`)); box.append(mk('p', 'er-t', `答题时离开页面 ${sum(D.q, 'aw')} 次，共 ${sum(D.q, 'as')} 秒 · 粘贴答案 ${D.q.filter(x => x.ps >= 20).length} 题 · 复制页面文字 ${D.q.filter(x => x.cp >= 30).length} 题`));
+      if (D.hot.length) { const u = mk('ol', 'ans-l'); D.hot.slice().sort((a, b) => sum(b[1], 0) - sum(a[1], 0)).slice(0, 8).forEach(([x, l]) => { const li = mk('li'); li.append(mk('b', '', `${x.a === 'jg2' ? 'SSP' : '阅读'}：${x.q}${x.q.length > 108 ? '…' : ''}`), mk('span', '', l.map(y => y[1]).join('；'))); u.append(li); }); box.append(u, mk('p', 'er-t', '可以这样问：“这题你是怎么想的？给我讲讲为什么选这个。”请他不看屏幕，用自己的话说。说得清楚，就是他自己会的。')); }
+      const g = mk('details'), all = mk('ul', 'ans-l'); g.append(mk('summary', '', `看${w}每一题`)); D.q.forEach(x => { const li = mk('li'); li.append(mk('b', '', `${x.ok ? '✓' : '✗'} ${x.q || '（题目没有记录）'}`), mk('span', '', [`${Math.round(x.sec)} 秒`, x.r > 1 && 'retry', x.lk && `回看 ${x.lk} 次`, x.h && '看了 hint', x.aw && `离开 ${x.aw} 次 ${x.as} 秒`, x.t === 'o' && `写了 ${x.n || 0} 个字符`].filter(Boolean).join(' · '))); all.append(li); }); g.append(all); box.append(g);
+    }
+    const W7 = [6, 5, 4, 3, 2, 1, 0].map(n => { const t = new Date(day + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); }).map(d => [d, of(d)]).filter(x => x[1].q.length); if (W7.length > 1) box.append(mk('p', 'er-t', `最近 7 天：${W7.map(([d, o]) => `${+d.slice(8)}/${+d.slice(5, 7)} 答 ${o.q.length} 题，每题 ${mid(o.q)} 秒，值得问 ${o.hot.length} 题`).join(' · ')}`));
+    box.append(mk('p', 'er-t', '这些只是迹象，不能证明他用了 AI：他可能本来就会，或者离开去喝水。用手机查、别人告诉他，这里看不到。从 27/12 的新版开始记录，不记他写的内容。')); return box;
+  }
+  /** Joshua: learning inside the game, apart from play. */
+  const LRN = { read: '给 Natalie 读故事', job: '学习赚钱的工作', ask: '回答 Natalie', tan: 'Ms Tan 的课', lab: 'Science Centre', church: 'Bible Studies', vault: '宝藏库答题', sky: '骑龙答题', note: '盖房子和路上的小题', saff: '和 Sapphire 读短文', friend: '回答朋友的问题', word: '单词和其他题目' }, sumO = o => Object.values(o).reduce((a, b) => a + b, 0);
+  function learnBlock(D, Wk, sec, w) {
+    const box = mk('div', 'tr-cash'), l = Object.entries(D.lrn).sort((a, b) => b[1] - a[1]), n = sumO(D.lrn), n7 = sumO(Wk.lrn); box.append(mk('b', '', '📚 在游戏里学习的时间（不算玩）'));
+    box.append(mk('p', '', n7 ? `${w}学习 ${n ? mins(n) : '0 分钟'}，玩 ${sec ? mins(sec) : '0 分钟'}。最近 7 天学习 ${mins(n7)}。` : '还没有记录。从 27/12 的新版开始分开计算。')); if (l.length) box.append(mk('p', 'er-t', l.map(([k, s]) => `${LRN[k] || k} ${mins(s)}`).join(' · ')));
+    box.append(mk('p', 'er-t', '做题、上课、学习赚钱和读故事时，游戏时间停住不扣。题目开着但他离开了，也不算学习。')); return box;
+  }
   function trailBlock(kid) {
     const box = mk('section', 'fcs eread etrail'), R = trailD && trailD[kid.username], jac = kid.username === 'jacobgao', me = jac ? '雅格' : '孔明'; box.dataset.kid = kid.username; box.lang = 'zh'; if (!['jacobgao', 'joshuagao'].includes(kid.username)) { box.hidden = true; return box; }
     const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '⛏️ Minecraft 每日轨迹'), mk('span', 'note', jac ? '雅格的世界' : 'Joshua Minecraft')); box.append(hd); if (!R) { box.append(mk('p', 'note', trailAt ? '还没有记录。' : '正在读取…')); return box; }
@@ -802,7 +837,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const top = mk('div', 'er-ge'), num = mk('div', 'er-now'); num.append(mk('small', '', `${w}玩了`), mk('b', '', String(Math.round(today / 60))), mk('small', '', '分钟')); const H = 104, mx = Math.max(1800, ...play), f = mk('figure', 'er-c'), pl = mk('div'); f.style.margin = '0'; f.append(mk('figcaption', '', `最近 7 天 · 有玩的日子平均 ${Math.round(play.reduce((a, b) => a + b, 0) / 60 / Math.max(1, play.filter(Boolean).length))} 分钟`));
     pl.innerHTML = `<svg viewBox="0 0 420 ${H + 24}" role="img" aria-label="最近 7 天每天玩的分钟：${play.map(s => Math.round(s / 60)).join('、')}"><line x1="0" x2="420" y1="${H}" y2="${H}" stroke="#e2e8f0"/>${W7.map((d, i) => { const h = play[i] ? Math.max(5, (H - 20) * play[i] / mx) : 0, x = 60 * i + 18, r = Math.min(4, h); return `<g><title>${+d.slice(8)}/${+d.slice(5, 7)}：${Math.round(play[i] / 60)} 分钟</title>${h ? `<path d="M${x} ${H}v${-(h - r)}q0 ${-r} ${r} ${-r}h${24 - 2 * r}q${r} 0 ${r} ${r}v${h - r}z" fill="#2a78d6"/><text x="${x + 12}" y="${H - h - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2937">${Math.round(play[i] / 60)}</text>` : ''}<text x="${x + 12}" y="${H + 17}" text-anchor="middle" font-size="11" fill="#5b6478">${+d.slice(8)}/${+d.slice(5, 7)}</text></g>`; }).join('')}</svg>`; f.append(pl);
     const talks = D.ev.filter(e => e.w !== 'bye' && !e.skip), ends = D.ev.filter(e => e.w === 'bye'), acts = Object.entries(D.act).sort((a, b) => b[1] - a[1]), say = mk('div'); top.append(num, f, say); box.append(top);
-    box.append(cashBlock(R.cash, jac), ...(jac ? [] : [readBlock(D, Wk, D.sec, w)]), bitsBlock(D, Wk, jac, w), vaultBlock(D, Wk, w), ...(jac ? [] : [churchBlock(D, Wk, w), tanBlock(D, Wk, w)]), filmBlock(D, Wk, jac, w), advBlock(D, Wk, jac, w));
+    box.append(cashBlock(R.cash, jac), learnBlock(D, Wk, today, w), ...(jac ? [] : [readBlock(D, Wk, D.sec, w)]), bitsBlock(D, Wk, jac, w), vaultBlock(D, Wk, w), ...(jac ? [] : [churchBlock(D, Wk, w), tanBlock(D, Wk, w)]), filmBlock(D, Wk, jac, w), advBlock(D, Wk, jac, w));
     if (!runs.length) { say.append(mk('p', '', today ? `${w}没有详细轨迹，只有时长。详细记录从 26/12 的新版开始，要等${me}重新打开游戏后才有。` : `${w}没有玩。`)); if (words.length) say.append(mk('p', 'er-t', `背单词换时间 ${words.length} 次：${words.flatMap(x => x.words).join('、')}`)); if (!Wk.sec) return box; }
     else { const ppl = [...new Set(talks.map(e => e.w))].filter(x => x !== 'Word game' && !SHOP.test(x)), pla = Object.entries(D.at).filter(x => x[1] > 20).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
       say.append(mk('p', '', `最多的时间在${acts.slice(0, 2).map(([k, s]) => `${DOES[k] || k}（${mins(s)}）`).join('和')}。${ppl.length ? `和 ${ppl.join('、')} 互动过。` : '没有和人物互动。'}${D.two > 60 ? `和${jac ? '孔明' : '雅格'}一起玩了 ${mins(D.two)}。` : ''}`)); if (pla.length) say.append(mk('p', 'er-t', `去过：${pla.join('、')}`)); const n = D.n, bits = [n.put && `放了 ${n.put} 个方块`, n.dig && `挖了 ${n.dig} 个`, n.foe && `打败 ${n.foe} 个怪物`, n.goal && `完成 ${n.goal} 个目标`, n.msg && `给${jac ? '孔明' : '雅格'}发了 ${n.msg} 条消息`, words.length && `背单词换时间 ${words.length} 次`].filter(Boolean); if (bits.length) say.append(mk('p', 'er-t', bits.join(' · ')));
@@ -906,7 +941,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const A = mk('div', 'col'), B = mk('div', 'col'); c.classList.add('cols'); h.remove(); c.append(A, B);
       const pg = progressBlock(kid, rows); pg.querySelector('.pt').append(mk('span', 'dayp' + (pts < 0 ? ' neg' : ''), `${pts > 0 ? '+' : ''}${pts} points`)); A.appendChild(pg);
       const sumB = day === KX.dayKey() && summaryBlock(kid); if (sumB) B.appendChild(sumB);
-      A.appendChild(coachBlock(kid)); const er = readingBlock(kid); if (er) A.appendChild(er); A.appendChild(chessBlock(kid)); A.appendChild(typingBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) A.appendChild(trailBlock(kid)); B.appendChild(libraryBlock(kid));
+      A.appendChild(coachBlock(kid)); const er = readingBlock(kid); if (er) A.appendChild(er); if (kid.username === 'jacobgao') A.appendChild(answerBlock(kid)); A.appendChild(chessBlock(kid)); A.appendChild(typingBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) A.appendChild(trailBlock(kid)); B.appendChild(libraryBlock(kid));
       const sp = speedBlock(kid); if (sp) setTimeout(() => B.appendChild(sp));
       if ((kid.apps || []).includes('focus')) A.appendChild(focusBlock(kid, rows));
 
@@ -1264,7 +1299,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (!data) {
       try { const c = JSON.parse(localStorage.getItem(OVC) || 'null'); if (c && c.from === from && c.to === to && c.data) { data = c.data; KX.setPlans(data.plans); render(); } } catch (e) { /* bad cache */ }
     }
-    loadGames(); if (Date.now() - readAt > 20000) loadReading(); if (Date.now() - trailAt > 20000) loadTrail(); status(data ? 'Updating…' : 'Loading…');
+    loadGames(); if (Date.now() - readAt > 20000) loadReading(); if (Date.now() - trailAt > 20000) loadTrail(); if (Date.now() - ansAt > 20000) loadAnswers(); status(data ? 'Updating…' : 'Loading…');
     try {
       const fresh = await KX.parentOverview(from, to);
       if (n !== loadN) return;                 // a newer request (another day picked) is on its way
@@ -1293,7 +1328,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261227.094059';
+  const PAGE_VER = '20261227.100744';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

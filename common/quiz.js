@@ -64,7 +64,7 @@
     const bk = document.body.classList.contains('book'), CK = bk ? 'Check answer' : 'Check ✓';
     const PER = window.KX && KX.session && ((KX.session() || {}).kid || {}).username === 'jacobgao' ? 1 : 2;   // new choice questions for each wrong one
     const st = opt.st, minWords = opt.minWords || 2, pid = opt.id && opt.id.app && opt.id.lesson ? opt.id : null;
-    let pushT = 0;
+    let pushT = 0; const TR = window.KXTrace && pid && !pid.done ? KXTrace.quiz(pid) : null;   // Jacob: time and help for each question (trace.js)
     const push = () => {      // a copy on the server, a moment after the last change
       clearTimeout(pushT); if (!pid || !window.KX || !KX.quizProgressSave) return;
       pushT = setTimeout(() => { const q = st.quiz; if (q && q.list && !q.practice) KX.quizProgressSave(pid.app, pid.lesson, { quiz: q, openQs: st.openQs }).catch(() => {}); }, 1200);
@@ -155,14 +155,14 @@
       const opts = mk('div', 'opts'); opts.setAttribute('role', 'radiogroup');
       const chk = btn(CK, 'kxq-check small', () => {
         if (q.ans[i] == null || q.res[i]) return;
-        q.res[i] = { ok: q.ans[i] === m.answer }; if (opt.onAnswer) opt.onAnswer(it.k, q.res[i].ok, q.round); save(); render();
+        q.res[i] = { ok: q.ans[i] === m.answer }; if (TR && !q.practice) TR.done(q.round, i, m.q, m.options, q.res[i].ok); if (opt.onAnswer) opt.onAnswer(it.k, q.res[i].ok, q.round); save(); render();
       });
       it.order.forEach((j, n) => {
         const b = mk('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio');
         b.append(mk('span', 'k', 'ABCD'[n]), mk('span', '', m.options[j]));
         const sel = q.ans[i] === j; if (sel) b.classList.add('sel'); b.setAttribute('aria-checked', String(sel));
         if (res) { b.disabled = true; if (j === m.answer) b.classList.add('good'); else if (sel) b.classList.add('badpick'); }
-        else b.onclick = () => { q.ans[i] = j; save(); opts.querySelectorAll('.opt').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-checked', String(x === b)); }); chk.disabled = false; };
+        else b.onclick = () => { q.ans[i] = j; if (TR && !q.practice) TR.touch(q.round, i, m.q, m.options); save(); opts.querySelectorAll('.opt').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-checked', String(x === b)); }); chk.disabled = false; };
         opts.appendChild(b);
       });
       card.appendChild(opts);
@@ -211,12 +211,13 @@
             need.className = 'kxq-wait';
             return;
           }
-          q.res[i] = { ok: !!r.ok, feedback: r.feedback || '', by }; q.checkedBy = by; save(); render();
+          q.res[i] = { ok: !!r.ok, feedback: r.feedback || '', by }; q.checkedBy = by; if (TR) TR.done(q.round, i, o.q, null, q.res[i].ok); save(); render();
         });
         const need = mk('span', 'muted', ''); need.style.marginLeft = '10px'; need.style.fontSize = '14px';
         const paint = () => { const n = words(ta.value).length; chk.disabled = n < minWords; need.textContent = n && n < minWords ? `Write at least ${minWords} words, then press Check.` : ''; };
         paint();
-        ta.oninput = () => { q.ans[i] = ta.value; save(); paint(); };
+        ta.oninput = e => { q.ans[i] = ta.value; if (TR) TR.input(q.round, i, o.q, e, ta.value.length); save(); paint(); };
+        if (TR) ta.addEventListener('paste', e => { const t = e.clipboardData && e.clipboardData.getData('text') || ''; if (t.length) TR.paste(q.round, i, o.q, t.length); });
         card.append(chk, need);
       }
       addHelp(card, { i, round: q.round, m: { q: o.q, options: [], correct: o.answer }, open: true, res, pick: res ? q.ans[i] : '' });

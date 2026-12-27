@@ -52,3 +52,5 @@ kbd{font:600 13px ui-monospace,Menlo,monospace;opacity:.7;margin-left:6px}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}.breathe .dot{transition-duration:inherit!important}}
 body.training .kxn-sum-in{padding-top:2px;padding-bottom:2px}body.training .kxn-sum-in>*:not(.kxn-cur):not(.kxn-bro){display:none!important}
 #run .kxm{flex:1;display:grid;place-items:center}
+
+.gate{margin:8px 0 0;font-weight:600}.intro .gate{font-weight:500}

@@ -1,6 +1,6 @@
 'use strict';
 /* 雅格右脑开发 — right-brain training for a teenager (Jacob, 15). Same idea and scoring as 孔明右脑开发:
- * a daily session of timed games, every game really played = 3 points (EFFORT below; Box Breathing is a warm-up without points). Each game has its own level (1–12) that goes up
+ * a daily session of timed games, points only for real work: 3 different exercises passed = 9 points, then 3 for each new one (EFFORT and OPEN below; Box Breathing is a warm-up without points). Each game has its own level (1–12) that goes up
  * after 2 right answers in a row and down after 2 wrong ones, and is remembered, so training starts easy and gets harder.
  * A day = Box Breathing, Schulte Table and Mental Rotation, plus four exercises that take turns (planFor below).
  * Testing: add ?fast=20 to the URL to make every game's clock run 20× faster (the game itself plays at normal speed). */
@@ -44,18 +44,24 @@
 
   /** Was the game really played? Running down the clock or pressing at random earns nothing. One rule per game, from what was answered:
    *  test(L, x) with L = right / wrong answers, x = what the game counted; need = what the child is told. */
+  const share = (L, n, p) => L.right + L.wrong >= n && L.right / (L.right + L.wrong) >= p;
   const EFFORT = {
-    flash: { need: 'answer at least 5 rows and get 2 or more right', test: L => L.right + L.wrong >= 5 && L.right >= 2 },
-    schulte: { need: 'finish at least 1 whole table with no more than 8 wrong taps', test: (L, x) => (x.tables || 0) >= 1 },
-    nback: { need: 'spot at least half of the matches, with no more false alarms than matches found', test: (L, x) => x.hits > 0 && x.hits >= x.misses && x.falses <= x.hits },
-    rotate: { need: 'answer at least 8 shapes and get 60% or more right', test: L => L.right + L.wrong >= 8 && L.right / (L.right + L.wrong) >= 0.6 },
-    anzan: { need: 'answer at least 3 sums and get 2 or more right', test: L => L.right + L.wrong >= 3 && L.right >= 2 },
-    corsi: { need: 'try at least 3 paths and get 2 or more right', test: L => L.right + L.wrong >= 3 && L.right >= 2 },
-    fold: { need: 'answer at least 5 papers and get half or more right', test: L => L.right + L.wrong >= 5 && L.right >= L.wrong },
-    closure: { need: 'answer at least 8 pictures and get 60% or more right', test: L => L.right + L.wrong >= 8 && L.right / (L.right + L.wrong) >= 0.6 },
-    change: { need: 'answer at least 8 boards and get 60% or more right', test: L => L.right + L.wrong >= 8 && L.right / (L.right + L.wrong) >= 0.6 },
-    matrix: { need: 'answer at least 4 puzzles and get half or more right', test: L => L.right + L.wrong >= 4 && L.right >= L.wrong },
+    flash: { need: 'answer at least 8 rows and get half or more right', test: L => share(L, 8, 0.5) },
+    schulte: { need: 'finish 2 whole tables (1 from level 8), each with no more than 8 wrong taps', test: (L, x) => (x.tables || 0) >= (L.start >= 8 ? 1 : 2) },
+    nback: { need: 'spot at least half of the matches, with no more than 1 false alarm for every 2 matches found', test: (L, x) => x.hits > 0 && x.hits >= x.misses && x.falses * 2 <= x.hits },
+    rotate: { need: 'answer at least 10 shapes and get 65% or more right', test: L => share(L, 10, 0.65) },
+    anzan: { need: 'answer at least 4 sums and get half or more right', test: L => share(L, 4, 0.5) },
+    corsi: { need: 'try at least 4 paths and get half or more right', test: L => share(L, 4, 0.5) },
+    fold: { need: 'answer at least 6 papers and get half or more right', test: L => share(L, 6, 0.5) },
+    closure: { need: 'answer at least 10 pictures and get 65% or more right', test: L => share(L, 10, 0.65) },
+    change: { need: 'answer at least 10 boards and get 65% or more right', test: L => share(L, 10, 0.65) },
+    matrix: { need: 'answer at least 5 puzzles and get half or more right', test: L => share(L, 5, 0.5) },
   };
+  /** One exercise alone earns nothing (27 Dec 2026): the points open when 3 different exercises are passed (9 points), then 3 more for each new one.
+   *  The same exercise counts once a day, also after "Start over". */
+  const OPEN = 3, passed = () => { const d = today(); if (!d.pass) { d.pass = {}; Object.entries(d.games).forEach(([k, r]) => { if (r.pts > 0) d.pass[k] = 1; }); } return d.pass; }, nPass = () => Object.keys(passed()).length;
+  const owed = () => { const n = nPass(), cap = KX.dailyMax(APP), left = KX.capLeft(APP); return n < OPEN ? 0 : Math.max(0, Math.min(left, Math.min(cap, n * PTS) - (left === Infinity ? 0 : cap - left))); };
+  const gate = () => { const n = nPass(); return n < OPEN ? `${n} of ${OPEN} exercises passed. The first ${OPEN * PTS} points come when you have passed ${OPEN} different ones.` : `${n} exercises passed. Each new one you pass is ${PTS} points more, up to ${KX.dailyMax(APP)} a day.`; };
   const paid = id => !!EFFORT[id];
 
   /* Speed targets (common/speed.js): Schulte Table and Mental Rotation also have a time to reach, a little faster every week. */
@@ -428,7 +434,7 @@
     intro() {
       const g = this.cur(); const lv = St.levels[g.id] || 1;
       $('#run').innerHTML = `<div class="intro"><div class="small">${this.one ? 'One exercise' : `Exercise ${this.i + 1} of ${GAMES.length}`} · ${ABILITY[g.id]}</div><div class="ie">${g.emoji}</div><h2>${g.name}</h2>
-        <div class="lvlpill">Your level: ${lv} / ${MAXL}</div><p>${g.say}</p><p class="small">${g.minutes} minutes · ${paid(g.id) ? `${PTS} points: ${EFFORT[g.id].need}` : "Warm-up, no points"}</p>${speedLine(g.id) ? `<p class="spd">${speedLine(g.id)}</p>` : ""}
+        <div class="lvlpill">Your level: ${lv} / ${MAXL}</div><p>${g.say}</p><p class="small">${g.minutes} minutes · ${paid(g.id) ? `To pass: ${EFFORT[g.id].need}` : "Warm-up, no points"}</p>${speedLine(g.id) ? `<p class="spd">${speedLine(g.id)}</p>` : ""}${paid(g.id) ? `<p class="small gate">${passed()[g.id] ? 'You have already passed this one today. A different exercise counts for the points.' : gate()}</p>` : ""}
         <button class="big-btn" id="go">Start</button>
         <div class="row"><button class="ghost" id="hear">Hear it</button><button class="ghost" id="skip">Skip</button><button class="ghost" id="quit">Finish for today</button></div></div>`;
       speak(g.say);
@@ -495,13 +501,13 @@
       const timed = Object.keys(times).length > 0; if (timed) SP.add(times); if (this.slow) this.low = true;
       if (g.id === 'schulte' && timed) this.score += ` · best ${Math.min(...this.L.x.laps.map(l => l.sec))} s`;
       d.games[g.id] = { status, low: this.low || undefined, sec, level: St.levels[g.id] || 1, summary: this.score || '', at: Date.now() };
-      this.got = status === 'done' && paid(g.id) && !this.low ? Math.min(PTS, KX.capLeft(APP)) : 0; d.games[g.id].pts = this.got;   // at most 17 points a day
+      const win = status === 'done' && paid(g.id) && !this.low; this.old = win && !!passed()[g.id]; if (win) passed()[g.id] = 1; this.got = win ? owed() : 0; d.games[g.id].pts = this.got; d.games[g.id].win = win || undefined;   // at most 17 points a day
       save();
-      if (status === 'done') KX.submit(APP, { points: this.got, correct: 1, total: 1, detail: { game: g.name, level: St.levels[g.id] || 1, minutes: Math.round(sec / 60), summary: `${this.score || ''}${this.slow ? ' · slower than the target, no points' : this.low ? ' · too few right answers, no points' : ''}`, ...(timed ? { times } : {}) } });
+      if (status === 'done') KX.submit(APP, { points: this.got, correct: 1, total: 1, detail: { game: g.name, level: St.levels[g.id] || 1, minutes: Math.round(sec / 60), summary: `${this.score || ''}${this.slow ? ' · slower than the target, no points' : this.low ? ' · too few right answers, no points' : win ? this.old ? ' · passed again' : ` · passed, ${nPass()} today${nPass() < OPEN ? ` (points open at ${OPEN})` : ''}` : ''}`, ...(paid(g.id) ? { pass: win ? 1 : 0, passes: nPass() } : {}), ...(timed ? { times } : {}) } });
     },
     reward(then) {
       const g = this.cur();
-      const ov = mk('div', 'overlay', `<div class="card reward"><div class="ie">${g.emoji}</div><h2>${g.name}</h2><div class="plus">${this.got ? `+${this.got} points` : !paid(g.id) ? "Warm-up done" : this.low ? "No points this time" : "Daily limit reached — no more points today"}</div>${this.slow ? `<p>${this.slow} Try again: reach it and you earn ${PTS} points.</p>` : this.low ? `<p>To earn points, ${EFFORT[g.id].need}. You can try again.</p>` : ""}<p class="small">${this.score || ''}</p>${this.low ? `<button class="big-btn" id="oT">Try again</button> <button class="ghost" id="oN">Next</button>` : `<button class="big-btn" id="oN">Next</button>`}</div>`);
+      const ov = mk('div', 'overlay', `<div class="card reward"><div class="ie">${g.emoji}</div><h2>${g.name}</h2><div class="plus">${this.got ? `+${this.got} points` : !paid(g.id) ? "Warm-up done" : this.low ? "Not passed yet" : this.old ? "Passed again" : nPass() < OPEN ? `Passed · ${nPass()} of ${OPEN}` : "Passed"}</div>${this.slow ? `<p>${this.slow} Try again: reach it and the exercise is passed.</p>` : this.low ? `<p>To pass, ${EFFORT[g.id].need}. You can try again.</p>` : paid(g.id) ? `<p>${gate()}</p>` : ""}<p class="small">${this.score || ''}</p>${this.low ? `<button class="big-btn" id="oT">Try again</button> <button class="ghost" id="oN">Next</button>` : `<button class="big-btn" id="oN">Next</button>`}</div>`);
       document.body.appendChild(ov); good(); setTimeout(() => beep(1175, 0.12), 120);
       const go = () => { if (!ov.isConnected) return; ov.remove(); then(); };
       $('#oN', ov).onclick = go; if (this.low) { $('#oT', ov).onclick = () => { ov.remove(); this.begin(); }; $('#oT', ov).focus(); } else { $('#oN', ov).focus(); setTimeout(go, 4000); }
@@ -526,10 +532,11 @@
     const started = Object.keys(d.games).length > 0;
     const sc = ALL.filter(g => paid(g.id)), avg = sc.reduce((s, g) => s + (St.levels[g.id] || 1), 0) / sc.length;
     const rank = avg < 3 ? 'Beginner' : avg < 5 ? 'Developing' : avg < 7 ? 'Skilled' : avg < 9 ? 'Advanced' : avg < 11 ? 'Expert' : 'Master';
-    const row = (g, extra) => { const r = d.games[g.id], lv = St.levels[g.id] || 1, i = GAMES.indexOf(g), st = extra ? `<button class="ghost" data-again="${g.id}">Train</button>` : !r ? `<span class="todo">${g.minutes} min</span>` : r.status !== 'done' ? '<span class="todo">Skipped</span>' : r.low ? `<button class="ghost" data-again="${g.id}">Try again</button>` : `<span class="ok">Done${r.pts ? ` +${r.pts}` : ''}</span>`;
+    const row = (g, extra) => { const r = d.games[g.id], lv = St.levels[g.id] || 1, i = GAMES.indexOf(g), st = extra ? `<button class="ghost" data-again="${g.id}">Train</button>` : !r ? `<span class="todo">${g.minutes} min</span>` : r.status !== 'done' ? '<span class="todo">Skipped</span>' : r.low ? `<button class="ghost" data-again="${g.id}">Try again</button>` : `<span class="ok">${paid(g.id) ? 'Passed' : 'Done'}${r.pts ? ` +${r.pts}` : ''}</span>`;
       return `<li class="pi${!extra && i === nextI ? ' next' : ''}"><span class="pe">${g.emoji}</span><div class="pb"><b>${g.name}</b><span>${g.desc}</span>${!extra && speedLine(g.id) ? `<span class="spd">${speedLine(g.id)}</span>` : ''}</div><div class="lv" aria-label="Level ${lv} of ${MAXL}"><b>${lv}</b><i>${Array.from({ length: MAXL }, (_, k) => `<u class="${k < lv ? 'f' : ''}"></u>`).join('')}</i></div><div class="ps">${st}</div></li>`; };
     $('#home').innerHTML = `<div class="home">
-      <header class="hd"><div><h1>雅格右脑开发</h1><p class="sub">${TOTAL_MIN} minutes: seven exercises for space, visual memory, attention and patterns. ${PTS} points for each one you really work at, up to ${KX.dailyMax(APP)} a day.</p>
+      <header class="hd"><div><h1>雅格右脑开发</h1><p class="sub">${TOTAL_MIN} minutes: seven exercises for space, visual memory, attention and patterns. Pass ${OPEN} different exercises for the first ${OPEN * PTS} points, then ${PTS} more for each new one, up to ${KX.dailyMax(APP)} a day.</p>
+        <p class="gate"><b>Today:</b> ${gate()}</p>
         ${SPEED > 1 ? `<div class="fast">Fast test mode: games are ${SPEED}× shorter</div>` : ''}
         <div class="act">${d.finished ? `<button class="big-btn alt" id="again">Train again</button><span class="donebar">Today's training is complete.</span>` : started && nextI >= 0 ? `<button class="big-btn" id="cont">Continue: ${GAMES[nextI].name}</button><button class="ghost" id="again">Start over</button>` : `<button class="big-btn" id="again">Start today's training</button>`}</div></div>
         <div class="prof"><h2>Your profile</h2>${PROFILE.map(([n, ids]) => { const v = ids.reduce((t, x) => t + (St.levels[x] || 1), 0) / ids.length; return `<div class="pr"><span>${n}</span><i><u style="width:${v / MAXL * 100}%"></u></i><b>${v.toFixed(1)}</b></div>`; }).join('')}<p>${rank}, level ${avg.toFixed(1)} of ${MAXL}. ${streak()} day${streak() === 1 ? '' : 's'} in a row, ${Object.values(St.days).filter(x => x.finished).length} completed.</p></div></header>
@@ -540,9 +547,9 @@
         <li>Box Breathing, Schulte Table and Mental Rotation come every day. The other four take turns, so every exercise comes back every few days.</li>
         <li>Two right answers in a row move you up a level, two wrong ones move you down. Your level is saved.</li>
         <li>The exercises come from the tasks psychologists use to measure spatial and visual thinking: turning solids in the mind, folding paper, block paths, N-back, change detection, broken pictures and pattern matrices. You get better at the kind of thinking you practise.</li>
-        <li>An exercise counts when its timer runs out. Skipped ones earn no points. You can train again any time, up to ${KX.dailyMax(APP)} points a day.</li>
+        <li>An exercise is passed when its timer has run out and you reached its goal. One exercise alone earns no points: pass ${OPEN} different ones. The same exercise counts once a day. You can train again any time, up to ${KX.dailyMax(APP)} points a day.</li>
         <li>Schulte Table and Mental Rotation have a time target. It starts from the average of your three best times and gets 5% faster every Monday from 4 January 2027. Slower than the target = no points, but you can try again as often as you like.</li>
-        <li>To earn the ${PTS} points: ${ALL.filter(g => paid(g.id)).map(g => `<b>${g.name}</b>: ${EFFORT[g.id].need}`).join('; ')}.</li></ul></details>
+        <li>To pass: ${ALL.filter(g => paid(g.id)).map(g => `<b>${g.name}</b>: ${EFFORT[g.id].need}`).join('; ')}.</li></ul></details>
     </div>`;
     again($('#home'));
     $('#again').onclick = () => { const t = today(); t.games = {}; t.finished = false; save(); R.start(0); };
@@ -555,8 +562,8 @@
     const d = today();
     const list = ALL.filter(g => GAMES.includes(g) || d.games[g.id]).sort((a, b) => (GAMES.indexOf(a) + 1 || 99) - (GAMES.indexOf(b) + 1 || 99)), done = list.filter(g => d.games[g.id] && d.games[g.id].status === 'done');
     $('#results').innerHTML = `<div class="home"><h1>${d.finished ? 'Training complete' : 'That is all for now'}</h1>
-      <div class="ptsbig">+${fresh ? R.sessionPts : done.reduce((t, g) => t + (d.games[g.id].pts != null ? d.games[g.id].pts : PTS), 0)} <small>points ${fresh ? 'this session' : 'today'}</small></div>
-      <ul class="plan">${list.map(g => { const r = d.games[g.id]; return `<li class="pi res"><span class="pe">${g.emoji}</span><div class="pb"><b>${g.name}</b><span>${r && r.summary ? r.summary : !r ? 'Not played' : r.status === 'skipped' ? 'Skipped' : ''}</span></div><div class="ps">${!r || r.status !== 'done' ? '' : r.low ? `<button class="ghost" data-again="${g.id}">Try again</button>` : `<span class="ok">${r.pts ? '+' + r.pts : 'Done'}</span>`}</div></li>`; }).join('')}</ul>
+      <div class="ptsbig">+${fresh ? R.sessionPts : done.reduce((t, g) => t + (d.games[g.id].pts != null ? d.games[g.id].pts : PTS), 0)} <small>points ${fresh ? 'this session' : 'today'}</small></div><p class="gate">${gate()}</p>
+      <ul class="plan">${list.map(g => { const r = d.games[g.id]; return `<li class="pi res"><span class="pe">${g.emoji}</span><div class="pb"><b>${g.name}</b><span>${r && r.summary ? r.summary : !r ? 'Not played' : r.status === 'skipped' ? 'Skipped' : ''}</span></div><div class="ps">${!r || r.status !== 'done' ? '' : r.low ? `<button class="ghost" data-again="${g.id}">Try again</button>` : `<span class="ok">${paid(g.id) ? 'Passed' : 'Done'}${r.pts ? ' +' + r.pts : ''}</span>`}</div></li>`; }).join('')}</ul>
       <button class="big-btn" id="hm">Back</button></div>`;
     again($('#results')); $('#hm').onclick = home;
   }

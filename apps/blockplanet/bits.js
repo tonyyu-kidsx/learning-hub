@@ -107,7 +107,7 @@ The box is too heavy. I cannot lift it by ...|myself|himself|itself|I goes with 
   if (JAC) {
     /* ---------- Jacob: a note while he builds or digs ---------- */
     const MAX = 4, GAP = 420, says = k => { if (A.read()) J.Nat.only(pick(HER[cur.who][k])); }; let el = null, wait = 150, n = 0, mv = 0, turn = 0, last = [], cur = null, left = 0;
-    Q.busy = () => !!cur; Q.hit = (what, id) => { n++; const b = J.blocks[id]; if (b) last = [[what, b.key], ...last].slice(0, 12); };
+    Q.busy = () => !!cur; Q.asking = () => !!(cur && cur.open && el && !el.hidden); /* he opened the question: this is learning, not play */ Q.hit = (what, id) => { n++; const b = J.blocks[id]; if (b) last = [[what, b.key], ...last].slice(0, 12); };
     Q.off = () => { if (cur && cur.ok === undefined) J.Trail.bit(cur.two ? { t: cur.r.t, k: cur.k, ok: 0, f: cur.r.f } : { t: cur.r.t, k: cur.k, f: cur.r.f }); if (cur && cur.two && cur.ok === undefined) J.Learn.done(cur.r, false); cur = null; if (el) el.hidden = true; };
     const small = t => mk('small', 'k', t);
     function show(r, k) {
@@ -130,6 +130,7 @@ The box is too heavy. I cannot lift it by ...|myself|himself|itself|I goes with 
   /* ---------- Joshua: fly into the right balloon ---------- */
   const MAX = 6, COL = [[.93, .33, .3], [.25, .58, .93], [.98, .74, .2]]; let el = null, wait = 15, q = null; const B3 = [], say = (t, t2) => { if (A.read()) J.Nat.only(t, t2); };
   const aim = (G, k = 1) => { const p = G.p; q.yaw += Math.atan2(Math.sin(p.yaw - q.yaw), Math.cos(p.yaw - q.yaw)) * k; const s = Math.sin(q.yaw), c = Math.cos(q.yaw), l = q.o.filter(b => !b.gone), y = Math.max(88, Math.min(164, p.y + 2)); l.forEach((b, i) => { const side = (i - (l.length - 1) / 2) * 15; b.x = p.x - s * 48 + c * side; b.z = p.z - c * 48 - s * side; b.y = y; }); };
+  Q.asking = () => !!q && !q.done;
   Q.off = () => { if (q && !q.done) J.Trail.bit({ t: q.r[0].slice(0, 90), k: 'sky', f: q.z.f }); q = null; if (el) el.hidden = true; B3.forEach(e => { e.hidden = true; }); };
   function start(G) {
     const z = J.Learn.next(FRESH), r = [z.q, ...z.o, z.why], long = Math.max(...z.o.map(v => v.length)) > 13; count(); q = { z, r, t: 0, hold: 4 + r[0].length / 13 + (long ? 4 : 0), yaw: G.p.yaw, lost: 0, bad: 0, o: mix(r.slice(1, 4).map((t, n) => ({ t, ok: !n }))) }; q.o.forEach((b, n) => { b.col = COL[n]; b.lab = long ? String(n + 1) : b.t; }); aim(G);

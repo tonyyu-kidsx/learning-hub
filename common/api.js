@@ -23,7 +23,7 @@
       desc: 'One story a day: read it, then answer 8 questions (2 in your own words)', color: '#d9682b', only: ['joshuagao', 'april'],
       names: { april: 'Daily Comprehension' }, ens: { april: 'Read · 4 questions' }, descs: { april: 'One short story a day: read it, then answer 4 questions' } },
     { id: 'rbteen', name: '雅格右脑开发', en: 'Right-Brain Training · Level up', emoji: '🧠', path: 'apps/rbteen/index.html',
-      desc: '7 brain games that get harder as you improve · 3 points per game', color: '#2F5FA8', only: ['jacobgao'] },
+      desc: '7 brain games that get harder as you improve · pass 3 for the first 9 points, up to 17', color: '#2F5FA8', only: ['jacobgao'] },
     { id: 'jcomp', name: 'Jacob Daily Comprehension', en: 'Read · 8 questions', emoji: '📰', path: 'apps/jcomp/index.html',
       desc: 'One article a day: read it, then answer 8 questions', color: '#0F6E8C', only: ['jacobgao'] },
     { id: 'bible', name: 'Jacob Daily Bible', en: 'Pray · Read · 8 questions', emoji: '✝️', path: 'apps/bible/index.html',
@@ -1171,6 +1171,8 @@
     parentReading: () => pcall('parent_reading', {}),
     /** Jacob's and Joshua's block worlds, day by day: { username: { play, runs, words, saff } }. */
     parentTrail: () => pcall('parent_trail', {}),
+    /** How Jacob worked on his reading and SSP questions, one row for each day and computer (trace.js). */
+    parentAnswers: () => pcall('parent_answers', {}),
     readingPack: async (app, lesson) => { const s = KX.session(); return s && LIVE ? call('reading_pack', { p_token: s.token, p_app: app, p_lesson: lesson }) : null; },
     /** Short messages from Mum & Dad to one child: they pop up in the child's app and as a Mac notification. */
     parentNotes: (username, text, key) => pcall('parent_notes', { p_username: username || null, p_text: text || null, p_key: key || null }),

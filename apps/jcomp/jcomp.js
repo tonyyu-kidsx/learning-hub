@@ -277,6 +277,7 @@
   }
   let readTimer = null;
   function stopEverything() {
+    if (window.KXTrace) KXTrace.look(false);
     const p = $('#pop'); if (p) p.hidden = true;
     if (popCleanup) { popCleanup(); popCleanup = null; }
     clearInterval(readTimer); readTimer = null;
@@ -356,7 +357,7 @@
     const intro = mk('p', 'muted', ''); box.appendChild(intro);
     const rd = btn('📖 Look at the article again', 'ghost small', () => toggle()); box.appendChild(rd);
     const story = article(L, false); story.hidden = true; story.style.margin = '12px 0'; box.appendChild(story);
-    const toggle = () => { story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 Look at the article again' : 'Hide the article'; };
+    const toggle = () => { story.hidden = !story.hidden; if (window.KXTrace) KXTrace.look(!story.hidden); rd.textContent = story.hidden ? '📖 Look at the article again' : 'Hide the article'; };
     const qbox = mk('div'); qbox.style.marginTop = '12px'; box.appendChild(qbox);
     // Shared quiz (common/quiz.js): a Check button on every question, a model sentence for written answers, and a
     // retry list of 1 new choice question per wrong one and 1 new written question per wrong one — never repeating the list just done.

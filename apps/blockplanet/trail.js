@@ -16,7 +16,7 @@
   T.bit = o => { (D.bits = D.bits || []).push(Object.assign({ at: now() }, o)); dirty = true; };
   /** Adventures (adv.js): did, rock, built, race = lists; lvl = the dragon's level. */
   T.adv = (k, v) => { const o = D.adv = D.adv || {}; if (k === 'lvl') o.lvl = v; else { const l = o[k] = o[k] || []; if (l.length < 60) l.push(v); } dirty = true; };
-  /** A story read to Natalie at the library: name, pages, pages where a voice was heard (-1 = no microphone), must = one of the two of the day. */
+  /** A story read to Natalie at the library: name, pages, pages where a voice was heard (-1 = no microphone), said = pages whose words he really read (-1 = not checked), d = dollars, must = one of the two of the day. */
   T.read = o => { (D.read = D.read || []).push(Object.assign({ at: now() }, o)); dirty = true; };
   /** A treasure from the sky vault: t = what, c = how many, r = right at the first try (of 4), no = questions missed at first. */
   /** A film at the cinema: t = film, w = who came along, s = seconds watched, d = length, p = how far in percent, end = seen to the end. The entry grows while he watches. */
@@ -32,9 +32,19 @@
     if (G.bag) return 'bag'; if (Date.now() - built < 15000) return 'build'; if (J.Saff && J.Saff.active && J.Saff.active() && G.ents.some(e => e.kind === 'saff' && !e.gone)) return 'saff'; return Math.hypot(G.p.vx, G.p.vz) > .6 ? 'walk' : 'stand';
   }
   function flush() { const l = Object.entries(win).sort((a, b) => b[1] - a[1])[0]; if (l) { const z = D.tl[D.tl.length - 1], t = now(); if (z && z[1] === l[0] && t - z[0] - z[2] < 75) z[2] = t - z[0]; else D.tl.push([t - wn, l[0], wn]); if (D.tl.length > 300) D.tl.shift(); } win = {}; wn = 0; }
+  let hand = Date.now(); ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(n => addEventListener(n, () => { hand = Date.now(); }, { passive: true, capture: true }));
+  /** '' = playing, otherwise what he is learning. */
+  function study(G, veil) {
+    if (!veil) return G.state === 'play' && J.Bits.asking && J.Bits.asking() ? J.JAC ? 'note' : 'sky' : ''; const p = document.querySelector('#panel'), h = p.querySelector('h2'), t = h ? h.textContent.trim() : '', has = q => !!p.querySelector(q); if (J.Cinema && J.Cinema.busy() || /^Lunch/.test(t)) return ''; if (J.JAC && (has('.rtext') || p.classList.contains('saff') && has('.four4'))) return 'saff'; if (J.JAC && p.classList.contains('mates') && has('.four4')) return 'friend';
+    if (has('.page') || /^Natalie asks about (the story|a word)|^You taught Natalie/.test(t)) return 'read'; if (/^Natalie asks about science/.test(t) || has('.lab')) return 'lab'; if (/^Natalie asks/.test(t)) return 'ask';
+    if (/^Ms Tan|^Listen and find|^Match the words|^Spell/.test(t) && has('.wboard, .qs, .four, .four4, input')) return 'tan'; if (p.classList.contains('sunday') && has('.four4')) return 'church'; if (has('.vhead') && has('.four4')) return 'vault'; if (has('.art') || t === 'Pinyin' || p.classList.contains('cash') && has('.four4')) return 'job'; return has('.four4, .four, .opts, .qs input') ? 'word' : '';
+  }
+  T.study = () => { const G = A.G && A.G(); return G ? study(G, !document.querySelector('#veil').hidden) : ''; };
   function second() {
     if (day() !== on) { close(); on = day(); D = fresh(); newRun(); win = {}; wn = 0; } const G = A.G && A.G(); if (!G || document.hidden) return; const veil = !document.querySelector('#veil').hidden;
     if (cur) { if (veil) { cur.s++; cur.seen = Date.now(); } else if (Date.now() - cur.seen > 20000) close(); }
+    /* Learning is not play, for both boys. It is counted by itself, and only while he is really there. */
+    const st = study(G, veil); if (st) { if (Date.now() - hand < (st === 'read' || st === 'job' || st === 'saff' ? 24e4 : 12e4)) { D.lrn = D.lrn || {}; add(D.lrn, st); } return; }
     if (veil && !cur || G.state !== 'play' && !veil) return; const k = veil ? 'talk' : kind(G); D.sec++; add(D.act, k); win[k] = (win[k] || 0) + 1; if (++wn >= 30) flush(); if (G.duo && G.duo.peer) D.two++; if (!veil && G.place && G.place.name && Math.hypot(G.place.x - G.p.x, G.place.z - G.p.z) < (G.place.r || 20) + 4) add(D.at, G.place.name);
   }
   setInterval(second, 1000);
