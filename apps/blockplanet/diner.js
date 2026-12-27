@@ -35,16 +35,16 @@
   /* ---------- sit, slide and swing: the body follows, the eyes stay free ---------- */
   const spot = s => s.split(',').map(Number), off = () => { const G = A.G(), t = G.toy; if (!t) return; G.toy = null; const p = G.p; [p.x, p.y, p.z] = t.out; p.vx = p.vy = p.vz = 0; p.top = null; p.safe = 1; };
   D.act = what => {
-    const G = A.G(), i = what.indexOf(':'), k = what.slice(0, i), [x, y, z] = spot(what.slice(i + 1)), p = G.p; if (k === 'bell') return bell(); if (k === 'race') return race(true);
+    const G = A.G(), i = what.indexOf(':'), k = what.slice(0, i), [x, y, z, north] = spot(what.slice(i + 1)), p = G.p; if (k === 'bell') return bell(); if (k === 'race') return race(true);
     if (G.ride) J.fun.off(); if (G.train || G.spin) return;
     if (k === 'sit') { const q = near(6), side = q ? Math.hypot(q.x - (x - .5), q.z - z - .5) < 1 ? 1 : -1 : p.x > x + .5 ? 1 : -1; G.toy = { k, t: 0, at: [x + .5 + side, y - .1, z + .5], out: [x + .5 + side, y + .02, z - .5], side }; p.yaw = side * Math.PI / 2; p.pitch = -.15; const g = G.ents.filter(e => J.PEOPLE[e.kind] && !e.post && Math.hypot(e.x - p.x, e.z - p.z) < 40), pal = !q && (g.find(e => e.kind === 'natalie') || g.find(e => /^(jacob|joshua)$/.test(e.kind)) || g[0]); if (pal) G.toy.pal = pal; const f = p.inv.find(s => s && SENT.has(items[s.id].key)); if (f) J.fun.hold(f.id); A.tip(f ? A.touch() ? 'Hold on the screen to eat. Crouch to stand up.' : 'Hold U to eat. Press Shift to stand up.' : 'Order some food at the counter first. Shift: stand up.', 6); J.snd.block('wood', .5); return; }
-    if (k === 'slide') { G.toy = { k, t: 0, from: [x, y, z], out: [x + 10.5, y - 5 + .02, z] }; p.yaw = -Math.PI / 2; p.pitch = -.2; J.snd.play('shoot', .4); if (J.Ask) J.Ask.did('play'); return; }
+    if (k === 'slide' && north) { G.toy = { k, t: 0, north: 1, from: [x, y, z], out: [x, y - 5 + .02, z - 10.5] }; p.yaw = 0; p.pitch = -.2; J.snd.play('shoot', .4); if (J.Ask) J.Ask.did('play'); return; } if (k === 'slide') { G.toy = { k, t: 0, from: [x, y, z], out: [x + 10.5, y - 5 + .02, z] }; p.yaw = -Math.PI / 2; p.pitch = -.2; J.snd.play('shoot', .4); if (J.Ask) J.Ask.did('play'); return; }
     if (k === 'swing') { G.toy = { k, t: 0, at: [x + .5, y + .2, z + .5], out: [x + .5, y + .02, z + 2] }; p.yaw = 0; A.tip('You are swinging! Shift: get off.', 4); if (J.Ask) J.Ask.did('play'); }
   };
   /** One step on a toy; called instead of walking. */
   D.move = (G, dt, out) => {
     const g = G.toy, p = G.p; g.t += dt; p.vx = p.vy = p.vz = 0; p.top = p.y; p.ground = true; p.safe = 1; if (out && g.t > .6 || p.hp <= 0) return off();
-    if (g.k === 'sit') [p.x, p.y, p.z] = g.at; else if (g.k === 'slide') { const u = Math.min(1, g.t / 1.5), e = u * u * (2 - u) ; p.x = g.from[0] + 10 * e; p.y = g.from[1] - 5 * Math.min(1, e * 1.1) + .1; p.z = g.from[2]; if (u >= 1) { off(); p.vx = 5; J.snd.play('pop', .5); } }
+    if (g.k === 'sit') [p.x, p.y, p.z] = g.at; else if (g.k === 'slide') { const u = Math.min(1, g.t / 1.5), e = u * u * (2 - u) ; p.x = g.from[0] + (g.north ? 0 : 10 * e); p.y = g.from[1] - 5 * Math.min(1, e * 1.1) + .1; p.z = g.from[2] - (g.north ? 10 * e : 0); if (u >= 1) { off(); p[g.north ? 'vz' : 'vx'] = g.north ? -5 : 5; J.snd.play('pop', .5); } }
     else { const a = Math.sin(g.t * 2.1) * Math.min(.95, g.t * .18); p.x = g.at[0]; p.y = g.at[1] + 3.4 * (1 - Math.cos(a)); p.z = g.at[2] - 3.4 * Math.sin(a); }
   };
   /** Whoever sits with you takes the other side of the table. */

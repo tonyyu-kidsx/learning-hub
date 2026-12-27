@@ -20,6 +20,8 @@
   T.read = o => { (D.read = D.read || []).push(Object.assign({ at: now() }, o)); dirty = true; };
   /** A treasure from the sky vault: t = what, c = how many, r = right at the first try (of 4), no = questions missed at first. */
   /** A film at the cinema: t = film, w = who came along, s = seconds watched, d = length, p = how far in percent, end = seen to the end. The entry grows while he watches. */
+  T.tan = o => { (D.tan = D.tan || []).push(Object.assign({ at: now() }, o)); dirty = true; };
+  T.church = o => { (D.church = D.church || []).push(Object.assign({ at: now() }, o)); dirty = true; };
   T.film = o => { const x = Object.assign({ at: now() }, o); (D.films = D.films || []).push(x); dirty = true; return x; }; T.touch = () => { dirty = true; };
   T.vault = o => { (D.vault = D.vault || []).push(Object.assign({ at: now() }, o)); dirty = true; };
   const ev = o => { D.ev.push(o); if (D.ev.length > 220) D.ev.splice(0, D.ev.length - 220); dirty = true; };
