@@ -245,7 +245,7 @@ main{padding:14px 20px 40px;gap:12px}
 .ans-s{margin:6px 0 10px;padding:10px 14px;border-radius:10px;background:#e8f5ec;color:#1d4a2c}.ans-s.mid{background:#fff4dc;color:#5c4310}.ans-s.hi{background:#fdeae4;color:#7a2a12}
 .ans-w{overflow-x:auto}.ans-t{border-collapse:collapse;width:100%;font-size:15px}.ans-t th,.ans-t td{padding:7px 10px;border-bottom:1px solid #e2e8f0;text-align:left;font-weight:400;white-space:nowrap}.ans-t th{color:#5b6478}.ans-l{margin:8px 0;padding-left:22px}.ans-l li{margin:7px 0}.ans-l b{display:block;font-weight:600}.ans-l span{color:#5b6478;font-size:14px}
 .turnsw{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;font-weight:700}.turnsw button{min-height:42px;padding:0 16px;border:0;border-radius:10px;background:#1f4e79;color:#fff;font:700 16px/1.2 inherit;font-family:inherit;cursor:pointer}.turnsw button:disabled{opacity:.55}
-.lvt{margin:8px 0;padding:10px 13px;border-radius:12px;background:#eef6f1;color:#14402c}.lvt.dn{background:#fff1e2;color:#5e3000}.lvt ul{margin:4px 0 0;padding-left:20px}.lvw{overflow-x:auto}.lvtb{border-collapse:collapse;width:100%;font-size:14px}.lvtb th,.lvtb td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e2e8f0;vertical-align:top}.lvtb td:nth-child(-n+3),.lvtb td:last-child{white-space:nowrap}.elevel summary{cursor:pointer;font-weight:700;padding:8px 0}
+.lvt{margin:8px 0;padding:10px 13px;border-radius:12px;background:#eef6f1;color:#14402c}.lvt.dn{background:#fff1e2;color:#5e3000}.lvt ul{margin:4px 0 0;padding-left:20px}.lvw{overflow-x:auto}.lvtb{border-collapse:collapse;width:100%;font-size:14px}.lvtb th,.lvtb td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e2e8f0;vertical-align:top}.lvtb td:first-child{white-space:nowrap;font-weight:600}.lvtb td{min-width:92px}.lvtb td:nth-child(2){min-width:150px}.lvtb td small{display:block;font-size:12.500px;line-height:1.45;font-weight:400;color:#55627a}.lvtb .pk{font-weight:600}.lvtb .lo{color:#9a3d00}.lvtb .hi{color:#0d6b43}.elevel summary{cursor:pointer;font-weight:700;padding:8px 0}
 </style>
 </head>
 <body>
@@ -303,10 +303,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261227.230843"></script>
-<script src="../common/api.js?v=20261227.230843"></script>
-<script src="../common/tx.js?v=20261227.230843"></script>
-<script src="../common/speed.js?v=20261227.230843"></script>
+<script src="../common/config.js?v=20261228.041325"></script>
+<script src="../common/api.js?v=20261228.041325"></script>
+<script src="../common/tx.js?v=20261228.041325"></script>
+<script src="../common/speed.js?v=20261228.041325"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -646,13 +646,40 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /* every app of the two boys: level, bonus points, and better or worse than before (server: _skill_list, _skill_trend) */
   const LVN = { jcomp: '英文阅读理解', joshcomp: '英文阅读理解', reading: 'Daily Reading 英文阅读', jwrite: '英文写作', jg2: 'SSP', focus: '专注训练（答题）', focusscore: '专注训练（专注分）', rbteen: '右脑开发', rightbrain: '右脑开发', chess: '国际象棋', typing: '打字', gridteen: '俄罗斯方块', dropkid: '俄罗斯方块', beatleap: 'Beat Leap', bible: '每日圣经', jbible: '圣经学习', babastory: '讲故事', horrible: 'Horrible Science', jlibrary: '雅格图书馆', pinyin: '拼音', cnreading: '每日一读', engstar: 'English Star', kmgeo: 'World Explorer', mathmine: '速算（正确率）', mathspeed: '速算（速度）', kmexam: 'Exam Papers', journal: '日记（字数）', doudizhu: '斗地主', blockplanet: 'Minecraft 里的题目', cube2: '二阶魔方用时', cube3: '三阶魔方用时', cubeleaf: '枫叶魔方用时' };
   const LVR = { jcomp: '每 3 篇认真读完、第一次就通过的文章', joshcomp: '每 3 篇第一次答对 80% 以上', reading: '每 6 个步骤第一次答对 80% 以上', cnreading: '每 6 个步骤第一次答对 80% 以上', jwrite: '最近两篇初稿平均高 5 分', jg2: '每 5 个步骤第一次就通过', focus: '专注游戏一共升 3 级', rbteen: '游戏一共升 4 级', rightbrain: '游戏一共升 4 级', chess: '棋力高 40 分', typing: '每分钟快 2 到 3 个词', gridteen: '最高分提高 10%', dropkid: '最高分提高 10%', beatleap: '过新的关，或打得更远', bible: '每 3 次第一次答对 80% 以上', jbible: '每 3 次第一次答对 80% 以上', babastory: '每 4 次第一次答对 80% 以上', horrible: '每 4 次第一次答对 80% 以上', jlibrary: '每读完 5 章', pinyin: '每 3 次答对 85% 以上', engstar: '每 5 课第一次答对 80% 以上', kmgeo: '每 3 次测验第一次答对 80% 以上', mathmine: '题型一共升 2 个阶段', kmexam: '每 2 份卷子 85 分以上', doudizhu: '每 3 关残局一次解开，没看提示' };
+  /* the scale of every skill: where the value stands, what is usual at his age, and whose scale it is */
+  const USC = [[0, 'J 级'], [200, 'I 级，刚入门'], [400, 'H 级，初学'], [600, 'G 级，初学'], [800, 'F 级'], [1000, 'E 级'], [1200, 'D 级'], [1400, 'C 级'], [1600, 'B 级'], [1800, 'A 级'], [2000, '专家'], [2200, '大师']], FGN = { filter: '抗干扰', memory: '短时记忆', rule: '按规则找', diff: '找不同', observe: '观察' };
+  function scaleOf(k, r, J) {   // [where it stands, against his age, tone, source]
+    const v = +r.v, cmp = (lo, hi, t) => v < lo ? [`低于${/^\d/.test(t) ? ' ' : ''}${t}`, 'lo'] : v > hi ? [`高于${/^\d/.test(t) ? ' ' : ''}${t}`, 'hi'] : [`在${/^\d/.test(t) ? ' ' : ''}${t}范围内`, 'ok'], x = r.x || {}, yr = Math.max(0, +KX.dayKey().slice(0, 4) - 2027), g = (J ? 10 : 3) + yr;
+    switch (r.u) {
+      case 'ge': return [`约等于美国 ${Math.floor(v)} 年级`, ...cmp(g, g + .9, `同年级（GE ${g}.0–${g}.9）`), '国际标准，app 估算'];
+      case 'rating': return [`美国棋协 ${USC.filter(b => v >= b[0]).pop()[1]}`, ...cmp(500, 700, '美国学生棋手平均（约 600）'), '国际标准，app 估算'];
+      case 'wpm': { const [a, b, t] = J ? [30, 40, '高中生'] : [7, 10, '小二学生']; return ['英文，每 5 个字符算 1 词', ...cmp(a, b, `${t}常见速度（${a}–${b}）`), 'Typing.com 参考']; }
+      case 'idx': { const p = Object.entries(x).sort((a, b) => a[1] - b[1]); return [p.length ? `最弱：${FGN[p[0][0]]} ${p[0][1]}；最强：${FGN[p[p.length - 1][0]]} ${p[p.length - 1][1]}` : '', ...(v < 70 ? ['明显低于 15–16 岁平均', 'lo'] : v < 85 ? ['低于 15–16 岁平均', 'lo'] : v < 95 ? ['平均范围内，偏低', 'ok'] : v <= 115 ? ['15–16 岁平均水平', 'ok'] : ['高于 15–16 岁平均', 'hi']), '本 app 标准，100 = 平均']; }
+      case 'brain': { const [a, b, t] = J ? [52, 68, '15 岁参考'] : [29, 45, '8 岁参考']; return [[x.sec && `找完 1–25 用 ${x.sec} 秒`, x.span && `按顺序记住 ${x.span} 个`].filter(Boolean).join('，'), ...cmp(a, b, `${t}（${a}–${b}）`), '本 app 标准']; }
+      case 'pm': return ['加减乘除基本题，含打字时间', ...cmp(25, 30, '美国小二目标（25–30）'), 'Rocket Math 参考'];
+      case 'al': return ['PSLE 的 AL 等级，AL1 最高', '', '', '新加坡标准'];
+      case 'g2': return [k === 'jwrite' ? '初稿分数换成 G2 等级' : 'G2 等级，1 最好，5 是及格', v < 50 ? '不及格' : '及格', v < 50 ? 'lo' : 'ok', '新加坡标准，app 估算'];
+      case '%': return [v >= 90 ? '熟练' : v >= 75 ? '良好' : v >= 60 ? '一般' : '要加强', '', '', '本 app 标准：最近 5 次答题'];
+      default: return [r.u === 'puzzles' && x.foe ? `电脑对手第 ${x.foe} 级，最高 6 级` : '', '', '', '本 app 标准'];
+    } }
   function levelBlock(kid) { const R = (readD || []).find(x => x.username === kid.username), Q = R && R.skills, box = mk('section', 'fcs eread echess elevel'); box.dataset.kid = kid.username; box.lang = 'zh'; if (!Q || !(Q.list || []).length) { box.hidden = true; return box; }
-    const nm = kid.username === 'jacobgao' ? '雅格' : '孔明', hd = mk('div', 'fcs-h'), T = R.trend || [], U = { '%': '%', mark: ' 分', level: '%', sec: ' 秒', rating: ' 分', wpm: ' 词', words: ' 字', points: ' 分' }, of = t => `${LVN[t.k] || t.k}：${t.u === 'level' ? '达到自己最高级的 ' : ''}${t.was}${U[t.u] || ''} → ${t.now}${U[t.u] || ''}（最近 ${t.m} 次比之前 ${t.m} 次）`, say = (h, l, c) => { const d = mk('div', 'lvt ' + c); d.append(mk('b', '', h)); if (l.length) { const ul = mk('ul'); l.forEach(t => ul.append(mk('li', '', of(t)))); d.append(ul); } return d; };
-    hd.append(mk('h3', '', '水平检查'), mk('span', 'note', '只和他自己以前比')); box.append(hd); const D = T.filter(t => t.dir === 'down'), P = T.filter(t => t.dir === 'up'), E = T.filter(t => t.dir === 'same'), F = T.filter(t => t.dir === 'few');
-    if (D.length) box.append(say(`下降了 ${D.length} 项，值得看一看`, D, 'dn')); if (P.length) box.append(say(`提高了 ${P.length} 项`, P, 'up')); box.append(mk('p', 'er-t', `${E.length ? `差不多：${E.map(t => LVN[t.k] || t.k).join('、')}。` : ''}${F.length ? `次数还太少，看不出升降：${F.map(t => LVN[t.k] || t.k).join('、')}。` : ''}新成绩一进来就重新计算。下降只告诉您，不扣他的分。`));
-    const ups = (Q.ups || []).filter(x => x.day === day); if (ups.length) box.append(mk('p', 'er-t', `${day === KX.dayKey() ? '今天' : '当天'}升级：${ups.map(x => `${LVN[x.k] || x.k} 第 ${x.lv} 级 +${x.pts}`).join('，')}。`));
-    if ((Q.miss || []).length) box.append(mk('p', 'er-t', `还没有接上等级检查：${Q.miss.map(k => APPN[k] || k).join('、')}。`));
-    const w = mk('div', 'lvw'), tb = mk('table', 'lvtb'), h = mk('tr'); ['App', '等级', '这一级已完成', '怎样升一级', '奖励'].forEach(t => h.append(mk('th', '', t))); tb.append(h); Q.list.forEach(x => { const r = mk('tr'), p = x.lv ? Math.max(0, Math.min(100, Math.round(100 * (x.v - x.base) / x.step))) : 0; r.append(mk('td', '', (LVN[x.k] || x.k).replace(/（.*）/, '')), mk('td', '', x.lv ? `第 ${x.lv} 级` : '还没开始'), mk('td', '', x.lv ? `${p}%` : ''), mk('td', '', LVR[x.k] || ''), mk('td', '', `+${x.pts}`)); tb.append(r); }); w.append(tb); const dt = mk('details'); dt.append(mk('summary', '', `${nm}每个 app 的等级和奖励规则`), w, mk('p', 'er-t', '每个孩子从 12 月 27 日自己的水平算第 1 级。同一个 app 一天最多升 2 级，所有升级奖励一天最多 40 分。魔方教练有自己的进步加分；Minecraft 和视频通话不评等级。')); box.append(dt); return box; }
+    const J = kid.username === 'jacobgao', nm = J ? '雅格' : '孔明', hd = mk('div', 'fcs-h'), M = R.moves || [], mv = k => M.find(x => x.k === k) || {}, name = k => (LVN[k] || k).replace(/（.*）/, ''), dm = d => `${+d.slice(8)}/${+d.slice(5, 7)}`, Z = (r, v) => KXTx.rate(v == null ? r : { ...r, v }, true);
+    const say = (h, l, c) => { const d = mk('div', 'lvt ' + c), ul = mk('ul'); d.append(mk('b', '', h), ul); l.forEach(t => ul.append(mk('li', '', t))); return d; };
+    const T = (R.trend || []).filter(t => /^cube|^blockplanet$|^journal$/.test(t.k)), U = { '%': '%', sec: ' 秒', words: ' 字' }, all = d => [...M.filter(x => x.dir === d).map(x => `${name(x.k)}：${Z(x.r, x.was)}（${dm(x.wd)}）→ ${Z(x.r)}`), ...T.filter(t => t.dir === d).map(t => `${LVN[t.k] || t.k}：${t.was}${U[t.u] || ''} → ${t.now}${U[t.u] || ''}`)];
+    hd.append(mk('h3', '', '真实水平'), mk('span', 'note', '两兄弟用同一把尺')); box.append(hd); const D = all('down'), P = all('up'); if (D.length) box.append(say(`下降了 ${D.length} 项，值得看一看`, D, 'dn')); if (P.length) box.append(say(`提高了 ${P.length} 项`, P, 'up'));
+    const w = mk('div', 'lvw'), tb = mk('table', 'lvtb'), h = mk('tr'); ['技能', '现在的水平', '和同龄人比', '变化', '下一次加分'].forEach(t => h.append(mk('th', '', t))); tb.append(h);
+    Q.list.forEach(x => { const tr = mk('tr'), r = x.r, c = (a, b, cl) => { const d = mk('td', cl || ''); d.append(a || ''); if (b) d.append(mk('small', '', b)); tr.append(d); return d; }; c(name(x.k)); if (!r) { c('还没有成绩'); c(''); c(''); c(`+${x.pts} 分`, LVR[x.k]); tb.append(tr); return; }
+      const s = scaleOf(x.k, r, J), m = mv(x.k), few = r.n && r.n < 3 && !['rating', 'wpm'].includes(r.u); c(mk('b', '', Z(r)), [s[0], few ? `只有 ${r.n} 次成绩，先作参考` : ''].filter(Boolean).join(' · ')); c(s[1] || '—', s[3], s[2] ? 'pk ' + s[2] : ''); c(m.dir ? { up: '↑ 提高', down: '↓ 下降', same: '差不多' }[m.dir] : '还看不出', m.dir ? `${dm(m.wd)}：${Z(r, m.was)}` : '');
+      const go = ['ge', 'rating', 'wpm', 'idx', 'brain', 'pm', 'al', 'g2'].includes(r.u); c(`+${x.pts} 分`, x.lv ? go ? `到${/^[A-Z0-9]/.test(Z(r)) ? ' ' : ''}${Z(r, x.base + x.step)}` : `${LVR[x.k] || ''}（还差 ${Math.max(1, Math.ceil(x.base + x.step - x.v))}）` : LVR[x.k]); tb.append(tr); }); w.append(tb); box.append(w);
+    const o = (readD || []).find(x => x.username !== kid.username && x.skills), B = o ? Q.list.filter(x => x.r).map(x => { const k = { rbteen: 'rightbrain', rightbrain: 'rbteen' }[x.k] || x.k, y = o.skills.list.find(q => q.k === k && q.r); return y && y.r.u === x.r.u && ['rating', 'wpm', 'brain', 'cleared', 'ge'].includes(x.r.u) ? [name(x.k), J ? y.r : x.r, J ? x.r : y.r] : null; }).filter(Boolean) : []; { const G = [R, o].map(z => z && (z.ge || [])[(z.ge || []).length - 1]); if (G[0] && G[1] && !B.some(b => b[1].u === 'ge')) B.unshift(['英文阅读', ...(J ? [G[1], G[0]] : G).map(g => ({ u: 'ge', v: g.ge }))]); }
+    if (B.length) box.append(mk('p', 'er-t', `孔明和雅格放在一起看：${B.map(([n, a, b]) => `${n}，孔明 ${Z(a)}，雅格 ${Z(b)}`).join('；')}。`));
+    const ups = (Q.ups || []).filter(x => x.day === day); if (ups.length) box.append(mk('p', 'er-t', `${day === KX.dayKey() ? '今天' : '当天'}提高加分：${ups.map(x => `${name(x.k)}${x.r ? ' ' + Z(x.r) : ''} +${x.pts}`).join('，')}。`)); if ((Q.miss || []).length) box.append(mk('p', 'er-t', `还没有接上水平检查：${Q.miss.map(k => APPN[k] || k).join('、')}。`));
+    const dt = mk('details'); dt.append(mk('summary', '', '这些数字怎么来的')); [
+      '英文阅读用 GE（美国年级水平），由文章难度和第一次答对的比例估算。国际象棋用常见的棋力分，等级名称来自美国棋协，学生平均约 600 是美国棋协 2002 年的数字。这两项都不是正式考试或比赛成绩。',
+      J ? '专注指数以 15–16 岁平均为 100，85–115 是平均范围。它看五个专注游戏最近 3 次的正确率和难度。没有一套现成的国际标准正好对应这些游戏，同龄人的参考值是本 app 按研究资料估计的，不能当作医学评估。' : '速算是打字作答，他打字慢，数字会比笔算或口算低。',
+      '右脑开发没有国际标准。分数由两项兄弟俩都做的练习算出：找完 1–25 的时间，和按顺序能记住几个。同龄参考是本 app 的估计。其他右脑游戏的难度不算进这个分数。',
+      J ? 'SSP 和英文写作换成新加坡 G2 等级：75 分以上是 1，70–74 是 2，65–69 是 3，60–64 是 4，50–59 是 5。' : 'Exam Papers 换成 PSLE 的 AL 等级：90 分以上是 AL1，85–89 是 AL2，80–84 是 AL3，75–79 是 AL4，65–74 是 AL5。',
+      '百分比是最近 5 次的答题情况，全对但做了几次才全对的会打折。变化是和一周前比；还不到一周就和最早有 2 次成绩的那天比。', '每次超过自己以前的最好水平一定幅度就加分。同一个 app 一天最多加 2 次，全部加起来一天最多 40 分。下降只告诉您，不扣分。魔方教练有自己的进步加分。'].forEach(t => dt.append(mk('p', 'er-t', t))); box.append(dt); return box; }
   /* 斗地主: is the play getting better? (data: quiz_progress state of the app) */
   function ddzBlock(kid) { const R = (readD || []).find(x => x.username === kid.username), Q = R && R.ddz, box = mk('section', 'fcs eread echess eddz'); box.dataset.kid = kid.username; box.lang = 'zh'; if (!Q) { box.hidden = true; return box; }
     const nm = kid.username === 'jacobgao' ? '雅格' : '孔明', hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '斗地主'), mk('span', 'note', '自选，不扣分')); box.append(hd); if (!Q.n && !Q.solved) { box.append(mk('p', 'er-t', `${nm}还没有开始玩。玩过以后，这里能看到他的出牌质量、残局和记牌有没有进步。`)); return box; }
@@ -1502,7 +1529,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261227.230843';
+  const PAGE_VER = '20261228.041325';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

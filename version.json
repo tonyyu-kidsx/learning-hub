@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261227.230843",
-    "released": "2026-12-27T23:08:43+08:00",
-    "notes": "A house in the sky: ask everybody, design their rooms, then invite them"
+    "version": "20261228.041325",
+    "released": "2026-12-28T04:13:25+08:00",
+    "notes": "Real skill values: GE, chess rating, words a minute, marks, focus index"
   }
 }

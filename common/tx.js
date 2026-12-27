@@ -59,6 +59,9 @@
   const mins = m => { m = Math.round(Number(m) || 0); const h = Math.floor(m / 60), left = m % 60;
     if (Z(lang)) return h ? `${h} 小时${left ? ` ${left} 分钟` : ''}` : `${left} 分钟`;
     return h ? `${h} h${left ? ` ${left} min` : ''}` : `${left} min`; };
+  /** A skill on its real scale (server: _skill_rate), in words. */
+  const AL = v => v >= 90 ? 1 : v >= 85 ? 2 : v >= 80 ? 3 : v >= 75 ? 4 : v >= 65 ? 5 : v >= 45 ? 6 : v >= 20 ? 7 : 8, G2 = v => v >= 75 ? '1' : v >= 70 ? '2' : v >= 65 ? '3' : v >= 60 ? '4' : v >= 50 ? '5' : 'U';
+  const rate = (r, zh) => { const v = +(+r.v).toFixed(1), k = { ge: [`GE ${v.toFixed(1)}`, `GE ${v.toFixed(1)}`], rating: [`rating ${Math.round(v)}`, `棋力 ${Math.round(v)}`], wpm: [`${v} words a minute`, `每分钟 ${v} 词`], idx: [`focus score ${Math.round(v)}`, `专注指数 ${Math.round(v)}`], brain: [`brain score ${Math.round(v)}`, `${Math.round(v)} / 100`], pm: [`${v} sums a minute`, `每分钟 ${v} 题`], al: [`AL${AL(v)}, ${v} marks`, `AL${AL(v)}（${v} 分）`], g2: [`Grade ${G2(v)}, ${v}%`, `G2 Grade ${G2(v)}（${v}%）`], '%': [`${Math.round(v)}% right`, `${Math.round(v)}%`], cleared: [`${v} levels cleared`, `通过 ${v} 关`], chapters: [`${v} chapters read`, `读完 ${v} 章`], puzzles: [`${v} end games solved`, `残局解开 ${v} 关`], points: [`best score ${v}`, `最高 ${v} 分`] }[r.u]; return k ? k[zh ? 1 : 0] : String(v); };
   const when = r => ['bonus', 'penalty', 'streak'].includes(r.kind) && r.category !== 'levelup' || !r.created_at ? Date.parse(r.day + 'T23:59:59+08:00') : Date.parse(r.created_at);
   const oneMin = r => { const a = Number((r.detail || {}).amount); return a > 0 && Math.ceil(a) === Math.abs(r.points); };   // how this record was charged (older ones: 2 minutes a point)
   const screenMin = x => x.kind === 'redeem' && x.category === 'screen' ? Number((x.detail || {}).amount) || Math.abs(x.points) * 2 : 0;
@@ -93,7 +96,7 @@
           r.app === 'pinyin' || r.category === 'pinyin' ? `${r.correct}/${r.total} 正确` : '', d.tries > 1 ? `做了 ${d.tries} 次` : '', r.app === 'jwrite' ? `${d.score}/100` : r.app === 'engstar' && d.writing ? { read: '朗读范文', write: '第一稿', rewrite: '改写稿' }[d.writing] : ''].filter(Boolean);
         return [appName(r.category), [...new Set(bits)].join(' · ')];
       }
-      case 'bonus': if (r.category === 'levelup') return [`📈 ${APP_ZH[d.skill] || d.skill} 升到第 ${d.lv} 级`, '比自己以前进步了，奖励分'];
+      case 'bonus': if (r.category === 'levelup') return [d.r ? `📈 ${APP_ZH[d.skill] || d.skill}提高到${rate(d.r, true)}` : `📈 ${APP_ZH[d.skill] || d.skill} 升到第 ${d.lv} 级`, '比自己以前进步了，奖励分'];
         return ['🌟 Star Day 奖励', d.need ? `${d.have}/${d.apps} 个 app 得到 4 分以上（需要 ${d.need} 个）` : 'app 得到 4 分以上'];
       case 'penalty': if (d.daily) return ['⚠️ 雅格图书馆：当天没读完一章', '每天要读完一章']; if (d.week) return ['⚠️ 雅格图书馆：本周没读够', `只读完 ${d.have}/${d.need} 章`]; return [`⚠️ 未完成：${appName(r.category)}`, /^Not finished/.test(r.note || '') ? `当天 ${d.points} 分，但是题目没有做完` : `当天 ${d.points != null ? d.points : 0} 分 — 需要 ${d.need || 4} 分才算完成`];
       case 'streak': return r.category === 'journal' ? ['📔 日记连续奖励', `连续 ${d.days || ''} 天`] : (r.category === 'days40' ? ['🔥 连续奖励', `连续 ${d.days || ''} 天每天 40 分以上`] : ['🔥 Star Day 连续奖励', `连续 ${d.days || ''} 个 Star Day`]);
@@ -116,7 +119,7 @@
           d.tries > 1 ? `${d.tries} tries` : '', r.app === 'jwrite' ? `${d.score}/100` : r.app === 'engstar' && d.writing ? { read: 'models read aloud', write: 'first version', rewrite: 'rewritten' }[d.writing] : ''].filter(Boolean);
         return [appName(r.category), [...new Set(bits)].join(' · ')];
       }
-      case 'bonus': if (r.category === 'levelup') return [`📈 Level ${d.lv}: ${((KX.APPS || []).find(a => a.id === d.skill) || {}).name || d.skill}`, 'You got better than before: bonus points'];
+      case 'bonus': if (r.category === 'levelup') return [`📈 ${((KX.APPS || []).find(a => a.id === d.skill) || {}).name || d.skill}: ${d.r ? rate(d.r) : 'Level ' + d.lv}`, 'You got better than before: bonus points'];
         return ['🌟 Star Day bonus', d.need ? `${d.have} of ${d.apps} apps got 4+ points (needed ${d.need})` : 'Apps got 4+ points'];
       case 'penalty': if (d.daily) return ['⚠️ Jacob Library: no chapter finished that day', 'one chapter a day is needed']; if (d.week) return ['⚠️ Jacob Library: weekly reading not done', `${d.have} of ${d.need} chapters`]; return [`⚠️ App not done: ${appName(r.category)}`, /^Not finished/.test(r.note || '') ? `${d.points} points that day, but the questions were not finished` : `${d.points != null ? d.points : 0} points that day — needed ${d.need || 4} to count as done`];
       case 'streak': return r.category === 'journal' ? ['📔 Journal streak', `${(d.days || '')} days in a row`] : r.category === 'days40' ? ['🔥 Streak reward', `${(d.days || '')} days in a row with 40+ points`] : ['🔥 Star Day streak', `${(d.days || '')} Star Days in a row`];
@@ -250,5 +253,5 @@
     draw();
     return { reload: draw };
   }
-  window.KXTx = { focus, mount, describe, signed, mins, when, setLang: l => { lang = l === 'zh' ? 'zh' : 'en'; } };
+  window.KXTx = { rate, focus, mount, describe, signed, mins, when, setLang: l => { lang = l === 'zh' ? 'zh' : 'en'; } };
 })();
