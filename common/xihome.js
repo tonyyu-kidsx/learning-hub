@@ -46,6 +46,9 @@
     row('cube', "Rubik's Cube, 2 times", '10 points from Daddy'); row('cups', 'Cup stacking, show Daddy 2 times', '10 points from Daddy');
     t.append(mk('h2', '', '西瓜老师'), mk('p', '', lines.map(l => l[1]).join(' ')), j); if ((ses.kid.apps || []).includes('cube')) { const q = mk('div', 'r'), a = mk('a', '', 'Open Cube Coach'); a.href = ROOT + 'apps/cube/index.html'; q.append(a, mk('p', '', 'Up to 15 points for getting better.')); t.append(q); } w.append(CAST.jill(done('cube') && done('cups') ? 'cheer' : 'wave', done('cube') && done('cups') ? 'grin' : 'smile'), t, x); document.body.append(w);
   }
+  /* bonus points for a new level (levelup.js) */
+  const LEVEL = [["fa2dc94961e6", "Joshua, I have good news! When you get better at Pinyin, English, maths, chess or any of your apps, you go up a level, and every new level gives you bonus points!"], ["12b303a27bf8", "Joshua, look at your level bars! The next level is getting closer, and bonus points are waiting there. Shall we go and get them?"]];
+  const level = () => window.KXLevel && mem().n < 1 ? [LEVEL[KX.ls.get(KX.key('xi-level'), 0) < 2 ? 0 : 1]] : [];
   const say = () => [...( done('cube') && done('cups') ? [BOTH] : done('cube') ? [CUPSLEFT] : done('cups') ? [CUBELEFT] : [HI[mem().n % 2], CUBE, CUPS, ASK]), ...((ses.kid.apps || []).includes('cube') && !coachToday() ? [COACH[new Date().getDate() % 2]] : [])];
   /** At most 3 times a day, two hours apart, never on top of another card; quiet once Daddy has given both. */
   async function look(force) {
@@ -54,7 +57,7 @@
       await given(); if (force || !(got.cube && got.cups)) {
         if (!window.CAST) { window.CH_XI = 1; const c = mk('link'); c.rel = 'stylesheet'; c.href = ROOT + 'apps/chess/cast.css'; document.head.append(c); await src('apps/chess/cast.js'); }
         if (!document.getElementById('kx-xic')) { const s = mk('style'); s.id = 'kx-xic'; s.textContent = CSS; document.head.append(s); }
-        const l = say(); KX.ls.set(K, { ...mem(), n: d.n + 1, at: Date.now() }); card(l); if (!KX.quiet()) talk(l);
+        const v = level(), l = [...say(), ...v]; if (v.length) KX.ls.set(KX.key('xi-level'), KX.ls.get(KX.key('xi-level'), 0) + 1); KX.ls.set(K, { ...mem(), n: d.n + 1, at: Date.now() }); card(l); if (!KX.quiet()) talk(l);
       }
     } catch (e) { /* no internet: the next look tries again */ } busy = false;
   }

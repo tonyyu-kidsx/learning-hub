@@ -171,8 +171,10 @@
         [[`▶ Start Level ${G.level + 2}`, () => { G.level++; startLevel(); }]]);
     } else winRun();
   }
+  /* a new best score is sent too (0 points): bonus points for a new level come from it */
+  const record = () => { if (G.score > (St.sent || 0)) { St.sent = G.score; KX.submit(CFG.app, { once: `best:${G.score}`, points: 0, correct: 0, total: 0, detail: { step: 'best', game: CFG.name.replace(/^\W+/, ''), score: G.score, summary: `New best score ${G.score}` } }); save(); } };
   function winRun() {
-    St.wins++; St.best = Math.max(St.best, G.score);
+    St.wins++; St.best = Math.max(St.best, G.score); record();
     const d = St.days[today()] || (St.days[today()] = {});
     let pts = 0;
     if (!d.won) { d.won = true; pts = POINTS; KX.submit(CFG.app, { once: `${today()}:won`, points: POINTS, correct: 3, total: 3, detail: { game: CFG.name.replace(/^\W+/, ''), score: G.score, summary: `All 3 levels · score ${G.score}` } }); }
@@ -183,7 +185,7 @@
   }
   function fail(why) {
     G.over = true; draw(); beep('fail');
-    St.best = Math.max(St.best, G.score); save();
+    St.best = Math.max(St.best, G.score); save(); record();
     overlay(`<h2>💥 Level ${G.level + 1} failed</h2><p>${why}</p><p>Start again from Level 1 — you can do it!</p>`,
       [['↻ Try again', newRun], ['Home', home, 'ghost']]);
   }

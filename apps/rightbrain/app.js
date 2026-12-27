@@ -723,7 +723,7 @@ const Runner = {
     // J&J Learning Space: every finished game = 3 points (playing again counts again)
     if (status === 'done') {
       KX.submit('rightbrain', { points: this.low ? 0 : PTS_PER_GAME, correct: this.low ? 0 : 1, total: 1,
-        detail: { game: m.name, minutes: Math.round(sec / 60), summary: (score && score.summary ? score.summary : '') + (this.low ? ' · target not reached, no points' : ''), ...(laps.length ? { times } : {}) } });
+        detail: { game: m.name, ...(((Store.data.levels || {})[m.id] || (score && score.maxLevel)) ? { level: (Store.data.levels || {})[m.id] || score.maxLevel } : {}), minutes: Math.round(sec / 60), summary: (score && score.summary ? score.summary : '') + (this.low ? ' · target not reached, no points' : ''), ...(laps.length ? { times } : {}) } });
     }
   },
   next() { if (this.one) return this.finishDay(); do this.i++; while (this.i < MODULES.length && !inDay(MODULES[this.i])); if (this.i >= MODULES.length) this.finishDay(); else this.intro(); },

@@ -1194,6 +1194,8 @@
     /** Free play time from a parent: what the child was not told twice yet. told = the id he was just told about. */
     bonus: told => { const s = KX.session(); return s && LIVE ? call('kid_bonus', { p_token: s.token, p_told: told || null }) : Promise.resolve(KX.__bonus || []); },
     kidNotes: (seen, got) => { const s = KX.session(); return s ? call('kid_notes_all', { p_token: s.token, p_seen: seen || null, p_got: got || null }) : Promise.resolve([]); },
+    /** Bonus points for getting better: the levels of this child, and the new ones (the server adds the points). */
+    skills: () => { const s = KX.session(); return s && LIVE ? call('kid_skills', { p_token: s.token }) : Promise.resolve(ls.get('zz-skills', null)); },
     /** The chess school of the two brothers: levels, invitations and moves. */
     chess: { home: (lv, pz, gm) => call('chess_home', { p_token: KX.session().token, p_lv: lv || null, p_pz: pz || null, p_gm: gm || null }), ask: (side, odds) => call('chess_ask', { p_token: KX.session().token, p_side: side, p_odds: odds || '' }), act: (id, what, n, uci) => call('chess_do', { p_token: KX.session().token, p_id: id, p_what: what, p_n: n == null ? null : n, p_uci: uci || null }) },
     /** The parent ends a child's 13-minute break. Returns the same list as parentGames. */

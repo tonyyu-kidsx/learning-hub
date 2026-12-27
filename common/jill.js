@@ -33,6 +33,9 @@
     const l = [!Object.values(C.learn || {}).flat().length ? CUBE[0] : act(D[KX.dayKey(new Date(Date.now() - 864e5))]) ? CUBE[1] : CUBE[2]]; await ready(); KX.ls.set(K, { ...d, cube: 1, at: Date.now() }); card('--', l, null);
     const a = mk('a', '', 'Open Cube Coach'), q = mk('div', 'r'); a.href = ROOT + 'apps/cube/index.html'; q.append(a, mk('p', '', 'Up to 15 points for getting better. You never lose points there.')); document.querySelector('#kx-jill .t').append(q); if (!KX.quiet()) talk(l); return true;
   }
+  /* bonus points for a new level (levelup.js): once a day, with her second message */
+  const LEVEL = [["5beaec4e42e7", "Jacob, this is Coach Jill. I have good news: getting better now earns you bonus points! In every app there is a level bar. Reach the next level, in reading, writing, SSP, Focus, chess, typing or any other app, and the points are yours."], ["33ea57dee6c6", "Jacob, look at your level bars. One of them is close to the next level, and bonus points are waiting there. Pick it, and go for it!"]];
+  const level = d => { if (d.lvl || !window.KXLevel) return []; const n = KX.ls.get(KX.key('jill-level'), 0); if (n && !KXLevel.near()) return n < 3 ? [LEVEL[0]] : []; return [LEVEL[n ? 1 : 0]]; }, told = () => KX.ls.set(KX.key('jill-level'), KX.ls.get(KX.key('jill-level'), 0) + 1);
   const src = f => new Promise((ok, no) => { const e = mk('script'); e.src = ROOT + f; e.onload = ok; e.onerror = no; document.head.append(e); });
   const K = KX.key('jill-home'), mem = () => { const d = KX.ls.get(K, null); return d && d.d === KX.dayKey() ? d : { d: KX.dayKey(), n: 0, at: 0, st: '' }; };
   let week = null, busy = false, au = null, tk = 0, wait = null;
@@ -108,9 +111,9 @@
       }
       if (!force && !(d.n < 4 && Date.now() - d.at > 54e5 && st !== '--') && !(fresh && (st === '-B' || d.n))) { await cube(); busy = false; return; }
       const b = st[1] === 'B' ? await book().catch(() => null) : null, day = Math.floor(Date.now() / 864e5), tn = turnNow(), hi = +new Date(Date.now() + 288e5).getUTCHours() >= 18 ? LATE[tn] : HI[tn][(day + d.n) % 3];
-      const lines = st === '--' ? [ALL] : st === '-B' ? [LEFT] : [hi, hi === LATE[tn] ? PRAYL : PRAY[(day + d.n) % PRAY.length], ...(st[1] === 'B' ? [BOOK[d.n % 2]] : [])];
+      const lines = st === '--' ? [ALL] : st === '-B' ? [LEFT] : [hi, hi === LATE[tn] ? PRAYL : PRAY[(day + d.n) % PRAY.length], ...(st[1] === 'B' ? [BOOK[d.n % 2]] : [])], lv = level(d); lines.push(...lv); if (lv.length) told();
       await ready();
-      KX.ls.set(K, { ...d, n: d.n + 1, at: Date.now(), st }); card(st, lines, b); if (!KX.quiet()) talk(lines);
+      KX.ls.set(K, { ...d, n: d.n + 1, at: Date.now(), st, lvl: d.lvl || lv.length }); card(st, lines, b); if (!KX.quiet()) talk(lines);
     } catch (e) { /* no internet: the next look tries again */ } busy = false;
   }
   window.KXJill = { look, hush, cube }; addEventListener('pagehide', hush); document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); else setTimeout(look, 1500); });
