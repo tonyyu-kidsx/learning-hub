@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261227.084929",
-    "released": "2026-12-27T08:49:29+08:00",
-    "notes": "Star Cinema in the block world: tickets, a big hall, films from the child's own folder"
+    "version": "20261227.085141",
+    "released": "2026-12-27T08:51:41+08:00",
+    "notes": "Cinema: a much bigger screen, smaller audience"
   }
 }
