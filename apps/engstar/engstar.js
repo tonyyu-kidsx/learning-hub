@@ -13,7 +13,7 @@
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const root = document.getElementById('app'), TODAY = KX.dayKey(), DOW = new Date(TODAY + 'T12:00:00+08:00').getUTCDay();
   const add = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
-  const PTS = { lesson: 6, review: 4, writing: 5, test: 10 }, TEST_MIN = 35, TEST_N = 30;
+  const PTS = ((KX.session() || {}).kid || {}).username === 'joshuagao' ? { lesson: 14, review: 9, writing: 12, extra: 5, test: 23 } : { lesson: 6, review: 4, writing: 5, extra: 5, test: 10 }, TEST_MIN = 35, TEST_N = 30;
   const UNITS = window.ES_BANK, U = {}, Q = {}; const STRANDS = ['Grammar', 'Synthesis', 'Editing', 'Listening'], SN = { Synthesis: 'Sentence synthesis', Editing: 'Editing and proofreading', Listening: 'Listening comprehension' };
   UNITS.forEach(u => { U[u.id] = u; u.q.forEach(([id, q, options, answer, explain, st]) => { Q[id] = { id, q, options, answer, explain, u: u.id, st: st ? u.id + st : '', sx: st ? u.st[st] : null }; }); });
   const W = window.ES_WRITING;
@@ -116,7 +116,7 @@
     if (d.test) row('⏱️', 'Weekly revision test', `${TEST_MIN} minutes · mostly the parts you are still learning · up to ${PTS.test} points`, d.test.done, d.test.handed ? 'Fix my mistakes ▶' : d.test.keys ? 'Continue ▶' : 'Start ▶', testPage, d.test.points);
     if (d.lesson) { const u = U[d.lesson.u]; row('📘', `Lesson: ${u.t}`, `${SN[u.s] || u.s} · Primary ${u.lv.slice(1)}${taught(u.id) && !d.lesson.done && !d.lesson.st.quiz ? ' · let’s learn it again' : ''} · ${PTS.lesson} points`, d.lesson.done, d.lesson.st.quiz ? 'Continue ▶' : 'Start ▶', lessonPage, PTS.lesson); }
     if (d.review) row('🔁', 'Mixed review', `8 questions from earlier lessons · ${PTS.review} points`, d.review.done, d.review.st.quiz ? 'Continue ▶' : 'Start ▶', reviewPage, PTS.review);
-    const w = mission(), ws = wstep(w); row('✍️', `Writing: ${w.t}`, `${['Step 1: read two model compositions aloud', 'Step 2: plan and write', 'Step 3: type it again with the corrections'][ws]} · ${PTS.writing} points`, false, d.w ? 'Next step ▶' : 'Start ▶', () => writePage(w)); if (d.w) c.lastChild.querySelector('small').textContent += ' · today’s writing is done, this is extra';
+    const w = mission(), ws = wstep(w); row('✍️', `Writing: ${w.t}`, `${['Step 1: read two model compositions aloud', 'Step 2: plan and write', 'Step 3: type it again with the corrections'][ws]} · ${d.w ? PTS.extra : PTS.writing} points`, false, d.w ? 'Next step ▶' : 'Start ▶', () => writePage(w)); if (d.w) c.lastChild.querySelector('small').textContent += ' · today’s writing is done, this is extra';
     root.appendChild(c);
     if (!d.test) root.appendChild(mk('p', 'muted small', ROTA ? 'After every 3 lessons there is a 35-minute revision test instead of the lesson.' : 'Every Saturday there is a 35-minute revision test (Sunday if you miss it). It starts after your first 3 lessons.'));
     const p = mk('section', 'card'); p.append(mk('h2', '', 'My English map'), mk('p', 'muted small', 'Green: mastered · Yellow: learning · Red: needs practice, it will come back in your lessons. Tap a part you have learnt to read it again or practise.'));
@@ -174,9 +174,10 @@
   function mission() { let i = 0; while (S.w[keyOf(i)] && S.w[keyOf(i)].c) i++; return byKey(keyOf(i)); }
   const wstep = w => { const x = S.w[w.key] || {}; return !x.a ? 0 : !x.b ? 1 : 2; };
   const NAME = ['read', 'write', 'rewrite'];
+  let wp = PTS.writing;   // what the last writing step gave: the first of the day the full points, more on the same day 5
   function wdone(w, k, detail) {
-    const x = S.w[w.key] = S.w[w.key] || {}; if (x[k]) return false; x[k] = TODAY; S.day.w = true; save(); const i = 'abc'.indexOf(k);
-    award(`W:${w.key}:${k}`, 'writing', PTS.writing, { detail: Object.assign({ title: w.t, writing: NAME[i] }, detail) }); return true;
+    const x = S.w[w.key] = S.w[w.key] || {}; if (x[k]) return false; x[k] = TODAY; wp = S.day.w ? PTS.extra : PTS.writing; S.day.w = true; save(); const i = 'abc'.indexOf(k);
+    award(`W:${w.key}:${k}`, 'writing', wp, { detail: Object.assign({ title: w.t, writing: NAME[i] }, detail) }); return true;
   }
   function pics(w) { if (!w.p) return null; const g = mk('div', 'es-pics' + (w.p.length === 1 ? ' one' : '')); w.p.forEach((id, i) => { const f = mk('figure'); f.innerHTML = ES_ART.svg(id, SCENE[id].replace(/"/g, '')); if (w.p.length > 1) f.appendChild(mk('figcaption', '', `Picture ${i + 1}`)); g.appendChild(f); }); return g; }
   function writePage(w) {
@@ -184,7 +185,7 @@
     if (s === 0) {
       root.appendChild(mk('p', '', 'These are two model compositions. Listen to each one, then read it aloud yourself in a clear voice. Nothing is recorded.')); let left = 2; 
       w.m.forEach(([t, x], i) => { const c = mk('section', 'card es-model'), a = mk('audio'); a.controls = true; a.preload = 'none'; a.src = `audio/${w.id}${'ab'[i]}.m4a`; a.onerror = () => a.remove(); c.append(mk('h2', '', t), a, ...x.split('\n').map(p => mk('p', '', p)));
-        const need = Math.round(KXWriting.count(x) / 2.6), b = btn('I am ready to read it aloud ▶', '', () => { let n = need; b.disabled = true; b.textContent = `📣 Read it aloud now… ${n}`; const id = setInterval(() => { if (!b.isConnected) { clearInterval(id); return; } n--; if (n > 0) { b.textContent = `📣 Read it aloud now… ${n}`; return; } clearInterval(id); b.disabled = false; b.textContent = '✓ I have read it aloud'; b.classList.add('green'); b.onclick = () => { b.disabled = true; b.textContent = '✓ Done'; if (!--left) { wdone(w, 'a'); party('Lovely reading! Next time you write your own.', PTS.writing); } }; }, 1000); }); c.appendChild(b); root.appendChild(c); });
+        const need = Math.round(KXWriting.count(x) / 2.6), b = btn('I am ready to read it aloud ▶', '', () => { let n = need; b.disabled = true; b.textContent = `📣 Read it aloud now… ${n}`; const id = setInterval(() => { if (!b.isConnected) { clearInterval(id); return; } n--; if (n > 0) { b.textContent = `📣 Read it aloud now… ${n}`; return; } clearInterval(id); b.disabled = false; b.textContent = '✓ I have read it aloud'; b.classList.add('green'); b.onclick = () => { b.disabled = true; b.textContent = '✓ Done'; if (!--left) { wdone(w, 'a'); party('Lovely reading! Next time you write your own.', wp); } }; }, 1000); }); c.appendChild(b); root.appendChild(c); });
       return;
     }
     const x = S.w[w.key], g = pics(w); if (g) root.appendChild(g);
@@ -196,8 +197,8 @@
     const box = mk('section', 'card'); box.appendChild(mk('h2', '', x.c ? 'My composition' : 'Write')); root.appendChild(box);
     wr = KXWriting.mount(box, { app: APP, key: w.key, level: 'primary', stage: `Primary ${w.lv.slice(1)}`, form: w.k === 'pic' ? 'Picture composition' : 'Composition from a title', title: w.t, task: w.k === 'pic' ? `Write a short composition of ${w.min} to ${w.max} words about the pictures.` : `Write a short composition of ${w.min} to ${w.max} words with this title. Points to think about: ${w.g.map(z => z[1]).join(' ')}`,
       picture: w.p ? w.p.map((id, i) => `${i + 1}. ${SCENE[id]}`).join(' ') : '', min: w.min, max: w.max, target: 0,
-      onDraft: (fb, n, st) => { if (fb.on_task && wdone(w, 'b', { score: KXWriting.total(fb), text: st.v[n - 1].text.slice(0, 2500) })) { const m = mk('div', 'note ok', `✓ +${PTS.writing} points for writing. You can type your new version now, or tomorrow.`); box.prepend(m); } },
-      onPass: (fb, n, st) => { wdone(w, 'b', { score: KXWriting.total(st.v[0].fb) }); if (wdone(w, 'c', { score: KXWriting.total(fb), first: KXWriting.total(st.v[0].fb), versions: n, text: st.v[n - 1].text.slice(0, 2500) })) party('Your composition is finished!', PTS.writing); } });
+      onDraft: (fb, n, st) => { if (fb.on_task && wdone(w, 'b', { score: KXWriting.total(fb), text: st.v[n - 1].text.slice(0, 2500) })) { const m = mk('div', 'note ok', `✓ +${wp} points for writing. You can type your new version now, or tomorrow.`); box.prepend(m); } },
+      onPass: (fb, n, st) => { wdone(w, 'b', { score: KXWriting.total(st.v[0].fb) }); if (wdone(w, 'c', { score: KXWriting.total(fb), first: KXWriting.total(st.v[0].fb), versions: n, text: st.v[n - 1].text.slice(0, 2500) })) party('Your composition is finished!', wp); } });
   }
 
   document.getElementById('demo').hidden = KX.LIVE; root.appendChild(mk('p', 'muted', '⏳ Opening your lessons…'));

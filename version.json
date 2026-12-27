@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261227.210648",
-    "released": "2026-12-27T21:06:48+08:00",
-    "notes": "Twice as many dishes, drinks, places to eat, services and rides; meals show with whom"
+    "version": "20261227.212048",
+    "released": "2026-12-27T21:20:48+08:00",
+    "notes": "Home page: two short cards that open; Daily English Star and Chinese reading give up to 35 points"
   }
 }
