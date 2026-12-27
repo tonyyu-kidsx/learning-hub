@@ -172,7 +172,7 @@ window.JM.JAC = typeof KX !== 'undefined' && ((KX.session() || {}).kid || {}).us
       case 'cube': return FULL; case 'slab': return m & 8 ? [[0, 8, 0, 16, 16, 16]] : [[0, 0, 0, 16, 8, 16]]; case 'chest': return [[1, 0, 1, 15, 14, 15]]; case 'farmland': return [[0, 0, 0, 16, 15, 16]]; case 'cactus': return [[1, 0, 1, 15, 16, 15]];
       case 'stairs': { const h = side((m & 3) + 2 & 3, 8), up = m & 8; return up ? [[0, 8, 0, 16, 16, 16], [h[0], 0, h[2], h[3], 8, h[5]]] : [[0, 0, 0, 16, 8, 16], [h[0], 8, h[2], h[3], 16, h[5]]]; }
       case 'ladder': return [side((m & 3) + 2 & 3, 1)]; case 'door': return [side(((m & 3) + 2 + (m & 4 ? 1 : 0)) & 3, 3)]; case 'trapdoor': return m & 4 ? [side((m & 3) + 2 & 3, 3)] : m & 8 ? [[0, 13, 0, 16, 16, 16]] : [[0, 0, 0, 16, 3, 16]];
-      case 'plate': return [[1, 0, 1, 15, m & 1 ? .4 : 1, 15]];
+      case 'plate': return [[0, 0, 0, 16, m & 1 ? .4 : 1, 16]];
       case 'wire': { const o = [[6, 0, 6, 10, .3, 10]]; if (near) { const g = J.DIR.map(d => near(d[0], d[1])); if (g[0] || g[2]) o.push([7, 0, g[2] ? 0 : 7, 9, .3, g[0] ? 16 : 9]); if (g[1] || g[3]) o.push([g[1] ? 0 : 7, 0, 7, g[3] ? 16 : 9, .3, 9]); } return o; }
       case 'bed': return [[0, 3, 0, 16, 9, 16]]; case 'portal': return m & 1 ? [[6, 0, 0, 10, 16, 16]] : [[0, 0, 6, 16, 16, 10]]; case 'lantern': return [[5, 0, 5, 11, 8, 11], [7, 8, 7, 9, 10, 9]];
       case 'torch': { if (!(m & 7)) return [[7, 0, 7, 9, 10, 9]]; const d = J.DIR[(m & 7) - 1]; return [[7 - d[0] * 5, 3, 7 - d[1] * 5, 9 - d[0] * 5, 13, 9 - d[1] * 5]]; }
