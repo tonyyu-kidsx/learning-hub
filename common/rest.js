@@ -1,10 +1,10 @@
-/* Jacob and Joshua: after 60 minutes (Joshua: 78) of tasks and games in a row, a 13-minute break. The home page does not count; 13 minutes without tasks and games starts the hour again. A child can have no breaks (kids.settings rest = off; Jacob for now). The server keeps the count, so it is one count for every app and every device.
+/* Jacob and Joshua: after 60 minutes of tasks and games in a row, a break of 13 minutes (Joshua: 17). The home page does not count; as many minutes without tasks and games starts the hour again. A child can have no breaks (kids.settings rest = off; Jacob for now). The server keeps the count, so it is one count for every app and every device.
    Games and the home page: a countdown first (the last 5 minutes), then the game saves and the break covers the screen.
    Learning pages: never interrupted, and a break never starts while the child is learning on another computer. It starts when the child is back on the home page or opens a game. Video calls are never covered.
    Loaded by nav.js. A game may offer  KXLock.rest() → { stop, open, asking }  or  window.KXRestHook = { stop, open }. */
 (function () {
   'use strict';
-  const JOSH = ((window.KX && KX.session() || {}).kid || {}).username === 'joshuagao', HOUR = JOSH ? 4680 : 3600, SOON = HOUR - 300, LONG = JOSH ? '78 minutes' : 'one hour', BREAK = 780, MIN = 60000;
+  const JOSH = ((window.KX && KX.session() || {}).kid || {}).username === 'joshuagao', HOUR = 3600, SOON = HOUR - 300, LONG = 'one hour', BREAK = JOSH ? 1020 : 780, LEN = `${BREAK / 60}-minute`, MIN = 60000;
   /** The same rule as _rest_step in the database: used without a connection, and by the demo. Times in ms, used in seconds. */
   function step(s, mode, on, now) {
     s = Object.assign({ used: 0, seen: 0, at: 0, until: 0, n: 0, learn: 0 }, s); if (s.until > now) return s;
@@ -42,7 +42,7 @@
   const clock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
   function paintPill(ms, ask, other) {
     style(); if (!pill) { pill = mk('div', 'kxr-p' + (GAME ? '' : ' low')); pill.append(mk('b'), mk('span')); pill.setAttribute('role', 'status'); } if (pill.parentNode !== host()) host().append(pill);
-    const last = ms <= MIN && !ask, t = ask ? 'Break' : clock(ms), x = other ? 'Finish your learning first, then it is time for your break.' : ask ? 'Finish this first, then it is time for your break.' : last ? GAME ? 'Break is starting. Your game saves by itself.' : 'Break is starting.' : 'until your 13-minute break';
+    const last = ms <= MIN && !ask, t = ask ? 'Break' : clock(ms), x = other ? 'Finish your learning first, then it is time for your break.' : ask ? 'Finish this first, then it is time for your break.' : last ? GAME ? 'Break is starting. Your game saves by itself.' : 'Break is starting.' : `until your ${LEN} break`;
     pill.classList.toggle('last', last); if (pill.firstChild.textContent !== t) { pill.firstChild.textContent = t; pill.firstChild.setAttribute('aria-hidden', 'true'); } if (pill.lastChild.textContent !== x) pill.lastChild.textContent = x;
   }
   const noPill = () => { if (pill) pill.remove(); pill = null; };
@@ -77,7 +77,7 @@
     const ask = asking(), ms = S.at - now;
     if (S.at && ms > -20000 && (GAME || !app)) { if (ask) { if (ms < MIN) paintPill(0, true); else paintPill(ms); return; } paintPill(ms); if (ms <= 0 && now - triedAt > 1500) { triedAt = now; beat(); } return; }
     noPill();
-    if (!GAME && app && !CALL && !told && S.used >= HOUR) { told = true; style(); const p = mk('div', 'kxr-p low'); p.setAttribute('role', 'status'); p.append(mk('b', '', JOSH ? '78 min' : '1 hour'), mk('span', '', 'Finish this first. Then take a 13-minute break.')); host().append(p); setTimeout(() => p.remove(), 8000); }
+    if (!GAME && app && !CALL && !told && S.used >= HOUR) { told = true; style(); const p = mk('div', 'kxr-p low'); p.setAttribute('role', 'status'); p.append(mk('b', '', '1 hour'), mk('span', '', `Finish this first. Then take a ${LEN} break.`)); host().append(p); setTimeout(() => p.remove(), 8000); }
   }
   window.KXRest.beat = beat; window.KXRest.mode = mode; Object.defineProperty(window.KXRest, 'state', { get: () => S });
   tick(); beat(); setInterval(beat, 15000); setInterval(tick, 250); document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });

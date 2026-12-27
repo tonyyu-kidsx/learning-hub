@@ -2,7 +2,7 @@
 /* Star Cinema: he buys a ticket with his game money (12 dollars, 20 for two), sits down in the dark hall and watches a film on the giant screen.
  * The films are the child's own mp4 files in one folder on his Mac. They are played from there: nothing is copied, uploaded or part of this website.
  *   J&J Mac app: the app opens the folder by itself (mac/films.swift). Chrome: he chooses the folder once. Other browsers: once per visit.
- * While a film runs the world stands still, so no play time is used; the 13-minute break waits for the end of the film.
+ * While a film runs the world stands still, so no play time is used; the break waits for the end of the film.
  * One ticket is one film. It stays good until the film is over or he says that he does not want it any more: he may leave and come back to the same place
  * without paying, but he cannot change to another film, and nobody can jump forward or back in it. After that a new film needs a new ticket. */
 (function (J) {
@@ -171,7 +171,7 @@
     wake(); draw(); msg.textContent = from ? `Welcome back. The film goes on at ${clock(from)}.` : 'Find your seat. The film starts now.'; if (mate) { const t = pick(SHH[mate]); setTimeout(() => hall && talk(t, mate), 700); } const begin = () => { if (!hall || hall.root !== root) return; if (asking) { pend = begin; return; } if (from || V.quick || !J.cineOpen) begun = true; root.classList.add('open'); msg.hidden = true; if (from || V.quick || !J.cineOpen) return setTimeout(() => { if (hall && hall.root === root) play(); }, V.quick ? 50 : 1500); intro(); }; setTimeout(begin, V.quick ? 100 : 2600);
   }
   /** The music of the game is silent from the foyer to the end of the film, and comes back outside. */
-  const still = () => { const G = A.G && A.G(), p = document.querySelector('#panel.cine'); J.snd.cinema(hall || J.Aloud.live() ? 2 : p && p.offsetParent || G && G.place && G.place.name === 'Star Cinema' ? 1 : 0); }; V.still = still; setInterval(still, 250);
+  const still = () => { const G = A.G && A.G(), p = document.querySelector('#panel.cine'); J.snd.cinema(hall || J.Park && J.Park.busy() || J.Aloud.live() ? 2 : p && p.offsetParent || G && G.place && G.place.name === 'Star Cinema' ? 1 : 0); }; V.still = still; setInterval(still, 250);
   V.close = () => { tok++; if (hall) hall.close(); }; V.playing = () => !!hall && hall.playing(); V.hall = () => hall;
   /* the world below hears no keys while the film is on */
   ['keydown', 'keyup', 'keypress'].forEach(n => window.addEventListener(n, e => { if (!hall || e.metaKey || document.querySelector('.kxr,.kxl')) return; const b = e.target.closest && e.target.closest('#cinema button'); if (b && ['Enter', 'Tab'].includes(e.key) || e.key === 'Tab') { e.stopImmediatePropagation(); return; } e.stopImmediatePropagation(); e.preventDefault(); if (n === 'keydown' && !e.repeat) hall.key(e.code); }, true));

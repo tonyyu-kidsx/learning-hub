@@ -23,6 +23,8 @@
   T.tan = o => { (D.tan = D.tan || []).push(Object.assign({ at: now() }, o)); dirty = true; };
   T.church = o => { (D.church = D.church || []).push(Object.assign({ at: now() }, o)); dirty = true; };
   T.film = o => { const x = Object.assign({ at: now() }, o); (D.films = D.films || []).push(x); dirty = true; return x; }; T.touch = () => { dirty = true; };
+  /** The roller coaster: w = who came along, d = dollars, s = seconds, end = ridden to the end. */
+  T.ride = o => { const x = Object.assign({ at: now() }, o); (D.rides = D.rides || []).push(x); dirty = true; return x; };
   T.vault = o => { (D.vault = D.vault || []).push(Object.assign({ at: now() }, o)); dirty = true; };
   const ev = o => { D.ev.push(o); if (D.ev.length > 220) D.ev.splice(0, D.ev.length - 220); dirty = true; };
   T.meet = o => ev(JSON.parse(JSON.stringify(o)));
@@ -35,7 +37,7 @@
   let hand = Date.now(); ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(n => addEventListener(n, () => { hand = Date.now(); }, { passive: true, capture: true }));
   /** '' = playing, otherwise what he is learning. */
   function study(G, veil) {
-    if (!veil) return G.state === 'play' && J.Bits.asking && J.Bits.asking() ? J.JAC ? 'note' : 'sky' : ''; const p = document.querySelector('#panel'), h = p.querySelector('h2'), t = h ? h.textContent.trim() : '', has = q => !!p.querySelector(q); if (J.Cinema && J.Cinema.busy() || /^Lunch/.test(t)) return ''; if (J.JAC && (has('.rtext') || p.classList.contains('saff') && has('.four4'))) return 'saff'; if (J.JAC && p.classList.contains('mates') && has('.four4')) return 'friend';
+    if (!veil) return G.state === 'play' && J.Bits.asking && J.Bits.asking() ? J.JAC ? 'note' : 'sky' : ''; const p = document.querySelector('#panel'), h = p.querySelector('h2'), t = h ? h.textContent.trim() : '', has = q => !!p.querySelector(q); if (J.Cinema && J.Cinema.busy() || J.Park && J.Park.busy() || /^Lunch/.test(t)) return ''; if (J.JAC && (has('.rtext') || p.classList.contains('saff') && has('.four4'))) return 'saff'; if (J.JAC && p.classList.contains('mates') && has('.four4')) return 'friend';
     if (has('.page') || /^Natalie asks about (the story|a word)|^You taught Natalie/.test(t)) return 'read'; if (/^Natalie asks about science/.test(t) || has('.lab')) return 'lab'; if (/^Natalie asks/.test(t)) return 'ask';
     if (/^Ms Tan|^Listen and find|^Match the words|^Spell/.test(t) && has('.wboard, .qs, .four, .four4, input')) return 'tan'; if (p.classList.contains('sunday') && has('.four4')) return 'church'; if (has('.vhead') && has('.four4')) return 'vault'; if (has('.art') || t === 'Pinyin' || p.classList.contains('cash') && has('.four4')) return 'job'; return has('.four4, .four, .opts, .qs input') ? 'word' : '';
   }
@@ -49,7 +51,7 @@
   }
   setInterval(second, 1000);
   /* ---------- talks, questions and choices: read from the panels, so that new people are noted too ---------- */
-  const DO = [[/^Natalie asks/, 'Natalie'], [/^(The magnet table|The water tank|Living or not\?|The light table)$/, 'Science Centre'], [/^(Workplace|My money|Brick Corner|Furniture shop|Hawker centre|Yoshinoya|Weapon Shop|Star Cinema)$/, ''], [/^You taught Natalie/, 'Natalie'], [/^You protected Natalie/, 'Natalie'], [/^Praying together/, 'Sapphire'], [/^Lunch with your friends/, 'Church friends'], [/^Mighty Burger|^(Rice|Drinks|Market) stall|^Bakery|^Minimart|^Bookshop/, ''], [/^Bible$/, ''], [/^Listen and find|^Match the words|^Spell/, 'words'], [/needs help$|^Thank you! –/, 'job'], [/^Your own dragon/, '']], ALIAS = { Sapph: 'Sapphire' };
+  const DO = [[/^Natalie asks/, 'Natalie'], [/^(The magnet table|The water tank|Living or not\?|The light table)$/, 'Science Centre'], [/^(Workplace|My money|Brick Corner|Furniture shop|Hawker centre|Yoshinoya|Weapon Shop|Star Cinema|Universal Studio)$/, ''], [/^You taught Natalie/, 'Natalie'], [/^You protected Natalie/, 'Natalie'], [/^Praying together/, 'Sapphire'], [/^Lunch with your friends/, 'Church friends'], [/^Mighty Burger|^(Rice|Drinks|Market) stall|^Bakery|^Minimart|^Bookshop/, ''], [/^Bible$/, ''], [/^Listen and find|^Match the words|^Spell/, 'words'], [/needs help$|^Thank you! –/, 'job'], [/^Your own dragon/, '']], ALIAS = { Sapph: 'Sapphire' };
   const people = () => new Set([...Object.values(J.PEOPLE || {}).map(p => p.name), 'Natalie', 'Chloe', 'Teacher Yiling', 'Goh Sheen', 'Joy', 'Anson', 'Church friend', 'Sapphire', 'Sapph']);
   let names = null; const who = p => { const h = p.querySelector('h2'), t = h ? h.textContent.trim() : ''; if (p.classList.contains('saff')) return ['Sapphire', /^Sapph/.test(t) ? '' : t]; const d = DO.find(r => r[0].test(t)); if (d) return [d[1] === 'job' ? t.replace(/ needs help$|^Thank you! – /, '') : d[1] === 'words' ? 'Word game' : d[1] || t, d[1] ? t : '']; names = names || people(); return names.has(t) ? [ALIAS[t] || t, ''] : null; };
   function close() { const c = cur; cur = null; if (!c) return; delete c.seen; delete c.miss; if (!c.a && !c.q && c.x && !c.c.length) c.skip = 1; delete c.x; if (!c.c.length) delete c.c; if (!c.t) delete c.t; ev(c); }
