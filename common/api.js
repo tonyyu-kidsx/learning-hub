@@ -33,7 +33,7 @@
     { id: 'typing', name: 'Ten Fingers', en: 'Touch typing · 24 levels', emoji: '⌨️', icon: 'icons/typing.svg', path: 'apps/typing/index.html',
       desc: 'Learn to type with ten fingers. Pass the last ten levels for 10 points, up to 3 rounds a day. Never a deduction', color: '#2b3942', only: ['jacobgao', 'joshuagao'] },
     { id: 'cube', name: 'Cube Coach', en: 'Leaf cube · 2×2 · 3×3', emoji: '🧊', icon: 'icons/cube.svg', path: 'apps/cube/index.html',
-      desc: 'Learn or train with a real cube in your hand. A part solved on the screen without help: 5 points, two parts a day. Never a deduction', color: '#1c4fa8', only: ['jacobgao', 'joshuagao'] },
+      desc: 'Learn or train with a real cube in your hand. Get better and get points: up to 15 a day. Never a deduction', color: '#1c4fa8', only: ['jacobgao', 'joshuagao'] },
     { id: 'jbible', name: 'Daily Bible Studies', en: 'Pray · Story · 6 questions', emoji: '✝️', path: 'apps/jbible/index.html',
       desc: 'One Bible story a day in Primary 3–4 English: prayer, read along, then 6 questions', color: '#7b4fa3', only: ['joshuagao', 'clarisse', 'natalie'] },
     { id: 'gridteen', name: 'Gravity Grid', en: 'Falling blocks · 3 levels', emoji: '🧱', path: 'apps/blockdrop/index.html?g=teen',
@@ -1266,7 +1266,7 @@
       case 'journal': return JOURNAL_PTS[u || ((KX.session() || {}).kid || {}).username] || 10;
       case 'vcall': case 'beatleap': case 'blockplanet': case 'minecraft': return 0;
       case 'chess': return 12;   // lesson 2, puzzles 2, game 2, wins up to 10 together, and 2 for the check-in; streak rewards come on top
-      case 'cube': return 10;   // 2 parts of 5; the server checks each one (_cube_points)
+      case 'cube': return 15;   // points for getting better; the server checks each one (_cube_points)
       case 'typing': return 30;   // 3 rounds of 10; the server checks each round (_typing_points)
       case 'jlibrary': return 2;   // one section of up to 50 minutes
       case 'focus': return RULES.from1224.cap.focus;

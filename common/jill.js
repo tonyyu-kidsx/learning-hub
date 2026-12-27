@@ -26,6 +26,13 @@
   /* free play time from Dad: she tells him twice, in the Mac app */
   const GIFT = [[["17fe47ac7e1f", "Jacob, this is Coach Jill, and I have good news! You get thirty minutes of free Minecraft time. It is a bonus, because you studied so well today."], ["d83ee2f1a432", "Go and have fun, Jacob. You earned it!"]],
     [["8480fad3c6f7", "Jacob, do not forget your bonus! Thirty free minutes of Minecraft are waiting for you, and they cost no points."], ["b5f6574aa50c", "You worked really well today, so go and enjoy it!"]]];
+  /* once a day, when his big training is done: an invitation to the cube (Cube Coach, optional) */
+  const CUBE = [["bef4b56c9cf8", "Jacob, this is Coach Jill. Your big training is done, so here is something fun. Take a cube in your hand, and I will teach you, step by step. In ten minutes you will know a new trick."], ["9d3378c267ae", "Jacob, your cube is waiting for you. Yesterday's step is still in your fingers. Come, let us learn the next one together!"], ["d4e26c3abf1d", "Jacob, I have a small challenge for you. Show me one part on your real cube today. I will be watching, and I will be proud of you!"]];
+  async function cube(force) {
+    const d = mem(); if (!(ses.kid.apps || []).includes('cube') || !force && (d.cube || !trained() || Date.now() - d.at < 6e5)) return false; const C = KX.ls.get('kx-cube:' + ses.kid.username, null) || {}, D = C.days || {}, act = x => x && (x.checks || x.solves || x.parts); if (!force && act(D[KX.dayKey()])) return false;
+    const l = [!Object.values(C.learn || {}).flat().length ? CUBE[0] : act(D[KX.dayKey(new Date(Date.now() - 864e5))]) ? CUBE[1] : CUBE[2]]; await ready(); KX.ls.set(K, { ...d, cube: 1, at: Date.now() }); card('--', l, null);
+    const a = mk('a', '', 'Open Cube Coach'), q = mk('div', 'r'); a.href = ROOT + 'apps/cube/index.html'; q.append(a, mk('p', '', 'Up to 15 points for getting better. You never lose points there.')); document.querySelector('#kx-jill .t').append(q); if (!KX.quiet()) talk(l); return true;
+  }
   const src = f => new Promise((ok, no) => { const e = mk('script'); e.src = ROOT + f; e.onload = ok; e.onerror = no; document.head.append(e); });
   const K = KX.key('jill-home'), mem = () => { const d = KX.ls.get(K, null); return d && d.d === KX.dayKey() ? d : { d: KX.dayKey(), n: 0, at: 0, st: '' }; };
   let week = null, busy = false, au = null, tk = 0, wait = null;
@@ -99,13 +106,13 @@
         const lines = c.p.total && c.p.done >= c.p.total ? [DONE, rule] : [c.fresh.length ? CHEER[n % 3] : MORE[n % 2], ON[n % 2], rule]; await ready();
         KX.ls.set(K, { ...d, at: Date.now(), st, done: c.done, pct: c.p.pct, c: n + 1 }); card(st, lines, st === '-B' ? await book().catch(() => null) : null, c); if (!KX.quiet()) talk(lines); busy = false; return;
       }
-      if (!force && !(d.n < 4 && Date.now() - d.at > 54e5 && st !== '--') && !(fresh && (st === '-B' || d.n))) { busy = false; return; }
+      if (!force && !(d.n < 4 && Date.now() - d.at > 54e5 && st !== '--') && !(fresh && (st === '-B' || d.n))) { await cube(); busy = false; return; }
       const b = st[1] === 'B' ? await book().catch(() => null) : null, day = Math.floor(Date.now() / 864e5), tn = turnNow(), hi = +new Date(Date.now() + 288e5).getUTCHours() >= 18 ? LATE[tn] : HI[tn][(day + d.n) % 3];
       const lines = st === '--' ? [ALL] : st === '-B' ? [LEFT] : [hi, hi === LATE[tn] ? PRAYL : PRAY[(day + d.n) % PRAY.length], ...(st[1] === 'B' ? [BOOK[d.n % 2]] : [])];
       await ready();
       KX.ls.set(K, { ...d, n: d.n + 1, at: Date.now(), st }); card(st, lines, b); if (!KX.quiet()) talk(lines);
     } catch (e) { /* no internet: the next look tries again */ } busy = false;
   }
-  window.KXJill = { look, hush }; addEventListener('pagehide', hush); document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); else setTimeout(look, 1500); });
+  window.KXJill = { look, hush, cube }; addEventListener('pagehide', hush); document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); else setTimeout(look, 1500); });
   addEventListener('kx:changed', () => { setTimeout(tile, 400); setTimeout(() => { const o = document.getElementById('kx-jill'); if (news() && o && !o.querySelector('.g')) { hush(); o.remove(); } look(); }, 1800); }); setTimeout(look, 2500); setInterval(look, 30000);
 })();

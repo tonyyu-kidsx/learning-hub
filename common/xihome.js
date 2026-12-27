@@ -10,6 +10,7 @@
     CUPSLEFT = ["b68228165cfc", "Your cube is done, well done! Now show Daddy your cup stacking two times, and you get ten points. Do not forget to ask him for them!"],
     CUBELEFT = ["0ffa4adbd3de", "Your cups are done, super fast! Now solve the cube two times, and you get ten points. Do not forget to ask Daddy for them!"],
     BOTH = ["72f3f5045b86", "Cube and cups are both done! Well done, Joshua. Did you ask Daddy for your points? Go and ask him now!"];
+  const COACH = [["bd2e30d4e75a", "And here is a challenge from me. Open Cube Coach, and try to beat your own best time!"], ["8f32b00d7b1b", "I have a cube plan for you today, only ten minutes. Get faster than yesterday, and you get points!"]], coachToday = () => { const x = ((KX.ls.get('kx-cube:joshuagao', null) || {}).days || {})[KX.dayKey()]; return !!(x && (x.solves || x.checks)); };
   const src = f => new Promise((ok, no) => { const e = mk('script'); e.src = ROOT + f; e.onload = ok; e.onerror = no; document.head.append(e); });
   const K = KX.key('xi-home'), mem = () => { const d = KX.ls.get(K, null); return d && d.d === KX.dayKey() ? d : { d: KX.dayKey(), n: 0, at: 0, cube: 0, cups: 0 }; };
   let got = {}, busy = false, au = null, tk = 0, wait = null;
@@ -43,9 +44,9 @@
       if (got[k]) r.append(mk('span', 'got', `✓ Daddy gave you ${got[k]}`));
       else [1, 2].forEach(n => { const b = mk('button', d[k] >= n ? 'on' : '', d[k] >= n ? '✓' : n); b.type = 'button'; b.setAttribute('aria-label', `${name}, time ${n}`); b.setAttribute('aria-pressed', String(d[k] >= n)); b.onclick = () => { const m = mem(); m[k] = m[k] >= n ? n - 1 : n; KX.ls.set(K, m); const l = say(); card(l); if (m[k] === 2 && !KX.quiet()) talk(l); }; r.append(b); }); j.append(r); };
     row('cube', "Rubik's Cube, 2 times", '10 points from Daddy'); row('cups', 'Cup stacking, show Daddy 2 times', '10 points from Daddy');
-    t.append(mk('h2', '', '西瓜老师'), mk('p', '', lines.map(l => l[1]).join(' ')), j); w.append(CAST.jill(done('cube') && done('cups') ? 'cheer' : 'wave', done('cube') && done('cups') ? 'grin' : 'smile'), t, x); document.body.append(w);
+    t.append(mk('h2', '', '西瓜老师'), mk('p', '', lines.map(l => l[1]).join(' ')), j); if ((ses.kid.apps || []).includes('cube')) { const q = mk('div', 'r'), a = mk('a', '', 'Open Cube Coach'); a.href = ROOT + 'apps/cube/index.html'; q.append(a, mk('p', '', 'Up to 15 points for getting better.')); t.append(q); } w.append(CAST.jill(done('cube') && done('cups') ? 'cheer' : 'wave', done('cube') && done('cups') ? 'grin' : 'smile'), t, x); document.body.append(w);
   }
-  const say = () => done('cube') && done('cups') ? [BOTH] : done('cube') ? [CUPSLEFT] : done('cups') ? [CUBELEFT] : [HI[mem().n % 2], CUBE, CUPS, ASK];
+  const say = () => [...( done('cube') && done('cups') ? [BOTH] : done('cube') ? [CUPSLEFT] : done('cups') ? [CUBELEFT] : [HI[mem().n % 2], CUBE, CUPS, ASK]), ...((ses.kid.apps || []).includes('cube') && !coachToday() ? [COACH[new Date().getDate() % 2]] : [])];
   /** At most 3 times a day, two hours apart, never on top of another card; quiet once Daddy has given both. */
   async function look(force) {
     if (busy || document.hidden || !KX.session() || document.querySelector('#kx-xi,#kx-read')) return; const d = mem(); if (!force && (d.n >= 3 || Date.now() - d.at < 72e5)) return; busy = true;
