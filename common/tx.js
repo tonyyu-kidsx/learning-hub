@@ -64,7 +64,7 @@
   const screenMin = x => x.kind === 'redeem' && x.category === 'screen' ? Number((x.detail || {}).amount) || Math.abs(x.points) * 2 : 0;
 
   const CAT_ZH = { drive: '爸爸接送', exam: '考试成绩好', mustdo: '每日必做清单', competition: '比赛成绩好', selflearn: '主动学习新东西', chores: '做家务',
-    piano: '练琴', reading: '读书', rubik: '魔方', mumclass: '跟妈妈上课', cycling: '骑自行车', other: '其他',
+    piano: '练琴', reading: '读书', rubik: '魔方', cups: '叠杯子', mumclass: '跟妈妈上课', cycling: '骑自行车', other: '其他',
     rude: '行为不当（如没礼貌、对爸爸妈妈不尊重）', phone: '没按时交手机', absent: '上课或训练缺勤' };
   const APP_ZH = { jbible: '每日圣经学习', engstar: '每日英文之星', jwrite: '雅格英文写作', pinyin: '拼音练习', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', reading: '英文阅读', cnreading: '孔明一二年级每日一读',
     jcomp: '英文阅读理解', joshcomp: '英文阅读理解', mathmine: '速算', bible: '每日圣经', gridteen: '方块游戏', dropkid: '方块游戏', beatleap: '节拍跳跃', chess: '国际象棋', typing: '十指打字', minecraft: 'Minecraft 时间', blockplanet: '挖矿建造游戏',
