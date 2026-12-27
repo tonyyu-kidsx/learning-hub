@@ -298,10 +298,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261227.081237"></script>
-<script src="../common/api.js?v=20261227.081237"></script>
-<script src="../common/tx.js?v=20261227.081237"></script>
-<script src="../common/speed.js?v=20261227.081237"></script>
+<script src="../common/config.js?v=20261227.083008"></script>
+<script src="../common/api.js?v=20261227.083008"></script>
+<script src="../common/tx.js?v=20261227.083008"></script>
+<script src="../common/speed.js?v=20261227.083008"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -740,20 +740,20 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
   const mins = s => s < 60 ? '不到 1 分钟' : `${Math.round(s / 60)} 分钟`;
   /** The money of the game: what he earned, saved and spent, and for whom. */
-  const WORK = { 'Read an article': '读文章', 'Read a story': '读故事', Pinyin: '拼音', Maths: '数学', 'Teach science': '教小朋友科学', 'Teach riding': '教骑车（英文语法）', "Builder's note": '盖房子时的小知识', 'Sky question': '骑龙答题' }, INV = { work: '去工作赚钱', milo: '去喝 Milo', beef: '去吃吉野家', home: '去看家具', treat: '请她吃东西' }, FROM = { mist: '以前的错题', now: '现在在学的', new: '新知识' };
+  const WORK = { 'Read an article': '读文章', 'Read a story': '读故事', Pinyin: '拼音', Maths: '数学', 'Teach science': '教小朋友科学', 'Teach riding': '教骑车（英文语法）', "Builder's note": '盖房子时的小知识', 'Sky question': '骑龙答题', 'Question on the way': '走路、骑车、飞行时答题', "Natalie's question": '走路时回答 Natalie' }, INV = { work: '去工作赚钱', milo: '去喝 Milo', beef: '去吃吉野家', home: '去看家具', treat: '请她吃东西' }, FROM = { mist: '以前的错题', now: '现在在学的', new: '新知识' };
   function cashBlock(cash, jac) {
     const box = mk('div', 'tr-cash'), tx = (cash && cash.tx) || [], b0 = (cash && cash.base) || { w: 0, j: 0 }, me = jac ? '雅格' : '孔明'; box.append(mk('b', '', '💰 赚钱、存钱和花钱')); if (!tx.length && !b0.w && !b0.j) { box.append(mk('p', 'er-t', `还没有记录。${me}在游戏里工作一次后就会显示。`)); return box; }
     const dOf = x => new Date((x[1] + 28800) * 1000).toISOString().slice(0, 10), t7 = new Date(day + 'T12:00:00Z'); t7.setUTCDate(t7.getUTCDate() - 6); const from = t7.toISOString().slice(0, 10), W = tx.filter(x => dOf(x) >= from && dOf(x) <= day), sum = (l, ...k) => l.filter(x => k.includes(x[2])).reduce((a, x) => a + x[3], 0), T = tx.filter(x => dOf(x) === day);
     const pocket = b0.w + sum(tx, 'earn', 'take') - sum(tx, 'spend', 'gift', 'treat', 'save'), jar = b0.j + sum(tx, 'save', 'grow') - sum(tx, 'take'); box.append(mk('p', '', `现在口袋里 $${pocket}，存钱罐 $${jar}。${day === KX.dayKey() ? '今天' : '这一天'}赚 $${sum(T, 'earn')}，花 $${sum(T, 'spend', 'gift', 'treat')}。最近 7 天赚 $${sum(W, 'earn')}，给自己花 $${sum(W, 'spend')}，请客和送人 $${sum(W, 'gift', 'treat')}，存进罐子 $${sum(W, 'save') - sum(W, 'take')}。`));
-    const by = {}; W.filter(x => x[2] === 'earn').forEach(x => { by[x[4]] = (by[x[4]] || 0) + x[3]; }); const e = Object.entries(by).sort((a, b) => b[1] - a[1]); if (e.length) box.append(mk('p', 'er-t', `怎么赚的：${e.map(([k, n]) => `${WORK[k] || k} $${n}`).join(' · ')}（每题第一次答对 $1）`));
+    const by = {}; W.filter(x => x[2] === 'earn').forEach(x => { by[x[4]] = (by[x[4]] || 0) + x[3]; }); const e = Object.entries(by).sort((a, b) => b[1] - a[1]); if (e.length) box.append(mk('p', 'er-t', `怎么赚的：${e.map(([k, n]) => `${WORK[k] || k} $${n}`).join(' · ')}（工作每题 $1；路上和天上可以跳过的题 $3 到 $5）`));
     const out = W.filter(x => ['spend', 'gift', 'treat'].includes(x[2])).slice(-6).reverse(); if (out.length) box.append(mk('p', 'er-t', `买了什么：${out.map(x => `${x[4]}${x[2] === 'spend' ? '（自己）' : `（${x[2] === 'treat' ? '请' : '送'} ${x[5]}）`} $${x[3]}`).join(' · ')}`));
     const g = cash.goal; if (g) box.append(mk('p', 'er-t', g.who ? `答应了请客：${g.what}，$${g.price}` : `正在存钱买：${g.what}，$${g.price}`)); box.append(mk('p', 'er-t', '这是游戏里的钱，和学习分数、游戏时间没有关系。')); return box;
   }
   /** The little questions inside the game: where they came from and what he knew. */
   function bitsBlock(D, W, jac, w) {
-    const box = mk('div', 'tr-cash'), me = jac ? '雅格' : '孔明', ask = l => l.filter(x => x.ok !== undefined), sum = l => { const a = ask(l); return a.length ? `答了 ${a.length} 题，第一次答对 ${a.filter(x => x.ok).length} 题` : '还没有答题'; }; box.append(mk('b', '', jac ? '📘 盖房子、挖矿时的小知识' : '🐉 骑龙时的题目'));
-    if (!W.bits.length) { box.append(mk('p', 'er-t', jac ? '还没有记录。他盖房子或挖矿时，每天最多出现 3 张小卡片，可以不理。' : '还没有记录。他骑龙飞行时，每天最多 6 题，飞进写着正确答案的气球。')); return box; }
-    box.append(mk('p', '', `${w}${sum(D.bits)}。最近 7 天${sum(W.bits)}。${jac ? `看过 ${W.bits.filter(x => x.ok === undefined).length} 张卡片没有答题。` : ''}`));
+    const box = mk('div', 'tr-cash'), me = jac ? '雅格' : '孔明', ask = l => l.filter(x => x.ok !== undefined), sum = l => { const a = ask(l); return a.length ? `答了 ${a.length} 题，第一次答对 ${a.filter(x => x.ok).length} 题` : '还没有答题'; }; box.append(mk('b', '', jac ? '📘 盖房子、走路、骑车、飞行时的题目' : '🐉 骑龙时的题目'));
+    if (!W.bits.length) { box.append(mk('p', 'er-t', jac ? '还没有记录。他盖房子、走路、骑车或飞行时，每天最多出现 4 张小卡片，可以不理。答对得 $5，第二次才答对得 $2。' : '还没有记录。他骑龙飞行时，每天最多 6 题，飞进写着正确答案的气球。答对得 $5，飞错一次再答对得 $2。')); return box; }
+    box.append(mk('p', '', `${w}${sum(D.bits)}。最近 7 天${sum(W.bits)}。${jac ? `看过 ${W.bits.filter(x => x.ok === undefined).length} 张卡片没有答题。` : ''}${W.bits.some(x => x.d) ? `最近 7 天靠这些题赚了 $${W.bits.reduce((a, x) => a + (x.d || 0), 0)}。` : ''}${!jac && W.bits.some(x => x.ok === undefined) ? `跳过 ${W.bits.filter(x => x.ok === undefined).length} 题。` : ''}`));
     const src = ['mist', 'now', 'new'].map(k => [k, ask(W.bits.filter(x => x.f === k))]).filter(x => x[1].length); if (src.length) box.append(mk('p', 'er-t', `题目来自：${src.map(([k, l]) => `${FROM[k]} ${l.filter(x => x.ok).length}/${l.length} 对`).join(' · ')}`));
     const no = ask(W.bits).filter(x => !x.ok).slice(-4).reverse(); if (no.length) box.append(mk('p', 'er-t', `${me}第一次没答对的（过几天会再出）：${no.map(x => x.t).join('；')}`)); return box;
   }
@@ -1275,7 +1275,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261227.081237';
+  const PAGE_VER = '20261227.083008';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

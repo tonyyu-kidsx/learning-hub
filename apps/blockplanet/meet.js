@@ -15,7 +15,7 @@
   let A = {}; M.set = a => { A = a; }; if (!J.JAC) return;
   const NAME = { chloe: 'Chloe', saff: 'Sapphire' }, KEY = KX.key('bp-road'), today = () => new Date(J.clock() + 288e5).toISOString().slice(0, 10), st = () => { const s = KX.ls.get(KEY, {}) || {}; if (s.day !== today()) { s.day = today(); s.n = 0; s.deaf = 0; } s.i = s.i || 0; return s; }, keep = s => KX.ls.set(KEY, s);
   const MAX = 4, GAP = 420, wheels = G => G.ride === 'bike' || G.ride === 'skates'; let gone = 0, wait = 150, m = null, el = null, told = 0;
-  M.on = () => !!m;
+  M.on = () => !!m; M.idle = () => !m || !!m.fly && !m.last && !!m.asked && !!el && el.hidden && !m.busy;
   const say = (t, who) => { if (A.read()) A.say(t, who); };
   /* ---------- her words, with up to three answers ---------- */
   function words(t, opts, fn, secs = 24) {
@@ -57,7 +57,7 @@
   }
   /* ---------- in the air: she comes along, tells him what they see, and asks one real question ---------- */
   M.fly = (who, t) => { if (m) end({ skip: m.a ? undefined : 1 }); const p = A.G().p; m = { who, fly: true, at: Math.round(Date.now() / 1000), s: 0, a: 0, c: [], x: p.x, y: p.y, z: p.z, yaw: p.yaw, air: 0, talk: [] }; J.Trail.call(NAME[who]); words(t, [], null, 5); };
-  M.tell = (t, secs) => { if (m && m.fly) { if (!m.fn && !m.busy) words(t, [], null, secs); } };
+  M.tell = (t, secs) => { if (m && m.fly) { if (!m.fn && !m.busy && !J.Bits.busy()) words(t, [], null, secs); } };
   M.landed = t => { if (!m || !m.fly) return; const who = m.who; end({}); if (!t || !A.G()) return; m = { who, fly: true, last: true, s: 0, a: 0, c: [], x: 0, y: 0, z: 0, yaw: 0, air: 0, talk: [] }; words(t, [], null, 5); };
   function aloft(G, dt) {
     const p = G.p; if (m.last) { if ((m.t -= dt) <= 0 || G.sky) { m = null; el.hidden = true; } return; } if (!G.sky) return end({}); m.s += dt; m.age += dt; m.air += dt; m.x = p.x; m.y = p.y; m.z = p.z; if (G.bag) return; m.t -= dt;
