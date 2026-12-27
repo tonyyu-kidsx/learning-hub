@@ -1,6 +1,6 @@
 'use strict';
 /* 孔明一、二年级每日一读 — one Chinese story a day, five steps in order:
- *  1. 认字     look through the story paragraph by paragraph; hard words carry their pinyin (no narration: Dad does not want the AI voice)
+ *  1. 认字     look through the story paragraph by paragraph; the hard words show no pinyin at first, only when he points at one (pinyin, meaning, picture) (no narration: Dad does not want the AI voice)
  *  2. 朗读     read it aloud on camera (video saved on this Mac, ≤ 7 MB, shareable to WhatsApp — same as Joshua Daily Reading);
  *              hover a dotted word for its pinyin, a picture and the English meaning
  *  3. 词语     5 words: choose the right pinyin and the right English meaning (any mistake → whole quiz again, mixed up)
@@ -326,8 +326,8 @@
   /* ================= step 1: look at the words, one paragraph after another ================= */
   function stepLook(box, L) {
     const p = prog(L.date), was = done(L.date, 'listen');
-    box.append(mk('p', 'muted', '先自己看一遍。难的字上面有拼音，点一下还能看意思。每看懂一段，就点“会读了”。'), pyToggle(box));
-    const art = storyArticle(L); art.classList.add('look'); box.appendChild(art);
+    box.append(mk('p', 'muted', '先自己认一认，这一步不写拼音。有虚线的词不认识？把鼠标移到词上（平板点一下），就能看到拼音、意思和图片。每看懂一段，就点“会读了”。'));
+    const art = storyArticle(L); art.classList.add('look', 'hidepy'); box.appendChild(art);
     if (was) { const n = mk('div', 'note ok', '✓ 这一步已经完成了。 '); n.appendChild(btn('下一步：朗读 ▶', 'green small', nextStep)); art.before(n); return; }
     const paras = [...art.querySelectorAll('p')];
     // short paragraphs (dialogue) go together: a tick for about every 50 characters

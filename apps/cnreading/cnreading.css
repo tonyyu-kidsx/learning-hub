@@ -214,7 +214,7 @@ input.spell.bad{border-color:var(--bad);background:var(--bad-l)} input.spell.ok{
 
 /* pinyin above the hard words */
 .word rt{font:600 14px/1.1 var(--ui);color:var(--brand);letter-spacing:0;text-align:center;user-select:none}
-.nopy .story .word rt{display:none}
+.nopy .story .word rt,.story.hidepy .word rt{display:none}
 .pytoggle{margin:0 0 12px}
 /* step 1: paragraphs ticked off */
 .lookbtn{display:block;margin:0 0 18px auto;font-family:var(--ui);letter-spacing:0}
