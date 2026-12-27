@@ -16,6 +16,8 @@
   T.bit = o => { (D.bits = D.bits || []).push(Object.assign({ at: now() }, o)); dirty = true; };
   /** Adventures (adv.js): did, rock, built, race = lists; lvl = the dragon's level. */
   T.adv = (k, v) => { const o = D.adv = D.adv || {}; if (k === 'lvl') o.lvl = v; else { const l = o[k] = o[k] || []; if (l.length < 60) l.push(v); } dirty = true; };
+  /** A story read to Natalie at the library: name, pages, pages where a voice was heard (-1 = no microphone), must = one of the two of the day. */
+  T.read = o => { (D.read = D.read || []).push(Object.assign({ at: now() }, o)); dirty = true; };
   const ev = o => { D.ev.push(o); if (D.ev.length > 220) D.ev.splice(0, D.ev.length - 220); dirty = true; };
   T.meet = o => ev(JSON.parse(JSON.stringify(o)));
   /* ---------- what he is doing, second by second ---------- */

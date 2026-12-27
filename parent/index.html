@@ -298,10 +298,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261227.075226"></script>
-<script src="../common/api.js?v=20261227.075226"></script>
-<script src="../common/tx.js?v=20261227.075226"></script>
-<script src="../common/speed.js?v=20261227.075226"></script>
+<script src="../common/config.js?v=20261227.080553"></script>
+<script src="../common/api.js?v=20261227.080553"></script>
+<script src="../common/tx.js?v=20261227.080553"></script>
+<script src="../common/speed.js?v=20261227.080553"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -733,8 +733,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   const SHOP = /^(Workplace|Brick Corner|Furniture shop|Hawker centre|Yoshinoya|Weapon Shop|Mighty Burger|My money|Bakery|Minimart|Bookshop|(Rice|Drinks|Market) stall)$/, WHAT = e => SHOP.test(e.w || '') ? '看看、买东西' : e.on === 'fly' ? `一起飞行${e.t ? `，聊“${TOPIC[e.t] || '近况'}”` : ''}` : e.on ? `${e.on === 'bike' ? '一起骑车' : '一起走路'}，聊“${TOPIC[e.t] || '近况'}”${e.inv ? `，她邀请他${INV[e.inv] || '一起去玩'}，他${e.yes ? '去了' : '说今天不去'}` : ''}` : /^Natalie asks a|^You taught/.test(e.t || '') ? '听故事、教生词' : /^Natalie asks/.test(e.t || '') ? '回答 Natalie 的问题' : /^You protected/.test(e.t || '') ? '打跑坏孩子，保护了 Natalie' : /^Praying/.test(e.t || '') ? '一起祷告' : /^Lunch/.test(e.t || '') ? '一起吃午饭' : /needs help|^Thank you/.test(e.t || '') ? '帮忙做事' : TOPIC[e.t] ? `聊“${TOPIC[e.t]}”` : e.w === 'Sapphire' && e.t && e.q ? `一起读《${e.t}》` : e.a ? '聊天' : e.q ? '答题' : '打招呼';
   /** Everything of some days in one: seconds for each activity, people, feelings. */
   function trailSum(runs) {
-    const o = { sec: 0, act: {}, at: {}, n: {}, ppl: {}, ev: [], tl: [], bits: [], adv: { did: [], rock: [], built: [], race: [], lvl: 0 }, two: 0 }, P = w => o.ppl[w] || (o.ppl[w] = { call: 0, met: 0, a: 0, q: 0, r: 0, s: 0, skip: 0 });
-    runs.forEach(({ d }) => { o.sec += d.sec || 0; o.two += d.two || 0; ['act', 'at', 'n'].forEach(k => Object.entries(d[k] || {}).forEach(([x, v]) => { o[k][x] = (o[k][x] || 0) + v; })); Object.entries(d.call || {}).forEach(([w, v]) => { P(w).call += v; }); (d.tl || []).forEach(x => o.tl.push(x)); (d.bits || []).forEach(x => o.bits.push(x)); if (d.adv) { ['did', 'rock', 'built', 'race'].forEach(k => (d.adv[k] || []).forEach(x => o.adv[k].push(x))); o.adv.lvl = Math.max(o.adv.lvl, d.adv.lvl || 0); }
+    const o = { sec: 0, act: {}, at: {}, n: {}, ppl: {}, ev: [], tl: [], bits: [], read: [], adv: { did: [], rock: [], built: [], race: [], lvl: 0 }, two: 0 }, P = w => o.ppl[w] || (o.ppl[w] = { call: 0, met: 0, a: 0, q: 0, r: 0, s: 0, skip: 0 });
+    runs.forEach(({ d, day: run }) => { o.sec += d.sec || 0; o.two += d.two || 0; ['act', 'at', 'n'].forEach(k => Object.entries(d[k] || {}).forEach(([x, v]) => { o[k][x] = (o[k][x] || 0) + v; })); Object.entries(d.call || {}).forEach(([w, v]) => { P(w).call += v; }); (d.tl || []).forEach(x => o.tl.push(x)); (d.bits || []).forEach(x => o.bits.push(x)); (d.read || []).forEach(x => o.read.push({ ...x, run })); if (d.adv) { ['did', 'rock', 'built', 'race'].forEach(k => (d.adv[k] || []).forEach(x => o.adv[k].push(x))); o.adv.lvl = Math.max(o.adv.lvl, d.adv.lvl || 0); }
       (d.ev || []).forEach(e => { o.ev.push(e); if (e.w === 'bye') return; const p = P(e.w); if (e.skip) p.skip++; else p.met++; p.a += e.a || 0; p.q += e.q || 0; p.r += e.r || 0; p.s += e.s || 0; }); });
     o.ev.sort((a, b) => a.at - b.at); o.tl.sort((a, b) => a[0] - b[0]); return o;
   }
@@ -757,6 +757,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const src = ['mist', 'now', 'new'].map(k => [k, ask(W.bits.filter(x => x.f === k))]).filter(x => x[1].length); if (src.length) box.append(mk('p', 'er-t', `题目来自：${src.map(([k, l]) => `${FROM[k]} ${l.filter(x => x.ok).length}/${l.length} 对`).join(' · ')}`));
     const no = ask(W.bits).filter(x => !x.ok).slice(-4).reverse(); if (no.length) box.append(mk('p', 'er-t', `${me}第一次没答对的（过几天会再出）：${no.map(x => x.t).join('；')}`)); return box;
   }
+  /** Joshua reads to Natalie at the library: twice on a day with more than 1.5 hours of play. */
+  function readBlock(D, W, sec, w) {
+    const box = mk('div', 'tr-cash'), l = [...D.read].sort((a, b) => a.at - b.at), n = l.filter(x => x.must).length, hm = t => new Date(t * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Singapore' }); box.append(mk('b', '', '📖 去图书馆给 Natalie 读故事')), box.append(mk('p', '', `${w}必读完成 ${n}/2 次${l.length > n ? `，自己多读了 ${l.length - n} 次` : ''}。`));
+    if (l.length) box.append(mk('p', 'er-t', l.map(x => `${hm(x.at)}《${x.t}》${x.ok < 0 ? '（没有麦克风，听不到他有没有读出声）' : `（${x.n} 页里有 ${x.ok} 页听到他读出声）`}`).join(' · ')));
+    box.append(mk('p', 'er-t', `玩到大约 25 分钟去第一次，70 分钟以后去第二次，两次至少隔 40 分钟，不能跳过。${n < 2 && sec >= 5400 ? '已经玩超过一个半小时，还没读完的那次，他一回到游戏就会先去读。' : ''}`)); return box;
+  }
   /** The three small adventures of the day, the stones, and what each boy builds or flies. */
   const ADV = [[/^Place \d+ blocks of/, '按图纸放方块'], [/^Place/, '放方块'], [/^Dig/, '挖方块'], [/stones for/, '找石头'], [/builder/, '答盖房子的小问题'], [/^Ride/, '骑车或滑冰'], [/^Talk/, '在路上和朋友聊天'], [/^Visit/, '去两个地方'], [/ring race/, '金环赛'], [/^Fly/, '飞行'], [/sky questions/, '答天空的题目'], [/^Feed/, '喂龙']], BUILT = { 'Bike shelter': '自行车棚', 'Garden wall with a gate': '花园围墙和门', Footbridge: '小桥', 'Open-air stage': '露天舞台', 'Reading hut': '阅读小屋', 'Lookout tower': '瞭望塔' }, ROCK = { Quartz: '石英', Calcite: '方解石', Pyrite: '黄铁矿', Hematite: '赤铁矿', Malachite: '孔雀石', Granite: '花岗岩', Basalt: '玄武岩', Marble: '大理石', Sandstone: '砂岩', 'Ammonite fossil': '菊石化石', Graphite: '石墨', Amber: '琥珀' };
   function advBlock(D, W, jac, w) {
@@ -773,7 +779,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const top = mk('div', 'er-ge'), num = mk('div', 'er-now'); num.append(mk('small', '', `${w}玩了`), mk('b', '', String(Math.round(today / 60))), mk('small', '', '分钟')); const H = 104, mx = Math.max(1800, ...play), f = mk('figure', 'er-c'), pl = mk('div'); f.style.margin = '0'; f.append(mk('figcaption', '', `最近 7 天 · 有玩的日子平均 ${Math.round(play.reduce((a, b) => a + b, 0) / 60 / Math.max(1, play.filter(Boolean).length))} 分钟`));
     pl.innerHTML = `<svg viewBox="0 0 420 ${H + 24}" role="img" aria-label="最近 7 天每天玩的分钟：${play.map(s => Math.round(s / 60)).join('、')}"><line x1="0" x2="420" y1="${H}" y2="${H}" stroke="#e2e8f0"/>${W7.map((d, i) => { const h = play[i] ? Math.max(5, (H - 20) * play[i] / mx) : 0, x = 60 * i + 18, r = Math.min(4, h); return `<g><title>${+d.slice(8)}/${+d.slice(5, 7)}：${Math.round(play[i] / 60)} 分钟</title>${h ? `<path d="M${x} ${H}v${-(h - r)}q0 ${-r} ${r} ${-r}h${24 - 2 * r}q${r} 0 ${r} ${r}v${h - r}z" fill="#2a78d6"/><text x="${x + 12}" y="${H - h - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2937">${Math.round(play[i] / 60)}</text>` : ''}<text x="${x + 12}" y="${H + 17}" text-anchor="middle" font-size="11" fill="#5b6478">${+d.slice(8)}/${+d.slice(5, 7)}</text></g>`; }).join('')}</svg>`; f.append(pl);
     const talks = D.ev.filter(e => e.w !== 'bye' && !e.skip), ends = D.ev.filter(e => e.w === 'bye'), acts = Object.entries(D.act).sort((a, b) => b[1] - a[1]), say = mk('div'); top.append(num, f, say); box.append(top);
-    box.append(cashBlock(R.cash, jac), bitsBlock(D, Wk, jac, w), advBlock(D, Wk, jac, w));
+    box.append(cashBlock(R.cash, jac), ...(jac ? [] : [readBlock(D, Wk, D.sec, w)]), bitsBlock(D, Wk, jac, w), advBlock(D, Wk, jac, w));
     if (!runs.length) { say.append(mk('p', '', today ? `${w}没有详细轨迹，只有时长。详细记录从 26/12 的新版开始，要等${me}重新打开游戏后才有。` : `${w}没有玩。`)); if (words.length) say.append(mk('p', 'er-t', `背单词换时间 ${words.length} 次：${words.flatMap(x => x.words).join('、')}`)); if (!Wk.sec) return box; }
     else { const ppl = [...new Set(talks.map(e => e.w))].filter(x => x !== 'Word game' && !SHOP.test(x)), pla = Object.entries(D.at).filter(x => x[1] > 20).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
       say.append(mk('p', '', `最多的时间在${acts.slice(0, 2).map(([k, s]) => `${DOES[k] || k}（${mins(s)}）`).join('和')}。${ppl.length ? `和 ${ppl.join('、')} 互动过。` : '没有和人物互动。'}${D.two > 60 ? `和${jac ? '孔明' : '雅格'}一起玩了 ${mins(D.two)}。` : ''}`)); if (pla.length) say.append(mk('p', 'er-t', `去过：${pla.join('、')}`)); const n = D.n, bits = [n.put && `放了 ${n.put} 个方块`, n.dig && `挖了 ${n.dig} 个`, n.foe && `打败 ${n.foe} 个怪物`, n.goal && `完成 ${n.goal} 个目标`, n.msg && `给${jac ? '孔明' : '雅格'}发了 ${n.msg} 条消息`, words.length && `背单词换时间 ${words.length} 次`].filter(Boolean); if (bits.length) say.append(mk('p', 'er-t', bits.join(' · ')));
@@ -1264,7 +1270,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261227.075226';
+  const PAGE_VER = '20261227.080553';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
