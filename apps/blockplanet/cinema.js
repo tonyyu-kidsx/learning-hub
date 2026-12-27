@@ -46,7 +46,7 @@
   /* ---------- the ticket counter ---------- */
   const over = () => { A.hush(); A.resume(); }, talk = (t, who) => { if (A.read()) A.say(t, JAC ? who : undefined); };
   V.open = async (who = '', again) => {
-    A.stop(); const p = A.panel('<h2>Star Cinema</h2><p class="who"></p><p class="say">One moment …</p>', [['Back to the city', '', over]], over); p.classList.add('wide', 'cash', 'cine'); let r; try { r = await find(again); } catch (e) { r = { why: 'none' }; } if (!p.isConnected || !p.classList.contains('cine') || hall) return;
+    J.snd.cinema(1); A.stop(); const p = A.panel('<h2>Star Cinema</h2><p class="who"></p><p class="say">One moment …</p>', [['Back to the city', '', over]], over); p.classList.add('wide', 'cash', 'cine'); let r; try { r = await find(again); } catch (e) { r = { why: 'none' }; } if (!p.isConnected || !p.classList.contains('cine') || hall) return;
     if (!r.films || !r.films.length) return empty(p, r.films ? 'none' : r.why, who); counter(p, who);
   };
   function empty(p, why, who) {
@@ -101,7 +101,7 @@
     const btn = (t, l, fn) => { const b = mk('button', '', t); b.type = 'button'; b.setAttribute('aria-label', l); b.onclick = () => { fn(); wake(); b.blur(); }; bar.append(b); return b; }, bPlay = btn('Pause', 'Pause or play', () => toggle()); btn('−10 s', 'Ten seconds back', () => skip(-10)); btn('+10 s', 'Ten seconds forward', () => skip(10)); bar.append(line, time); const bBig = btn('Big screen', 'Bigger picture', () => big()); btn('Leave', 'Leave the cinema', () => leave()).className = 'out';
     root.append(mk('div', 'cn-room'), scr, cv, bar); document.body.append(root); document.querySelector('#veil').hidden = true;
     const old = s.seen[f.id] || {}, d = v.duration || 0, from = old.p > 20 && !old.done && old.p < d - 20 ? old.p : 0, paint = crowd(cv, mate), one = mk('canvas'), ox = one.getContext('2d', { willReadFrequently: true }), rec = J.Trail.film({ t: (JAC ? '' : 'Magic School Bus ') + (f.se ? `S${f.se}${f.ep ? `E${f.ep}` : ''}${/^Episode \d+$/.test(f.k) ? '' : ` ${f.k}`}` : f.k), w: mate ? PAIR[mate] : '', s: 0, d: Math.round(d), p: 0 }); one.width = one.height = 1; if (from) v.currentTime = from;
-    let lit = 1, glow = .05, begun = false, ended = false, idle = 0, lastT = 0, n = 0; hall = { root };
+    let lit = 1, glow = .05, begun = false, ended = false, idle = 0, lastT = 0, n = 0; hall = { root }; still();
     const wake = () => { idle = 0; root.classList.add('awake'); }, save9 = () => { const S = st(); S.seen[f.id] = { p: Math.round(v.currentTime), d: Math.round(d), done: ended || (S.seen[f.id] || {}).done || undefined }; if (ended) S.seen[f.id].p = 0; if (S.tick && S.tick.id === f.id && ended) S.tick.end = 1; keep(S); rec.p = d ? Math.round(100 * (ended ? 1 : v.currentTime / d)) : 0; if (ended) rec.end = 1; J.Trail.touch(); };
     const play = () => v.play().then(() => { msg.hidden = true; }).catch(() => { bPlay.textContent = 'Play'; msg.textContent = 'Press Play'; msg.hidden = false; wake(); });
     /** Some files lie on their side, turned to the right: they are turned back (a quarter to the left) and fill the screen again. The two buttons above the screen turn it a quarter to the left or right; the choice stays for the season. */
@@ -132,6 +132,8 @@
     }, 100); addEventListener('resize', draw); addEventListener('resize', face);
     wake(); draw(); msg.textContent = from ? `Welcome back. The film goes on at ${clock(from)}.` : 'Find your seat. The film starts now.'; if (mate) { const t = pick(SHH[mate]); setTimeout(() => hall && talk(t, mate), 700); } setTimeout(() => { if (!hall || hall.root !== root) return; if (from || V.quick || !J.cineOpen) begun = true; root.classList.add('open'); msg.hidden = true; if (from || V.quick || !J.cineOpen) return setTimeout(() => { if (hall && hall.root === root) play(); }, V.quick ? 50 : 1500); intro(); }, V.quick ? 100 : 2600);
   }
+  /** The music of the game is silent from the foyer to the end of the film, and comes back outside. */
+  const still = () => { const G = A.G && A.G(), p = document.querySelector('#panel.cine'); J.snd.cinema(hall ? 2 : p && p.offsetParent || G && G.place && G.place.name === 'Star Cinema' ? 1 : 0); }; V.still = still; setInterval(still, 250);
   V.close = () => { if (hall) hall.close(); }; V.playing = () => !!hall && hall.playing(); V.hall = () => hall;
   /* the world below hears no keys while the film is on */
   ['keydown', 'keyup', 'keypress'].forEach(n => window.addEventListener(n, e => { if (!hall || e.metaKey || document.querySelector('.kxr,.kxl')) return; const b = e.target.closest && e.target.closest('#cinema button'); if (b && ['Enter', 'Tab'].includes(e.key) || e.key === 'Tab') { e.stopImmediatePropagation(); return; } e.stopImmediatePropagation(); e.preventDefault(); if (n === 'keydown' && !e.repeat) hall.key(e.code); }, true));

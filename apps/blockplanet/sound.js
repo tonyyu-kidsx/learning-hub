@@ -1,13 +1,15 @@
 'use strict';
 /* Joshua's Block Planet — every sound and the quiet music are made here by code. ?mute = no sound at all. */
 (function (J) {
-  const MUTE = /[?&]mute/.test(location.search); let ctx = null, fx, next = 0, vol = { m: .5, s: .8 }, nb = null;
+  const MUTE = /[?&]mute/.test(location.search); let ctx = null, fx, low = 0, next = 0, vol = { m: .5, s: .8 }, nb = null;
   const mu2 = () => S.dry || (S.dry = (() => { const g = ctx.createGain(); g.gain.value = 1; g.connect(ctx.destination); return g; })());
   const S = J.snd = {
     get on() { return !!ctx; },
     start() { if (MUTE) return; try { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); fx = ctx.createGain(); fx.connect(ctx.destination); nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const x = nb.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; S.vol(vol); next = ctx.currentTime + 4; } ctx.resume(); } catch (e) { ctx = null; } },
     stop() { if (ctx) ctx.suspend(); },
-    vol(v) { vol = v; if (ctx) { fx.gain.value = v.s ** 1.5 * .8; mu2().gain.value = v.m ** 1.5 * 1.5; } },
+    vol(v) { vol = v; if (ctx) { fx.gain.value = low > 1 ? 0 : v.s ** 1.5 * .8; mu2().gain.value = low ? 0 : v.m ** 1.5 * 1.5; } },
+    /** At the cinema: 1 = no music (foyer, ticket counter), 2 = nothing of the game at all (the film is on), 0 = as before. */
+    cinema(n) { if (n === low) return; low = n; S.vol(vol); }, get low() { return low; }, get levels() { return ctx ? [fx.gain.value, mu2().gain.value] : null; },
     noise(d, g, type, f0, f1, q) { if (!ctx || g < .005) return; const t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), a = ctx.createGain(); s.buffer = nb; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1 || f0, t + d); f.Q.value = q || .8; a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(f).connect(a).connect(fx); s.start(t, Math.random() * .4, d + .05); },
     tone(f, d, g, type, to, wait) { if (!ctx || g < .005) return; const t = ctx.currentTime + (wait || 0), o = ctx.createOscillator(), a = ctx.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); a.gain.setValueAtTime(.0008, t); a.gain.linearRampToValueAtTime(g, t + .008); a.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(a).connect(fx); o.start(t); o.stop(t + d + .02); },
     /** One grain of a natural sound: a short burst through its own small filter. */
