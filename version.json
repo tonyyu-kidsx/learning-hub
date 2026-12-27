@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261227.225815",
-    "released": "2026-12-27T22:58:15+08:00",
-    "notes": "Builder's Wand with copy and undo, levers and lamps, new blocks, a puppy and a pony"
+    "version": "20261227.230843",
+    "released": "2026-12-27T23:08:43+08:00",
+    "notes": "A house in the sky: ask everybody, design their rooms, then invite them"
   }
 }

@@ -30,7 +30,7 @@
   H.on = a => { A = a; KX.quizProgress('blockplanet', 'homes').then(o => { join(o); KX.ls.set(KEY, S); }).catch(() => 0); }; H.hit = () => { n9++; last = Date.now(); };
   /** Looks at the building beside him and pays for new stars. */
   H.look = () => {
-    const G = A.G(), L = H.find(G.W, G.p); if (!L || L.length < 40) return null; const top = (x, y, z) => { const b = J.blocks[G.W.get(x, y, z)]; return !!b && b.shape === 'cube' && b.solid; }, r = H.rate(L, top); if (S.day.d !== today()) S.day = { d: today(), paid: 0 };
+    const G = A.G(), L = J.SkyHouse.inside(G) ? null : H.find(G.W, G.p); /* the sky house was a gift */ if (!L || L.length < 40) return null; const top = (x, y, z) => { const b = J.blocks[G.W.get(x, y, z)]; return !!b && b.shape === 'cube' && b.solid; }, r = H.rate(L, top); if (S.day.d !== today()) S.day = { d: today(), paid: 0 };
     let b = S.b.find(b => same(b, { w: G.id, x: r.x, z: r.z })); if (!b) S.b.push(b = { w: G.id, x: r.x, z: r.z, s: 0, p: 0, n: 0, t: F(Date.now() / 1000) }); r.old = b.s; r.pay = Math.max(0, Math.min(PAY[r.stars] - b.p, CAP - S.day.paid)); r.full = PAY[r.stars] > b.p && r.pay < PAY[r.stars] - b.p; b.s = Math.max(b.s, r.stars); b.n = Math.max(b.n, r.n); if (r.pay) { b.p += r.pay; S.day.paid += r.pay; J.Cash.add('earn', r.pay, `Building with ${r.stars} star${r.stars > 1 ? 's' : ''}`); J.Cash.show(); } keep(); return r;
   };
   const stars = s => '★★★★★'.slice(0, s) + '☆☆☆☆☆'.slice(s), next = r => STEP.find(([k]) => !r.ok[k]);

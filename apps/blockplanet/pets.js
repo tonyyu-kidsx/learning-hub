@@ -40,6 +40,6 @@
   P.steed = (B, G, X, Y, Z, s, l) => { const p = G.p; J.drawMob(B, { kind: 'pony', x: p.x, y: p.y, z: p.z, yaw: p.yaw + Math.PI, walk: G.bob * 2.4, vx: p.vx, vz: p.vz, hurt: 0, ground: p.ground, age: G.age }, X, Y, Z, s, l, G.age); };
   P.tick = (G, dt) => {
     if (world !== G) { world = G; wait = 2.5; G.ents = G.ents.filter(e => !(J.KIND[e.kind] || {}).pet); ['pup', 'pony'].forEach(k => { if (S[k]) J.KIND[k].name = S[k].n; }); } wait -= dt; if (wait > 0) return; wait = 1.5; const p = G.p; if (!p.ground || p.wet || G.sky || G.train || G.ride) return;
-    for (const k of ['pup', 'pony']) { const s = S[k]; if (!s || !s.w) continue; const e = mine(G, k); if (!e) { bring(G, k); continue; } if (e.follow && !e.to && Math.hypot(e.x - p.x, e.z - p.z) + Math.abs(e.y - p.y) > 24) bring(G, k); }
+    for (const k of ['pup', 'pony']) { const s = S[k]; if (!s || !s.w) continue; const e = mine(G, k); if (!e) { bring(G, k); continue; } const roof = k === 'pony' && [2, 3, 4, 5, 6].some(d => J.SOLID[G.W.get(F(p.x), F(p.y) + d, F(p.z))]); /* a pony waits outside */ if (e.follow && !roof && !e.to && Math.hypot(e.x - p.x, e.z - p.z) + Math.abs(e.y - p.y) > 24) bring(G, k); }
   };
 })(window.JM);
