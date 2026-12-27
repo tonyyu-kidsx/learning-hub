@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261227.213717",
-    "released": "2026-12-27T21:37:17+08:00",
-    "notes": "Parent page: the newest game activity is at the top"
+    "version": "20261227.213952",
+    "released": "2026-12-27T21:39:52+08:00",
+    "notes": "Home page: the two short bars say more"
   }
 }
