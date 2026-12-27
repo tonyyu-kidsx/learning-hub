@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261227.162917",
-    "released": "2026-12-27T16:29:17+08:00",
-    "notes": "Dou Dizhu for Joshua, Jacob and Esther; level checks in every app"
+    "version": "20261227.203425",
+    "released": "2026-12-27T20:34:25+08:00",
+    "notes": "Transactions: free unlock from the system, and Jacob's own game name"
   }
 }
