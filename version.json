@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261227.203425",
-    "released": "2026-12-27T20:34:25+08:00",
-    "notes": "Transactions: free unlock from the system, and Jacob's own game name"
+    "version": "20261227.204100",
+    "released": "2026-12-27T20:41:00+08:00",
+    "notes": "Joshua's cinema: 10 seconds back and forward; Jacob's track in detail for the parent page"
   }
 }

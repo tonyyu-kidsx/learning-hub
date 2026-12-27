@@ -1185,6 +1185,8 @@
     parentReading: () => pcall('parent_reading', {}),
     /** Jacob's and Joshua's block worlds, day by day: { username: { play, runs, words, saff } }. */
     parentTrail: () => pcall('parent_trail', {}),
+    /** Jacob's talks of one day with the friends in his world, word by word: [{ id, at, w, t, on, l: [[1 = he, text]] }]. */
+    parentTalks: (username, day) => pcall('parent_talks', { p_username: username, p_day: day }),
     parentWorlds: () => pcall('parent_worlds', {}),
     /** How Jacob worked on his reading and SSP questions, one row for each day and computer (trace.js). */
     /** Both boys, every learning app: results of 28 days in short form, and how they worked. */

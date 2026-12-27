@@ -1,6 +1,6 @@
 'use strict';
 /* Heart-to-heart talks in Jacob's world. Six friends from church; he starts a talk with the button (or Enter) wherever he is, and now and then a friend sends him a word.
- * The subjects: feelings, making and keeping friends, training and pressure, school, Mum and Dad, Joshua, his dream, faith. Mum and Dad see the subject, a one-line summary and a feeling (trail.js), never his words. */
+ * The subjects: feelings, making and keeping friends, training and pressure, school, Mum and Dad, Joshua, his dream, faith. Mum and Dad see the subject, a one-line summary, a feeling and the talk itself (trail.js); the game tells him so. */
 (function (J) {
   const F = J.Friends = { lines: () => Object.fromEntries(Object.keys(SAY).map(k => [k, Object.values(SAY[k]).map(t => t[0]).concat(OPEN[k])])), tick() {}, open() {} }, R = Math.random, mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
   const TOPIC = { feelings: 'How I feel', friends: 'Friends', training: 'Training and pressure', school: 'School', parents: 'Mum and Dad', joshua: 'Joshua', dream: 'My dream', faith: 'Faith' };
