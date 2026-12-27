@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261227.092300",
-    "released": "2026-12-27T09:23:00+08:00",
-    "notes": "Cinema: the game's music is silent inside"
+    "version": "20261227.094059",
+    "released": "2026-12-27T09:40:59+08:00",
+    "notes": "Cinema: one ticket is one film, go on later, Watched marks"
   }
 }
