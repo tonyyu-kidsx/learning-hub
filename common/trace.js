@@ -34,7 +34,7 @@
     /** He asked for the method before he answered. */
     hint(id, r, i) { const k = `${id.app}|${id.lesson}|${r}|${i}`, x = item(k, () => ({ a: id.app, l: id.lesson, r, t: 'm', q: '', w: 0 })); x.h = 1; keep(); },
     /** The article or the notes are open beside the questions. */
-    look(on) { tick(); if (on && !looking) looks++; looking = on ? 1 : 0; },
+    look(on) { tick(); if (on && window.KXAttn) KXAttn.look(); if (on && !looking) looks++; looking = on ? 1 : 0; },
     /** The teaching part of an SSP section, before its questions. */
     lesson(id, title) { tick(); ctx = null; act = 0; lesson = { ms: 0 }; const L = lesson, x = item(`L|${id}`, () => ({ a: 'jg2', l: id, t: 'L', q: String(title).slice(0, 110) })), s0 = x.sec; const t = setInterval(() => { if (lesson !== L) return clearInterval(t); x.sec = s0 + secs(L.ms); keep(); }, 5000); },
     data: () => day(), push

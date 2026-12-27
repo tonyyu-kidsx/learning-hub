@@ -818,6 +818,7 @@
      *  award. The server keeps only the first record with that name, so another computer or app cannot pay it twice. */
     async submit(app, { points, correct = 0, total = 0, detail = {}, once = null }) {
       const s = KX.session(); if (!s) return false;
+      const att = window.KXAttn && KXAttn.take(app); if (att) detail = Object.assign({}, detail, { att });   // how focused he was (attn.js)
       const left = KX.capLeft(app);
       if (left !== Infinity) { points = Math.min(points, left); const k = 'kx-cap:' + s.kid.username; ls.set(k, Object.assign({}, ls.get(k, {}).day === dayKey() ? ls.get(k, {}) : {}, { day: dayKey(), [app]: RULES.from1224.cap[app] - left + points })); }
       const item = { p_token: s.token, p_app: app, p_day: dayKey(), p_points: Math.max(0, Math.round(points)),

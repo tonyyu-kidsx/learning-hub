@@ -401,7 +401,7 @@
 
   function check() {
     const { f, s } = R.cur;
-    const ok = Number(R.typed) === f.ans;
+    const ok = Number(R.typed) === f.ans; if (window.KXAttn) KXAttn.answer({ ok, first: !R.fixing });
     if (R.fixing) {
       if (ok) { snd('pop'); R.fixing = false; R.busy = true; setTimeout(next, 250); }
       else { snd('bad'); R.typed = ''; $('#ansBox').textContent = '…'; padState(); }

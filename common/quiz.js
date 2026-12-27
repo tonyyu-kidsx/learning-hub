@@ -155,7 +155,7 @@
       const opts = mk('div', 'opts'); opts.setAttribute('role', 'radiogroup');
       const chk = btn(CK, 'kxq-check small', () => {
         if (q.ans[i] == null || q.res[i]) return;
-        q.res[i] = { ok: q.ans[i] === m.answer }; if (TR && !q.practice) TR.done(q.round, i, m.q, m.options, q.res[i].ok); if (opt.onAnswer) opt.onAnswer(it.k, q.res[i].ok, q.round); save(); render();
+        q.res[i] = { ok: q.ans[i] === m.answer }; if (window.KXAttn && !q.practice) KXAttn.answer({ ok: q.res[i].ok, words: `${m.q} ${m.options.join(' ')}`.split(/\s+/).length, first: q.round === 1 }); if (TR && !q.practice) TR.done(q.round, i, m.q, m.options, q.res[i].ok); if (opt.onAnswer) opt.onAnswer(it.k, q.res[i].ok, q.round); save(); render();
       });
       it.order.forEach((j, n) => {
         const b = mk('button', 'opt'); b.type = 'button'; b.setAttribute('role', 'radio');
@@ -211,7 +211,7 @@
             need.className = 'kxq-wait';
             return;
           }
-          q.res[i] = { ok: !!r.ok, feedback: r.feedback || '', by }; q.checkedBy = by; if (TR) TR.done(q.round, i, o.q, null, q.res[i].ok); save(); render();
+          q.res[i] = { ok: !!r.ok, feedback: r.feedback || '', by }; q.checkedBy = by; if (window.KXAttn) KXAttn.answer({ ok: true, first: q.round === 1 }); if (TR) TR.done(q.round, i, o.q, null, q.res[i].ok); save(); render();
         });
         const need = mk('span', 'muted', ''); need.style.marginLeft = '10px'; need.style.fontSize = '14px';
         const paint = () => { const n = words(ta.value).length; chk.disabled = n < minWords; need.textContent = n && n < minWords ? `Write at least ${minWords} words, then press Check.` : ''; };
