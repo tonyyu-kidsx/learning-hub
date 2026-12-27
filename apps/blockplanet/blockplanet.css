@@ -381,3 +381,8 @@ body #cheer{border:4px solid var(--nail);box-shadow:inset 0 0 0 3px #8a6848;padd
 /* how many worlds, and who may remove them */
 #wCount{margin:0 0 14px;color:#f3e5cb;font-size:18px;line-height:1.4}#wCount b{display:block;color:#fff;font-size:22px}#wCount.low b{color:#ffd45e}.wbar{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:8px}.wbar i{height:14px;background:rgba(0,0,0,.45)}.wbar .one{background:#7fd358}.wbar .two{background:#ffd45e}
 .pi .tag{margin-top:4px;color:#b9ec9c}.pi .two2{color:#ffd45e}.pi .ask{color:#ffb59a;font-weight:700}.planet{flex-wrap:wrap}.planet .pi{flex:1 1 220px}.b.tiny.red{background:#b33a26;color:#fff}
+
+/* portals */
+#gateFx{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:3;background:radial-gradient(circle at 50% 50%,rgba(190,110,255,.25),rgba(110,40,200,.8) 60%,rgba(50,10,110,.95));transition:opacity .15s}#gateFx.go{opacity:1!important;transition:none}
+.gatehow{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:center;text-align:left}.gatehow ol{margin:0;padding-left:22px;display:grid;gap:9px;font-size:18px;line-height:1.4}.gateart{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}.gateart i{aspect-ratio:1;border-radius:3px}.gateart .o{background:#221932;box-shadow:inset 0 0 0 2px #3f2f5e}.gateart .p{background:#8a3fe0}.gateart .c{border:2px dashed #7b7490}
+@media(max-width:600px){.gatehow{grid-template-columns:1fr;justify-items:center}.gateart{width:120px}}

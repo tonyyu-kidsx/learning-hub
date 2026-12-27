@@ -7,7 +7,7 @@ vec3 skyCol(vec3 d){
   float up=clamp(d.y,0.,1.); vec3 day=mix(vec3(.70,.83,1.),vec3(.33,.56,.96),pow(up,.55)); vec3 night=mix(vec3(.035,.05,.10),vec3(.008,.012,.035),pow(up,.5));
   vec3 c=mix(night,day,uDay); float dusk=1.-smoothstep(.0,.38,abs(uSun.y+.02)); vec2 h=normalize(d.xz+vec2(1e-5)), s=normalize(uSun.xz+vec2(1e-5));
   float g=pow(clamp(dot(h,s)*.5+.5,0.,1.),5.)*pow(1.-up,3.5)*dusk; c=mix(c,vec3(1.,.50,.20),g*.85); c=mix(c,vec3(.95,.62,.55),pow(1.-up,6.)*dusk*.25);
-  if(uWater>1.5) return vec3(.75,.22,.03); if(uWater>.5) return vec3(.05,.16,.38)*(.25+.75*uDay); return c; }`;
+  if(uWater>.2&&uWater<.5) return mix(vec3(.30,.09,.055),vec3(.13,.035,.05),up); if(uWater>1.5) return vec3(.75,.22,.03); if(uWater>.5) return vec3(.05,.16,.38)*(.25+.75*uDay); return c; }`;
   const LIGHT = `
 uniform float uNightEye; vec3 lit(float s,float b){ s=s/(4.-3.*s); b=b/(4.-3.*b); vec3 k=s*mix(vec3(.24,.29,.46),vec3(1.),uDay)+b*vec3(1.12,.93,.70)*(1.-.35*s*uDay); k=max(k,vec3(.055+uNightEye)); k=min(k,vec3(1.)); vec3 q=1.-k; q*=q; return mix(k,1.-q*q,.28); }`;
   const SHADE = `uniform highp sampler2DShadow uS; uniform mat4 uSM; uniform vec3 uSL; uniform float uSh; uniform float uHeld;
@@ -36,7 +36,7 @@ precision highp float; out vec2 p; void main(){ p=vec2((gl_VertexID<<1)&2,gl_Ver
   const SFS = `#version 300 es
 precision highp float; in vec2 p; uniform vec3 uR,uU,uF; uniform float uT; out vec4 o; ${SKY}
 float h3(vec3 q){ return fract(sin(dot(q,vec3(12.9898,78.233,37.719)))*43758.5453); }
-void main(){ vec3 d=normalize(uF+uR*p.x+uU*p.y); vec3 c=skyCol(d); if(uWater<.5){ float g=max(dot(d,uSun),0.); c+=vec3(1.,.82,.55)*(pow(g,260.)*.55+pow(g,14.)*.13)*(.25+.75*uDay)*smoothstep(-.12,.06,uSun.y); } if(uWater<.5&&uDay<.7&&d.y>0.){ float a=asin(uSun.y); float cs=cos(a),sn=sin(a); vec3 q=vec3(d.x*cs+d.y*sn,-d.x*sn+d.y*cs,d.z); vec3 g=floor(q*150.); float s=h3(g); vec3 l=fract(q*150.)-.5; if(s>.9972) c+=smoothstep(.5,.15,length(l))*(1.-uDay/.7)*(.6+.4*sin(uT*2.+s*9000.))*smoothstep(0.,.2,d.y); } o=vec4(c,1.); }`;
+void main(){ vec3 d=normalize(uF+uR*p.x+uU*p.y); vec3 c=skyCol(d); if(uWater<.2){ float g=max(dot(d,uSun),0.); c+=vec3(1.,.82,.55)*(pow(g,260.)*.55+pow(g,14.)*.13)*(.25+.75*uDay)*smoothstep(-.12,.06,uSun.y); } if(uWater<.2&&uDay<.7&&d.y>0.){ float a=asin(uSun.y); float cs=cos(a),sn=sin(a); vec3 q=vec3(d.x*cs+d.y*sn,-d.x*sn+d.y*cs,d.z); vec3 g=floor(q*150.); float s=h3(g); vec3 l=fract(q*150.)-.5; if(s>.9972) c+=smoothstep(.5,.15,length(l))*(1.-uDay/.7)*(.6+.4*sin(uT*2.+s*9000.))*smoothstep(0.,.2,d.y); } o=vec4(c,1.); }`;
 
   J.mat = {
     persp(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; },

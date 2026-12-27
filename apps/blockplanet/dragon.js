@@ -30,7 +30,7 @@
   const says = (G, t, s = 6) => JAC ? G.sky && G.sky.who ? J.Road.tell(t, s) : A.tip(t, s) : J.Pal.say(G, t, s);
 
   /* ---------- up and down ---------- */
-  D.toggle = () => { const G = A.G(); if (!G) return; if (G.sky) return D.land(G); if (G.train || G.toy || G.spin) return A.tip('Not here. Get off first.', 3); if (JAC) return choose(); if (!KX.ls.get(NK(), '')) return D.christen(); up(G); };
+  D.toggle = () => { const G = A.G(); if (!G) return; if (G.sky) return D.land(G); if (G.deep) return A.tip('There is a roof of rock above you. You can fly again in the world above.', 4); if (G.train || G.toy || G.spin) return A.tip('Not here. Get off first.', 3); if (JAC) return choose(); if (!KX.ls.get(NK(), '')) return D.christen(); up(G); };
   D.christen = () => {
     A.stop(); const p = A.panel('<h2>Your own dragon</h2><p>A strong ' + (MINE ? 'black' : 'blue') + ' dragon wants to be your friend. What is its name?</p><form class="ans"><input maxlength="14" autocomplete="off" placeholder="Name your dragon" aria-label="Name of your dragon"></form>', [['Fly!', 'gold', () => go()], ['Not now', '', () => A.resume()]], () => A.resume()), i = p.querySelector('input'); if (!A.touch()) i.focus();
     const go = () => { const n = i.value.replace(/[<>&]/g, '').trim(); if (!n) { i.placeholder = 'Type a name first'; return i.focus(); } KX.ls.set(NK(), n); A.resume(); up(A.G()); }; p.querySelector('form').onsubmit = e => { e.preventDefault(); go(); };

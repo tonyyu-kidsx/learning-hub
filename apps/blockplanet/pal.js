@@ -21,7 +21,7 @@
   const pick = l => { const free = l.filter(t => !last.includes(t)), t = (free.length ? free : l)[R() * (free.length || l.length) | 0]; last = [t, ...last].slice(0, 8); return t; };
   pal.line = G => {
     const p = G.p, own = []; if (p.hp < 8) return 'Careful, Joshua! Eat something and rest a little.'; if (!p.free && p.food < 7) return 'I think you are hungry. Shall we find some food?';
-    if (G.ride === 'bike') own.push('You ride so fast! Keep going!', 'Great cycling, Joshua! I am right beside you.'); if (G.ride === 'skates') own.push('Nice skating! Bend your knees and push!'); if (G.day < .3) own.push('It is getting dark. Shall we light a torch?', 'Look at the stars! They are beautiful.'); if (G.rain > .5) own.push('It is raining! Shall we jump in the puddles?'); if (G.place && Math.hypot(G.place.x - p.x, G.place.z - p.z) < G.place.r) own.push(`Look, ${G.place.name}! Shall we walk around together?`);
+    if (G.ride === 'bike') own.push('You ride so fast! Keep going!', 'Great cycling, Joshua! I am right beside you.'); if (G.ride === 'skates') own.push('Nice skating! Bend your knees and push!'); if (G.day < .3 && !G.deep) own.push('It is getting dark. Shall we light a torch?', 'Look at the stars! They are beautiful.'); if (G.rain > .5) own.push('It is raining! Shall we jump in the puddles?'); if (G.place && Math.hypot(G.place.x - p.x, G.place.z - p.z) < G.place.r) own.push(`Look, ${G.place.name}! Shall we walk around together?`);
     return own.length && R() < .45 ? pick(own) : pick(R() < .5 ? CHEER : PLAY);
   };
   /** A = what game.js lends: say(text). */

@@ -25,6 +25,8 @@
   T.film = o => { const x = Object.assign({ at: now() }, o); (D.films = D.films || []).push(x); dirty = true; return x; }; T.touch = () => { dirty = true; };
   /** The roller coaster: w = who came along, d = dollars, s = seconds, end = ridden to the end. */
   T.ride = o => { const x = Object.assign({ at: now() }, o); (D.rides = D.rides || []).push(x); dirty = true; return x; };
+  /** Portals: k = built / in / out. */
+  T.gate = o => { (D.gates = D.gates || []).push(Object.assign({ at: now() }, o)); dirty = true; };
   T.vault = o => { (D.vault = D.vault || []).push(Object.assign({ at: now() }, o)); dirty = true; };
   const ev = o => { D.ev.push(o); if (D.ev.length > 220) D.ev.splice(0, D.ev.length - 220); dirty = true; };
   T.meet = o => ev(JSON.parse(JSON.stringify(o)));
