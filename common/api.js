@@ -1192,6 +1192,8 @@
     /** Both boys, every learning app: results of 28 days in short form, and how they worked. */
     parentInsight: () => pcall('parent_insight', {}),
     parentAnswers: () => pcall('parent_answers', {}),
+    /** Jacob Daily Comprehension: his reading level for this day's lesson, from his own results (database: _jcomp_level). */
+    readingLevel: async lesson => { const s = KX.session(); return s && LIVE ? call('jcomp_level', { p_token: s.token, p_lesson: lesson }) : null; },
     readingPack: async (app, lesson) => { const s = KX.session(); return s && LIVE ? call('reading_pack', { p_token: s.token, p_app: app, p_lesson: lesson }) : null; },
     /** Short messages from Mum & Dad to one child: they pop up in the child's app and as a Mac notification. */
     parentNotes: (username, text, key) => pcall('parent_notes', { p_username: username || null, p_text: text || null, p_key: key || null }),

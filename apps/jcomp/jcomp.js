@@ -37,7 +37,9 @@
   const done = (d, step) => !!(S.lessons[d] && S.lessons[d][step] && S.lessons[d][step].done);
   const allDone = d => STEPS.every(s => done(d, s.id));
 
-  const INDEX = window.JCOMP_INDEX || [];
+  const INDEX = window.JCOMP_INDEX || [], LIB = INDEX.map(x => ({ ...x }));   // LIB: the library as it is; INDEX: what each day really shows
+  const show = (d, from) => { const x = INDEX.find(i => i.date === d), y = LIB.find(i => i.date === from); if (x && y) Object.assign(x, y, { date: d }); };
+  Object.keys(S.lessons).forEach(d => { if (S.lessons[d].alt) show(d, S.lessons[d].alt); });
   const TODAY = KX.dayKey();
   const open = d => d <= TODAY;
   const todayLesson = () => INDEX.find(x => x.date === TODAY) || (TODAY < START ? INDEX[0] : INDEX[INDEX.length - 1]);
@@ -53,6 +55,37 @@
     });
   }
 
+  /* The lesson of a day. First the one the reading teacher (AI) wrote at his level. Without it, the library article of that day,
+   * but only when it fits his level; if not, the library article nearest to his level from the later months takes its place.
+   * That choice is kept, also on the server (quiz_progress, app "jcompplan"), so it is the same on every computer. */
+  const ADAPT = '2026-12-28', PLAN = 'jcompplan', jobs = {};
+  const lessonOf = date => jobs[date] || (jobs[date] = findLesson(date).catch(e => { delete jobs[date]; throw e; }));
+  async function findLesson(date) {
+    const p = prog(date), ai = await KXQuiz.pack('jcomp', date, p, save); if (ai) return ai;
+    const at = LIB.find(x => x.date === date) || {}, own = async () => ({ ...await loadLesson(date), level: at.g });
+    const other = async from => { const L = { ...await loadLesson(from), date, alt: from, level: (LIB.find(x => x.date === from) || {}).g }; p.alt = from; save(); show(date, from); return L; };
+    if (p.alt) return other(p.alt);
+    if (date < ADAPT || p.own || p.quiz || done(date, 'read') || done(date, 'comp')) return own();
+    const slow = q => Promise.race([q, new Promise((_, no) => setTimeout(() => no(new Error('slow')), 7000))]);
+    let lv, kept; try { [lv, kept] = await Promise.all([slow(KX.readingLevel(date)), slow(KX.quizProgress(PLAN, date))]); } catch (e) { return own(); }   // no connection: today's article as it is
+    if (kept && kept.alt) return other(kept.alt); if (kept && kept.own) { p.own = true; save(); return own(); }
+    const goal = +((lv || {}).level) || 0, used = new Set(Object.values(S.lessons).map(x => x.alt).filter(Boolean)); if (!goal) return own();
+    const far = x => Math.abs(x.g - goal), soon = KX.dayKey(new Date(Date.parse(date + 'T12:00') + 60 * 864e5));
+    let pick = null;
+    if (far(at) > .6 || used.has(date)) pick = LIB.filter(x => x.date > soon && !used.has(x.date) && far(x) <= .6).sort((a, b) => (b.category === at.category) - (a.category === at.category) || far(a) - far(b))[0]
+      || LIB.filter(x => x.date > soon && !used.has(x.date)).sort((a, b) => far(a) - far(b))[0];
+    if (pick && (used.has(date) || far(pick) < far(at))) { const L = await other(pick.date); KX.quizProgressSave(PLAN, date, { alt: pick.date, goal, lesson: L }).catch(() => {}); return L; }
+    p.own = true; save(); KX.quizProgressSave(PLAN, date, { own: true, goal }).catch(() => {}); return own();
+  }
+  /** The first questions: the higher his level, the more of them ask him to think (why, what it suggests, the main idea, a word in its sentence) and the fewer only ask for a detail. */
+  const THINK = /\bwhy\b|suggest|infer|imply|implies|purpose|main (idea|point)|best (describes|sums|title)|attitude|tone|most likely|conclude|\bmeans?\b|meaning|author|writer|how does/i;
+  function firstQuestions(L, n) {
+    const hard = m => m.skill ? !['detail', 'sequence'].includes(m.skill) : THINK.test(m.q), long = m => m.options.every((o, i) => i === m.answer || o.length < m.options[m.answer].length);
+    const all = shuffle(L.mcq.map((_, k) => k)).sort((a, b) => long(L.mcq[a]) - long(L.mcq[b])), H = all.filter(k => hard(L.mcq[k])), E = all.filter(k => !hard(L.mcq[k]));
+    const want = Math.min(n, Math.round(n * Math.max(.35, Math.min(.9, .5 + ((L.level || 9.5) - 9.5) * .15)))), a = H.slice(0, want), b = E.slice(0, n - a.length);
+    return shuffle([...a, ...b, ...H.slice(a.length, a.length + n - a.length - b.length)]);
+  }
+
   async function syncFromServer() {
     try {
       // this child's own points rows (KX.parentOverview needs a parent login and always failed here), in the old shape
@@ -62,6 +95,7 @@
       ((o && o.results) || []).forEach(r => {
         const d = r.detail || {};
         if (r.username !== session.kid.username || r.app !== APP || !d.date || !d.step) return;
+        if (d.alt && !prog(d.date).alt) { prog(d.date).alt = d.alt; show(d.date, d.alt); changed = true; }
         if (!done(d.date, d.step)) { prog(d.date)[d.step] = { done: true, at: Date.parse(r.created_at) || 0, fromServer: true }; changed = true; }
       });
       if (changed) { save(); if (!$('#home').hidden) renderHome(); }
@@ -75,7 +109,7 @@
     prog(L.date)[stepId] = Object.assign({ done: true, at: Date.now() }, extra);
     save();
     KX.submit(APP, { once: `${L.date}:${stepId}`, points: pts, correct: extra.correct || 0, total: extra.total || 0,
-      detail: { date: L.date, title: L.title, category: L.category, step: stepId, stepName: st.en, tries: extra.tries || 1,
+      detail: { date: L.date, title: L.title, category: L.category, level: L.level || undefined, alt: L.alt || undefined, step: stepId, stepName: st.en, tries: extra.tries || 1,
                 minutes: extra.seconds ? Math.round(extra.seconds / 6) / 10 : undefined, normal: extra.normal ? Math.round(extra.normal / 6) / 10 : undefined, early: extra.early || undefined } });
     return pts;
   }
@@ -135,7 +169,7 @@
   async function openLesson(date, step) {
     if (!open(date)) return;
     let L;
-    try { L = await KXQuiz.pack('jcomp', date, prog(date), save) || await loadLesson(date); } catch (e) { alert('Sorry, this article could not be opened.'); return; }
+    try { L = await lessonOf(date); } catch (e) { alert('Sorry, this article could not be opened.'); return; }
     stopEverything();
     cur = { L, step: step || (STEPS.find(s => !done(date, s.id)) || { id: 'comp' }).id };
     $('#home').hidden = true; $('#lesson').hidden = false;
@@ -371,7 +405,7 @@
     if (!done(L.date, 'comp')) intro.textContent = `Answer 8 questions${nOpen ? ' — 6 to choose and 2 to write a short answer (key words are fine; the AI checks the meaning)' : ''}. Press “Check ✓” on each one to see at once if it is right. When all are checked: each wrong question is replaced by 1 new question of the same type, until all are right.`;
     KXQuiz.mount(qbox, {
       id: { app: 'jcomp', lesson: L.date, done: done(L.date, 'comp') },
-      st: p, save, mcq: L.mcq, open, first: { mcq: 8 - nOpen, open: nOpen }, minWords: 3,
+      st: p, save, mcq: L.mcq, open, first: { mcq: 8 - nOpen, open: nOpen }, pick: L.date >= ADAPT ? () => firstQuestions(L, 8 - nOpen) : undefined, minWords: 3,
       text, lang: 'en',
       onPass: r => {
         p.compTries = r.tries; save();
@@ -386,6 +420,7 @@
   $('#backBtn').onclick = () => renderHome();
   const want = new URLSearchParams(location.search).get('d');
   if (want && INDEX.some(x => x.date === want) && open(want)) openLesson(want); else renderHome();
-  syncFromServer();
+  const ready = () => { const t = todayLesson(); if (t && t.date === TODAY && t.date >= ADAPT && new Date().getHours() >= 6) lessonOf(t.date).then(() => { if (!$('#home').hidden) renderHome(); }).catch(() => {}); };   // so the card already names the right article
+  syncFromServer().then(ready);
   KXQuiz.backfill('jcomp', S.lessons, save);
 })();

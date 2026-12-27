@@ -303,10 +303,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261227.204100"></script>
-<script src="../common/api.js?v=20261227.204100"></script>
-<script src="../common/tx.js?v=20261227.204100"></script>
-<script src="../common/speed.js?v=20261227.204100"></script>
+<script src="../common/config.js?v=20261227.205438"></script>
+<script src="../common/api.js?v=20261227.205438"></script>
+<script src="../common/tx.js?v=20261227.205438"></script>
+<script src="../common/speed.js?v=20261227.205438"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -688,6 +688,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       }
     }
     if (!R) { box.append(mk('p', 'note', readAt ? '还没有阅读记录。' : '正在读取…')); return box; }
+    if (R.ai_off) box.append(mk('p', 'er-tip', '⚠️ AI 备课和 AI 分析现在暂停：Anthropic 要求您的 API 账号先完成验证。请用管理员账号登录 Anthropic Console 处理。验证好以后会自动恢复。' + (young ? '' : '这段时间难度照样按成绩升降，只是文章从图书馆里挑，不是 AI 新写的。')));
+    if (R.level) {   // Jacob: how the difficulty follows his results
+      const st = (R.level.steps || []).filter(x => x.day <= day), dm = d => `${+d.slice(8)}/${+d.slice(5, 7)}`, n1 = v => (+v).toFixed(1), z = st[st.length - 1], now = day === KX.dayKey() || !z ? R.level.now : z.lv_to;
+      const p = mk('p', 'er-t'); p.append(mk('b', '', `自动难度：GE ${n1(now)}`), document.createTextNode(z ? ` · ${st.slice(-5).map(x => `${dm(x.day)} 第一次答对 ${x.pct}%，${+x.lv_to > +x.lv_from ? `升 ${n1(x.lv_to - x.lv_from)}` : +x.lv_to < +x.lv_from ? `降 ${n1(x.lv_from - x.lv_to)}` : '不变'}`).join('；')}` : ' · 从 28/12 的文章开始用，比之前的 9.7 高一点。')); box.append(p);
+      const d = mk('details', 'er-t'); d.append(mk('summary', '', '难度怎么升降'), mk('p', '', '每做完一篇，看第一次答对的比例：95% 以上升 0.2，连续两篇都好就升 0.3；85–94% 升 0.1；60–84% 不变；40–59% 降 0.3；不到 40% 降 0.5。最低 8，最高 13。难度越高，文章的句子和用词越难，要推理、要想作者用意的题也越多。')); box.append(d);
+    }
     const rep = (R.reports || []).find(r => r.day === day), wk = (R.week || []).find(w => w.day === day), isToday = day === KX.dayKey(), w = isToday ? '今天' : '这一天';
     if (rep) {
       box.append(mk('p', 'er-h', rep.headline), mk('p', 'er-t', `《${rep.title}》 · 下一篇文章的难度 GE ${rep.level}${rep.level > rep.from ? `（提高 ${(rep.level - rep.from).toFixed(1)}）` : rep.level < rep.from ? `（先降低 ${(rep.from - rep.level).toFixed(1)}）` : "（不变）"}`), mk('p', '', rep.summary));
@@ -1483,7 +1489,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261227.204100';
+  const PAGE_VER = '20261227.205438';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
