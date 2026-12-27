@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.11",
-  "released": "2026-12-25T16:07:00+08:00",
-  "notes": "New game: Joshua's Block Planet, with mouse look in the Mac app",
+  "version": "1.6.12",
+  "released": "2026-12-27T08:49:29+08:00",
+  "notes": "Star Cinema in the block world: tickets, a big hall, films from the child's own folder",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.11/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.12/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "72c4bcf3d58916a4ad9d76ad9549aa722a01c4d66972432568a5745db78fad96",
-    "size": 791676,
-    "notes": "New game: Joshua's Block Planet, with mouse look in the Mac app",
+    "sha256": "eb461a7584288f5a3763e8dc361a34d75ece91a204f32db46013e952cd001585",
+    "size": 814447,
+    "notes": "Star Cinema in the block world: tickets, a big hall, films from the child's own folder",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261227.083008",
-    "released": "2026-12-27T08:30:08+08:00",
-    "notes": "Bigger rewards for the questions on the way and in the air, spoken aloud"
+    "version": "20261227.084929",
+    "released": "2026-12-27T08:49:29+08:00",
+    "notes": "Star Cinema in the block world: tickets, a big hall, films from the child's own folder"
   }
 }

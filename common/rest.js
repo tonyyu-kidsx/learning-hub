@@ -25,7 +25,7 @@
   ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(n => window.addEventListener(n, () => { touched = Date.now(); }, { passive: true, capture: true })); document.addEventListener('timeupdate', () => { touched = Date.now(); }, true);
   const active = () => Date.now() - touched < 5 * MIN || !!window.__vcInCall || !!(window.speechSynthesis && speechSynthesis.speaking);
   /** In a game, a question or a story on the screen is finished first (at most 10 minutes). */
-  const asking = () => { const h = hook(); if (!GAME || !h.asking || !h.asking()) { asked = 0; return false; } asked = asked || Date.now(); return Date.now() - asked < 10 * MIN; };
+  const asking = () => { const h = hook(); if (GAME && h.film && h.film()) return true;   /* a film at the cinema is seen to its end first */ if (!GAME || !h.asking || !h.asking()) { asked = 0; return false; } asked = asked || Date.now(); return Date.now() - asked < 10 * MIN; };
   /** A learning page that was open before the break began is never covered: finish first, the break is on the home page. */
   const spared = () => !!app && !GAME && !CALL && opened < S.until - BREAK * 1000;
   const mode = () => GAME ? asking() ? 'learn' : 'game' : app ? 'learn' : 'home';
