@@ -27,7 +27,7 @@
     [...Object.entries(PAIR).map(([k, n]) => [k, `With ${n} ${$$(TWO)}`]), ['', `Just me ${$$(ONE)}`]].forEach(([k, t]) => { const b = mk('button', k === mate ? 'on' : '', t); b.onclick = () => { mate = k; J.snd.play('click', .5); [...W.children].forEach(x => x.classList.toggle('on', x === b)); foot(); }; W.append(b); });
     function foot() {
       p.querySelector('.who').textContent = `You have ${$$(C.wallet())}`; const no = price() - C.wallet(); say.textContent = `The Sky Racer: a giant drop, a loop, a crystal cave, dinosaurs, a city at night and outer space. ${mate ? `Two tickets are ${$$(TWO)}.` : `One ticket is ${$$(ONE)}. Two together are only ${$$(TWO)}.`}`; acts.textContent = '';
-      but(acts, no > 0 ? `You need ${$$(no)} more` : `Pay ${$$(price())} and ride`, 'b gold', () => buy(mate)); but(acts, st().calm ? 'Calm ride: on' : 'Calm ride: off', 'b', b => { keep({ calm: !st().calm }); b.textContent = st().calm ? 'Calm ride: on' : 'Calm ride: off'; }).title = 'Less shaking and leaning'; but(acts, 'Back to the city', 'b home', over);
+      but(acts, no > 0 ? `You need ${$$(no)} more` : `Pay ${$$(price())} and ride`, 'b gold', () => buy(mate)); but(acts, st().calm ? 'Calm ride: on' : 'Calm ride: off', 'b', b => { keep({ calm: !st().calm }); b.textContent = st().calm ? 'Calm ride: on' : 'Calm ride: off'; }).title = 'Less shaking and leaning'; but(acts, 'More rides', 'b', () => J.Fair.menu()); but(acts, 'Back to the city', 'b home', over);
     } foot();
   };
   function buy(mate) {

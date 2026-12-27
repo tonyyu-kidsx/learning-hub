@@ -303,10 +303,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261227.205438"></script>
-<script src="../common/api.js?v=20261227.205438"></script>
-<script src="../common/tx.js?v=20261227.205438"></script>
-<script src="../common/speed.js?v=20261227.205438"></script>
+<script src="../common/config.js?v=20261227.210648"></script>
+<script src="../common/api.js?v=20261227.210648"></script>
+<script src="../common/tx.js?v=20261227.210648"></script>
+<script src="../common/speed.js?v=20261227.210648"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -771,11 +771,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   setInterval(() => { if (!document.hidden && Date.now() - ansAt > 55000) loadAnswers(); }, 60000);
   const DOES = { build: '盖房子、挖矿', walk: '到处走走看看', stand: '停下来看', talk: '聊天和答题', bag: '整理背包、做东西', bike: '骑自行车', skates: '滑冰鞋滑行', ridechloe: '和 Chloe 一起骑车', roadtalk: '边走边和朋友聊天', dragon: '骑龙飞行', fly: '戴螺旋桨飞行', flymate: '和朋友一起飞行', train: '坐地铁', bus: '坐巴士', play: '游乐场', wheel: '摩天轮', fish: '钓鱼', fight: '保护朋友、打怪物', kayak: '划船', saff: '和 Sapphire 散步' },
     MOODN = { happy: '😄 开心', calm: '🙂 平静', proud: '💪 自豪', tired: '😴 累', stressed: '😣 有压力', worried: '😟 担心', sad: '😢 难过', angry: '😠 生气' }, TOPIC = { feelings: '心情', friends: '朋友', training: '训练和压力', school: '学校', parents: '爸爸妈妈', joshua: '弟弟孔明', dream: '梦想', faith: '信仰', open: '自己想说的事' }, BEST = { 'Building': '盖房子', 'Exploring': '到处探索', 'Riding my bike': '骑自行车', 'Riding with Chloe': '和 Chloe 骑车', 'Skating': '滑行', 'Flying my dragon': '骑龙飞行', Flying: '飞行', 'Flying with a friend': '和朋友一起飞', 'The train': '坐地铁', 'The bus': '坐巴士', 'The playground': '游乐场', 'The big wheel': '摩天轮', 'Fishing': '钓鱼', 'Being brave': '勇敢保护朋友', 'The kayak': '划船', 'Something else': '别的事' };
-  const SHOP = /^(Workplace|Brick Corner|Furniture shop|Hawker centre|Yoshinoya|Weapon Shop|Star Cinema|Universal Studio|Mount Faber Cable Car|Singapore Flyer|East Coast Speedboat|Sentosa Firework Show|Mighty Burger|My money|Bakery|Minimart|Bookshop|(Rice|Drinks|Market) stall)$/, WHAT = e => SHOP.test(e.w || '') ? '看看、买东西' : e.on === 'fly' ? `一起飞行${e.t ? `，聊“${TOPIC[e.t] || '近况'}”` : ''}` : e.on ? `${e.on === 'bike' ? '一起骑车' : '一起走路'}，聊“${TOPIC[e.t] || '近况'}”${e.inv ? `，她邀请他${INV[e.inv] || '一起去玩'}，他${e.yes ? '去了' : '说今天不去'}` : ''}` : /^Natalie asks a|^You taught/.test(e.t || '') ? '听故事、教生词' : /^Natalie asks/.test(e.t || '') ? '回答 Natalie 的问题' : /^You protected/.test(e.t || '') ? '打跑坏孩子，保护了 Natalie' : /^Praying/.test(e.t || '') ? '一起祷告' : /^Lunch/.test(e.t || '') ? '一起吃午饭' : /needs help|^Thank you/.test(e.t || '') ? '帮忙做事' : TOPIC[e.t] ? `聊“${TOPIC[e.t]}”` : e.w === 'Sapphire' && e.t && e.q ? `一起读《${e.t}》` : e.a ? '聊天' : e.q ? '答题' : '打招呼';
+  const SHOP = /^(Workplace|Brick Corner|Furniture shop|Hawker centre|Yoshinoya|Weapon Shop|Star Cinema|Golden Prata House|Harbour Seafood|Kampong Sweets|Service Corner|Carousel|Splash River|Bumper cars|Dino Dig|River cruise|Night safari|Trishaw ride|Photo booth|Haircut|Universal Studio|Mount Faber Cable Car|Singapore Flyer|East Coast Speedboat|Sentosa Firework Show|Mighty Burger|My money|Bakery|Minimart|Bookshop|(Rice|Drinks|Market) stall)$/, WHAT = e => SHOP.test(e.w || '') ? '看看、买东西' : e.on === 'fly' ? `一起飞行${e.t ? `，聊“${TOPIC[e.t] || '近况'}”` : ''}` : e.on ? `${e.on === 'bike' ? '一起骑车' : '一起走路'}，聊“${TOPIC[e.t] || '近况'}”${e.inv ? `，她邀请他${INV[e.inv] || '一起去玩'}，他${e.yes ? '去了' : '说今天不去'}` : ''}` : /^Natalie asks a|^You taught/.test(e.t || '') ? '听故事、教生词' : /^Natalie asks/.test(e.t || '') ? '回答 Natalie 的问题' : /^You protected/.test(e.t || '') ? '打跑坏孩子，保护了 Natalie' : /^Praying/.test(e.t || '') ? '一起祷告' : /^Lunch/.test(e.t || '') ? '一起吃午饭' : /needs help|^Thank you/.test(e.t || '') ? '帮忙做事' : TOPIC[e.t] ? `聊“${TOPIC[e.t]}”` : e.w === 'Sapphire' && e.t && e.q ? `一起读《${e.t}》` : e.a ? '聊天' : e.q ? '答题' : '打招呼';
   /** Before 27 Dec 2026 every page after a meeting with Sapphire was noted as hers: put that right when it is shown. */
   const evFix = e => e.w !== 'Sapphire' || !e.t || TOPIC[e.t] || e.on || e.a || e.q || /^Praying/.test(e.t) ? e : SHOP.test(e.t) || /Speedboat|Firework/.test(e.t) ? { ...e, w: e.t, t: '', skip: 0 } : null;
   /* ---------- the track: every day, minute by minute, with whom, and the talks to open ---------- */
-  const TRF = [['all', '全部'], ['go', '✈️ 飞行和出行'], ['eat', '🍚 吃饭'], ['talk', '💬 聊天'], ['fun', '🎬 游玩'], ['buy', '💰 赚钱和买东西'], ['learn', '📘 学习'], ['do', '🧱 盖房子和其他']], GO = { fly: ['✈️', '飞行'], train: ['🚇', '坐地铁'], bus: ['🚌', '坐巴士'], bike: ['🚲', '骑自行车'], skates: ['⛸️', '滑行'], kayak: ['🛶', '划船'] }, RIDEN = { cable: '坐缆车', flyer: '坐 Singapore Flyer', boat: '坐快艇', show: '看圣淘沙烟火' };
+  const TRF = [['all', '全部'], ['go', '✈️ 飞行和出行'], ['eat', '🍚 吃饭'], ['talk', '💬 聊天'], ['fun', '🎬 游玩'], ['buy', '💰 赚钱和买东西'], ['learn', '📘 学习'], ['do', '🧱 盖房子和其他']], GO = { fly: ['✈️', '飞行'], train: ['🚇', '坐地铁'], bus: ['🚌', '坐巴士'], bike: ['🚲', '骑自行车'], skates: ['⛸️', '滑行'], kayak: ['🛶', '划船'] }, RIDEN = { cable: '坐缆车', flyer: '坐 Singapore Flyer', boat: '坐快艇', show: '看圣淘沙烟火', carousel: '坐旋转木马', splash: '玩激流勇进', bumper: '玩碰碰车', dig: '玩恐龙挖宝', cruise: '坐新加坡河游船', safari: '玩夜间动物园', trishaw: '坐三轮车', photo: '拍大头照', race: '参加公路车比赛' };
   const hmT = t => new Date(t * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Singapore' }), dm2 = d => `${+d.slice(8)}/${+d.slice(5, 7)}`, long = m => m >= 1000 ? `${(m / 1000).toFixed(1)} 公里` : `${m} 米`, lenT = s => s < 60 ? `${s} 秒` : s < 600 && s % 60 >= 10 ? `${Math.floor(s / 60)} 分 ${s % 60} 秒` : `${Math.round(s / 60)} 分钟`;
   let trF = 'all';
   function trackOf(R, d, jac) {
@@ -786,7 +786,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       (D.log || []).forEach(l => {
         if (GO[l.k]) return add(l.at, ['go'], GO[l.k][0], `${l.w ? `和 ${l.w} 一起` : '自己'}${GO[l.k][1]} ${lenT(l.s)}${l.m >= 50 ? `，${long(l.m)}` : ''}${l.f && l.t ? l.f === l.t ? `，在 ${l.f} 附近` : `，从 ${l.f} 到 ${l.t}` : l.f ? `，从 ${l.f} 出发` : ''}${l.v ? `。飞过：${l.v.join('、')}` : ''}`, { w: l.w, k: l.k });
         if (l.k === 'at') return l.s >= 20 && add(l.at, ['do'], '📍', `在 ${l.t} 待了 ${lenT(l.s)}`);
-        if (l.k === 'eat') add(l.at, ['eat'], '🍚', `${l.w ? `和 ${l.w} 一起` : '自己'}${l.pl ? `在 ${l.pl} ` : ''}吃喝：${l.t}${l.n > 1 ? ` ×${l.n}` : ''}${l.by ? `，${l.w} 请客` : l.d ? `，${me}请客 $${l.d}` : ''}`, { w: l.w });
+        if (l.k === 'eat') add(l.at, ['eat'], '🍚', `${l.w ? l.nr ? `自己吃，${l.w} 在旁边，` : `和 ${l.w} 一起` : '自己一个人'}${l.pl ? `在 ${l.pl} ` : ''}吃喝：${l.t}${l.n > 1 ? ` ×${l.n}` : ''}${l.by ? `，${l.w} 请客` : l.d ? `，${me}请客 $${l.d}` : ''}`, { w: l.w });
       });
       (D.tl || []).filter(x => x[2] >= 60 && x[1] !== 'talk' && !(has && ['fly', 'flymate', 'dragon', 'train', 'bus', 'bike', 'skates', 'kayak', 'ridechloe', 'roadtalk'].includes(x[1]))).forEach(x => { const g = ['fly', 'flymate', 'dragon', 'train', 'bus', 'bike', 'skates', 'kayak', 'ridechloe'].includes(x[1]); add(x[0], [g ? 'go' : 'do'], g ? '🧭' : x[1] === 'build' ? '🧱' : '👣', `${DOES[x[1]] || x[1]} ${mins(x[2])}`); });
       (D.ev || []).map(evFix).filter(Boolean).forEach(e => {
@@ -801,7 +801,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       (D.read || []).forEach(x => add(x.at, ['learn'], '📖', `给 Natalie 读故事${x.name ? `《${x.name}》` : ''}`, { w: 'Natalie' }));
       (D.vault || []).forEach(x => add(x.at, ['fun'], '💎', `在宝藏库拿到 ${x.t || '宝物'}`)); (D.gates || []).forEach(x => add(x.at, ['do'], '🌀', x.k === 'built' ? '建好传送门' : x.k === 'in' ? '走进传送门' : '从传送门回来'));
     });
-    const FOOD = /laksa|satay|rice|noodle|fries|burger|milo|drink|bowl|kacang|juice|tea|bread|bun|cake|soup|egg|chicken|fish|cookie|sushi|pizza|ice cream|water|coffee|toast|prata|dumpling/i, foodX = x => !/ticket/i.test(x[4]) && (x[2] === 'treat' || x[2] === 'spend' && FOOD.test(x[4])), dOf = x => new Date((x[1] + 28800) * 1000).toISOString().slice(0, 10);
+    const FOOD = /laksa|satay|rice|noodle|fries|burger|milo|drink|bowl|kacang|juice|tea|bread|bun|cake|soup|egg|chicken|fish|cookie|sushi|pizza|ice cream|water|coffee|toast|prata|dumpling|nasi lemak|kway teow|kut teh|popiah|crab|prawn|sago|kueh|teh tarik|bandung|soya|chendol|puff/i, foodX = x => !/ticket/i.test(x[4]) && (x[2] === 'treat' || x[2] === 'spend' && FOOD.test(x[4])), dOf = x => new Date((x[1] + 28800) * 1000).toISOString().slice(0, 10);
     ((R.cash && R.cash.tx) || []).filter(x => dOf(x) === d && !(x[2] === 'treat' && eats.some(l => l.d && l.t === x[4] && Math.abs(l.at - x[1]) < 300))).forEach(x => add(x[1], foodX(x) ? ['eat', 'buy'] : ['buy'], foodX(x) ? '🍚' : '💰', { earn: `赚 $${x[3]}：${WORK[x[4]] || x[4]}`, spend: `给自己买 ${x[4]}，$${x[3]}`, gift: `送给 ${x[5]}：${x[4]}，$${x[3]}`, treat: `请 ${x[5]}：${x[4]}，$${x[3]}`, save: `存进罐子 $${x[3]}`, take: `从罐子拿出 $${x[3]}`, grow: `罐子的利息 $${x[3]}` }[x[2]] || x[4], { w: x[2] === 'treat' && foodX(x) ? x[5] === 'Sapph' ? 'Sapphire' : x[5] : '' }));
     (R.words || []).filter(x => x.day === d).forEach(x => add(Date.parse(x.at) / 1000, ['learn'], '🔤', `背单词换时间：${x.words.join('、')}`)); return o.sort((a, b) => a.at - b.at);
   }
@@ -862,8 +862,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
   /** The rides (roller coaster, cable car, Singapore Flyer): how often, with whom, what they cost in game money. */
   function rideBlock(D, W, jac, w) {
-    const box = mk('div', 'tr-cash'), me = jac ? '雅格' : '孔明', sum = l => l.reduce((a, x) => a + (x.d || 0), 0), wh = l => { const m = {}; l.forEach(x => { const k = x.w || '自己'; m[k] = (m[k] || 0) + 1; }); return Object.entries(m).map(([k, n]) => k === '自己' ? `自己坐 ${n} 次` : `带 ${k} 坐 ${n} 次`).join('，'); }, K = [['coaster', 'Universal Studio 过山车'], ['cable', 'Mount Faber 到 Sentosa 的缆车'], ['flyer', 'Singapore Flyer 摩天轮'], ['boat', 'East Coast Park 速艇'], ['show', '圣淘沙晚间烟火表演']], of = (l, k) => l.filter(x => (x.k || 'coaster') === k); box.append(mk('b', '', '🎢 过山车、缆车、摩天轮、速艇和烟火表演'));
-    if (!W.rides.length) { box.append(mk('p', 'er-t', `还没有坐过。${me}用游戏里的钱买票：过山车一个人 $4、两个人 $7；缆车和摩天轮一个人 $3、两个人每人 $2；速艇和烟火表演一个人 $3、两个人 $5。每次大约两分钟。${jac ? 'Chloe 或 Sapphire' : 'Natalie'} 会请他带她去。`)); return box; }
+    const box = mk('div', 'tr-cash'), me = jac ? '雅格' : '孔明', sum = l => l.reduce((a, x) => a + (x.d || 0), 0), wh = l => { const m = {}; l.forEach(x => { const k = x.w || '自己'; m[k] = (m[k] || 0) + 1; }); return Object.entries(m).map(([k, n]) => k === '自己' ? `自己坐 ${n} 次` : `带 ${k} 坐 ${n} 次`).join('，'); }, K = [['coaster', 'Universal Studio 过山车'], ['cable', 'Mount Faber 到 Sentosa 的缆车'], ['flyer', 'Singapore Flyer 摩天轮'], ['boat', 'East Coast Park 速艇'], ['show', '圣淘沙晚间烟火表演'], ['carousel', '旋转木马'], ['splash', '激流勇进'], ['bumper', '碰碰车'], ['dig', '恐龙挖宝'], ['cruise', '新加坡河游船'], ['safari', '夜间动物园'], ['trishaw', '老街三轮车'], ['photo', '大头照']], of = (l, k) => l.filter(x => (x.k || 'coaster') === k); box.append(mk('b', '', '🎢 游乐项目：过山车、缆车、摩天轮、速艇、烟火、碰碰车、游船等'));
+    if (!W.rides.length) { box.append(mk('p', 'er-t', `还没有坐过。${me}用游戏里的钱买票：过山车一个人 $4、两个人 $7；缆车和摩天轮一个人 $3、两个人每人 $2；速艇、烟火表演、旋转木马、激流勇进、碰碰车、恐龙挖宝、游船、夜间动物园和三轮车一个人 $3、两个人 $5。每次大约两分钟。${jac ? 'Chloe 或 Sapphire' : 'Natalie'} 会请他带她去。`)); return box; }
     K.forEach(([k, n]) => { const T = of(D.rides, k), all = of(W.rides, k), o = all.filter(x => !x.end).length; if (all.length) box.append(mk('p', '', `${n}：${w}${T.length ? `${k === 'show' ? '看' : '坐'}了 ${T.length} 次（${k === 'show' ? wh(T).replace(/坐/g, '看') : wh(T)}），花 $${sum(T)}` : k === 'show' ? '没有看' : '没有坐'}。最近 7 天 ${all.length} 次（${k === 'show' ? wh(all).replace(/坐/g, '看') : wh(all)}），花 $${sum(all)}${o ? `，其中 ${o} 次中途离开` : ''}。`)); }); return box;
   }
   /** Ms Tan's lessons: five words, one grammar point, eight questions, 10 dollars for the whole lesson. */
@@ -1489,7 +1489,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261227.205438';
+  const PAGE_VER = '20261227.210648';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

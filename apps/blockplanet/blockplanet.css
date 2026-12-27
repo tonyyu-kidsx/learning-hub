@@ -388,3 +388,9 @@ body #cheer{border:4px solid var(--nail);box-shadow:inset 0 0 0 3px #8a6848;padd
 @media(max-width:600px){.gatehow{grid-template-columns:1fr;justify-items:center}.gateart{width:120px}}
 /* Natalie pleads for a story: her words bounce a little when they change */
 #panel.beg .say{animation:beg .5s ease-out}@keyframes beg{0%{transform:translateY(0)}35%{transform:translateY(-7px)}70%{transform:translateY(2px)}}
+
+/* the fair (fair.js) */
+#coaster.fair{display:grid;place-items:center}#coaster.fair canvas{width:min(100vw,177.78vh);aspect-ratio:16/9;image-rendering:pixelated;display:block;touch-action:none;cursor:crosshair}#coaster.fair .us-say{bottom:20px;top:auto}
+.fposter{line-height:0}.fposter canvas{display:block;width:100%;height:clamp(120px,30vh,260px);object-fit:cover;image-rendering:pixelated}.fmenu{grid-template-columns:repeat(4,1fr)!important}.fmenu canvas{width:100%;image-rendering:pixelated}.fcut{display:flex;justify-content:center;margin:0 0 12px}.fcut canvas{image-rendering:pixelated;border:3px solid var(--nail);max-width:100%;height:auto;width:auto;min-height:190px}.fphoto img{image-rendering:pixelated}
+@media(max-width:860px){.fmenu{grid-template-columns:1fr 1fr!important}.fcut canvas{min-height:0;width:100%}}
+@media(min-width:861px){#panel .cgrid:has(>div:nth-child(4)){grid-template-columns:repeat(4,1fr)}#panel:has(.cgrid>div:nth-child(4)){width:min(1180px,96vw);max-width:none}}
