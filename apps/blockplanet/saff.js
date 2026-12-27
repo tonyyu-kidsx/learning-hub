@@ -31,19 +31,21 @@
   const fetchDay = async () => { asked = true; try { const r = await Promise.race([KX.quizProgress('blockplanet', 'saff'), new Promise((_, n) => setTimeout(n, 9000))]), o = r && (r.data || r); if (o && o.day === today() && (st.day !== o.day || (o.sec || 0) > (st.sec || 0) || o.done)) { st = o; KX.ls.set(KEY, st); } } catch (e) { /* this computer's own note */ } ready = true; };
   const ent = G => G.ents.find(e => e.kind === 'saff' && !e.gone && !e.treat), bring = G => { const p = G.p, a = p.yaw + .5; let [x, y, z] = A.open(Math.floor(p.x - Math.sin(a) * 3), Math.floor(p.z - Math.cos(a) * 3)); if (Math.abs(y - p.y) > 5) { [x, y, z] = [p.x - .5 - Math.sin(p.yaw) * 1.2, p.y, p.z - .5 - Math.cos(p.yaw) * 1.2]; if (J.SOLID[G.W.get(Math.floor(x + .5), Math.floor(y + .1), Math.floor(z + .5))]) [x, z] = [p.x - .5, p.z - .5]; } G.ents.push(J.newMob('saff', x + .5, y + .05, z + .5, { tame: true, follow: true, guest: true })); };
   const say = t => A.say(t, 'saff'), out = secs => { open = false; A.hush(); A.resume(); gap = secs; called = 0; }, step = (n, secs) => { st.step = n; save(true); out(secs); };
-  Z.active = () => st.day === today() && !st.done && st.step >= 0;
+  Z.active = () => st.day === today() && !st.done && !st.rest && st.step >= 0;
+  /** He did not come for the Milo: she stops asking. After they have played together she asks once more (hang.js). */
+  Z.rest = () => { if (Z.active() && !open) { st.rest = true; save(true); const G = A.G(), e = G && ent(G); if (e) e.gone = true; } }; Z.wake = () => { if (st.day === today() && st.rest && !st.done && (st.wakes = (st.wakes || 0) + 1) <= 2) { st.rest = false; called = 0; gap = 45; save(true); } };
   setInterval(() => { const G = A.G && A.G(); if (!G || !Z.active() || document.hidden || !ent(G)) return; if (open && !document.querySelector('#veil').hidden || G.state === 'play') { st.sec = (st.sec || 0) + 1; if (st.sec % 15 === 0) save(); } }, 1000);
   const hud = G => { if (!hudEl) { hudEl = mk('div', 'saffhud'); document.querySelector('#game').append(hudEl); } const on = Z.active() && st.step > 0 && G.state === 'play'; hudEl.hidden = !on; if (on) { const t = `With Sapph ${mmss(Math.min(MIN, st.sec || 0))} / ${mmss(MIN)}`; if (hudEl.textContent !== t) hudEl.textContent = t; } };
   const LINE = [() => pick(HEY), null, () => PR0, () => TALK.feelings[3], () => TALK.parents[3], () => TALK.joshua[3], () => TALK.dream[3], () => READ0];
   /** Called every moment of play. True while Sapph is with him, so that nobody else calls him at the same time. */
   Z.tick = (G, dt) => {
-    if (!asked) fetchDay(); if (!ready) return false; hud(G); const e = ent(G); if (st.day === today() && st.done) { if (e) e.gone = true; return false; }
-    if (!Z.active()) { if (e) e.gone = true; const m = clock(); if (G.age < 240 || A.left() < 480 || m < 420 || m > 1280 || G.ride || G.train || G.foe || G.toy || G.sky || G.lap || J.Cards.on() || J.Mates.riding()) return false; st = { day: today(), step: 0, sec: 0 }; save(); bring(G); gap = 2; return true; }
+    if (!asked) fetchDay(); if (!ready) return false; hud(G); const e = ent(G); if (st.day === today() && (st.done || st.rest)) { if (e) e.gone = true; return false; }
+    if (!Z.active()) { if (e) e.gone = true; const m = clock(); if (J.Hang.away() || J.Hang.busy() || J.Road.on() || G.age < (J.Hang.met('saff') ? 240 : 900) || A.left() < 480 || m < 420 || m > 1280 || G.ride || G.train || G.foe || G.toy || G.sky || G.lap || J.Cards.on() || J.Mates.riding()) return false; st = { day: today(), step: 0, sec: 0 }; save(); bring(G); gap = 2; return true; }
     if (!e) { if (!G.train && !G.sky && !G.foe) bring(G); return true; } e.follow = true; gap -= dt; if (gap > 0 || G.bag || G.train || G.foe || J.Cards.on()) return true;
     if (st.step === 8) { if ((st.sec || 0) >= MIN) { Z.meet(); return true; } const t = WALK[nth++ % WALK.length]; J.Mates.bubble('saff', t, 6); if (A.read()) say(t); gap = 70; return true; }
-    const t = called ? pick(WAIT) : LINE[st.step] ? LINE[st.step]() : WAIT[0]; J.Mates.bubble('saff', t, 14, () => Z.meet()); if (A.read()) say(t); called++; gap = called > 2 ? 60 : 26; return true;
+    if (called >= 3) { Z.rest(); return false; } const t = called ? pick(WAIT) : LINE[st.step] ? LINE[st.step]() : WAIT[0]; J.Mates.bubble('saff', t, 14, () => Z.meet()); if (A.read()) say(t); called++; gap = 40 + 50 * called; return true;
   };
-  const shell = (html, acts, back) => { open = true; const p = A.panel(html, acts, back); p.classList.add('wide', 'mates', 'saff'); return p; }, later = () => out(40);
+  const shell = (html, acts, back) => { open = true; const p = A.panel(html, acts, back); p.classList.add('wide', 'mates', 'saff'); return p; }, later = () => { st.later = (st.later || 0) + 1; out(300); if (st.later % 2 === 0) Z.rest(); };
   /* ---------- the parts of the meeting ---------- */
   const PARTS = [
     () => { const t = pick(HEY), p = shell('<h2>Sapphire</h2><p class="who">Your friend</p><p class="say"></p>', [['Yes, let us have a Milo!', 'gold', () => { const G = A.G(), at = G.W.town && G.W.town.places.find(q => q.name === 'ABC Hawker Centre'); if (at) { J.fun.go(at); const e = ent(G); if (e) e.gone = true; bring(G); } st.step = 1; save(true); PARTS[1](); }], ['In five minutes', '', () => out(300)]], later); p.querySelector('.say').textContent = t; say(t); },

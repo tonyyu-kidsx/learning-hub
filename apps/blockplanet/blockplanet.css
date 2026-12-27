@@ -401,3 +401,5 @@ body #cheer{border:4px solid var(--nail);box-shadow:inset 0 0 0 3px #8a6848;padd
 .sbook{max-height:min(52vh,460px);overflow:auto;display:grid;gap:5px;margin:8px 0}.sbook h3{margin:10px 0 2px;font-weight:400;font-size:19px;color:#ffe08a}.sbook details{background:#f8f0dd;color:#2a1c12;text-shadow:none;padding:8px 12px;font:500 16px/1.4 "Avenir Next",ui-rounded,system-ui,sans-serif}.sbook details.off{background:rgba(248,240,221,.16);color:#e9dfca}.sbook summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-weight:700}.sbook details.off summary{cursor:default;font-weight:500}.sbook summary i{font-style:normal;font-weight:500;color:#2c6b3f}.sbook p{margin:6px 0 0}
 #coaster.race .us-sp{display:none}
 #coaster.race .us-say{left:14px;right:auto;bottom:auto;top:27%}
+
+#game .hanghud{z-index:5;left:50%;right:auto;top:66px;transform:translateX(-50%);padding:9px 18px;font-size:21px;white-space:nowrap}@media(max-width:860px){#game .hanghud{top:104px;font-size:15px;padding:7px 11px}}#game.clean .hanghud{display:none}
