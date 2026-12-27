@@ -9,7 +9,7 @@
   /* name, and what is still missing for the next level (n = how much) */
   const strong = w => n => `${many(Math.ceil(n), 'strong ' + w)}: 80% right on the first try`;
   const SK = {
-    bible: ['Daily Bible', strong('quiz')], jlibrary: ['Jacob Library', n => many(Math.ceil(n), 'chapter')], babastory: ['爸爸讲故事', strong('quiz')], horrible: ['Horrible Science', strong('quiz')],
+    doudizhu: ['斗地主', n => many(Math.ceil(n), 'end game') + ' (残局) solved on the first try'], bible: ['Daily Bible', strong('quiz')], jlibrary: ['Jacob Library', n => many(Math.ceil(n), 'chapter')], babastory: ['爸爸讲故事', strong('quiz')], horrible: ['Horrible Science', strong('quiz')],
     pinyin: ['Pinyin', n => many(Math.ceil(n), 'round') + ' with 85% right'], cnreading: ['每日一读', strong('step')], reading: ['Daily Reading', strong('step')], joshcomp: ['Comprehension', strong('passage')], engstar: ['English Star', strong('lesson')], kmgeo: ['World Explorer', strong('quiz')],
     mathmine: ['Speed Math', n => many(Math.ceil(n), 'new stage') + ', like Iron to Gold'], kmexam: ['Exam Papers', n => many(Math.ceil(n), 'paper') + ' with 85 marks'], jbible: ['Bible Studies', strong('quiz')], dropkid: ['Blocks', n => `beat your best score by ${Math.ceil(n)}`],
     jcomp: ['Comprehension', n => many(Math.ceil(n), 'passage') + ', read properly and passed on the first try'], jwrite: ['English Writing', n => `${many(Math.ceil(n), 'mark')} on your first drafts`], jg2: ['SSP Studies', n => many(Math.ceil(n), 'step') + ' passed on the first try'],

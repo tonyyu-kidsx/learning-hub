@@ -4,7 +4,7 @@
   'use strict';
   const ses = window.KX && KX.session(), path = location.pathname, app = (path.match(/\/apps\/([a-z0-9]+)\//) || [])[1] || '';
   if (!ses || !KX.bro || !['jacobgao', 'joshuagao'].includes(ses.kid.username) || app && app !== 'blockplanet' || /\/(parent|share)\//.test(path)) return;
-  const NAME = ses.kid.username === 'jacobgao' ? 'Joshua' : 'Jacob', GAME = { blockplanet: 'Minecraft', minecraft: 'Minecraft', beatleap: 'Beat Leap', blockdrop: 'Blocks', gridteen: 'Blocks', dropkid: 'Blocks', chess: 'J&J Chess', mathmine: 'Speed Math' };
+  const NAME = ses.kid.username === 'jacobgao' ? 'Joshua' : 'Jacob', GAME = { blockplanet: 'Minecraft', minecraft: 'Minecraft', beatleap: 'Beat Leap', blockdrop: 'Blocks', gridteen: 'Blocks', dropkid: 'Blocks', chess: 'J&J Chess', mathmine: 'Speed Math', doudizhu: '斗地主' };
   const ROOT = new URL('../', document.querySelector('script[src*="common/bro.js"]').src).href, mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
   const B = window.KXBro = { name: NAME, state: null, where: null, join: null, on: null, fast: false }; let el = null, key = '', busy = false;
   const css = mk('style'); css.textContent = `.kxn-bro{all:initial;display:flex;align-items:center;justify-content:center;gap:6px 12px;flex-wrap:wrap;box-sizing:border-box;padding:6px 14px;background:#f4f7f8;color:#4b5d66;border-bottom:1px solid #dde5e8;position:relative;z-index:38;font:600 14px/1.35 -apple-system,BlinkMacSystemFont,"Avenir Next","PingFang SC","Segoe UI",sans-serif}

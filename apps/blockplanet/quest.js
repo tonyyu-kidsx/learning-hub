@@ -36,6 +36,6 @@
   };
   L.shown = () => { S.n++; save(); };
   /** right at the first try → later and later; wrong → tomorrow again */
-  L.done = (r, ok) => { const z = S.m[r.q] || (S.m[r.q] = { n: 0 }); if (ok) { z.n++; if (!z.bad && r.f !== 'mist' || z.n >= 3) z.done = 1; } else { z.bad = 1; z.n = 0; delete z.done; } z.d = day(ok ? STEP[Math.min(3, z.n)] : 1); save(); };
+  L.done = (r, ok) => { KX.skillLog('blockplanet', ok ? 100 : 0, 5); const z = S.m[r.q] || (S.m[r.q] = { n: 0 }); if (ok) { z.n++; if (!z.bad && r.f !== 'mist' || z.n >= 3) z.done = 1; } else { z.bad = 1; z.n = 0; delete z.done; } z.d = day(ok ? STEP[Math.min(3, z.n)] : 1); save(); };
   L.fits = fits; L.cut = cut; L.fact = fact; L.state = () => ({ S, pool, bank, D });
 })(window.JM);

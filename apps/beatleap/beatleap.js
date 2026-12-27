@@ -99,7 +99,7 @@
   }
   const pct = () => Math.min(100, Math.max(0, Math.floor(run.s.x / run.L.len * 100)));
   function died() {
-    run.state = 'dead'; run.wait = .72; hit = 1; if (glow) { glow.wave(view.px || .33, view.py || .4, 1.5, 1.5); glow.wave(view.px || .33, view.py || .4, .7, .8); } stopSong(); sfx('dead'); view.boom(run.s.x, run.s.y + .5, P.kit); const L = run.L, p = Math.min(99, pct()), kind = run.practice ? 'prac' : 'best';
+    run.state = 'dead'; run.wait = .72; hit = 1; if (glow) { glow.wave(view.px || .33, view.py || .4, 1.5, 1.5); glow.wave(view.px || .33, view.py || .4, .7, .8); } stopSong(); sfx('dead'); view.boom(run.s.x, run.s.y + .5, P.kit); const L = run.L, p = Math.min(99, pct()), kind = run.practice ? 'prac' : 'best'; if (!run.practice && !ROBOT) KX.skillLog(APP, p, 10);
     if (run.practice && run.cps.length) { const c = run.cps[run.cps.length - 1]; if (run.s.x - c.x < 5 && ++c.bad >= 4) run.cps.pop(); }
     if (p > (P[kind][L.id] || 0)) { P[kind][L.id] = p; if (!run.practice) { toast(`New best! ${p}%`); run.wait = 1.3; } } save();
   }
@@ -107,6 +107,7 @@
     const L = run.L, first = !run.practice && !cleared(L.id); run.state = 'won'; run.winT = 0; sfx('won'); view.flash(.4);
     if (run.practice) P.prac[L.id] = 100; else { P.best[L.id] = 100; P.stars[L.id] = (P.stars[L.id] || 0) | run.s.coins; }
     if (!ROBOT) save(true); pay();
+    if (!ROBOT && !run.practice) KX.skillLog(APP, 100, 10);
     if (first && !ROBOT) KX.submit(APP, { once: `clear:${L.id}`, points: 0, correct: bits(run.s.coins), total: 3, detail: { game: 'Beat Leap', summary: `Cleared level ${num(L)}: ${L.name} · ${P.att[L.id]} ${P.att[L.id] === 1 ? 'try' : 'tries'}` } });
   }
   /** A fair place to start again: at least 3.4 blocks (a third of a second or more) before anything must be pressed. */
