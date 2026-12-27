@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261227.091827",
-    "released": "2026-12-27T09:18:27+08:00",
-    "notes": "Cinema: films the right way up, turn buttons, film names, bring a friend, and the teachers' own voices"
+    "version": "20261227.092040",
+    "released": "2026-12-27T09:20:40+08:00",
+    "notes": "Cinema: the friend's words are below the screen"
   }
 }
