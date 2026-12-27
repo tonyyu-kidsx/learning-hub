@@ -21,6 +21,8 @@
     BOOK = [['3f11a4bcd4f0', 'And do not forget your book. Read today\'s chapter, or you lose five points tonight. Go and read it soon, it is a good one!'], ['b594da112176', 'After that, open your book. One chapter today keeps your five points safe. Go for it, Jacob!']],
     LEFT = ['124d03580c98', 'Great work, Jacob! Coach Jill is proud of you. Only one thing is left: today\'s chapter. If you do not read it today, you lose five points. Go and read it now!'],
     ALL = ['5683e313d20f', 'Jacob, this is Coach Jill. Your training is done and your chapter is read. That is how a champion works. Well done!'];
+  /* each time a task is finished, or today's progress has gone up by 7% or more: praise, on to the next task, and in turn the rule of Star Day and of the streak */
+  const CHEER = [["dd58232803a1", "Yes, Jacob! One more task is done. Coach Jill saw that, and I am proud of you."], ["f2d22fdc4c05", "That is how it is done, Jacob! You finished it. Keep that energy going."], ["9a6f719306c9", "Great work, Jacob! Your day grows stronger with every task."]], MORE = [["d38f1d039df3", "Look at your progress, Jacob! It just jumped up. Keep going!"], ["6aca50dbfd75", "You are moving forward, Jacob. Step by step, you are winning this day."]], ON = [["dbdafacc76e6", "Now let us finish all the tasks of today. One after another. You can do it!"], ["77b095177625", "Do not stop here. Drink some water, and start the next task. Finish strong today!"]], STAR = ["903674d2fa87", "Remember Star Day: get four points or more in at least eighty percent of your apps, and you get twenty bonus points."], STARGOT = ["03d0a3f1a569", "And look, you have reached Star Day! Twenty bonus points are coming to you tonight. Fantastic!"], STREAK = ["98f6473a567e", "Remember your streak: forty points or more today keeps it going. Three days in a row give you ten bonus points, and seven days give you thirty."], STREAKGOT = ["559900234167", "You have your forty points today, so your streak is safe. Come back tomorrow, and make it longer!"], DONE = ["bad4eea4de55", "Jacob, every task of today is done! One hundred percent. You gave your best, and I am so proud of you. Enjoy the rest of your day, champion!"];
   const src = f => new Promise((ok, no) => { const e = mk('script'); e.src = ROOT + f; e.onload = ok; e.onerror = no; document.head.append(e); });
   const K = KX.key('jill-home'), mem = () => { const d = KX.ls.get(K, null); return d && d.d === KX.dayKey() ? d : { d: KX.dayKey(), n: 0, at: 0, st: '' }; };
   let week = null, busy = false, au = null, tk = 0, wait = null;
@@ -37,6 +39,11 @@
     return { url: `apps/jlibrary/index.html?book=${b.id}&ch=${c.n}`, title: b.title, tone: b.tone, text: `Chapter ${c.n}${c.title ? `: ${c.title}` : ''} · ${Math.max(1, Math.round(c.secs / 60))} min` };
   }
 
+  /** Today's progress; null when nothing new happened since the last cheer. */
+  function news() {
+    const st = KX.cachedStatus(); if (!st || !st.apps) return null; const p = KX.progressOf(st.apps), d = mem(), was = d.done || [], open = st.apps.filter(a => !a.done && !(a.optional != null ? a.optional : KX.isOptional(a.app))), done = open.filter(KX.isComplete).map(a => a.app), fresh = done.filter(x => !was.includes(x)), up = p.pct - (d.pct || 0);
+    return fresh.length || up >= 7 ? { st, p, done, fresh, up, next: open.filter(a => !KX.isComplete(a)).map(a => a.app) } : null;
+  }
   function hush() { tk++; if (au) au.pause(); if (wait) { removeEventListener('pointerdown', wait, true); wait = null; } document.querySelectorAll('#kx-jill .jill').forEach(a => a.classList.remove('talk')); }
   function talk(lines) {
     hush(); const my = tk, face = on => document.querySelectorAll('#kx-jill .jill').forEach(a => a.classList.toggle('talk', on));
@@ -44,39 +51,52 @@
       const p = au.play(); if (p) p.catch(() => { if (my !== tk) return; face(false); wait = e => { if (e.target.closest && e.target.closest('#kx-jill')) return; removeEventListener('pointerdown', wait, true); wait = null; go(i); }; addEventListener('pointerdown', wait, true); }); };   // a browser that allows no sound before the first click
     go(0);
   }
-  const CSS = `#kx-jill{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9991;width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;box-sizing:border-box;background:#fff;color:#2a2230;border-radius:20px;padding:16px 18px;box-shadow:0 20px 60px rgba(24,14,36,.42);display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 20px;align-items:start;font:500 16.5px/1.5 Inter,system-ui,sans-serif;animation:kxji .4s cubic-bezier(.2,1.2,.4,1)}
+  const CSS = `#kx-jill{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9991;zoom:.85;width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;box-sizing:border-box;background:#fff;color:#2a2230;border-radius:20px;padding:16px 18px;box-shadow:0 20px 60px rgba(24,14,36,.42);display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 20px;align-items:start;font:500 16.5px/1.5 Inter,system-ui,sans-serif;animation:kxji .4s cubic-bezier(.2,1.2,.4,1)}
 #kx-jill .av{width:150px;border-radius:16px}#kx-jill h2{margin:0;font:800 20px/1.3 Inter,system-ui,sans-serif;color:#2a2230}#kx-jill p{margin:4px 0 0;color:#2a2230}
 #kx-jill .x{position:absolute;right:10px;top:10px;display:flex;gap:6px}#kx-jill .x button{width:40px;height:40px;border:0;border-radius:50%;background:#f3edf4;color:#2a2230;cursor:pointer;display:grid;place-items:center}#kx-jill .x svg{width:20px;height:20px}
 #kx-jill .r{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#kx-jill .r a{min-height:50px;box-sizing:border-box;padding:8px 12px;border-radius:13px;background:#5a2a45;color:#fff;text-decoration:none;font:800 16.5px/1.25 Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
 #kx-jill .b{grid-column:1/3;display:flex;align-items:center;gap:14px;margin-top:8px;padding:10px 12px;border-radius:14px;background:#fff3d1;color:#3b2a06;text-decoration:none}#kx-jill .b i{flex:none;width:44px;height:58px;border-radius:5px 9px 9px 5px;box-shadow:inset 5px 0 0 rgba(0,0,0,.2)}#kx-jill .b span{flex:1;min-width:0}#kx-jill .b b{display:block;font:800 16.5px/1.3 Inter,system-ui,sans-serif}#kx-jill .b em{font-style:normal;font-weight:700;color:#a02c14}#kx-jill .b u{flex:none;text-decoration:none;background:#3b2a06;color:#fff;border-radius:11px;padding:10px 16px;font-weight:800}
+#kx-jill .g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}#kx-jill .g div{background:#f6eff5;border-radius:12px;padding:9px 12px}#kx-jill .g b{display:block;font:800 15.5px/1.3 Inter,system-ui,sans-serif}#kx-jill .g u{display:block;height:8px;margin-top:6px;border-radius:4px;background:#dccbd8;overflow:hidden}#kx-jill .g i{display:block;height:100%;background:#1c7a58}
 #kx-jill a:focus-visible,#kx-jill button:focus-visible{outline:3px solid #1f63c4;outline-offset:2px}@keyframes kxji{from{opacity:0;transform:translate(-50%,40px)}}
-@media(max-width:560px){#kx-jill{grid-template-columns:76px minmax(0,1fr);gap:6px 12px;padding:14px;font-size:15.5px}#kx-jill .av{width:76px}#kx-jill h2{padding-right:92px;font-size:18px}#kx-jill .t{grid-column:2}#kx-jill .r{grid-template-columns:1fr}#kx-jill .b{flex-wrap:wrap}#kx-jill .b u{flex:1 0 100%;text-align:center;box-sizing:border-box}}@media(prefers-reduced-motion:reduce){#kx-jill{animation:none}}`;
+@media(max-width:560px){#kx-jill .g{grid-template-columns:1fr;gap:5px}#kx-jill .g div{display:grid;grid-template-columns:1fr auto;padding:6px 10px}#kx-jill .g u{grid-column:1/3;margin-top:3px}#kx-jill{grid-template-columns:76px minmax(0,1fr);gap:6px 12px;padding:14px;font-size:15.5px}#kx-jill .av{width:76px}#kx-jill h2{padding-right:92px;font-size:18px}#kx-jill .t{grid-column:2}#kx-jill .r{grid-template-columns:1fr}#kx-jill .b{flex-wrap:wrap}#kx-jill .b u{flex:1 0 100%;text-align:center;box-sizing:border-box}}@media(prefers-reduced-motion:reduce){#kx-jill{animation:none}}`;
   const I = { say: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11"/></svg>', no: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' };
-  function card(st, lines, b) {
+  function card(st, lines, b, c) {
     const old = document.getElementById('kx-jill'); if (old) old.remove(); const w = mk('section'); w.id = 'kx-jill'; w.setAttribute('role', 'status'); w.setAttribute('aria-label', 'Coach Jill');
     const t = mk('div', 't'), x = mk('div', 'x'), bt = (k, n, f) => { const e = mk('button'); e.type = 'button'; e.innerHTML = I[k]; e.title = n; e.setAttribute('aria-label', n); e.onclick = f; x.append(e); };
     bt('say', 'Hear Coach Jill again', () => talk(lines)); bt('no', 'Close', () => { hush(); w.remove(); });
     t.append(mk('h2', '', 'Coach Jill'), ...lines.map(l => mk('p', '', l[1])));
-    if (st[0] === 'T') { const r = mk('div', 'r'); [['jg2', 'Start SSP Studies'], ['focus', 'Start Focus Training']].filter(([id]) => id === turnNow()).forEach(([id, n]) => { const a = mk('a', '', n); a.href = ROOT + GO[id]; r.append(a); }); t.append(r); }
-    w.append(CAST.jill(st === '--' ? 'cheer' : 'wave', st === '--' ? 'grin' : 'smile'), t, x);
+    if (c) {   // a cheer: his progress, Star Day and streak in numbers, and the next tasks
+      const s = c.st, g = mk('div', 'g'), box = (n, a, z) => { const e = mk('div'), i = mk('i'); i.style.width = Math.min(100, 100 * a / Math.max(1, z)) + '%'; const u = mk('u'); u.append(i); e.append(mk('b', '', n), mk('span', '', a >= z ? '✓ reached' : `${a} of ${z}`), u); g.append(e); };
+      box('Tasks today', c.p.done, c.p.total); if (s.star_need) box('Star Day (+20)', s.star_have || 0, s.star_need); box('Streak points', Math.max(0, s.streak_pts || 0), s.streak_need || 40); t.append(g);
+      const r = mk('div', 'r'); [...new Set([...(st[0] === 'T' ? [turnNow()] : []), ...c.next])].map(id => (KX.APPS || []).find(a => a.id === id)).filter(a => a && a.path).slice(0, 2).forEach(a => { const e = mk('a', '', `Next: ${(a.names || {}).jacobgao || a.name}`); e.href = ROOT + a.path; r.append(e); }); if (r.childNodes.length) t.append(r);
+    } else if (st[0] === 'T') { const r = mk('div', 'r'); [['jg2', 'Start SSP Studies'], ['focus', 'Start Focus Training']].filter(([id]) => id === turnNow()).forEach(([id, n]) => { const a = mk('a', '', n); a.href = ROOT + GO[id]; r.append(a); }); t.append(r); }
+    w.append(CAST.jill(c || st === '--' ? 'cheer' : 'wave', c || st === '--' ? 'grin' : 'smile'), t, x);
     if (b && st[1] === 'B') { const a = mk('a', 'b'), i = mk('i'), s = mk('span'); a.href = ROOT + b.url; i.style.background = b.tone || '#1f4e79'; s.append(mk('b', '', `Today’s book: ${b.title}`), mk('span', '', b.text), mk('br'), mk('em', '', 'Not read by 23:59: −5 points')); a.append(i, s, mk('u', '', 'Read now')); w.append(a); }
     document.body.append(w);
   }
   function tile() { const c = document.querySelector('[data-app="jlibrary"] .tstatus'); if (c && week) c.textContent = read() ? '✓ TODAY’S CHAPTER READ' : 'READ 1 CHAPTER TODAY, OR −5'; }
+  async function ready() {
+    if (!window.CAST) { const c = mk('link'); c.rel = 'stylesheet'; c.href = ROOT + 'apps/chess/cast.css'; document.head.append(c); await src('apps/chess/cast.js'); }
+    if (!document.getElementById('kx-jillc')) { const s = mk('style'); s.id = 'kx-jillc'; s.textContent = CSS; document.head.append(s); }
+  }
   /** At most 4 times a day, 90 minutes apart; at once when the training is done and only the chapter is left, and once when everything is done. */
   async function look(force) {
     if (busy || document.hidden || !KX.session() || document.getElementById('kx-jill')) return; busy = true;
     try {
       if (LIB) try { week = await KX.libraryWeek() || week; } catch (e) { week = week || KX.ls.get('kx-libweek', null); if (week && !(week.today && (week.chapters || []).some(c => c.day === KX.dayKey()))) week.today = 0; } tile();
-      const d = mem(), st = (trained() ? '-' : 'T') + (read() ? '-' : 'B'), fresh = st !== d.st && st[0] === '-';
+      const d = mem(), st = (trained() ? '-' : 'T') + (read() ? '-' : 'B'), fresh = st !== d.st && st[0] === '-', c = news();
+      if (c && !force) {
+        const n = d.c || 0, s = c.st, star = s.star_need && s.star_have >= s.star_need, streak = (s.streak_pts || 0) >= (s.streak_need || 40), rule = n % 2 ? streak ? STREAKGOT : STREAK : star ? STARGOT : STAR;
+        const lines = c.p.total && c.p.done >= c.p.total ? [DONE, rule] : [c.fresh.length ? CHEER[n % 3] : MORE[n % 2], ON[n % 2], rule]; await ready();
+        KX.ls.set(K, { ...d, at: Date.now(), st, done: c.done, pct: c.p.pct, c: n + 1 }); card(st, lines, st === '-B' ? await book().catch(() => null) : null, c); if (!KX.quiet()) talk(lines); busy = false; return;
+      }
       if (!force && !(d.n < 4 && Date.now() - d.at > 54e5 && st !== '--') && !(fresh && (st === '-B' || d.n))) { busy = false; return; }
       const b = st[1] === 'B' ? await book().catch(() => null) : null, day = Math.floor(Date.now() / 864e5), tn = turnNow(), hi = +new Date(Date.now() + 288e5).getUTCHours() >= 18 ? LATE[tn] : HI[tn][(day + d.n) % 3];
       const lines = st === '--' ? [ALL] : st === '-B' ? [LEFT] : [hi, hi === LATE[tn] ? PRAYL : PRAY[(day + d.n) % PRAY.length], ...(st[1] === 'B' ? [BOOK[d.n % 2]] : [])];
-      if (!window.CAST) { const c = mk('link'); c.rel = 'stylesheet'; c.href = ROOT + 'apps/chess/cast.css'; document.head.append(c); await src('apps/chess/cast.js'); }
-      if (!document.getElementById('kx-jillc')) { const s = mk('style'); s.id = 'kx-jillc'; s.textContent = CSS; document.head.append(s); }
-      KX.ls.set(K, { d: d.d, n: d.n + 1, at: Date.now(), st }); card(st, lines, b); if (!KX.quiet()) talk(lines);
+      await ready();
+      KX.ls.set(K, { ...d, n: d.n + 1, at: Date.now(), st }); card(st, lines, b); if (!KX.quiet()) talk(lines);
     } catch (e) { /* no internet: the next look tries again */ } busy = false;
   }
   window.KXJill = { look, hush }; addEventListener('pagehide', hush); document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); else setTimeout(look, 1500); });
-  addEventListener('kx:changed', () => setTimeout(tile, 400)); setTimeout(look, 2500); setInterval(look, 60000);
+  addEventListener('kx:changed', () => { setTimeout(tile, 400); setTimeout(() => { const o = document.getElementById('kx-jill'); if (news() && o && !o.querySelector('.g')) { hush(); o.remove(); } look(); }, 1800); }); setTimeout(look, 2500); setInterval(look, 30000);
 })();

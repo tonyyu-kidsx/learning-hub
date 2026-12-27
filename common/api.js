@@ -523,7 +523,10 @@
     bro_answer(a) { ls.set('kx-demo-answer', a.p_answer); return true; },
     duo_base(a) { const w = ls.get('kx-duo-' + a.p_mode, null); w.meta.base = a.p_base; ls.set('kx-duo-' + a.p_mode, w); return true; },
     duo_new(a) { ls.set('kx-duo-' + a.p_mode, { meta: { seed: a.p_seed, room: 'demo-' + a.p_mode, name: a.p_name, by: demoDb().sessions[a.p_token], made: Date.now() }, regs: {}, heads: {}, at: {}, time: null }); ls.set('kx-duos', [a.p_mode, ...ls.get('kx-duos', [])]); return true; },
-    duo_list(a) { const u = demoDb().sessions[a.p_token]; return ls.get('kx-duos', []).map(k => { const w = ls.get('kx-duo-' + k, null); return { key: k, name: w.meta.name, by: w.meta.by, made: w.meta.made, time: w.time && w.time.t, t: (w.at || {})[u] || null }; }); },
+    world_counts() { return ls.get('demo-worlds', { max: 14, me: { own: 1, two: 1 }, mate: { own: 1, two: 1 } }); },
+    parent_worlds() { return { max: 14, jacobgao: { own: 1, two: 6 }, joshuagao: { own: 1, two: 6 }, asks: [{ name: 'Sky Town', by: 'jacobgao' }], gone: [] }; },
+    duo_remove(a) { const u = demoDb().sessions[a.p_token], k = 'kx-duo-' + a.p_mode, w = ls.get(k, null), m = w.meta; let r = 'kept'; if (a.p_act === 'keep') { if (m.del !== u) m.kept = u; delete m.del; } else if (m.del && m.del !== u) { m.gone = 1; r = 'gone'; } else { delete m.kept; m.del = u; r = 'asked'; } ls.set(k, w); return r; },
+    duo_list(a) { const u = demoDb().sessions[a.p_token]; return ls.get('kx-duos', []).filter(k => !(ls.get('kx-duo-' + k, { meta: {} }).meta.gone)).map(k => { const w = ls.get('kx-duo-' + k, null); return { key: k, name: w.meta.name, by: w.meta.by, del: w.meta.del, kept: w.meta.kept, made: w.meta.made, time: w.time && w.time.t, t: (w.at || {})[u] || null }; }); },
     duo_open(a) { const w = ls.get('kx-duo-' + a.p_mode, null) || { meta: { seed: a.p_seed, room: 'demo-' + a.p_mode }, regs: {}, heads: {}, time: null }; ls.set('kx-duo-' + a.p_mode, w); return { meta: w.meta, head: w.heads[demoDb().sessions[a.p_token]] || null, time: w.time, regs: w.regs }; },
     duo_save(a) { const w = ls.get('kx-duo-' + a.p_mode, null); if (!w) throw new Error('not open'); if (a.p_key === 'head') { const u = demoDb().sessions[a.p_token]; w.heads[u] = a.p_v; (w.at = w.at || {})[u] = Date.now(); } else if (a.p_key === 'time') w.time = a.p_v; else w.regs[a.p_key.slice(1)] = a.p_v; ls.set('kx-duo-' + a.p_mode, w); return true; },
     play_time_get(a) { const db = demoDb(), u = db.sessions[a.p_token], t = demo.game_time_get(a); return { secs: (db.glock || {})[u + '|blockplanet'] ? 0 : (db.play || {})[u] || 0, total: t.total, need: t.need }; },
@@ -903,6 +906,9 @@
     /** The world the two brothers share (blockplanet/duo.js). */
     duo: {
       list: async () => call('duo_list', { p_token: KX.session().token }),
+      /** 'ask' = please remove it (the second yes removes it), 'keep' = no. */
+      remove: async (key, act) => call('duo_remove', { p_token: KX.session().token, p_mode: key, p_act: act }),
+      counts: async () => call('world_counts', { p_token: KX.session().token }),
       make: async (key, seed, name) => call('duo_new', { p_token: KX.session().token, p_mode: key, p_seed: seed, p_name: name }),
       open: async (mode, seed) => call('duo_open', { p_token: KX.session().token, p_mode: mode, p_seed: seed }),
       base: async (mode, base) => call('duo_base', { p_token: KX.session().token, p_mode: mode, p_base: base }),
@@ -1174,6 +1180,7 @@
     parentReading: () => pcall('parent_reading', {}),
     /** Jacob's and Joshua's block worlds, day by day: { username: { play, runs, words, saff } }. */
     parentTrail: () => pcall('parent_trail', {}),
+    parentWorlds: () => pcall('parent_worlds', {}),
     /** How Jacob worked on his reading and SSP questions, one row for each day and computer (trace.js). */
     parentAnswers: () => pcall('parent_answers', {}),
     readingPack: async (app, lesson) => { const s = KX.session(); return s && LIVE ? call('reading_pack', { p_token: s.token, p_app: app, p_lesson: lesson }) : null; },

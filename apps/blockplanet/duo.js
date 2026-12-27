@@ -6,7 +6,7 @@
   const MATE = J.JAC ? 'Joshua' : 'Jacob', LOOK = J.PEOPLE[J.JAC ? 'joshua' : 'jacob'];
   const D = J.Duo = { mate: MATE, kind: J.JAC ? 'joshua' : 'jacob' };
   /** Every world for two has its own key: "adv-…" or "build-…". r = one line of the server's list. */
-  D.world = r => ({ id: 'duo-' + r.key, key: r.key, name: r.name || `World with ${MATE}`, mode: r.key.split('-')[0], duo: true, seed: 0, by: r.by, made: Number(r.made) || 0, t: Number(r.t) || 0, day: 1 + F((Number(r.time) || 0) / 1200) });
+  D.world = r => ({ id: 'duo-' + r.key, key: r.key, name: r.name || `World with ${MATE}`, mode: r.key.split('-')[0], duo: true, seed: 0, by: r.by, del: r.del || null, kept: r.kept || null, made: Number(r.made) || 0, t: Number(r.t) || 0, day: 1 + F((Number(r.time) || 0) / 1200) });
   D.list = async () => (await KX.duo.list()).map(D.world);
   D.make = async (mode, name) => { const key = mode + '-' + Date.now().toString(36), now = Date.now(); await KX.duo.make(key, Math.random() * 1e9 | 0, name); return D.world({ key, name, by: U(), made: now, t: now }); };
   /** Everything the server has of this world, in the shape game.js opens. */
