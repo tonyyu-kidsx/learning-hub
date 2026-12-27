@@ -11,6 +11,13 @@
     CUBELEFT = ["0ffa4adbd3de", "Your cups are done, super fast! Now solve the cube two times, and you get ten points. Do not forget to ask Daddy for them!"],
     BOTH = ["72f3f5045b86", "Cube and cups are both done! Well done, Joshua. Did you ask Daddy for your points? Go and ask him now!"];
   const COACH = [["bd2e30d4e75a", "And here is a challenge from me. Open Cube Coach, and try to beat your own best time!"], ["8f32b00d7b1b", "I have a cube plan for you today, only ten minutes. Get faster than yesterday, and you get points!"]], coachToday = () => { const x = ((KX.ls.get('kx-cube:joshuagao', null) || {}).days || {})[KX.dayKey()]; return !!(x && (x.solves || x.checks)); };
+  /* 60% of the day's tasks: the server adds 30 free minutes (kid_bonus); she tells him twice, and before that she reminds him of it */
+  const DAY60 = [[["19ef95a6d13c", "Joshua, I have great news! You have finished sixty percent of today's tasks. That gives you thirty free minutes of Minecraft, and they cost no points!"], ["06d0d2ba852b", "Go and have fun, Joshua. You earned it!"]], [["38c84172b5a3", "Joshua, your thirty free minutes of Minecraft are still waiting for you. Enjoy them, and then finish the rest of your tasks!"]]], TO60 = ["3d719daafe1e", "And here is something nice: finish sixty percent of your tasks today, and you get thirty free minutes of Minecraft!"];
+  const to60 = () => { const s = KX.cachedStatus(); return KX.dayKey() >= '2026-12-28' && s && s.apps && KX.progressOf(s.apps).pct < 60 ? [TO60] : []; }; let giftAt = 0;
+  async function gift() {
+    if (!window.KX_NATIVE && !/[?&]gift/.test(location.search) || KX.quiet() || Date.now() - giftAt < 24e4) return false; let l = []; try { l = await KX.bonus() || []; } catch (e) { return false; } const g = l.find(x => x.k === 'day60'); giftAt = Date.now(); if (!g) return false;
+    const lines = DAY60[Math.min(1, g.told)], ap = (KX.APPS || []).find(x => x.id === g.app); await ready(); card(lines, ap && [ROOT + ap.path, `Play: ${g.min} free minutes`]); talk(lines); KX.bonus(g.id).catch(() => 0); return true;
+  }
   const src = f => new Promise((ok, no) => { const e = mk('script'); e.src = ROOT + f; e.onload = ok; e.onerror = no; document.head.append(e); });
   const K = KX.key('xi-home'), mem = () => { const d = KX.ls.get(K, null); return d && d.d === KX.dayKey() ? d : { d: KX.dayKey(), n: 0, at: 0, cube: 0, cups: 0 }; };
   let got = {}, busy = false, au = null, tk = 0, wait = null;
@@ -36,13 +43,15 @@
   const I = { say: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11"/></svg>', no: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' };
   const PIC = { cube: '<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="2" width="40" height="40" rx="7" fill="#1b2a33"/><g><rect x="5.500" y="5.500" width="9.500" height="9.500" rx="2" fill="#f4c20d"/><rect x="17.200" y="5.500" width="9.500" height="9.500" rx="2" fill="#2f7de1"/><rect x="29" y="5.500" width="9.500" height="9.500" rx="2" fill="#fff"/><rect x="5.500" y="17.200" width="9.500" height="9.500" rx="2" fill="#23a45b"/><rect x="17.200" y="17.200" width="9.500" height="9.500" rx="2" fill="#e5484d"/><rect x="29" y="17.200" width="9.500" height="9.500" rx="2" fill="#f4c20d"/><rect x="5.500" y="29" width="9.500" height="9.500" rx="2" fill="#f07f1a"/><rect x="17.200" y="29" width="9.500" height="9.500" rx="2" fill="#fff"/><rect x="29" y="29" width="9.500" height="9.500" rx="2" fill="#2f7de1"/></g></svg>',
     cups: '<svg viewBox="0 0 44 44" aria-hidden="true"><g fill="#e5484d"><path d="M17 3h10l3 12H14z"/><path d="M10 17h10l3 12H7z" fill="#2f7de1"/><path d="M24 17h10l3 12H21z" fill="#f4c20d"/><path d="M4 31h9l2.500 11H1z" fill="#23a45b"/><path d="M17.500 31h9l2.500 11H15z"/><path d="M31 31h9l2.500 11H29z" fill="#f07f1a"/></g></svg>' };
-  function card(lines) {
+  async function ready() { if (!window.CAST) { window.CH_XI = 1; const c = mk('link'); c.rel = 'stylesheet'; c.href = ROOT + 'apps/chess/cast.css'; document.head.append(c); await src('apps/chess/cast.js'); } if (!document.getElementById('kx-xic')) { const s = mk('style'); s.id = 'kx-xic'; s.textContent = CSS; document.head.append(s); } }
+  function card(lines, play) {
     const old = document.getElementById('kx-xi'); if (old) old.remove(); const w = mk('section'); w.id = 'kx-xi'; w.setAttribute('role', 'status'); w.setAttribute('aria-label', '西瓜老师');
     const t = mk('div', 't'), x = mk('div', 'x'), j = mk('div', 'j'), bt = (k, n, f) => { const e = mk('button'); e.type = 'button'; e.innerHTML = I[k]; e.title = n; e.setAttribute('aria-label', n); e.onclick = f; x.append(e); };
     bt('say', 'Hear 西瓜老师 again', () => talk(lines)); bt('no', 'Close', () => { hush(); w.remove(); });
     const row = (k, name, what) => { const r = mk('div'), s = mk('span'), d = mem(); r.innerHTML = PIC[k]; s.append(mk('b', '', name), what); r.append(s);
       if (got[k]) r.append(mk('span', 'got', `✓ Daddy gave you ${got[k]}`));
       else [1, 2].forEach(n => { const b = mk('button', d[k] >= n ? 'on' : '', d[k] >= n ? '✓' : n); b.type = 'button'; b.setAttribute('aria-label', `${name}, time ${n}`); b.setAttribute('aria-pressed', String(d[k] >= n)); b.onclick = () => { const m = mem(); m[k] = m[k] >= n ? n - 1 : n; KX.ls.set(K, m); const l = say(); card(l); if (m[k] === 2 && !KX.quiet()) talk(l); }; r.append(b); }); j.append(r); };
+    if (play) { const q = mk('div', 'r'), a = mk('a', '', play[1]); a.href = play[0]; q.append(a); t.append(mk('h2', '', '西瓜老师'), mk('p', '', lines.map(l => l[1]).join(' ')), q); w.append(CAST.jill('cheer', 'grin'), t, x); document.body.append(w); return; }
     row('cube', "Rubik's Cube, 2 times", '10 points from Daddy'); row('cups', 'Cup stacking, show Daddy 2 times', '10 points from Daddy');
     t.append(mk('h2', '', '西瓜老师'), mk('p', '', lines.map(l => l[1]).join(' ')), j); if ((ses.kid.apps || []).includes('cube')) { const q = mk('div', 'r'), a = mk('a', '', 'Open Cube Coach'); a.href = ROOT + 'apps/cube/index.html'; q.append(a, mk('p', '', 'Up to 15 points for getting better.')); t.append(q); } w.append(CAST.jill(done('cube') && done('cups') ? 'cheer' : 'wave', done('cube') && done('cups') ? 'grin' : 'smile'), t, x); document.body.append(w);
   }
@@ -52,12 +61,12 @@
   const say = () => [...( done('cube') && done('cups') ? [BOTH] : done('cube') ? [CUPSLEFT] : done('cups') ? [CUBELEFT] : [HI[mem().n % 2], CUBE, CUPS, ASK]), ...((ses.kid.apps || []).includes('cube') && !coachToday() ? [COACH[new Date().getDate() % 2]] : [])];
   /** At most 3 times a day, two hours apart, never on top of another card; quiet once Daddy has given both. */
   async function look(force) {
-    if (busy || document.hidden || !KX.session() || document.querySelector('#kx-xi,#kx-read')) return; const d = mem(); if (!force && (d.n >= 3 || Date.now() - d.at < 72e5)) return; busy = true;
+    if (busy || document.hidden || !KX.session() || document.querySelector('#kx-xi,#kx-read')) return; busy = true;
+    if (!force && await gift().catch(() => false)) { busy = false; return; } const d = mem(); if (!force && (d.n >= 3 || Date.now() - d.at < 72e5)) { busy = false; return; }
     try {
       await given(); if (force || !(got.cube && got.cups)) {
-        if (!window.CAST) { window.CH_XI = 1; const c = mk('link'); c.rel = 'stylesheet'; c.href = ROOT + 'apps/chess/cast.css'; document.head.append(c); await src('apps/chess/cast.js'); }
-        if (!document.getElementById('kx-xic')) { const s = mk('style'); s.id = 'kx-xic'; s.textContent = CSS; document.head.append(s); }
-        const v = level(), l = [...say(), ...v]; if (v.length) KX.ls.set(KX.key('xi-level'), KX.ls.get(KX.key('xi-level'), 0) + 1); KX.ls.set(K, { ...mem(), n: d.n + 1, at: Date.now() }); card(l); if (!KX.quiet()) talk(l);
+        await ready();
+        const v = level(), l = [...say(), ...to60(), ...v]; if (v.length) KX.ls.set(KX.key('xi-level'), KX.ls.get(KX.key('xi-level'), 0) + 1); KX.ls.set(K, { ...mem(), n: d.n + 1, at: Date.now() }); card(l); if (!KX.quiet()) talk(l);
       }
     } catch (e) { /* no internet: the next look tries again */ } busy = false;
   }

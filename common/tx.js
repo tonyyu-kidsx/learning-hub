@@ -101,7 +101,7 @@
       case 'deduct': if (r.category === 'family') return ['➖ 家长扣分', r.note || ''];
         return [`➖ 扣分：${catLabel('deduct', r.category)}`, [d.unit === 'trips' ? `单程 ${d.amount} 次` : '', r.note].filter(Boolean).join(' · ')];
       case 'redeem':
-        if (r.category === 'gametime' && d.free) return [`🎁 系统免费解锁：${mins(d.amount)}`, `不扣分 · ${appName(d.app)}`];
+        if (r.category === 'gametime' && d.free) return [`🎁 ${d.why === 'day60' ? '完成今天 60% 的任务，送' : '系统免费解锁：'}${mins(d.amount)}`, `不扣分 · ${appName(d.app)}`];
         if (r.category === 'gametime' && d.quiz) return [`🎮 答题换时间：${mins(d.amount)}`, `答对 5 个英文词：${(d.words || []).join('、')} · 不扣分 · ${appName(d.app)}`];
         if (r.category === 'gametime') return [`🎮 游戏时间：${mins(d.amount || Math.abs(r.points))}`, `1 分 = 1 分钟 · ${appName(d.app || 'beatleap')}`];
         if (r.category === 'screen') return [`📱 屏幕时间：${mins(d.amount || Math.abs(r.points) * 2)}`, [oneMin(r) ? '1 分钟 = 1 分' : '2 分钟 = 1 分', r.note].filter(Boolean).join(' · ')];
@@ -124,7 +124,7 @@
       case 'deduct': if (r.category === 'family') return ['➖ Points deducted by parent', r.note || ''];
         return [`➖ Deduction: ${catLabel('deduct', r.category)}`, [d.unit === 'trips' ? `${d.amount} one-way trip${d.amount === 1 ? '' : 's'}` : '', r.note].filter(Boolean).join(' · ')];
       case 'redeem':
-        if (r.category === 'gametime' && d.free) return [`🎁 系统免费解锁 (free unlock): ${mins(d.amount)}`, `no points used · ${appName(d.app)}`];
+        if (r.category === 'gametime' && d.free) return [`🎁 ${d.why === 'day60' ? '60% of the day done: free' : '系统免费解锁 (free unlock):'} ${mins(d.amount)}`, `no points used · ${appName(d.app)}`];
         if (r.category === 'gametime' && d.quiz) return [`🎮 Time for words: ${mins(d.amount)}`, `5 English words right: ${(d.words || []).join(', ')} · no points · ${appName(d.app)}`];
         if (r.category === 'gametime') return [`🎮 Game time: ${mins(d.amount || Math.abs(r.points))}`, `1 point = 1 minute · ${appName(d.app || 'beatleap')}`];
         if (r.category === 'screen') return [`📱 Screen time used: ${d.amount ? mins(d.amount) : `${Math.abs(r.points) * 2} min`}`,

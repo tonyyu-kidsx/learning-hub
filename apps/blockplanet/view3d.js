@@ -83,6 +83,7 @@
   const WF = 'precision highp float;varying vec3 P;varying float D;uniform vec3 E,F,H,S,L;uniform float m,K,N;void main(){vec2 x=P.xz;float a=sin(x.x*.21+m*1.1)+sin(x.y*.27-m*.9)+sin((x.x+x.y)*.13+m*.7),b=sin(x.x*.9-m*1.7+sin(x.y*.5))+sin(x.y*1.1+m*1.5+sin(x.x*.6));float fd=exp(-D*.006);vec3 n=normalize(vec3((a*.035+b*.05*fd),1.,(a*.03-b*.045*fd))),v=normalize(E-P);float r=pow(1.-max(0.,dot(n,v)),3.);vec3 deep=mix(vec3(.03,.36,.5),vec3(.02,.07,.17),N),c=mix(deep*(1.+.12*a*fd),mix(F,H,.35),clamp(.12+r*.8,0.,1.));float s=pow(max(0.,dot(reflect(-v,n),L)),90.);c+=S*s*(1.-.4*N)+step(1.72,b)*fd*.16*(1.-.6*N);float f=1.-exp(-D*K);gl_FragColor=vec4(mix(c,F,clamp(f,0.,1.)),1.);}';
   let cache = null;
   J.View3D = {
+    shaders: { VS, FS }, day,
     ready() { if (!cache) cache = { W: world(), O: things() }; return cache; }, wire,
     start(root, o) {
       const { W, O } = J.View3D.ready(), cv = document.createElement('canvas'), cable = o.kind === 'cable', MD = J.View3D.modes && J.View3D.modes[o.kind] ? J.View3D.modes[o.kind](o) : null, TIME = MD ? MD.time : cable ? 118 : 112; cv.className = 'co-cv'; root.prepend(cv); const gl = cv.getContext('webgl', { antialias: true, alpha: false }); if (!gl) { cv.remove(); return null; }

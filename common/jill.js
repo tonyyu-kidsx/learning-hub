@@ -26,6 +26,8 @@
   /* free play time from Dad: she tells him twice, in the Mac app */
   const GIFT = [[["17fe47ac7e1f", "Jacob, this is Coach Jill, and I have good news! You get thirty minutes of free Minecraft time. It is a bonus, because you studied so well today."], ["d83ee2f1a432", "Go and have fun, Jacob. You earned it!"]],
     [["8480fad3c6f7", "Jacob, do not forget your bonus! Thirty free minutes of Minecraft are waiting for you, and they cost no points."], ["b5f6574aa50c", "You worked really well today, so go and enjoy it!"]]];
+  /* 60% of the day's tasks: the server adds 30 free minutes (kid_bonus, k = 'day60'); before that she reminds him of it */
+  const DAY60 = [[["4aea7f00b07f", "Jacob, this is Coach Jill, and I have great news! You have finished sixty percent of today's tasks. That gives you thirty free minutes of Minecraft, and they cost no points."], ["d83ee2f1a432", "Go and have fun, Jacob. You earned it!"]], [["c92367960002", "Sixty percent of today is done, Jacob, and your thirty free minutes of Minecraft are still waiting for you. Enjoy them, and then finish the day strong!"]]], TO60 = ["0645af198011", "And remember: at sixty percent of today's tasks, you get thirty free minutes of Minecraft. Every task brings you closer!"];
   /* once a day, when his big training is done: an invitation to the cube (Cube Coach, optional) */
   const CUBE = [["bef4b56c9cf8", "Jacob, this is Coach Jill. Your big training is done, so here is something fun. Take a cube in your hand, and I will teach you, step by step. In ten minutes you will know a new trick."], ["9d3378c267ae", "Jacob, your cube is waiting for you. Yesterday's step is still in your fingers. Come, let us learn the next one together!"], ["d4e26c3abf1d", "Jacob, I have a small challenge for you. Show me one part on your real cube today. I will be watching, and I will be proud of you!"]];
   async function cube(force) {
@@ -95,7 +97,7 @@
   let giftAt = 0;
   async function gift() {
     if (!window.KX_NATIVE && !/[?&]gift/.test(location.search) || KX.quiet() || Date.now() - giftAt < 24e4) return false; let l = []; try { l = await KX.bonus() || []; } catch (e) { return false; } const g = l[0]; giftAt = Date.now(); if (!g) return false;
-    const lines = GIFT[Math.min(1, g.told)]; await ready(); card('--', lines, null); const w = document.getElementById('kx-jill'), a = mk('a', '', `Play: ${g.min} free minutes`), r = mk('div', 'r'), ap = (KX.APPS || []).find(x => x.id === g.app); if (ap) { a.href = ROOT + ap.path; r.append(a); w.querySelector('.t').append(r); } talk(lines); KX.bonus(g.id).catch(() => 0); return true;
+    const lines = (g.k === 'day60' ? DAY60 : GIFT)[Math.min(1, g.told)]; await ready(); card('--', lines, null); const w = document.getElementById('kx-jill'), a = mk('a', '', `Play: ${g.min} free minutes`), r = mk('div', 'r'), ap = (KX.APPS || []).find(x => x.id === g.app); if (ap) { a.href = ROOT + ap.path; r.append(a); w.querySelector('.t').append(r); } talk(lines); KX.bonus(g.id).catch(() => 0); return true;
   }
   /** At most 4 times a day, 90 minutes apart; at once when the training is done and only the chapter is left, and once when everything is done. */
   async function look(force) {
@@ -106,7 +108,7 @@
       const d = mem(), st = (trained() ? '-' : 'T') + (read() ? '-' : 'B'), fresh = st !== d.st && st[0] === '-', c = news();
       if (c && !force) {
         const n = d.c || 0, s = c.st, star = s.star_need && s.star_have >= s.star_need, streak = (s.streak_pts || 0) >= (s.streak_need || 40), rule = n % 2 ? streak ? STREAKGOT : STREAK : star ? STARGOT : STAR;
-        const lines = c.p.total && c.p.done >= c.p.total ? [DONE, rule] : [c.fresh.length ? CHEER[n % 3] : MORE[n % 2], ON[n % 2], rule]; await ready();
+        const lines = c.p.total && c.p.done >= c.p.total ? [DONE, rule] : [c.fresh.length ? CHEER[n % 3] : MORE[n % 2], ON[n % 2], c.p.pct < 60 && KX.dayKey() >= '2026-12-28' ? TO60 : rule]; await ready();
         KX.ls.set(K, { ...d, at: Date.now(), st, done: c.done, pct: c.p.pct, c: n + 1 }); card(st, lines, st === '-B' ? await book().catch(() => null) : null, c); if (!KX.quiet()) talk(lines); busy = false; return;
       }
       if (!force && !(d.n < 4 && Date.now() - d.at > 54e5 && st !== '--') && !(fresh && (st === '-B' || d.n))) { await cube(); busy = false; return; }

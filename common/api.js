@@ -134,6 +134,7 @@
       '📚 Jacob Library (Jacob): finish at least one chapter every day, from 27 December. No chapter finished by 23:59 → −5. The goal of the week is 3 or more chapters of the same book.',
       '📅 The plan. Joshua: one English app a day, Monday to Friday, in turn: Daily Reading, Comprehension, Daily English Star. The day is set for him; the others cost nothing that day. Chinese reading on Wednesday, Saturday and Sunday. Jacob: SSP (15 points) or Focus Training every day, his choice; the Journal every day, 40 words, +14 points. 28 December to 3 January: Joshua’s right-brain training with 3 games he picks.',
       '🎮 Unlocking a game needs at least 50 points for Jacob and Joshua (30 for others). When their total falls below 50, 25 new points must be earned before the next unlock (from 26 December).',
+      '⛏️ From 28 December: when 60% of today’s apps are done, 30 free minutes of Minecraft are added by themselves, once a day. No points are used.',
       '🎁 Mum and Dad can add reward points or take points away.',
       '🚗 Daddy\'s Drive 爸爸接送 (Jacob): each one-way trip costs 30 points.',
       '💵 Spend points: 10 points = $1 · 1 point = 1 minute of screen time (from 25 December).',
