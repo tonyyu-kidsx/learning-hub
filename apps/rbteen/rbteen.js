@@ -28,6 +28,7 @@
   const streak = () => { let n = 0; const d = new Date(); const fin = k => St.days[k] && St.days[k].finished; if (!fin(KX.dayKey(d))) d.setDate(d.getDate() - 1); while (fin(KX.dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
 
   function speak(t) { if (St.voice) KXVoice.speak(t, { lang: 'en-US', rate: 1 }); }
+  const coach = KXBrain.Coach({ who: 'jill', name: 'Coach Jill', on: () => St.voice, dark: true });
   let actx = null;
   function beep(f = 660, d = 0.1) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.08, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d); } catch (e) { /* ignore */ } }
   const good = () => beep(880, 0.09), bad = () => beep(220, 0.18);
@@ -55,6 +56,10 @@
     fold: { need: 'answer at least 6 papers and get half or more right', test: L => share(L, 6, 0.5) },
     closure: { need: 'answer at least 10 pictures and get 65% or more right', test: L => share(L, 10, 0.65) },
     change: { need: 'answer at least 10 boards and get 65% or more right', test: L => share(L, 10, 0.65) },
+    chain: { need: 'play back at least 4 films and get half or more right', test: L => share(L, 4, 0.5) },
+    palace: { need: 'finish at least 3 walks and get half or more right', test: L => share(L, 3, 0.5) },
+    reader: { need: 'read at least 5 texts and get half or more fully right', test: L => share(L, 5, 0.5) },
+    route: { need: 'follow at least 6 paths and get half or more right', test: L => share(L, 6, 0.5) },
     matrix: { need: 'answer at least 5 puzzles and get half or more right', test: L => share(L, 5, 0.5) },
   };
   /** One exercise alone earns nothing (27 Dec 2026): the points open when 3 different exercises are passed (9 points), then 3 more for each new one.
@@ -404,12 +409,19 @@
         return { stop() { offKeys(); api.score(L.summary()); } };
       },
     },
+    /* 12–15: common/brainplus.js */
+    ...[
+      ['chain', 'Linking Film', 6, 'Turn a row of unrelated pictures into one absurd film, then play it back in order.', 'The pictures come one at a time. Link each one to the next with something strange and moving, then tap them all in order.'],
+      ['palace', 'Memory Palace', 6, 'The method of memory champions: a house, ten rooms, one thing in each.', 'Walk through the house and leave one thing in each room. Then go back and say what is where.'],
+      ['reader', 'Word Groups', 5, 'Read groups of words at one glance, faster and faster, and still see the scene.', 'Short groups of words flash in the middle. Take each one in at a glance, see the scene, then answer the questions.'],
+      ['route', 'Mind Path', 5, 'The map goes dark. Follow the directions and know where you are.', 'Look at the start, then the map goes dark. Follow each direction in your mind and tap the square where it ends.'],
+    ].map(([id, name, minutes, desc, say]) => ({ id, name, minutes, desc, say, emoji: KXArt.icon(id), start(stage, api, L) { KXBrain.G[id](stage, { L, kid: false, after: api.after, good, bad }); return { stop() { api.score(L.summary()); } }; } })),
   ];
-  const ABILITY = { breathe: 'Calm', flash: 'Visual memory', schulte: 'Wide attention', nback: 'Working memory', rotate: 'Space', anzan: 'Mental images', corsi: 'Spatial memory', fold: 'Space', closure: 'Seeing the whole', change: 'Visual memory', matrix: 'Patterns' };
-  const PROFILE = [['Space', ['rotate', 'fold']], ['Visual memory', ['flash', 'corsi', 'change']], ['Attention', ['schulte', 'nback']], ['Patterns and wholes', ['matrix', 'closure']], ['Mental images', ['anzan']]];
+  const ABILITY = { breathe: 'Calm', flash: 'Visual memory', schulte: 'Wide attention', nback: 'Working memory', rotate: 'Space', anzan: 'Mental images', corsi: 'Spatial memory', fold: 'Space', closure: 'Seeing the whole', change: 'Visual memory', matrix: 'Patterns', chain: 'Memory by linking', palace: 'Memory with places', reader: 'Reading in pictures', route: 'Mental images' };
+  const PROFILE = [['Space', ['rotate', 'fold']], ['Visual memory', ['flash', 'corsi', 'change']], ['Attention', ['schulte', 'nback']], ['Patterns and wholes', ['matrix', 'closure']], ['Memory methods', ['chain', 'palace']], ['Mental images', ['anzan', 'route', 'reader']]];
   ALL.forEach(g => { g.emoji = KXArt.icon(g.id); });
   /** Today's seven: three every day, four that take turns. The same on every computer. */
-  function planFor(k) { const n = Math.floor(Date.parse(k) / 864e5), ids = ['breathe', 'schulte', ...(n % 2 ? ['flash', 'corsi'] : ['nback', 'anzan']), 'rotate', ...(Math.floor(n / 2) % 2 ? ['closure', 'fold'] : ['change', 'matrix'])]; return ids.map(id => ALL.find(g => g.id === id)); }
+  function planFor(k) { const n = Math.floor(Date.parse(k) / 864e5), ids = ['breathe', 'schulte', ...[['flash', 'corsi'], ['chain', 'palace'], ['nback', 'anzan']][n % 3], 'rotate', ...[['closure', 'fold'], ['reader', 'route'], ['change', 'matrix']][(n + Math.floor(n / 3)) % 3]]; return ids.map(id => ALL.find(g => g.id === id)); }
   const GAMES = planFor(day());
   const TOTAL_MIN = GAMES.reduce((s, g) => s + g.minutes, 0);
 
@@ -434,14 +446,14 @@
     intro() {
       const g = this.cur(); const lv = St.levels[g.id] || 1;
       $('#run').innerHTML = `<div class="intro"><div class="small">${this.one ? 'One exercise' : `Exercise ${this.i + 1} of ${GAMES.length}`} · ${ABILITY[g.id]}</div><div class="ie">${g.emoji}</div><h2>${g.name}</h2>
-        <div class="lvlpill">Your level: ${lv} / ${MAXL}</div><p>${g.say}</p><p class="small">${g.minutes} minutes · ${paid(g.id) ? `To pass: ${EFFORT[g.id].need}` : "Warm-up, no points"}</p>${speedLine(g.id) ? `<p class="spd">${speedLine(g.id)}</p>` : ""}${paid(g.id) ? `<p class="small gate">${passed()[g.id] ? 'You have already passed this one today. A different exercise counts for the points.' : gate()}</p>` : ""}
+        <div class="lvlpill">Your level: ${lv} / ${MAXL}</div><p>${g.desc}</p><div id="coachBox"></div><p class="small">${g.minutes} minutes · ${paid(g.id) ? `To pass: ${EFFORT[g.id].need}` : "Warm-up, no points"}</p>${speedLine(g.id) ? `<p class="spd">${speedLine(g.id)}</p>` : ""}${paid(g.id) ? `<p class="small gate">${passed()[g.id] ? 'You have already passed this one today. A different exercise counts for the points.' : gate()}</p>` : ""}
         <button class="big-btn" id="go">Start</button>
         <div class="row"><button class="ghost" id="hear">Hear it</button><button class="ghost" id="skip">Skip</button><button class="ghost" id="quit">Finish for today</button></div></div>`;
-      speak(g.say);
+      if (coach.has(g.id)) { $('#coachBox').append(coach.intro(g.id)); coach.how(g.id); } else speak(g.say);
       $('#go').onclick = () => this.begin();
-      $('#hear').onclick = () => KXVoice.speak(g.say, { lang: 'en-US' });
-      $('#skip').onclick = () => { KXVoice.stop(); this.record('skipped', 0); this.next(); };
-      $('#quit').onclick = () => { KXVoice.stop(); this.finish(); };
+      $('#hear').onclick = () => coach.how(g.id, null, true);
+      $('#skip').onclick = () => { coach.stop(); KXVoice.stop(); this.record('skipped', 0); this.next(); };
+      $('#quit').onclick = () => { coach.stop(); KXVoice.stop(); this.finish(); };
       $('#go').focus();
     },
     begin() {
@@ -453,7 +465,8 @@
         <span class="clock" id="clock">${fmt(this.dur)}</span><div class="pbar"><div id="pf"></div></div><button class="tb" id="pause">Pause</button><button class="tb" id="skipG">Skip</button></div><div class="stage" id="stage"></div>`;
       $('#pause').onclick = () => this.pause(); $('#skipG').onclick = () => this.pause(true);
       this.last = performance.now(); clearInterval(this.loop); this.loop = setInterval(() => this.tick(), 50);
-      this.L = Level(g.id);
+      window.scrollTo(0, 0); this.L = Level(g.id); coach.begin(g.id, $('#run'));
+      { const L = this.L, ok = L.ok, no = L.no; L.ok = () => { const r = ok(); coach.heard(r || 'ok'); return r; }; L.no = () => { const r = no(); coach.heard('no'); return r; }; }
       const gen = this.gen, self = this;
       const api = {
         after(ms, fn) { if (self.gen !== gen || self.ended) return; self.timers.push({ at: self.real + ms, fn, gen }); },
@@ -475,7 +488,7 @@
     },
     pause(skip) {
       if (this.paused || this.ended) return;
-      this.paused = true; KXVoice.stop();
+      this.paused = true; coach.stop(); KXVoice.stop();
       const g = this.cur();
       const ov = mk('div', 'overlay', skip
         ? `<div class="card"><h2>Skip “${g.name}”?</h2><p>It will be marked as skipped (no points).</p><div class="row"><button class="big-btn" id="oS">Skip</button><button class="big-btn alt" id="oR">Keep going</button></div></div>`
@@ -486,7 +499,7 @@
       const qb = $('#oQ', ov); if (qb) qb.onclick = () => { ov.remove(); this.paused = false; this.end('skipped', true); };
     },
     end(status, quit) {
-      if (this.ended) return; offKeys();
+      if (this.ended) return; offKeys(); coach.stop();
       this.ended = true; clearInterval(this.loop); this.timers = [];
       try { this.inst && this.inst.stop && this.inst.stop(); } catch (e) { console.error(e); }
       if (this.L) this.L.save();
@@ -507,7 +520,7 @@
     },
     reward(then) {
       const g = this.cur();
-      const ov = mk('div', 'overlay', `<div class="card reward"><div class="ie">${g.emoji}</div><h2>${g.name}</h2><div class="plus">${this.got ? `+${this.got} points` : !paid(g.id) ? "Warm-up done" : this.low ? "Not passed yet" : this.old ? "Passed again" : nPass() < OPEN ? `Passed · ${nPass()} of ${OPEN}` : "Passed"}</div>${this.slow ? `<p>${this.slow} Try again: reach it and the exercise is passed.</p>` : this.low ? `<p>To pass, ${EFFORT[g.id].need}. You can try again.</p>` : paid(g.id) ? `<p>${gate()}</p>` : ""}<p class="small">${this.score || ''}</p>${this.low ? `<button class="big-btn" id="oT">Try again</button> <button class="ghost" id="oN">Next</button>` : `<button class="big-btn" id="oN">Next</button>`}</div>`);
+      const ov = mk('div', 'overlay', `<div class="card reward"><div class="ie">${g.emoji}</div><h2>${g.name}</h2><div class="plus">${this.got ? `+${this.got} points` : !paid(g.id) ? "Warm-up done" : this.low ? "Not passed yet" : this.old ? "Passed again" : nPass() < OPEN ? `Passed · ${nPass()} of ${OPEN}` : "Passed"}</div>${this.slow ? `<p>${this.slow} Try again: reach it and the exercise is passed.</p>` : this.low ? `<p>To pass, ${EFFORT[g.id].need}. You can try again.</p>` : paid(g.id) ? `<p>${gate()}</p>` : ""}${coach.has(g.id) ? `<p><b>Coach Jill:</b> ${coach.end(!this.low)}</p>` : ''}<p class="small">${this.score || ''}</p>${this.low ? `<button class="big-btn" id="oT">Try again</button> <button class="ghost" id="oN">Next</button>` : `<button class="big-btn" id="oN">Next</button>`}</div>`);
       document.body.appendChild(ov); good(); setTimeout(() => beep(1175, 0.12), 120);
       const go = () => { if (!ov.isConnected) return; ov.remove(); then(); };
       $('#oN', ov).onclick = go; if (this.low) { $('#oT', ov).onclick = () => { ov.remove(); this.begin(); }; $('#oT', ov).focus(); } else { $('#oN', ov).focus(); setTimeout(go, 4000); }
@@ -516,7 +529,7 @@
     solo(id) { this.i = Math.max(0, GAMES.findIndex(g => g.id === id)); this.sessionPts = 0; this.one = ALL.find(g => g.id === id); show('run'); this.intro(); },
     next() { if (this.one) return this.finish(); this.i++; if (this.i >= GAMES.length) this.finish(); else this.intro(); },
     finish() {
-      clearInterval(this.loop); this.ended = true; this.one = false; KXVoice.stop();
+      clearInterval(this.loop); this.ended = true; this.one = false; coach.stop(); KXVoice.stop();
       const d = today();
       if (GAMES.every(g => d.games[g.id]) && GAMES.some(g => d.games[g.id].status === 'done')) d.finished = true;
       save(); results(true);

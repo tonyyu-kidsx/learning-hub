@@ -91,7 +91,9 @@ const Voice = {
 window.__speechDone = id => { if (Voice.cur && Voice.cur.id === id) Voice.cur.done(); };
 if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => { Voice.webVoice = null; };
 const speak = (t, onEnd) => Voice.speak(t, onEnd);
-const hush = () => Voice.stop();
+const hush = () => { Voice.stop(); coach.stop(); };
+/* The coach explains, gives a tip and helps after mistakes (common/brainplus.js). */
+const coach = KXBrain.Coach({ who: 'xigua', name: HUB && HUB.kid.username === 'joshuagao' ? '西瓜老师 · Watermelon Teacher' : 'Your coach', on: () => Store.data.settings.voice });
 
 /* ---------------- Sound effects ---------------- */
 let actx;
@@ -106,8 +108,8 @@ function beep(freq = 660, dur = 0.12, type = 'sine') {
   } catch (e) { /* ignore */ }
 }
 const sfx = {
-  good() { beep(660, 0.1); setTimeout(() => beep(880, 0.15), 100); },
-  bad() { beep(200, 0.2, 'triangle'); },
+  good() { coach.heard('ok'); beep(660, 0.1); setTimeout(() => beep(880, 0.15), 100); },
+  bad() { coach.heard('no'); beep(200, 0.2, 'triangle'); },
   win() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.15), i * 110)); },
   tick() { beep(1200, 0.04); },
 };
@@ -551,13 +553,28 @@ const MODULES = [
       };
     },
   },
+  /* The exercises of common/brainplus.js: each takes turns with one of the older games (TURN below), so a day keeps its length. */
+  ...[
+    ['chain', 'Picture Film', 5, '#a4472e', 'Memory by linking', 'A silly film in your mind holds pictures together much longer than saying their names.', 'Pictures come one by one. Join them into one silly film, then tap them in order.', 'film'],
+    ['house', 'Memory House', 6, '#2c7a68', 'Memory with places', 'Your brain is very good at remembering places. Put things into rooms, and the rooms remember for you.', 'Walk through a house, leave something in every room, and find it all again.', 'walk'],
+    ['dots', 'Dot Cards', 5, '#b5452a', 'Number sense', 'Seeing groups at one glance makes numbers feel real, and adding gets easier.', 'A card full of dots, only for a moment. How many were there?', 'card'],
+    ['route', 'Mind Path', 5, '#6a4a9c', 'Pictures in the mind', 'When you move something in your mind, you train the part of thinking that builds, draws and finds the way.', 'The map goes dark. Follow the arrows in your mind and tap the end.', 'path'],
+  ].map(([id, name, minutes, color, skill, why, desc, unit]) => ({ id, name, minutes, color, skill, why, desc, say: desc,
+    start(el, api) {
+      const lv = Store.data.levels = Store.data.levels || {}, L = KXBrain.Level(lv, id, () => Store.save()), upd = () => api.score({ summary: L.right + L.wrong ? `Level ${L.level} · ${L.right} of ${plural(L.right + L.wrong, unit)} right` : 'No rounds finished yet', level: L.level }), ok = L.ok, no = L.no;
+      L.ok = () => { const r = ok(); upd(); if (r === 'up') coach.heard('up'); return r; }; L.no = () => { const r = no(); upd(); return r; }; upd();
+      KXBrain.G[id](el, { L, kid: true, after: api.after, good: sfx.good, bad: sfx.bad });
+    } })),
 ];
 MODULES.forEach(m => { m.emoji = KXArt.icon(m.id); });
 // Parent settings (parent page → Apps & Settings): which games are in the session, voice on/off
 const RBSET = KX.appSettings('rightbrain');
 {
+  const TURN = { flash: 'chain', photo: 'house', mandala: 'dots', imagine: 'route' }, FIRST = ['flash', 'imagine'], odd = Math.floor(Date.parse(KX.dayKey()) / 864e5) % 2;   // two new exercises and two older ones on every day
+  Object.entries(TURN).forEach(([old, nw]) => { const at = id => MODULES.findIndex(m => m.id === id), nm = MODULES.splice(at(nw), 1)[0]; if (FIRST.includes(old) === !!odd) MODULES[at(old)] = Object.assign(nm, { slot: old }); });
   const keep = new Set(RBSET.games || []);
-  if (MODULES.some(m => keep.has(m.id))) for (let i = MODULES.length - 1; i >= 0; i--) if (!keep.has(MODULES[i].id)) MODULES.splice(i, 1);
+  const on = m => keep.has(m.slot || m.id);
+  if (MODULES.some(on)) for (let i = MODULES.length - 1; i >= 0; i--) if (!on(MODULES[i])) MODULES.splice(i, 1);
 }
 const VOICE_ALLOWED = RBSET.voice !== false;
 if (!VOICE_ALLOWED) Store.data.settings.voice = false;
@@ -595,14 +612,14 @@ const Runner = {
     const m = MODULES[this.i];
     $('#run').innerHTML = `<div class="intro" style="--c:${m.color}">
       <div class="intro-step">${this.one ? 'One more game' : `Game ${MODULES.slice(0, this.i + 1).filter(inDay).length} of ${MODULES.filter(inDay).length}`}</div>
-      <div class="intro-emoji">${m.emoji}</div><h2>${m.name}</h2>
-      <p class="intro-say">${m.say}</p>
+      ${coach.has(m.id) ? "" : `<div class="intro-emoji">${m.emoji}</div>`}<h2>${m.name}</h2>
+      <div id="coachBox">${coach.has(m.id) ? '' : `<p class="intro-say">${m.say}</p>`}</div>
       ${m.skill ? `<div class="intro-skill">Trains: <b>${m.skill}</b></div>` : ''}
-      ${m.why ? `<p class="intro-why">${m.why}</p>` : ''}
-      <p class="intro-min">${m.minutes} minutes</p>${speedLine(m.id) ? `<p class="spd">${speedLine(m.id)}<br>Reach one of them to earn ${PTS_PER_GAME} points. 达到其中一个就有分。</p>` : ''}
+      ${m.why ? `<p class="intro-why">${m.why} (${m.minutes} minutes)</p>` : ''}${speedLine(m.id) ? `<p class="spd">${speedLine(m.id)}<br>Reach one of them to earn ${PTS_PER_GAME} points. 达到其中一个就有分。</p>` : ''}
       <div class="listen" id="listen">Listen…</div>
       <button class="big-btn pulse" id="go">Start! <span id="cd"></span></button>
       <div class="row"><button class="ghost" id="again">Hear again</button><button class="ghost" id="skipIntro">Skip this game</button><button class="ghost" id="quit">Finish for today</button></div></div>`;
+    if (coach.has(m.id)) $('#coachBox').append(coach.intro(m.id));
     const startCountdown = () => {
       const li = $('#listen'); if (li) li.style.visibility = 'hidden';
       let c = 5; const cd = $('#cd'); if (cd) cd.textContent = `(${c})`;
@@ -613,7 +630,7 @@ const Runner = {
       clearInterval(this.introIv);
       const cd = $('#cd'); if (cd) cd.textContent = '';
       const li = $('#listen'); if (li) li.style.visibility = Store.data.settings.voice ? 'visible' : 'hidden';
-      speak(m.say, startCountdown);
+      if (coach.has(m.id)) coach.how(m.id, startCountdown); else speak(m.say, startCountdown);
     };
     listen();
     $('#go').onclick = () => { clearInterval(this.introIv); this.begin(); };
@@ -635,6 +652,7 @@ const Runner = {
     this.stage = $('#stage');
     $('#pauseBtn').onclick = () => this.pause();
     $('#skipBtn').onclick = () => this.pause(true);
+    window.scrollTo(0, 0); coach.begin(m.id, $('#run'));
     this.last = performance.now();
     clearInterval(this.loop);
     this.loop = setInterval(() => this.tick(), 100);
@@ -742,7 +760,7 @@ function reward(m, sessionPts) {
     const ov = document.createElement('div'); ov.className = 'reward-ov';
     ov.innerHTML = `<div class="reward-card" style="--c:${m.color}">
       <div class="rw-emoji">${m.emoji}</div>
-      <h2>${m.name} done!</h2><div class="rw-zh">${EN ? 'Well done!' : '完成啦!太棒了!'}</div>
+      <h2>${m.name} done!</h2><div class="rw-zh">${coach.end(true)}</div>
       <div class="rw-stars">${`<span class="rw-star">${pic('star', { label: '' })}</span>`.repeat(PTS_PER_GAME)}</div>
       <div class="rw-plus">+<b id="rwN">0</b> ${EN ? 'points' : '分 points'}</div>
       <div class="rw-sess">${EN ? 'This session' : 'This session 这次一共'} <b id="rwSess">${sessionPts - PTS_PER_GAME}</b> ${EN ? 'points' : '分'}</div>
@@ -835,6 +853,7 @@ function showHome() {
         <li>Today counts as done when every game is either finished or skipped (at least one finished). The streak counts days in a row. If you leave halfway, “Continue” picks up where you stopped.</li>
         <li>Each finished game earns ${PTS_PER_GAME} points in J&amp;J Learning Space, and playing again earns more. The total shows in the top bar, and parents see it on the parent page.</li>
         ${SP ? '<li>Number Hunt has a target time: the average of his three best times, and 5% faster every Monday from 4 January 2027. No points when it is not reached, but he can try again.</li>' : ''}
+        <li>Picture Film, Memory House, Dot Cards and Mind Path take turns with Flash Cards, Photo Memory, Mandala and Imagination Trip. They train memory by linking, memory with places, number sense and pictures in the mind, and each has its own level. Training helps most with the skill that is trained; it does not make a child cleverer at everything.</li>
         <li>For the breathing and imagination games, sit with your child and ask, “What did you see?”</li>
       </ul>
       <button class="ghost" id="resetAll">Delete all records</button>

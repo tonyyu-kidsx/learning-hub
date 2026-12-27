@@ -204,10 +204,10 @@
 
   /* Per-child app settings (parents change them on the parent page). */
   const RB_GAMES = [
-    { id: 'breathe', name: 'Calm Breathing', emoji: '🫧' }, { id: 'flash', name: 'Flash Cards', emoji: '⚡' },
-    { id: 'photo', name: 'Photo Memory', emoji: '📸' }, { id: 'schulte', name: 'Number Hunt', emoji: '🔢' },
-    { id: 'match', name: 'Shape Lab', emoji: '🪞' }, { id: 'mandala', name: 'Mandala', emoji: '🌸' },
-    { id: 'imagine', name: 'Imagination Trip', emoji: '🌈' },
+    { id: 'breathe', name: 'Calm Breathing', emoji: '🫧' }, { id: 'flash', name: 'Flash Cards / Picture Film', emoji: '⚡' },
+    { id: 'photo', name: 'Photo Memory / Memory House', emoji: '📸' }, { id: 'schulte', name: 'Number Hunt', emoji: '🔢' },
+    { id: 'match', name: 'Shape Lab', emoji: '🪞' }, { id: 'mandala', name: 'Mandala / Dot Cards', emoji: '🌸' },
+    { id: 'imagine', name: 'Imagination Trip / Mind Path', emoji: '🌈' },
   ];
   const DEFAULTS = {
     pinyin: { count: 20, picture: true, sound: true },
