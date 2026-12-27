@@ -1,10 +1,10 @@
-/* Jacob and Joshua: after 60 minutes of tasks and games in a row, a 13-minute break. The home page does not count; 13 minutes without tasks and games starts the hour again. A child can have no breaks (kids.settings rest = off; Jacob for now). The server keeps the count, so it is one count for every app and every device.
+/* Jacob and Joshua: after 60 minutes (Joshua: 78) of tasks and games in a row, a 13-minute break. The home page does not count; 13 minutes without tasks and games starts the hour again. A child can have no breaks (kids.settings rest = off; Jacob for now). The server keeps the count, so it is one count for every app and every device.
    Games and the home page: a countdown first (the last 5 minutes), then the game saves and the break covers the screen.
    Learning pages: never interrupted, and a break never starts while the child is learning on another computer. It starts when the child is back on the home page or opens a game. Video calls are never covered.
    Loaded by nav.js. A game may offer  KXLock.rest() → { stop, open, asking }  or  window.KXRestHook = { stop, open }. */
 (function () {
   'use strict';
-  const HOUR = 3600, SOON = 3300, BREAK = 780, MIN = 60000;
+  const JOSH = ((window.KX && KX.session() || {}).kid || {}).username === 'joshuagao', HOUR = JOSH ? 4680 : 3600, SOON = HOUR - 300, LONG = JOSH ? '78 minutes' : 'one hour', BREAK = 780, MIN = 60000;
   /** The same rule as _rest_step in the database: used without a connection, and by the demo. Times in ms, used in seconds. */
   function step(s, mode, on, now) {
     s = Object.assign({ used: 0, seen: 0, at: 0, until: 0, n: 0, learn: 0 }, s); if (s.until > now) return s;
@@ -51,7 +51,7 @@
     if (box || CALL) return; noPill(); style(); done = false; box = mk('div', 'kxr'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Break time'); box.tabIndex = -1; box.innerHTML = SCENE;
     const m = mk('div', 'kxr-m'), t = mk('div', 'kxr-t'), ul = mk('ul'), b = mk('button', '', 'Continue'); t.setAttribute('role', 'timer');
     [['Eyes', 'Look at something far away.'], ['Water', 'Drink a full glass.'], ['Body', 'Stand up, stretch and walk.']].forEach(([h, x]) => { const li = mk('li'); li.append(mk('b', '', h), x); ul.append(li); });
-    b.type = 'button'; b.hidden = true; b.onclick = uncover; m.append(t, mk('h2', '', 'Time for a break'), mk('p', '', GAME ? 'You had one hour of tasks and games without a break. Your game is saved.' : 'You had one hour of tasks and games without a break. Everything opens again when the clock reaches zero.'), ul, b); box.append(m); host().append(box);
+    b.type = 'button'; b.hidden = true; b.onclick = uncover; m.append(t, mk('h2', '', 'Time for a break'), mk('p', '', GAME ? `You had ${LONG} of tasks and games without a break. Your game is saved.` : `You had ${LONG} of tasks and games without a break. Everything opens again when the clock reaches zero.`), ul, b); box.append(m); host().append(box);
     if (document.exitPointerLock) try { document.exitPointerLock(); } catch (e) { /* none */ } if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); box.focus({ preventScroll: true });
     document.querySelectorAll('audio,video').forEach(a => { if (!a.paused) a.pause(); }); if (window.speechSynthesis) speechSynthesis.cancel();
     const h = hook(); stopping = Promise.resolve().then(() => h.stop && h.stop()).catch(e => console.error(e)); paintBox();
@@ -77,7 +77,7 @@
     const ask = asking(), ms = S.at - now;
     if (S.at && ms > -20000 && (GAME || !app)) { if (ask) { if (ms < MIN) paintPill(0, true); else paintPill(ms); return; } paintPill(ms); if (ms <= 0 && now - triedAt > 1500) { triedAt = now; beat(); } return; }
     noPill();
-    if (!GAME && app && !CALL && !told && S.used >= HOUR) { told = true; style(); const p = mk('div', 'kxr-p low'); p.setAttribute('role', 'status'); p.append(mk('b', '', '1 hour'), mk('span', '', 'Finish this first. Then take a 13-minute break.')); host().append(p); setTimeout(() => p.remove(), 8000); }
+    if (!GAME && app && !CALL && !told && S.used >= HOUR) { told = true; style(); const p = mk('div', 'kxr-p low'); p.setAttribute('role', 'status'); p.append(mk('b', '', JOSH ? '78 min' : '1 hour'), mk('span', '', 'Finish this first. Then take a 13-minute break.')); host().append(p); setTimeout(() => p.remove(), 8000); }
   }
   window.KXRest.beat = beat; window.KXRest.mode = mode; Object.defineProperty(window.KXRest, 'state', { get: () => S });
   tick(); beat(); setInterval(beat, 15000); setInterval(tick, 250); document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });

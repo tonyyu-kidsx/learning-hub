@@ -141,7 +141,7 @@ The box is too heavy. I cannot lift it by ...|myself|himself|itself|I goes with 
   Q.tick = (G, dt) => {
     if (!G.sky || G.sky.land) { if (q) Q.off(); wait = Math.max(wait, 15); return; }
     if (J.Adv.busy()) { wait = Math.max(wait, 8); return; }
-    if (!q) { wait -= dt; if (wait < 17 && st().n < MAX) G.sky.next = Math.max(G.sky.next, 5); if (wait > 0 || G.sky.foes.length || G.p.y < 84 || !free(G) || A.left() < 45) return; if (st().n >= MAX) { wait = 1200; return; } wait = 85; return start(G); }
+    if (!q) { wait -= dt; if (wait < 17 && st().n < MAX) G.sky.next = Math.max(G.sky.next, 5); if (wait > 0 || G.sky.foes.length || G.p.y < 84 || !free(G) || A.left() < 45 || J.Vault.near(G)) return; if (st().n >= MAX) { wait = 1200; return; } wait = 85; return start(G); }
     G.sky.next = Math.max(G.sky.next, 12); G.sky.talk = Math.max(G.sky.talk, 5); if (q.done) { q.end -= dt; if (q.end <= 0) Q.off(); return; } q.t += dt; if (q.t > 95) return Q.off();
     if (q.hold > 0) { q.hold -= dt; aim(G, Math.min(1, dt * 3)); if (q.hold <= 0) q.fix = true; return; }
     const p = G.p; for (const b of q.o) if (!b.gone && Math.hypot(b.x - p.x, b.z - p.z) < 6.5 && Math.abs(b.y + 3 - p.y - 1.5) < 9) return into(G, b);
