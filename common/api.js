@@ -1226,6 +1226,9 @@
     /** SSP / Focus Training: the parent makes the other one today's. */
     parentTurnSwitch: (username, app) => pcall('parent_turn_switch', { p_username: username, p_app: app }),
     /** Free tickets for places in the block game: what he has, and using one (true = used now, false = it is gone). */
+    /** What Jacob says about an app (common/feedback.js), and the parents' list of it. */
+    feedback: async (app, mood, text, key) => { const s = KX.session(); return s ? call('kid_feedback_put', { p_token: s.token, p_app: app, p_mood: mood || null, p_text: text || '', p_key: key }) : undefined; },
+    parentFeedback: (id, done) => pcall('parent_feedback', { p_id: id || null, p_done: done == null ? null : !!done }),
     kidVouchers: async () => { const s = KX.session(); return s ? call('kid_vouchers', { p_token: s.token }) : []; },
     voucherUse: async (ids, key, who) => { const s = KX.session(); return s ? call('voucher_use', { p_token: s.token, p_ids: ids, p_key: key, p_with: who || null }) : null; },
     /** No arguments: only the lists of both boys. n = 1 or 2 tickets; drop = take an unused one back. */

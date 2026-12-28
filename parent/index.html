@@ -166,6 +166,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .jrange button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .alerts{display:grid;gap:10px;margin-bottom:16px}
 .alerts:empty{display:none}
+#ideas{margin-bottom:12px}.alert.ideas{display:block}.alert.ideas h3{margin:0 0 6px;font-size:16px}.idea{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line,#dfe4ea)}.idea .grow{flex:1;min-width:0}.idea p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.idea small{color:var(--muted)}.idea button{flex:none}.alert.ideas summary{cursor:pointer;min-height:32px;line-height:32px;color:var(--muted)}
 .alert{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff7e0;border:1px solid #f0d58a;border-radius:14px;padding:12px 16px;font-size:15px}
 .alert b{font-weight:800}
 .alert .grow{flex:1;min-width:240px}
@@ -292,6 +293,7 @@ main{padding:14px 20px 40px;gap:12px}
   <section class="gm" id="games" aria-label="Games now" hidden></section>
   <section class="gm" id="pass" aria-label="Free tickets" hidden></section>
   <form class="nt" id="note" hidden><label for="noteT">Send a message to <b></b></label><div><input id="noteT" maxlength="160" autocomplete="off" placeholder="Shows as a pop-up for 3 seconds and as a Mac notification"><button type="submit">Send</button></div><p id="noteS" role="status"></p><ul id="noteL"></ul><button type="button" id="noteM" aria-controls="noteL" hidden></button><section id="cheer" hidden></section></form>
+  <div id="ideas" class="alerts" aria-live="polite"></div>
   <div id="alerts" class="alerts" aria-live="polite"></div>
   <section class="kids" id="settings" hidden></section>
   <section class="pts-grid" id="points" hidden></section>
@@ -305,10 +307,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261228.224851"></script>
-<script src="../common/api.js?v=20261228.224851"></script>
-<script src="../common/tx.js?v=20261228.224851"></script>
-<script src="../common/speed.js?v=20261228.224851"></script>
+<script src="../common/config.js?v=20261228.225539"></script>
+<script src="../common/api.js?v=20261228.225539"></script>
+<script src="../common/tx.js?v=20261228.225539"></script>
+<script src="../common/speed.js?v=20261228.225539"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -491,6 +493,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /** Apps a child has finished (World Explorer: all 12 lessons; Exam Papers: all 44 papers at 92%+).
    *  They no longer count for Star Day or deductions; the parent can unassign them here. */
   function renderAlerts() {
+    paintIdeas();
     const box = $('#alerts'); box.replaceChildren();
     const hidden = JSON.parse(localStorage.getItem('kx-parent-hide-fin') || '[]');
     (data.finished || []).forEach(f => {
@@ -601,6 +604,15 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /* ---------- free tickets for the places in the block game: one ticket is for one person ---------- */
   const PASS = [['trip', 'Changi Airport: a flight', '$108'], ['hotel', 'St Michael Hotel: one night', '$50'], ['cinema', 'Star Cinema: one film', '$12'], ['coaster', 'Universal Studio: roller coaster', '$4'], ['carousel', 'Universal Studio: carousel', '$3'], ['splash', 'Universal Studio: Splash River', '$3'], ['bumper', 'Universal Studio: bumper cars', '$3'], ['dig', 'Universal Studio: Dino Dig', '$3'], ['cable', 'Cable car to Sentosa', '$3'], ['flyer', 'Singapore Flyer', '$3'], ['boat', 'Speedboat', '$3'], ['show', 'Firework show', '$3'], ['cruise', 'River cruise', '$3'], ['safari', 'Night safari', '$3'], ['trishaw', 'Trishaw ride', '$3']], passN = k => (PASS.find(p => p[0] === k) || [k, k])[1];
   let passD = null, passSig = '', passKey = '', passBusy = false, passMsg = '', passPick = 'cinema', passOpen = false;
+  /* What Jacob typed about a game or an app: flagged on top of every tab until a parent has dealt with it */
+  let ideaD = null, ideaBusy = false, ideaErr = '';
+  async function loadIdeas(id, done) { if (KX.LIVE && !KX.parentLoggedIn()) { ideaD = null; return paintIdeas(); } if (ideaBusy) return; ideaBusy = !!id; try { const r = await KX.parentFeedback(id, done); ideaD = Array.isArray(r) ? r : []; ideaErr = ''; } catch (e) { if (id) ideaErr = '没有保存，请再试一次。'; } ideaBusy = false; paintIdeas(); }
+  function paintIdeas() {
+    const box = $('#ideas'); if (!box) return; const all = ideaD || [], open = all.filter(x => !x.done), old = all.filter(x => x.done).slice(0, 30), sig = JSON.stringify([ideaD, ideaErr]); if (box.dataset.sig === sig) return; box.dataset.sig = sig; const wasOpen = !!box.querySelector('details[open]'); box.replaceChildren(); if (!open.length && !old.length) return;
+    const row = x => { const r = mk('div', 'idea'), t = mk('div', 'grow'), b = mk('button', x.done ? '' : 'go', x.done ? '改回未处理' : '已处理'); t.append(mk('b', '', APPN[x.app] || x.app), mk('small', '', ` ${{ 3: '很好', 2: '还可以', 1: '不太好' }[x.mood] || ''} · ${new Date(x.at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`), mk('p', '', x.text || '（没有写字，只选了感受）')); b.type = 'button'; b.onclick = () => { b.disabled = true; loadIdeas(x.id, !x.done); }; r.append(t, b); return r; };
+    const a = mk('div', 'alert ideas'); if (open.length) a.append(mk('h3', '', `🚩 雅格的意见：${open.length} 条还没处理`), ...open.map(row)); if (ideaErr) a.append(mk('p', 'err', ideaErr)); if (old.length) { const d = mk('details'); d.open = wasOpen; d.append(mk('summary', '', `${open.length ? '' : '雅格的意见 · '}已处理 ${old.length} 条`), ...old.map(row)); a.append(d); } box.append(a);
+  }
+  setInterval(() => { if (!document.hidden) loadIdeas(); }, 30000);
   async function loadPass() { if (passBusy) return; if (KX.LIVE && !KX.parentLoggedIn()) { passD = null; return paintPass(); } try { const r = await KX.parentVoucher(); if (!passBusy) { passD = r; paintPass(); } } catch (e) { /* asked again soon */ } }
   async function givePass(n, drop) { if (passBusy) return; const u = who; passBusy = true; passMsg = drop ? 'Taking it back…' : 'Sending…'; paintPass(); passKey = passKey || `${u}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`; try { passD = drop ? await KX.parentVoucher(null, null, null, null, drop) : await KX.parentVoucher(u, passPick, n, passKey + n); passKey = ''; const f = u === 'jacobgao' ? 'Jacob' : 'Joshua'; passMsg = drop ? ((passD[u] || []).some(x => x.id === drop) ? 'It was used already.' : 'Taken back.') : `Given to ${f}: ${passN(passPick)}, ${n === 1 ? '1 ticket' : '2 tickets'}.`; } catch (e) { passMsg = /too many/.test(e.message) ? 'He already has enough tickets for this place (10 at most).' : 'Not saved. Check the connection and try again.'; } passBusy = false; paintPass(); }
   function paintPass() {
@@ -815,7 +827,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   setInterval(() => { if (!document.hidden && Date.now() - trailAt > 55000) loadTrail(); }, 60000);
   setInterval(() => { if (!document.hidden && Date.now() - ansAt > 55000) loadAnswers(); }, 60000);
   const DOES = { build: '盖房子、挖矿', walk: '到处走走看看', stand: '停下来看', talk: '聊天和答题', bag: '整理背包、做东西', bike: '骑自行车', skates: '滑冰鞋滑行', ridechloe: '和 Chloe 一起骑车', roadtalk: '边走边和朋友聊天', dragon: '骑龙飞行', fly: '戴螺旋桨飞行', flymate: '和朋友一起飞行', train: '坐地铁', bus: '坐巴士', play: '游乐场', wheel: '摩天轮', fish: '钓鱼', fight: '保护朋友、打怪物', kayak: '划船', saff: '和 Sapphire 散步' },
-    MOODN = { happy: '😄 开心', calm: '🙂 平静', proud: '💪 自豪', tired: '😴 累', stressed: '😣 有压力', worried: '😟 担心', sad: '😢 难过', angry: '😠 生气' }, TOPIC = { feelings: '心情', friends: '朋友', training: '训练和压力', school: '学校', parents: '爸爸妈妈', joshua: '弟弟孔明', dream: '梦想', faith: '信仰', open: '自己想说的事', cheer: '老师的鼓励', skate: '轮滑队的事和笑话', banter: '和轮滑队互相开玩笑', meal: '和轮滑队一起吃饭', bike: '公路车', build: '盖房子', bikes: '自行车', trains: '地铁', games: '游戏和工具', food: '吃的', films: '电影', silly: '有趣的选择题', riddle: '猜谜语', story: '连载故事《The Lost Map》', miss: '提醒他说说话', hello: 'Sapphire 介绍自己', tag: '抓人游戏', hunt: '找礼物', blocks: '比赛放方块', easy: '请他帮个小忙', beside: '陪在旁边（没有提问）', gift: '带了小礼物回来' }, BEST = { 'Building': '盖房子', 'Exploring': '到处探索', 'Riding my bike': '骑自行车', 'Riding with Chloe': '和 Chloe 骑车', 'Skating': '滑行', 'Flying my dragon': '骑龙飞行', Flying: '飞行', 'Flying with a friend': '和朋友一起飞', 'The train': '坐地铁', 'The bus': '坐巴士', 'The playground': '游乐场', 'The big wheel': '摩天轮', 'Fishing': '钓鱼', 'Being brave': '勇敢保护朋友', 'The kayak': '划船', 'Something else': '别的事' };
+    MOODN = { happy: '😄 开心', calm: '🙂 平静', proud: '💪 自豪', tired: '😴 累', stressed: '😣 有压力', worried: '😟 担心', sad: '😢 难过', angry: '😠 生气' }, TOPIC = { try: '没玩过的事', feelings: '心情', friends: '朋友', training: '训练和压力', school: '学校', parents: '爸爸妈妈', joshua: '弟弟孔明', dream: '梦想', faith: '信仰', open: '自己想说的事', cheer: '老师的鼓励', skate: '轮滑队的事和笑话', banter: '和轮滑队互相开玩笑', meal: '和轮滑队一起吃饭', bike: '公路车', build: '盖房子', bikes: '自行车', trains: '地铁', games: '游戏和工具', food: '吃的', films: '电影', silly: '有趣的选择题', riddle: '猜谜语', story: '连载故事《The Lost Map》', miss: '提醒他说说话', hello: 'Sapphire 介绍自己', tag: '抓人游戏', hunt: '找礼物', blocks: '比赛放方块', easy: '请他帮个小忙', beside: '陪在旁边（没有提问）', gift: '带了小礼物回来' }, BEST = { 'Building': '盖房子', 'Exploring': '到处探索', 'Riding my bike': '骑自行车', 'Riding with Chloe': '和 Chloe 骑车', 'Skating': '滑行', 'Flying my dragon': '骑龙飞行', Flying: '飞行', 'Flying with a friend': '和朋友一起飞', 'The train': '坐地铁', 'The bus': '坐巴士', 'The playground': '游乐场', 'The big wheel': '摩天轮', 'Fishing': '钓鱼', 'Being brave': '勇敢保护朋友', 'The kayak': '划船', 'Something else': '别的事' };
   const SHOP = /^(Workplace|Brick Corner|Furniture shop|Hawker centre|Coffee shop|St Michael Hotel|Yoshinoya|Weapon Shop|Kitten Corner|Dragon Den|Star Cinema|Golden Prata House|Harbour Seafood|Kampong Sweets|Service Corner|Carousel|Splash River|Bumper cars|Dino Dig|River cruise|Night safari|Trishaw ride|Photo booth|Haircut|Universal Studio|Mount Faber Cable Car|Singapore Flyer|East Coast Speedboat|Sentosa Firework Show|Mighty Burger|My money|Bakery|Minimart|Bookshop|(Rice|Drinks|Market) stall)$/, NCH = { build: '正在盖的东西', dig: '挖矿和宝藏', bike: '骑车', skates: '滑冰鞋', dragon: '飞龙和云', night: '星星和晚上', rain: '下雨天', food: '喜欢的食物', zoo: '动物', garden: '花和树', fun: '游乐园', airport: '机场和旅行', hdb: '组屋和邻居', sea: '大海', home: '家', silly: '有趣的选择题和笑话', you: '他自己的一天和喜欢的事' }, WHAT = e => SHOP.test(e.w || '') ? '看看、买东西' : /^Chat: /.test(e.t || '') ? `边玩边聊“${NCH[e.t.slice(6)] || '近况'}”` : /^Visit: /.test(e.t || '') ? `一起去了 ${e.t.slice(7)}` : e.on === 'fly' ? `一起飞行${e.t ? `，聊“${TOPIC[e.t] || '近况'}”` : ''}` : e.on ? `${e.on === 'bike' ? '一起骑车' : '一起走路'}，聊“${TOPIC[e.t] || '近况'}”${e.inv ? `，她邀请他${INV[e.inv] || '一起去玩'}，他${e.yes ? '去了' : '说今天不去'}` : ''}` : /^Natalie asks a|^You taught/.test(e.t || '') ? '听故事、教生词' : /^Natalie asks/.test(e.t || '') ? '回答 Natalie 的问题' : /^You protected/.test(e.t || '') ? '打跑坏孩子，保护了 Natalie' : /^Praying/.test(e.t || '') ? '一起祷告' : /^Lunch/.test(e.t || '') ? '一起吃午饭' : /needs help|^Thank you/.test(e.t || '') ? '帮忙做事' : TOPIC[e.t] ? `聊“${TOPIC[e.t]}”` : e.w === 'Sapphire' && e.t && e.q ? `一起读《${e.t}》` : e.a ? '聊天' : e.q ? '答题' : '打招呼';
   /** Before 27 Dec 2026 every page after a meeting with Sapphire was noted as hers: put that right when it is shown. */
   const evFix = e => e.w !== 'Sapphire' || !e.t || TOPIC[e.t] || e.on || e.a || e.q || /^Praying/.test(e.t) ? e : SHOP.test(e.t) || /Speedboat|Firework/.test(e.t) ? { ...e, w: e.t, t: '', skip: 0 } : null;
@@ -844,6 +856,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const has = !!D.log;
       (D.log || []).forEach(l => {
         if (GO[l.k]) return add(l.at, ['go'], GO[l.k][0], `${l.w ? `和 ${l.w} 一起` : '自己'}${GO[l.k][1]} ${lenT(l.s)}${l.m >= 50 ? `，${long(l.m)}` : ''}${l.f && l.t ? l.f === l.t ? `，在 ${l.f} 附近` : `，从 ${l.f} 到 ${l.t}` : l.f ? `，从 ${l.f} 出发` : ''}${l.v ? `。飞过：${l.v.join('、')}` : ''}`, { w: l.w, k: l.k });
+        if (l.k === 'hang' && l.a === 'goal') return add(l.at, ['talk'], '🎯', 'Sapphire 和他聊了他的两个目标：奥运场地自行车手，所有科目 65–80%');
+        if (l.k === 'hang' && l.a === 'try') return add(l.at, l.yes ? ['talk', 'fun'] : ['talk'], '✨', `${l.w} 提醒他试试${{ trip: '坐飞机出国', boat: '快艇', hotel: 'St Michael Hotel 住一晚', swift: 'Swift 轮滑队', coaster: '过山车', show: '烟花秀', cable: '缆车', safari: '夜间动物园', cinema: '电影院', flyer: '摩天轮', splash: '激流勇进', bumper: '碰碰车', dig: '挖恐龙化石', cruise: '游河', trishaw: '三轮车', carousel: '旋转木马' }[l.t] || '新的地方'}：${l.yes ? '他答应了，马上去' : '他说先不去'}`);
         if (l.k === 'hang') return add(l.at, l.a === 'story' || l.a === 'riddle' ? ['talk', 'fun'] : l.a === 'remind' || l.a === 'left' || l.a === 'back' || l.a === 'easy' ? ['talk'] : ['fun'], l.a === 'left' ? '🚪' : l.a === 'story' ? '🗺️' : '🎈', { tag: `和 ${l.w} 玩抓人，${l.ok ? '他赢了' : '时间到了'}`, hunt: `找 ${l.w} 藏的礼物，${l.ok ? '找到了' : '没有找到'}`, blocks: l.w === 'Natalie' ? `和 Natalie 一起盖东西，${l.ok ? '放好了 15 块' : '没有放完'}` : `和 ${l.w} 比赛放方块，${l.ok ? '两分钟放了 20 块' : '差一点'}`, riddle: `和 ${l.w} 猜谜语，答对 ${l.n}/3 题`, story: `听 Sapphire 讲连载故事，第 ${l.n} 集，共 ${l.of} 集`, easy: `帮 ${l.w} 做了一个小决定：${{ hat: `帽子选${l.w === 'Chloe' ? ['红色', '蓝色'][l.i] : ['黄色', '绿色'][l.i]}`, bike: `给单车取名 ${['Rocket', 'Noodle'][l.i]}`, hand: '猜哪只手，得到 2 块饼干', sun: `星期天选${['沙滩', '骑车'][l.i]}`, tree: `种${['芒果', '苹果'][l.i]}树`, door: `门漆成${['红色', '白色'][l.i]}`, shell: `选了${['大', '小'][l.i]}贝壳` }[l.t] || ''}`, remind: `他没有回应，Sapphire 第 ${l.n} 次提醒他说说话`, left: 'Sapphire 一直等不到回应，先离开了这个世界（第二天会回来，他也可以叫她回来）', back: '他把 Sapphire 叫回来了' }[l.a] + (l.d ? `，赚 $${l.d}` : ''), { w: l.a === 'left' ? '' : l.w });
         if (l.k === 'swift') return add(l.at, ['fun', 'go'], '🛼', l.a === 'joke' ? `一边滑，一边和 ${l.w} 开玩笑` : l.a === 'call' ? `${l.w} 约他一起去，他答应了` : `和 Swift 轮滑队（${l.w}）在体育场三楼 100PLUS 跑道${{ team: '排队一起滑', race: '比赛 500 米', game: '玩红灯绿灯' }[l.a] || '滑'}${l.end ? `：${l.m} 米，${Math.floor(l.s / 60)} 分 ${Math.round(l.s % 60)} 秒${l.n ? `，第 ${l.n} 名（共 ${l.of} 人）` : ''}` : `，滑了 ${l.m || 0} 米就停了`}`, { w: l.w, fun: l.a !== 'call' });
         if (l.k === 'steven') return add(l.at, l.a === 'learn' || l.a === 'review' ? ['learn'] : ['fun', 'go'], '🚴', l.a === 'learn' ? `Steven 教他“${l.t}”，${l.ok ? '第一次就答对' : '第一次没有答对'}` : l.a === 'review' ? `Steven 考他“${l.t}”，${l.ok ? '还记得' : '忘了，会再教'}` : l.a === 'race' ? `和 Steven 参加 ${l.t}，得第 ${l.n} 名${l.d ? `，奖金 $${l.d}` : ''}` : l.a === 'rank' ? `车手等级升到 ${RIDER[l.t] || l.t}` : '和 Steven 一起骑车', { w: 'Steven', fun: l.a === 'race' || l.a === 'ride' });
@@ -1526,7 +1540,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (!data) {
       try { const c = JSON.parse(localStorage.getItem(OVC) || 'null'); if (c && c.from === from && c.to === to && c.data) { data = c.data; KX.setPlans(data.plans); render(); } } catch (e) { /* bad cache */ }
     }
-    loadGames(); loadPass(); if (Date.now() - readAt > 20000) loadReading(); if (Date.now() - trailAt > 20000) loadTrail(); if (Date.now() - ansAt > 20000) loadAnswers(); if (Date.now() - insAt > 120000) loadInsight(); status(data ? 'Updating…' : 'Loading…');
+    loadGames(); loadPass(); loadIdeas(); if (Date.now() - readAt > 20000) loadReading(); if (Date.now() - trailAt > 20000) loadTrail(); if (Date.now() - ansAt > 20000) loadAnswers(); if (Date.now() - insAt > 120000) loadInsight(); status(data ? 'Updating…' : 'Loading…');
     try {
       const fresh = await KX.parentOverview(from, to);
       if (n !== loadN) return;                 // a newer request (another day picked) is on its way
@@ -1555,7 +1569,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261228.224851';
+  const PAGE_VER = '20261228.225539';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
@@ -1605,7 +1619,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bLogout').onclick = async () => {
     await KX.parentLogout();
     try { localStorage.removeItem(OVC); } catch (e) { /* none */ }
-    gamesN++; gamesD = null; notesD = null; passD = null; passMsg = ''; paintPass(); noteDraft = {}; $('#noteT').value = ''; paintGames(); paintNotes(); data = null; $('#kids').innerHTML = $('#points').innerHTML = $('#journals').innerHTML = $('#settings').innerHTML = ''; $('#alerts').innerHTML = '';
+    gamesN++; gamesD = null; notesD = null; ideaD = null; paintIdeas(); passD = null; passMsg = ''; paintPass(); noteDraft = {}; $('#noteT').value = ''; paintGames(); paintNotes(); data = null; $('#kids').innerHTML = $('#points').innerHTML = $('#journals').innerHTML = $('#settings').innerHTML = ''; $('#alerts').innerHTML = '';
     showAuth();
   };
   window.addEventListener('kx:parent-login', () => { if ($('#auth').hidden) showAuth('Please log in again.'); });

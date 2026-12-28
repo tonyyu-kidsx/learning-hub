@@ -32,7 +32,7 @@
   const ask = KX.gameFriend;
   KX.gameFriend = async (i, o) => {
     if (!i || i.who !== 'saff') return ask.call(KX, i, o); await load(); const s = st(), own = J.Hang && J.Hang.know ? J.Hang.know().split(' / ').filter(x => x && !/^(Chloe asked|He said to Chloe)/.test(x)) : [];
-    const r = await ask.call(KX, Object.assign({}, i, { soul: true, world: Object.assign({}, i.world, { know: '', memo: [...own, ...S.memo()].slice(-30), before: s.b }) }), Object.assign({ timeout: 25000 }, o && o.timeout > 20000 ? o : {}));
+    const r = await ask.call(KX, Object.assign({}, i, { soul: true, world: Object.assign({}, i.world, { know: '', memo: [...own, ...S.memo().slice(-26)].slice(-30), before: s.b }) }), Object.assign({ timeout: 25000 }, o && o.timeout > 20000 ? o : {}));
     if (r) { const z = st(); (r.keep || []).forEach(t => { t = String(t).slice(0, 140); if (!z.off.includes(t) && !z.m.some(x => x.t === t)) z.m.push({ d: day(), t }); }); z.m = z.m.slice(-40); if (r.gist) z.b = String(r.gist).slice(0, 90); z.n++; keep(z); } return r;
   };
   /* ---------- the first time, and what he can ask ---------- */

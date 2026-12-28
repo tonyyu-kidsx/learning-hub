@@ -97,7 +97,7 @@
   /** After every talk: did he answer? A "not now" is an answer. */
   const after = (who, go) => m => {
     const s = st(); wait = 230; if (!m.a) { s.ig[who] = (s.ig[who] || 0) + 1; keep(s); wait = 170; if (who === 'saff' && s.ig.saff > MISS.length) jump(); return; }
-    s.ig[who] = 0; if (m.no) { s.no = (s.no || 0) + 1; s.co = 0; keep(s); wait = [420, 420, 600][s.no] || 1200; return; } s.no = 0; const o9 = (m.c || [])[0]; if (o9 && BACK[who][o9]) { (s.said = s.said || {})[o9] = { w: who, d: today() }; } if (CHAT[who][m.topic]) (s.like = s.like || {})[m.topic] = (s.like[m.topic] || 0) + 1; s.met[who] = (s.met[who] || 0) + 1; keep(s); if (who === 'saff' && !m.game) J.Saff.wake(); if (m.game) start(m.game, who); else if (go) go(m);
+    s.ig[who] = 0; if (m.no) { s.no = (s.no || 0) + 1; s.co = 0; keep(s); wait = [420, 420, 600][s.no] || 1200; return; } s.no = 0; const o9 = (m.c || [])[0]; if (o9 && BACK[who][o9]) { (s.said = s.said || {})[o9] = { w: who, d: today() }; } if (CHAT[who][m.topic]) (s.like = s.like || {})[m.topic] = (s.like[m.topic] || 0) + 1; s.met[who] = (s.met[who] || 0) + 1; keep(s); if (who === 'saff' && !m.game) J.Saff.wake(); if (m.then) return void setTimeout(m.then, 250); if (m.game) start(m.game, who); else if (go) go(m);
   };
   const come = (who, topic, steps) => J.Road.come(who, topic, steps, 0, after(who)), last = o => [...o, no9()], refuse = (who, i, n, m) => { if (i < n) return false; m.no = 1; m.steps = []; return true; };
   /* ---------- what they bring ---------- */
@@ -130,6 +130,8 @@
     if (who === 'saff') { const h = J.Soul.hello(); if (h) { h[0].f = (i, m) => refuse('saff', i, 1, m) ? nope('saff') : ''; return come('saff', 'hello', h); } }
     if (who === 'saff' && s.fresh) { s.fresh = 0; keep(s); return come('saff', 'miss', [{ t: W.morning, o: ['Hi Sapph!', NO], f: (i, m) => refuse('saff', i, 1, m) ? nope('saff') : W.nice.saff }]); }
     const no = s.no || 0; if (no >= 3) { s.no = 0; keep(s); return be(who, AGAIN[who], who === 'chloe' ? 'cookie' : 'emerald'); } if (no === 2) return easy(who, true); if (no === 1 && !s.co) { s.co = 1; keep(s); return be(who, old(who)); }
+    if (who === 'saff') { const g = J.Tries.goal(); if (g) { log({ a: 'goal', w: 'Sapphire' }); return come('saff', 'dream', [{ t: g.t, o: last(g.o), f: (i, m) => refuse('saff', i, 3, m) ? nope('saff') : g.r[i] }]); } }
+    const tip = pos[who] % 2 ? J.Tries.pick(who) : null; if (tip) { pos[who]++; return come(who, 'try', [{ t: tip.t, o: last([tip.yes]), f: (i, m) => { const no9 = refuse(who, i, 1, m); log({ a: 'try', w: NAME[who], t: tip.k, yes: no9 ? 0 : 1 }); if (no9) return nope(who); m.then = tip.go; return tip.r; } }]); }
     const j = pos[who]++ % 6; if (j === 0) return be(who, old(who)); if (j === 3) return easy(who); const k = [0, 1, 2, 0, 3, 0][j], g = ['tag', 'blocks', 'hunt'], n = s.last.g || 0; if (k === 1) { s.last.g = n + 1; keep(s); const b = g[n % 3]; return play(who, b === 'blocks' && Date.now() - put > 90000 ? 'hunt' : b); } if (k === 2 && who === 'saff' && !s.told && s.story < STORY.length) return story(); if (k === 3 && !s.rid[who]) return riddle(who); chat(who);
   }
   const turn = () => { const s = st(), k = s.i++ % 2 ? 'chloe' : 'saff'; keep(s); return k === 'saff' && s.gone ? 'chloe' : k === 'chloe' && J.Mates.away('chloe') && !s.gone ? 'saff' : k; };
