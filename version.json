@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.15",
-  "released": "2026-12-28T23:48:15+08:00",
-  "notes": "Family map: where Jacob, Joshua and Mummy last used J&J, with the last 5 places",
+  "version": "1.6.16",
+  "released": "2026-12-29T00:45:00+08:00",
+  "notes": "Small fixes for the cinema in the block game",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.15/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.16/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "c48df7e8abe55eeaf511ad29ce68d1f552e2bad08622ba2ba2b028aa426d147c",
-    "size": 878791,
-    "notes": "Family map: where Jacob, Joshua and Mummy last used J&J, with the last 5 places",
+    "sha256": "fe963dfd47bf2f14684f496d116a532fe371629000403d4ab32685aedf48c115",
+    "size": 884778,
+    "notes": "Small fixes for the cinema in the block game",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261228.234815",
-    "released": "2026-12-28T23:48:15+08:00",
-    "notes": "Family map: where Jacob, Joshua and Mummy last used J&J, with the last 5 places"
+    "version": "20261229.004500",
+    "released": "2026-12-29T00:45:00+08:00",
+    "notes": "Small fixes for the cinema in the block game"
   }
 }
