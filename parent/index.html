@@ -303,10 +303,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261228.102416"></script>
-<script src="../common/api.js?v=20261228.102416"></script>
-<script src="../common/tx.js?v=20261228.102416"></script>
-<script src="../common/speed.js?v=20261228.102416"></script>
+<script src="../common/config.js?v=20261228.103832"></script>
+<script src="../common/api.js?v=20261228.103832"></script>
+<script src="../common/tx.js?v=20261228.103832"></script>
+<script src="../common/speed.js?v=20261228.103832"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -968,7 +968,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   let insD = null, insAt = 0;
   async function loadInsight() { if (KX.LIVE && !KX.parentLoggedIn() || !KX.parentInsight) return; insAt = Date.now(); try { insD = await KX.parentInsight() || insD; document.querySelectorAll('.eins').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (!k) return; const o = new Set([...e.querySelectorAll('details[open]')].map(d => d.dataset.a)), n = insightBlock(k); n.querySelectorAll('details').forEach(d => { d.open = o.has(d.dataset.a); }); e.replaceWith(n); }); } catch (e) { insAt = 0; } }
   const INS_SKIP = ['blockplanet', 'beatleap', 'minecraft', 'gridteen', 'dropkid', 'vcall', 'chess', 'typing', 'cube', 'doudizhu'];   // games and the apps with a card of their own
-  const SUBJ = { nfs: 'Nutrition and Food Science', eng: 'English', math: 'Mathematics', maths: 'Mathematics', sci: 'Science', science: 'Science', hum: 'Humanities', english: 'English', chinese: '中文', hcl: '高级华文', dnt: 'Design & Technology' };
+  const SUBJ = { ess: 'Exercise and Sports Science', cl: '中文 (G3)', nfs: 'Nutrition and Food Science', eng: 'English', math: 'Mathematics', maths: 'Mathematics', sci: 'Science', science: 'Science', hum: 'Humanities', english: 'English', chinese: '中文', hcl: '高级华文', dnt: 'Design & Technology' };
   /** What the records of one app say. now = the seven days up to the chosen day, was = the three weeks before. */
   function insightOf(u, a) {
     const ago = n => { const t = new Date(day + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); }, a7 = ago(6), a28 = ago(27);
@@ -1530,7 +1530,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261228.102416';
+  const PAGE_VER = '20261228.103832';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

@@ -25,12 +25,15 @@
     { key: 'math', name: 'Mathematics', code: 'K210' },
     { key: 'sci', name: 'Science (Chemistry, Biology)', code: 'K225' },
     { key: 'hum', name: 'Humanities (Social Studies, Geography)', code: 'K229' },
-    { key: 'nfs', name: 'Nutrition and Food Science', code: 'K235' },
+    { key: 'ess', name: 'Exercise and Sports Science', code: 'K354', g: 'G3' },
+    { key: 'cl', name: 'Chinese Language (中文)', code: 'K320', g: 'G3', zh: true },
   ];
+  // not on his school's list for 2027 (letter of 10 Nov 2026): old days can still be shown, nothing new is asked
+  const OLD = [{ key: 'nfs', name: 'Nutrition and Food Science', code: 'K235' }], subj = k => SUBJ.concat(OLD).find(s => s.key === k), live = t => SUBJ.some(s => s.key === t.subject);
   const LEVEL = { 1: 'L1 · Recall', 2: 'L2 · Understanding', 3: 'L3 · Application', 4: 'L4 · Analysis' };
   const EX = { example: 'Worked Example' }, FIGS = window.G2_FIGS || {}, fig = q => KXBook.fig(FIGS[q.id]);
   let sub = null;      // subject on the page: how maths is set
-  KXBook.watch(document.body, () => sub === 'math' ? { vars: true } : sub === 'sci' ? { vars: true, science: true } : { tables: true });
+  KXBook.watch(document.body, () => sub === 'math' ? { vars: true } : sub === 'sci' ? { vars: true, science: true } : sub === 'cl' ? null : { tables: true });
   const INDEX = window.G2_INDEX || [];
   const today = () => KX.dayKey();
   const addDays = (d, n) => { const t = new Date(d + 'T12:00:00'); t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10); };
@@ -78,13 +81,14 @@
   let guard = null, keepT = 0;
   if (window.KXNav) KXNav.guard = () => !guard || guard();
   /* ---------- today's set ---------- */
-  const DAY0 = '2026-12-22', STEP_PTS = 4, FIRST_PTS = 3, BACK_DAYS = 3, NEED = 15, OPEN_SUBJ = ['sci', 'hum', 'nfs'];
+  const DAY0 = '2026-12-22', STEP_PTS = 4, FIRST_PTS = 3, BACK_DAYS = 3, NEED = 15, OPEN_SUBJ = ['sci', 'hum', 'ess', 'nfs'], S4 = '2026-12-29';   // from S4 on: the subjects of his Secondary 4 class
   const dayNo = d => Math.max(0, Math.round((new Date(d + 'T12:00:00') - new Date(DAY0 + 'T12:00:00')) / 864e5));
   function plan(d) {
     let seed = Number(d.replace(/-/g, '')) % 2147483647;
     const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
     const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const keys = SUBJ.map(x => x.key).filter(k => subjTopics(k).length);
+    if (d >= S4) return plan4(d, mix);
+    const keys = ['eng', 'math', 'sci', 'hum', 'nfs'].filter(k => subjTopics(k).length);
     const r1 = mix(keys), r2 = mix(keys); if (r2[0] === r1[r1.length - 1]) r2.push(r2.shift());   // never the same subject twice in a row
     const seen = {};
     return r1.concat(r2).map((k, i) => {
@@ -92,6 +96,15 @@
       const units = subjTopics(k).flatMap(t => [0, 1, 2].map(part => ({ topicId: t.id, part })));
       const u = units[(dayNo(d) * 2 + n) % units.length];
       return { no: i + 1, n: i < 8 ? 4 : 5, subject: k, topicId: u.topicId, part: u.part, topic: (INDEX.find(t => t.id === u.topicId) || {}).topic || '' };
+    });
+  }
+  /** Ten sections: English, Mathematics, Science and Humanities twice, Sports Science and Chinese once. SSP is often every second day, so the row of parts moves on after each time through: nothing is left out for ever. */
+  function plan4(d, mix) {
+    const core = ['eng', 'math', 'sci', 'hum'], a = mix(core.concat('ess')), b = mix(core.concat('cl')); if (b[0] === a[4]) b.push(b.shift());
+    const seen = {}, day = dayNo(d), day4 = dayNo(d) - dayNo(S4);
+    return a.concat(b).map((k, i) => {
+      const n = seen[k] || 0; seen[k] = n + 1; const units = subjTopics(k).flatMap(t => [0, 1, 2].map(part => ({ topicId: t.id, part }))), one = k === 'ess' || k === 'cl', t = one ? day4 : day * 2 + n;
+      const u = units[(t + (one ? 1 : (units.length + 2) % 4) * Math.floor(t / units.length)) % units.length]; return { no: i + 1, n: i < 8 ? 4 : 5, subject: k, topicId: u.topicId, part: u.part, topic: (INDEX.find(q => q.id === u.topicId) || {}).topic || '' };
     });
   }
   St.daily = St.daily || {};
@@ -125,7 +138,7 @@
     const d = today(), P = plan(d), pts = setPts(d), nextNo = (P.find(x => !stepDone(d, x.no)) || {}).no;
     const need = KX.appNeed ? KX.appNeed(APP, d) : NEED;
     const ok = pts >= need, nDone = P.filter(x => stepDone(d, x.no)).length;
-    root.innerHTML = `<header class="head"><div><h1>Jacob SSP S3-S4 Studies</h1><p class="muted">Secondary 3 and 4 G2 · 2027 SEAB syllabus</p></div></header>
+    root.innerHTML = `<header class="head"><div><h1>Jacob SSP S3-S4 Studies</h1><p class="muted">Your Secondary 4 subjects for 2027 · SEAB syllabus</p></div></header>
       <div class="cols"><section class="list"><header><h2>Today's set</h2><p class="muted small">Work through the sections in order. Each section starts with a lesson on what its questions need, including topics not yet taught in school. Then complete the exercise. Answer its 4 or 5 questions to earn ${FIRST_PTS} points and open the next section. One short round of retry questions earns 1 more point, now or later today.</p></header><ol class="dsteps" id="dsteps"></ol></section>
       <aside class="card side"><h2>Progress today</h2><dl><dt>Points</dt><dd>${pts} / 40</dd><dt>Sections completed</dt><dd>${nDone} / 10</dd></dl>
         <div class="meter big"><i style="width:${pts / 40 * 100}%"></i><b style="left:${need / 40 * 100}%" title="${need} points"></b></div>
@@ -133,7 +146,7 @@
       <div id="lib"></div>`;
     const ol = $('#dsteps');
     P.forEach(x => {
-      const S = SUBJ.find(s => s.key === x.subject), done = stepDone(d, x.no), next = x.no === nextNo, going = next && (SS(d, x.no).read || SS(d, x.no).learn), yr = (INDEX.find(t => t.id === x.topicId) || {}).year || '';
+      const S = subj(x.subject), done = stepDone(d, x.no), next = x.no === nextNo, going = next && (SS(d, x.no).read || SS(d, x.no).learn), yr = (INDEX.find(t => t.id === x.topicId) || {}).year || '';
       const li = document.createElement('li'); li.className = 'dstep' + (done ? ' done' : next ? ' next' : '');
       li.innerHTML = `<span class="no">${x.no}</span><span><b>${esc(x.topic)}</b>${/4/.test(yr) ? `<span class="pill new">${yr === 'Sec 4' ? 'Sec 4 · new topic' : 'Sec 3–4'}</span>` : ''}<br><span class="muted small">${esc(S.name.split(' (')[0])} · Part ${x.part + 1} of 3${OPEN_SUBJ.includes(x.subject) ? ' · 1 written answer' : ''}</span></span>
         <span class="st">${done ? `Completed · +${stepPts(d, x.no)}` : going ? 'In progress' : 'Not started'}</span><span class="act"></span>`;
@@ -149,9 +162,9 @@
     library();
   }
   function library() {
-    const done = INDEX.filter(t => doneTopic(t.id)).length;
+    const mine = INDEX.filter(live), done = mine.filter(t => doneTopic(t.id)).length;
     const due = dueWrong().length;
-    $('#lib h2').insertAdjacentHTML('afterend', `<p class="muted small" style="margin:0">${done}/${INDEX.length} topics mastered · ${due} to review</p>`);
+    $('#lib h2').insertAdjacentHTML('afterend', `<p class="muted small" style="margin:0">${done}/${mine.length} topics mastered · ${due} to review</p>`);
     const tiles = $('#tiles');
     SUBJ.forEach(s => {
       const list = subjTopics(s.key); if (!list.length) return;
@@ -169,9 +182,9 @@
     tool('Wrong-answer review', due ? `${due} question${due > 1 ? 's' : ''} due. Get each right twice on different days to clear it.` : 'Nothing due — questions you get wrong come back here.', 'Review', review, !due);
     tool('Mock test', 'Timed, mixed topics, results by topic.', 'Start', mockSetup);
     tool('Progress', 'Accuracy by subject, topic and question level.', 'Open', progress);
-    const weak = INDEX.filter(t => acc(t.id) != null && acc(t.id) < 70 && (St.stats[t.id].a >= 6)).sort((a, b) => acc(a.id) - acc(b.id)).slice(0, 5);
+    const weak = mine.filter(t => acc(t.id) != null && acc(t.id) < 70 && (St.stats[t.id].a >= 6)).sort((a, b) => acc(a.id) - acc(b.id)).slice(0, 5);
     $('#weak').innerHTML = `<h2>Focus areas</h2>` + (weak.length
-      ? `<ul class="weak">${weak.map(t => `<li><a href="#" data-id="${t.id}">${esc(t.topic)}</a> <span class="pill bad">${acc(t.id)}%</span> <span class="muted small">${esc((SUBJ.find(s => s.key === t.subject) || {}).name)}</span></li>`).join('')}</ul>`
+      ? `<ul class="weak">${weak.map(t => `<li><a href="#" data-id="${t.id}">${esc(t.topic)}</a> <span class="pill bad">${acc(t.id)}%</span> <span class="muted small">${esc((subj(t.subject) || {}).name)}</span></li>`).join('')}</ul>`
       : `<p class="muted">No weak topics yet. Topics where your accuracy drops below 70% will show here.</p>`);
     $('#weak').querySelectorAll('a[data-id]').forEach(a => { a.onclick = e => { e.preventDefault(); topic(a.dataset.id); }; });
   }
@@ -180,7 +193,7 @@
   let subjTab = {};
   function subject(key) {
     guard = null; scrollTo(0, 0);
-    const S = SUBJ.find(s => s.key === key), list = subjTopics(key);
+    const S = subj(key), list = subjTopics(key);
     const strands = [...new Set(list.map(t => t.strand).filter(Boolean))];
     const tab = subjTab[key] || 'All';
     root.innerHTML = `<div class="crumb"><button type="button" id="b">Home</button><span>/</span><span class="muted">${S.code}</span></div>
@@ -208,10 +221,10 @@
   async function dstep(d, x) {
     guard = null; scrollTo(0, 0);
     let P; try { P = await load(x.topicId); } catch (e) { return modal('<h3>Could not open this step</h3><p class="muted">Check the internet and try again.</p>', [['OK', closeModal]]); }
-    const S = SUBJ.find(s => s.key === x.subject), st = SS(d, x.no), full = () => stepFull(d, x.no); sub = x.subject;
+    const S = subj(x.subject), st = SS(d, x.no), full = () => stepFull(d, x.no); sub = x.subject;
     const per = Math.ceil(P.cards.length / 3); let cards = P.cards.slice(x.part * per, x.part * per + per); if (!cards.length) cards = P.cards.slice(-1);
     const passage = cards.map(c => `${c.title}\n${c.body}${c.example ? '\nWorked example: ' + c.example : ''}`).join('\n\n');
-    const level = `Secondary 3-4 G2 (Singapore, 2027 SEAB syllabus) ${S.name} lesson: ${P.topic}`;
+    const zh = !!S.zh, L9 = (en, cn) => zh ? cn : en, level = `Secondary 3-4 ${S.g || 'G2'} (Singapore, 2027 SEAB syllabus) ${S.name} lesson: ${P.topic}`;
     const wantOpen = OPEN_SUBJ.includes(x.subject);
     const rot = P.mcq.slice(x.part * 5).concat(P.mcq.slice(0, x.part * 5));   // the order in saved quizzes: never change it
     // the 16 questions of a topic in the order of the notes, a third for each part: a step only asks what goes together
@@ -221,9 +234,9 @@
     const taught = () => { const C = (st.learn || {})[0], l = C && C.r[C.r.length - 1]; return l ? `${lessonText(l.L)}\n${l.L.remember}` : ''; };
     const notes = () => {
       const n = document.createElement('section'); n.className = 'card note';
-      n.innerHTML = (x.part === 0 ? `<h2>Learning outcomes</h2><ul class="outcomes">${P.outcomes.map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : '') +
-        cards.map(c => `<h2>${esc(c.title)}</h2>` + c.body.split(/\n\s*\n/).map(t => `<p>${esc(t)}</p>`).join('') + (c.example ? `${KXBook.example(c.example, EX).outerHTML}` : '')).join('') +
-        (x.part === 2 ? `<h2 style="margin-top:18px">Key terms</h2><div class="terms">${P.terms.map(t => `<div><b>${esc(t.term)}</b>${esc(t.meaning)}</div>`).join('')}</div>` : '');
+      n.innerHTML = (x.part === 0 ? `<h2>${L9('Learning outcomes', '学习目标')}</h2><ul class="outcomes">${P.outcomes.map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : '') +
+        cards.map(c => `<h2>${esc(c.title)}</h2>` + c.body.split(/\n\s*\n/).map(t => `<p>${esc(t)}</p>`).join('') + (c.example ? `${KXBook.example(c.example, S.zh ? { example: '例子' } : EX).outerHTML}` : '')).join('') +
+        (x.part === 2 ? `<h2 style="margin-top:18px">${L9('Key terms', '重点词语')}</h2><div class="terms">${P.terms.map(t => `<div><b>${esc(t.term)}</b>${esc(t.meaning)}</div>`).join('')}</div>` : '');
       return n;
     };
     root.innerHTML = `<div class="crumb"><button type="button" id="bk">Today's set</button><span>/</span><span class="muted">Section ${x.no} of 10 · ${S.code} · ${esc(P.year)}</span></div>
@@ -245,24 +258,24 @@
       if (q) rot.push({ ...q, old: label(st.old) }); else st.old = null;
     }
     if (!body.isConnected) return;
-    const base = { subject: S.name, topic: P.topic, year: P.year }, cardText = c => `${c.title}\n${c.body}${c.example ? '\nWorked example: ' + c.example : ''}`;
+    const base = zh ? { lang: 'zh', subject: '中文 (G3, O-Level standard; he is 15, not a small child)', topic: P.topic, year: P.year } : { subject: S.g ? `${S.name} (${S.g}, O-Level standard)` : S.name, topic: P.topic, year: P.year }, cardText = c => `${c.title}\n${c.body}${c.example ? L9('\nWorked example: ', '\n例子：') + c.example : ''}`;
     if (!st.read) {
       const C = (st.learn || (st.learn = {}))[0] || (st.learn[0] = { r: [] }); if (C.ok) { st.read = true; keep(); return dstep(d, x); }
       if (!st.qs) { st.qs = shuffle(pool).slice(0, x.n); if (st.old) st.qs[x.n - 2] = mine; keep(); }   // today's questions are chosen first, so that only what they need is taught
       const Q5 = st.qs.filter(k => k < mine).map(k => rot[k]), cs = [...new Set(Q5.map(q => cardOf(q)))].sort((m, n) => m - n).map(i => P.cards[i]);
-      const notesAll = () => { const n = mk('div'); cs.forEach(c => { n.appendChild(mk('h3', '', c.title)); c.body.split(/\n\s*\n/).forEach(t => n.appendChild(mk('p', '', t))); if (c.example) { n.appendChild(KXBook.example(c.example, EX)); } }); return n; };
-      const O = { strict: true, always: true, keep: () => { st.notes = cs.map(c => c.title); keep(); }, okText: 'I understand. Go to the exercise', fallback: notesAll, onOk: () => dstep(d, x),
+      const notesAll = () => { const n = mk('div'); cs.forEach(c => { n.appendChild(mk('h3', '', c.title)); c.body.split(/\n\s*\n/).forEach(t => n.appendChild(mk('p', '', t))); if (c.example) { n.appendChild(KXBook.example(c.example, S.zh ? { example: '例子' } : EX)); } }); return n; };
+      const O = { zh, strict: true, always: true, keep: () => { st.notes = cs.map(c => c.title); keep(); }, okText: L9('I understand. Go to the exercise', '我看懂了，开始做题'), fallback: notesAll, onOk: () => dstep(d, x),
         req: () => ({ mode: 'lesson', ...base, title: cs.map(c => c.title).join(' · '), notes: cs.map(cardText).join('\n\n'), questions: Q5.map(q => ({ q: q.q, options: q.options })) }) };
       const n = mk('section', 'card note'), h = mk('h2', '', cs.map(c => c.title).join(' · ')); h.style.marginTop = '4px';
-      n.append(mk('div', 'muted small', `Lesson${/4/.test(P.year) ? ' · Secondary 4 topic, taught from the beginning' : ''}`), h);
-      const cb = mk('div'); n.appendChild(cb); const det = mk('details', 'full'); det.append(mk('summary', '', 'Full notes for this section'), notesAll()); n.appendChild(det);
+      n.append(mk('div', 'muted small', zh ? '先学再做' : `Lesson${/4/.test(P.year) ? ' · Secondary 4 topic, taught from the beginning' : ''}`), h);
+      const cb = mk('div'); n.appendChild(cb); const det = mk('details', 'full'); det.append(mk('summary', '', L9('Full notes for this section', '这一节的完整笔记')), notesAll()); n.appendChild(det);
       body.appendChild(n); coach(cb, C, O); if (window.KXTrace) KXTrace.lesson(`${d}:${x.no}`, `${S.name.split(' (')[0]}: ${P.topic}`);
       if (wantOpen && !st.quiz && window.KXQuiz) Promise.resolve(asking.get(C)).then(() => KXQuiz.openFor(st, save, { passage: taught() || passage, title: P.topic, level, count: 2 }));   // the written question is about what was taught, and gets ready while he learns
       return;
     }
     const nb = notes(); nb.hidden = true;
-    const tg = document.createElement('button'); tg.type = 'button'; tg.className = 'btn ghost small'; tg.textContent = 'Show the notes';
-    if (window.KXTrace) KXTrace.look(false); tg.onclick = () => { nb.hidden = !nb.hidden; if (window.KXTrace) KXTrace.look(!nb.hidden); tg.textContent = nb.hidden ? 'Show the notes' : 'Hide notes'; };
+    const tg = document.createElement('button'); tg.type = 'button'; tg.className = 'btn ghost small'; tg.textContent = L9('Show the notes', '看笔记');
+    if (window.KXTrace) KXTrace.look(false); tg.onclick = () => { nb.hidden = !nb.hidden; if (window.KXTrace) KXTrace.look(!nb.hidden); tg.textContent = nb.hidden ? L9('Show the notes', '看笔记') : L9('Hide notes', '收起笔记'); };
     const qc = document.createElement('section'); qc.className = 'card';
     const intro = document.createElement('p'); intro.className = 'muted small';
     const qbox = document.createElement('div');
@@ -274,7 +287,7 @@
     }
     if (st.oldO && !st.quiz && open.length) { open = st.openQs = [{ ...st.oldO.o, old: label(st.oldO) }, ...open.filter(o => !o.old)].slice(0, 2); save(); }
     const nOpen = Math.min(1, open.length), N = st.qs ? st.qs.length : st.quiz ? 5 : x.n;   // a section that was started with 5 questions keeps them
-    intro.textContent = `Answer all ${N} questions${nOpen ? `: ${N - 1} multiple-choice questions and 1 written answer` : ''}. Check each answer before going on. [${FIRST_PTS} points, and 1 more for the retry questions]`;
+    intro.textContent = zh ? `请做完 ${N} 道题。每题选好后先检查，再做下一题。[${FIRST_PTS} 分，重做错题再加 1 分]` : `Answer all ${N} questions${nOpen ? `: ${N - 1} multiple-choice questions and 1 written answer` : ''}. Check each answer before going on. [${FIRST_PTS} points, and 1 more for the retry questions]`;
     const know = [taught(), st.qs ? [...new Set(st.qs.filter(k => k < mine).map(k => cardOf(rot[k])))].map(i => cardText(P.cards[i])).join('\n\n') : passage].filter(Boolean).join('\n\n');
     guard = () => st.done || confirm('Leave this step? Your answers so far are kept.');
     // help with a question: before the answer the method only; after a mistake he learns it and says he understands before the retry list opens
@@ -285,19 +298,19 @@
       const go = () => {
         if (!miss && window.KXTrace) KXTrace.hint({ app: APP, lesson: `${d}:${x.no}` }, h.round, h.i);
         const C = H[id] || (H[id] = { r: [] }), p = mk('div', 'helpbox'); w.replaceChildren(p);
-        const close = () => { w.replaceChildren(bt('Show the explanation again', 'ghost small helpbtn', () => { C.ok = true; go(); })); };
+        const close = () => { w.replaceChildren(bt(L9('Show the explanation again', '再看一次讲解'), 'ghost small helpbtn', () => { C.ok = true; go(); })); };
         if (!miss && C.ok && !C.again) C.again = true;
-        coach(p, C, { strict: false, keep, okText: miss ? 'I understand my mistake' : 'I understand. Back to the question', fallback: miss ? () => mk('p', '', h.m.explain || `A good answer: ${right}`) : null,
+        coach(p, C, { zh, strict: false, keep, okText: miss ? L9('I understand my mistake', '我明白错在哪里了') : L9('I understand. Back to the question', '我看懂了，回到题目'), fallback: miss ? () => mk('p', '', h.m.explain || L9(`A good answer: ${right}`, `正确答案：${right}`)) : null,
           req: () => ({ mode: miss ? 'mistake' : 'question', ...base, title: cards.map(c => c.title).join(' · '), notes: know, question: h.m.q, options: h.m.options, correct: right + (miss && h.m.explain ? ` (${h.m.explain})` : ''), picked: h.pick || '', avoid: [h.m.q] }),
           onOk: () => { close(); if (miss) h.refresh(); } });
-        if (C.ok) p.appendChild(bt('Close', 'ghost small', close));
+        if (C.ok) p.appendChild(bt(L9('Close', '关闭'), 'ghost small', close));
       };
-      if (miss && H[id] && H[id].ok) w.appendChild(bt('Show the explanation again', 'ghost small helpbtn', go));
+      if (miss && H[id] && H[id].ok) w.appendChild(bt(L9('Show the explanation again', '再看一次讲解'), 'ghost small helpbtn', go));
       else if (H[id] && H[id].r.length && !H[id].ok) go();
-      else w.appendChild(bt(miss ? 'Explain my mistake' : 'Show me the method', (miss ? '' : 'ghost ') + 'small helpbtn', go));
+      else w.appendChild(bt(miss ? L9('Explain my mistake', '讲解我的错误') : L9('Show me the method', '教我方法'), (miss ? '' : 'ghost ') + 'small helpbtn', go));
       return w;
     };
-    const hold = q => { const n = q.list.filter((_, i) => q.res[i] && !q.res[i].ok && !(H[hk(q.round, i, true)] || {}).ok).length; if (!n) return ''; const w = `Press “Explain my mistake” under ${n === 1 ? 'the wrong answer' : `each of the ${n} wrong answers`}. `, m = n === 1 ? 'it' : 'them';
+    const hold = q => { const n = q.list.filter((_, i) => q.res[i] && !q.res[i].ok && !(H[hk(q.round, i, true)] || {}).ok).length; if (!n) return ''; if (zh) return `请先按每道错题下面的“讲解我的错误”（还有 ${n} 题）。${q.round > 1 ? '看懂后就能拿到最后 1 分，过几天会再练一次。' : '看懂后就可以重做。'}`; const w = `Press “Explain my mistake” under ${n === 1 ? 'the wrong answer' : `each of the ${n} wrong answers`}. `, m = n === 1 ? 'it' : 'them';
       return w + (q.round > 1 ? `The last point comes when you have understood ${m}. A question like this comes back in a few days.` : `The retry questions open when you have understood ${m}.`); };
     const keyOf = it => {
       if (it.t === 'm') { const m = rot[it.k]; if (!m) return null; const o = it.k >= mine; return { t: 'm', id: m.id, topicId: o ? st.old.topicId : P.id, topic: o ? st.old.topic : P.topic, name: m.subtopic || P.topic }; }
@@ -308,7 +321,7 @@
       const nx = plan(d).find(y => !stepDone(d, y.no)); if (row) row.remove(); row = document.createElement('div'); row.className = 'navrow';
       row.innerHTML = `<b class="okmsg">${text}</b>`;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'btn big';
-      b.textContent = nx ? `Next section: ${SUBJ.find(s => s.key === nx.subject).name.split(' (')[0]}` : 'Back to the list';
+      b.textContent = nx ? `Next section: ${subj(nx.subject).name.split(' (')[0]}` : 'Back to the list';
       b.onclick = () => (nx ? dstep(d, nx) : home());
       row.appendChild(b); qc.appendChild(row);
     };
@@ -325,9 +338,9 @@
       goOn(`Section ${x.no} done · ${stepPts(d, x.no)} points`);
     };
     KXQuiz.mount(qbox, {
-      id: { app: APP, lesson: `${d}:${x.no}`, done: full() }, max: 2, retryText: n => `Start the retry question${n === 1 ? '' : 's'} (1 more point)`, pickOpen: st.oldO && nOpen ? () => [0] : null,
+      id: { app: APP, lesson: `${d}:${x.no}`, done: full() }, max: 2, retryText: n => zh ? `重做 ${n} 道错题（再加 1 分）` : `Start the retry question${n === 1 ? '' : 's'} (1 more point)`, pickOpen: st.oldO && nOpen ? () => [0] : null,
       onFirst,
-      st, save, help, hold, fig, mcq: rot, pool: st.qs ? pool : null, pick: st.qs ? () => st.qs.slice(0, nOpen ? N - 1 : N) : null, open, first: { mcq: nOpen ? N - 1 : N, open: nOpen }, minWords: 3, lang: 'en',
+      st, save, help, hold, fig, mcq: rot, pool: st.qs ? pool : null, pick: st.qs ? () => st.qs.slice(0, nOpen ? N - 1 : N) : null, open, first: { mcq: nOpen ? N - 1 : N, open: nOpen }, minWords: 3, lang: zh ? 'zh' : 'en',
       text: { title: P.topic, level, passage: know },
       onPass: r => {
         guard = null;
@@ -351,7 +364,7 @@
     if (r.learn && !r.quiz) return practice(P); else learn(P, 0);
   }
   function header(P, step) {
-    const S = SUBJ.find(s => s.key === P.subject), r = T(P.id);
+    const S = subj(P.subject), r = T(P.id);
     return `<div class="crumb"><button type="button" id="bk">${esc(S.name)}</button><span>/</span><span class="muted">${S.code} · ${esc(P.year)}${P.strand ? ' · ' + esc(P.strand) : ''} · ${esc(P.syllabus_version)}</span></div>
       <div class="row"><h1 class="sp">${esc(P.topic)}</h1>
       <div class="steps"><span class="${r.learn ? 'ok' : step === 'learn' ? 'on' : ''}">${r.learn ? '' : ''}Learn</span><span class="${r.quiz ? 'ok' : step === 'quiz' ? 'on' : ''}">${r.quiz ? '' : ''}Practice</span></div></div>`;
@@ -372,7 +385,7 @@
     } else {
       const c = P.cards[i - 1];
       nb.innerHTML = `<h2>${esc(c.title)}</h2>` + c.body.split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join('') +
-        (c.example ? `${KXBook.example(c.example, EX).outerHTML}` : '');
+        (c.example ? `${KXBook.example(c.example, subj(P.subject).zh ? { example: '例子' } : EX).outerHTML}` : '');
     }
     $('#pv').disabled = i === 0; $('#pv').onclick = () => learn(P, i - 1);
     $('#nx').textContent = i === pages - 1 ? (T(P.id).quiz ? 'Practise again' : 'Start practice') : 'Next';
@@ -503,7 +516,7 @@
   /* ---------- mock test ---------- */
   function mockSetup() {
     const opts = SUBJ.filter(s => subjTopics(s.key).length).map(s => `<option value="${s.key}">${esc(s.name)}</option>`).join('');
-    $('#modalBox').innerHTML = `<h3>Mock test</h3><label for="ms">Subject</label><select id="ms"><option value="all">Mixed — all subjects</option>${opts}</select>
+    $('#modalBox').innerHTML = `<h3>Mock test</h3><label for="ms">Subject</label><select id="ms"><option value="all">Mixed, without Chinese</option>${opts}</select>
       <label for="mt">Topics</label><select id="mt"><option value="done">Topics I have mastered (or all if none yet)</option><option value="all">All topics</option></select>
       <label for="mn">Length</label><select id="mn"><option value="20">20 questions · 30 min</option><option value="10">10 questions · 15 min</option><option value="30">30 questions · 45 min</option></select>`;
     const r = document.createElement('div'); r.className = 'row'; r.style.marginTop = '16px';
@@ -513,7 +526,7 @@
     go.onclick = () => { const s = $('#ms').value, t = $('#mt').value, n = +$('#mn').value; closeModal(); mock(s, t, n); };
   }
   async function mock(sub, which, n) {
-    let ids = INDEX.filter(t => sub === 'all' || t.subject === sub);
+    let ids = INDEX.filter(t => sub === 'all' ? live(t) && t.subject !== 'cl' : t.subject === sub);
     if (which === 'done' && ids.some(t => doneTopic(t.id))) ids = ids.filter(t => doneTopic(t.id));
     const topics = await loadMany(ids.map(t => t.id));
     // balanced pick: round-robin over topics, roughly 25/35/30/10 by level
