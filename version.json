@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261228.114836",
-    "released": "2026-12-28T11:48:36+08:00",
-    "notes": "Night safari: ride the night tram or walk the trail"
+    "version": "20261228.120044",
+    "released": "2026-12-28T12:00:44+08:00",
+    "notes": "Parent page: free tickets fold into one line"
   }
 }
