@@ -36,19 +36,28 @@
   }
   let used = Date.now(); ['pointerdown', 'keydown'].forEach(e => addEventListener(e, () => { used = Date.now(); }, { capture: true, passive: true }));
   const tick = () => { if (isOn() && here() && document.visibilityState === 'visible' && Date.now() - used < 10 * 60000 && Date.now() - +(localStorage.getItem(KT) || 0) > EVERY) send(); };
-  /* names of places */
-  const NK = 'kx-place-names'; let saved = {}; try { saved = JSON.parse(localStorage.getItem(NK) || '{}'); } catch (e) { saved = {}; } const asking = new Map(); let line = Promise.resolve();
-  async function osm(la, ln, zh) {
-    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=${la}&lon=${ln}&accept-language=${zh ? 'zh-CN,zh,en' : 'en'}`); if (!r.ok) return ''; const a = (await r.json()).address || {}, l = [];
-    [a.road || a.pedestrian || a.residential, a.neighbourhood || a.suburb || a.quarter || a.city_district || a.district, a.city || a.town || a.village || a.county || a.state, a.city || a.town ? '' : a.country].forEach(x => { if (x && !l.includes(x)) l.push(x); }); return l.slice(0, 3).join(', ');
+  /* Names of places: English for everybody; Chinese only for a place in mainland China (not Hong Kong, Macau or Taiwan). */
+  const NK = 'kx-place-names2'; let saved = {}; try { saved = JSON.parse(localStorage.getItem(NK) || '{}'); localStorage.removeItem('kx-place-names'); } catch (e) { saved = {}; } const asking = new Map(); let line = Promise.resolve();
+  const pause = () => new Promise(r => setTimeout(r, 1100)), key = p => `${(+p.lat).toFixed(3)},${(+p.lng).toFixed(3)}`, nearCN = p => p.lat > 18 && p.lat < 54 && p.lng > 73 && p.lng < 135.2;   // only here it has to be looked up whether it is China
+  async function osm(p, zh) { const [la, ln] = key(p).split(','), r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=${la}&lon=${ln}&accept-language=${zh ? 'zh-CN,zh' : 'en'}`); await pause(); return r.ok ? (await r.json()).address || {} : null; }
+  const mainland = a => a.country_code === 'cn' && !Object.keys(a).some(k => /^ISO3166/.test(k) && /^CN-(HK|MO|TW)/.test(a[k]));
+  function words(a, en) { const l = [];
+    [a.road || a.pedestrian || a.residential, a.neighbourhood || a.suburb || a.quarter || a.city_district || a.district, a.city || a.town || a.village || a.county || a.state, a.city || a.town ? '' : a.country].forEach(x => { if (x && en) x = x.replace(/[\u3000-\u9fff\uac00-\ud7af]+/g, ' ').trim() || x; if (x && !l.includes(x)) l.push(x); }); return l.slice(0, 3).join(', '); }
+  const mac = async (p, zh) => { if (!NAT || !NAT.place) return ''; const r = await window.webkit.messageHandlers.screen.postMessage({ action: 'placeName', lat: p.lat, lng: p.lng, zh }); return (r && r.name) || ''; };
+  async function look(p) {
+    if (!nearCN(p)) { const t = await mac(p, false).catch(() => ''); if (t) return t; }
+    let a = null; try { a = await osm(p, false); } catch (e) { a = null; }
+    if (!a) return nearCN(p) ? mac(p, true) : '';   // that service cannot be reached: the Mac's own
+    if (!mainland(a)) return words(a, true);
+    return await mac(p, true).catch(() => '') || words(await osm(p, true).catch(() => null) || a);
   }
-  function name(p, zh) {
-    const la = (+p.lat).toFixed(3), ln = (+p.lng).toFixed(3), k = `${la},${ln},${zh ? 'zh' : 'en'}`; if (saved[k]) return Promise.resolve(saved[k]); if (asking.has(k)) return asking.get(k);
-    const ask = line.then(async () => { let t = ''; try { if (NAT && NAT.place) { const r = await window.webkit.messageHandlers.screen.postMessage({ action: 'placeName', lat: p.lat, lng: p.lng, zh: !!zh }); t = (r && r.name) || ''; } if (!t) { t = await osm(la, ln, zh); await new Promise(r => setTimeout(r, 1100)); } } catch (e) { t = ''; }
+  function name(p) {
+    const k = key(p); if (saved[k]) return Promise.resolve(saved[k]); if (asking.has(k)) return asking.get(k);
+    const ask = line.then(async () => { let t = ''; try { t = await look(p); } catch (e) { t = ''; }
       if (t) { saved[k] = t; const ks = Object.keys(saved); if (ks.length > 80) delete saved[ks[0]]; localStorage.setItem(NK, JSON.stringify(saved)); } else setTimeout(() => asking.delete(k), 60000); return t; });
     asking.set(k, ask); line = ask.catch(() => 0); return ask;
   }
-  window.KXPlace = { isOn, can: !NAT || !!NAT.place, get state() { return state; }, get off() { return localStorage.getItem(KN) === '1'; }, device, dev: (d, zh) => DEV[d] ? DEV[d][zh ? 1 : 0] : '', known: (p, zh) => saved[`${(+p.lat).toFixed(3)},${(+p.lng).toFixed(3)},${zh ? 'zh' : 'en'}`] || '', name,
+  window.KXPlace = { isOn, can: !NAT || !!NAT.place, get state() { return state; }, get off() { return localStorage.getItem(KN) === '1'; }, device, dev: (d, zh) => DEV[d] ? DEV[d][zh ? 1 : 0] : '', known: p => saved[key(p)] || '', name,
     start: () => send(true), ask: () => send(false), now: () => (isOn() ? send() : Promise.resolve(null)), stop: async () => { await KX.placeOff(); localStorage.removeItem(K); localStorage.setItem(KN, '1'); set('off'); } };
   setTimeout(tick, 4000); setInterval(tick, 60000);
   document.addEventListener('visibilitychange', tick);

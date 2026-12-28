@@ -53,7 +53,7 @@ window.KXMap = (function () {
     const M = map(box, L); let list = [], closed = false, wait = false, who = null, spot = null;
     const at = iso => new Date(iso).toLocaleString(ZH ? 'zh-CN' : 'en-GB', { timeZone: 'Asia/Singapore', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }), hm = iso => new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'Asia/Singapore', hour: '2-digit', minute: '2-digit' });
     // the name of a place (Mac app only): asked from Apple once for each place
-    async function nameOf(p, el, f) { const t = KXPlace.known(p, ZH) || await KXPlace.name(p, ZH); if (t) el.textContent = f ? f(t) : t; }
+    async function nameOf(p, el, f) { const t = KXPlace.known(p) || await KXPlace.name(p); if (t) el.textContent = f ? f(t) : t; }
     const b = (t, c, f) => { const x = mk('button', 'btn ' + c, t); x.type = 'button'; x.onclick = f; return x; };
     const ago = at => { const m = Math.floor((Date.now() - Date.parse(at)) / 60000); return m < 2 ? L('just now', '刚刚') : m < 60 ? L(`${m} min ago`, `${m} 分钟前`) : m < 1440 ? L(`${Math.floor(m / 60)} h ago`, `${Math.floor(m / 60)} 小时前`) : L(`${Math.floor(m / 1440)} days ago`, `${Math.floor(m / 1440)} 天前`); };
     const name = p => p.me ? L('Me', '我') : ZH ? p.name : p.role === 'host' ? 'Mummy' : p.en, DEV = d => KXPlace.dev(d, ZH);
@@ -65,7 +65,7 @@ window.KXMap = (function () {
       else if (ZH) act.append(b('关闭我的位置', 'small', async () => { try { await KXPlace.stop(); } catch (e) { msg.textContent = WHY.net; } paint(); load(); }));
       else act.append(mk('span', 'mp-on', '✓ Your location is on. To turn it off, ask Mummy or Daddy.'));
       ppl.replaceChildren(...list.map(p => { const x = mk('button', 'mp-p'), ok = p.lat != null; x.type = 'button'; x.disabled = !ok; const d = mk('i'); d.style.background = COLOR[p.username] || '#555';
-        const t = mk('span'); t.append(mk('b', '', name(p)), (ok ? mk('em', '', KXPlace.known(p, ZH) || L('Finding the name…', '正在找地名…')) : ''), mk('small', '', ok ? `${ago(p.at)} · ${DEV(p.device)}` : p.sharing === false ? L('turned off', '已关闭') : L('not turned on yet', '还没打开'))); x.append(d, t); if (ok) nameOf(p, t.querySelector('em')); x.setAttribute('aria-pressed', String(who === p.username)); x.onclick = () => { who = p.username; spot = null; pins(); M.go(p); paint(); }; return x; }));
+        const t = mk('span'); t.append(mk('b', '', name(p)), (ok ? mk('em', '', KXPlace.known(p) || L('Finding the name…', '正在找地名…')) : ''), mk('small', '', ok ? `${ago(p.at)} · ${DEV(p.device)}` : p.sharing === false ? L('turned off', '已关闭') : L('not turned on yet', '还没打开'))); x.append(d, t); if (ok) nameOf(p, t.querySelector('em')); x.setAttribute('aria-pressed', String(who === p.username)); x.onclick = () => { who = p.username; spot = null; pins(); M.go(p); paint(); }; return x; }));
       paintPast();
       if (list.filter(p => p.lat != null).length > 1) ppl.append(b(L('Show all', '看全部'), 'small', () => { who = spot = null; pins(); M.fit(); paint(); }));
     }
