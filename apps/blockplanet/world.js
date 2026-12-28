@@ -138,17 +138,17 @@
     }
     W.make = function (cx, cz) {
       const c = { cx, cz, id: new Uint8Array(CH * 256), me: new Uint8Array(CH * 256), li: new Uint8Array(CH * 256), tint: new Uint8Array(768), top: 0, dirty: true, mesh: null };
-      gen(c); W.chunks.set(key(cx, cz), c); lk = -1; firstLight(c); for (let z = -1; z <= 1; z++) for (let x = -1; x <= 1; x++) { const o = chunk(cx + x, cz + z); if (o) o.dirty = true; } return c;
+      gen(c); W.chunks.set(key(cx, cz), c); lk = -1; firstLight(c); if (W.onMake) W.onMake(c); for (let z = -1; z <= 1; z++) for (let x = -1; x <= 1; x++) { const o = chunk(cx + x, cz + z); if (o) o.dirty = true; } return c;
     };
     /** Change one block: light, picture, saved list, and a nudge to everything next to it. */
     W.set = function (x, y, z, id, meta, quiet) {
-      if (y < 0 || y >= CH) return false; const c = chunk(x >> 4, z >> 4); if (!c) return false; meta = meta || 0; const j = at(x & 15, y, z & 15), old = c.id[j]; if (old === id && c.me[j] === meta) return false; if (W.log) W.log.push([x, y, z, old, c.me[j], id, meta]);
+      if (y < 0 || y >= CH) return false; const c = chunk(x >> 4, z >> 4); if (!c) return false; meta = meta || 0; const j = at(x & 15, y, z & 15), old = c.id[j], om = c.me[j]; if (old === id && c.me[j] === meta) return false; if (W.log) W.log.push([x, y, z, old, c.me[j], id, meta]);
       c.id[j] = id; c.me[j] = meta; if (y > c.top) c.top = y; const k = key(x >> 4, z >> 4); let e = W.edits.get(k); if (!e) W.edits.set(k, e = new Map()); e.set(j, id | meta << 8); if (W.onEdit) W.onEdit(x >> 4, z >> 4); soil(x, z);
       if (OP[old] !== OP[id] || LT[old] !== LT[id]) for (const sh of [4, 0]) {
         const v = c.li[j], l = v >> sh & 15; let back = []; if (l) { c.li[j] = sh ? v & 15 : v & 240; back = unspread([x, y, z, l], sh); }
         if (!sh && LT[id]) { c.li[j] = c.li[j] & 240 | LT[id]; back.push(x, y, z); } if (OP[id] < 15) { for (const [a, b, d] of D6) back.push(x + a, y + b, z + d); if (sh && y === CH - 1) { c.li[j] |= 240; back.push(x, y, z); } } spread(back, sh);
       }
-      if (!quiet) { W.nudge(x, y, z); for (const [a, b, d] of D6) W.nudge(x + a, y + b, z + d); }
+      if (W.onSet) W.onSet(x, y, z, old, om, id, meta); if (!quiet) { W.nudge(x, y, z); for (const [a, b, d] of D6) W.nudge(x + a, y + b, z + d); }
       return true;
     };
     /* ---------- things that happen by themselves ---------- */
@@ -158,14 +158,14 @@
       const b = BL[id], u = W.get(x, y - 1, z); switch (id) {
         case K.stone_plate: case K.oak_plate: case K.ember_wire: return !!SOLID[u] && !BL[u].leaves;
         case K.white_carpet: case K.red_carpet: case K.orange_carpet: case K.yellow_carpet: case K.green_carpet: case K.blue_carpet: case K.pink_carpet: case K.black_carpet: return !!u && !!SOLID[u]; case K.pic_sea: case K.pic_hill: case K.pic_bloom: case K.pic_space: { const d = J.DIR[m & 3]; return !!OPAQ[W.get(x - d[0], y, z - d[1])]; }
-        case K.lever: case K.button: case K.torch: { if (!(m & 7)) return SOLID[u] && !BL[u].leaves; const d = J.DIR[(m & 7) - 1]; return !!OPAQ[W.get(x - d[0], y, z - d[1])]; }
+        case K.lever: case K.button: case K.torch: case K.ember_torch: case K.ember_torch_off: { if (!(m & 7)) return SOLID[u] && !BL[u].leaves; const d = J.DIR[(m & 7) - 1]; return !!OPAQ[W.get(x - d[0], y, z - d[1])]; }
         case K.ladder: { const d = J.DIR[m & 3]; return !!OPAQ[W.get(x - d[0], y, z - d[1])]; }
         case K.cactus: return (u === K.sand || u === K.cactus) && !J.DIR.some(d => SOLID[W.get(x + d[0], y, z + d[1])]);
         case K.sugar_cane: return u === K.sugar_cane || (u === K.sand || u === K.dirt || u === K.grass) && J.DIR.some(d => W.get(x + d[0], y - 1, z + d[1]) === K.water);
         case K.portal: { const o = q => q === K.portal || q === K.obsidian, a = m & 1; return o(u) && o(W.get(x, y + 1, z)) && o(W.get(x + (a ? 0 : 1), y, z + (a ? 1 : 0))) && o(W.get(x - (a ? 0 : 1), y, z - (a ? 1 : 0))); } case K.ember_crystal: return !!OPAQ[u];
         case K.wheat_crop: return u === K.farmland; case K.dead_bush: return u === K.sand || u === K.dirt || u === K.grass; case K.brown_mushroom: case K.red_mushroom: return !!OPAQ[u];
         case K.oak_door: return m & 8 ? u === id : !!OPAQ[u] && W.get(x, y + 1, z) === id; case K.bed: { const d = J.DIR[m & 3], s = m & 8 ? -1 : 1; return W.get(x + d[0] * s, y, z + d[1] * s) === id; }
-        default: return b.shape === 'cross' ? u === K.grass || u === K.dirt || u === K.farmland || u === K.snowy_grass : true; }
+        default: return b.needs ? !!SOLID[u] && !BL[u].leaves : b.shape === 'cross' ? u === K.grass || u === K.dirt || u === K.farmland || u === K.snowy_grass : true; }
     };
     W.nudge = function (x, y, z) {
       const id = W.get(x, y, z); if (!id || !BL[id]) return; const b = BL[id];
@@ -214,7 +214,7 @@
   const texId = new Uint16Array(256 * 6); BL.forEach((b, i) => b.tex.forEach((t, f) => { texId[i * 6 + f] = J.layer[t]; }));
   // the "front" picture (index 4) turned to where the block looks
   const turn = [[0, 1, 2, 3, 4, 5], [5, 4, 2, 3, 0, 1], [1, 0, 2, 3, 5, 4], [4, 5, 2, 3, 1, 0]];    // facing south, west, north, east
-  J.texOf = (id, m, f) => { const b = BL[id]; if (b.face && f !== 2 && f !== 3) return texId[id * 6 + turn[m & 3][f]]; if (id === K.ember_wire) return J.layer[m & 1 ? 'wire_on' : 'wire']; if (id === K.oak_door) return J.layer[m & 8 ? 'door_top' : 'door_bottom']; if (id === K.bed) return f === 2 ? J.layer[m & 8 ? 'bed_head' : 'bed_top'] : f === 3 ? J.layer.oak_planks : J.layer.bed_side; if (id === K.wheat_crop) return J.layer['wheat' + (m & 7)]; return texId[id * 6 + f]; };
+  J.texOf = (id, m, f) => { const b = BL[id]; if (b.texm) return J.layer[b.texm(m, f)]; if (b.face && f !== 2 && f !== 3) return texId[id * 6 + turn[m & 3][f]]; if (id === K.ember_wire) return J.layer[m & 1 ? 'wire_on' : 'wire']; if (id === K.oak_door) return J.layer[m & 8 ? 'door_top' : 'door_bottom']; if (id === K.bed) return f === 2 ? J.layer[m & 8 ? 'bed_head' : 'bed_top'] : f === 3 ? J.layer.oak_planks : J.layer.bed_side; if (id === K.wheat_crop) return J.layer['wheat' + (m & 7)]; return texId[id * 6 + f]; };
   function vert(B, x, y, z, layer, u, v, s, l, r, g, b, fl) { const i = B.n * 16, h = i >> 1; B.u16[h] = x; B.u16[h + 1] = y; B.u16[h + 2] = z; B.u16[h + 3] = layer; const q = B.u8; q[i + 8] = u; q[i + 9] = v; q[i + 10] = s; q[i + 11] = l; q[i + 12] = r > 255 ? 255 : r; q[i + 13] = g > 255 ? 255 : g; q[i + 14] = b > 255 ? 255 : b; q[i + 15] = fl; B.n++; }
   const ao = [0, 0, 0, 0], sk = [0, 0, 0, 0], la = [0, 0, 0, 0];
   J.build = function (W, c) {
@@ -240,8 +240,11 @@
         const lay = J.texOf(id, m, 0), s = (pli[p] >> 4) * 17, l = (pli[p] & 15) * 17, R = b.tint ? 255 * tr / 180 : 255, G = b.tint ? 255 * tg / 180 : 255, Bb = b.tint ? 255 * tb / 180 : 255, jx = b.tint || b.soft && b.shape === 'cross' ? ((x * 7 + z * 13 + c.cx * 5) % 5 - 2) * .07 : 0, jz = jx ? ((x * 11 + z * 5 + c.cz * 3) % 5 - 2) * .07 : 0;
         const planes = b.shape === 'crop' ? [[.25, 0, .25, 1], [.75, 0, .75, 1], [0, .25, 1, .25], [0, .75, 1, .75]] : [[.12, .12, .88, .88], [.12, .88, .88, .12]], dy = b.shape === 'crop' ? -1 / 16 : 0;
         for (const [xa, za, xb, zb] of planes) for (const back of [0, 1]) for (const [cu, cv] of CO) { const t = back ? 1 - cu : cu; vert(solid, Math.max(0, x + (t ? xb : xa) + jx) * 256, Math.max(0, y + cv + dy) * 256, Math.max(0, z + (t ? zb : za) + jz) * 256, lay, cu * 16, (1 - cv) * 16, s, l, R, G, Bb, cv && b.shape !== 'crop' && b.key !== 'cactus' ? 2 : 4); }
+      } else if (b.shape === 'rail') {
+        const o = m & 15, lay = J.texOf(id, m, 2), s = (pli[p] >> 4) * 17, l = Math.max(pli[p] & 15, m & 16 ? 9 : 0) * 17, up = o > 1 && o < 6 ? J.DIR[o - 2] : null, ew = o === 1 || o === 3 || o === 5;
+        for (const back of up ? [0, 1] : [0]) for (const [cu, cv] of CO) { const a = back ? 1 - cu : cu, c9 = 1 - cv, h = up ? up[0] ? up[0] > 0 ? a : 1 - a : up[1] > 0 ? c9 : 1 - c9 : 0; let u = a * 16, v = c9 * 16; if (ew) [u, v] = [v, u]; if (o === 7 || o === 8) u = 16 - u; if (o === 8 || o === 9) v = 16 - v; vert(solid, (x + a) * 256, (y + h + .07) * 256, (z + c9) * 256, lay, u, v, s, l, 255, 255, 255, 0); }
       } else {
-        const gate = id === K.portal, near = b.shape === 'fence' ? (dx, dz) => { const q = pid[p + dx * PX + dz * PZ]; return q === id || OPAQ[q]; } : b.shape === 'wire' ? (dx, dz) => { const a = p + dx * PX + dz * PZ, q = pid[a]; return q === id || q === K.tnt || q === K.oak_door || q === K.lamp || q === K.lamp_on || (BL[q] || 0).shape === 'plate' || (BL[q] || 0).shape === 'switch' || pid[a - PY] === id && !OPAQ[q] || pid[a + PY] === id; } : null, own = pli[p];
+        const gate = id === K.portal, near = b.shape === 'fence' ? (dx, dz) => { const q = pid[p + dx * PX + dz * PZ]; return q === id || OPAQ[q]; } : b.shape === 'wire' ? (dx, dz) => { const a = p + dx * PX + dz * PZ, q = pid[a]; return q === id || q === K.tnt || q === K.oak_door || q === K.lamp || q === K.lamp_on || (BL[q] || 0).shape === 'plate' || (BL[q] || 0).shape === 'switch' || BL[q].gear && q !== K.rail || q === K.redstone_block || pid[a - PY] === id && !OPAQ[q] || pid[a + PY] === id; } : null, own = pli[p];
         for (const q of J.boxes(id, m, near)) for (let f = 0; f < 6; f++) {
           const o = FO[f], U = FU[f], V = FV[f], ax = f >> 1, edge = f & 1 ? q[ax] === 0 : q[ax + 3] === 16, nb = pid[p + FNo[f]]; if (edge && OPAQ[nb] || gate && nb === id) continue; const o2 = pli[p + FNo[f]]; let s = own >> 4, l = own & 15; if (!OPAQ[nb]) { s = Math.max(s, o2 >> 4); l = Math.max(l, o2 & 15); } if (b.op === 15 || b.shape === 'stairs' || b.shape === 'slab') { const u = pli[p + PY]; s = Math.max(s, (u >> 4)); l = Math.max(l, u & 15); }
           const w = (b.light ? 1 : SH[f]) * 255, lay = J.texOf(id, m, f), P = [];
