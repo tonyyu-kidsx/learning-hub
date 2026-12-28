@@ -16,7 +16,7 @@
 
   /* ---------- panels ---------- */
   let panelBack = null; const closePanel = () => { $('#veil').hidden = true; panelBack = null; };
-  function panel(html, acts, back) { const p = $('#panel'); p.className = ''; p.innerHTML = html; const a = mk('div', 'acts'); acts.forEach(([t, c, f]) => { const b = mk('button', 'b ' + c, t); b.onclick = () => { J.snd.play('click'); f(b); }; a.append(b); }); p.append(a); $('#veil').hidden = false; panelBack = back || null; const f = a.querySelector('button'); if (f && !touch) f.focus({ preventScroll: true }); if (J.Trail) J.Trail.panel(p); return p; }
+  function panel(html, acts, back) { if (G && G.state === 'play') stop(); /* every window stops the game and gives the mouse back */ const p = $('#panel'); p.className = ''; p.innerHTML = html; const a = mk('div', 'acts'); acts.forEach(([t, c, f]) => { const b = mk('button', 'b ' + c, t); b.onclick = () => { J.snd.play('click'); f(b); }; a.append(b); }); p.append(a); $('#veil').hidden = false; panelBack = back || null; const f = p.querySelector('input:not([type]), input[type=text], input[type=search]') || a.querySelector('button'); if (f && !touch) f.focus({ preventScroll: true }); if (J.Trail) J.Trail.panel(p); return p; }
   const note = (h, t, f) => { const go = f || closePanel, p = panel('<h2></h2><p></p>', [['OK', 'gold', go]], go); p.querySelector('h2').textContent = h; p.querySelector('p').textContent = t; };
   /** Games are closed from 9:52 pm to 7:00 am (the server and gamelock.js keep this rule; here it is only explained). */
   J.clock = () => Date.now(); const late = () => { const m = (Math.floor(J.clock() / 60000) + 480) % 1440; return !KXLock.extra && (m >= 1312 || m < 420); };
