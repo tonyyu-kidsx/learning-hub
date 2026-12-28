@@ -576,11 +576,17 @@ const RBSET = KX.appSettings('rightbrain');
   const on = m => keep.has(m.slot || m.id);
   if (MODULES.some(on)) for (let i = MODULES.length - 1; i >= 0; i--) if (!on(MODULES[i])) MODULES.splice(i, 1);
 }
+/* Mind Movie: part of every training of 孔明, straight after the breathing. It cannot be skipped or switched off. */
+if (HUB && HUB.kid.username === 'joshuagao' && window.RBMovie) MODULES.splice(MODULES.findIndex(m => m.id === 'breathe') + 1, 0, {
+  id: 'movie', must: true, name: 'Mind Movie', emoji: KXArt.icon('movie'), minutes: 6, color: '#a4472e', skill: 'Photo memory and inner pictures', why: 'A row of letters and numbers is hard to keep. A film in your mind holds it, even with your eyes covered.',
+  desc: 'Take a photo of a row, turn it into a film, build it again, then cover your eyes and say it.', say: 'Take a photo of the row, turn it into a film, build it again, then cover your eyes and say it.',
+  start(el, api) { const lv = Store.data.levels = Store.data.levels || {}; if (!lv.movie) lv.movie = 2; return RBMovie.start(el, api, KXBrain.Level(lv, 'movie', () => Store.save()), coach); },
+});
 const VOICE_ALLOWED = RBSET.voice !== false;
 if (!VOICE_ALLOWED) Store.data.settings.voice = false;
 /* Trial week: he picks 3 games (or more) for the day */
 const PICK = (KX.inWeek && KX.inWeek(KX.dayKey()) || (!KX.LIVE && /[?&]pick/.test(location.search))) ? (KX.WEEK.pick[(KX.session() || { kid: {} }).kid.username] || 0) : 0;
-const inDay = m => { const d = Store.peekToday(); return !PICK || !d || !d.pick || d.pick.includes(m.id); };
+const inDay = m => { const d = Store.peekToday(); return m.must || !PICK || !d || !d.pick || d.pick.includes(m.id); };
 const PTS_PER_GAME = 3;   // every finished game = 3 points
 const TOTAL_MIN = MODULES.reduce((s, m) => s + m.minutes, 0);
 
@@ -618,7 +624,7 @@ const Runner = {
       ${m.why ? `<p class="intro-why">${m.why} (${m.minutes} minutes)</p>` : ''}${speedLine(m.id) ? `<p class="spd">${speedLine(m.id)}<br>Reach one of them to earn ${PTS_PER_GAME} points. 达到其中一个就有分。</p>` : ''}
       <div class="listen" id="listen">Listen…</div>
       <button class="big-btn pulse" id="go">Start! <span id="cd"></span></button>
-      <div class="row"><button class="ghost" id="again">Hear again</button><button class="ghost" id="skipIntro">Skip this game</button><button class="ghost" id="quit">Finish for today</button></div></div>`;
+      <div class="row"><button class="ghost" id="again">Hear again</button>${m.must ? '' : '<button class="ghost" id="skipIntro">Skip this game</button>'}<button class="ghost" id="quit">Finish for today</button></div></div>`;
     if (coach.has(m.id)) $('#coachBox').append(coach.intro(m.id));
     const startCountdown = () => {
       const li = $('#listen'); if (li) li.style.visibility = 'hidden';
@@ -635,7 +641,7 @@ const Runner = {
     listen();
     $('#go').onclick = () => { clearInterval(this.introIv); this.begin(); };
     $('#again').onclick = listen;
-    $('#skipIntro').onclick = () => { clearInterval(this.introIv); hush(); this.record('skipped', 0, null); this.next(); };
+    if (!m.must) $('#skipIntro').onclick = () => { clearInterval(this.introIv); hush(); this.record('skipped', 0, null); this.next(); };
     $('#quit').onclick = () => { clearInterval(this.introIv); this.finishDay(); };
   },
   begin() {
@@ -647,11 +653,11 @@ const Runner = {
         <div class="tb-name">${m.emoji} ${m.name}</div>
         <div class="tb-steps">${MODULES.map((x, k) => !inDay(x) && k !== this.i ? '' : `<span class="dot ${k < this.i ? 'past' : k === this.i ? 'cur' : ''}" title="${x.name}"></span>`).join('')}</div>
         <div class="tb-time"><span id="clock">${fmt(this.dur)}</span><div class="bar"><div id="barfill"></div></div></div>
-        <button class="tb-btn" id="pauseBtn">Pause</button><button class="tb-btn" id="skipBtn">Skip</button>
+        <button class="tb-btn" id="pauseBtn">Pause</button>${m.must ? '' : '<button class="tb-btn" id="skipBtn">Skip</button>'}
       </div><div class="stage" id="stage"></div>`;
     this.stage = $('#stage');
     $('#pauseBtn').onclick = () => this.pause();
-    $('#skipBtn').onclick = () => this.pause(true);
+    if (!m.must) $('#skipBtn').onclick = () => this.pause(true);
     window.scrollTo(0, 0); coach.begin(m.id, $('#run'));
     this.last = performance.now();
     clearInterval(this.loop);
@@ -696,10 +702,10 @@ const Runner = {
          <div class="row"><button class="big-btn" id="ovSkip">Skip</button><button class="big-btn alt" id="ovResume">Keep playing</button></div></div>`
       : `<div class="card"><h2>Take a break</h2><p>The timer is paused. Tap “Continue” when you're ready.</p>
          <button class="big-btn alt" id="ovResume">Continue</button>
-         <div class="row"><button class="ghost" id="ovSkip">Skip this game</button><button class="ghost" id="ovQuit">Finish for today</button></div></div>`;
+         <div class="row">${m.must ? '' : '<button class="ghost" id="ovSkip">Skip this game</button>'}<button class="ghost" id="ovQuit">Finish for today</button></div></div>`;
     document.body.appendChild(ov);
     $('#ovResume', ov).onclick = () => this.resume();
-    $('#ovSkip', ov).onclick = () => { ov.remove(); this.paused = false; this.end('skipped'); };
+    if ($('#ovSkip', ov)) $('#ovSkip', ov).onclick = () => { ov.remove(); this.paused = false; this.end('skipped'); };
     const q = $('#ovQuit', ov); if (q) q.onclick = () => { ov.remove(); this.paused = false; this.end('skipped', true); };
   },
   resume() { const ov = $('#pauseOv'); if (ov) ov.remove(); this.paused = false; this.last = performance.now(); this.stage.classList.remove('paused'); },
@@ -707,7 +713,7 @@ const Runner = {
     if (this.ended) return;
     this.ended = true; clearInterval(this.loop); this.timers = []; hush();
     try { this.inst.stop && this.inst.stop(); } catch (e) { console.error(e); }
-    this.record(status, Math.round(this.real * SPEED / 1000), this.score);
+    if (status === 'done' || !MODULES[this.i].must) this.record(status, Math.round(this.real * SPEED / 1000), this.score);   // left in the middle: it still waits for him
     const go = () => { if (quit) this.finishDay(); else this.next(); };
     if (status === 'done' && this.low) { missed(MODULES[this.i], this.low).then(again => { if (again) this.begin(); else go(); }); }
     else if (status === 'done') { this.sessionPts += PTS_PER_GAME; reward(MODULES[this.i], this.sessionPts).then(go); }
@@ -854,6 +860,7 @@ function showHome() {
         <li>Each finished game earns ${PTS_PER_GAME} points in J&amp;J Learning Space, and playing again earns more. The total shows in the top bar, and parents see it on the parent page.</li>
         ${SP ? '<li>Number Hunt has a target time: the average of his three best times, and 5% faster every Monday from 4 January 2027. No points when it is not reached, but he can try again.</li>' : ''}
         <li>Picture Film, Memory House, Dot Cards and Mind Path take turns with Flash Cards, Photo Memory, Mandala and Imagination Trip. They train memory by linking, memory with places, number sense and pictures in the mind, and each has its own level. Training helps most with the skill that is trained; it does not make a child cleverer at everything.</li>
+        ${MODULES.some(m => m.must) ? '<li>Mind Movie is part of every training and cannot be skipped: a row of letters and numbers as a photo, as a film, built again, and said with covered eyes. The microphone hears him say it; on the Mac app the words are compared on this Mac only, and no sound is kept.</li>' : ''}
         <li>For the breathing and imagination games, sit with your child and ask, “What did you see?”</li>
       </ul>
       <button class="ghost" id="resetAll">Delete all records</button>
@@ -871,7 +878,7 @@ function showHome() {
 function choose() {
   const on = new Set();
   $('#home').innerHTML = `<div class="home"><h1 class="title">Which games today?</h1><div class="subtitle">Pick ${PICK} games you like. You can pick more.</div>
-    <div class="pickg">${MODULES.map(m => `<button type="button" class="pickb" data-id="${m.id}" aria-pressed="false" style="--c:${m.color}"><span class="pi-e">${m.emoji}</span><b>${m.name}</b><small>${m.minutes} min</small></button>`).join('')}</div>
+    <div class="pickg">${MODULES.filter(m => !m.must).map(m => `<button type="button" class="pickb" data-id="${m.id}" aria-pressed="false" style="--c:${m.color}"><span class="pi-e">${m.emoji}</span><b>${m.name}</b><small>${m.minutes} min</small></button>`).join('')}</div>
     <div class="main-act"><button class="big-btn" id="pickGo" disabled>Pick ${PICK} more</button><div class="row"><button class="ghost" id="pickNo">Back</button></div></div></div>`;
   document.querySelectorAll('.pickb').forEach(b => { b.onclick = () => { const id = b.dataset.id; if (on.has(id)) on.delete(id); else on.add(id); b.setAttribute('aria-pressed', on.has(id)); const n = PICK - on.size, g = $('#pickGo'); g.disabled = n > 0; g.textContent = n > 0 ? `Pick ${n} more` : `Start my ${on.size} games`; }; });
   $('#pickNo').onclick = showHome; window.scrollTo(0, 0);

@@ -40,6 +40,8 @@
     for (let i = 0, j = 0; i < n && j < m;) if (W[i] === H[j]) { hit[i++] = 1; j++; } else if (D[i + 1][j] >= D[i][j + 1]) i++; else j++;
     const part = n ? D[0][0] / n : 1; return { ok: part >= .35, part, miss: W.map((_, i) => i).filter(i => !hit[i]) };
   };
+  /** Only the words the Mac heard just now (Mind Movie in the right-brain app); null if it could not listen. */
+  L.text = async () => { if (!mic || !app()) return null; try { const r = await post({ action: 'hear', data: take() }); return r && r.ok ? r.text || '' : null; } catch (e) { return null; } };
   /** Checks what he read just now against the page. Answers null if the Mac could not listen. */
   L.check = async (text, zh) => { if (!mic || !app()) return null; let r; try { r = await post(zh ? { action: 'hear', lang: 'zh', page: text, data: take() } : { action: 'hear', data: take() }); } catch (e) { return null; } if (zh) return r && r.ok && Array.isArray(r.page) ? L.matchZh(r.page, r.py || []) : null; return r && r.ok ? L.match(text, r.text || '') : null; };
 })(window.JM);

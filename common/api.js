@@ -1287,7 +1287,7 @@
     const sum = steps => steps.reduce((t, s) => t + s.points, 0);
     switch (app) {
       case 'pinyin': return Number(st.count) > 0 ? Number(st.count) : 20;                 // 1 point per word, 20 words by default
-      case 'rightbrain': return 3 * (Array.isArray(st.games) && st.games.length ? st.games.length : 7);
+      case 'rightbrain': return 3 * ((Array.isArray(st.games) && st.games.length ? st.games.length : 7) + (u === 'joshuagao' ? 1 : 0));   // 孔明: Mind Movie on top, always
       case 'rbteen': return RULES.from1224.cap.rbteen;   // 7 games × 3, at most 17 a day
       case 'reading': return sum(READING_STEPS);
       case 'cnreading': return sum(CN_READING_STEPS);

@@ -30,7 +30,7 @@ window.KXBrain = (function () {
   document.head.append(Object.assign(mk('style'), { textContent: css }));
 
   /* ================= the coach ================= */
-  const QUIET = { nback: 1, anzan: 1, schulte: 1, flash: 1, breathe: 1, imagine: 1, reader: 1 };   // here a voice in the middle would disturb: words on the screen only
+  const QUIET = { nback: 1, anzan: 1, schulte: 1, flash: 1, movie: 1, breathe: 1, imagine: 1, reader: 1 };   // here a voice in the middle would disturb: words on the screen only
   /** who = jill | xigua, name = what the child calls the coach, on() = voice allowed */
   function Coach({ who, name, on, dark }) {
     const T = (window.KXBrainLines || {})[who] || { g: {}, gen: {} }; let au = null, tk = 0, strip = null, lastAt = 0, streak = 0, miss = 0, id = '', cast = null;
@@ -54,6 +54,8 @@ window.KXBrain = (function () {
         const o = T.g[id]; if (!o || !strip) return; let l = null, m = ['point', 'smile']; if (k === 'no') { streak = 0; if (++miss >= 2 && o.hard) { miss = 0; l = o.hard; m = ['think', 'flat']; } } else { miss = 0; if (k === 'up') { l = one(T.gen.up); m = ['cheer', 'grin']; } else if (++streak % 4 === 0) { l = one(T.gen.good); m = ['wave', 'grin']; } }
         if (!l) return; put(l[1], ...m); if (!QUIET[id] && Date.now() - lastAt > 12000) { lastAt = Date.now(); play([l[0]]); }
       },
+      /** One spoken sentence of a kind (Mind Movie: he cannot read it with covered eyes). */
+      tell(k, end) { const l = one(T.gen[k] || [['', '']]); if (l[0]) play([l[0]], end); else if (end) end(); },
       /** After the exercise: one sentence for the card. */
       end(ok) { strip = null; const l = one(T.gen[ok ? 'pass' : 'fail'] || [['', '']]); if (l[0]) play([l[0]]); return l[1]; },
     };

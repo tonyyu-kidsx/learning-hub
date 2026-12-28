@@ -308,10 +308,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261228.231054"></script>
-<script src="../common/api.js?v=20261228.231054"></script>
-<script src="../common/tx.js?v=20261228.231054"></script>
-<script src="../common/speed.js?v=20261228.231054"></script>
+<script src="../common/config.js?v=20261228.231933"></script>
+<script src="../common/api.js?v=20261228.231933"></script>
+<script src="../common/tx.js?v=20261228.231933"></script>
+<script src="../common/speed.js?v=20261228.231933"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -1324,6 +1324,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const rb = KX.settingsFor(kid.settings, 'rightbrain');
       const rbb = block('rightbrain', '🧠 孔明右脑开发');
       rbb.appendChild(mk('div', 'd', 'Games in the daily session (3 points for each finished game; Number Hunt only when the target time is reached):'));
+      if (kid.username === 'joshuagao') rbb.appendChild(mk('div', 'd', '🎬 Mind Movie（照片记忆字串，盖眼睛说出来）：每次必做，不能跳过，也不能关掉。'));
       const games = mk('div', 'games');
       let chosen = [...rb.games];
       KX.RB_GAMES.forEach(g => {
@@ -1572,7 +1573,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261228.231054';
+  const PAGE_VER = '20261228.231933';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

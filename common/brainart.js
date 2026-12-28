@@ -41,7 +41,7 @@ window.KXArt = (function () {
   const NAMES = Object.keys(PICS), ONEWAY = ['fish', 'boat', 'kite', 'key', 'cup', 'leaf', 'car', 'train', 'snail', 'whale', 'moon', 'house'];   // look different in a mirror
   const pic = (n, o = {}) => `<svg class="art" viewBox="0 0 100 100" role="img" aria-label="${o.label === '' ? '' : o.label || n}"${o.style ? ` style="${o.style}"` : ''}>${PICS[n] || ''}</svg>`;
   const LINE = {
-    breathe: '<rect x="4" y="4" width="16" height="16"/><circle cx="4" cy="4" r="2.4" class="f"/><path d="M12 9v6M9 12h6"/>', flash: '<path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4M8 9v6M12 9v6M16 9v6"/>',
+    movie: '<path d="M3 5h18v14H3zM7 5v14M17 5v14M3 9.700h4M3 14.300h4M17 9.700h4M17 14.300h4"/><circle cx="12" cy="12" r="1.800" class="f"/>', breathe: '<rect x="4" y="4" width="16" height="16"/><circle cx="4" cy="4" r="2.4" class="f"/><path d="M12 9v6M9 12h6"/>', flash: '<path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4M8 9v6M12 9v6M16 9v6"/>',
     schulte: '<path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/><circle cx="12" cy="12" r="1.7" class="f"/>', nback: '<path d="M3 9h7v7H3zM14 9h7v7h-7z"/><path d="M17.5 5.5C15 2 9 2 6.5 5.5M6.5 5.5V2.4M6.5 5.5h3"/>',
     rotate: '<path d="m12 2 8.5 5v10L12 22l-8.5-5V7zM12 12v10M12 12l8.5-5M12 12 3.500 7"/>', anzan: '<path d="M3 4h18v16H3zM3 9h18M8 4v16M16 4v16"/><circle cx="8" cy="6.500" r="1.500" class="f"/><circle cx="8" cy="12.500" r="1.500" class="f"/><circle cx="16" cy="16" r="1.500" class="f"/>',
     corsi: '<path d="M2.500 3h5v5h-5zM16 5h5v5h-5zM9 15.500h5v5H9z"/><path d="m7.500 6 8.500 1.500M17 10l-4 5.500"/>', fold: '<path d="M4 3h16v18H4zM4 12h16M20 3 12 12"/><circle cx="8.500" cy="16.500" r="1.500" class="f"/>',

@@ -422,7 +422,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     const box = $('#apps'); box.replaceChildren();
     list.forEach((a, i) => {
       const [icon, type, col] = typeOf(a.id);
-      const pts = (perApp && perApp[a.id]) || 0, mx = KX.dailyMax(a.id, kid.settings), need = KX.appNeed(a.id), done = pts >= need && KX.doneToday(a.id, pts);
+      const pts = (perApp && perApp[a.id]) || 0, mx = KX.dailyMax(a.id, kid.settings, kid.username), need = KX.appNeed(a.id), done = pts >= need && KX.doneToday(a.id, pts);
       const b = mk('button', 'tile'); b.type = 'button'; b.style.setProperty('--ty', col);
       b.setAttribute('aria-label', `${a.name} — ${type.toLowerCase()} mission, ${pts} of ${mx} XP today${done ? ', done' : ''}`);
       const top = mk('div', 'ttop'); const ty = mk('span', 'ttype'); ty.append(icon, ' ', type); top.append(ty, mk('span', 'tno', `#${String(i + 1).padStart(3, '0')}`));
@@ -528,7 +528,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     const box = $('#apps'); box.replaceChildren();
     list.forEach((a, i) => {
       const [mat, col, icon] = matOf(a.id);
-      const pts = (perApp && perApp[a.id]) || 0, mx = KX.dailyMax(a.id, kid.settings), need = KX.appNeed(a.id), done = pts >= need && KX.doneToday(a.id, pts);
+      const pts = (perApp && perApp[a.id]) || 0, mx = KX.dailyMax(a.id, kid.settings, kid.username), need = KX.appNeed(a.id), done = pts >= need && KX.doneToday(a.id, pts);
       const b = mk('button', 'tile'); b.type = 'button';
       b.setAttribute('aria-label', `${a.name} — ${pts} of ${mx} points today${done ? ', done' : ''}`);
       const top = mk('div', 'btop');
