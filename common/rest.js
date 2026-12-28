@@ -50,12 +50,16 @@
   const SCENE = '<svg viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#bfe3e6" d="M0 0h1200v360H0z"/><circle class="sun" r="46" fill="#f6b93b"/><path fill="#8fc7b5" d="M0 250C150 150 270 170 400 236S690 130 830 190s250 60 370-20v190H0z"/><path fill="#4f9d86" d="M0 300c190-70 330-60 520-14s400-60 680-26v100H0z"/><path fill="#12716f" d="M0 338c260-34 420-26 640-8s380-14 560-22v52H0z"/><g fill="#0b4d4b"><path d="M930 316v-54h10v54z"/><ellipse cx="935" cy="232" rx="44" ry="50"/><path d="M1010 312v-34h8v34z"/><ellipse cx="1014" cy="258" rx="28" ry="33"/></g><g fill="none" stroke="#1d3340" stroke-width="4" stroke-linecap="round"><path d="M300 92q12-12 22 0 10-12 22 0"/><path d="M366 122q9-9 16 0 8-9 16 0"/></g></svg>';
   /* Joshua: 西瓜老师 is with him in the break: rest, listen to Daddy, speak politely. Another three sentences at each break, once more in the middle. Recordings: content-tools/voice/xigua_rest_lines.json. */
   const XI = [["737fe4f73435", "Joshua, it is break time now. Close your eyes for a moment, drink some water, and stretch your arms."], ["9b6c39659f37", "This is your time to rest. When Daddy asks you to do something, listen to him the first time."], ["f5532e3ac22a", "And speak to Daddy politely. Say please, say thank you, and use a kind voice, even when you are a little upset."], ["a63b2b88df1b", "Well done, Joshua, it is time for a break. Look far away out of the window, and let your eyes rest."], ["b6bc3ffbb6e5", "Remember to listen to Daddy during your break. He loves you, and he wants the best for you."], ["38a4c8d7c58e", "No shouting and no rude words to Daddy, please. A polite boy makes the whole family happy."], ["9cfcae50844d", "Break time, Joshua! Stand up, shake your hands, and take three slow breaths with me."], ["5036099fc9a3", "Is there something you can help Daddy with now? Ask him nicely: Daddy, can I help you?"], ["f81b18b06935", "If Daddy says no, do not argue. Say: okay, Daddy. That is how a strong and good boy talks."]], XV = 'https://tonyyu-kidsx.github.io/learning-hub-horrible1/xigua/', ROOT = (document.querySelector('script[src*="common/rest.js"]') || {}).src;
-  let au = null, tk = 0, mid = 0, tap = null;
+  let au = null, tk = 0, mid = 0, tap = null, foc = null, kv = null;
+  /** While the break is on the screen, no other voice of this page is heard. */
+  const alone = on => { const v = window.KXVoice; if (on) { au = au || new Audio(); if (window.KXOne) KXOne.rest(au); if (v && !kv) { v.stop(); kv = v.speak; v.speak = () => {}; } } else { if (window.KXOne) KXOne.rest(null); if (v && kv) v.speak = kv; kv = null; } };
   const lines = () => { const k = (S.n || 0) % 3 * 3; return XI.slice(k, k + 3); };
-  function hush() { tk++; if (au) au.pause(); if (tap) { removeEventListener('pointerdown', tap, true); tap = null; } }
+  function hush() { tk++; if (au) au.pause(); if (tap) { removeEventListener('pointerdown', tap, true); tap = null; } if (foc) { removeEventListener('blur', foc); removeEventListener('focus', foc); foc = null; } }
   function say(l) {
-    hush(); if (KX.quiet && KX.quiet()) return; const my = tk, face = on => { if (box) box.querySelectorAll('.jill').forEach(a => a.classList.toggle('talk', on)); };
-    const go = i => { if (my !== tk || !box) return; face(i < l.length); if (i >= l.length) return; const id = l[i][0]; au = au || new Audio(); au.onended = () => { face(false); setTimeout(() => go(i + 1), 500); }; au.onerror = () => face(false); au.src = `${XV}${id.slice(0, 2)}/${id}.m4a`;
+    hush(); if (KX.quiet && KX.quiet()) return; const my = tk, face = on => { if (box) box.querySelectorAll('.jill').forEach(a => a.classList.toggle('talk', on)); }; let at = -1, now = 0;
+    /* the break may be open in two windows (the Mac app and a browser): only the window in use speaks */
+    foc = e => { if (e.type === 'focus') { if (at >= 0) go(at); } else if (now < l.length && au && !au.paused) { at = now; au.pause(); face(false); } }; addEventListener('blur', foc); addEventListener('focus', foc);
+    const go = i => { if (my !== tk || !box) return; if (i < l.length && !document.hasFocus()) { at = i; return; } at = -1; now = i; face(i < l.length); if (i >= l.length) return; const id = l[i][0]; au = au || new Audio(); au.onended = () => { face(false); setTimeout(() => go(i + 1), 500); }; au.onerror = () => face(false); au.src = `${XV}${id.slice(0, 2)}/${id}.m4a`;
       const p = au.play(); if (p) p.catch(() => { if (my !== tk) return; face(false); tap = () => { removeEventListener('pointerdown', tap, true); tap = null; go(i); }; addEventListener('pointerdown', tap, true); }); }; go(0);
   }
   async function teacher(m) {
@@ -66,7 +70,7 @@
     if (box || CALL) return; noPill(); style(); done = false; box = mk('div', 'kxr'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Break time'); box.tabIndex = -1; box.innerHTML = SCENE;
     const m = mk('div', 'kxr-m'), t = mk('div', 'kxr-t'), ul = mk('ul'), b = mk('button', '', 'Continue'); t.setAttribute('role', 'timer');
     [['Eyes', 'Look at something far away.'], ['Water', 'Drink a full glass.'], ['Body', 'Stand up, stretch and walk.']].forEach(([h, x]) => { const li = mk('li'); li.append(mk('b', '', h), x); ul.append(li); });
-    b.type = 'button'; b.hidden = true; b.onclick = uncover; m.append(t, mk('h2', '', 'Time for a break'), mk('p', '', GAME ? `You had ${LONG} of tasks and games without a break. Your game is saved.` : `You had ${LONG} of tasks and games without a break. Everything opens again when the clock reaches zero.`), ul, b); teacher(m); box.append(m); host().append(box);
+    b.type = 'button'; b.hidden = true; b.onclick = uncover; m.append(t, mk('h2', '', 'Time for a break'), mk('p', '', GAME ? `You had ${LONG} of tasks and games without a break. Your game is saved.` : `You had ${LONG} of tasks and games without a break. Everything opens again when the clock reaches zero.`), ul, b); teacher(m); box.append(m); host().append(box); alone(true);
     if (document.exitPointerLock) try { document.exitPointerLock(); } catch (e) { /* none */ } if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); box.focus({ preventScroll: true });
     document.querySelectorAll('audio,video').forEach(a => { if (!a.paused) a.pause(); }); if (window.speechSynthesis) speechSynthesis.cancel();
     const h = hook(); stopping = Promise.resolve().then(() => h.stop && h.stop()).catch(e => console.error(e)); paintBox();
@@ -76,9 +80,9 @@
     const p = Math.min(1, Math.max(0, 1 - left / (BREAK * 1000))), sun = box.querySelector('.sun'); sun.setAttribute('cx', 120 + 960 * p); sun.setAttribute('cy', 200 - 130 * Math.sin(Math.PI * p));
     if (JOSH && !mid && left > MIN && left < BREAK * 500) { mid = 1; say(lines().slice(1)); }
     if (left <= 0 && !done) { hush(); done = true; box.querySelector('h2').textContent = 'Break finished'; box.querySelector('p').textContent = early ? 'Your parent ended this break early. You can go on now.' : 'Well done. You can go on now.'; early = false; const b = box.querySelector('button'); b.hidden = false; b.focus({ preventScroll: true }); }
-    else if (left > 0 && done) { box.remove(); box = null; cover(); }
+    else if (left > 0 && done) { box.remove(); box = null; alone(false); cover(); }
   }
-  async function uncover() { if (S.until > Date.now()) return; const h = hook(); await stopping; hush(); if (box) box.remove(); box = null; touched = Date.now(); if (h.open) h.open(); beat(); }
+  async function uncover() { if (S.until > Date.now()) return; const h = hook(); await stopping; hush(); if (box) box.remove(); box = null; alone(false); touched = Date.now(); if (h.open) h.open(); beat(); }
   ['keydown', 'keyup', 'keypress'].forEach(n => window.addEventListener(n, e => { if (!box || e.metaKey) return; if (done && box.contains(e.target) && ['Enter', ' '].includes(e.key)) { e.stopImmediatePropagation(); return; } e.stopImmediatePropagation(); e.preventDefault(); }, true));
 
   async function beat() {

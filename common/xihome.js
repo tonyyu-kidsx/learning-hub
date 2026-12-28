@@ -30,7 +30,7 @@
     hush(); const my = tk, face = on => document.querySelectorAll('#kx-xi .jill').forEach(a => a.classList.toggle('talk', on));
     const go = i => { if (my !== tk) return; face(i < lines.length); if (i >= lines.length) return; const id = lines[i][0]; au = au || new Audio(); au.onended = () => { face(false); setTimeout(() => go(i + 1), 260); }; au.onerror = () => face(false); au.src = `${V}${id.slice(0, 2)}/${id}.m4a`;
       const p = au.play(); if (p) p.catch(() => { if (my !== tk) return; face(false); wait = e => { if (e.target.closest && e.target.closest('#kx-xi')) return; removeEventListener('pointerdown', wait, true); wait = null; go(i); }; addEventListener('pointerdown', wait, true); }); };   // a browser that allows no sound before the first click
-    go(0);
+    const begin = () => { if (my !== tk) return; if (window.KXOne && KXOne.busy(au)) return setTimeout(begin, 600); go(0); }; begin();   // never on top of another coach, or of a break
   }
   const CSS = `#kx-xi{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9991;zoom:.85;width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;box-sizing:border-box;background:#fff;color:#2a2230;border-radius:20px;padding:16px 18px;box-shadow:0 20px 60px rgba(24,14,36,.42);display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 20px;align-items:start;font:500 16.5px/1.5 Inter,system-ui,sans-serif;animation:kxxi .4s cubic-bezier(.2,1.2,.4,1)}
 #kx-xi .av{width:150px;border-radius:16px}#kx-xi h2{margin:0;font:800 20px/1.3 Inter,system-ui,sans-serif;color:#2a2230}#kx-xi p{margin:4px 0 0;color:#2a2230}
@@ -61,7 +61,7 @@
   const say = () => [...( done('cube') && done('cups') ? [BOTH] : done('cube') ? [CUPSLEFT] : done('cups') ? [CUBELEFT] : [HI[mem().n % 2], CUBE, CUPS, ASK]), ...((ses.kid.apps || []).includes('cube') && !coachToday() ? [COACH[new Date().getDate() % 2]] : [])];
   /** At most 3 times a day, two hours apart, never on top of another card; quiet once Daddy has given both. */
   async function look(force) {
-    if (busy || document.hidden || !KX.session() || document.querySelector('#kx-xi,#kx-read')) return; busy = true;
+    if (busy || document.hidden || (window.KXOne && KXOne.resting) || !KX.session() || document.querySelector('#kx-xi,#kx-read')) return; busy = true;
     if (!force && await gift().catch(() => false)) { busy = false; return; } const d = mem(); if (!force && (d.n >= 3 || Date.now() - d.at < 72e5)) { busy = false; return; }
     try {
       await given(); if (force || !(got.cube && got.cups)) {

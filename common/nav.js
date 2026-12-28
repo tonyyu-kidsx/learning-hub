@@ -5,8 +5,20 @@
  * 雅格 also sees his daily no-phone times (KX.NO_PHONE).
  * Include after api.js. Pages may set KXNav.guard = () => true/false to confirm before leaving.
  */
+/** One coach at a time (西瓜老师, Coach Jill), on every page. A new coach recording ends the one that is playing, with the rest of its sentences.
+ *  In a break only the voice of the break is heard: KXOne.rest(its audio) … KXOne.rest(null). KXOne.busy(mine): another coach is speaking now. */
+window.KXOne = (() => {
+  const P = HTMLMediaElement.prototype, play0 = P.play, COACH = /\/(xigua|jill)\//, live = new Set(), cut = new WeakMap(), never = () => new Promise(() => {}); let own = null, end = 0, only = null;
+  const on = e => !!e && !e.paused && !e.ended;
+  P.play = function () {
+    if (only && this !== only) return never(); const now = Date.now();
+    if (COACH.test(this.currentSrc && !this.src ? this.currentSrc : this.src || '')) { if (now - (cut.get(this) || 0) < 900) return never(); if (own && own !== this) { cut.set(own, now); if (on(own)) own.pause(); } if (own !== this) this.addEventListener('ended', () => { if (own === this) end = Date.now(); }); own = this; }
+    live.forEach(e => { if (!on(e)) live.delete(e); }); live.add(this); return play0.apply(this, arguments);
+  };
+  return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
+})();
 (function () {
-  const WEB_VER = '20261228.095508';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261228.100051';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];

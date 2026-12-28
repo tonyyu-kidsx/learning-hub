@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261228.095508",
-    "released": "2026-12-28T09:55:08+08:00",
-    "notes": "Joshua reads short Chinese stories to Natalie; the Mac app can now hear Chinese reading"
+    "version": "20261228.100051",
+    "released": "2026-12-28T10:00:51+08:00",
+    "notes": "Only one coach speaks at a time, also in Joshua's break"
   }
 }

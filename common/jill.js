@@ -64,7 +64,7 @@
     hush(); const my = tk, face = on => document.querySelectorAll('#kx-jill .jill').forEach(a => a.classList.toggle('talk', on));
     const go = i => { if (my !== tk) return; face(i < lines.length); if (i >= lines.length) return; const id = lines[i][0]; au = au || new Audio(); au.onended = () => { face(false); setTimeout(() => go(i + 1), 260); }; au.onerror = () => face(false); au.src = `${V}${id.slice(0, 2)}/${id}.m4a`;
       const p = au.play(); if (p) p.catch(() => { if (my !== tk) return; face(false); wait = e => { if (e.target.closest && e.target.closest('#kx-jill')) return; removeEventListener('pointerdown', wait, true); wait = null; go(i); }; addEventListener('pointerdown', wait, true); }); };   // a browser that allows no sound before the first click
-    go(0);
+    const begin = () => { if (my !== tk) return; if (window.KXOne && KXOne.busy(au)) return setTimeout(begin, 600); go(0); }; begin();   // never on top of another coach, or of a break
   }
   const CSS = `#kx-jill{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9991;zoom:.85;width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;box-sizing:border-box;background:#fff;color:#2a2230;border-radius:20px;padding:16px 18px;box-shadow:0 20px 60px rgba(24,14,36,.42);display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 20px;align-items:start;font:500 16.5px/1.5 Inter,system-ui,sans-serif;animation:kxji .4s cubic-bezier(.2,1.2,.4,1)}
 #kx-jill .av{width:150px;border-radius:16px}#kx-jill h2{margin:0;font:800 20px/1.3 Inter,system-ui,sans-serif;color:#2a2230}#kx-jill p{margin:4px 0 0;color:#2a2230}
@@ -101,7 +101,7 @@
   }
   /** At most 4 times a day, 90 minutes apart; at once when the training is done and only the chapter is left, and once when everything is done. */
   async function look(force) {
-    if (busy || document.hidden || !KX.session() || document.getElementById('kx-jill')) return; busy = true;
+    if (busy || document.hidden || (window.KXOne && KXOne.resting) || !KX.session() || document.getElementById('kx-jill')) return; busy = true;
     if (!force && await gift()) { busy = false; return; }
     try {
       if (LIB) try { week = await KX.libraryWeek() || week; } catch (e) { week = week || KX.ls.get('kx-libweek', null); if (week && !(week.today && (week.chapters || []).some(c => c.day === KX.dayKey()))) week.today = 0; } tile();
