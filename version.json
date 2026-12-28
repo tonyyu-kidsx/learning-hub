@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261228.100051",
-    "released": "2026-12-28T10:00:51+08:00",
-    "notes": "Only one coach speaks at a time, also in Joshua's break"
+    "version": "20261228.100413",
+    "released": "2026-12-28T10:04:13+08:00",
+    "notes": "New versions install themselves behind the break; the break goes on"
   }
 }

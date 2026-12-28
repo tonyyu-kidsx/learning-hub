@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261228.100051';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261228.100413';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -683,18 +683,21 @@ window.KXOne = (() => {
     if (upd) { upd.classList.add('new'); upd.innerHTML = ic('upd') + '<span>Update ●</span>'; upd.title = 'A new version is ready — tap to update'; upd.setAttribute('aria-label', upd.title); }
     autoUpdate();
   }
+  window.KXCheckWeb = checkWeb;
   /* A new website installs itself: on the home page, when nothing else is going on. Inside an app (questions, recordings, calls)
    * nothing pops up: it happens when the child is back on the home page. The login stays. */
   const onHome = () => !/\/(apps|parent|share)\//.test(location.pathname);
   /** true = nothing would be interrupted now (the Mac app asks this too before it updates itself). */
+  const inBreak = () => !!(window.KXRest && KXRest.covering && KXRest.covering());
   window.KXIdle = () => {
+    if (inBreak()) return document.visibilityState === 'visible' && KXRest.safe() && !document.querySelector('.kxring');   // behind the break of an hour (rest.js)
     if (!onHome() || document.visibilityState !== 'visible' || document.querySelector('.kxw,.kxring,[role="dialog"],[role="alertdialog"],.kxho-fly')) return false;
     const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value) return false;   // typing a name or password
     return ![...document.querySelectorAll('input[type=password]')].some(x => x.value && x.offsetParent);
   };
   let autoT = null;
   async function autoUpdate() {
-    clearTimeout(autoT); if (!onHome() || !isNewer(newest)) return;
+    clearTimeout(autoT); if (!(onHome() || inBreak()) || !isNewer(newest)) return;
     const again = ms => { autoT = setTimeout(autoUpdate, ms); };
     if (!KXIdle()) { again(4000); return; }
     // the new files must really be there (they can arrive a few minutes after version.json), and never try in a circle
@@ -703,6 +706,7 @@ window.KXOne = (() => {
     try { const js = await (await fetch(ROOT + 'common/nav.js?t=' + Date.now(), { cache: 'no-store' })).text(); if (!js.includes(`WEB_VER = '${newest}'`)) { again(60000); return; } } catch (e) { again(60000); return; }
     if (!KXIdle()) { again(4000); return; }
     sessionStorage.setItem('kx-auto', JSON.stringify({ v: newest, n: t && t.v === newest ? t.n + 1 : 1, at: Date.now() }));
+    if (inBreak()) { KXRest.note('A new version is being installed. Your break goes on.'); doUpdate(); return; }
     const [w, b] = dialog(), left = mk('p', '', ''); let n = 5;
     b.append(mk('h3', '', KX.EN ? '🎉 New version' : '🎉 有新版本 New version'), mk('p', '', KX.EN ? 'It updates by itself now. It takes a few seconds, and you stay logged in.' : '现在自动升级，只要几秒钟，不用重新登录。 Updating by itself — you stay logged in.'), left);
     const row = mk('div', 'kxw-row'), go = mk('button', 'kxw-go', KX.EN ? 'Update now' : '马上升级 Update now'); go.type = 'button'; row.appendChild(go); b.appendChild(row); go.focus();
