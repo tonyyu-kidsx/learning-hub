@@ -1092,28 +1092,31 @@
       if (TRY) return { send() {}, close() {}, onopen: null };   // a test never reaches the children's computers
       if (!LIVE) { const bc = new BroadcastChannel(name); bc.onmessage = e => onMsg(e.data);
         const api = { send: m => bc.postMessage(JSON.parse(JSON.stringify(m))), close: () => bc.close(), onopen: null }; setTimeout(() => api.onopen && api.onopen(), 0); return api; }
-      let ws = null, ref = 0, hb = 0, closed = false, ready = false; const queue = [], topic = 'realtime:' + name;
+      let ws = null, ref = 0, hb = 0, closed = false, ready = false, late = 0, tries = 0; const queue = [], topic = 'realtime:' + name;
       const api = {
         send(m) { const f = { topic, event: 'broadcast', payload: { type: 'broadcast', event: 'msg', payload: m }, ref: String(++ref), join_ref: '1' };
           if (ready && ws && ws.readyState === 1) ws.send(JSON.stringify(f)); else queue.push(f); },
-        close() { closed = true; clearInterval(hb); try { ws && ws.close(); } catch (e) { /* closed */ } },
+        close() { closed = true; clearInterval(hb); clearTimeout(late); try { ws && ws.close(); } catch (e) { /* closed */ } },
         onopen: null,
       };
       const connect = () => {
-        ws = new WebSocket(cfg.supabaseUrl.replace(/^http/, 'ws').replace(/\/$/, '') + `/realtime/v1/websocket?apikey=${encodeURIComponent(cfg.supabaseAnonKey)}&vsn=1.0.0`); ready = false;
+        if (closed) return; clearTimeout(late); let over = false;
+        const again = () => { if (over) return; over = true; clearInterval(hb); clearTimeout(late); ready = false; try { me.close(); } catch (e) { /* closed */ } if (!closed) setTimeout(connect, tries++ < 3 ? 400 : 3000); };
+        late = setTimeout(again, 7000);   // a slow network: a line that is not ready after 7 s is dialled again
+        const me = ws = new WebSocket(cfg.supabaseUrl.replace(/^http/, 'ws').replace(/\/$/, '') + `/realtime/v1/websocket?apikey=${encodeURIComponent(cfg.supabaseAnonKey)}&vsn=1.0.0`); ready = false;
         ws.onopen = () => {
-          ws.send(JSON.stringify({ topic, event: 'phx_join', ref: String(++ref), join_ref: '1',
+          if (over) return; ws.send(JSON.stringify({ topic, event: 'phx_join', ref: String(++ref), join_ref: '1',
             payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false }, access_token: cfg.supabaseAnonKey } }));
           clearInterval(hb); hb = setInterval(() => { try { ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++ref) })); } catch (e) { /* reconnects */ } }, 25000);
         };
         ws.onmessage = e => {
-          let m; try { m = JSON.parse(e.data); } catch (er) { return; }
+          if (over) return; let m; try { m = JSON.parse(e.data); } catch (er) { return; }
+          if (m.topic === topic && ((m.event === 'phx_reply' && !ready && m.payload && m.payload.status === 'error') || m.event === 'phx_error' || m.event === 'phx_close')) { tries = Math.max(tries, 3); again(); return; }
           if (m.event === 'phx_reply' && m.topic === topic && m.payload && m.payload.status === 'ok' && !ready) {
-            ready = true; while (queue.length) ws.send(JSON.stringify(queue.shift())); if (api.onopen) api.onopen(); return; }
+            ready = true; tries = 0; clearTimeout(late); while (queue.length) ws.send(JSON.stringify(queue.shift())); if (api.onopen) api.onopen(); return; }
           if (m.event === 'broadcast' && m.payload && m.payload.event === 'msg') onMsg(m.payload.payload);
         };
-        ws.onclose = () => { clearInterval(hb); ready = false; if (!closed) setTimeout(connect, 3000); };
-        ws.onerror = () => { try { ws.close(); } catch (e) { /* closed */ } };
+        ws.onclose = again; ws.onerror = again;
       };
       connect();
       return api;

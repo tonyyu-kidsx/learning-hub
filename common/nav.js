@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261229.014019';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261229.020009';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -75,6 +75,7 @@ window.KXOne = (() => {
   .kxring .row{display:flex;gap:16px;justify-content:center;margin-top:22px}
   .kxring button{all:unset;cursor:pointer;border-radius:999px;padding:14px 30px;font:900 18px -apple-system,system-ui,sans-serif;color:#fff}
   .kxring .yes{background:#22a559}.kxring .no{background:#e5484d}
+  .kxring button.say{box-sizing:border-box;display:block;width:100%;max-width:340px;margin:16px auto 0;padding:12px 18px;border-radius:16px;background:#eef3fd;color:#1f3f8f;text-align:center}.kxring .say b,.kxring .say span{display:block}.kxring .say b{font-size:16px}.kxring .say span{font-weight:500;font-size:14px;margin-top:3px}
   .kxring button:focus-visible{outline:3px solid #2f9bff;outline-offset:3px}
   .kxchat{all:initial;position:fixed;right:16px;top:70px;z-index:1300;width:min(360px,calc(100vw - 32px));display:flex;background:#fff;color:#1d2129;border:1px solid #d6dbe3;border-left:4px solid #0a6cff;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.2);font:14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif}
   .kxnote{all:initial;position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:100000;pointer-events:none;box-sizing:border-box;width:max-content;max-width:min(560px,calc(100vw - 32px));padding:14px 22px 16px;background:#fff8e6;color:#2b2115;border:2px solid #2b2115;border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.35);text-align:center;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;animation:kxnote .22s ease-out}
@@ -547,7 +548,8 @@ window.KXOne = (() => {
     if (m.t === 'ring' && Array.isArray(m.to) && m.to.includes(me.u)) {
       if (ringDone.has(m.id)) return;
       if (ringCur && ringCur.id === m.id) { ringCur.last = Date.now(); return; }
-      if (window.__vcInCall) { ringRc.send({ t: 'decline', id: m.id, by: me.u, busy: true }); ringDone.add(m.id); return; }
+      if (window.__vcInCall) { const g = window.__vcGlare ? window.__vcGlare(m) : ''; if (g === 'wait') return; if (g) { ringDone.add(m.id); if (g === 'take') ringRc.send({ t: 'accept', id: m.id, by: me.u }); return; }   // both call each other
+        ringRc.send({ t: 'decline', id: m.id, by: me.u, busy: true }); ringDone.add(m.id); return; }
       showRing(m, me);
     } else if (m.t === 'cancel' && ringCur && ringCur.id === m.id) endRing(true);
     else if ((m.t === 'accept' || m.t === 'decline') && ringCur && ringCur.id === m.id && m.by === me.u) endRing(false);   // answered on my other device
@@ -561,9 +563,10 @@ window.KXOne = (() => {
     } catch (e) { /* no sound */ }
   }
   function showRing(m, me) {
-    const zh = KX.isHost();
+    const dad = me.u === 'daddy', zh = dad || !!me.host || KX.isHost();   // Daddy and Mummy: always a Chinese card
     const who = zh ? (m.fromName || '孩子') : m.fromHost ? 'Mummy' : (m.fromEn || 'Your friend');
     const title = zh ? `${who}正在打${m.voice ? '' : '视频'}电话给你` : `${who} is calling you`;
+    const say = dad ? `${({ joshuagao: 'Joshua', jacobgao: 'Jacob' })[m.from] || String(m.fromEn || 'Your child').split(' ')[0]} is calling Daddy` : title, sayLang = dad || !zh ? 'en-US' : 'zh-CN';   // the voice: English for Daddy (his wish)
     const joinUrl = ROOT + 'apps/vcall/index.html?join=' + encodeURIComponent(m.id);
     ringCur = { id: m.id, last: Date.now(), who, zh };
     const o = mk('div', 'kxring'); o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-label', title);
@@ -575,18 +578,30 @@ window.KXOne = (() => {
     no.onclick = () => { ringRc.send({ t: 'decline', id: m.id, by: me.u }); KX.vcallDecline(m.id).catch(() => {}); ringDone.add(m.id); endRing(false); };
     yes.onclick = () => { ringRc.send({ t: 'accept', id: m.id, by: me.u }); ringDone.add(m.id); endRing(false);
       if (typeof KXNav.guard === 'function') KXNav.guard = null; location.href = joinUrl; };
-    row.append(no, yes); box.appendChild(row); o.appendChild(box);
+    row.append(no, yes); box.appendChild(row);
+    if (m.voice && dad) {   // Daddy cannot talk now: one tap sends this to the child's own chat with him, and the child sees it at once
+      const note = mk('button', 'say'); note.type = 'button'; note.append(mk('b', '', '💬 发信息，不接电话'), mk('span', '', BUSY));
+      note.onclick = () => { ringRc.send({ t: 'decline', id: m.id, by: me.u, msg: true }); KX.vcallDecline(m.id).catch(() => {}); ringDone.add(m.id); endRing(false); busyMsg('dad:' + m.from, who); };
+      box.appendChild(note);
+    }
+    o.appendChild(box);
     document.body.appendChild(o); ringCur.el = o; yes.focus();
     natNotify({ action: 'notify', id: 'ring-' + m.id, title: '📞 ' + title, body: zh ? '点这里接听' : 'Click to answer', url: joinUrl, ring: true });
     if (!NAT() && document.hidden) try { if ('Notification' in window && Notification.permission === 'granted') new Notification('📞 ' + title, { silent: KX.quiet() }); } catch (e) { /* none */ }
     let n = 0;
-    const cycle = () => { if (!ringCur || KX.quiet()) return; ringTone(); setTimeout(() => { if (ringCur) speakOut(title, zh ? 'zh-CN' : 'en-US'); }, 1400); n++; };
+    const cycle = () => { if (!ringCur || KX.quiet()) return; ringTone(); setTimeout(() => { if (ringCur) speakOut(say, sayLang); }, 1400); n++; };
     cycle(); clearInterval(ringTick);
     ringTick = setInterval(() => {
       if (!ringCur) return;
       if (Date.now() - ringCur.last > 10000) { endRing(true); return; }   // the caller stopped ringing
       cycle();
     }, 4500);
+  }
+  const BUSY = 'Daddy is busy right now, call you shortly';
+  async function busyMsg(thread, who) {
+    const uid = crypto.randomUUID();   // the same id for every try: it can never arrive twice
+    for (let i = 0; i < 4; i++) { try { const r = await KX.chatSend(thread, uid, BUSY); chatSignal(r && r.to); toast(`💬 已发给${who}`, 4000); return; } catch (e) { await new Promise(f => setTimeout(f, 2000)); } }
+    toast(`信息没有发出去，请在聊天里再发给${who}`, 8000);
   }
   function endRing(missed) {
     if (!ringCur) return;

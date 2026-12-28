@@ -130,6 +130,11 @@ body.incall,#call{background:#1e1f23}
 #call.voice .tile{display:grid;place-items:center;aspect-ratio:auto;min-height:180px}
 #call.voice .tile video{position:absolute;width:1px;height:1px;opacity:0}
 #call.voice .tile .nm{position:static;background:none;font-size:26px;font-weight:700}
+#call.voice .tile.me{display:none}
+#call.voice .tile .st{position:static;font-weight:600}
+#call.voice .tile{align-content:center;gap:8px}
+.ended .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:10px}
+.ended p{font-variant-numeric:tabular-nums;font-size:17px;margin:0}
 
 /* where the family is */
 .mp-box{height:min(56vh,520px);margin:14px 0 10px}
@@ -153,3 +158,5 @@ body.incall,#call{background:#1e1f23}
 .mp-ph a{text-decoration:none;color:inherit}
 .mp-row{display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap;width:100%;text-align:left;border:0;border-top:1px solid #e6e8ec;background:none;padding:10px 6px;cursor:pointer}
 .mp-row small{color:#5d6470;font-size:13.5px}.mp-row.on{background:#eef4ff}
+.ended .row .btn:not(.primary){background:#3a3b41;color:#fff}
+.ended .say{background:#2d6cdf;color:#fff;border-radius:18px 18px 18px 5px;padding:12px 18px;font-size:18px;max-width:340px}

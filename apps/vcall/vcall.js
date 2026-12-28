@@ -1,6 +1,7 @@
 'use strict';
 /* Family Videocall/Chat (the chat is in chat.js) — Mummy (host), Daddy and 雅格 / 孔明. All times are Singapore time (SGT, UTC+8).
  *  • Daddy ↔ children: voice calls only (no camera on either side), ringing for two minutes. Mummy and Daddy cannot call each other.
+ *    They work like a telephone: when one side hangs up the call is over for both, with a “Call again” button.
  *  • Mummy’s side is in Chinese, the children’s side in English.
  *  • Planned calls: Mummy sends / changes / deletes invites; children join from 15 minutes before the start until 3 hours
  *    after it (the database checks this — later Mummy must change the time or send a new invite).
@@ -189,7 +190,7 @@
     now.appendChild(btn('📞 Call Mummy', 'primary big', () => callNow([])));
     list.appendChild(now);
     if (data.daddy) { const c = mk('section', 'card callnow'); c.append(mk('h2', '', '📞 Call Daddy now'), mk('p', 'muted small', 'A voice call, without cameras. Daddy’s phone or computer rings for 2 minutes (when J&J is open there).'),
-      btn('📞 Call Daddy', 'primary big', () => callNow(['daddy'], 'Daddy'))); list.appendChild(c); } }
+      cool(btn('📞 Call Daddy', 'primary big', () => callNow(['daddy'], 'Daddy')))); list.appendChild(c); } }
     pals.forEach(p => { const c = mk('section', 'card callnow'); c.append(mk('h2', '', `📞 Call ${p.name} now`), mk('p', 'muted small', `${p.name}’s phone or computer rings (when J&J is open there). If nobody answers in 60 seconds, try again later.`),
       btn(`📞 Call ${p.name}`, 'primary big', () => callNow([p.username], p.name))); list.appendChild(c); });
     if (data.mummy === false) { if (!pals.length) list.appendChild(mk('p', 'card muted', `${PAL} is not available right now.`)); notifyCard(); return; }
@@ -213,7 +214,7 @@
     const M = data.missed || []; if (!M.length) return; const fresh = new Set(KX.missedNew(M).map(m => m.id)); if (tab === 'call' && document.visibilityState === 'visible') KX.missedSeen(M);
     const c = mk('section', 'card missed'); c.append(mk('h2', '', L('Missed calls', '未接来电')), mk('p', 'muted small', L('The last 7 days', '最近 7 天')));
     M.forEach(m => { const nm = ZH ? m.name : m.host ? 'Mummy' : m.en, it = mk('div', 'inv' + (fresh.has(m.id) ? ' open' : '')), l = mk('div', 'grow'); l.append(mk('div', 'when', nm), mk('div', 'muted small', nice(m.at)));
-      const b = btn(L('Call back', '回拨'), 'small', () => (m.host ? callNow([]) : callNow([m.username], ZH ? undefined : m.en))); b.setAttribute('aria-label', L(`Call ${nm} back`, `回拨${nm}`)); it.append(l, b); c.append(it); });
+      const b = btn(L('Call back', '回拨'), 'small', () => (m.host ? callNow([]) : callNow([m.username], ZH ? undefined : m.en))); b.setAttribute('aria-label', L(`Call ${nm} back`, `回拨${nm}`)); if (m.username === 'daddy') cool(b); it.append(l, b); c.append(it); });
     const h = list.querySelector('.hero'); if (h) h.after(c); else list.prepend(c);
   }
   function notifyCard() {
@@ -227,13 +228,21 @@
 
   /* =========================================================== direct call: ring the other side */
   let ringer = null;   // { rc, id, to, t0, timer, answered, declined: Set }
+  let dialing = false;
+  /* 雅格 / 孔明: when Daddy did not answer or declined, the next call to him is possible after 8 seconds (counted down on every call button). */
+  const COOL = 'kx-dad-cool', coolLeft = () => (DAD ? 0 : Math.max(0, Math.ceil(((+sessionStorage.getItem(COOL) || 0) - Date.now()) / 1000)));
+  const coolStart = () => { if (!DAD) sessionStorage.setItem(COOL, String(Date.now() + 8000)); };
+  function cool(b) { const t = b.textContent, tick = () => { const n = coolLeft(); b.disabled = n > 0; b.textContent = n ? `${t} (${n} s)` : t; if (n) setTimeout(tick, 200); }; if (coolLeft()) tick(); return b; }
   async function callNow(to, name) {
+    if (to.includes('daddy') && coolLeft()) return;
+    if (dialing || ringer || C || document.querySelector('.kxring')) return; dialing = window.__vcInCall = true;
     let r, ch;
-    try { r = await KX.vcallCall(to); ch = await KX.vcallRing(); } catch (e) { alert(errText(e)); return; }
+    try { r = await KX.vcallCall(to); ch = await KX.vcallRing(); } catch (e) { window.__vcInCall = false; alert(errText(e)); return; } finally { dialing = false; }
+
     const rc = KX.channel('vcring-' + ch.channel, m => {
       if (!ringer || !m || m.id !== ringer.id) return;
-      if (m.t === 'accept') { ringer.answered = true; ringStop(false); }
-      if (m.t === 'decline') { ringer.declined.add(m.by); if (ringer.declined.size >= ringer.to.length && !ringer.answered) ringEnd(m.busy ? 'busy' : 'declined'); }
+      if (m.t === 'accept') { ringer.answered = true; ringStop(false); if (C) { C.since = Date.now(); layout(); } }
+      if (m.t === 'decline') { ringer.declined.add(m.by); if (ringer.declined.size >= ringer.to.length && !ringer.answered) ringEnd(m.msg && !DAD ? 'message' : m.busy ? 'busy' : 'declined'); }
     });
     ringer = { rc, id: r.id, to: r.to || [], t0: Date.now(), name, max: r.voice ? 120000 : 60000, answered: false, declined: new Set() };
     const msg = { t: 'ring', id: r.id, to: ringer.to, from: ch.username, fromName: ch.name, fromHost: ch.host, fromEn: ch.en, voice: !!r.voice };
@@ -251,6 +260,7 @@
     if (C && C.ui && C.ui.ringing) { C.ui.ringing.remove(); C.ui.ringing = null; }
   }
   function ringEnd(why) {
+    if (C && C.voice) { endCall(why); return; }
     const toName = ZH ? '孩子' : other();
     ringStop(true);
     if (!C || !C.ui) return;
@@ -388,35 +398,38 @@
   let C = null;   // the current call
   async function join(id, calling) {
     let j;
-    try { j = await KX.vcallJoin(id); } catch (e) { ringStop(true); alert(errText(e)); load(); return; }
+    try { j = await KX.vcallJoin(id); } catch (e) { ringStop(true); window.__vcInCall = false; alert(errText(e)); load(); return; }
     clearInterval(refreshT);
     if (chat) { chat.close(); chat = null; } if (place) { place.close(); place = null; } tabsEl.hidden = chatEl.hidden = placeEl.hidden = true;
     list.hidden = true; callEl.hidden = false; document.body.classList.add('incall');
     callEl.style.top = '0';   // the meeting fills the whole window, like a meeting app
     callEl.replaceChildren(mk('div', 'connecting', j.voice ? L('🎙️ Turning on your microphone…', '🎙️ 正在打开麦克风…') : L('📷 Turning on your camera and microphone…', '📷 正在打开摄像头和麦克风…')));
+    // the line to the other side opens while the microphone starts (on a slow network it needs several seconds)
+    let openAt = 0; const sig = KX.channel('vc-' + j.room, onSignal); sig.onopen = () => { openAt = openAt || Date.now(); if (C) { C.openAt = openAt; C.sig.send(helloMsg()); } };
     let local;
     try { local = await navigator.mediaDevices.getUserMedia({ video: j.voice ? false : CAM_Q, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
     catch (e) {
-      ringStop(true);
+      sig.close(); ringStop(true); window.__vcInCall = false;
       callEl.replaceChildren(mk('div', 'connecting', j.voice ? L('⚠️ The microphone could not be turned on. Please allow it for J&J (System Settings → Privacy & Security → Microphone) and try again.', '⚠️ 无法打开麦克风。请在 系统设置 → 隐私与安全性 → 麦克风 里允许 J&J，然后再试。') : L('⚠️ The camera or microphone could not be turned on. Please allow them for J&J (System Settings → Privacy & Security → Camera / Microphone) and try again.',
         '⚠️ 无法打开摄像头或麦克风。请在 系统设置 → 隐私与安全性 → 摄像头 / 麦克风 里允许 J&J,然后再试。')));
       callEl.firstChild.appendChild(btn(L('Back', '返回'), 'primary', leave)); return;
     }
     C = { id: `${j.me.username}-${Math.random().toString(36).slice(2, 8)}`, me: j.me, invite: j.invite, local, peers: new Map(), screen: null,
           mic: true, cam: !j.voice, voice: !!j.voice, draw: false, color: j.me.host ? '#ff3b6b' : j.me.username === 'jacobgao' ? '#2f9bff' : j.me.username === 'april' ? '#f59e0b' : j.me.username === 'natalie' ? '#e879b9' : '#2ec27e', strokes: [] };
+    C.sig = sig; C.openAt = openAt; C.caller = !!calling; C.since = Date.now();
+    C.to = !C.voice ? [] : DAD ? (j.invite.invitees || []).map(k => k.username || k) : ['daddy'];
     buildCall();
     if (!KX.LIVE) { window.__vc = C; window.__vcRelay = () => relayOn('local'); }   // demo mode only: lets tests look inside the call
     window.__vcInCall = true;
     if (calling && ringer) {   // ringing the other side: show “Calling …” until someone joins, declines, or 60 s pass
-      const o = mk('div', 'ringing'); const names = ZH ? '孩子' : other();
-      o.append(mk('div', 'pulse', '📞'), mk('div', 'big', L(`Calling ${names}…`, '正在呼叫…')), mk('p', '', L(`Ringing — wait for ${names} to answer.`, '正在响铃,等待孩子接听。')), btn(L('Cancel', '取消'), 'cb leave', leave));
+      const o = mk('div', 'ringing'); const names = C.voice ? partner() : ZH ? '孩子' : other();
+      o.append(mk('div', 'pulse', '📞'), mk('div', 'big', L(`Calling ${names}…`, C.voice ? `正在打给${names}…` : '正在呼叫…')), mk('p', '', L(`Ringing — wait for ${names} to answer.`, C.voice ? '对方正在响铃。' : '正在响铃,等待孩子接听。')), btn(C.voice ? L('Hang up', '挂断') : L('Cancel', '取消'), 'cb leave', leave));
       callEl.appendChild(o); C.ui.ringing = o; ringback(true);
     }
-    C.sig = KX.channel('vc-' + j.room, onSignal);
     const hello = () => C && C.sig.send(helloMsg());
-    C.sig.onopen = hello;
-    C.helloT = setInterval(hello, 15000);   // late joiners and reconnects find everyone
-    addEventListener('beforeunload', bye);
+    if (openAt) hello(); let hn = 0;
+    C.helloT = setInterval(() => { hn++; if (openAt && (C.peers.size ? hn % 4 === 0 : !ringer || hn % 4 === 0)) hello(); }, 1500);   // nobody found yet: ask again every 1.5 s; afterwards every 6 s   // late joiners and reconnects find everyone
+    addEventListener('beforeunload', bye); addEventListener('pagehide', bye);
   }
   // direct calls: “Call with Mummy” for the children, “视频通话” for Mummy; planned calls keep their title
   function callTitle() { if (C.voice) return L(`📞 Voice call with ${other()}`, '📞 语音通话'); return /^Call from /.test(C.invite.title) ? L(`📞 Call with ${other()}`, '📞 视频通话') : `📞 ${C.invite.title}`; }
@@ -424,7 +437,7 @@
     return { t: 'hello', from: C.id, to, name: C.me.name, host: C.me.host, locked: C.me.locked, mic: C.mic, cam: C.cam, screen: C.screen ? (C.relay ? 'relay' : C.screen.id) : null,
       relay: !!C.relay, shareAt: C.screen ? C.screenAt : null };
   }
-  function bye() { if (C && C.sig) C.sig.send({ t: 'bye', from: C.id }); }
+  function bye() { if (ringer && C && C.voice) ringer.rc.send({ t: 'cancel', id: ringer.id }); if (C && C.sig) C.sig.send({ t: 'bye', from: C.id }); }
 
   function peer(pid, info) {
     let p = C.peers.get(pid);
@@ -468,6 +481,7 @@
   }
   async function onSignal(m) {
     if (!C || !m || m.from === C.id || (m.to && m.to !== C.id)) return;
+    { const q = C.peers.get(m.from); if (q) q.seen = Date.now(); }
     if (m.t === 'hello') {
       const known = C.peers.has(m.from), user = String(m.from).split('-')[0];
       if (!known) C.peers.forEach(p => { if (p.id !== m.from && p.id.split('-')[0] === user) dropPeer(p.id); });   // the same person came back (reload / reconnect)
@@ -475,6 +489,7 @@
       if (m.screen) yieldShare(m);
       if (m.relay && !C.relay) relayOn('remote');
       if (ringer) ringStop(false);   // the person we called is here
+      if (C.voice) { const q = C.peers.get(m.from); q.seen = Date.now(); if (!C.t0) C.t0 = Date.now(); }
       if (!known) C.sig.send(helloMsg(m.from));
       if (!known && C.strokes.length && (C.me.host || C.me.pal)) C.sig.send({ t: 'strokes', from: C.id, to: m.from, s: C.strokes.slice(-400) });
       layout(); return;
@@ -501,7 +516,7 @@
     else if (m.t === 'draw') { const first = !C.strokes.length; C.strokes.push(m.s); if (first) layout(); else drawStroke(m.s); }
     else if (m.t === 'strokes') { if (!C.strokes.length) { C.strokes = m.s || []; layout(); redraw(); } }
     else if (m.t === 'clear') { C.strokes = []; redraw(); layout(); }
-    else if (m.t === 'bye') { dropPeer(m.from); }
+    else if (m.t === 'bye') { dropPeer(m.from); if (C.voice && (!C.peers.size || /^daddy-/.test(m.from))) endCall('bye'); }   // like a telephone: one side hangs up, the call is over
   }
   function dropPeer(pid) { const p = C && C.peers.get(pid); if (!p) return; clearInterval(p.dog); try { p.pc && p.pc.close(); } catch (e) { /* closed */ } if (p.tile) p.tile.remove(); C.peers.delete(pid); layout(); }
 
@@ -531,6 +546,7 @@
     C.ui.chatB = tb(btn('', 'cb chat', () => openCallChat()), 'chat', L('Chat', '聊天')); if (KX.LIVE) bar.append(C.ui.chatB);
     bar.append(C.ui.leaveB);
     if (!C.voice) setTimeout(checkEffects, 1500);
+    if (C.voice) { tb(C.ui.leaveB, 'leave', L('Hang up', '挂断')); C.ui.leaveB.onclick = () => endCall('me'); }
     if (C.voice) [C.ui.camB, C.ui.shareB, C.ui.drawB, C.ui.colors, C.ui.clearB, C.ui.snapB].forEach(b => b.remove());   // a call with Daddy: sound only
     callEl.classList.toggle('voice', C.voice);
     const main = mk('div', 'cmain'); main.append(stage, tiles); C.ui.main = main;
@@ -540,7 +556,7 @@
     C.selfTile.append(v, mk('div', 'nm', `${C.me.name} ${L('(you)', '(我)')}`)); tiles.appendChild(C.selfTile);
     if (C.me.locked) C.selfTile.appendChild(mk('div', 'lock', '🔒 camera & mic stay on'));
     inkSetup(cv);
-    const t0 = Date.now(); C.clock = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); C.ui.top.querySelector('.ctime').textContent = `${Math.floor(s / 3600) ? Math.floor(s / 3600) + ':' : ''}${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; }, 1000);
+    const t0 = Date.now(); C.clock = setInterval(() => { if (C.voice && !phoneCheck()) return; const s = Math.floor((Date.now() - (C.voice ? C.t0 || Date.now() : t0)) / 1000); C.ui.top.querySelector('.ctime').textContent = `${Math.floor(s / 3600) ? Math.floor(s / 3600) + ':' : ''}${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; }, 1000);
     // 雅格: camera and microphone must stay on — if something turns them off, turn them straight back on
     if (C.me.locked) C.lockT = setInterval(() => { C.local.getTracks().forEach(t => { if (!t.enabled) t.enabled = true; }); if (C.local.getTracks().some(t => t.readyState === 'ended')) relock(); }, 1000);
     paintBar(); layout();
@@ -725,7 +741,7 @@
       const v = p.tile.querySelector('video'), s = camStream(p); if (s && v.srcObject !== s) { v.srcObject = s; playIt(v); } paintTile(p); });
     u.tiles.dataset.n = String(C.peers.size + 1);
     requestAnimationFrame(() => { sizeInk(); redraw(); });
-    if (!C.peers.size) { if (!u.wait) { u.wait = mk('div', 'waiting', ZH ? '等待孩子进入…' : `Waiting for ${other()}…`); u.tiles.appendChild(u.wait); } }
+    if (!C.peers.size) { if (!u.wait) { u.wait = mk('div', 'waiting', C.voice ? L('Connecting…', '正在接通…') : ZH ? '等待孩子进入…' : `Waiting for ${other()}…`); u.tiles.appendChild(u.wait); } }
     else if (u.wait) { u.wait.remove(); u.wait = null; }
   }
   /** Start a video; if the browser blocks playing with sound, show one big “tap to start” button. */
@@ -748,7 +764,7 @@
     p.tile.querySelector('.st').textContent = st === 'connected'
       ? (C.voice ? (C.relay ? L('🛟 backup route', '🛟 备用线路') : '') : i.cam === false ? L('🚫 camera off', '🚫 摄像头关') : C.camPaused ? L('⏸ picture paused while sharing', '⏸ 共享屏幕时暂停画面') : C.relay ? L('🛟 backup route', '🛟 备用线路') : '')
       : st === 'failed' ? C.voice ? L('⚠️ No sound yet — check the internet', '⚠️ 还收不到声音，请检查网络') : L('⚠️ No picture or sound yet — check the internet', '⚠️ 还收不到画面和声音,请检查网络')
-      : C.relay ? L('🛟 switching to the backup route…', '🛟 正在切换到备用线路…') : L('⏳ connecting…', '⏳ 连接中…');
+      : C.relay ? L('🛟 switching to the backup route…', '🛟 正在切换到备用线路…') : C.voice ? L('Connecting…', '正在接通…') : L('⏳ connecting…', '⏳ 连接中…');
     p.tile.title = C.relay ? `backup route · ${st}` : `direct · ICE: ${[...p.kinds].join(', ') || '—'} · ${st}`;
     p.tile.classList.toggle('camoff', i.cam === false);
   }
@@ -808,7 +824,38 @@
     b.disabled = false;
   }
 
-  function leave() {
+  /* ---------- a voice call with Daddy ends like a telephone call ---------- */
+  function partner() { if (!DAD) return 'Daddy'; const n = C.to.map(u => ((data && data.kids) || []).find(k => k.username === u)).filter(Boolean).map(kname); return n.join('和') || '孩子'; }
+  /** Every second: nobody came although the call was answered, or the other device has disappeared → the call is over. */
+  function phoneCheck() {
+    if (ringer) return true; const now = Date.now();
+    if (!C.t0) { if (C.caller || !C.openAt ? now - C.since > 45000 : now - Math.max(C.since, C.openAt) > 15000) { endCall(C.caller ? 'lost' : 'gone'); return false; } return true; }
+    [...C.peers.values()].forEach(p => { if (p.seen && now - p.seen > 40000 && !(p.pc && p.pc.connectionState === 'connected')) dropPeer(p.id); });
+    if (!C.peers.size) { endCall('lost'); return false; } return true;
+  }
+  function endCall(why) {
+    if (!C) return; const to = C.to, name = partner(), met = !!C.t0, s = C.t0 ? Math.round((Date.now() - C.t0) / 1000) : 0;
+    if (!met) coolStart();   // it never connected
+    hangUp(); callEl.classList.remove('voice', 'staged');
+    const o = mk('div', 'ringing ended'), row = mk('div', 'row'), T = { noanswer: L(`${name} didn’t answer`, `${name}没有接听`), busy: L(`${name} is in another call`, `${name}正在通话中`), declined: L(`${name} can’t answer right now`, `${name}现在不方便接听`), lost: L('The connection was lost', '连接断了') };
+    const again = btn(L('📞 Call again', '📞 重拨'), 'primary big', () => { again.disabled = true; callNow(to, DAD ? undefined : name).finally(() => { again.disabled = false; }); });
+    cool(again); row.append(again, btn(L('Close', '关闭'), 'big', closeCall));
+    if (why === 'message') {   // Daddy could not answer and wrote instead
+      const open = btn('💬 Open chat', 'primary big', () => { closeCall(); showTab('chat', 'dad:' + KX.session().kid.username); }); again.classList.remove('primary'); row.prepend(open);
+      o.append(mk('div', 'big', 'Message from Daddy'), mk('p', 'say', 'Daddy is busy right now, call you shortly'), row); o.setAttribute('role', 'status'); callEl.replaceChildren(o); open.focus(); return;
+    }
+    o.setAttribute('role', 'status'); o.append(mk('div', 'big', T[why] || L('Call ended', '通话结束')), mk('p', '', (T[why] || why === 'gone') && !s ? (why === 'gone' ? L(`${name} has already hung up.`, `${name}已经挂断了。`) : '') : `${name} · ${Math.floor(s / 60)}:${pad(s % 60)}`), row);
+    callEl.replaceChildren(o); (again.disabled ? row.lastChild : again).focus();
+  }
+  /** Both dial each other at the same moment: Daddy’s call stands and the child goes straight into it. → 'mine' | 'take' | 'wait' | '' */
+  window.__vcGlare = m => {
+    if (!m.voice || (ringer && !ringer.to.includes(m.from)) || (!ringer && !dialing && C) || (ringer && ringer.answered)) return '';
+    if (!ringer || !C) return 'wait';
+    if (DAD) { KX.vcallDecline(m.id).catch(() => 0); return 'mine'; }
+    ringer.pushed = false; hangUp(); window.__vcInCall = true; join(m.id); return 'take';
+  };
+
+  function hangUp() {
     if (ringer) ringStop(true);
     window.__vcInCall = false;
     if (C) {
@@ -821,9 +868,12 @@
       relayStop();
       C.peers.forEach(p => { clearInterval(p.dog); try { p.pc && p.pc.close(); } catch (e) { /* closed */ } });
       if (C.sig) C.sig.close();
-      removeEventListener('beforeunload', bye);
+      removeEventListener('beforeunload', bye); removeEventListener('pagehide', bye);
       C = null;
     }
+  }
+  function leave() { if (ringer && C && C.voice) coolStart(); hangUp(); closeCall(); }
+  function closeCall() {
     callEl.hidden = true; callEl.replaceChildren(); showTab(tab); document.body.classList.remove('incall');
     history.replaceState(null, '', location.pathname);
     load();
