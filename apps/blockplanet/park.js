@@ -26,14 +26,14 @@
     const price = () => mate ? TWO : ONE;
     [...Object.entries(PAIR).map(([k, n]) => [k, `With ${n} ${$$(TWO)}`]), ['', `Just me ${$$(ONE)}`]].forEach(([k, t]) => { const b = mk('button', k === mate ? 'on' : '', t); b.onclick = () => { mate = k; J.snd.play('click', .5); [...W.children].forEach(x => x.classList.toggle('on', x === b)); foot(); }; W.append(b); });
     function foot() {
-      p.querySelector('.who').textContent = `You have ${$$(C.wallet())}`; const no = price() - C.wallet(); say.textContent = `The Sky Racer: a giant drop, a loop, a crystal cave, dinosaurs, a city at night and outer space. ${mate ? `Two tickets are ${$$(TWO)}.` : `One ticket is ${$$(ONE)}. Two together are only ${$$(TWO)}.`}`; acts.textContent = '';
+      p.querySelector('.who').textContent = `You have ${$$(C.wallet())}`; const no = price() - C.wallet(); say.textContent = `The Sky Racer: a giant drop, a loop, a crystal cave, dinosaurs, a city at night and outer space. ${mate ? `Two tickets are ${$$(TWO)}.` : `One ticket is ${$$(ONE)}. Two together are only ${$$(TWO)}.`}`; acts.textContent = ''; if (J.Pass.n('coaster')) but(acts, J.Pass.label('coaster', mate), 'b gold', b => J.Pass.use(b, 'coaster', PAIR[mate], () => buy(mate, true), foot));
       but(acts, no > 0 ? `You need ${$$(no)} more` : `Buy the ticket${mate ? 's' : ''}: ${$$(price())}`, 'b gold', () => buy(mate)); but(acts, st().calm ? 'Calm ride: on' : 'Calm ride: off', 'b', b => { keep({ calm: !st().calm }); b.textContent = st().calm ? 'Calm ride: on' : 'Calm ride: off'; }).title = 'Less shaking and leaning'; but(acts, 'More rides', 'b', () => J.Fair.menu()); but(acts, 'Back to the city', 'b home', over);
     } foot();
   };
   V.start = (mate, used, cost) => { if (!on) ride(mate, used, cost); };
-  function buy(mate) {
-    if (on) return; const C = J.Cash, cost = mate ? TWO : ONE; if (C.wallet() < cost) { C.want({ k: 'ride', what: mate ? 'two roller coaster tickets' : 'a roller coaster ticket', price: cost, who: mate || undefined }); return C.short(mate || (JAC ? 'chloe' : 'natalie'), cost); }
-    const pay = () => { C.add(mate ? 'treat' : 'spend', cost, mate ? 'Roller coaster tickets' : 'Roller coaster ticket', mate ? PAIR[mate] : ''); C.rideDone(); keep({ n: st().n + 1 }); J.snd.play('make', .8); }; if (!J.Desk.sold({ k: 'coaster', who: mate, cost, name: 'Roller coaster' })) return ride(mate, pay, cost); pay();
+  function buy(mate, pass) {
+    if (on) return; const C = J.Cash, cost = pass ? 0 : mate ? TWO : ONE; if (C.wallet() < cost) { C.want({ k: 'ride', what: mate ? 'two roller coaster tickets' : 'a roller coaster ticket', price: cost, who: mate || undefined }); return C.short(mate || (JAC ? 'chloe' : 'natalie'), cost); }
+    const pay = () => { if (cost) C.add(mate ? 'treat' : 'spend', cost, mate ? 'Roller coaster tickets' : 'Roller coaster ticket', mate ? PAIR[mate] : ''); C.rideDone(); keep({ n: st().n + 1 }); J.snd.play('make', .8); }; if (!J.Desk.sold({ k: 'coaster', who: mate, cost, name: 'Roller coaster' })) return ride(mate, pay, cost); pay();
   }
   /* ---------- the ride ---------- */
   function ride(mate, paid, cost) {

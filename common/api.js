@@ -1222,6 +1222,11 @@
     /** After 9:52 pm: the parent gives 15 or 30 more minutes of games. Returns the same list as parentGames. */
     /** SSP / Focus Training: the parent makes the other one today's. */
     parentTurnSwitch: (username, app) => pcall('parent_turn_switch', { p_username: username, p_app: app }),
+    /** Free tickets for places in the block game: what he has, and using one (true = used now, false = it is gone). */
+    kidVouchers: async () => { const s = KX.session(); return s ? call('kid_vouchers', { p_token: s.token }) : []; },
+    voucherUse: async (ids, key, who) => { const s = KX.session(); return s ? call('voucher_use', { p_token: s.token, p_ids: ids, p_key: key, p_with: who || null }) : null; },
+    /** No arguments: only the lists of both boys. n = 1 or 2 tickets; drop = take an unused one back. */
+    parentVoucher: (username, place, n, key, drop) => pcall('parent_voucher', { p_username: username || null, p_place: place || null, p_n: n || null, p_key: key || null, p_drop: drop || null }),
     parentGameExtend: (username, minutes) => pcall('parent_game_extend', { p_username: username, p_minutes: minutes }),
     parentGames: (username, apps, on) => pcall('parent_games', { p_username: username || null, p_apps: apps || null, p_on: on == null ? null : on }),
     parentSetSettings: (username, settings) => pcall('parent_set_settings', { p_username: username, p_settings: settings }),

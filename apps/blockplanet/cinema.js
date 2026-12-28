@@ -89,7 +89,7 @@
     function list() { grid.replaceChildren(...films.filter(f => f.se === se).map(f => { const q = s.seen[f.id], b = mk('button', (f === on ? 'on' : '') + (q && q.done ? ' seen' : '')), d = mk('span'); d.append(mk('b', '', f.t), q && q.done ? mk('em', '', '✓ Watched') : mk('small', '', q && q.p > 3 ? 'Started, not finished' : f.cloud ? 'In iCloud, it may take a while' : 'New for you')); b.append(mk('i', '', f.ep || '★'), d); b.onclick = () => { on = f; J.snd.play('click', .5); [...grid.children].forEach(x => x.classList.toggle('on', x === b)); foot(); }; return b; })); }
     function foot(msg) {
       p.querySelector('.who').textContent = `You have ${$$(C.wallet())}`; say.textContent = msg || (!on ? 'Choose a film. One ticket is for one film.' : `“${on.t}”: ${mate ? `two tickets, ${$$(TWO)}` : `one ticket, ${$$(ONE)}`}. After you pay you cannot change the film.`); acts.textContent = '';
-      if (on) but(acts, C.wallet() >= price() ? `Pay ${$$(price())} and go in` : `You need ${$$(price() - C.wallet())} more`, 'b gold', b => mate || C.wallet() < ONE ? enter(b) : ask()); but(acts, 'Back to the city', 'b home', over);
+      if (on && J.Pass.n('cinema')) but(acts, J.Pass.label('cinema', mate), 'b gold', b => enter(b, true)); if (on) but(acts, C.wallet() >= price() ? `Pay ${$$(price())} and go in` : `You need ${$$(price() - C.wallet())} more`, 'b gold', b => mate || C.wallet() < ONE ? enter(b) : ask()); but(acts, 'Back to the city', 'b home', over);
     }
     /** Is he sure that nobody comes along? Asked once more before he pays for one. */
     function ask() {
@@ -97,10 +97,13 @@
       Object.entries(PAIR).forEach(([k, n], i) => but(acts, C.wallet() >= TWO ? `Bring ${n} ${$$(TWO)}` : `Bring ${n}: ${$$(TWO - C.wallet())} more needed`, i ? 'b' : 'b gold', b => { mate = k; [...W.children].forEach((x, j) => x.classList.toggle('on', j === i + 1)); enter(b); }));
       but(acts, `No, just me ${$$(ONE)}`, 'b', b => enter(b)); but(acts, 'Back', 'b', () => foot());
     }
-    async function enter(b) {
-      const f = on, m = mate, cost = price(); if (C.wallet() < cost) { C.want({ k: 'film', what: m ? 'two cinema tickets' : 'a cinema ticket', price: cost, who: m || undefined }); return C.short(m || (JAC ? 'chloe' : 'natalie'), cost); }
+    async function enter(b, pass) {
+      const f = on, m = mate, cost = pass ? 0 : price(); if (C.wallet() < cost) { C.want({ k: 'film', what: m ? 'two cinema tickets' : 'a cinema ticket', price: cost, who: m || undefined }); return C.short(m || (JAC ? 'chloe' : 'natalie'), cost); }
       const v = await openFilm(p, f, b); if (v === false) return; if (!v) return foot('This film does not open. Please choose another one. You have not paid.');
-      C.add(m ? 'treat' : 'spend', cost, m ? 'Cinema tickets' : 'Cinema ticket', m ? PAIR[m] : ''); C.filmDone(); const S = st(); S.tick = { d: today(), at: F(Date.now() / 1000), id: f.id, se: f.se, ep: f.ep, t: f.t, who: m, p: 0 }; keep(S); J.snd.play('make', .8); A.hush(); show(f, v, m, 0);
+      if (pass) return J.Pass.use(b, 'cinema', PAIR[m], () => seat(f, v, m, 0), () => { URL.revokeObjectURL(v.src); foot(); }); seat(f, v, m, cost);
+    }
+    function seat(f, v, m, cost) {
+      if (cost) C.add(m ? 'treat' : 'spend', cost, m ? 'Cinema tickets' : 'Cinema ticket', m ? PAIR[m] : ''); C.filmDone(); const S = st(); S.tick = { d: today(), at: F(Date.now() / 1000), id: f.id, se: f.se, ep: f.ep, t: f.t, who: m, p: 0 }; keep(S); J.snd.play('make', .8); A.hush(); show(f, v, m, 0);
     }
     list(); foot();
   }

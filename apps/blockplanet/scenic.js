@@ -37,15 +37,15 @@
     const price = () => free ? 0 : mate ? TWO : ONE;
     [...Object.entries(PAIR).map(([k, n]) => [k, free ? `With ${n}` : `With ${n} ${$$(TWO)}`]), ['', free ? 'Just me' : `Just me ${$$(ONE)}`]].forEach(([k, t]) => { const b = mk('button', k === mate ? 'on' : '', t); b.onclick = () => { mate = k; J.snd.play('click', .5); [...W.children].forEach(x => x.classList.toggle('on', x === b)); foot(); }; W.append(b); });
     function foot() {
-      p.querySelector('.who').textContent = `You have ${$$(C.wallet())}`; const no = price() - C.wallet(); say.textContent = free ? 'Back over the sea to Mount Faber. This ride is part of the ticket you bought.' : `${back ? 'Back over the sea to Mount Faber: ships, dolphins, the sunset and fireworks.' : TELL[kind]} ${TWO === 5 ? mate ? `Two tickets are ${$$(TWO)}.` : `One ticket is ${$$(ONE)}, two tickets are ${$$(TWO)}.` : mate ? `Two together: $2 each, ${$$(TWO)}.` : `One ticket is ${$$(ONE)}. Two together are only $2 each.`}`; acts.textContent = '';
+      p.querySelector('.who').textContent = `You have ${$$(C.wallet())}`; const no = price() - C.wallet(); say.textContent = free ? 'Back over the sea to Mount Faber. This ride is part of the ticket you bought.' : `${back ? 'Back over the sea to Mount Faber: ships, dolphins, the sunset and fireworks.' : TELL[kind]} ${TWO === 5 ? mate ? `Two tickets are ${$$(TWO)}.` : `One ticket is ${$$(ONE)}, two tickets are ${$$(TWO)}.` : mate ? `Two together: $2 each, ${$$(TWO)}.` : `One ticket is ${$$(ONE)}. Two together are only $2 each.`}`; acts.textContent = ''; if (!free && J.Pass.n(kind)) but(acts, J.Pass.label(kind, mate), 'b gold', b => J.Pass.use(b, kind, PAIR[mate], () => buy(kind, mate, back, false, true), foot));
       but(acts, no > 0 ? `You need ${$$(no)} more` : free ? 'Ride back' : `Buy the ticket${mate ? 's' : ''}: ${$$(price())}`, 'b gold', () => buy(kind, mate, back)); but(acts, 'Back to the city', 'b home', over);
     } foot();
   };
   const wish = (kind, mate) => ({ k: 'ride', at: kind, what: `${mate ? 'two' : 'a'} ${WHAT[kind]} ticket${mate ? 's' : ''}`, price: mate ? two(kind) : ONE, who: mate || undefined });
   V.start = (kind, mate, back, cost, used) => { if (!on) ride(kind, mate, back, cost, used); };
-  function buy(kind, mate, back, now) {
-    if (on) return; const C = J.Cash, free = back && st().back > 0, cost = free ? 0 : mate ? two(kind) : ONE; if (C.wallet() < cost) { C.want(wish(kind, mate)); return C.short(mate || (JAC ? 'chloe' : 'natalie'), cost); }
-    const pay = () => { if (cost) C.add(mate ? 'treat' : 'spend', cost, `${WHAT[kind][0].toUpperCase() + WHAT[kind].slice(1)} ticket${mate ? 's' : ''}`, mate ? PAIR[mate] : ''); if (cost) C.rideDone(kind); if (kind === 'cable') keep({ back: back ? 0 : 1 }); J.snd.play('make', .8); };
+  function buy(kind, mate, back, now, pass) {
+    if (on) return; const C = J.Cash, free = back && st().back > 0, cost = free || pass ? 0 : mate ? two(kind) : ONE; if (C.wallet() < cost) { C.want(wish(kind, mate)); return C.short(mate || (JAC ? 'chloe' : 'natalie'), cost); }
+    const pay = () => { if (cost) C.add(mate ? 'treat' : 'spend', cost, `${WHAT[kind][0].toUpperCase() + WHAT[kind].slice(1)} ticket${mate ? 's' : ''}`, mate ? PAIR[mate] : ''); if (cost || pass) C.rideDone(kind); if (kind === 'cable') keep({ back: back ? 0 : 1 }); J.snd.play('make', .8); };
     if (now || !J.Desk.sold({ k: kind, who: mate, back: !!back, cost, name: NAME[kind] })) return ride(kind, mate, back, cost, pay); pay();
   }
   /* ---------- the ride ---------- */
