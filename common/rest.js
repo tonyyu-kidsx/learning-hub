@@ -16,7 +16,7 @@
     else if ((!s.at || now > s.at + 20000) && s.used >= (mode === 'home' ? HOUR : SOON)) s.at = now + Math.max(HOUR - s.used, mode === 'game' ? 60 : 20) * 1000;
     return s;
   }
-  window.KXRest = { step };
+  window.KXRest = { step }; if (window.KXFree) return;   // 雅格 in chess and with the cube: never a break
   const ses = window.KX && KX.session(), path = location.pathname, app = (path.match(/\/apps\/([a-z0-9]+)\//) || [])[1] || '';
   if (!ses || !KX.restBeat || !['jacobgao', 'joshuagao'].includes(ses.kid.username) || /\/(parent|share)\//.test(path)) return;
   const GAME = ['beatleap', 'blockplanet', 'blockdrop', 'minecraft'].includes(app), CALL = app === 'vcall', KEY = 'kx-rest-' + ses.kid.username, mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };

@@ -351,6 +351,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     minecraft: { g: 'linear-gradient(135deg,#6cc04a,#2f6b2a)', s: 'rgba(47,107,42,.6)', c: '#2f6b2a' },
     blockplanet: { g: 'linear-gradient(135deg,#58e0a4,#174c58)', s: 'rgba(23,76,88,.6)', c: '#1f7a72' },
     doudizhu: { g: 'linear-gradient(135deg,#3b9478,#1f6b57)', s: 'rgba(31,107,87,.45)', c: '#1f6b57' },
+    abacus: { g: 'linear-gradient(135deg,#3a8069,#1f4d3f)', s: 'rgba(31,77,63,.45)', c: '#1f4d3f' },
     cube: { g: 'linear-gradient(135deg,#4f7fd6,#1c4fa8)', s: 'rgba(28,79,168,.45)', c: '#1c4fa8' },
     typing: { g: 'linear-gradient(135deg,#5b7482,#2b3942)', s: 'rgba(43,57,66,.45)', c: '#2b3942' },
     chess: { g: 'linear-gradient(135deg,#17a05f,#0f7746)', s: 'rgba(15,119,70,.45)', c: '#12874f' },
@@ -448,7 +449,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     return Math.abs(id === 'jg2' ? KX.appMiss(id, undefined, undefined, pts) : a && a.miss != null ? a.miss : KX.appMiss(id));
   }
   /** What an app without a deduction today says at the bottom of its card. */
-  const offText = (id, bonus) => { const pl = KX.planText(KX.planOf(id), (KX.session() || { kid: {} }).kid.username); if (pl) return pl; if (id === 'jwrite') return 'Not due today'; if (id === 'jlibrary') { const w = KX.ls.get('kx-libweek', null), p = KX.libraryPlan && KX.libraryPlan(w); if (p) return w.today ? '✓ TODAY’S CHAPTER READ' : 'READ 1 CHAPTER TODAY, OR −5'; } if (id !== 'kmexam') return bonus; const x = KX.examNext(); return x ? `Next: ${KX.EXAM_SUBJECTS[x.subject]}, ${new Date(x.due + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}` : 'Not due today'; };
+  const offText = (id, bonus) => { const pl = KX.planText(KX.planOf(id), (KX.session() || { kid: {} }).kid.username); if (pl) return pl; if (id === 'jwrite') return 'Not due today'; if (id === 'abacus') return 'Counts on Monday and Thursday'; if (id === 'jlibrary') { const w = KX.ls.get('kx-libweek', null), p = KX.libraryPlan && KX.libraryPlan(w); if (p) return w.today ? '✓ TODAY’S CHAPTER READ' : 'READ 1 CHAPTER TODAY, OR −5'; } if (id !== 'kmexam') return bonus; const x = KX.examNext(); return x ? `Next: ${KX.EXAM_SUBJECTS[x.subject]}, ${new Date(x.due + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}` : 'Not due today'; };
   /** Empty line of the same height as a warning, so the bars in one row of cards stay level. */
   const ghost = cls => { const g = mk('span', cls + ' ghost', '⚠️ Not done today — you will lose 2 points at 23:59'); g.setAttribute('aria-hidden', 'true'); return g; };
   const riskText = (id, pts) => { const n = atRisk(id, pts), need = KX.appNeed(id); if (!n) return ''; const pl = KX.planOf(id), pt = pl && KX.planText(pl, (KX.session() || { kid: {} }).kid.username);
@@ -466,7 +467,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     pinyin: ['Oak', '#b98b4e', '🔤'], rightbrain: ['Amethyst', '#9b6bd6', '🧠'], reading: ['Bookshelf', '#8a5a2b', '📖'],
     cnreading: ['Bamboo', '#7cb342', '📗'], mathmine: ['Iron ore', '#9aa3ad', '⛏️'], dropkid: ['Rainbow gem', '#e0457f', '🌈'],
     kmexam: ['Gold', '#f2b632', '📝'], kmgeo: ['Grass', '#5fa83a', '🌍'], joshcomp: ['Crystal', '#2ec4c4', '📖'], journal: ['Paper', '#e8dcc0', '📔'],
-    babastory: ['Night sky', '#2b3a6b', '🌙'], blockplanet: ['Grass', '#4f9a3a', '🟩'], minecraft: ['Grass and dirt', '#4f9a3a', '⛏️'], beatleap: ['Note', '#c2479f', '🎵'], typing: ['Iron', '#6d7f8a', '⌨️'], cube: ['Lapis', '#2f5fb3', '🧊'], doudizhu: ['Emerald', '#1f8a63', '🃏'],
+    babastory: ['Night sky', '#2b3a6b', '🌙'], blockplanet: ['Grass', '#4f9a3a', '🟩'], minecraft: ['Grass and dirt', '#4f9a3a', '⛏️'], beatleap: ['Note', '#c2479f', '🎵'], typing: ['Iron', '#6d7f8a', '⌨️'], abacus: ['Jade', '#1f6b53', '🧮'], cube: ['Lapis', '#2f5fb3', '🧊'], doudizhu: ['Emerald', '#1f8a63', '🃏'],
     horrible: ['Slime green', '#3f7f24', '🧪'], engstar: ['Star stone', '#3f6fd9', '⭐'], jbible: ['Purple glass', '#8a57b5', '✝️'],
   };
   const matOf = id => MATS[id] || ['Stone', '#8b8f98', '⭐'];

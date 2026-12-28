@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261228.225929",
-    "released": "2026-12-28T22:59:29+08:00",
-    "notes": "Jacob: Coach Jill helps him to read every question before he answers"
+    "version": "20261228.231054",
+    "released": "2026-12-28T23:10:54+08:00",
+    "notes": "Jacob's chess and cube: nothing locks or interrupts him"
   }
 }

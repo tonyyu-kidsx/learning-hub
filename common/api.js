@@ -34,6 +34,8 @@
       desc: 'Learn to type with ten fingers. Pass the last ten levels for 10 points, up to 3 rounds a day. Never a deduction', color: '#2b3942', only: ['jacobgao', 'joshuagao'] },
     { id: 'cube', name: 'Cube Coach', en: 'Leaf cube · 2×2 · 3×3', emoji: '🧊', icon: 'icons/cube.svg', path: 'apps/cube/index.html',
       desc: 'Learn or train with a real cube in your hand. Get better and get points: up to 15 a day. Never a deduction', color: '#1c4fa8', only: ['jacobgao', 'joshuagao'] },
+    { id: 'abacus', name: '孔明珠心算', en: 'Abacus · in your head · flash', emoji: '🧮', icon: 'icons/abacus.svg', path: 'apps/abacus/index.html',
+      desc: 'Every Monday and Thursday, about 12 minutes: sums with the beads, then only in your head · up to 20 points', color: '#1f4d3f', only: ['joshuagao'] },
     { id: 'doudizhu', name: '斗地主', en: 'Card game · 残局 · 记牌', emoji: '🃏', icon: 'icons/doudizhu.svg', path: 'apps/doudizhu/index.html',
       desc: '和电脑打，也可以三个人一起打。每天练一练脑子，越打越厉害', color: '#1f6b57', only: ['jacobgao', 'joshuagao', 'esther'] },
     { id: 'jbible', name: 'Daily Bible Studies', en: 'Pray · Story · 6 questions', emoji: '✝️', path: 'apps/jbible/index.html',
@@ -107,7 +109,7 @@
     babastory: { need: 1, from: '2026-12-25', kid: 'joshuagao', missed: -2 },   // 孔明: one new story a day (from 27 Dec with its 4 questions right); a bonus app for the others
     strict: { from: '2026-12-27', kid: 'joshuagao', apps: ['reading', 'cnreading', 'babastory'] },   // 孔明: done for the day only when the questions are done too (database: app_strict, app_done)
     horrible: { need: 6, missed: 0 },   // Horrible Science: 6 points a chapter, never a deduction (25 Dec 2026)
-    jbible: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, engstar: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, jwrite: { from: '2026-12-27', days: [1, 5, 0], missed: -15 },   // supabase update_37: English Star counts from 26 Dec; Jacob's writing is due Mon, Fri, Sun
+    jbible: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, engstar: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, jwrite: { from: '2026-12-27', days: [1, 5, 0], missed: -15 }, abacus: { from: '2026-12-31', days: [1, 4], missed: -15 },   // supabase update_37: English Star counts from 26 Dec; Jacob's writing is due Mon, Fri, Sun
     starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
     finishedNeed: { kmgeo: 12, kmexam: 44 },                          // apps that can be finished (then they stop counting)
     streak: [[3, 10], [7, 30], [14, 50], [30, 100]], streakEvery: [30, 100],      // streak rewards (days in a row with 40+ points)
@@ -270,7 +272,7 @@
     }
     const seed = { kids: [
       { username: 'esther', display_name: 'Esther', chinese_name: '', pw: null, apps: ['vcall'], settings: { role: 'host' } },
-      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'beatleap', 'blockplanet', 'kmexam', 'kmgeo', 'joshcomp', 'engstar', 'jbible', 'journal', 'vcall', 'chess', 'typing', 'cube', 'doudizhu'] },
+      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'beatleap', 'blockplanet', 'kmexam', 'kmgeo', 'joshcomp', 'engstar', 'jbible', 'journal', 'vcall', 'chess', 'typing', 'cube', 'doudizhu', 'abacus'] },
       { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'beatleap', 'jg2', 'journal', 'focus', 'jwrite', 'vcall', 'jlibrary', 'blockplanet', 'chess', 'typing', 'cube', 'doudizhu'] },
     ], sessions: {}, results: [], ledger: [], settled: {}, journal: [] };
     ls.set(DEMO, seed);
@@ -389,13 +391,13 @@
   function rotaApp(d) { if (d < '2026-12-28') return null; const e = parseDay(d); if (!(e.getDay() % 6)) return null; let n = 0; for (const x = parseDay('2026-12-28'); x < e; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) n++; return ['reading', 'joshcomp', 'engstar'][n % 3]; }
   const isOptional = (app, d = dayKey(), u) => { const p = planOf(app, d, u); return p ? !!p.optional : optionalRule(app, d, u); };
   const optionalRule = (app, d = dayKey(), u) => app === 'vcall' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'chess' || app === 'typing' || app === 'cube' || app === 'doudizhu' || app === 'beatleap' || app === 'blockplanet' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
-    || (app === 'kmexam' && d >= RULES.kmexam.from && !examDue(d)) || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
+    || (app === 'kmexam' && d >= RULES.kmexam.from && !examDue(d)) || (app === 'abacus' && (d < RULES.abacus.from || !RULES.abacus.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
   const appNeed = (app, d = dayKey()) => app === 'jg2' && d >= SSP.from ? SSP.need : app === 'horrible' ? RULES.horrible.need : app === 'babastory' ? (d >= RULES.strict.from ? 4 : RULES.babastory.need) : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
   const strictApp = (app, d = dayKey(), u) => d >= RULES.strict.from && RULES.strict.apps.includes(app) && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.strict.kid;
   /** Safe tonight for the logged-in child? Enough points, and for the strict apps every step with its questions. */
   const dayOk = (app, pts) => (strictApp(app) ? doneToday(app, pts || 0) : (pts || 0) >= appNeed(app));
   const NO_LOSS = ['natalie'];   // only earns points: no nightly deduction (kids.settings.no_loss)
-  const appMiss = (app, d = dayKey(), user, points = 0) => { if (NO_LOSS.includes(user || ((KX.session() || {}).kid || {}).username)) return 0; if ((app === 'jg2' || app === 'focus') && d >= SSP.more.from) return SSP.more.miss; if (app === 'jg2' && d >= SSP.from) return SSP.miss; if (app === 'horrible') return RULES.horrible.missed; if (app === 'babastory' && (user || ((KX.session() || {}).kid || {}).username) === RULES.babastory.kid) return RULES.babastory.missed; if (d >= RULES.from1225.day && RULES.from1225.missedKid[user]) return RULES.from1225.missedKid[user]; if (app === 'jwrite') return RULES.jwrite.missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
+  const appMiss = (app, d = dayKey(), user, points = 0) => { if (NO_LOSS.includes(user || ((KX.session() || {}).kid || {}).username)) return 0; if ((app === 'jg2' || app === 'focus') && d >= SSP.more.from) return SSP.more.miss; if (app === 'jg2' && d >= SSP.from) return SSP.miss; if (app === 'horrible') return RULES.horrible.missed; if (app === 'babastory' && (user || ((KX.session() || {}).kid || {}).username) === RULES.babastory.kid) return RULES.babastory.missed; if (d >= RULES.from1225.day && RULES.from1225.missedKid[user]) return RULES.from1225.missedKid[user]; if (app === 'jwrite' || app === 'abacus') return RULES[app].missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
     return m === RULES.missed && d >= RULES.from1223.day && RULES.from1223.missedKid[user] ? RULES.from1223.missedKid[user] : m; };   // Joshua: −3 from 23 Dec 2026
   function demoSettle(db, k) {
     db.ledger = db.ledger || []; db.settled = db.settled || {}; db.journal = db.journal || [];
@@ -1307,6 +1309,7 @@
       case 'kmgeo': return 10;
       case 'engstar': return (u || ((KX.session() || {}).kid || {}).username) === 'joshuagao' ? 35 : 15;   // Joshua: lesson 14 + review 9 + one writing step 12; others 6 + 4 + 5
       case 'jwrite': return 15;
+      case 'abacus': return 20;   // Monday and Thursday: 8 for the whole training, up to 12 for right answers
       case 'horrible': return 6;   // the daily goal: one chapter heard + all 5 questions right (more chapters give 6 each, no maximum)
       case 'babastory': return 5;   // one new episode: heard +1, all 4 questions right +4
       case 'jg2': return 40;   // today's set: 10 steps × 4

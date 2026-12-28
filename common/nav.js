@@ -18,11 +18,13 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261228.225929';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261228.231054';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
-  const APP_EN = { jbible: 'Bible Studies', beatleap: 'Beat Leap', chess: 'J&J Chess', typing: 'Ten Fingers', cube: 'Cube Coach', doudizhu: '斗地主', minecraft: 'Minecraft', blockplanet: (((KX.session() || {}).kid || {}).username === 'jacobgao') ? '雅格的世界' : 'Joshua Minecraft', engstar: 'English Star', jwrite: 'Writing', horrible: 'Horrible Science', jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
+  /** 雅格 in J&J Chess and Cube Coach: nothing locks him and nothing pops up, at any hour (28 Dec 2026). Cheers, chat messages, lock notes and new levels wait until he leaves. Only a call, and a message that Mum or Dad write to him, still come. rest.js and levelup.js ask this too. */
+  const FREE = window.KXFree = (((window.KX && KX.session() || {}).kid || {}).username === 'jacobgao') && /\/apps\/(chess|cube)\//.test(location.pathname);
+  const APP_EN = { abacus: '珠心算', jbible: 'Bible Studies', beatleap: 'Beat Leap', chess: 'J&J Chess', typing: 'Ten Fingers', cube: 'Cube Coach', doudizhu: '斗地主', minecraft: 'Minecraft', blockplanet: (((KX.session() || {}).kid || {}).username === 'jacobgao') ? '雅格的世界' : 'Joshua Minecraft', engstar: 'English Star', jwrite: 'Writing', horrible: 'Horrible Science', jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
 
   const css = `
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
@@ -302,7 +304,7 @@ window.KXOne = (() => {
   function blockTheme() {
     const s = KX.session(); if (!s || (KX.THEMES || {})[s.kid.username] !== 'blocks') return;
     if (/\/apps\/rightbrain\//.test(location.pathname)) return;   // has its own printed-book look
-    if (!/\/apps\//.test(location.pathname) || /\/apps\/(pinyin|mathmine|blockdrop|beatleap|minecraft|blockplanet|vcall|babastory|jlibrary|horrible|kmgeo|kmexam|chess|typing|cube|doudizhu)\//.test(location.pathname)) return;   // 爸爸讲故事 keeps its own storybook look, World Explorer its atlas look
+    if (!/\/apps\//.test(location.pathname) || /\/apps\/(pinyin|mathmine|blockdrop|beatleap|minecraft|blockplanet|vcall|babastory|jlibrary|horrible|kmgeo|kmexam|chess|typing|cube|doudizhu|abacus)\//.test(location.pathname)) return;   // 爸爸讲故事 keeps its own storybook look, World Explorer its atlas look
     if (window.KXFeast && KXFeast.today && /\/apps\/jbible\//.test(location.pathname)) return;   // a feast day has its own look
     document.documentElement.classList.add('kx-blocks');
     const add = (href, media) => { const l = mk('link'); l.rel = 'stylesheet'; l.href = href; if (media) { l.media = 'print'; l.onload = () => { l.media = 'all'; }; } document.head.appendChild(l); };
@@ -324,7 +326,7 @@ window.KXOne = (() => {
       if (!document.getElementById('kx-ln')) { const c = mk('style'); c.id = 'kx-ln'; c.textContent = '.kxln{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99990;display:grid;gap:10px;width:min(440px,calc(100% - 28px))}.kxln>div{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:#16233c;color:#fff;font:600 17px/1.35 -apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI",sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.35);border-left:7px solid #ffb020}.kxln>div.open{border-left-color:#2fc48a}.kxln span{flex:1}.kxln small{display:block;font-weight:500;opacity:.82;font-size:15px}.kxln button{min-height:42px;padding:0 16px;border:0;border-radius:10px;background:#fff;color:#16233c;font:inherit;cursor:pointer}'; document.head.append(c); }
       if (!box) { box = mk('div', 'kxln'); box.setAttribute('role', 'status'); document.body.append(box); } const name = APP_EN[q.app] || q.app, e = mk('div', q.locked ? '' : 'open'), t = mk('span', '', q.locked ? `Your parent locked ${name}` : `Your parent unlocked ${name}`), b = mk('button', '', 'OK'); t.append(mk('small', '', q.locked ? 'Your game and your play time are saved.' : 'You can play it again.')); b.type = 'button'; b.onclick = () => e.remove(); e.append(t, b); box.append(e); setTimeout(() => e.remove(), 20000);
     };
-    const look = async () => { if (document.hidden || !KX.session()) return; let l; try { l = await KX.locks(); } catch (e) { return; } const old = localStorage.getItem(key), seen = Number(old) || 0, top = l.reduce((a, q) => Math.max(a, Number(q.at)), seen); if (String(top) === old) return; localStorage.setItem(key, top); if (old === null) return; const now = l.filter(q => Number(q.at) > seen && !(q.locked && q.app === here && window.KXLock)); now.slice(-3).forEach(say); };
+    const look = async () => { if (FREE || document.hidden || !KX.session()) return; let l; try { l = await KX.locks(); } catch (e) { return; } const old = localStorage.getItem(key), seen = Number(old) || 0, top = l.reduce((a, q) => Math.max(a, Number(q.at)), seen); if (String(top) === old) return; localStorage.setItem(key, top); if (old === null) return; const now = l.filter(q => Number(q.at) > seen && !(q.locked && q.app === here && window.KXLock)); now.slice(-3).forEach(say); };
     look(); setInterval(look, 8000); document.addEventListener('visibilitychange', look);
   }
   /* ---------- Today's reading: after one hour of use in a day one book is suggested, on the home page only, so never in the middle of an app ----------
@@ -608,7 +610,7 @@ window.KXOne = (() => {
   function chatNews(st) {
     const key = 'kxchat:' + st.me, last = +(localStorage.getItem(key) || 0), zh = ZH_(), group = m => m.thread === 'group';
     st.threads.forEach(t => { if (!t.unread) { natClear('chat-' + t.thread); document.querySelectorAll('.kxchat').forEach(p => { if (p.dataset.t === t.thread) p.remove(); }); } });
-    const fresh = st.news.filter(m => m.id > last); if (!fresh.length) return;
+    const fresh = st.news.filter(m => m.id > last); if (!fresh.length || FREE) return;
     localStorage.setItem(key, String(fresh[fresh.length - 1].id));
     const tag = m => group(m) && m.kind === 'text' && KX.chatTags(m.body, st.members).some(([, u]) => u === st.me), tagged = fresh.some(tag);   // somebody wrote @me
     const open = window.KXChat ? KXChat.viewing() : [], show = fresh.filter(m => !open.includes(m.thread)); if (!show.length) { if (tagged) tagChime(); return; }
@@ -635,7 +637,7 @@ window.KXOne = (() => {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && noteT) { notePull(); noteShow(); } });
   async function notePull() {
     const s = KX.session(); if (!s) return; const me = s.kid.username, get = k => +(localStorage.getItem(`kxnote:${k}:${me}`) || 0), put = (k, v) => localStorage.setItem(`kxnote:${k}:${me}`, String(v));
-    try { const l = await KX.kidNotes(); if (!KX.session() || KX.session().kid.username !== me) return;
+    try { let l = await KX.kidNotes(); if (FREE) l = l.filter(n => !n.kind && !n.chess); if (!KX.session() || KX.session().kid.username !== me) return;
       l.filter(n => n.chess).forEach(n => { if (localStorage.getItem('kxchess:' + me) === n.chess) return; localStorage.setItem('kxchess:' + me, n.chess); natNotify({ action: 'notify', id: 'chess-' + n.chess, title: '♞ J&J Chess', body: n.text, url: ROOT + 'apps/chess/index.html' }); if (!/\/apps\/chess\//.test(location.pathname)) noteQ.push({ ...n, me }); });
       l.filter(n => n.kind).forEach(n => { if (n.id > get('mac-a')) { put('mac-a', n.id); if (NAT()) { natNotify({ action: 'notify', id: 'cheer-' + n.id, title: '⭐ J&J Learning Space', body: n.text, url: ROOT + 'index.html' }); KX.kidNotes(null, n.id).catch(() => {}); } } if (n.id > get('card-a') && !noteQ.some(q => q.id === n.id)) noteQ.push({ ...n, me, till: Date.now() + 15000 }); });
       l.filter(n => !n.chess && !n.kind).forEach(n => { if (n.id > get('mac')) { put('mac', n.id); natNotify({ action: 'notify', id: 'note-' + n.id, title: '💌 Message from Mum & Dad', body: n.text, url: ROOT + 'index.html' }); } if (n.id > get('card') && !noteQ.some(q => q.id === n.id)) noteQ.push({ ...n, me }); }); noteShow(); } catch (e) { /* offline: next time */ }
@@ -992,7 +994,7 @@ window.KXOne = (() => {
     if (r.app === 'babastory' || r.app === 'jlibrary' || r.app === 'horrible') return d.summary || '';
     if (r.app === 'joshcomp') return [d.stepName, d.title && `“${d.title}”`, d.tries > 1 ? `${d.tries} tries` : '', d.date].filter(Boolean).join(' · ');
     if (r.app === 'kmexam') return d.summary || '';
-    if (r.app === 'typing' || r.app === 'cube' || r.app === 'doudizhu') return d.summary || '';
+    if (r.app === 'typing' || r.app === 'abacus' || r.app === 'cube' || r.app === 'doudizhu') return d.summary || '';
     if (r.app === 'chess') return `${d.title || ''}${d.result ? ', ' + d.result : r.total > 1 ? ` · ${r.correct}/${r.total}` : ''}`;
     if (r.app === 'gridteen' || r.app === 'dropkid' || r.app === 'beatleap') return d.summary || '';
     if (r.app === 'bible' || r.app === 'jbible') return [d.stepName, r.app === 'jbible' && d.title, d.ref].filter(Boolean).join(' · ');
