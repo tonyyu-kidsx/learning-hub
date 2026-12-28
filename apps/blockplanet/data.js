@@ -22,7 +22,7 @@ window.JM.JAC = typeof KX !== 'undefined' && ((KX.session() || {}).kid || {}).us
   B(5, 'oak_planks', 'Oak Planks', 'oak_planks', wd(2)); B(6, 'birch_planks', 'Birch Planks', 'birch_planks', wd(2)); B(7, 'spruce_planks', 'Spruce Planks', 'spruce_planks', wd(2));
   B(8, 'bedrock', 'Bedrock', 'bedrock', { hard: -1 });
   B(9, 'sand', 'Sand', 'sand', so(.5, { snd: 'sand', falls: true })); B(10, 'gravel', 'Gravel', 'gravel', so(.6, { snd: 'sand', falls: true }));
-  B(11, 'oak_log', 'Oak Log', ['oak_top', 'oak_log'], wd(2)); B(12, 'birch_log', 'Birch Log', ['birch_top', 'birch_log'], wd(2)); B(13, 'spruce_log', 'Spruce Log', ['spruce_top', 'spruce_log'], wd(2));
+  B(11, 'oak_log', 'Oak Log', ['oak_top', 'oak_log'], wd(2, { axis: true })); B(12, 'birch_log', 'Birch Log', ['birch_top', 'birch_log'], wd(2, { axis: true })); B(13, 'spruce_log', 'Spruce Log', ['spruce_top', 'spruce_log'], wd(2, { axis: true }));
   const lv = { hard: .2, tool: 'shears', snd: 'grass', opaque: false, op: 1, leaves: true, tint: true };
   B(14, 'oak_leaves', 'Oak Leaves', 'oak_leaves', lv); B(15, 'birch_leaves', 'Birch Leaves', 'birch_leaves', lv); B(16, 'spruce_leaves', 'Spruce Leaves', 'spruce_leaves', lv);
   B(17, 'glass', 'Glass', 'glass', { hard: .3, opaque: false, self: true, snd: 'glass', drop: null });
@@ -67,7 +67,7 @@ window.JM.JAC = typeof KX !== 'undefined' && ((KX.session() || {}).kid || {}).us
   B(79, 'dead_bush', 'Dead Bush', 'dead_bush', plant({ drop: 'stick', replace: true })); B(80, 'fern', 'Fern', 'fern', plant({ tint: true, drop: null, replace: true }));
   B(81, 'lapis_block', 'Solid Lapis', 'lapis_block', st(3, 2)); B(82, 'emerald_block', 'Solid Emerald', 'emerald_block', st(5, 3)); B(83, 'redstone_block', 'Solid Ember', 'redstone_block', st(5, 1));
   B(84, 'smooth_stone', 'Smooth Stone', 'smooth_stone', st(2)); B(85, 'cornflower', 'Cornflower', 'cornflower', plant());
-  B(86, 'hay', 'Hay Bale', ['hay_top', 'hay_side'], { hard: .5, tool: 'hoe', snd: 'grass' }); B(87, 'oak_trapdoor', 'Oak Trapdoor', 'trapdoor', wd(3, { shape: 'trapdoor', face: true }));
+  B(86, 'hay', 'Hay Bale', ['hay_top', 'hay_side'], { axis: true, hard: .5, tool: 'hoe', snd: 'grass' }); B(87, 'oak_trapdoor', 'Oak Trapdoor', 'trapdoor', wd(3, { shape: 'trapdoor', face: true }));
   stairs(88, 'brick_stairs', 'Brick Stairs', 'bricks', st(2)); stairs(89, 'stone_brick_stairs', 'Stone Brick Stairs', 'stone_bricks', st(1.5)); slab(90, 'stone_brick_slab', 'Stone Brick Slab', 'stone_bricks', st(1.5)); slab(91, 'brick_slab', 'Brick Slab', 'bricks', st(2));
   stairs(92, 'birch_stairs', 'Birch Stairs', 'birch_planks', wd(2)); stairs(93, 'spruce_stairs', 'Spruce Stairs', 'spruce_planks', wd(2)); slab(94, 'birch_slab', 'Birch Slab', 'birch_planks', wd(2)); slab(95, 'spruce_slab', 'Spruce Slab', 'spruce_planks', wd(2));
   B(96, 'lantern', 'Lantern', 'lantern', { hard: 1, tool: 'pick', shape: 'lantern', light: 15 });
@@ -196,18 +196,46 @@ window.JM.JAC = typeof KX !== 'undefined' && ((KX.session() || {}).kid || {}).us
     }
     return null;
   };
+  /* ---------- blocks that look at the block beside them ----------
+   * at(dx, dz) and st(dx, dz) give the kind and the state of the block beside this one. Fences and panes join, stairs make corners. */
+  const joins = (id, q) => q === id || J.OPAQ[q] || q === K.glass || !!blocks[q] && blocks[q].shape === 'fence' && !blocks[q].pane === !blocks[id].pane;
+  J.near = function (id, m, at, st) {
+    const b = blocks[id]; if (b.shape === 'bed') return m => m; /* with its legs */ if (b.shape === 'fence') return (dx, dz) => joins(id, at(dx, dz)); if (b.shape !== 'stairs') return null;
+    const H = (m & 3) + 2 & 3, look = i => { const d = J.DIR[i & 3], q = blocks[at(d[0], d[1])]; if (!q || q.shape !== 'stairs') return -1; const n = st(d[0], d[1]); return (n & 8) === (m & 8) ? (n & 3) + 2 & 3 : -1; };
+    let h = look(H); if (h >= 0 && (h ^ H) & 1 && look(h + 2) !== H) return { corner: [0, h] }; h = look(H + 2); if (h >= 0 && (h ^ H) & 1 && look(h) !== H) return { corner: [1, h] }; return null;
+  };
+  J.nearIn = (W, x, y, z, id, m) => J.near(id, m, (a, c) => W.get(x + a, y, z + c), (a, c) => W.meta(x + a, y, z + c));
+  /* Doors: state = 0–3 the way he looked, 4 open, 8 upper half, 16 the hinge is on the right. Two doors side by side are one double door: handles in the middle, both open together. */
+  const D = J.Door = {
+    is: id => id === K.oak_door,
+    side: (m, k) => J.DIR[(m & 3) + k & 3],                    // k 3 = on his left, 1 = on his right
+    mate(W, x, y, z) { const id = W.get(x, y, z), m = W.meta(x, y, z), d = D.side(m, m & 16 ? 3 : 1), X = x + d[0], Z = z + d[1]; if (W.get(X, y, Z) !== id) return null; const n = W.meta(X, y, Z); return (n & 11) === (m & 11) && (n ^ m) & 16 ? [X, y, Z] : null; },
+    /** Open or close the door at x, y, z (either half) and the other half of a double door. held(x, y, z): that block still has power. */
+    swing(W, x, y, z, open, held) {
+      const id = W.get(x, y, z); if (!D.is(id)) return false; const b = W.meta(x, y, z) & 8 ? y - 1 : y, mt = D.mate(W, x, b, z), all = mt ? [[x, z], [mt[0], mt[2]]] : [[x, z]]; if (!open && held && all.some(q => held(q[0], b, q[1]) || held(q[0], b + 1, q[1]))) return false;
+      let done = false; for (const q of all) for (const a of [0, 1]) if (W.get(q[0], b + a, q[1]) === id) { const m = W.meta(q[0], b + a, q[1]); if (!!(m & 4) !== !!open) { W.set(q[0], b + a, q[1], id, m & ~4 | (open ? 4 : 0), true); done = true; } } return done;
+    },
+    /** The state of a new door at x, y, z. A single door next to it turns its hinge round so that the two make a pair. */
+    fresh(W, id, x, y, z, f) {
+      for (const turned of [0, 2]) for (const k of [3, 1]) { const g = f + turned & 3, d = J.DIR[g + k & 3], X = x + d[0], Z = z + d[1]; if (W.get(X, y, Z) !== id) continue; const n = W.meta(X, y, Z); if (n & 8 || (n & 3) !== g || W.get(X, y + 1, Z) !== id || D.mate(W, X, y, Z)) continue; const his = k === 1 ? 16 : 0; if ((n & 16) !== his) for (const a of [0, 1]) W.set(X, y + a, Z, id, W.meta(X, y + a, Z) & ~16 | his, true); return g | n & 4 | (his ? 0 : 16); }
+      const wall = k => { const d = J.DIR[f + k & 3]; return J.OPAQ[W.get(x + d[0], y, z + d[1])]; }; return f | (wall(1) && !wall(3) ? 16 : 0);
+    },
+    /** Doors from before there were double doors: pairs in this part of the world get their handles in the middle. */
+    mend(W, c) { const e = W.edits.get(J.ckey(c.cx, c.cz)); if (!e) return; const l = []; for (const [j, v] of e) if (D.is(v & 255) && !(v >> 8 & 24)) l.push([c.cx * 16 + (j & 15), j >> 8, c.cz * 16 + (j >> 4 & 15)]); const plain = (x, y, z, f) => W.get(x, y, z) === K.oak_door && (W.meta(x, y, z) & 27) === f;
+      for (const [x, y, z] of l) { const f = W.meta(x, y, z) & 3, r = J.DIR[f + 1 & 3]; if (!plain(x, y, z, f)) continue; let n = 0; while (n < 8 && plain(x - r[0] * (n + 1), y, z - r[1] * (n + 1), f)) n++; /* its place in the row: the second, fourth … door turns */ const X = n & 1 ? x : x + r[0], Z = n & 1 ? z : z + r[1]; if (!plain(X, y, Z, f)) continue; const o = W.meta(X - r[0], y, Z - r[1]) & 4; for (const a of [0, 1]) if (W.get(X, y + a, Z) === K.oak_door) W.set(X, y + a, Z, K.oak_door, f | (a ? 8 : 0) | o | 16, true); } }
+  };
   /* ---------- shapes: list of boxes in 1/16 of a block, for drawing, walking and pointing ---------- */
   const FULL = [[0, 0, 0, 16, 16, 16]], side = (f, t) => [[0, 0, 16 - t, 16, 16, 16], [0, 0, 0, t, 16, 16], [0, 0, 0, 16, 16, t], [16 - t, 0, 0, 16, 16, 16]][f];
   J.DIR = [[0, 1], [-1, 0], [0, -1], [1, 0]];     // facing 0 south · 1 west · 2 north · 3 east
   J.boxes = function (id, m, near) {
     const b = blocks[id]; if (b.boxf) return b.boxf(m); switch (b.shape) {
       case 'cube': return FULL; case 'slab': return m & 8 ? [[0, 8, 0, 16, 16, 16]] : [[0, 0, 0, 16, 8, 16]]; case 'chest': return [[1, 0, 1, 15, 14, 15]]; case 'farmland': return [[0, 0, 0, 16, 15, 16]]; case 'cactus': return [[1, 0, 1, 15, 16, 15]];
-      case 'stairs': { const h = side((m & 3) + 2 & 3, 8), up = m & 8; return up ? [[0, 8, 0, 16, 16, 16], [h[0], 0, h[2], h[3], 8, h[5]]] : [[0, 0, 0, 16, 8, 16], [h[0], 8, h[2], h[3], 16, h[5]]]; }
-      case 'ladder': return [side((m & 3) + 2 & 3, 1)]; case 'door': return [side(((m & 3) + 2 + (m & 4 ? 1 : 0)) & 3, 3)]; case 'trapdoor': return m & 4 ? [side((m & 3) + 2 & 3, 3)] : m & 8 ? [[0, 13, 0, 16, 16, 16]] : [[0, 0, 0, 16, 3, 16]];
+      case 'stairs': { const H = (m & 3) + 2 & 3, h = side(H, 8), up = m & 8, c = near && near.corner, cut = (a, b) => [Math.max(a[0], b[0]), 0, Math.max(a[2], b[2]), Math.min(a[3], b[3]), 16, Math.min(a[5], b[5])], l = !c ? [h] : c[0] ? [h, cut(side(H + 2 & 3, 8), side(c[1], 8))] : [cut(h, side(c[1], 8))]; return [up ? [0, 8, 0, 16, 16, 16] : [0, 0, 0, 16, 8, 16], ...l.map(q => [q[0], up ? 0 : 8, q[2], q[3], up ? 8 : 16, q[5]])]; }
+      case 'ladder': return [side((m & 3) + 2 & 3, 1)]; case 'door': return [side(((m & 3) + 2 + (m & 4 ? m & 16 ? 3 : 1 : 0)) & 3, 3)]; case 'trapdoor': return m & 4 ? [side((m & 3) + 2 & 3, 3)] : m & 8 ? [[0, 13, 0, 16, 16, 16]] : [[0, 0, 0, 16, 3, 16]];
       case 'carpet': return [[0, 0, 0, 16, 1, 16]]; case 'switch': { const w = m & 7, on = m & 8, lev = id === K.lever, wal = (x0, y0, x1, y1, t0, t1) => w === 1 ? [x0, y0, t0, x1, y1, t1] : w === 2 ? [16 - t1, y0, x0, 16 - t0, y1, x1] : w === 3 ? [x0, y0, 16 - t1, x1, y1, 16 - t0] : [t0, y0, x0, t1, y1, x1]; if (!w) return lev ? [[5, 0, 4, 11, 3, 12], on ? [7, 3, 10, 9, 10, 12] : [7, 3, 4, 9, 10, 6]] : [[5, 0, 6, 11, on ? 1 : 2, 10]]; return lev ? [wal(5, 4, 11, 12, 0, 3), on ? wal(7, 2, 9, 8, 3, 6) : wal(7, 8, 9, 14, 3, 6)] : [wal(5, 6, 11, 10, 0, on ? 1 : 2)]; }
       case 'plate': return [[0, 0, 0, 16, m & 1 ? .4 : 1, 16]];
       case 'wire': { const o = [[6, 0, 6, 10, .3, 10]]; if (near) { const g = J.DIR.map(d => near(d[0], d[1])); if (g[0] || g[2]) o.push([7, 0, g[2] ? 0 : 7, 9, .3, g[0] ? 16 : 9]); if (g[1] || g[3]) o.push([g[1] ? 0 : 7, 0, 7, g[3] ? 16 : 9, .3, 9]); } return o; }
-      case 'bed': return [[0, 3, 0, 16, 9, 16]]; case 'portal': return m & 1 ? [[6, 0, 0, 10, 16, 16]] : [[0, 0, 6, 16, 16, 10]]; case 'lantern': return [[5, 0, 5, 11, 8, 11], [7, 8, 7, 9, 10, 9]];
+      case 'bed': { const o = [[0, 3, 0, 16, 9, 16]], e = (m & 3) + (m & 8 ? 0 : 2) & 3; if (near) for (const a of [0, 13]) o.push([[a, 0, 13, a + 3, 3, 16], [0, 0, a, 3, 3, a + 3], [a, 0, 0, a + 3, 3, 3], [13, 0, a, 16, 3, a + 3]][e]); return o; } case 'portal': return m & 1 ? [[6, 0, 0, 10, 16, 16]] : [[0, 0, 6, 16, 16, 10]]; case 'lantern': { if (!(m & 7)) return [[5, 0, 5, 11, 8, 11], [7, 8, 7, 9, 10, 9]]; const o = [[5, 3, 5, 11, 11, 11], [7, 11, 7, 9, (m & 7) === 1 ? 16 : 15, 9]]; if ((m & 7) > 1) o.push([[7, 13, 0, 9, 15, 7], [9, 13, 7, 16, 15, 9], [7, 13, 9, 9, 15, 16], [0, 13, 7, 7, 15, 9]][(m & 7) - 2]); return o; }
       case 'torch': { if (!(m & 7)) return [[7, 0, 7, 9, 10, 9]]; const d = J.DIR[(m & 7) - 1]; return [[7 - d[0] * 5, 3, 7 - d[1] * 5, 9 - d[0] * 5, 13, 9 - d[1] * 5]]; }
       case 'fence': { if (b.pane) { const o = [[7, 0, 7, 9, 16, 9]]; if (near) J.DIR.forEach(([dx, dz], i) => { if (near(dx, dz)) o.push([[7, 0, 9, 9, 16, 16], [0, 0, 7, 7, 16, 9], [7, 0, 0, 9, 16, 7], [9, 0, 7, 16, 16, 9]][i]); }); return o; } const o = [[6, 0, 6, 10, 16, 10]]; if (near) J.DIR.forEach(([dx, dz], i) => { if (!near(dx, dz)) return; for (const y of [6, 12]) o.push(i === 0 ? [7, y, 10, 9, y + 3, 16] : i === 2 ? [7, y, 0, 9, y + 3, 6] : i === 1 ? [0, y, 7, 6, y + 3, 9] : [10, y, 7, 16, y + 3, 9]); }); return o; }
       case 'set': { const t = m & 3, L = b.turned || (b.turned = [0, 1, 2, 3].map(t => b.box.map(([a, y, c, d, h, e]) => t === 0 || !b.face ? [a, y, c, d, h, e] : t === 1 ? [16 - e, y, a, 16 - c, h, d] : t === 2 ? [16 - d, y, 16 - e, 16 - a, h, 16 - c] : [c, y, 16 - d, e, h, 16 - a]))); return L[t]; }

@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261228.120044",
-    "released": "2026-12-28T12:00:44+08:00",
-    "notes": "Parent page: free tickets fold into one line"
+    "version": "20261228.205633",
+    "released": "2026-12-28T20:56:33+08:00",
+    "notes": "Block game: double doors, stair corners, lying logs, hanging lanterns and other building fixes"
   }
 }
