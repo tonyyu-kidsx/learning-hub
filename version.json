@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261228.213127",
-    "released": "2026-12-28T21:31:27+08:00",
-    "notes": "Block game: Jacob's little fire dragon and the Dragon Den"
+    "version": "20261228.220252",
+    "released": "2026-12-28T22:02:52+08:00",
+    "notes": "Parent page: choosing another child goes back to Today"
   }
 }
