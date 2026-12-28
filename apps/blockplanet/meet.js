@@ -16,12 +16,12 @@
   const NAME = Object.assign({ chloe: 'Chloe', saff: 'Sapphire' }, J.Guide.NAME), KEY = KX.key('bp-road'), today = () => new Date(J.clock() + 288e5).toISOString().slice(0, 10), st = () => { const s = KX.ls.get(KEY, {}) || {}; if (s.day !== today()) { s.day = today(); s.n = 0; s.deaf = 0; } s.i = s.i || 0; return s; }, keep = s => KX.ls.set(KEY, s);
   const MAX = 8, GAP = 420, wheels = G => G.ride === 'bike' || G.ride === 'skates'; let gone = 0, wait = 150, m = null, el = null, told = 0;
   M.on = () => !!m; M.who = () => m && !m.last ? NAME[m.who] : ''; const rec = on => { m.tr = []; m.id = J.Trail.talk(NAME[m.who], m.tr, '', on); }; M.idle = () => !m || !!m.fly && !m.last && !!m.asked && !!el && el.hidden && !m.busy;
-  const say = (t, who) => { if (A.read()) A.say(t, who); };
+  const say = (t, who) => { if (A.read()) A.say(t, who); else if (who === 'saff') J.Soul.slow(t); };
   /* ---------- her words, with up to three answers ---------- */
   function words(t, opts, fn, secs = 24) {
     if (!el) { el = mk('div'); el.id = 'roadq'; el.setAttribute('role', 'status'); el.onclick = e => { const b = e.target.closest('button'); if (b) choose(+b.dataset.i); }; document.querySelector('#game').append(el); }
     el.replaceChildren(mk('b', '', NAME[m.who]), mk('p', '', t)); if (opts.length) { const box = mk('div', 'o3'); opts.forEach((o, i) => { const b = mk('button'); b.type = 'button'; b.dataset.i = i; b.append(mk('i', '', String(i + 1)), document.createTextNode(o)); box.append(b); }); el.append(box, mk('small', '', A.touch() ? 'Tap an answer. You can keep moving.' : 'Press 1, 2 or 3. You can keep moving.')); if (!told) { told = 1; el.append(mk('small', '', 'Mum and Dad can read what you two say.')); } }
-    el.hidden = false; if (m.tr) m.tr.push({ who: m.who, text: t }); m.opts = opts; m.fn = fn; m.t = secs; m.age = 0; say(t, m.who);
+    el.hidden = false; if (m.tr) m.tr.push({ who: m.who, text: t }); m.opts = opts; m.fn = fn; m.t = m.who === 'saff' ? Math.max(secs, t.length / 8.5 + 3) : secs; m.age = 0; say(t, m.who);
   }
   function choose(i) { if (!m || !m.fn || !m.opts[i] || m.age < .6) return false; const f = m.fn, o = m.opts[i]; m.fn = null; if (m.tr) m.tr.push({ who: 'jacob', text: o }); J.snd.play('click', .6); f(o, i); return true; }
   M.key = c => /^Digit[123]$/.test(c) && !!m && !!m.fn && choose(+c[5] - 1);
@@ -43,7 +43,7 @@
   const long = t => Math.max(3.6, t.length / 13 + 1);
   function run() {
     let q = m.steps.shift(); if (typeof q === 'function') q = q(m); if (!q) { if (m.steps.length) return run(); m.over = m.over || {}; if (m.s < m.stay) { el.hidden = true; m.t = m.stay - m.s; } else m.t = .05; return; }
-    if (q.ai) { m.ai = q.ai; m.lim = m.a + 2; m.talk.push({ who: m.who, text: q.t }); words(q.t, q.o, (t, i) => { if (i < q.no) return answer(t); m.a++; m.no = 1; m.c.push(t.slice(0, 60)); m.steps = []; words(q.nt, [], null, long(q.nt)); m.then = run; }, 30); }
+    if (q.ai) { m.ai = q.ai; m.lim = m.a + (m.who === 'saff' ? 8 : 2); m.talk.push({ who: m.who, text: q.t }); words(q.t, q.o, (t, i) => { if (i < q.no) return answer(t); m.a++; m.no = 1; m.c.push(t.slice(0, 60)); m.steps = []; words(q.nt, [], null, long(q.nt)); m.then = run; }, 30); }
     else if (!q.o) { words(q.t, [], null, long(q.t)); m.then = run; } else words(q.t, q.o, (t, i) => { m.a++; m.c.push(t.slice(0, 60)); const s = st(); s.deaf = 0; keep(s); const r = (q.f && q.f(i, m)) || q.r && q.r[i], go = q.go && q.go(i); if (go) return end({}); if (r) { words(r, [], null, long(r)); if (m.fact) { el.append(mk('small', 'fact', m.fact)); m.fact = ''; } m.then = run; } else run(); }, 30);
     if (q.x) el.append(mk('small', 'fact', q.x));
   }
@@ -54,8 +54,8 @@
     J.Trail.call(NAME[who]); const [topic, q] = J.Friends.pick(who); m.topic = topic; const hi = pick(HI[who][m.bike ? 'bike' : 'foot']); m.talk.push({ who, text: `${hi} ${q[0]}` }); words(hi, [], null, 4.5); J.snd.play('pop', .5); m.then = () => words(q[0], q[1], answer);
   }
   async function answer(t) {
-    const my = m, last = ++m.a >= (m.lim || 2); m.c.push(t.slice(0, 60)); const s = st(); s.deaf = 0; keep(s); el.replaceChildren(mk('b', '', NAME[m.who]), mk('p', '', '…')); m.t = 24; m.busy = true;
-    const r = await KX.gameFriend({ who: m.who, talk: m.talk.slice(-8), reply: t, n: m.a, last, topic: m.topic, heart: true, light: !!m.ai, world: { doing: m.ai ? `a light chat about ${m.ai}` : '', know: J.Hang && J.Hang.know ? J.Hang.know().slice(0, 300) : '', place: m.fly ? 'flying side by side high above the city, each with a small propeller on the head' : m.bike ? 'riding bikes side by side on the road' : 'walking side by side' } }, { timeout: 12000 }); if (m !== my || !m.busy) return; m.busy = false;
+    const my = m, last = ++m.a >= (m.lim || (m.who === 'saff' ? 6 : 2)); m.c.push(t.slice(0, 60)); const s = st(); s.deaf = 0; keep(s); el.replaceChildren(mk('b', '', NAME[m.who]), mk('p', '', '…')); m.t = 24; m.busy = true;
+    const r = await KX.gameFriend({ who: m.who, talk: m.talk.slice(m.who === 'saff' ? -24 : -8), reply: t, n: m.a, last, topic: m.topic, heart: true, light: !!m.ai, world: { doing: m.ai ? `a light chat about ${m.ai}` : '', know: J.Hang && J.Hang.know ? J.Hang.know().slice(0, 300) : '', place: m.fly ? 'flying side by side high above the city, each with a small propeller on the head' : m.bike ? 'riding bikes side by side on the road' : 'walking side by side' } }, { timeout: m.who === 'saff' ? 22000 : 12000 }); if (m !== my || !m.busy) return; m.busy = false;
     m.talk.push({ who: 'jacob', text: t }); if (r) { if (r.mood) m.mood = r.mood; if (r.gist) m.gist = String(r.gist).slice(0, 90); if (r.care) m.care = 1; } const o = r || { say: WARM[m.who][Math.min(1, m.a - 1)], end: true }; m.talk.push({ who: m.who, text: o.say });
     if (!o.end && !last && (o.chips || []).length) return words(o.say, o.chips.slice(0, 3), answer); words(o.say, [], null, Math.max(5, o.say.length / 14)); m.then = m.fly ? null : m.care ? () => end({}) : m.guide ? run : invite;   // after something heavy she does not change the subject
   }

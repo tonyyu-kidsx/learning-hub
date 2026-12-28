@@ -449,7 +449,7 @@
   const stop = () => { if (G.state === 'play') { closeBag(); G.state = 'pause'; unlock(); keys.clear(); G.dig = null; mouse.l = mouse.r = false; } };
   function take(id, n) { for (const [i, s] of G.p.inv.entries()) if (s && s.id === id && n > 0) { const k = Math.min(n, s.n); s.n -= k; n -= k; if (!s.n) G.p.inv[i] = null; } }
   J.feel.on({ puff }); J.feel.skin();
-  const nsay = (t, who) => { J.lastSaid = t; if (!MUTE) J.Nat.say(t, typeof who === 'string' ? who : ''); }; J.sayAs = nsay;
+  const nsay = (t, who) => { J.lastSaid = t; if (!MUTE) J.Nat.say(t, typeof who === 'string' ? who : ''); if (who === 'saff') J.Soul.slow(t); }; J.sayAs = nsay;
   J.Fly.on({ G: () => G, panel, tip, stop: () => stop(), resume: () => resume(), touch: () => touch, cheer, puff, sound: k => J.snd.play(k), cross: on => { $('#cross').hidden = !on; }, firing: () => mouse.l, calm: () => J.peace || G.p.free, harm: d => harm(d), reward: p => { const g = { id: K.emerald, n: 1 }; if (!give(g)) drop(p.x, p.y + 1, p.z, g.id, 1); glow(p.x, p.y + 2, p.z, 5); hud(); } });
   J.Diner.on({ G: () => G, panel, tip, give, drop, take, count: id => count(id), hud: () => hud(), glow, cheer, touch: () => touch, resume: () => resume() });
   J.Portal.on({ G: () => G, panel, tip, cheer, puff: (...a) => puff(...a), stop: () => stop(), resume: () => resume() });

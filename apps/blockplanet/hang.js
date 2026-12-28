@@ -127,6 +127,7 @@
   /** The next one, with something that he has not had for a while. */
   function next(who) {
     const s = st(); if (who === 'saff' && s.ig.saff >= 1) return miss(); if (who === 'chloe' && s.ig.chloe >= 3) { s.ig.chloe = 0; keep(s); J.Mates.bubble('chloe', W.deaf, 9, null, true); if (A().read()) A().say(W.deaf, 'chloe'); wait = 600; return; }
+    if (who === 'saff') { const h = J.Soul.hello(); if (h) { h[0].f = (i, m) => refuse('saff', i, 1, m) ? nope('saff') : ''; return come('saff', 'hello', h); } }
     if (who === 'saff' && s.fresh) { s.fresh = 0; keep(s); return come('saff', 'miss', [{ t: W.morning, o: ['Hi Sapph!', NO], f: (i, m) => refuse('saff', i, 1, m) ? nope('saff') : W.nice.saff }]); }
     const no = s.no || 0; if (no >= 3) { s.no = 0; keep(s); return be(who, AGAIN[who], who === 'chloe' ? 'cookie' : 'emerald'); } if (no === 2) return easy(who, true); if (no === 1 && !s.co) { s.co = 1; keep(s); return be(who, old(who)); }
     const j = pos[who]++ % 6; if (j === 0) return be(who, old(who)); if (j === 3) return easy(who); const k = [0, 1, 2, 0, 3, 0][j], g = ['tag', 'blocks', 'hunt'], n = s.last.g || 0; if (k === 1) { s.last.g = n + 1; keep(s); const b = g[n % 3]; return play(who, b === 'blocks' && Date.now() - put > 90000 ? 'hunt' : b); } if (k === 2 && who === 'saff' && !s.told && s.story < STORY.length) return story(); if (k === 3 && !s.rid[who]) return riddle(who); chat(who);
