@@ -28,7 +28,7 @@
   pal.tick = (G, dt, A) => {
     const e = G.ents.find(q => q.kind === 'natalie'); if (!e) return pal.hush(); G.palT = (G.palT === undefined ? 14 : G.palT) - dt;
     if (shown > 0) { shown -= dt; if (shown <= 0 || G.state !== 'play' || G.view) return pal.hush(); return place(G, e); }
-    if (G.palT > 0) return; if (G.state !== 'play' || G.bag || G.foe || G.train || G.lap || J.Cards.on() || Math.hypot(e.x - G.p.x, e.z - G.p.z) > 9) { G.palT = 5; return; }
+    if (G.palT > 0) return; if (J.Ask.sad()) { G.palT = 12; return; } if (G.state !== 'play' || G.bag || G.foe || G.train || G.lap || J.Cards.on() || Math.hypot(e.x - G.p.x, e.z - G.p.z) > 9) { G.palT = 5; return; }
     if (J.Side.busy() || J.Quiz.open && J.Quiz.open()) { G.palT = 6; return; } G.palT = J.Side.turn(G); };
   /** Her words over her head; answer = he may answer (Enter, or a tap on them). */
   pal.say = (G, t, secs, answer, fn, word) => {
