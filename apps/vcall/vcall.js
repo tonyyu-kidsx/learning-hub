@@ -66,14 +66,15 @@
   const STATUS = { upcoming: ['📅', L('Upcoming', '未开始')], open: ['🔴', L('Open now', '可以进入')], expired: ['⌛', L('Expired', '已过期')] };
   let data = null, refreshT = 0;
   /* ---------- two tabs: Video call | Chat ---------- */
-  const tabsEl = $('#vtabs'), chatEl = $('#chat'); let tab = 'call', chat = null, unread = 0;
+  const tabsEl = $('#vtabs'), chatEl = $('#chat'), placeEl = $('#place'); let tab = 'call', chat = null, place = null, unread = 0;
   const badge = (b, n) => { const o = b.querySelector('.kxc-n'); if (o) o.remove(); if (n) b.appendChild(mk('i', 'kxc-n', n > 99 ? '99+' : String(n))); };
   function paintTabs() {
-    tabsEl.replaceChildren(...[['call', DAD ? '语音通话' : PAL ? 'Video call' : L('Calls', '通话')], ['chat', L('Chat', '聊天')]].map(([id, t]) => {
+    tabsEl.replaceChildren(...[['call', DAD ? '语音通话' : PAL ? 'Video call' : L('Calls', '通话')], ...(KX.LIVE ? [['chat', L('Chat', '聊天')]] : []), ...(window.KXPlace ? [['place', L('Where we are', '位置')]] : [])].map(([id, t]) => {
       const b = mk('button', tab === id ? 'on' : '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(tab === id)); b.onclick = () => showTab(id); if (id === 'chat' && tab !== 'chat') badge(b, unread); return b; }));
   }
   function showTab(id, thread) {
-    tab = id; tabsEl.hidden = false; list.hidden = id !== 'call'; chatEl.hidden = id !== 'chat';
+    tab = id; tabsEl.hidden = false; list.hidden = id !== 'call'; chatEl.hidden = id !== 'chat'; placeEl.hidden = id !== 'place';
+    if (id === 'place') { if (!place) place = KXMap.mount(placeEl, { ZH, DAD, L }); } else if (place) { place.close(); place = null; }
     if (id === 'chat') { chatEl.style.setProperty('--chat-top', Math.round(chatEl.getBoundingClientRect().top + scrollY) + 'px'); if (!chat) chat = KXChat.mount(chatEl, { thread }); else if (thread) chat.open(thread); else chat.wake(); }
     paintTabs();
   }
@@ -217,6 +218,7 @@
   }
   function notifyCard() {
     missedCard();
+    if (window.KXPlace && KXPlace.can && !KXPlace.isOn()) { const n = mk('section', 'card note'); n.append(mk('span', '', DAD ? '📍 打开位置，就能在地图上看到自己（别人看不到你）。' : ZH ? '📍 打开位置，雅格、孔明和爸爸就能看到你在哪里。' : '📍 Turn on location so that Mummy, Daddy and your brother can see where you are.'), btn(L('Open the map', '打开地图'), 'small', () => showTab('place'))); list.appendChild(n); }
     if (window.KX_NATIVE || !('Notification' in window) || Notification.permission !== 'default') return;
     const n = mk('section', 'card note'); n.append(mk('span', '', L('🔔 Get call rings and reminders as notifications on this computer (while J&J is open).', '🔔 在这台电脑上用通知提醒来电和预约(J&J 打开时)。')),
       btn(L('Turn on notifications', '打开通知'), 'small', async () => { try { await Notification.requestPermission(); } catch (e) { /* ignore */ } n.remove(); }));
@@ -388,7 +390,7 @@
     let j;
     try { j = await KX.vcallJoin(id); } catch (e) { ringStop(true); alert(errText(e)); load(); return; }
     clearInterval(refreshT);
-    if (chat) { chat.close(); chat = null; } tabsEl.hidden = chatEl.hidden = true;
+    if (chat) { chat.close(); chat = null; } if (place) { place.close(); place = null; } tabsEl.hidden = chatEl.hidden = placeEl.hidden = true;
     list.hidden = true; callEl.hidden = false; document.body.classList.add('incall');
     callEl.style.top = '0';   // the meeting fills the whole window, like a meeting app
     callEl.replaceChildren(mk('div', 'connecting', j.voice ? L('🎙️ Turning on your microphone…', '🎙️ 正在打开麦克风…') : L('📷 Turning on your camera and microphone…', '📷 正在打开摄像头和麦克风…')));
@@ -830,6 +832,6 @@
 
   /* =========================================================== start */
   const qs = new URLSearchParams(location.search), want = qs.get('join');
-  if (!KX.LIVE) tabsEl.hidden = true; else showTab(qs.get('chat') && !want ? 'chat' : 'call', qs.get('chat') || undefined);
+  showTab(KX.LIVE && qs.get('chat') && !want ? 'chat' : 'call', qs.get('chat') || undefined);
   load().then(() => { if (want) join(want); });
 })();

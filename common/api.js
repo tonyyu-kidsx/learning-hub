@@ -503,6 +503,9 @@
       Object.assign(v, { title: p_title || 'Video call with Mummy', starts_at: new Date(p_starts_at).toISOString(), invitees: p_invitees, updated_at: new Date().toISOString() });
       ls.set(DEMO, db); return v;
     },
+    place_put(a) { const db = demoDb(), u = db.sessions[a.p_token]; db.place = db.place || {}; if (db.place[u] && !db.place[u].sharing && !a.p_start) return false; { const at = new Date().toISOString(), o = { lat: a.p_lat, lng: a.p_lng, acc: a.p_acc, device: a.p_device }; db.place[u] = { sharing: true, ...o, at, past: [{ ...o, since: at, until: at }, ...((db.place[u] || {}).past || [])].slice(0, 5) }; } ls.set(DEMO, db); return true; },
+    place_off(a) { const db = demoDb(); db.place = db.place || {}; db.place[db.sessions[a.p_token]] = { sharing: false }; ls.set(DEMO, db); return true; },
+    place_list(a) { const db = demoDb(), u = db.sessions[a.p_token]; return db.kids.filter(k => ['jacobgao', 'joshuagao', 'esther', 'daddy'].includes(k.username) && (k.username !== 'daddy' || u === 'daddy')).map(k => ({ username: k.username, me: k.username === u, name: k.chinese_name || k.display_name, en: k.display_name.split(' ')[0], role: (k.settings || {}).role || null, ...((db.place || {})[k.username] || {}) })).sort((x, y) => x.me - y.me); },
     vcall_ring_channel({ p_token }) { const db = demoDb(), me = db.kids.find(k => k.username === db.sessions[p_token]); if (!me || !me.apps.includes('vcall')) throw new Error('not allowed');
       return { channel: 'demo-ring', username: me.username, name: me.chinese_name || me.display_name, en: me.display_name.split(' ')[0], host: !!(me.settings && me.settings.role === 'host') }; },
     vcall_call({ p_token, p_to }) {
@@ -1005,6 +1008,10 @@
     missedSeen: list => { const s = KX.session(); if (s && list && list.length) ls.set('kx-missed-seen:' + s.kid.username, list[0].at); },
     vcallCall: to => call('vcall_call', { p_token: (KX.session() || {}).token, p_to: to || [] }),
     vcallRing: () => call('vcall_ring_channel', { p_token: (KX.session() || {}).token }),
+    /* where the family is (common/place.js, apps/vcall/map.js) */
+    placePut: (lat, lng, acc, device, start) => call('place_put', { p_token: (KX.session() || {}).token, p_lat: lat, p_lng: lng, p_acc: acc, p_device: device, p_start: start }),
+    placeOff: () => call('place_off', { p_token: (KX.session() || {}).token }),
+    placeList: () => call('place_list', { p_token: (KX.session() || {}).token }),
     /* ---------- chat (Family Videocall/Chat) ---------- */
     /** No notification sounds (Singapore time): 雅格 and 孔明 21:30–07:00, 雅格 also 14:40–17:15. Notifications still show. */
     /** A child who can call and write to one friend only (the database decides; this is for the words on the page). */
