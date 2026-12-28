@@ -501,7 +501,7 @@
       return { token, kid: pub(k) };
     },
     try_kids(a) { const db = demoDb(); return db.sessions[a.p_token] === 'daddy' ? db.kids.filter(k => ['jacobgao', 'joshuagao'].includes(k.username)).map(k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name, apps: k.apps, settings: k.settings || {} })) : []; },
-    family_seen_put() { return true; }, family_state() { return ls.get('zz-family', [{ username: 'jacobgao', name: '雅格', on: true, app: 'jg2', ago: 9, sharing: true, lat: 1.3048, lng: 103.8318, acc: 40, placeAgo: 130, device: 'mac' }, { username: 'joshuagao', name: '孔明', on: false, app: 'journal', ago: 5400, sharing: true, lat: 1.2949, lng: 103.8060, acc: 40, placeAgo: 5500, device: 'mac' }, { username: 'esther', name: 'Esther', on: false, app: null, ago: null, sharing: null, lat: null, lng: null, placeAgo: null }]); },
+    family_seen_put() { return true; }, family_state(a) { const sc = u => a.p_full ? (x => ({ total: x.total, today: x.today, apps: x.apps }))(demo.kid_points({ p_token: (db => { const t = Object.keys(db.sessions).find(t => db.sessions[t] === u); return t; })(demoDb()), p_day: dayKey() }) || {}) : null; return ls.get('zz-family', [{ username: 'jacobgao', name: '雅格', on: true, app: 'jg2', ago: 9, sharing: true, lat: 1.3048, lng: 103.8318, acc: 40, placeAgo: 130, device: 'mac' }, { username: 'joshuagao', name: '孔明', on: false, app: 'journal', ago: 5400, sharing: true, lat: 1.2949, lng: 103.8060, acc: 40, placeAgo: 5500, device: 'mac' }, { username: 'esther', name: 'Esther', on: false, app: null, ago: null, sharing: null, lat: null, lng: null, placeAgo: null }]).map(p => p.username === 'esther' ? p : { ...p, score: sc(p.username) }); },
     vcall_list({ p_token }) {
       const db = demoDb(), me = db.kids.find(k => k.username === db.sessions[p_token]); if (!me) throw new Error('not logged in');
       const V = db.vcall || [], role = (me.settings || {}).role, host = role === 'host', kidsAll = db.kids.filter(k => k.apps.includes('vcall') && !(k.settings || {}).role).map(k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name }));
@@ -821,15 +821,16 @@
     async login(username, password) {
       const res = await call('kid_login', { p_username: username, p_password: password });
       if (!res || !res.token) return null;
+      if (res.ptoken) ls.set(PTOKEN, res.ptoken); delete res.ptoken;   // Daddy: the same login opens the parents' page
       ls.set(SESSION, res);
       return res;
     },
-    logout() { if (TRY) return KX.tryStop(); ls.del(SESSION); },
+    logout() { if (TRY) return KX.tryStop(); if (KX.isDad()) KX.parentLogout(); ls.del(SESSION); },
     /** Daddy's tests: the boys with their apps · open one app with one boy's account · back home. */
     TRY, tryKids: async () => { const s = KX.session(); if (!s) return []; const l = await call('try_kids', { p_token: s.token }); ls.set('kx-try-kids', l); return l; }, tryKidsOld: () => ls.get('kx-try-kids', []),
     tryStart(kid, path) { sessionStorage.setItem('kx-try', JSON.stringify({ token: KX.session().token, kid })); location.href = path; },
     tryStop() { sessionStorage.removeItem('kx-try'); location.href = '../../index.html'; },
-    familyState: () => call('family_state', { p_token: (KX.session() || {}).token }), familySeen: (app, place) => call('family_seen_put', { p_token: (KX.session() || {}).token, p_app: app, p_place: place || null }),
+    familyState: full => call('family_state', { p_token: (KX.session() || {}).token, p_full: !!full }), familySeen: (app, place) => call('family_seen_put', { p_token: (KX.session() || {}).token, p_app: app, p_place: place || null }),
     /** Calls that reach a phone while J&J is closed (function call-push, common/reach.js). */
     pushPut: (endpoint, key, auth, device) => call('push_put', { p_token: (KX.session() || {}).token, p_endpoint: endpoint, p_p256dh: key, p_auth: auth, p_device: device }), pushOff: endpoint => call('push_off', { p_token: (KX.session() || {}).token, p_endpoint: endpoint }),
     async callPush(o) { if (!LIVE || TRY) return {}; const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/call-push`, { method: 'POST', headers: { apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify(o) }); if (!r.ok) throw new Error('push ' + r.status); return r.json(); },

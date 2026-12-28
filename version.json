@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261229.012241",
-    "released": "2026-12-29T01:22:41+08:00",
-    "notes": "J&J asks for the location by itself, calls reach phones while J&J is closed, Daddy sees the family's places and can test the apps"
+    "version": "20261229.013406",
+    "released": "2026-12-29T01:34:06+08:00",
+    "notes": "Daddy sees online, break or offline, the app, percentage and points, and opens the details with one tap"
   }
 }

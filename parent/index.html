@@ -22,6 +22,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .brand img{width:30px;height:30px;border-radius:8px}
 .brand b{font-weight:700;color:var(--blue)}
 .top-r{display:flex;align-items:center;gap:8px}
+#bHome{display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-weight:600;text-decoration:none;white-space:nowrap}#bHome[hidden]{display:none}
 .top-r .ic,.top-r .ghost{height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;padding:0 12px}
 .top-r .ic{width:36px;padding:0;font-size:17px}
 .top-r button:hover{background:var(--soft)}
@@ -271,6 +272,7 @@ main{padding:14px 20px 40px;gap:12px}
 <header>
   <div class="top in">
     <div class="brand"><img src="../icons/favicon-64.png" alt=""><span>J&amp;J <b>Parents</b></span></div>
+    <a class="ghost" id="bHome" href="../index.html" lang="zh" hidden>‹ 首页</a>
     <div class="who" id="who" role="tablist" aria-label="Child"></div>
     <div class="top-r"><span class="status" id="status"></span>
       <button id="bRefresh" class="ic" title="Refresh" aria-label="Refresh">↻</button>
@@ -309,10 +311,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261229.012241"></script>
-<script src="../common/api.js?v=20261229.012241"></script>
-<script src="../common/tx.js?v=20261229.012241"></script>
-<script src="../common/speed.js?v=20261229.012241"></script>
+<script src="../common/config.js?v=20261229.013406"></script>
+<script src="../common/api.js?v=20261229.013406"></script>
+<script src="../common/tx.js?v=20261229.013406"></script>
+<script src="../common/speed.js?v=20261229.013406"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -329,6 +331,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   const pretty = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
   let day = KX.dayKey(); let data = null;
   let who = localStorage.getItem('kx-parent-kid') || '';
+  { const k = new URLSearchParams(location.search).get('kid'); if (['jacobgao', 'joshuagao'].includes(k)) { who = k; localStorage.setItem('kx-parent-kid', k); } }   // opened by Daddy from his own home page
+  if (((KX.session() || {}).kid || {}).username === 'daddy') { const h = $('#bHome'); h.hidden = false; }
   /** The child the parent is looking at (the switch at the top); everything below shows only this child. */
   const shown = () => { const k = data.kids.find(x => x.username === who) || data.kids[0]; if (k) who = k.username; return k ? [k] : []; };
   const colorOf = kid => COLORS[Math.max(0, data.kids.indexOf(kid)) % 4];
@@ -1599,7 +1603,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261229.012241';
+  const PAGE_VER = '20261229.013406';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
