@@ -35,6 +35,7 @@
   }
   /** U on the pet. */
   P.meet = e => {
+    if (e.kind === 'cat' || e.kind === 'catset') return J.Cat.meet(e);
     if (e.kind === 'pup') { const G = A.G(), s = G.hand(), q = s && items[s.id].key; if (GOOD.includes(q)) { G.swing = .001; return eat(G, e, q, G.p.sel); } if (BAD[q]) return A.tip(BAD[q], 4); }
     const G = A.G(), k = e.kind, s = S[k] || { n: J.KIND[k].name }, n = s.n; A.stop(); const back = f => () => { A.resume(); f && f(); };
     const p = A.panel('<h2></h2><p></p>', [...(k === 'pony' ? [['Ride', 'gold', back(() => P.ride(e))], ['Give an apple', '', back(() => { hearts(G, e); G.sound('pony', e); A.tip(`${n} loves apples.`, 2); })]] : [['Fetch!', 'gold', back(() => fetchIt(G, e))], ['Feed', 'gold', () => feedBox(G, e)], ['Stroke it', '', back(() => { hearts(G, e); G.sound('pup', e); found(G, e); })]]), [e.follow ? k === 'pup' ? 'Sit' : 'Wait here' : 'Come with me', '', back(() => { e.follow = !e.follow; G.sound(k, e); A.tip(e.follow ? `${n} comes with you.` : `${n} waits here.`, 2); })], ['Go home', '', back(() => { e.gone = true; if (S[k]) { S[k].w = 0; keep(); } A.tip(`${n} runs home. ${k === 'pup' ? 'The puppy whistle' : 'The pony bell'} calls it back.`, 4); })], ['Bye', '', back()]], back());
@@ -45,6 +46,7 @@
   function fetchIt(G, e) { const p = G.p, s = Math.sin(p.yaw), c = Math.cos(p.yaw); let d = 12; while (d > 3 && J.SOLID[G.W.get(F(p.x - s * d), F(p.y + .6), F(p.z - c * d))]) d--; e.follow = true; e.sit = false; e.to = [p.x - s * d, p.z - c * d, 6]; e.ball = 0; for (let i = 1; i < 12; i++) G.puff(p.x - s * d * i / 12, p.y + 1.4 + Math.sin(i / 12 * 3.1) * 2, p.z - c * d * i / 12, 'white', { col: [.75, .95, .25], s: .12, g: 0, life: .5 }); G.sound('pup', e); A.tip('Fetch!', 1.2); }
   /** How a pet walks when it is not wandering: null = nothing special. Returns [direction, speed]. */
   P.steer = (e, dt, dx, dz, d) => {
+    if (e.kind === 'cat' || e.kind === 'catset') return J.Cat.steer(e, dt, dx, dz, d);
     if (e.munch > A.G().age) return [Math.atan2(dx, dz), 0]; /* it is eating */
     if (e.to) { const x = e.to[0] - e.x, z = e.to[1] - e.z; e.to[2] -= dt; if (Math.hypot(x, z) < 1 || e.to[2] < 0) { e.to = null; e.ball = 1; } return [Math.atan2(x, z), 7.2]; }
     if (e.ball && d < 2.6) { e.ball = 0; const G = A.G(); hearts(G, e); G.sound('pup', e); A.tip('Well done! Again?', 2); }
