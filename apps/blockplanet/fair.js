@@ -12,7 +12,7 @@
     bumper: ['Bumper cars', 'Drive with the arrow keys, or point with the mouse. Bump the other cars from the side!', 'bumps', 60],
     dig: ['Dino Dig', 'Brush the sand away. A number tells you how many bones touch that square. Find all the bones!', 'bones', 100],
     cruise: ['River cruise', 'Take a photo of the sights when they are in the frame: press the space bar or click.', 'photos', 70],
-    safari: ['Night safari', 'Move your torch through the dark. When you find an animal, click on it.', 'animals', 75],
+    safari: ['Night safari', 'Ride the night tram to the big animals, or walk the trail with your torch and look for the small ones. Both take about two and a half minutes.', 'animals', 75],
     trishaw: ['Trishaw ride', 'Lean back and look around. Ring the bell when people wave: press the space bar or click.', 'rings of the bell', 65] };
   const PARK = ['carousel', 'splash', 'bumper', 'dig'];
   V.has = id => !!T[id]; const MORE = {};
@@ -96,8 +96,10 @@
   }
   /** A game from another file (Steven's races): name, how it is made, what comes after it. */
   V.add = (id, def, make, then) => { T[id] = def; MORE[id] = then; GAME[id] = ev => make(ev, hold, { box, disc, sky, line, mix, text: (c, x, y, t, s, al = 'left') => { c.font = `800 ${s}px ui-rounded,"Avenir Next",system-ui,sans-serif`; c.textAlign = al; c.lineJoin = 'round'; c.lineWidth = Math.max(2, s / 4); c.strokeStyle = 'rgba(12,14,24,.8)'; c.strokeText(t, x, y); c.fillStyle = '#fff'; c.fillText(t, x, y); } }); };
-  V.play = (...a) => play(...a);
+  V.play = (...a) => play(...a); V.words = (k, id) => SAY[k][id]; /** A new record? (the night safari keeps its count here) */
+  V.best = (id, n) => { const S = st(), b = S.best[id] || 0; if (n <= b) return false; S.best[id] = n; keep({ best: S.best }); return true; };
   function play(id, mate, cost, words) {
+    if (id === 'safari' && J.Safari && J.Safari.start(mate, cost)) return;
     const root = mk('div', 'fair'), cv = mk('canvas'), top = mk('div', 'us-bar'), sp = mk('div', 'us-sp'), cap = mk('p', 'us-cap go', T[id][0]), bub = mk('p', 'us-say'), bar = mk('i', 'us-line'), pts = mk('b', '', '0'), c = cv.getContext('2d'); root.id = 'coaster'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', T[id][0]); cv.width = W; cv.height = H; sp.append(pts, mk('small', '', T[id][2])); bub.hidden = true; root.append(cv, sp, cap, bub, top, bar);
     if (MORE[id]) { root.classList.add('race'); cv.width = W * 4; cv.height = H * 4; c.scale(4, 4); } const out = mk('button', 'out', 'Leave'); out.type = 'button'; out.onclick = () => { shut(); over(); }; top.append(out); document.body.append(root); A.hush(); document.querySelector('#veil').hidden = true; for (const k in hold) delete hold[k];
     const rec = MORE[id] ? {} : J.Trail.ride({ k: id, w: mate ? PAIR[mate] : '', d: cost, s: 0 }), t0 = Date.now(); let t = 0, last = performance.now(), raf = 0, bt = 0, said = 0, end = 0;
