@@ -120,7 +120,7 @@ What does Philippians 4:6 tell us to do when we worry?|Pray about everything|Kee
     bub = bub.filter(b => { b.t -= dt; if (b.t > 0 && G.state === 'play' && !G.view && place(G, b)) return true; b.el.remove(); if (b.big) { P.open = false; open = null; } return false; });
     if (ride) return rolling(G, dt); if (J.Road.on()) return; if (more > 0) { more -= dt; if (more <= 0 && near('chloe', 30) && !Z().active()) { wait = 20; M.bubble('chloe', RQ, 14, () => lesson()); if (A.read()) say(RQ); return; } } if (Z().tick(G, dt)) return; wait -= dt; if (wait > 0 || G.state !== 'play' || G.bag || G.foe || G.train || G.lap || J.Cards.on()) return; const c = near('chloe', 13), y = near('yiling', 9);
     if (!c && !y) { if (called && !near('chloe', 45)) called = ''; wait = 1; return; }
-    if (c && (called !== 'c' && called !== 'cy' || left && !left.called)) { const t = left ? pick(BACK) : pick(CALL); if (left) left.called = 1; called = 'c'; wait = 18; bubble('chloe', t, 12, true); P.open = true; open = () => M.meet(c); if (A.read()) say(t); return; }
+    if (c && J.Drake.greet(G, 'chloe', dt) || !c && y && J.Drake.greet(G, 'yiling', dt)) return; if (c && (called !== 'c' && called !== 'cy' || left && !left.called)) { const t = left ? pick(BACK) : pick(CALL); if (left) left.called = 1; called = 'c'; wait = 18; bubble('chloe', t, 12, true); P.open = true; open = () => M.meet(c); if (A.read()) say(t); return; }
     if (y && (called === 'c' || !c && called !== 'cy')) { called = 'cy'; wait = 30; const t = pick(YHI); bubble('yiling', t, 10, true); P.open = true; open = () => M.meet(y); if (A.read()) say(t, 'yiling'); return; } wait = 2;
   };
   /* ---------- questions ---------- */
