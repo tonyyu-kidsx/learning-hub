@@ -21,9 +21,9 @@
   function words(t, opts, fn, secs = 24) {
     if (!el) { el = mk('div'); el.id = 'roadq'; el.setAttribute('role', 'status'); el.onclick = e => { const b = e.target.closest('button'); if (b) choose(+b.dataset.i); }; document.querySelector('#game').append(el); }
     el.replaceChildren(mk('b', '', NAME[m.who]), mk('p', '', t)); if (opts.length) { const box = mk('div', 'o3'); opts.forEach((o, i) => { const b = mk('button'); b.type = 'button'; b.dataset.i = i; b.append(mk('i', '', String(i + 1)), document.createTextNode(o)); box.append(b); }); el.append(box, mk('small', '', A.touch() ? 'Tap an answer. You can keep moving.' : 'Press 1, 2 or 3. You can keep moving.')); if (!told) { told = 1; el.append(mk('small', '', 'Mum and Dad can read what you two say.')); } }
-    el.hidden = false; if (m.tr) m.tr.push({ who: m.who, text: t }); m.opts = opts; m.fn = fn; m.t = m.who === 'saff' ? Math.max(secs, t.length / 8.5 + 3) : secs; m.age = 0; say(t, m.who);
+    el.hidden = false; if (m.tr) m.tr.push({ who: m.who, text: t }); m.opts = opts; m.fn = fn; m.said = t; m.t = m.who === 'saff' ? Math.max(secs, t.length / 8.5 + 3) : secs; m.age = 0; say(t, m.who);
   }
-  function choose(i) { if (!m || !m.fn || !m.opts[i] || m.age < .6) return false; const f = m.fn, o = m.opts[i]; m.fn = null; if (m.tr) m.tr.push({ who: 'jacob', text: o }); J.snd.play('click', .6); f(o, i); return true; }
+  function choose(i) { if (!m || !m.fn || !m.opts[i] || m.age < (m.topic === 'riddle' && m.opts.length === 3 ? J.Think.need(`${m.said} ${m.opts.join(' ')}`) : .6)) return false; const f = m.fn, o = m.opts[i]; m.fn = null; if (m.tr) m.tr.push({ who: 'jacob', text: o }); J.snd.play('click', .6); f(o, i); return true; }
   M.key = c => /^Digit[123]$/.test(c) && !!m && !!m.fn && choose(+c[5] - 1);
   /* ---------- where she is ---------- */
   function place(G, k) {

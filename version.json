@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261229.004757",
-    "released": "2026-12-29T00:47:57+08:00",
-    "notes": "Small fixes for the cinema in the block game"
+    "version": "20261229.005737",
+    "released": "2026-12-29T00:57:37+08:00",
+    "notes": "Block game: read before you choose, and two helps a day for Joshua"
   }
 }

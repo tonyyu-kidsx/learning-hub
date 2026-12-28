@@ -49,7 +49,7 @@
   function ask(g) {
     if (S.pend.n >= LOCKS) return won(g); const n = S.pend.n, r = next(), born = performance.now(); let think = 0, miss = 0;
     const p = A.panel('<h2></h2><div class="vhead"></div><p class="who"></p><p class="say"></p><div class="four4"></div><p class="tell" aria-live="polite"></p>', [], null), tell = p.querySelector('.tell'), box = p.querySelector('.four4'), head = p.querySelector('.vhead'); p.classList.add('wide', 'vault', 'vq'); p.querySelector('h2').textContent = name(g); head.append(icon(g[0], 'prize'), locks(n, true)); p.querySelector('.who').textContent = `Lock ${n + 1} of ${LOCKS} · ${FROM[r.f] || FROM.new}`; p.querySelector('.say').textContent = r.q; aloud(r.q);
-    mix(r.o.map((t, i) => [t, !i])).forEach(([t, ok]) => { const b = mk('button', '', t); b.onclick = () => {
+    mix(r.o.map((t, i) => [t, !i])).forEach(([t, ok]) => { const b = mk('button', '', t); b.ok9 = ok; b.onclick = () => {
       const now = performance.now(); if (now - born < 700 || now < think) return;
       if (!ok) { b.disabled = true; miss++; think = now + 2500; box.classList.add('think'); setTimeout(() => box.classList.remove('think'), 2500); tell.className = 'tell no'; tell.textContent = pick(NO); J.snd.play('click', .5); return; }
       [...box.children].forEach(x => { x.disabled = x !== b; }); b.classList.add('yes'); b.onclick = null; S.pend.n++; if (miss) S.pend.no.push(r.q.slice(0, 90)); else S.pend.r++; keep(); J.Learn.done(r, !miss); J.snd.play('make', .8); head.lastChild.replaceWith(locks(S.pend.n)); tell.className = 'tell yes'; tell.replaceChildren(mk('b', '', pick(OK)), document.createTextNode(' ' + r.why)); aloud(r.why);

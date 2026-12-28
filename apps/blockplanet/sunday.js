@@ -173,7 +173,7 @@ Zacchaeus was so happy. He gave half of his things to the poor, and he paid back
   }
   function ask(l) {
     const s = get(), i = s.i, q = l.q[i]; if (!q) return finish(l); const who = TEACH[i % 2], W = SAY[who], p = frame(l, who, `Question ${i + 1} of ${l.q.length}${paid() ? '' : ` · ${s.got} ${s.got === 1 ? 'point' : 'points'} so far`}`, [['Later', '', over]]), t = p.querySelector('.tell'); let miss = false; p.querySelector('.q').textContent = q[0]; A.say(q[0], who);
-    q.slice(1, 5).map((x, n) => [x, !n]).sort(() => R() - .5).forEach(([x, ok]) => { const b = mk('button', '', x); b.type = 'button'; b.onclick = () => {
+    q.slice(1, 5).map((x, n) => [x, !n]).sort(() => R() - .5).forEach(([x, ok]) => { const b = mk('button', '', x); b.ok9 = ok; b.type = 'button'; b.onclick = () => {
       if (!ok) { b.disabled = true; miss = true; const m = pick(W.no); t.textContent = m; J.snd.play('click', .5); return A.say(m, who); } [...p.querySelectorAll('.four4 button')].forEach(y => { y.disabled = y !== b; }); b.classList.add('yes'); b.onclick = null; const z = get(); z.i = i + 1; if (!miss) z.got = (z.got || 0) + 1; put(z); J.snd.play('make', .8); const y = pick(R() < .3 ? SAY.nat.yes : W.yes); t.textContent = `${!miss && !paid() ? '+1 point. ' : ''}${q[5]}`; A.say(y, who); p.querySelector('.who').textContent = `${J.PEOPLE[who].name} · Question ${i + 1} of ${l.q.length}${paid() ? '' : ` · ${z.got} ${z.got === 1 ? 'point' : 'points'} so far`}`;
       const g = mk('button', 'b gold', i + 1 < l.q.length ? 'Next question' : 'Finish'); g.onclick = () => ask(l); p.querySelector('.acts').replaceChildren(g); g.focus({ preventScroll: true }); }; p.querySelector('.four4').append(b); }); if (document.activeElement) document.activeElement.blur();
   }
