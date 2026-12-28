@@ -166,6 +166,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .jrange button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .alerts{display:grid;gap:10px;margin-bottom:16px}
 .alerts:empty{display:none}
+.att-l .fq{display:block;font-size:14px}.att-l .fq summary{cursor:pointer;color:var(--muted)}.att-l .fq p{margin:4px 0 0 14px}
 #ideas{margin-bottom:12px}.alert.ideas{display:block}.alert.ideas h3{margin:0 0 6px;font-size:16px}.idea{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line,#dfe4ea)}.idea .grow{flex:1;min-width:0}.idea p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.idea small{color:var(--muted)}.idea button{flex:none}.alert.ideas summary{cursor:pointer;min-height:32px;line-height:32px;color:var(--muted)}
 .alert{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff7e0;border:1px solid #f0d58a;border-radius:14px;padding:12px 16px;font-size:15px}
 .alert b{font-weight:800}
@@ -307,10 +308,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261228.225539"></script>
-<script src="../common/api.js?v=20261228.225539"></script>
-<script src="../common/tx.js?v=20261228.225539"></script>
-<script src="../common/speed.js?v=20261228.225539"></script>
+<script src="../common/config.js?v=20261228.225929"></script>
+<script src="../common/api.js?v=20261228.225929"></script>
+<script src="../common/tx.js?v=20261228.225929"></script>
+<script src="../common/speed.js?v=20261228.225929"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -997,8 +998,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (!L.length) box.append(mk('p', '', `${w}还没有记录。他做完一个任务（至少 40 秒）就会有。`)); else {
       const n = mean(L), p = mk('p', 'att-n'); p.append(mk('b', '', `${n}%`), document.createTextNode(` ${w}${word(n)}。做任务 ${len(sum(L, 't'))}，最长一次连续专注 ${len(Math.max(...L.map(r => r.detail.att.b || 0)))}。`)); box.append(p);
       const by = {}; L.forEach(r => (by[r.app] = by[r.app] || []).push(r)); const u = mk('div', 'att-l'); Object.entries(by).map(([a, l]) => [a, l, mean(l)]).sort((x, y) => x[2] - y[2]).forEach(([a, l, v]) => {
-        const row = mk('div'), bar = mk('i'), why = []; bar.style.setProperty('--w', v + '%'); bar.className = v >= 70 ? '' : v >= 50 ? 'mid' : 'low'; if (sum(l, 'aw')) why.push(`离开页面 ${sum(l, 'aw')} 次，共 ${len(sum(l, 'as'))}`); if (sum(l, 'id')) why.push(`停着没动 ${len(sum(l, 'id'))}`); if (sum(l, 'hs')) why.push(`${sum(l, 'hs')} 题没读完就答，答错了`); if (sum(l, 'tap')) why.push('有乱点'); if (sum(l, 'rush')) why.push('后半段赶着做'); if (sum(l, 'lk')) why.push(`回看原文或笔记 ${sum(l, 'lk')} 次`);
-        row.append(mk('span', '', appOf(a, kid.username) || a), bar, mk('b', '', v + '%'), mk('small', '', `${len(sum(l, 't'))}${why.length ? ' · ' + why.join('；') : ' · 没有分心的迹象'}`)); u.append(row); }); box.append(u);
+        const row = mk('div'), bar = mk('i'), why = []; bar.style.setProperty('--w', v + '%'); bar.className = v >= 70 ? '' : v >= 50 ? 'mid' : 'low'; if (sum(l, 'aw')) why.push(`离开页面 ${sum(l, 'aw')} 次，共 ${len(sum(l, 'as'))}`); if (sum(l, 'id')) why.push(`停着没动 ${len(sum(l, 'id'))}`); if (sum(l, 'fp')) why.push(`${sum(l, 'np')} 题里有 ${sum(l, 'fp')} 题没读完就选`); else if (sum(l, 'np') >= 4) why.push('每题都读完才选'); if (sum(l, 'hs')) why.push(`${sum(l, 'hs')} 题没读完就答，答错了`); if (sum(l, 'tap')) why.push('有乱点'); if (sum(l, 'rush')) why.push('后半段赶着做'); if (sum(l, 'lk')) why.push(`回看原文或笔记 ${sum(l, 'lk')} 次`);
+        row.append(mk('span', '', appOf(a, kid.username) || a), bar, mk('b', '', v + '%'), mk('small', '', `${len(sum(l, 't'))}${why.length ? ' · ' + why.join('；') : ' · 没有分心的迹象'}`)); u.append(row); const fq = l.flatMap(r => r.detail.att.fq || []); if (fq.length) { const de = mk('details', 'fq'); de.append(mk('summary', '', `没读完就选的题（${fq.length}）`), ...fq.map(q => mk('p', '', q))); u.append(de); } }); box.append(u);
     }
     const W7 = [6, 5, 4, 3, 2, 1, 0].map(n => { const t = new Date(day + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); }).map(d => [d, of(d)]); if (W7.filter(x => x[1].length).length > 1) box.append(mk('p', 'er-t', `最近 7 天：${W7.filter(x => x[1].length).map(([d, l]) => `${+d.slice(8)}/${+d.slice(5, 7)} ${mean(l)}%`).join(' · ')}`));
     const g = mk('details'); g.append(mk('summary', '', '这个分数怎么来的'), mk('p', 'er-t', '每个任务从 100% 开始：离开页面、很久没有动作、题目还没读完就答而且答错、乱点、后半段赶着做，会扣；回看原文或笔记，会加一点。听录音、朗读、祷告和闭眼训练时没有动作，不扣。离开超过 10 分钟算休息，不扣。'), mk('p', 'er-t', '电脑看不到他的眼睛和心思，所以只作参考：安静思考可能被看成停着，坐在屏幕前发呆不到一两分钟也看不出来。游戏、电影和通话不计。')); box.append(g); return box;
@@ -1569,7 +1570,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261228.225539';
+  const PAGE_VER = '20261228.225929';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

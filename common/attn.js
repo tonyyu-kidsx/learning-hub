@@ -30,13 +30,13 @@
   addEventListener('pointerdown', e => { const t = now(); if (e.target.closest && e.target.closest('canvas,[data-tap],.kb,.keys')) return; clicks = clicks.filter(x => t - x < 1500); clicks.push(t); if (clicks.length >= 6) { D.tap++; clicks = []; } }, { passive: true, capture: true });
   window.KXAttn = {
     /** q: the question, k: its kind or skill (both go to trace.js). When one button checks a whole set, only the first call carries the time. */
-    answer({ ok, words = 0, first = true, q = '', k = '', skip = false }) { tick(); if (window.KXTrace && (q || skip)) KXTrace.ans({ ok, words, first, q, k, skip }); const s = qAct / 1000; qAct = 0; if (!first) return; D.n++; D.q.push([+s.toFixed(1), ok ? 1 : 0]); if (D.q.length > 120) D.q.shift(); if (!ok && s > .05 && s < Math.max(1.6, words / 330 * 60)) D.hs++; keep(); },
+    answer({ ok, words = 0, first = true, q = '', k = '', skip = false }) { tick(); if (window.KXTrace && (q || skip)) KXTrace.ans({ ok, words, first, q, k, skip }); if (window.KXCare && !skip) KXCare.result(ok); const s = qAct / 1000; qAct = 0; if (!first) return; D.n++; D.q.push([+s.toFixed(1), ok ? 1 : 0]); if (D.q.length > 120) D.q.shift(); if (!ok && s > .05 && s < Math.max(1.6, words / 330 * 60)) D.hs++; keep(); },
     look() { D.lk++; },
     take(id) {
       tick(); if (id && id !== app && !(id === 'reading' && app === 'reading')) return null; const x = D; x.best = Math.max(x.best, x.run); D = fresh(); qAct = 0; keep(); if (x.t < 40) return null;
       const all = x.t + x.as, h = x.q.length >> 1, avg = (l, k) => l.reduce((a, q) => a + q[k], 0) / (l.length || 1), A = x.q.slice(0, h), B = x.q.slice(h), rush = x.q.length >= 6 && avg(B, 0) < avg(A, 0) * .5 && avg(B, 1) < avg(A, 1) - .15;
       const cost = Math.min(45, 4 * x.aw + 90 * x.as / all) + Math.min(35, 80 * x.id / all) + (x.n ? Math.min(50, 100 * x.hs / x.n) : 0) + Math.min(10, 3 * x.tap) + (rush ? 8 : 0);
-      const r = { s: Math.max(1, Math.min(100, Math.round(100 - cost + Math.min(4, x.lk * 2)))), t: Math.round(x.t), b: Math.round(x.best) }; if (x.aw) { r.aw = x.aw; r.as = Math.round(x.as); } if (x.id >= 5) r.id = Math.round(x.id); if (x.hs) r.hs = x.hs; if (x.n) r.n = x.n; if (x.tap) r.tap = x.tap; if (rush) r.rush = 1; if (x.lk) r.lk = x.lk; return r;
+      const r = { s: Math.max(1, Math.min(100, Math.round(100 - cost + Math.min(4, x.lk * 2)))), t: Math.round(x.t), b: Math.round(x.best) }; if (x.aw) { r.aw = x.aw; r.as = Math.round(x.as); } if (x.id >= 5) r.id = Math.round(x.id); if (x.hs) r.hs = x.hs; if (x.n) r.n = x.n; if (x.tap) r.tap = x.tap; if (rush) r.rush = 1; if (x.lk) r.lk = x.lk; if (window.KXCare) Object.assign(r, KXCare.take()); return r;
     },
     peek: () => D
   };

@@ -82,7 +82,7 @@
   /** How focused he was (attn.js), with the reasons: "Focus 82% (left the page 2 times, 40 s)". */
   function focus(r, zh) {
     const a = (r.detail || {}).att; if (!a || !a.s) return ''; const z = zh === undefined ? Z(lang) : zh, w = [], t = n => n >= 90 ? (z ? `${Math.round(n / 60)} 分钟` : `${Math.round(n / 60)} min`) : (z ? `${n} 秒` : `${n} s`);
-    if (a.aw) w.push(z ? `离开页面 ${a.aw} 次，共 ${t(a.as)}` : `left the page ${a.aw} time${a.aw > 1 ? 's' : ''}, ${t(a.as)}`); if (a.id) w.push(z ? `停着没动 ${t(a.id)}` : `no activity for ${t(a.id)}`); if (a.hs) w.push(z ? `${a.hs} 题没读完就答，答错了` : `${a.hs} answered too fast and wrong`); if (a.tap) w.push(z ? '有乱点' : 'some wild tapping'); if (a.rush) w.push(z ? '后半段赶着做' : 'rushed at the end');
+    if (a.aw) w.push(z ? `离开页面 ${a.aw} 次，共 ${t(a.as)}` : `left the page ${a.aw} time${a.aw > 1 ? 's' : ''}, ${t(a.as)}`); if (a.id) w.push(z ? `停着没动 ${t(a.id)}` : `no activity for ${t(a.id)}`); if (a.fp) w.push(z ? `${a.np} 题里有 ${a.fp} 题没读完就选` : `${a.fp} of ${a.np} chosen before reading`); else if (a.hs) w.push(z ? `${a.hs} 题没读完就答，答错了` : `${a.hs} answered too fast and wrong`); if (a.tap) w.push(z ? '有乱点' : 'some wild tapping'); if (a.rush) w.push(z ? '后半段赶着做' : 'rushed at the end');
     return `🎯 ${z ? '专注' : 'Focus'} ${a.s}%${w.length ? (z ? `（${w.join('；')}）` : ` (${w.join('; ')})`) : ''}`;
   }
   /** Title and one-line description of a transaction, in English. */
