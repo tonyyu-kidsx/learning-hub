@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261228.205633';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261228.210048';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -239,7 +239,6 @@ window.KXOne = (() => {
   @media (max-width:920px){.kxn-dl span{display:none!important}}
   @media (max-width:820px){.kxn-upd span,.kxn-out span{display:none}.kxn a,.kxn button{padding:0 8px}}
   @media (max-width:640px){.kxn-in{padding:0 10px;gap:5px}.kxn-date{display:none}.kxn-stk{display:none!important}}
-  @media (max-width:430px){.kxn-tot{display:none!important}}
   /* ---------- Flat bar: words and numbers on one line, thin rules between the groups, one colour that asks for a click ---------- */
   .kxn{color:#12303f;border-bottom:1px solid #cfd9dd;box-shadow:none}
   .kxn-in{min-height:56px;gap:0}
@@ -258,7 +257,12 @@ window.KXOne = (() => {
   .kxn .kxn-out:hover{background:#f7e9e5!important}
   .kx-donut-track{stroke:#cfd9dd}.kx-donut-fill,.kx-donut-fill.star{stroke:#2f8f83}.kx-donut-fill.full{stroke:#1c6a4a}.kx-donut-mark{stroke:#12303f}
   .kxn-sum{background:#eef2f3;border-bottom-color:#cfd9dd;color:#33505d;font-size:13px}.kxn-sum .grp,.kxn-sum .grp.kxn-td,.kxn-sum .grp.kxn-yd{background:transparent;border:0;border-radius:0;padding:2px 0}.kxn-sum .t{color:#12303f}.kxn-sum .c{background:transparent;border:0;padding:0 6px}.kxn-sum button{color:#1c6a61}.kxn-sum .sep{background:#b9c7cd}
-  @media (max-width:640px){.kxn-in{gap:0;padding:0 8px}.kxn-brand{margin-right:2px}.kxn-who{padding-right:8px;margin-right:2px}}`;
+  @media (max-width:640px){.kxn-in{gap:0;padding:0 8px}.kxn-brand{margin-right:2px}.kxn-who{padding-right:8px;margin-right:2px}}
+  .kxn-pts.pos .n::before{content:'+'}.kxn-pts.pos .n{color:#1c6a4a}.kxn-pts.neg .n{color:#a8321f}
+  /* phone: today's points and the total are always there, each with its word under the number */
+  @media (max-width:640px){.kxn-in .kxn-pts,.kxn-in .kxn-tot{display:inline-flex!important;flex-direction:column;justify-content:center;gap:0!important;padding:0 6px!important;flex:none;line-height:1.1}.kxn-in :is(.kxn-pts,.kxn-tot) svg{display:none}.kxn-in :is(.kxn-pts,.kxn-tot) .l{display:block!important;font-size:11px;line-height:1.1}.kxn-in :is(.kxn-pts,.kxn-tot) .n{font-size:15.5px;line-height:1.15}}
+  @media (max-width:400px){.kxn-in a,.kxn-in button{padding:0 6px}.kxn-in .kxn-who{padding-right:5px;margin-right:0}}
+  @media (max-width:360px){.kxn-in .kxn-prog{display:none!important}}`;
 
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const pad = n => String(n).padStart(2, '0');
@@ -421,7 +425,7 @@ window.KXOne = (() => {
       ptsBtn = mk('button', 'kxn-pts'); ptsBtn.type = 'button';
       ptsBtn.setAttribute('aria-label', "Today's points — open points and transactions");
       ptsN = mk('span', 'n', lastPts == null ? '–' : String(lastPts));
-      ptsBtn.append(icEl('star'), ptsN, mk('span', 'l', 'Today'));
+      ptsBtn.append(icEl('star'), ptsN, mk('span', 'l', 'Today')); sign(lastPts || 0);
       ptsBtn.onclick = () => openHistory();
       totBtn = mk('button', 'kxn-tot' + (lastTot < 0 ? ' neg' : '')); totBtn.type = 'button';
       totBtn.setAttribute('aria-label', 'Total points — open points and transactions');
@@ -784,11 +788,12 @@ window.KXOne = (() => {
   }
 
   let ptsNo = 0;
+  const sign = n => { if (!ptsBtn) return; ptsBtn.classList.toggle('pos', n > 0); ptsBtn.classList.toggle('neg', n < 0); };   // + or − today
   async function refreshPoints() {
     if (!KX.session() || !ptsN) return;
     const n = ++ptsNo, st = await KX.status();
     if (!st || n !== ptsNo) return;      // a newer answer is on its way
-    countTo(ptsN, lastPts, st.today); countTo(totN, lastTot, st.total);
+    sign(st.today); countTo(ptsN, lastPts, st.today); countTo(totN, lastTot, st.total);
     if (lastPts != null && st.today > lastPts && !flying) bump(ptsBtn);
     lastPts = st.today; lastTot = st.total; lastStreak = st.streak || 0;
     totBtn.classList.toggle('neg', st.total < 0);
@@ -898,7 +903,7 @@ window.KXOne = (() => {
         star.remove(); flying = Math.max(0, flying - 1);
         const t = (lastPts || 0) + points, tt = (lastTot || 0) + points;
         if (float) { countTo(float.n, lastPts || 0, t); bump(float.el); float.hide(); }
-        countTo(ptsN, lastPts, t); countTo(totN, lastTot, tt); lastPts = t; lastTot = tt; bump(ptsBtn); bump(totBtn);
+        sign(t); countTo(ptsN, lastPts, t); countTo(totN, lastTot, tt); lastPts = t; lastTot = tt; bump(ptsBtn); bump(totBtn);
         totBtn.classList.toggle('neg', tt < 0);
         setTimeout(refreshPoints, 1500);
       };
