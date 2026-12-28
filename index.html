@@ -54,6 +54,10 @@
   .tchip b{font-size:22px;font-variant-numeric:tabular-nums}
   .tchip:hover{border-color:#cfc6f7}
   .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-top:22px}
+  .try{margin-top:40px}.try h2{margin:0;font-size:26px}.try>p{margin:4px 0 14px;color:var(--muted);font-weight:600}
+  .try-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+  .try-l button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px;align-items:center;text-align:left;min-height:68px;padding:10px 14px;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;background:#fff;color:inherit;font:inherit;cursor:pointer}
+  .try-l button:hover{border-color:var(--c)}.try-l button:focus-visible{outline:3px solid #1f7ae0;outline-offset:2px}.try-l i{grid-row:1/3;font-style:normal;font-size:28px;text-align:center}.try-l img{width:38px;height:38px;border-radius:8px;display:block}.try-l b{font-size:16.5px;line-height:1.25}.try-l small{font-size:13px;color:var(--muted);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;border:0;cursor:pointer;
         border-radius:26px;padding:22px 22px 20px;min-height:200px;color:#fff;background:var(--g);overflow:hidden;
         box-shadow:0 14px 30px -12px var(--s);transition:transform .15s,box-shadow .15s}
@@ -288,6 +292,7 @@
     <p class="hello-sub" id="helloSub"></p>
     <div class="today" id="today"></div>
     <div class="apps" id="apps"></div>
+    <div id="tries" lang="zh" hidden></div>
     <div class="none" id="none" hidden><span class="zh">爸爸妈妈还没有给你打开练习哦。<br></span>No apps yet — ask Mom or Dad to turn some on.</div>
     <div class="sync" id="sync"></div>
   </section>
@@ -617,6 +622,13 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
   let chatN = 0;
   function paintChat() { document.querySelectorAll('[data-app="vcall"]').forEach(b => { b.querySelectorAll('.vchat').forEach(x => x.remove()); if (chatN) b.appendChild(mk('span', 'vnote live vchat', KX.isHost() ? `💬 ${chatN} 条新信息` : `💬 ${chatN} new message${chatN === 1 ? '' : 's'}`)); }); }
   addEventListener('kx:chat', e => { chatN = e.detail.threads.reduce((t, x) => t + x.unread, 0); paintChat(); });
+  /** Daddy: every app of 雅格 and of 孔明, opened with that boy's account. Nothing he does there is kept (common/api.js, KX.TRY). */
+  async function renderTries() {
+    const box = $('#tries'); const draw = l => { box.hidden = !l.length; box.replaceChildren(...['jacobgao', 'joshuagao'].map(u => l.find(k => k.username === u)).filter(Boolean).map(k => {
+      const nm = k.chinese_name || k.display_name, sec = mk('section', 'try'), g = mk('div', 'try-l'), apps = KX.appsFor(k.username).filter(a => k.apps.includes(a.id) && a.id !== 'vcall' && !a.soon); sec.append(mk('h2', '', `${nm}的 app`), mk('p', '', `${apps.length} 个。用${nm}的账号打开测试，得分和进度都不会算到${nm}那里。`), g);
+      apps.forEach(a => { const b = mk('button'), i = mk('i', '', a.icon ? undefined : a.emoji); b.type = 'button'; b.dataset.try = k.username + ':' + a.id; b.style.setProperty('--c', a.color); if (a.icon) { const m = mk('img'); m.src = a.icon; m.alt = ''; i.append(m); } b.append(i, mk('b', '', a.name), mk('small', '', a.en)); b.onclick = () => KX.tryStart(k, a.path); g.append(b); }); return sec; })); };
+    draw(KX.tryKidsOld()); try { draw(await KX.tryKids()); } catch (e) { /* offline: the saved list stays */ }
+  }
   let loading = false;
   addEventListener('kx:apps', () => { const s = KX.session(); if (s && !$('#homeView').hidden) showHome(s); });   // an app was assigned or taken away while this page was open
   async function showHome(s) {
@@ -627,9 +639,10 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const k = s.kid;
       const h = new Date().getHours();
       $('#hello').textContent = `${KX.EN ? (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', ' : (h < 12 ? '早上好' : h < 18 ? '下午好' : '晚上好') + ','}${(!KX.EN && k.chinese_name) || k.display_name}!`;
-      $('#helloSub').textContent = k.username === 'daddy' ? '可以和雅格、孔明语音通话、发信息，也可以一起打斗地主。看成绩请打开家长页。' : KX.isHost() ? '可以和雅格、孔明视频通话，也可以发信息。' : `Hi ${k.display_name.split(' ')[0]}! ${KX.EN ? 'Which one do you want to do first?' : '今天想先练哪个?'}`;
+      $('#helloSub').textContent = k.username === 'daddy' ? '可以和雅格、孔明语音通话、发信息，一起打斗地主，也可以测试他们的 app。看成绩请打开家长页。' : KX.isHost() ? '可以和雅格、孔明视频通话，也可以发信息。' : `Hi ${k.display_name.split(' ')[0]}! ${KX.EN ? 'Which one do you want to do first?' : '今天想先练哪个?'}`;
       const cached = KX.cachedStatus();
       if (cached && cached.apps) { const per0 = {}; cached.apps.forEach(a => { per0[a.app] = a.points; }); renderApps(k, per0); } else renderApps(k);
+      if (KX.isDad()) renderTries(); else $('#tries').hidden = true;
       if (isTrainer(k)) renderTrainer(k, cached);
       if (isBlocks(k)) renderBlocks(k, cached);
       if (KX.pending()) await KX.flush();     // upload waiting results first so today's numbers include them

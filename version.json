@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.17",
-  "released": "2026-12-29T00:47:57+08:00",
-  "notes": "Small fixes for the cinema in the block game",
+  "version": "1.6.18",
+  "released": "2026-12-29T01:22:41+08:00",
+  "notes": "J&J asks for the location by itself, calls reach phones while J&J is closed, Daddy sees the family's places and can test the apps",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.17/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.18/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "4a9d5199e74ee57efa492348bd94fcf9f303358eab6ab30bfa2b47b3147ce37b",
-    "size": 879418,
-    "notes": "Small fixes for the cinema in the block game",
+    "sha256": "c3457b1b1d92ad0a0c524fa5701420e9346987eb7fa08a42696b10792702f221",
+    "size": 879247,
+    "notes": "J&J asks for the location by itself, calls reach phones while J&J is closed, Daddy sees the family's places and can test the apps",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261229.005737",
-    "released": "2026-12-29T00:57:37+08:00",
-    "notes": "Block game: read before you choose, and two helps a day for Joshua"
+    "version": "20261229.012241",
+    "released": "2026-12-29T01:22:41+08:00",
+    "notes": "J&J asks for the location by itself, calls reach phones while J&J is closed, Daddy sees the family's places and can test the apps"
   }
 }

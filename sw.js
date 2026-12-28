@@ -3,7 +3,7 @@
  * refreshed in the background for next time. Every release has its own cache name (CACHE below is stamped
  * by mac/release.sh), so a new release starts a clean cache; the Update button also re-downloads everything.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20261229.005737';
+const CACHE = 'jj-shell-20261229.012241';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/config.js', 'common/api.js', 'common/nav.js', 'common/celebrate.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
@@ -15,7 +15,7 @@ const CORE = [
   'apps/rbteen/', 'apps/rbteen/rbteen.js', 'apps/rbteen/rbteen.css',
   'apps/jg2/', 'apps/jg2/jg2.js', 'apps/jg2/jg2.css', 'apps/jg2/topics/index.js',
   'apps/joshcomp/', 'apps/joshcomp/joshcomp.js', 'apps/joshcomp/joshcomp.css', 'apps/joshcomp/lessons/index.js',
-  'common/rest.js', 'common/place.js', 'common/jill.js', 'common/feedback.js', 'common/care.js', 'common/xihome.js', 'common/levelup.js', 'common/trace.js', 'common/bro.js', 'common/attn.js', 'common/scenes.js', 'common/scenes-sci.js', 'common/book.js', 'common/book.css', 'common/tx.js', 'common/speed.js', 'common/brainart.js', 'common/brainlines.js', 'common/brainplus.js', 'common/homeorder.js', 'common/feast.js', 'common/quiz.js', 'common/coach.js', 'common/coachvoice.js', 'common/coachvoice-worker.js', 'common/brainmusic.js', 'common/bgmusic.js', 'common/blocks.css', 'apps/focus/', 'apps/focus/focus.js', 'apps/focus/focus.css', 'apps/focus/lessons/index.js', 'apps/journal/', 'apps/journal/journal.js', 'apps/journal/journal.css', 'apps/vcall/', 'apps/vcall/vcall.js', 'apps/vcall/vcall.css', 'apps/vcall/stickers.js', 'apps/vcall/chat.js', 'apps/vcall/chat.css',
+  'common/rest.js', 'common/place.js', 'common/dad.js', 'common/reach.js', 'common/jill.js', 'common/feedback.js', 'common/care.js', 'common/xihome.js', 'common/levelup.js', 'common/trace.js', 'common/bro.js', 'common/attn.js', 'common/scenes.js', 'common/scenes-sci.js', 'common/book.js', 'common/book.css', 'common/tx.js', 'common/speed.js', 'common/brainart.js', 'common/brainlines.js', 'common/brainplus.js', 'common/homeorder.js', 'common/feast.js', 'common/quiz.js', 'common/coach.js', 'common/coachvoice.js', 'common/coachvoice-worker.js', 'common/brainmusic.js', 'common/bgmusic.js', 'common/blocks.css', 'apps/focus/', 'apps/focus/focus.js', 'apps/focus/focus.css', 'apps/focus/lessons/index.js', 'apps/journal/', 'apps/journal/journal.js', 'apps/journal/journal.css', 'apps/vcall/', 'apps/vcall/vcall.js', 'apps/vcall/vcall.css', 'apps/vcall/stickers.js', 'apps/vcall/chat.js', 'apps/vcall/chat.css',
   'apps/kmgeo/', 'apps/kmgeo/kmgeo.js', 'apps/kmgeo/kmgeo.css', 'apps/kmgeo/lessons/index.js', 'apps/kmgeo/globe.js', 'apps/kmgeo/scenes.js', 'apps/kmgeo/atlas.js', 'apps/kmgeo/atlas/data.js', 'apps/kmgeo/atlas/world110.json',
   'apps/babastory/', 'apps/babastory/babastory.js', 'apps/babastory/babastory.css', 'apps/babastory/stories/index.js',
   'apps/jlibrary/', 'apps/jlibrary/jlibrary.js', 'apps/jlibrary/jlibrary.css', 'apps/jlibrary/books/index.js',
@@ -46,6 +46,23 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
     .then(keys => Promise.all(keys.filter(k => k.startsWith('jj-') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
+});
+
+/* A call from the family while J&J is closed (function call-push). Each push rings once; while the call lasts it comes again every few seconds. */
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (x) { /* empty */ } if (!d.title) d = { title: 'J&J Learning Space', body: '', url: './', kind: '', id: '' };
+  const ring = d.kind === 'ring';
+  e.waitUntil((async () => {
+    if (ring && /Android|Windows/.test(self.navigator.userAgent) && (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).some(w => w.visibilityState === 'visible')) return;   // the open page rings itself
+    await self.registration.showNotification(d.title, { body: d.body, tag: 'call-' + d.id, renotify: true, requireInteraction: ring, icon: 'icons/icon-192.png', vibrate: ring ? [500, 250, 500, 250, 500, 250, 900] : [200], data: { url: d.url } });
+  })());
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const url = new URL((e.notification.data || {}).url || './', self.registration.scope).href;
+  e.waitUntil((async () => {
+    for (const w of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) { try { await w.focus(); const n = await w.navigate(url); if (n) return; } catch (x) { /* a new window then */ } }
+    await self.clients.openWindow(url);
+  })());
 });
 
 self.addEventListener('fetch', e => {

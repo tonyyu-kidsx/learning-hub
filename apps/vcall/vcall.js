@@ -238,14 +238,14 @@
     ringer = { rc, id: r.id, to: r.to || [], t0: Date.now(), name, max: r.voice ? 120000 : 60000, answered: false, declined: new Set() };
     const msg = { t: 'ring', id: r.id, to: ringer.to, from: ch.username, fromName: ch.name, fromHost: ch.host, fromEn: ch.en, voice: !!r.voice };
     const send = () => { if (ringer) rc.send(Object.assign({}, msg, { at: Date.now() })); };
-    rc.onopen = send; send();
-    ringer.timer = setInterval(() => { if (!ringer) return; if (Date.now() - ringer.t0 > ringer.max) ringEnd('noanswer'); else send(); }, 3000);
+    rc.onopen = send; send(); let pushAt = 0; const push = () => { if (ringer && Date.now() - pushAt > 9500) { pushAt = Date.now(); ringer.pushed = true; KX.callPushFor(r.id, 'ring').catch(() => 0); } }; push();   // phones where J&J is closed
+    ringer.timer = setInterval(() => { if (!ringer) return; if (Date.now() - ringer.t0 > ringer.max) ringEnd('noanswer'); else { send(); push(); } }, 3000);
     join(r.id, true);
   }
   function ringStop(cancel) {
     if (!ringer) return;
     clearInterval(ringer.timer); ringback(false);
-    if (cancel) ringer.rc.send({ t: 'cancel', id: ringer.id });
+    if (cancel) { ringer.rc.send({ t: 'cancel', id: ringer.id }); if (ringer.pushed && !ringer.answered) KX.callPushFor(ringer.id, 'missed').catch(() => 0); }
     const rc = ringer.rc; setTimeout(() => rc.close(), 1500);
     ringer = null;
     if (C && C.ui && C.ui.ringing) { C.ui.ringing.remove(); C.ui.ringing = null; }
@@ -832,6 +832,6 @@
 
   /* =========================================================== start */
   const qs = new URLSearchParams(location.search), want = qs.get('join');
-  showTab(KX.LIVE && qs.get('chat') && !want ? 'chat' : 'call', qs.get('chat') || undefined);
+  showTab(qs.get('tab') === 'place' && window.KXPlace && !want ? 'place' : KX.LIVE && qs.get('chat') && !want ? 'chat' : 'call', qs.get('chat') || undefined);
   load().then(() => { if (want) join(want); });
 })();

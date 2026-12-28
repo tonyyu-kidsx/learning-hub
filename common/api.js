@@ -5,6 +5,22 @@
 (function () {
   const cfg = window.KX_CONFIG || {};
   const LIVE = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
+  /* Daddy tests an app with 雅格's or 孔明's account (started on his home page, for this tab only: sessionStorage kx-try).
+   * The page sees the child's own data, but nothing is kept: the server undoes every call (try_call), and what the page
+   * stores on this computer goes to a separate place that is thrown away when he is back on his home page. */
+  const DEMO0 = 'kx-demo-db-v1', TRY = (() => {
+    try {
+      const real = window.localStorage, SS = sessionStorage, P = 'kxt:'; let t = null; try { t = JSON.parse(SS.getItem('kx-try') || 'null'); } catch (e) { t = null; }
+      if (!t || !/\/apps\//.test(location.pathname)) { Object.keys(SS).filter(k => k.startsWith(P) || k === 'kx-try').forEach(k => SS.removeItem(k)); if (t && window.indexedDB) indexedDB.deleteDatabase('blockplanet-' + t.kid.username + '~try'); return null; }
+      const mem = new Map(); Object.keys(SS).filter(k => k.startsWith(P)).forEach(k => mem.set(k.slice(P.length), SS.getItem(k)));
+      const own = k => k === DEMO0 || /^kx-(voice-base|coach-voice)$/.test(k), shim = {
+        getItem: k => own(k) ? real.getItem(k) : mem.has(String(k)) ? mem.get(String(k)) : null,
+        setItem: (k, v) => { if (own(k)) return real.setItem(k, v); mem.set(String(k), String(v)); try { SS.setItem(P + k, String(v)); } catch (e) { /* full: kept until the page closes */ } },
+        removeItem: k => { mem.delete(String(k)); SS.removeItem(P + k); }, clear: () => { mem.clear(); }, key: i => [...mem.keys()][i] || null, get length() { return mem.size; } };
+      Object.defineProperty(window, 'localStorage', { value: shim, configurable: true }); if (window.localStorage !== shim) throw new Error('no separate storage');
+      if (!mem.has('kx-session-v1')) shim.setItem('kx-session-v1', JSON.stringify({ token: t.token, kid: t.kid })); return t;
+    } catch (e) { console.error(e); try { if (sessionStorage.getItem('kx-try')) { sessionStorage.removeItem('kx-try'); location.replace('../../index.html'); } } catch (x) { /* none */ } return null; }
+  })();
 
   const APPS = [
     { id: 'pinyin', name: '拼音练习', en: 'Pinyin Practice', emoji: '🔤', path: 'apps/pinyin/index.html',
@@ -484,6 +500,8 @@
       const token = uid(); db.sessions[token] = k.username; ls.set(DEMO, db);
       return { token, kid: pub(k) };
     },
+    try_kids(a) { const db = demoDb(); return db.sessions[a.p_token] === 'daddy' ? db.kids.filter(k => ['jacobgao', 'joshuagao'].includes(k.username)).map(k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name, apps: k.apps, settings: k.settings || {} })) : []; },
+    family_seen_put() { return true; }, family_state() { return ls.get('zz-family', [{ username: 'jacobgao', name: '雅格', on: true, app: 'jg2', ago: 9, sharing: true, lat: 1.3048, lng: 103.8318, acc: 40, placeAgo: 130, device: 'mac' }, { username: 'joshuagao', name: '孔明', on: false, app: 'journal', ago: 5400, sharing: true, lat: 1.2949, lng: 103.8060, acc: 40, placeAgo: 5500, device: 'mac' }, { username: 'esther', name: 'Esther', on: false, app: null, ago: null, sharing: null, lat: null, lng: null, placeAgo: null }]); },
     vcall_list({ p_token }) {
       const db = demoDb(), me = db.kids.find(k => k.username === db.sessions[p_token]); if (!me) throw new Error('not logged in');
       const V = db.vcall || [], role = (me.settings || {}).role, host = role === 'host', kidsAll = db.kids.filter(k => k.apps.includes('vcall') && !(k.settings || {}).role).map(k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name }));
@@ -735,11 +753,27 @@
     },
   };
 
-  const call = (fn, args) => LIVE ? rpc(fn, args) : Promise.resolve().then(() => demo[fn](args));
+  const call0 = (fn, args) => LIVE ? rpc(fn, args) : Promise.resolve().then(() => demo[fn](args));
+  /** A test by Daddy: nothing of the others is touched (calls, chat, places, breaks, locks, the brother), games always have time, the rest runs with the child's data and is undone. */
+  const OPEN9 = { secs: 7200, need: 0, total: 999 }, TRYS = {
+    kid_here: () => true, family_seen_put: () => true, kid_locks: () => [], kid_notes_all: () => [], kid_bonus: () => [], kid_feedback_put: () => true, game_trail_put: () => true, kid_skill_log: () => true, kid_journal_heard: () => true, kid_journal_audio: () => null,
+    kid_journal_save_voice: () => ({ points: 0 }), rest_beat: () => ({ used: 0, at: null, left: 0, n: 0, wait: false, off: true }), game_beat: () => ({ locked: false, night: false, extra: false, offer: false, used: 0, spent: 0, left: null }), game_more: () => ({ locked: false, night: false, extra: false, offer: false, used: 0, spent: 0, left: null }),
+    game_time_get: () => OPEN9, game_time_buy: () => OPEN9, game_time_use: () => OPEN9, play_time_get: () => OPEN9, play_time_buy: () => OPEN9, play_time_use: () => OPEN9, play_time_quiz: a => a.p_key ? { ...OPEN9, left: 2 } : { left: 2 },
+    chat_state: () => ({ me: '', host: false, threads: [], members: [], news: [] }), vcall_list: () => ({ host: false, invites: [], missed: [], pals: [] }), place_list: () => [], bro_now: () => ({ app: null, world: null, brk: false, knock: false, answer: null }), duo_list: () => [], world_counts: () => ({}), ddz: a => a.p_what === 'home' ? { mine: null, tables: [] } : {},
+    quiz_progress_save: a => { ls.set(`kx-tryqp:${a.p_app}:${a.p_lesson}`, a.p_data); return true; }, quiz_review_save: a => { ls.set(`kx-tryqr:${a.p_app}:${a.p_lesson}`, a.p_data); return true; } };
+  let tryLine = Promise.resolve();   // demo: one after the other
+  async function tryRun(fn, args) {
+    if (TRYS[fn]) return TRYS[fn](args || {}); const kept = fn === 'quiz_progress_get' ? 'kx-tryqp' : fn === 'quiz_review_get' ? 'kx-tryqr' : ''; if (kept) { const v = ls.get(`${kept}:${args.p_app}:${args.p_lesson}`, null); if (v !== null) return v; }
+    let r; if (LIVE) { const a = Object.assign({}, args); delete a.p_token; r = await rpc('try_call', { p_token: TRY.token, p_kid: TRY.kid.username, p_fn: fn, p_args: a }); }
+    else { const go = tryLine.then(() => { const was = localStorage.getItem(DEMO0), d = JSON.parse(was); d.sessions[TRY.token] = TRY.kid.username; localStorage.setItem(DEMO0, JSON.stringify(d)); return Promise.resolve().then(() => demo[fn](args)).finally(() => localStorage.setItem(DEMO0, was)); }); tryLine = go.catch(() => 0); r = await go; }
+    if (fn === 'kid_skills' && r && r.ups) r.ups = []; return r;
+  }
+  const call = TRY ? tryRun : call0;
   /** Parent functions: send the parent login; when it is missing or expired, ask the page to show the login screen. */
   const PTOKEN = 'kx-parent-token';
   /* Voice journal recordings: private file storage, reached through the "journal-audio" function. */
   async function journalFn(o) {
+    if (TRY) return o.action === 'save' ? { points: 0 } : null;   // a test: no recording is kept
     const f = new FormData(); Object.entries(o).forEach(([k, v]) => v instanceof Blob ? f.append(k, v, 'journal') : f.append(k, String(v)));
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 90000);
     try {
@@ -790,7 +824,16 @@
       ls.set(SESSION, res);
       return res;
     },
-    logout() { ls.del(SESSION); },
+    logout() { if (TRY) return KX.tryStop(); ls.del(SESSION); },
+    /** Daddy's tests: the boys with their apps · open one app with one boy's account · back home. */
+    TRY, tryKids: async () => { const s = KX.session(); if (!s) return []; const l = await call('try_kids', { p_token: s.token }); ls.set('kx-try-kids', l); return l; }, tryKidsOld: () => ls.get('kx-try-kids', []),
+    tryStart(kid, path) { sessionStorage.setItem('kx-try', JSON.stringify({ token: KX.session().token, kid })); location.href = path; },
+    tryStop() { sessionStorage.removeItem('kx-try'); location.href = '../../index.html'; },
+    familyState: () => call('family_state', { p_token: (KX.session() || {}).token }), familySeen: (app, place) => call('family_seen_put', { p_token: (KX.session() || {}).token, p_app: app, p_place: place || null }),
+    /** Calls that reach a phone while J&J is closed (function call-push, common/reach.js). */
+    pushPut: (endpoint, key, auth, device) => call('push_put', { p_token: (KX.session() || {}).token, p_endpoint: endpoint, p_p256dh: key, p_auth: auth, p_device: device }), pushOff: endpoint => call('push_off', { p_token: (KX.session() || {}).token, p_endpoint: endpoint }),
+    async callPush(o) { if (!LIVE || TRY) return {}; const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/call-push`, { method: 'POST', headers: { apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify(o) }); if (!r.ok) throw new Error('push ' + r.status); return r.json(); },
+    callPushFor: (id, what) => KX.callPush({ token: (KX.session() || {}).token, id, what }),
 
     /** Refresh the child's assigned apps from the server (falls back to what we have). */
     async refreshMe() {
@@ -1034,6 +1077,7 @@
     chatRead: (thread, id) => call('chat_read', { p_token: (KX.session() || {}).token, p_thread: thread, p_id: id }),
     /** Lists messages (with links to the private files), sends a picture / voice / drawing / file, recalls a message: function "chat". */
     async chatFn(o) {
+      if (TRY) throw new Error('not in a test');
       const f = new FormData(); f.append('token', (KX.session() || {}).token || ''); Object.entries(o).forEach(([k, v]) => v instanceof Blob ? f.append(k, v, 'file') : f.append(k, String(v)));
       const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), o.file ? 180000 : 30000);
       try {
@@ -1044,6 +1088,7 @@
     /** A live message channel (Supabase Realtime broadcast; demo mode: other tabs of this browser).
      *  channel(name, onMsg) → { send(msg), close(), onopen } — used for call set-up and for ringing. */
     channel(name, onMsg) {
+      if (TRY) return { send() {}, close() {}, onopen: null };   // a test never reaches the children's computers
       if (!LIVE) { const bc = new BroadcastChannel(name); bc.onmessage = e => onMsg(e.data);
         const api = { send: m => bc.postMessage(JSON.parse(JSON.stringify(m))), close: () => bc.close(), onopen: null }; setTimeout(() => api.onopen && api.onopen(), 0); return api; }
       let ws = null, ref = 0, hb = 0, closed = false, ready = false; const queue = [], topic = 'realtime:' + name;

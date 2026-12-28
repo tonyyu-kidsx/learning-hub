@@ -6,7 +6,6 @@ window.KXMap = (function () {
   const COLOR = { jacobgao: '#1f7ae0', joshuagao: '#16945a', esther: '#d6457a', daddy: '#5b4bc4' };
   const TS = 256, wx = (lng, z) => (lng + 180) / 360 * TS * 2 ** z, wy = (lat, z) => { const r = Math.max(-85, Math.min(85, lat)) * Math.PI / 180; return (1 - Math.asinh(Math.tan(r)) / Math.PI) / 2 * TS * 2 ** z; };
   const lngOf = (x, z) => x / TS / 2 ** z * 360 - 180, latOf = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / TS / 2 ** z))) * 180 / Math.PI;
-  const NAMES = !!(window.KX_NATIVE && window.KX_NATIVE.place), nat = m => window.webkit.messageHandlers.screen.postMessage(m);
   function map(box, L) {
     const v = mk('div', 'mp-view'), tiles = mk('div', 'mp-tiles'), pins = mk('div', 'mp-pins'), zb = mk('div', 'mp-zoom'), by = mk('a', 'mp-by', '© OpenStreetMap'); by.href = 'https://www.openstreetmap.org/copyright'; by.target = '_blank'; by.rel = 'noopener';
     const err = mk('p', 'mp-err', L('The map pictures could not load. Check the internet.', '地图图片加载不了，请检查网络。')); err.hidden = true;
@@ -51,13 +50,13 @@ window.KXMap = (function () {
     top.append(mk('h2', '', L('Where we are', '全家的位置')), mk('p', 'muted small', DAD ? '你能看到雅格、孔明和妈妈。你自己的位置只有你看得到。' : ZH ? '雅格、孔明和爸爸能看到你的位置。你能看到雅格和孔明，看不到爸爸。' : `Mummy, Daddy and ${bro} can see where you are. You can see Mummy and ${bro}. Daddy’s place is not shown.`));
     const act = mk('div', 'row'); top.append(act, msg); card.append(top, ppl, box, past, foot); el.replaceChildren(card);
     foot.textContent = L('You see where each person last used J&J. Tap a person for the last 5 places.', '显示每个人最后使用 J&J 的设备在哪里。点名字可以看最近 5 个地方。');
-    const M = map(box, L); let list = [], closed = false, wait = false, who = null, spot = null; const names = new Map();
+    const M = map(box, L); let list = [], closed = false, wait = false, who = null, spot = null;
     const at = iso => new Date(iso).toLocaleString(ZH ? 'zh-CN' : 'en-GB', { timeZone: 'Asia/Singapore', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }), hm = iso => new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'Asia/Singapore', hour: '2-digit', minute: '2-digit' });
     // the name of a place (Mac app only): asked from Apple once for each place
-    async function nameOf(p, el) { const k = p.lat.toFixed(3) + ',' + p.lng.toFixed(3); if (!NAMES) return; if (!names.has(k)) names.set(k, nat({ action: 'placeName', lat: p.lat, lng: p.lng, zh: ZH }).then(r => (r && r.name) || '').catch(() => '')); const t = await names.get(k); if (t) el.textContent = t; }
+    async function nameOf(p, el, f) { const t = KXPlace.known(p, ZH) || await KXPlace.name(p, ZH); if (t) el.textContent = f ? f(t) : t; }
     const b = (t, c, f) => { const x = mk('button', 'btn ' + c, t); x.type = 'button'; x.onclick = f; return x; };
     const ago = at => { const m = Math.floor((Date.now() - Date.parse(at)) / 60000); return m < 2 ? L('just now', '刚刚') : m < 60 ? L(`${m} min ago`, `${m} 分钟前`) : m < 1440 ? L(`${Math.floor(m / 60)} h ago`, `${Math.floor(m / 60)} 小时前`) : L(`${Math.floor(m / 1440)} days ago`, `${Math.floor(m / 1440)} 天前`); };
-    const name = p => p.me ? L('Me', '我') : ZH ? p.name : p.role === 'host' ? 'Mummy' : p.en, DEV = { mac: L('Mac', 'Mac'), phone: L('phone', '手机'), tablet: L('tablet', '平板'), computer: L('computer', '电脑') };
+    const name = p => p.me ? L('Me', '我') : ZH ? p.name : p.role === 'host' ? 'Mummy' : p.en, DEV = d => KXPlace.dev(d, ZH);
     const WHY = { denied: L('Location is not allowed yet. Allow it for J&J (on a Mac: System Settings → Privacy & Security → Location Services; in a browser: the site settings), then try again.', '还没有允许定位。请允许 J&J 使用位置（Mac：系统设置 → 隐私与安全性 → 定位服务；浏览器：网站设置），然后再试。'),
       app: L('Please update the Mac app first (it updates by itself on the home page).', '请先更新 Mac app（停在首页时会自动更新）。'), net: L('Check the internet and try again.', '请检查网络后再试。'), off: '', none: L('This device could not find its place. Try again in a moment.', '这台设备暂时找不到位置，请稍后再试。') };
     function paint() {
@@ -66,7 +65,7 @@ window.KXMap = (function () {
       else if (ZH) act.append(b('关闭我的位置', 'small', async () => { try { await KXPlace.stop(); } catch (e) { msg.textContent = WHY.net; } paint(); load(); }));
       else act.append(mk('span', 'mp-on', '✓ Your location is on. To turn it off, ask Mummy or Daddy.'));
       ppl.replaceChildren(...list.map(p => { const x = mk('button', 'mp-p'), ok = p.lat != null; x.type = 'button'; x.disabled = !ok; const d = mk('i'); d.style.background = COLOR[p.username] || '#555';
-        const t = mk('span'); t.append(mk('b', '', name(p)), mk('small', '', ok ? `${ago(p.at)}${DEV[p.device] ? ' · ' + DEV[p.device] : ''}` : p.sharing === false ? L('turned off', '已关闭') : L('not turned on yet', '还没打开'))); x.append(d, t); x.setAttribute('aria-pressed', String(who === p.username)); x.onclick = () => { who = p.username; spot = null; pins(); M.go(p); paint(); }; return x; }));
+        const t = mk('span'); t.append(mk('b', '', name(p)), (ok ? mk('em', '', KXPlace.known(p, ZH) || L('Finding the name…', '正在找地名…')) : ''), mk('small', '', ok ? `${ago(p.at)} · ${DEV(p.device)}` : p.sharing === false ? L('turned off', '已关闭') : L('not turned on yet', '还没打开'))); x.append(d, t); if (ok) nameOf(p, t.querySelector('em')); x.setAttribute('aria-pressed', String(who === p.username)); x.onclick = () => { who = p.username; spot = null; pins(); M.go(p); paint(); }; return x; }));
       paintPast();
       if (list.filter(p => p.lat != null).length > 1) ppl.append(b(L('Show all', '看全部'), 'small', () => { who = spot = null; pins(); M.fit(); paint(); }));
     }
@@ -75,7 +74,7 @@ window.KXMap = (function () {
       const a = mk('a', 'btn small', L('Open in Apple Maps', '在 Apple 地图打开')), s = spot || p; a.href = `https://maps.apple.com/?ll=${s.lat},${s.lng}&q=${s.lat},${s.lng}`; a.target = '_blank'; a.rel = 'noopener';
       const h = mk('div', 'mp-ph'); h.append(mk('b', '', ZH ? `${name(p)}最近的 ${(p.past || []).length} 个地方` : `${p.me ? 'My' : name(p) + '’s'} last places`), a); past.append(h);
       (p.past || []).forEach((q, i) => { const x = mk('button', 'mp-row' + (spot && spot.since === q.since ? ' on' : '')), t = mk('b', '', L(`Place ${i + 1}`, `地方 ${i + 1}`)); x.type = 'button'; nameOf(q, t);
-        const same = at(q.since).split(/[ ,]/)[0] === at(q.until).split(/[ ,]/)[0]; x.append(t, mk('small', '', (q.since === q.until || Date.parse(q.until) - Date.parse(q.since) < 60000 ? at(q.since) : `${at(q.since)} – ${same ? hm(q.until) : at(q.until)}`) + (DEV[q.device] ? ' · ' + DEV[q.device] : '')));
+        const same = at(q.since).split(/[ ,]/)[0] === at(q.until).split(/[ ,]/)[0]; x.append(t, mk('small', '', (q.since === q.until || Date.parse(q.until) - Date.parse(q.since) < 60000 ? at(q.since) : `${at(q.since)} – ${same ? hm(q.until) : at(q.until)}`) + ' · ' + DEV(q.device)));
         x.onclick = () => { spot = i ? q : null; pins(); M.go(q); paintPast(); }; past.append(x); });
     }
     const pins = () => M.set([...list.filter(p => p.lat != null).map(p => ({ ...p, label: name(p) })), ...(spot ? [{ ...spot, old: true, username: who, label: at(spot.until) }] : [])]);

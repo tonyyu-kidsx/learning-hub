@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261229.005737';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261229.012241';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -133,6 +133,8 @@ window.KXOne = (() => {
   .kxn-phone{all:initial;display:block;text-align:center;padding:5px 12px;background:#eef1ff;color:#2b2f6b;border-bottom:1px solid #d9def7;
              font:700 13.5px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;position:relative;z-index:39}
   .kxn-phone.now{background:#c62828;color:#fff;border-color:#a11f1f;font-size:15px;padding:7px 12px}
+  .kxn-try{all:initial;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:5px 12px;background:#ffe08a;color:#3a2a00;border-bottom:1px solid #d9b24a;font:500 14px/1.35 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;position:relative;z-index:39}
+  .kxn-try b{font-weight:700}.kxn-try button{all:unset;box-sizing:border-box;min-height:32px;padding:4px 14px;border-radius:8px;background:#3a2a00;color:#fff;font-weight:700;cursor:pointer}.kxn-try button:focus-visible{outline:3px solid #1f7ae0;outline-offset:2px}
   .kxn-star{all:initial;position:fixed;top:0;left:0;display:block;z-index:2000;pointer-events:none;font:900 30px/1 -apple-system,system-ui,sans-serif;color:#b77900;text-shadow:0 2px 8px rgba(255,183,3,.7);white-space:nowrap}
   .kxn-star small{font-size:20px;margin-left:2px}
   .kxn-orb{all:initial;position:fixed;top:0;left:0;display:block;z-index:2000;pointer-events:none;width:64px;height:64px;filter:drop-shadow(0 0 14px rgba(0,209,255,.85)) drop-shadow(0 0 28px rgba(155,92,255,.6))}
@@ -310,6 +312,12 @@ window.KXOne = (() => {
     const add = (href, media) => { const l = mk('link'); l.rel = 'stylesheet'; l.href = href; if (media) { l.media = 'print'; l.onload = () => { l.media = 'all'; }; } document.head.appendChild(l); };
     add(ROOT + 'common/blocks.css?v=' + WEB_VER);
   }
+  /** Daddy sees whether 雅格, 孔明 and Mummy have J&J open (common/dad.js): said every 30 s while the page is in front and used in the last 10 minutes. */
+  function seenWatch() {
+    const s = KX.session(); if (!s || !['jacobgao', 'joshuagao', 'esther'].includes(s.kid.username) || /\/parent\//.test(location.pathname)) return;
+    const app = (location.pathname.match(/\/apps\/([a-z0-9]+)\//) || [])[1] || 'home'; let used = Date.now(); ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(n => window.addEventListener(n, () => { used = Date.now(); }, { passive: true, capture: true })); document.addEventListener('timeupdate', () => { used = Date.now(); }, true);
+    const tell = () => { if (!document.hidden && KX.session() && (Date.now() - used < 600000 || window.__vcInCall)) KX.familySeen(app, (window.KXPlace || {}).state).catch(() => 0); }; addEventListener('kx:place', tell); tell(); setInterval(tell, 30000); document.addEventListener('visibilitychange', tell);
+  }
   /** Tell the parent page which app is open now: only while it is in front, and used (or playing sound, or in a call) in the last 10 minutes. */
   function hereWatch() {
     const s = KX.session(), m = location.pathname.match(/\/apps\/([a-z0-9]+)\//); if (!s || !m || !KX.here || !['jacobgao', 'joshuagao'].includes(s.kid.username)) return;
@@ -358,7 +366,7 @@ window.KXOne = (() => {
   }
 
   function build() {
-    blockTheme(); hereWatch(); lockWatch(); readWatch(); { const u = ((KX.session() || {}).kid || {}).username, f = { jacobgao: 'jill', joshuagao: 'xihome' }[u]; if (f && onHome()) { const j = document.createElement('script'); j.src = ROOT + `common/${f}.js?v=` + WEB_VER; document.head.append(j); } if (u === 'jacobgao') { const i = document.createElement('script'); i.src = ROOT + 'common/feedback.js?v=' + WEB_VER; document.head.append(i); if (/\/apps\//.test(location.pathname)) { const c = document.createElement('script'); c.src = ROOT + 'common/care.js?v=' + WEB_VER; document.head.append(c); } } if (f) { const v = document.createElement('script'); v.src = ROOT + 'common/levelup.js?v=' + WEB_VER; document.head.append(v); addEventListener('kx:levels', levelChip); } } { const r = document.createElement('script'); r.src = ROOT + 'common/rest.js?v=' + WEB_VER; document.head.append(r); if (['jacobgao', 'joshuagao', 'esther', 'daddy'].includes(((KX.session() || {}).kid || {}).username)) { const p = document.createElement('script'); p.src = ROOT + 'common/place.js?v=' + WEB_VER; document.head.append(p); } const q = document.createElement('script'); q.src = ROOT + 'common/bro.js?v=' + WEB_VER; document.head.append(q); if (!onHome()) { const a = document.createElement('script'); a.src = ROOT + 'common/attn.js?v=' + WEB_VER; document.head.append(a); if (!window.KXTrace && !document.querySelector('script[src*="common/trace.js"]')) { const t = document.createElement('script'); t.src = ROOT + 'common/trace.js?v=' + WEB_VER; document.head.append(t); } } }
+    blockTheme(); if (!KX.TRY) { hereWatch(); seenWatch(); lockWatch(); readWatch(); } { const u = ((KX.session() || {}).kid || {}).username, f = { jacobgao: 'jill', joshuagao: 'xihome' }[u]; if (f && onHome()) { const j = document.createElement('script'); j.src = ROOT + `common/${f}.js?v=` + WEB_VER; document.head.append(j); } if (u === 'jacobgao') { const i = document.createElement('script'); if (!KX.TRY) i.src = ROOT + 'common/feedback.js?v=' + WEB_VER; document.head.append(i); if (/\/apps\//.test(location.pathname)) { const c = document.createElement('script'); c.src = ROOT + 'common/care.js?v=' + WEB_VER; document.head.append(c); } } if (f) { const v = document.createElement('script'); v.src = ROOT + 'common/levelup.js?v=' + WEB_VER; document.head.append(v); addEventListener('kx:levels', levelChip); } } { const r = document.createElement('script'); r.src = ROOT + 'common/rest.js?v=' + WEB_VER; document.head.append(r); if (['jacobgao', 'joshuagao', 'esther', 'daddy'].includes(((KX.session() || {}).kid || {}).username)) { const p = document.createElement('script'); p.src = ROOT + 'common/place.js?v=' + WEB_VER; if (!KX.TRY) p.onload = () => { const x = document.createElement('script'); x.src = ROOT + 'common/reach.js?v=' + WEB_VER; document.head.append(x); }; document.head.append(p); } const q = document.createElement('script'); q.src = ROOT + 'common/bro.js?v=' + WEB_VER; document.head.append(q); if (!onHome()) { const a = document.createElement('script'); a.src = ROOT + 'common/attn.js?v=' + WEB_VER; document.head.append(a); if (!window.KXTrace && !document.querySelector('script[src*="common/trace.js"]')) { const t = document.createElement('script'); t.src = ROOT + 'common/trace.js?v=' + WEB_VER; document.head.append(t); } } }
     const st = mk('style'); st.textContent = css; document.head.appendChild(st);
     bar = mk('nav', 'kxn'); bar.setAttribute('aria-label', 'J&J Learning Space');
     document.body.prepend(bar);
@@ -448,7 +456,7 @@ window.KXOne = (() => {
       inner.appendChild(updBtn());
       const out = mk('button', 'kxn-out'); out.type = 'button'; out.innerHTML = ic('out') + `<span>${KX.isHost() && !EN_ONLY ? '退出' : 'Logout'}</span>`;
       out.setAttribute('aria-label', EN_ONLY ? 'Logout' : '退出 Logout');
-      out.onclick = () => leave(() => { KX.logout(); location.href = HOME; });
+      out.onclick = () => leave(async () => { if (window.KXReach && !KX.TRY) await Promise.race([KXReach.leave().catch(() => 0), new Promise(r => setTimeout(r, 1500))]); KX.logout(); location.href = HOME; });
       inner.appendChild(out);
     } else {
       inner.appendChild(mk('div', 'kxn-sp'));
@@ -459,7 +467,8 @@ window.KXOne = (() => {
     paintPhone(); paintRule(KX.cachedStatus());
     if (lastProg && !KX.isHost()) paintSum(lastProg);
     if (s && !KX.isHost()) refreshPoints();
-    if (s) { vcWatch(); vcRingListen(); chatWatch(); noteWatch(); }
+    if (s && !KX.TRY) { vcWatch(); vcRingListen(); chatWatch(); noteWatch(); }
+    if (s && s.kid.username === 'daddy' && !KX.TRY && !document.querySelector('.kxd') && !/\/apps\/vcall\//.test(location.pathname)) { const d = document.createElement('script'); d.src = ROOT + 'common/dad.js?v=' + WEB_VER; document.head.append(d); }
   }
 
   /* ---------- Mummy's Video Call reminders (children): banner + sound 30, 15, 5 and 1 minutes before, and while it is open ---------- */
@@ -585,6 +594,7 @@ window.KXOne = (() => {
     ringDone.add(c.id);
     if (c.el) c.el.remove();
     natPost({ action: 'clear', id: 'ring-' + c.id });
+    if (!NAT() && 'serviceWorker' in navigator && !missed) navigator.serviceWorker.getRegistration().then(r => r && r.getNotifications({ tag: 'call-' + c.id })).then(l => (l || []).forEach(n => n.close())).catch(() => 0);
     if (missed) {
       const t = c.zh ? `未接来电:${c.who}` : `Missed call from ${c.who}`;
       toast('📞 ' + t, 8000);
@@ -967,7 +977,13 @@ window.KXOne = (() => {
   /* ---------- no-phone reminder (雅格) ---------- */
   const mins = hm => { const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
   const ampm = hm => { const [h, m] = hm.split(':').map(Number); return `${(h % 12) || 12}:${pad(m)} ${h < 12 ? 'am' : 'pm'}`; };
+  /** Daddy tests this app with a child's account: always say whose it is, and the way out. */
+  function paintTry() {
+    if (document.querySelector('.kxn-try')) return; const t = mk('div', 'kxn-try'), k = KX.TRY.kid, b = mk('button', '', '退出测试'); t.lang = 'zh'; t.setAttribute('role', 'note'); b.type = 'button'; b.onclick = () => leave(() => KX.tryStop());
+    t.append(mk('b', '', `测试中：${k.chinese_name || k.display_name}的账号`), mk('span', '', '得分和进度都不会保存'), b); bar.after(t);
+  }
   function paintPhone() {
+    if (KX.TRY) return paintTry();
     const s = KX.session(); const slots = s && KX.NO_PHONE && KX.NO_PHONE[s.kid.username];
     if (!slots) { if (phone) { phone.remove(); phone = null; } return; }
     if (!phone) { phone = mk('div', 'kxn-phone'); phone.setAttribute('role', 'note'); bar.after(phone); }

@@ -24,7 +24,7 @@
   const FK = { joshuagao: 'kong', jacobgao: 'ya', esther: 'es', daddy: 'ba' };
 
   /* ---------- the hall ---------- */
-  let T = null, poll = 0, page = '', chan = null; const closed = () => { if (!['joshuagao', 'jacobgao'].includes(ME) || window.DDZ_OPEN) return false; const m = (Date.now() / 60000 + 480) % 1440; return m >= 1312 || m < 420; };
+  let T = null, poll = 0, page = '', chan = null; const closed = () => { if (!['joshuagao', 'jacobgao'].includes(ME) || window.DDZ_OPEN || KX.TRY) return false; const m = (Date.now() / 60000 + 480) % 1440; return m >= 1312 || m < 420; };
   const clear = () => { clearInterval(poll); poll = 0; root.textContent = ''; document.querySelectorAll('.dlg').forEach(e => e.remove()); }, dlg = (h, ...parts) => { const w = mk('div', 'dlg'), b = mk('div'); w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); b.append(mk('h2', '', h), ...parts); w.append(b); document.body.append(w); const f = b.querySelector('button.go,button'); if (f) f.focus({ preventScroll: true }); return w; }, acts = (...l) => { const a = mk('div', 'act2'); a.append(...l); return a; };
   function hall(msg) {
     page = 'hall'; T = null; clear(); if (chan) chan.close(); chan = null; const H = mk('div', 'hall'), h = mk('div', 'hall-h'), t = mk('div', 't'), h1 = mk('h1'); A.tense = false; h1.append(G.word('斗地主', '#ffce47', false)); h.append(face('panda', 'farm', 'happy'), face(FK[ME] || 'kong', 'lord'), t, face('fox', 'farm'), face('goat', '', 'think')); t.append(h1, mk('p', '', msg || `${MY}，坐下来打一局吧！`)); H.append(h); root.append(H);
