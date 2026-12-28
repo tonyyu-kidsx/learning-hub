@@ -88,6 +88,8 @@
   /** Steps of a Jacob Daily Comprehension lesson and the points each earns (once per lesson). */
   const JCOMP_STEPS = [{ id: 'read', en: 'Read', points: 1 }, { id: 'comp', en: 'Comprehension', points: 8 }];
   const JOSHCOMP_STEPS = [{ id: 'read', en: 'Read', points: 2 }, { id: 'comp', en: 'Questions', points: 8 }];
+  /** Joshua: up to 15 points a story from 28 December (reading 3, questions 12); April keeps 10. */
+  const joshcompSteps = u => (u || ((KX.session() || {}).kid || {}).username) === 'joshuagao' ? JOSHCOMP_STEPS.map(x => ({ ...x, points: { read: 3, comp: 12 }[x.id] })) : JOSHCOMP_STEPS;
   /** Steps of a Jacob Daily Bible chapter and the points each earns (once per chapter). */
   /** Daily Focus Training (雅格): every step is worth double since 27 Dec 2026, 20 points a day at most (cap below); 10 points finish the day. */
   const FOCUS_STEPS = [{ id: 'pray', en: 'Prayer', points: 4 }, { id: 'games', en: 'Focus games', points: 10 }, { id: 'listen', en: 'Listen & answer', points: 10 },
@@ -117,6 +119,7 @@
       '🏁 Finished apps (all 12 World Explorer lessons, or all 44 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
       '⭕ Progress chart: Pinyin, Daily Reading, Comprehension, World Explorer, Speed Math, Journal, Daily English Star and Daily Bible Studies count only when every step is finished. Other apps count from 4 points (Focus Training from 10, SSP Studies from 15).',
       '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. One of SSP (15 points) or Focus Training (10 points) every day; neither done → −21 once (−15 until 27 December).',
+      '📖 Joshua Comprehension: up to 15 points a story from 28 December: reading 3, the 8 questions 12.',
       '⭐ Daily English Star (Joshua): up to 35 points a day from 27 December: lesson 14 · mixed review 9 · one writing step 12 (more writing on the same day: 5). After every 3 lessons a 35-minute revision test, up to 23 points, replaces the lesson and the review. 📕 每日一读: 35 points a lesson (认字 3, 朗读 7, 词语 8, 拼音 8, 阅读理解 9). Under 4 points on its day → −3.',
       '✝️ Daily Bible Studies (Joshua): prayer 1 · story 2 · questions 5. Under 4 points → −3, from 25 December.',
       '📝 孔明 Exam Papers (Joshua): one paper every Tuesday and Friday, chosen for you, with the subjects in turn: Maths, English, Higher Chinese. You may do it up to a week early. With mistakes, the paper counts only when the retry list is finished (2 new questions for each mistake, 3 rounds at most); the list gives +1 for every 4 right answers, up to +3, and never more than 15 with the paper. Not finished with 4 or more points by the end of its day → −3. No deduction on other days. Mum and Dad can change the subject or the day, or add a paper.',
@@ -767,7 +770,7 @@
   let flushing = null;
 
   const KX = {
-    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, BIBLE_STEPS, JBIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isPaused, isOptional, strictApp, dayOk, planOf, turnFirst, isScheduled, planText, setPlans, weekStrip, planBox, rotaApp, WEEK, inWeek, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
+    APPS, LIVE, dayKey, ls, RB_GAMES, DEFAULTS, settingsFor, READING_STEPS, CN_READING_STEPS, JCOMP_STEPS, JOSHCOMP_STEPS, joshcompSteps, BIBLE_STEPS, JBIBLE_STEPS, FOCUS_STEPS, appsFor, progressOf, donut, isPaused, isOptional, strictApp, dayOk, planOf, turnFirst, isScheduled, planText, setPlans, weekStrip, planBox, rotaApp, WEEK, inWeek, appNeed, appMiss, isComplete, doneToday, dailyMax, THEMES, RULES, JOURNAL_MIN, JOURNAL_MAX, NO_PHONE, ADJUST, countWords,
     /** The logged-in child's settings for one app (defaults filled in). */
     appSettings: app => settingsFor((KX.session() && KX.session().kid.settings) || {}, app),
     appById: id => { const s = KX.session(); return (s && appsFor(s.kid.username).find(a => a.id === id)) || APPS.find(a => a.id === id); },
@@ -1284,7 +1287,7 @@
       case 'reading': return sum(READING_STEPS);
       case 'cnreading': return sum(CN_READING_STEPS);
       case 'jcomp': return sum(JCOMP_STEPS);
-      case 'joshcomp': return sum(JOSHCOMP_STEPS);
+      case 'joshcomp': return sum(joshcompSteps(u));
       case 'bible': return sum(BIBLE_STEPS);
       case 'jbible': return sum(JBIBLE_STEPS);
       case 'mathmine': return 5 * 3;

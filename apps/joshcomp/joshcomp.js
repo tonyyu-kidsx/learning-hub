@@ -3,7 +3,7 @@
  *  1. Read the story (pictures inside; hover a dotted word for a picture and a simple English explanation)
  *  2. Questions: 6 multiple-choice (from 12) + 2 written answers (from 4). Written answers are checked by the AI helper
  *     (Supabase function "ai", Claude Opus 5.5); when it is unavailable, by key words. Any mistake → a different set, until all 8 are right.
- * Each step earns its points once per story (KX.JOSHCOMP_STEPS). */
+ * Each step earns its points once per story (KX.joshcompSteps). */
 (function () {
   const APP = 'joshcomp', P1 = !!window.JOSH_P1;   // P1 = April's short stories
   const START = P1 ? '2026-12-25' : '2026-12-21';
@@ -27,7 +27,7 @@
   };
   const icon = c => CAT[c] || '📖';
 
-  const STEPS = KX.JOSHCOMP_STEPS;
+  const STEPS = KX.joshcompSteps();
   const SKEY = KX.key('joshcomp-v1');
   const S = Object.assign({ lessons: {} }, KX.ls.get(SKEY, {}));
   const save = () => KX.ls.set(SKEY, S);
