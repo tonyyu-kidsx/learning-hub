@@ -309,10 +309,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261229.004500"></script>
-<script src="../common/api.js?v=20261229.004500"></script>
-<script src="../common/tx.js?v=20261229.004500"></script>
-<script src="../common/speed.js?v=20261229.004500"></script>
+<script src="../common/config.js?v=20261229.004757"></script>
+<script src="../common/api.js?v=20261229.004757"></script>
+<script src="../common/tx.js?v=20261229.004757"></script>
+<script src="../common/speed.js?v=20261229.004757"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -937,7 +937,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /** The cinema: which films, how long, with whom, and whether he watched to the end. This time is not counted as play time. */
   function filmBlock(D, W, jac, w) {
     const box = mk('div', 'tr-cash'), F = l => { const m = new Map(); l.forEach((x, i) => { const k = x.tk ? `${x.tk}` : `n${i}`, o = m.get(k); if (!o) m.set(k, { ...x, c: 1 }); else { o.s += x.s || 0; o.p = Math.max(o.p || 0, x.p || 0); o.end = o.end || x.end; o.out = o.out || x.out; o.at = Math.min(o.at, x.at); if (x.s >= 5) o.c++; } }); return [...m.values()].filter(x => x.s >= 5 || x.end || x.out); }, T = F(D.films).sort((a, b) => a.at - b.at), all = F(W.films), sec = l => l.reduce((a, x) => a + (x.s || 0), 0), me = jac ? '雅格' : '孔明'; box.append(mk('b', '', '🎬 电影院'));
-    if (!all.length) { box.append(mk('p', 'er-t', jac ? '还没有电影。等你把电影放进雅格电脑桌面的“Jacob Movies”文件夹，他就可以买票去看。' : '还没有看过。孔明买票（$12，两人 $20）看完或中途离开后，会显示在这里。')); return box; }
+    if (!all.length) { box.append(mk('p', 'er-t', jac ? '还没有电影。等你把电影放进雅格电脑上他的电影文件夹，他就可以买票去看。' : '还没有看过。孔明买票（$12，两人 $20）看完或中途离开后，会显示在这里。')); return box; }
     box.append(mk('p', '', T.length ? `${w}看了 ${T.length} 场，共 ${mins(sec(T))}（不算游戏时间）。最近 7 天 ${all.length} 场，共 ${mins(sec(all))}。` : `${w}没有看。最近 7 天看了 ${all.length} 场，共 ${mins(sec(all))}。`));
     T.slice(-8).forEach(x => box.append(mk('p', 'er-t', `${new Date(x.at * 1000).toLocaleTimeString('zh-CN', { timeZone: 'Asia/Singapore', hour: '2-digit', minute: '2-digit', hour12: false })}　${x.t}，${x.w ? `和 ${x.w} 一起` : '自己一个人'}，看了 ${mins(x.s)}，${x.end ? '看完了' : `看到 ${x.p || 0}%，${x.out ? '自己决定不看了' : x.tk ? '还没看完，票还有效' : '没看完'}`}${x.c > 1 ? `（分 ${x.c} 次看）` : ''}`))); return box;
   }
@@ -1593,7 +1593,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261229.004500';
+  const PAGE_VER = '20261229.004757';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
