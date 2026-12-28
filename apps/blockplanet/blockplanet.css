@@ -454,3 +454,8 @@ body #cheer{border:4px solid var(--nail);box-shadow:inset 0 0 0 3px #8a6848;padd
 .ct-chip{position:absolute;left:11px;top:306px;z-index:2;display:flex;align-items:center;gap:8px;max-width:270px;padding:4px 10px 4px 4px;border:3px solid #17110c;background:rgba(24,18,13,.88);color:#fff;font:600 16px/1.25 "Avenir Next",system-ui,sans-serif;text-align:left;cursor:pointer}.ct-chip[hidden]{display:none}.ct-chip canvas{width:44px;height:40px;image-rendering:pixelated;flex:none}.ct-chip.hot{background:#9c3529}#game.clean .ct-chip,#game.riding .ct-chip{display:none}
 @media(max-width:860px){.ct-do{grid-template-columns:repeat(2,1fr)}.ct-bars{grid-template-columns:repeat(2,1fr)}#panel.ct .ct-top{grid-template-columns:96px minmax(0,1fr)}#panel.ct .ct-pic{width:96px;height:88px}.ct-chip{top:auto;bottom:150px;max-width:180px;font-size:14px}}
 #panel.dk .ct-bars{grid-template-columns:repeat(4,1fr)}#panel.dk .ct-pic{background:#24344f}@media(max-width:860px){#panel.dk .ct-bars{grid-template-columns:repeat(2,1fr)}}
+
+/* the skating team (swift.js) */
+#swhud{position:absolute;z-index:3;left:50%;top:64px;transform:translateX(-50%);padding:6px 14px;background:#0b7378;color:#fff;box-shadow:0 0 0 3px var(--nail);font-size:18px;white-space:nowrap;pointer-events:none}#swhud[hidden]{display:none}#swhud.go{background:#2f8a3c}#swhud.no{background:#b3322a}
+.swtab{line-height:0;margin:0 0 8px;border:3px solid var(--nail);overflow:hidden}.swtab canvas{display:block;width:100%;height:auto}
+@media(max-width:860px){#swhud{top:104px;font-size:15px;max-width:94vw;white-space:normal;text-align:center}.swtab canvas{width:auto;height:150px;max-width:none}.swtab{overflow-x:auto}}

@@ -62,7 +62,7 @@
     return [{ t: HI[k][(n - 1) % HI[k].length] }, { t: p.t, x: p.x }, { t: q[0], o: q[1], r: q[2], f: (i, m) => { if (q[3]) m.mood = q[3][i]; } }, { t: BYE[k][n % BYE[k].length] }];
   };
   /** Who comes along next on the road: the teachers and Steven take turns. */
-  U.road = () => { const s = st(), k = ['steven', 'mslilian', 'steven', 'mrcheah', 'steven', 'mssabrina'][s.n++ % 6]; keep(s); return k === 'steven' ? { who: k, topic: 'bike', steps: J.Steven.road() } : { who: k, topic: 'cheer', steps: U.steps(k) }; };
+  U.road = () => { const s = st(), k = ['steven', 'swift', 'mslilian', 'swift', 'steven', 'mrcheah', 'swift', 'steven', 'mssabrina', 'swift'][s.n++ % 10]; keep(s); if (k === 'swift') return J.Swift.road(); return k === 'steven' ? { who: k, topic: 'bike', steps: J.Steven.road() } : { who: k, topic: 'cheer', steps: U.steps(k) }; };
   const over = U.over = () => { A.hush(); A.resume(); };
   /** The same talk on a panel, when he stands in front of somebody. */
   U.panel = (who, topic, steps, then) => {

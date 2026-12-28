@@ -240,9 +240,14 @@
     const B = {};
     B.stadium = () => {
       // stadium, running track, and the promenade round it
-      oval(100, 42, 14, 36, false, (x, z, d) => { const gate = Math.abs(x - 100) < 4 && z > 42; if (d < 11) set(x, 0, z, K.grass); else if (d <= 18) set(x, 0, z, [12.7, 15.3].some(q => Math.abs(d - q) < .5) ? K.white_wall : K.track); else if (d < 20) set(x, 0, z, K.smooth_stone); else if (d <= 28) { if (gate) { fill(x, 0, z, x, 0, z, K.smooth_stone); } else { const h = Math.floor(d - 19); fill(x, 0, z, x, h - 1, z, K.stone_bricks); set(x, h, z, (Math.floor(d) % 3 ? K.red_wool : K.white_wall)); } } else if (d <= 29.4) { if (!gate) fill(x, 1, z, x, 12, z, (x + z) % 5 ? K.white_wall : K.glass); } else if (d >= 31) set(x, 0, z, d < 31.8 || d > 35.2 ? K.white_wall : K.promenade); else set(x, 0, z, K.smooth_stone); if (d > 23 && d <= 29.4) { const y = 13 + Math.round((29.4 - d) * .7); set(x, y, z, K.white_wall); } });
+      oval(100, 42, 14, 36, false, (x, z, d) => { const gate = Math.abs(x - 100) < 4 && z > 42; if (d < 11) set(x, 0, z, K.grass); else if (d <= 18) set(x, 0, z, [12.7, 15.3].some(q => Math.abs(d - q) < .5) ? K.white_wall : K.track); else if (d < 20) set(x, 0, z, K.smooth_stone); else if (d <= 28) { if (gate) { fill(x, 0, z, x, 0, z, K.smooth_stone); } else { const h = Math.floor(d - 19); fill(x, 0, z, x, h - 1, z, K.stone_bricks); set(x, h, z, (Math.floor(d) % 3 ? K.red_wool : K.white_wall)); } } else if (d <= 29.4) { if (!gate) fill(x, 1, z, x, 12, z, (x + z) % 5 ? K.white_wall : K.glass); } else set(x, 0, z, K.smooth_stone); if (d >= 29.4) { const hole = z === 72 && x >= 106 && x <= 112, post = d > 34.6 && d <= 35.4 && (x + z * 3) % 13 === 0; if (d > 35.8 && !gate && (x + z) % 9 === 0) set(x, 1, z, K.oak_leaves, 1); if (post && !gate) fill(x, 1, z, x, 7, z, K.white_wall); if (!hole) set(x, 8, z, d < 31.6 ? (x * 5 + z * 3) % 17 ? K.smooth_stone : K.glowstone : d < 32 ? K.white_wall : d < 33.2 ? K.track : d < 33.6 ? K.white_wall : d <= 35.2 ? K.promenade : K.white_wall); if (d > 35.2) set(x, 9, z, (x + z) % 11 ? K.white_wall : K.glowstone); } if (d > 23 && d <= 29.4) { const y = 13 + Math.round((29.4 - d) * .7); set(x, y, z, K.white_wall); } });
       for (let i = -2; i <= 2; i++) for (const [x, s] of [[82, 1], [118, -1]]) { set(x, 3, 42 + i, K.white_wall); if (Math.abs(i) === 2) fill(x, 1, 42 + i, x, 3, 42 + i, K.white_wall); void s; } text(100, 14, 72, 'STADIUM', K.red_wool, 1, K.white_wall); place('Stadium', 100, 58, 27, 1); lap('run', 'Stadium', 'run', 1, 100, 42, 14, 14, false, 1); folk('runcoach', 92, 62, 1);
-      text(140, 2, 76, '100PLUS', K.rink, 1, K.white_wall); place('100PLUS Promenade', 100, 75, 38, 1, Math.PI / 2); lap('prom', '100PLUS Promenade', 'any', 1, 100, 42, 14, 33, false, 1);
+      text(140, 2, 76, '100PLUS', K.rink, 1, K.white_wall);
+      // the 100PLUS track runs round the stadium on level 3: running lane inside, skating lanes outside; a staircase and a lift go up to it
+      for (let i = 0; i < 8; i++) { if (i) fill(113 - i, 1, 72, 113 - i, i, 72, K.stone_bricks); set(113 - i, i + 1, 72, K.oak_stairs, 3); } for (let x = 106; x <= 112; x++) set(x, 9, 73, K.oak_fence);
+      for (const y of [1, 9]) { fill(94, y, 72, 94, y + 2, 72, K.iron_block); for (const q of [0, 1]) act(94, y + q, 72, y > 1 ? 'Lift down' : 'Lift to the 100PLUS track', y > 1 ? 'swift:down' : 'swift:up'); }
+      place('100PLUS Track, level 3', 100, 75, 38, 9, Math.PI / 2); lap('prom', '100PLUS Track', 'any', 1, 100, 42, 14, 33, false, 9);
+      [['jill', 99, 73], ['qien', 97, 73], ['shafran', 92, 73], ['sahana', 90.4, 73], ['alaina', 88.8, 73], ['alethea', 87.2, 73], ['zhengyi', 101, 73], ['zhengqi', 102.4, 73], ['chloe', 103.8, 73], ['evelyn', 101.7, 72], ['julian', 103.1, 72], ['sophie', 104.5, 72]].forEach(([k, x, z]) => folk('sw_' + k, x, z, 9));
     };
     B.sports = () => {
       // sports school: hall, sprint track, pool
@@ -272,7 +277,7 @@
     };
     B.skateJ = () => {
       // speed skating
-      rink(110, 112); text(110, 3, 96, 'SWIFT', K.rink, -1, K.white_wall); place('Swift Skating', 110, 124, 26); lap('skate', 'Swift Skating', 'skates', 2, 110, 112, 12, 10, false); folk('skatecoach', 110, 112);
+      rink(110, 112); text(110, 3, 96, 'SWIFT', K.rink, -1, K.white_wall); place('Swift Skating Academy', 110, 124, 26); lap('skate', 'Swift Skating Academy', 'skates', 2, 110, 112, 12, 10, false); folk('sw_lucas', 108, 114); folk('sw_limin', 112, 114);
     };
     B.sentosa = () => {
       // Sentosa: beach, sea, island, cable car
@@ -296,7 +301,7 @@
     };
     B.skateK = () => {
       // speed skating
-      rink(150, 48); text(150, 3, 65, 'SWIFT', K.rink, 1, K.white_wall); text(150, 9, 65, 'SKATING', K.track, 1, K.white_wall); fill(136, 1, 65, 136, 8, 65, K.iron_block); fill(164, 1, 65, 164, 8, 65, K.iron_block); fill(148, 1, 65, 152, 4, 65, 0); place('Swift Skating', 150, 62, 26); lap('skate', 'Swift Skating', 'skates', 2, 150, 48, 12, 10, false); folk('skatecoach', 150, 48);
+      rink(150, 48); text(150, 3, 65, 'SWIFT', K.rink, 1, K.white_wall); text(150, 9, 65, 'SKATING', K.track, 1, K.white_wall); fill(136, 1, 65, 136, 8, 65, K.iron_block); fill(164, 1, 65, 164, 8, 65, K.iron_block); fill(148, 1, 65, 152, 4, 65, 0); place('Swift Skating Academy', 150, 62, 26); lap('skate', 'Swift Skating Academy', 'skates', 2, 150, 48, 12, 10, false); folk('sw_lucas', 148, 50); folk('sw_limin', 152, 50);
     };
     B.kindle = () => {
       // Kindle Mind on Thomson Road

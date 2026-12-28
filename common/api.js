@@ -1089,7 +1089,7 @@
       const s = KX.session(); if (!LIVE || !s || !s.token) return null;
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
       try {
-        const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/game-friend`, { method: 'POST', signal: ctl.signal,
+        const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/${input.banter ? 'team-banter' : 'game-friend'}`, { method: 'POST', signal: ctl.signal,
           headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify({ token: s.token, input }) });
         const j = await r.json(); return r.ok && j.ok ? j.result : null;
       } catch (e) { return null; } finally { clearTimeout(t); }
