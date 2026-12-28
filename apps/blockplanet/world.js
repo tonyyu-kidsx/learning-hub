@@ -77,7 +77,7 @@
       for (let i = 0; i < 256; i++) { const g = N[6].n2((X0 + (i & 15)) / 70, (Z0 + (i >> 4)) / 70) > .02; for (let y = 32; y < 100; y++) { const j = y << 8 | i; if (id[j] !== K.emberrock || id[j + 256]) continue; if (g) id[j] = K.ember_moss; const q = r(); if (q < (g ? .05 : .014)) id[j + 256] = K.ember_crystal; else if (g && q < .056) for (let n = 1 + (r() * 4 | 0), y1 = 1; y1 <= n && !id[j + y1 * 256]; y1++) id[j + y1 * 256] = K.glow_teal; } }
       for (let k = 0; k < 7; k++) { const x = 1 + r() * 14 | 0, z = 1 + r() * 14 | 0; for (let y = 104; y > 44; y--) if (!id[at(x, y, z)] && id[at(x, y + 1, z)] === K.emberrock) { for (let q = 0, a = x, b = y, e = z; q < 14; q++) { if (!id[at(a, b, e)]) id[at(a, b, e)] = K.glowstone; a = Math.max(0, Math.min(15, a + (r() * 3 | 0) - 1)); e = Math.max(0, Math.min(15, e + (r() * 3 | 0) - 1)); if (r() < .3 && b > y - 4) b--; } break; } }
       if (r() < .09) for (let y = 34; y < 90; y++) { const j = at(8, y, 8); if (id[j] || !OPAQ[id[j - 256]] || id[j + 512]) continue; for (let a = 5; a <= 11; a++) for (let b = 5; b <= 11; b++) { const e = a === 5 || a === 11 || b === 5 || b === 11; id[at(a, y - 1, b)] = K.ember_bricks; for (let q = 0; q < 4; q++) id[at(a, y + q, b)] = e && (q < 1 + r() * 3 | 0) && a !== 8 ? K.ember_bricks : 0; } id[j] = K.chest; id[at(6, y, 6)] = K.lantern; c.loot = [X0 + 8, y, Z0 + 8, r() * 1e9 | 0]; break; }
-      const me = c.me, e = W.edits.get(key(cx, cz)); if (e) for (const [j, v] of e) { id[j] = v & 255; me[j] = v >> 8; }
+      const me = c.me, e = W.edits.get(key(cx, cz)); if (e) for (const [j, v] of e) { const n = v & 255, ok = !n || BL[n]; id[j] = ok ? n : K.stone; me[j] = ok ? v >> 8 : 0; }   /* a block of a newer version shows as stone; the world keeps it */
       let t = CH - 1; while (t > ROOF && !id.subarray(t << 8, t + 1 << 8).some(q => q)) t--; c.top = t; c.tint.fill(120);
     }
     function gen(c) {
@@ -104,7 +104,7 @@
       // trees, also those of the chunks around whose leaves reach in here
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) for (const t of trees(cx + dx, cz + dz)) W.treeBlocks(t.kind, t.s, (ox, oy, oz, b, log) => { const x = dx * 16 + t.x + ox, z = dz * 16 + t.z + oz, y = t.y + oy; if (x < 0 || z < 0 || x > 15 || z > 15 || y >= CH) return; const j = at(x, y, z), o = id[j]; if (!o || BL[o].soft || log && BL[o].leaves) id[j] = b; if (log && oy === 0 && id[j - 256] === K.grass) id[j - 256] = K.dirt; });
       const ar = inTown(cx, cz); if (ar) { const q = ar; if (q.ground) q.paint(cx, cz, id, me, C); else for (let y = q.H - 9; y < CH; y++) id.fill(y > q.H ? 0 : y === q.H ? K.grass : y > q.H - 4 ? K.dirt : 1, y << 8, (y + 1) << 8); const m = q.map.get((cz - q.cz0) * 64 + cx - q.cx0); if (m) for (const [j, v] of m) { id[j] = v & 255; me[j] = v >> 8; } }
-      const e = W.edits.get(key(cx, cz)); if (e) for (const [j, v] of e) { id[j] = v & 255; me[j] = v >> 8; }
+      const e = W.edits.get(key(cx, cz)); if (e) for (const [j, v] of e) { const n = v & 255, ok = !n || BL[n]; id[j] = ok ? n : K.stone; me[j] = ok ? v >> 8 : 0; }   /* a block of a newer version shows as stone; the world keeps it */
       let t = CH - 1; while (t > 0) { let any = false; for (let i = t << 8, n = i + 256; i < n; i++) if (id[i]) { any = true; break; } if (any) break; t--; } c.top = t;
       for (let i = 0; i < 256; i++) { const t = C.t[i], w = C.w[i], a = sm(-.5, .5, t), b = sm(-.4, .5, w); c.tint[i * 3] = (.38 + a * .17 - b * .07) * 255; c.tint[i * 3 + 1] = (.64 + b * .05) * 255; c.tint[i * 3 + 2] = (.24 - a * .04 + b * .06) * 255; }
     }
@@ -168,12 +168,12 @@
         default: return b.shape === 'cross' ? u === K.grass || u === K.dirt || u === K.farmland || u === K.snowy_grass : true; }
     };
     W.nudge = function (x, y, z) {
-      const id = W.get(x, y, z); if (!id) return; const b = BL[id];
+      const id = W.get(x, y, z); if (!id || !BL[id]) return; const b = BL[id];
       if (b.liquid) later(x, y, z, id === K.water ? .25 : 1); else if (b.falls) later(x, y, z, .1); else if (!CUBE[id] && !W.standsOn(id, x, y, z, W.meta(x, y, z))) later(x, y, z, .02); else if (id === K.farmland && OPAQ[W.get(x, y + 1, z)]) W.set(x, y, z, K.dirt);
     };
     const flows = id => !id || BL[id].replace && !BL[id].liquid || BL[id].soft || id === K.wheat_crop;
     function run(x, y, z) {
-      const id = W.get(x, y, z), m = W.meta(x, y, z), b = BL[id]; if (!id) return;
+      const id = W.get(x, y, z), m = W.meta(x, y, z), b = BL[id]; if (!id || !b) return;
       if (b.falls) { const u = W.get(x, y - 1, z); if (y > 0 && (!u || BL[u].replace || BL[u].soft)) { W.set(x, y, z, 0); if (W.onFall) W.onFall(x, y, z, id); } return; }
       if (!b.liquid) { if (!W.standsOn(id, x, y, z, m) && W.onBreak) W.onBreak(x, y, z); return; }
       const w = id === K.water, step = w ? 1 : 2, other = w ? K.lava : K.water;
@@ -222,7 +222,7 @@
     for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const o = W.chunk(c.cx + dx, c.cz + dz); if (!o) return null; const x0 = dx < 0 ? 15 : 0, x1 = dx > 0 ? 0 : 15, z0 = dz < 0 ? 15 : 0, z1 = dz > 0 ? 0 : 15; for (let y = 0; y <= Math.min(CH - 1, T + 1); y++) for (let z = z0; z <= z1; z++) { const s = y << 8 | z << 4, d = (y + 1) * PY + (z + dz * 16 + 1) * PZ + dx * 16 + 1; if (dx) { pid[d + x0] = o.id[s | x0]; pli[d + x0] = o.li[s | x0]; } else { pid.set(o.id.subarray(s, s + 16), d); pli.set(o.li.subarray(s, s + 16), d); } } }
     pid.fill(K.bedrock, 0, PY); solid.n = clear.n = 0; let ymin = CH;
     for (let y = 0; y <= T; y++) for (let z = 0; z < 16; z++) for (let x = 0; x < 16; x++) {
-      const p = (y + 1) * PY + (z + 1) * PZ + x + 1, id = pid[p]; if (!id) continue; if (solid.n > MAXQ * 4 - 200 || clear.n > MAXQ * 4 - 200) break; const b = BL[id], m = c.me[y << 8 | z << 4 | x], ti = (z << 4 | x) * 3, tr = c.tint[ti], tg = c.tint[ti + 1], tb = c.tint[ti + 2], n0 = solid.n + clear.n;
+      const p = (y + 1) * PY + (z + 1) * PZ + x + 1, id = pid[p]; if (!id || !BL[id]) continue; if (solid.n > MAXQ * 4 - 200 || clear.n > MAXQ * 4 - 200) break; const b = BL[id], m = c.me[y << 8 | z << 4 | x], ti = (z << 4 | x) * 3, tr = c.tint[ti], tg = c.tint[ti + 1], tb = c.tint[ti + 2], n0 = solid.n + clear.n;
       if (CUBE[id]) {
         const B = b.clear ? clear : solid;
         for (let f = 0; f < 6; f++) {
@@ -241,7 +241,7 @@
         const planes = b.shape === 'crop' ? [[.25, 0, .25, 1], [.75, 0, .75, 1], [0, .25, 1, .25], [0, .75, 1, .75]] : [[.12, .12, .88, .88], [.12, .88, .88, .12]], dy = b.shape === 'crop' ? -1 / 16 : 0;
         for (const [xa, za, xb, zb] of planes) for (const back of [0, 1]) for (const [cu, cv] of CO) { const t = back ? 1 - cu : cu; vert(solid, Math.max(0, x + (t ? xb : xa) + jx) * 256, Math.max(0, y + cv + dy) * 256, Math.max(0, z + (t ? zb : za) + jz) * 256, lay, cu * 16, (1 - cv) * 16, s, l, R, G, Bb, cv && b.shape !== 'crop' && b.key !== 'cactus' ? 2 : 4); }
       } else {
-        const gate = id === K.portal, near = b.shape === 'fence' ? (dx, dz) => { const q = pid[p + dx * PX + dz * PZ]; return q === id || OPAQ[q]; } : b.shape === 'wire' ? (dx, dz) => { const a = p + dx * PX + dz * PZ, q = pid[a]; return q === id || q === K.tnt || q === K.oak_door || q === K.lamp || q === K.lamp_on || BL[q].shape === 'plate' || BL[q].shape === 'switch' || pid[a - PY] === id && !OPAQ[q] || pid[a + PY] === id; } : null, own = pli[p];
+        const gate = id === K.portal, near = b.shape === 'fence' ? (dx, dz) => { const q = pid[p + dx * PX + dz * PZ]; return q === id || OPAQ[q]; } : b.shape === 'wire' ? (dx, dz) => { const a = p + dx * PX + dz * PZ, q = pid[a]; return q === id || q === K.tnt || q === K.oak_door || q === K.lamp || q === K.lamp_on || (BL[q] || 0).shape === 'plate' || (BL[q] || 0).shape === 'switch' || pid[a - PY] === id && !OPAQ[q] || pid[a + PY] === id; } : null, own = pli[p];
         for (const q of J.boxes(id, m, near)) for (let f = 0; f < 6; f++) {
           const o = FO[f], U = FU[f], V = FV[f], ax = f >> 1, edge = f & 1 ? q[ax] === 0 : q[ax + 3] === 16, nb = pid[p + FNo[f]]; if (edge && OPAQ[nb] || gate && nb === id) continue; const o2 = pli[p + FNo[f]]; let s = own >> 4, l = own & 15; if (!OPAQ[nb]) { s = Math.max(s, o2 >> 4); l = Math.max(l, o2 & 15); } if (b.op === 15 || b.shape === 'stairs' || b.shape === 'slab') { const u = pli[p + PY]; s = Math.max(s, (u >> 4)); l = Math.max(l, u & 15); }
           const w = (b.light ? 1 : SH[f]) * 255, lay = J.texOf(id, m, f), P = [];

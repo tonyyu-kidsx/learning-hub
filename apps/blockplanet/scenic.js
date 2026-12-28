@@ -38,13 +38,15 @@
     [...Object.entries(PAIR).map(([k, n]) => [k, free ? `With ${n}` : `With ${n} ${$$(TWO)}`]), ['', free ? 'Just me' : `Just me ${$$(ONE)}`]].forEach(([k, t]) => { const b = mk('button', k === mate ? 'on' : '', t); b.onclick = () => { mate = k; J.snd.play('click', .5); [...W.children].forEach(x => x.classList.toggle('on', x === b)); foot(); }; W.append(b); });
     function foot() {
       p.querySelector('.who').textContent = `You have ${$$(C.wallet())}`; const no = price() - C.wallet(); say.textContent = free ? 'Back over the sea to Mount Faber. This ride is part of the ticket you bought.' : `${back ? 'Back over the sea to Mount Faber: ships, dolphins, the sunset and fireworks.' : TELL[kind]} ${TWO === 5 ? mate ? `Two tickets are ${$$(TWO)}.` : `One ticket is ${$$(ONE)}, two tickets are ${$$(TWO)}.` : mate ? `Two together: $2 each, ${$$(TWO)}.` : `One ticket is ${$$(ONE)}. Two together are only $2 each.`}`; acts.textContent = '';
-      but(acts, no > 0 ? `You need ${$$(no)} more` : free ? 'Ride back' : `Pay ${$$(price())} and ${kind === 'show' ? 'sit down' : 'ride'}`, 'b gold', () => buy(kind, mate, back)); but(acts, 'Back to the city', 'b home', over);
+      but(acts, no > 0 ? `You need ${$$(no)} more` : free ? 'Ride back' : `Buy the ticket${mate ? 's' : ''}: ${$$(price())}`, 'b gold', () => buy(kind, mate, back)); but(acts, 'Back to the city', 'b home', over);
     } foot();
   };
   const wish = (kind, mate) => ({ k: 'ride', at: kind, what: `${mate ? 'two' : 'a'} ${WHAT[kind]} ticket${mate ? 's' : ''}`, price: mate ? two(kind) : ONE, who: mate || undefined });
-  function buy(kind, mate, back) {
+  V.start = (kind, mate, back, cost, used) => { if (!on) ride(kind, mate, back, cost, used); };
+  function buy(kind, mate, back, now) {
     if (on) return; const C = J.Cash, free = back && st().back > 0, cost = free ? 0 : mate ? two(kind) : ONE; if (C.wallet() < cost) { C.want(wish(kind, mate)); return C.short(mate || (JAC ? 'chloe' : 'natalie'), cost); }
-    ride(kind, mate, back, cost, () => { if (cost) C.add(mate ? 'treat' : 'spend', cost, `${WHAT[kind][0].toUpperCase() + WHAT[kind].slice(1)} ticket${mate ? 's' : ''}`, mate ? PAIR[mate] : ''); if (cost) C.rideDone(kind); if (kind === 'cable') keep({ back: back ? 0 : 1 }); J.snd.play('make', .8); });
+    const pay = () => { if (cost) C.add(mate ? 'treat' : 'spend', cost, `${WHAT[kind][0].toUpperCase() + WHAT[kind].slice(1)} ticket${mate ? 's' : ''}`, mate ? PAIR[mate] : ''); if (cost) C.rideDone(kind); if (kind === 'cable') keep({ back: back ? 0 : 1 }); J.snd.play('make', .8); };
+    if (now || !J.Desk.sold({ k: kind, who: mate, back: !!back, cost, name: NAME[kind] })) return ride(kind, mate, back, cost, pay); pay();
   }
   /* ---------- the ride ---------- */
   function ride(kind, mate, back, cost, paid) {
@@ -65,7 +67,7 @@
   /** After the ride: at Sentosa (or back at Mount Faber), the photo, and what the friend says. */
   function after(kind, mate, back, photo, got = 0) {
     const C = J.Cash, q = kind === 'cable' && stop9(back ? 'cable' : 'isle'); if (q) { J.fun.go(q); if (mate) C.bring(mate); }
-    const isle = kind === 'cable' && !back, t = mate ? THX[mate][kind] : isle ? 'Welcome to Sentosa! The beach is right in front of you.' : kind === 'boat' ? 'What a ride, captain!' : kind === 'show' ? 'What a show!' : 'What a view!', L = isle ? [['Go to the beach', 'gold', over], ['Ride back now', '', () => buy('cable', mate, true)]] : [['Back to the city', 'gold', () => { over(); if (mate) C.goodbye(mate); }], [kind === 'show' ? 'See it again' : 'Ride again', '', () => V.open(kind, mate)]];
+    const isle = kind === 'cable' && !back, t = mate ? THX[mate][kind] : isle ? 'Welcome to Sentosa! The beach is right in front of you.' : kind === 'boat' ? 'What a ride, captain!' : kind === 'show' ? 'What a show!' : 'What a view!', L = isle ? [['Go to the beach', 'gold', over], ['Ride back now', '', () => buy('cable', mate, true, true)]] : [['Back to the city', 'gold', () => { over(); if (mate) C.goodbye(mate); }], [kind === 'show' ? 'See it again' : 'Ride again', '', () => V.open(kind, mate)]];
     const p = A.panel('<h2></h2><div class="uphoto"></div><p class="say"></p><p class="tell"></p>', L, over); p.classList.add('wide', 'cash', 'cine'); p.querySelector('h2').textContent = isle ? 'You are in Sentosa' : NAME[kind]; const f = p.querySelector('.uphoto'); if (photo) { const i = new Image(); i.src = photo; i.alt = 'Your photo from the ride'; f.append(i, mk('span', '', NAME[kind])); } else f.remove(); p.querySelector('.say').textContent = t; p.querySelector('.tell').textContent = isle ? 'Your ticket also takes you back: go to the cable station on the island when you like.' : `${kind === 'boat' ? `You caught ${got} of 25 gold stars. ` : ''}You have ${$$(C.wallet())}.`; if (mate) talk(t, mate);
   }
   /* the other parts of the game ask J.Park whether a ride is going on */
