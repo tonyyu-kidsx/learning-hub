@@ -11,6 +11,8 @@
   T.on = a => { A = a; }; T.data = () => D;
   const add = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; dirty = true; };
   T.n = k => { add(D.n, k); if (k === 'put' || k === 'dig') built = Date.now(); };
+  /** He is in the middle of building or digging: nobody talks to him until he pauses. */
+  T.calm = () => Date.now() - built < 12000;
   /** Somebody called him; whether he came shows in the talks. */
   T.call = who => add(D.call, who);
   /** A little learning on the way (bits.js): t = its title, ok 1 / 0, nothing = he only saw it. */

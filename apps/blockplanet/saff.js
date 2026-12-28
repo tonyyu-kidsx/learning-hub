@@ -41,7 +41,7 @@
   Z.tick = (G, dt) => {
     if (!asked) fetchDay(); if (!ready) return false; hud(G); const e = ent(G); if (st.day === today() && (st.done || st.rest)) { if (e) e.gone = true; return false; }
     if (!Z.active()) { if (e) e.gone = true; const m = clock(); if (J.Hang.away() || J.Hang.busy() || J.Road.on() || G.age < (J.Hang.met('saff') ? 240 : 900) || A.left() < 480 || m < 420 || m > 1280 || G.ride || G.train || G.foe || G.toy || G.sky || G.lap || J.Cards.on() || J.Mates.riding()) return false; st = { day: today(), step: 0, sec: 0 }; save(); bring(G); gap = 2; return true; }
-    if (!e) { if (!G.train && !G.sky && !G.foe) bring(G); return true; } e.follow = true; gap -= dt; if (gap > 0 || G.bag || G.train || G.foe || J.Cards.on()) return true;
+    if (!e) { if (!G.train && !G.sky && !G.foe) bring(G); return true; } e.follow = true; gap -= dt; if (gap > 0 || J.Trail.calm() || G.bag || G.train || G.foe || J.Cards.on()) return true;
     if (st.step === 8) { if ((st.sec || 0) >= MIN) { Z.meet(); return true; } const t = WALK[nth++ % WALK.length]; J.Mates.bubble('saff', t, 6); if (A.read()) say(t); gap = 70; return true; }
     if (called >= 3) { Z.rest(); return false; } const t = called ? pick(WAIT) : LINE[st.step] ? LINE[st.step]() : WAIT[0]; J.Mates.bubble('saff', t, 14, () => Z.meet()); if (A.read()) say(t); called++; gap = 40 + 50 * called; return true;
   };

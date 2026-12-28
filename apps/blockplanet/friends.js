@@ -57,7 +57,7 @@
   /** Now and then somebody sends a word: the first after four minutes, later about every nine; at most three a day, fewer when he does not answer. */
   F.tick = (G, dt) => {
     wait -= dt; if (wait > 0) return; const s = st(); if (s.called >= 3 || s.deaf >= 3) { wait = 600; return; }
-    if (G.state !== 'play' || G.bag || G.foe || G.train || G.lap || G.toy || G.view || J.Pal.open || J.Cards.on() || J.Saff.active() || J.Mates.riding() || J.Lab.busy() || J.Road.on() || J.Hang.busy() || J.Bits.busy()) { wait = 8; return; }
+    if (G.state !== 'play' || G.bag || G.foe || G.train || G.lap || G.toy || G.view || J.Pal.open || J.Cards.on() || J.Saff.active() || J.Mates.riding() || J.Lab.busy() || J.Road.on() || J.Hang.busy() || J.Bits.busy() || J.Trail.calm()) { wait = 8; return; } if (J.Hang.tired && J.Hang.tired()) { wait = 300; return; }
     const [k, t] = F.next(), x = SAY[k][t][0]; s.called++; s.deaf++; s.last[k + t] = Date.now(); keep(s); wait = 540; J.Mates.bubble(k, x, 20, () => F.talk(k, t), true); if (A.read()) A.say(x, k);
   };
 })(window.JM);

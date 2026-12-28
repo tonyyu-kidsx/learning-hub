@@ -121,7 +121,7 @@ The box is too heavy. I cannot lift it by ...|myself|himself|itself|I goes with 
     Q.key = c => { if (!cur || el.hidden) return false; if (c === 'Enter' && !cur.open) { open(); return true; } if (cur.open && cur.ok === undefined && /^Digit[123]$/.test(c)) { answer(+c[5] - 1); return true; } return false; };
     Q.tick = (G, dt) => {
       if (cur) { left -= dt; el.hidden = !!G.bag; if (left <= 0) Q.off(); return; } wait -= dt; const p = G.p, go = !!G.sky || Math.hypot(p.vx, p.vz) > 1.2 && !p.fly; if (go) mv += dt; const way = mv > 60, mate = G.sky && G.sky.who;
-      if (wait > 0 || n < 14 && !way || !(free(G) || mate && G.state === 'play' && !G.bag && !G.foe && J.Road.idle()) || G.train || p.wet || p.hp < 8 || A.left() < 60) return; if (G.sky && (G.sky.land || J.Adv.busy() || J.Vault.near(G))) return; const build = n >= 14 && !G.sky && !G.ride; if (st().n >= MAX) { wait = 1200; return; }
+      if (wait > 0 || J.Trail.calm() || n < 14 && !way || !(free(G) || mate && G.state === 'play' && !G.bag && !G.foe && J.Road.idle()) || G.train || p.wet || p.hp < 8 || A.left() < 60) return; if (G.sky && (G.sky.land || J.Adv.busy() || J.Vault.near(G))) return; const build = n >= 14 && !G.sky && !G.ride; if (st().n >= MAX) { wait = 1200; return; }
       /* new notes fit the block in his hand; the others come from his own set */ const near = !build ? [] : OWN.filter((r, i) => NOTE[i].on.some(o => o === last[0][0] || last.some(([, k]) => k.includes(o)))); n = 0; mv = 0; wait = GAP; show(J.Learn.next(near.length ? near : OWN), build ? 'build' : G.sky ? 'sky' : 'way');
     };
     return;

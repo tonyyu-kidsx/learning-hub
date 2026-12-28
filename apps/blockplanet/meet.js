@@ -55,7 +55,7 @@
   }
   async function answer(t) {
     const my = m, last = ++m.a >= (m.lim || 2); m.c.push(t.slice(0, 60)); const s = st(); s.deaf = 0; keep(s); el.replaceChildren(mk('b', '', NAME[m.who]), mk('p', '', '…')); m.t = 24; m.busy = true;
-    const r = await KX.gameFriend({ who: m.who, talk: m.talk.slice(-8), reply: t, n: m.a, last, topic: m.topic, heart: true, world: { doing: m.ai ? `a light, fun chat about ${m.ai}: be playful, no deep feelings` : '', place: m.fly ? 'flying side by side high above the city, each with a small propeller on the head' : m.bike ? 'riding bikes side by side on the road' : 'walking side by side' } }, { timeout: 12000 }); if (m !== my || !m.busy) return; m.busy = false;
+    const r = await KX.gameFriend({ who: m.who, talk: m.talk.slice(-8), reply: t, n: m.a, last, topic: m.topic, heart: true, light: !!m.ai, world: { doing: m.ai ? `a light chat about ${m.ai}` : '', know: J.Hang && J.Hang.know ? J.Hang.know().slice(0, 300) : '', place: m.fly ? 'flying side by side high above the city, each with a small propeller on the head' : m.bike ? 'riding bikes side by side on the road' : 'walking side by side' } }, { timeout: 12000 }); if (m !== my || !m.busy) return; m.busy = false;
     m.talk.push({ who: 'jacob', text: t }); if (r) { if (r.mood) m.mood = r.mood; if (r.gist) m.gist = String(r.gist).slice(0, 90); if (r.care) m.care = 1; } const o = r || { say: WARM[m.who][Math.min(1, m.a - 1)], end: true }; m.talk.push({ who: m.who, text: o.say });
     if (!o.end && !last && (o.chips || []).length) return words(o.say, o.chips.slice(0, 3), answer); words(o.say, [], null, Math.max(5, o.say.length / 14)); m.then = m.fly ? null : m.care ? () => end({}) : m.guide ? run : invite;   // after something heavy she does not change the subject
   }
@@ -78,7 +78,7 @@
     if (m && m.fly) return aloft(G, dt); const p = G.p, v = Math.hypot(p.vx, p.vz);
     if (!m) {
       if (p.ground && !p.fly && (wheels(G) ? v > 3 : v > 1.2)) gone += dt; wait -= dt; if (wait > 0 || gone < 45) return; const s = st(); if (s.n >= MAX || s.deaf >= 2) { wait = 1200; return; }
-      if (v < 1 || !p.ground || p.wet || p.fly || p.hp < 8 || G.bag || G.foe || G.train || G.lap || G.spin || G.toy || G.sky || G.fish || G.dig || G.view === 2 || J.Pal.open || J.Cards.on() || J.Mates.riding() || J.Saff.active() || J.Lab.busy() || J.Bits.busy() || G.W.get(F(p.x), F(p.y) + 3, F(p.z)) || A.left() < 150) { wait = 4; return; } return begin(G);
+      if (v < 1 || !p.ground || p.wet || p.fly || p.hp < 8 || G.bag || G.foe || G.train || G.lap || G.spin || G.toy || G.sky || G.fish || G.dig || G.view === 2 || J.Pal.open || J.Cards.on() || J.Mates.riding() || J.Saff.active() || J.Lab.busy() || J.Bits.busy() || J.Trail.calm() || G.W.get(F(p.x), F(p.y) + 3, F(p.z)) || A.left() < 150) { wait = 4; return; } return begin(G);
     }
     if (G.train || p.wet || p.fly && !m.guide || p.hp <= 0 || G.sky || G.foe) return end({ skip: m.a ? undefined : 1 });
     m.s += dt; m.age += dt; m.bike = wheels(G); place(G, 1 - Math.exp(-dt * 4)); let q = p.yaw - m.yaw; q = Math.atan2(Math.sin(q), Math.cos(q)); if (v < .5) { q = Math.atan2(m.x - p.x, m.z - p.z) - m.yaw; q = Math.atan2(Math.sin(q), Math.cos(q)); } m.yaw += q * Math.min(1, dt * 6); m.turn += v * dt; if (G.bag) return; m.t -= dt; if (m.t > 0) return;
