@@ -1,6 +1,6 @@
 'use strict';
-/* Mummy Videocall/Chat — the chat part (used on the app's Chat tab and inside a video call).
- *  • Threads: each child ↔ Mummy (private), and the group (雅格, 孔明, Mummy). The database decides who may read what.
+/* Family Videocall/Chat — the chat part (used on the app's Chat tab and inside a video call).
+ *  • Threads: each child ↔ Mummy (private), each child ↔ Daddy (private), and the group (雅格, 孔明, Mummy, Daddy). Mummy and Daddy have no chat of their own. The database decides who may read what.
  *  • Text, voice messages, pictures, files and drawings. Pictures and files are in private storage (function "chat").
  *  • Everybody can recall their own messages; Mummy can also delete the children's messages (gone for everyone).
  *  • Mummy's side is in Chinese, the children's side in English. common/nav.js pulls the news and shows the notifications.
@@ -123,7 +123,7 @@
     const th = t => T[t] = T[t] || { msgs: [], out: [], rev: undefined, more: false, read: 0, draft: '' };
     const nodes = new Map();
     const say = t => { msg.textContent = t || ''; };
-    const title = t => t.thread === 'group' ? L('Group', '群聊') : ZH ? t.name : t.pal ? t.en : 'Mummy';
+    const title = t => t.thread === 'group' ? L('Group', '群聊') : ZH ? t.name : t.pal || t.thread.startsWith('dad:') ? t.en : 'Mummy';
 
     /* ---------- threads ---------- */
     function paintTabs() {
@@ -192,7 +192,7 @@
       const f = mk('div', 'ft');
       if (m.state === 'sending') f.appendChild(mk('span', '', L('Sending…', '发送中…')));
       else if (m.state === 'failed') f.append(tbtn(L('Not sent — try again', '没发出去，重试'), 'bad', () => push(m)), tbtn(L('Discard', '不发了'), '', () => { const d = th(m.thread); d.out = d.out.filter(x => x !== m); paint(); }));
-      else { f.appendChild(mk('span', '', sg(m.at, { hour: '2-digit', minute: '2-digit' }))); const rd = mine && receipt(m); if (rd) f.appendChild(rd); if (mine) f.appendChild(tbtn(L('Recall', '撤回'), '', () => recall(m))); else if (ZH) f.appendChild(tbtn('删除', '', () => recall(m))); }
+      else { f.appendChild(mk('span', '', sg(m.at, { hour: '2-digit', minute: '2-digit' }))); const rd = mine && receipt(m); if (rd) f.appendChild(rd); if (mine) f.appendChild(tbtn(L('Recall', '撤回'), '', () => recall(m))); else if (ZH && !KX.isDad()) f.appendChild(tbtn('删除', '', () => recall(m))); }
       r.appendChild(f); return r;
     }
     async function recall(m) {

@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261228.233623';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261228.234258';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -552,14 +552,14 @@ window.KXOne = (() => {
     } catch (e) { /* no sound */ }
   }
   function showRing(m, me) {
-    const zh = me.host;
+    const zh = KX.isHost();
     const who = zh ? (m.fromName || '孩子') : m.fromHost ? 'Mummy' : (m.fromEn || 'Your friend');
-    const title = zh ? `${who}正在打视频电话给你` : `${who} is calling you`;
+    const title = zh ? `${who}正在打${m.voice ? '' : '视频'}电话给你` : `${who} is calling you`;
     const joinUrl = ROOT + 'apps/vcall/index.html?join=' + encodeURIComponent(m.id);
     ringCur = { id: m.id, last: Date.now(), who, zh };
     const o = mk('div', 'kxring'); o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-label', title);
     const box = mk('div', 'box');
-    box.append(mk('div', 'ic', '📞'), mk('div', 't', title), mk('div', 's', zh ? '视频通话' : 'Video call'));
+    box.append(mk('div', 'ic', '📞'), mk('div', 't', title), mk('div', 's', m.voice ? (zh ? '语音通话' : 'Voice call') : zh ? '视频通话' : 'Video call'));
     const row = mk('div', 'row');
     const no = mk('button', 'no', zh ? '拒绝' : 'Decline'); no.type = 'button';
     const yes = mk('button', 'yes', zh ? '接听' : 'Answer'); yes.type = 'button';
@@ -588,7 +588,7 @@ window.KXOne = (() => {
     if (missed) {
       const t = c.zh ? `未接来电:${c.who}` : `Missed call from ${c.who}`;
       toast('📞 ' + t, 8000);
-      natNotify({ action: 'notify', id: 'missed-' + c.id, title: '📞 ' + t, body: c.zh ? '可以打开“妈妈视频通话/聊天”回拨' : 'Open Videocall/Chat to call back' });
+      natNotify({ action: 'notify', id: 'missed-' + c.id, title: '📞 ' + t, body: c.zh ? '可以打开“家庭视频通话/聊天”回拨' : 'Open Videocall/Chat to call back' });
     }
   }
 

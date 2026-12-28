@@ -582,8 +582,8 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const b = mk('button', 'tile'); b.type = 'button';
       b.style.setProperty('--g', L.g); b.style.setProperty('--s', L.s); b.style.setProperty('--c', L.c);
       const zhHost = KX.isHost() && a.id === 'vcall';   // Mummy's side is in Chinese
-      b.append(mk('span', 'e', a.emoji), mk('span', 'n', zhHost ? '妈妈视频通话/聊天' : a.name), mk('span', 'en', zhHost ? '视频 · 聊天 · 共享屏幕 · 画笔' : a.en),
-        mk('span', 'd', zhHost ? '和雅格、孔明视频通话，或者发信息' : a.desc), mk('span', 'go-pill', KX.EN ? (a.soon ? 'Coming soon 🔒' : 'Start ▶') : a.soon ? '即将开放 🔒' : '开始 ▶'));
+      b.append(mk('span', 'e', a.emoji), mk('span', 'n', zhHost ? '家庭视频通话/聊天' : a.name), mk('span', 'en', zhHost ? (KX.isDad() ? '语音通话 · 单独聊天 · 家庭群' : '视频 · 聊天 · 共享屏幕 · 画笔') : a.en),
+        mk('span', 'd', zhHost ? (KX.isDad() ? '和雅格、孔明语音通话，或者发信息' : '和雅格、孔明视频通话，或者发信息') : a.desc), mk('span', 'go-pill', KX.EN ? (a.soon ? 'Coming soon 🔒' : 'Start ▶') : a.soon ? '即将开放 🔒' : '开始 ▶'));
       if (perApp && perApp[a.id]) b.appendChild(mk('span', 'pts', `${KX.EN ? 'Today' : '今天'} ⭐ ${perApp[a.id]}`));
       const rk = riskText(a.id, (perApp && perApp[a.id]) || 0); if (rk) b.appendChild(mk('span', 'risk', rk));
       b.dataset.app = a.id; if (a.soon) { b.disabled = true; b.classList.add('soon'); b.setAttribute('aria-label', `${a.name} — coming soon`); } else b.onclick = () => { location.href = a.path; };
@@ -599,21 +599,21 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     try {
       if (!KX.session() || !(KX.session().kid.apps || []).includes('vcall')) return;
       const r = await KX.vcallList(); if (!r) return;
-      const host = r.host, inv = (r.invites || []).filter(v => v.status !== 'expired').sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+      const host = r.host || r.dad, inv = (r.invites || []).filter(v => v.status !== 'expired').sort((a, b) => a.starts_at.localeCompare(b.starts_at));
       vcNext = inv[0] || null;
       const miss = KX.missedNew(r.missed);
       document.querySelectorAll('[data-app="vcall"]').forEach(b => {
         b.querySelectorAll('.vnote:not(.vchat)').forEach(x => x.remove());
         if (miss.length) { const m0 = miss[0], nm = host ? m0.name : m0.host ? 'Mummy' : m0.en; b.appendChild(mk('span', 'vnote live', host ? `📞 ${miss.length} 个未接来电 · ${nm}` : `📞 ${miss.length > 1 ? miss.length + ' missed calls · last from ' : 'Missed call from '}${nm}`)); }
         const n = mk('span', 'vnote' + (vcNext && vcNext.status === 'open' ? ' live' : ''));
-        n.textContent = host ? (vcNext ? (vcNext.status === 'open' ? `🔴 可以进入 — ${vcNext.title}` : `📅 下次预约:${sgt(vcNext.starts_at)}(新加坡时间)`) : '没有预约 — 点这里直接呼叫或预约')
-          : vcNext ? (vcNext.status === 'open' ? `🔴 Open now — ${vcNext.title} · tap to join` : `📅 Next: ${sgt(vcNext.starts_at)} (SGT)`) : KX.palOnly() ? `📞 Tap to call ${KX.palOnly()}` : '📞 Tap to call Mummy · no call planned';
+        n.textContent = host ? (vcNext ? (vcNext.status === 'open' ? `🔴 可以进入 — ${vcNext.title}` : `📅 下次预约:${sgt(vcNext.starts_at)}(新加坡时间)`) : r.dad ? '点这里打给雅格或孔明' : '没有预约 — 点这里直接呼叫或预约')
+          : vcNext ? (vcNext.status === 'open' ? `🔴 Open now — ${vcNext.title} · tap to join` : `📅 Next: ${sgt(vcNext.starts_at)} (SGT)`) : KX.palOnly() ? `📞 Tap to call ${KX.palOnly()}` : '📞 Tap to call Mummy or Daddy · no call planned';
         b.appendChild(n);
         if (!host) b.appendChild(mk('span', 'vnote ok', '✓ No points · never a deduction'));
       });
     } catch (e) { /* offline */ }
   }
-  /** Unread chat messages on the Mummy Videocall/Chat card. */
+  /** Unread chat messages on the Family Videocall/Chat card. */
   let chatN = 0;
   function paintChat() { document.querySelectorAll('[data-app="vcall"]').forEach(b => { b.querySelectorAll('.vchat').forEach(x => x.remove()); if (chatN) b.appendChild(mk('span', 'vnote live vchat', KX.isHost() ? `💬 ${chatN} 条新信息` : `💬 ${chatN} new message${chatN === 1 ? '' : 's'}`)); }); }
   addEventListener('kx:chat', e => { chatN = e.detail.threads.reduce((t, x) => t + x.unread, 0); paintChat(); });
@@ -627,7 +627,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const k = s.kid;
       const h = new Date().getHours();
       $('#hello').textContent = `${KX.EN ? (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', ' : (h < 12 ? '早上好' : h < 18 ? '下午好' : '晚上好') + ','}${(!KX.EN && k.chinese_name) || k.display_name}!`;
-      $('#helloSub').textContent = k.username === 'daddy' ? '可以和雅格、孔明一起打斗地主，也可以听故事。看成绩请打开家长页。' : KX.isHost() ? '可以和雅格、孔明视频通话，也可以发信息。' : `Hi ${k.display_name.split(' ')[0]}! ${KX.EN ? 'Which one do you want to do first?' : '今天想先练哪个?'}`;
+      $('#helloSub').textContent = k.username === 'daddy' ? '可以和雅格、孔明语音通话、发信息，也可以一起打斗地主。看成绩请打开家长页。' : KX.isHost() ? '可以和雅格、孔明视频通话，也可以发信息。' : `Hi ${k.display_name.split(' ')[0]}! ${KX.EN ? 'Which one do you want to do first?' : '今天想先练哪个?'}`;
       const cached = KX.cachedStatus();
       if (cached && cached.apps) { const per0 = {}; cached.apps.forEach(a => { per0[a.app] = a.points; }); renderApps(k, per0); } else renderApps(k);
       if (isTrainer(k)) renderTrainer(k, cached);

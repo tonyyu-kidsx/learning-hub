@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261228.233623",
-    "released": "2026-12-28T23:36:23+08:00",
-    "notes": "Dad can log in with the parent account; parent page: writing and journal analysis; voice journals are written down on the child's own Mac"
+    "version": "20261228.234258",
+    "released": "2026-12-28T23:42:58+08:00",
+    "notes": "Family Videocall/Chat: voice calls and chat with Daddy, Daddy in the family group"
   }
 }

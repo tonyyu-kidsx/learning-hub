@@ -60,8 +60,8 @@
       desc: 'Learn about our world, lesson by lesson · listen, read, then 8 quiz questions', color: '#0b7a75', only: ['joshuagao', 'clarisse', 'april'] },
     { id: 'kmexam', name: '孔明 Exam Papers', en: 'P3 Maths · P3 Science · P2–P3 English · 高级华文', emoji: '📝', path: 'apps/kmexam/index.html',
       desc: 'Practice papers, all multiple choice · score 92% to master a paper', color: '#2f5fb3', only: ['joshuagao'] },
-    { id: 'vcall', name: 'Mummy Videocall/Chat', en: 'Video call · chat · share screen · draw', emoji: '📞', path: 'apps/vcall/index.html',
-      desc: 'Call Mummy, or chat with Mummy and the group: text, voice, pictures, files, drawings · no points, never a deduction', color: '#e4572e', only: ['joshuagao', 'jacobgao', 'esther', 'april', 'natalie'],
+    { id: 'vcall', name: 'Family Videocall/Chat', en: 'Calls · chat · share screen · draw', emoji: '📞', path: 'apps/vcall/index.html',
+      desc: 'Video call Mummy, voice call Daddy, chat with each of them or the whole family · no points, never a deduction', color: '#e4572e', only: ['joshuagao', 'jacobgao', 'esther', 'daddy', 'april', 'natalie'],
       names: { april: 'Videocall/Chat with Joshua', natalie: 'Videocall/Chat with Joshua' }, descs: { april: 'Call Joshua, or chat with Joshua: text, voice, photos, round videos, files, drawings · no points, never a deduction', natalie: 'Call Joshua, or chat with Joshua: text, voice, photos, round videos, files, drawings · no points, never a deduction' } },
     { id: 'mathmine', name: 'Speed Math Mine', en: '+ − × ÷ · beat the clock', emoji: '⛏️', path: 'apps/mathmine/index.html',
       desc: '4 tunnels + Match-Up a day: answer fast, dig to Diamond · 3 points each', color: '#6b4a2b', only: ['joshuagao', 'clarisse'] },
@@ -133,7 +133,7 @@
       '🎯 Daily Focus Training: every module is worth double, 20 points a day at most. Points come with a finished quiz: 10 after Module 3, 16 after Module 4, 20 after Module 5. A wrong question is explained and swapped once for a new one, then you go on. Listening alone earns nothing.',
       '🔥 Streak: every day with 40 or more points (from apps and Parent rewards, minus Parent deductions) keeps your streak going. Miss 40 and it starts again. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
-      '📞 Mummy Videocall/Chat: no points and never a deduction — call or write to Mummy any time.',
+      '📞 Family Videocall/Chat: no points and never a deduction — call or write to Mummy or Daddy any time.',
       '🎈 Free apps, never a deduction and not part of the Star Day count: Beat Leap, Minecraft, Joshua Minecraft and Jacob’s “雅格的世界” (they cost 1 point a minute), Horrible Science (+6 a chapter), Jacob Library (+2 a section; its daily chapter is below), 爸爸讲故事 (Jacob), Videocall/Chat and the falling-block games.',
       '🌙 爸爸讲故事: each new story heard to the end +1, all 4 questions right +4. Joshua: one new story every day with its 4 questions right, or −2. Jacob: a bonus app, never a deduction.',
       '📚 Jacob Library (Jacob): finish at least one chapter every day, from 27 December. No chapter finished by 23:59 → −5. The goal of the week is 3 or more chapters of the same book.',
@@ -486,13 +486,14 @@
     },
     vcall_list({ p_token }) {
       const db = demoDb(), me = db.kids.find(k => k.username === db.sessions[p_token]); if (!me) throw new Error('not logged in');
-      const V = db.vcall || [], host = !!(me.settings && me.settings.role === 'host');
+      const V = db.vcall || [], role = (me.settings || {}).role, host = role === 'host', kidsAll = db.kids.filter(k => k.apps.includes('vcall') && !(k.settings || {}).role).map(k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name }));
+      if (role === 'dad') return { host: false, dad: true, missed: ls.get('demo-missed', []), kids: kidsAll, invites: [] };
       const kidsOf = v => db.kids.filter(k => v.invitees.includes(k.username)).map(k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name }));
       const js = v => Object.assign({}, v, { status: vcStatus(v.starts_at), invitees: kidsOf(v), host: 'Esther',
         opens_at: new Date(Date.parse(v.starts_at) - 9e5).toISOString(), closes_at: new Date(Date.parse(v.starts_at) + 108e5).toISOString() });
-      if (host) return { host: true, missed: ls.get('demo-missed', []), kids: db.kids.filter(k => k.apps.includes('vcall') && k.username !== me.username).map(k => ({ username: k.username, display_name: k.display_name, chinese_name: k.chinese_name })),
+      if (host) return { host: true, missed: ls.get('demo-missed', []), kids: kidsAll,
         invites: V.filter(v => !v.direct).sort((a, b) => b.starts_at.localeCompare(a.starts_at)).map(js) };
-      return { host: false, missed: ls.get('demo-missed', []), pals: ls.get('demo-pals', []), mummy: !(me.settings && me.settings.pal), invites: V.filter(v => !v.direct && v.invitees.includes(me.username) && Date.parse(v.starts_at) > Date.now() - 27 * 36e5).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).map(js) };
+      return { host: false, missed: ls.get('demo-missed', []), pals: ls.get('demo-pals', []), mummy: !(me.settings && me.settings.pal), daddy: true, invites: V.filter(v => !v.direct && v.invitees.includes(me.username) && Date.parse(v.starts_at) > Date.now() - 27 * 36e5).sort((a, b) => a.starts_at.localeCompare(b.starts_at)).map(js) };
     },
     vcall_save({ p_token, p_id, p_title, p_starts_at, p_invitees }) {
       const db = demoDb(); db.vcall = db.vcall || [];
@@ -503,15 +504,15 @@
       ls.set(DEMO, db); return v;
     },
     vcall_ring_channel({ p_token }) { const db = demoDb(), me = db.kids.find(k => k.username === db.sessions[p_token]); if (!me || !me.apps.includes('vcall')) throw new Error('not allowed');
-      return { channel: 'demo-ring', username: me.username, name: me.chinese_name || me.display_name, host: !!(me.settings && me.settings.role === 'host') }; },
+      return { channel: 'demo-ring', username: me.username, name: me.chinese_name || me.display_name, en: me.display_name.split(' ')[0], host: !!(me.settings && me.settings.role === 'host') }; },
     vcall_call({ p_token, p_to }) {
       const db = demoDb(), me = db.kids.find(k => k.username === db.sessions[p_token]); db.vcall = db.vcall || [];
-      const host = !!(me.settings && me.settings.role === 'host');
-      const to = host ? (p_to || []) : ['esther'];
+      const dad = (me.settings || {}).role === 'dad', voice = dad || (p_to || []).includes('daddy'), host = dad || !!(me.settings && me.settings.role === 'host');
+      const to = host ? (p_to || []) : [voice ? 'daddy' : 'esther'];
       if (!to.length) throw new Error('choose who to call');
-      const v = { id: uid(), room: uid(), direct: true, caller: me.username, title: host ? 'Call from Mummy' : 'Call from ' + me.display_name,
+      const v = { id: uid(), room: uid(), direct: true, caller: me.username, voice, title: dad ? 'Call from Daddy' : host ? 'Call from Mummy' : 'Call from ' + me.display_name,
         starts_at: new Date().toISOString(), invitees: host ? to : [me.username], created_at: new Date().toISOString() };
-      db.vcall.push(v); ls.set(DEMO, db); return { id: v.id, room: v.room, to };
+      db.vcall.push(v); ls.set(DEMO, db); return { id: v.id, room: v.room, voice, to };
     },
     vcall_delete({ p_id }) { const db = demoDb(); db.vcall = (db.vcall || []).filter(v => v.id !== p_id); ls.set(DEMO, db); return true; },
     vcall_join({ p_token, p_id }) {
@@ -519,7 +520,7 @@
       if (!v) throw new Error('not found');
       const host = !!(me.settings && me.settings.role === 'host'), st = vcStatus(v.starts_at);
       if (st === 'expired') throw new Error('expired'); if (st === 'upcoming' && !host) throw new Error('too early');
-      return { room: v.room, invite: v, me: { username: me.username, name: me.chinese_name || me.display_name, host, locked: !host && me.username === 'jacobgao' } };
+      const dad = (me.settings || {}).role === 'dad'; return { room: v.room, voice: !!v.voice, invite: v, me: { username: me.username, name: dad ? 'Daddy' : me.chinese_name || me.display_name, host, locked: !host && !v.voice && me.username === 'jacobgao', pal: v.voice && !dad ? 'Daddy' : null, thread: v.voice && !dad ? 'dad:' + me.username : null } };
     },
     kid_me({ p_token }) {
       const db = demoDb(); const u = db.sessions[p_token];
@@ -985,14 +986,15 @@
     // Parent page
     parentOverview: async (from, to) => {   // host logins (Esther) are not children: leave them out of the parent page
       const d = await pcall('parent_overview', { p_from: from, p_to: to });
-      if (d && Array.isArray(d.kids)) d.kids = d.kids.filter(k => !(k.settings && k.settings.role === 'host'));
+      if (d && Array.isArray(d.kids)) d.kids = d.kids.filter(k => !(k.settings && ['host', 'dad'].includes(k.settings.role)));
       if (d && d.plans2) d.plans = (d.plans || []).concat(d.plans2);      // papers and writing
       if (d && d.dues) EXAM_DAYS = new Set(d.dues.filter(x => x.app === 'kmexam').map(x => x.day));
       return d;
     },
     /* ---------- Mummy's Video Call ---------- */
     /* token of the logged-in child (or host) */
-    isHost: () => { const s = KX.session(); return !!(s && s.kid.settings && s.kid.settings.role === 'host'); },
+    isHost: () => { const s = KX.session(); return !!(s && s.kid.settings && ['host', 'dad'].includes(s.kid.settings.role)); },   // a parent (Mummy or Daddy): Chinese pages, no points
+    isDad: () => { const s = KX.session(); return !!(s && s.kid.settings && s.kid.settings.role === 'dad'); },
     vcallList: () => call('vcall_list', { p_token: (KX.session() || {}).token }),
     vcallSave: (id, title, startsAt, invitees) => call('vcall_save', { p_token: (KX.session() || {}).token, p_id: id || null, p_title: title, p_starts_at: startsAt, p_invitees: invitees }),
     vcallDelete: id => call('vcall_delete', { p_token: (KX.session() || {}).token, p_id: id }),
@@ -1003,7 +1005,7 @@
     missedSeen: list => { const s = KX.session(); if (s && list && list.length) ls.set('kx-missed-seen:' + s.kid.username, list[0].at); },
     vcallCall: to => call('vcall_call', { p_token: (KX.session() || {}).token, p_to: to || [] }),
     vcallRing: () => call('vcall_ring_channel', { p_token: (KX.session() || {}).token }),
-    /* ---------- chat (Mummy Videocall/Chat) ---------- */
+    /* ---------- chat (Family Videocall/Chat) ---------- */
     /** No notification sounds (Singapore time): 雅格 and 孔明 21:30–07:00, 雅格 also 14:40–17:15. Notifications still show. */
     /** A child who can call and write to one friend only (the database decides; this is for the words on the page). */
     palOnly: () => ({ april: 'Joshua', natalie: 'Joshua' })[((KX.session() || {}).kid || {}).username] || '',
