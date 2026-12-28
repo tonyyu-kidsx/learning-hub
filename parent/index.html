@@ -248,6 +248,7 @@ main{padding:14px 20px 40px;gap:12px}
 .ans-s{margin:6px 0 10px;padding:10px 14px;border-radius:10px;background:#e8f5ec;color:#1d4a2c}.ans-s.mid{background:#fff4dc;color:#5c4310}.ans-s.hi{background:#fdeae4;color:#7a2a12}
 .ans-w{overflow-x:auto}.ans-t{border-collapse:collapse;width:100%;font-size:15px}.ans-t th,.ans-t td{padding:7px 10px;border-bottom:1px solid #e2e8f0;text-align:left;font-weight:400;white-space:nowrap}.ans-t th{color:#5b6478}.ans-l{margin:8px 0;padding-left:22px}.ans-l li{margin:7px 0}.ans-l b{display:block;font-weight:600}.ans-l span{color:#5b6478;font-size:14px}
 .turnsw{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;font-weight:700}.turnsw button{min-height:42px;padding:0 16px;border:0;border-radius:10px;background:#1f4e79;color:#fff;font:700 16px/1.2 inherit;font-family:inherit;cursor:pointer}.turnsw button:disabled{opacity:.55}
+.wlv{padding:14px 16px;margin:6px 0 12px;border:1px solid var(--line);border-radius:14px;background:#fff;display:grid;gap:12px;font-size:14.5px;line-height:1.55}.wlv h3,.wlv h4,.wlv p,.wlv ul{margin:0}.wlv h4{font-size:14px}.wlv ul{padding-left:20px;display:grid;gap:5px}.wlv .wl-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px 24px}.wlv .wl-2>div{display:grid;gap:3px;align-content:start}.wlv .wl-2 b{font-size:21px}.wlv small,.wlv .wl-s{font-size:13px;color:#5b6478}.wlv .wl-c{padding:10px 13px;border-radius:12px;background:#fff1e2;color:#5e3000}.wlv details>div{display:grid;gap:10px;margin-top:8px}.wlv .wl-p{display:grid;gap:2px;padding-top:8px;border-top:1px solid #e2e8f0}.wlv summary{cursor:pointer;font-weight:600;min-height:28px}
 .lvt{margin:8px 0;padding:10px 13px;border-radius:12px;background:#eef6f1;color:#14402c}.lvt.dn{background:#fff1e2;color:#5e3000}.lvt ul{margin:4px 0 0;padding-left:20px}.lvw{overflow-x:auto}.lvtb{border-collapse:collapse;width:100%;font-size:14px}.lvtb th,.lvtb td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e2e8f0;vertical-align:top}.lvtb td:first-child{white-space:nowrap;font-weight:600}.lvtb td{min-width:92px}.lvtb td:nth-child(2){min-width:150px}.lvtb td small{display:block;font-size:12.500px;line-height:1.45;font-weight:400;color:#55627a}.lvtb .pk{font-weight:600}.lvtb .lo{color:#9a3d00}.lvtb .hi{color:#0d6b43}.elevel summary{cursor:pointer;font-weight:700;padding:8px 0}
 </style>
 </head>
@@ -308,10 +309,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261228.231933"></script>
-<script src="../common/api.js?v=20261228.231933"></script>
-<script src="../common/tx.js?v=20261228.231933"></script>
-<script src="../common/speed.js?v=20261228.231933"></script>
+<script src="../common/config.js?v=20261228.233623"></script>
+<script src="../common/api.js?v=20261228.233623"></script>
+<script src="../common/tx.js?v=20261228.233623"></script>
+<script src="../common/speed.js?v=20261228.233623"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -681,7 +682,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /* the scale of every skill: where the value stands, what is usual at his age, and whose scale it is */
   const USC = [[0, 'J 级'], [200, 'I 级，刚入门'], [400, 'H 级，初学'], [600, 'G 级，初学'], [800, 'F 级'], [1000, 'E 级'], [1200, 'D 级'], [1400, 'C 级'], [1600, 'B 级'], [1800, 'A 级'], [2000, '专家'], [2200, '大师']], FGN = { filter: '抗干扰', memory: '短时记忆', rule: '按规则找', diff: '找不同', observe: '观察' };
   function scaleOf(k, r, J) {   // [where it stands, against his age, tone, source]
-    const v = +r.v, cmp = (lo, hi, t) => v < lo ? [`低于${/^\d/.test(t) ? ' ' : ''}${t}`, 'lo'] : v > hi ? [`高于${/^\d/.test(t) ? ' ' : ''}${t}`, 'hi'] : [`在${/^\d/.test(t) ? ' ' : ''}${t}范围内`, 'ok'], x = r.x || {}, yr = Math.max(0, +KX.dayKey().slice(0, 4) - 2027), g = (J ? 10 : 3) + yr;
+    const v = +r.v, cmp = (lo, hi, t) => v < lo ? [`低于${/^\d/.test(t) ? ' ' : ''}${t}`, 'lo'] : v > hi ? [`高于${/^\d/.test(t) ? ' ' : ''}${t}`, 'hi'] : [`在${/^\d/.test(t) ? ' ' : ''}${t}范围内`, 'ok'], x = r.x || {}, yr = Math.max(0, +KX.dayKey().slice(0, 4) - 2027), g = (J ? 10 : 2) + yr;
     switch (r.u) {
       case 'ge': return [`约等于美国 ${Math.floor(v)} 年级`, ...cmp(g, g + .9, `同年级（GE ${g}.0–${g}.9）`), '国际标准，app 估算'];
       case 'rating': return [`美国棋协 ${USC.filter(b => v >= b[0]).pop()[1]}`, ...cmp(500, 700, '美国学生棋手平均（约 600）'), '国际标准，app 估算'];
@@ -1487,6 +1488,23 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
 
   /* ---------- Journals: read every entry and listen to voice journals ---------- */
+  /* 写作和日记：写了什么、写得怎么样、相当于哪个年级（函数 writing-level，每天一次，有新内容才分析） */
+  const WYR = v => { const n = x => x <= 6 ? `小${'一二三四五六'[x - 1]}` : `中${'一二三四'[Math.min(4, x - 6) - 1]}`, f = Math.floor(v); return !(v > 0) ? '还不能判断' : v % 1 ? `${n(f)}到${n(f + 1)}之间` : n(f); };
+  async function writingBlock(kid, box) {
+    let D; try { D = (await KX.parentWriting() || []).find(x => x.username === kid.username); } catch (e) { box.hidden = true; return; }
+    if (!D) { box.hidden = true; return; } const J = kid.username === 'jacobgao', dm = d => `${+d.slice(8)}/${+d.slice(5, 7)}`, R = D.list || [], x = R[0], ul = (h, l) => { const d = mk('div'), u = mk('ul'); d.append(mk('h4', '', h), u); l.forEach(t => u.append(mk('li', '', t))); return d; };
+    box.lang = 'zh'; box.replaceChildren(mk('h3', '', '写作和日记分析'));
+    const wait = D.unheard ? `有 ${D.unheard} 篇语音日记还没有转成文字。${J ? '雅格' : '孔明'}用 Mac app 打开 Daily Journal 时，会在他自己的电脑上自动转好，第二天就会分析。` : '';
+    if (!x) { box.append(mk('p', 'wl-s', D.open ? '正在分析，几分钟后再看。' : '还没有可以分析的内容。'), ...(wait ? [mk('p', 'wl-s', wait)] : [])); return; }
+    box.append(mk('p', '', x.headline), mk('p', 'wl-s', `${dm(x.day)} 的分析，看最近 60 天。${x.about}`)); if (x.care) box.append(mk('p', 'wl-c', x.care));
+    const g = mk('div', 'wl-2'), grade = J ? '中四' : '小二', lev = (h, l, note) => { const d = mk('div'); d.append(mk('small', '', h), mk('b', '', WYR(l.year)), mk('span', '', l.year > 0 ? `${{ below: `低于${grade}`, at: `符合${grade}`, above: `高于${grade}`, unknown: '还不能比较' }[l.against]}${l.sure === 'high' ? '' : l.sure === 'low' ? '，材料少，先作参考' : '，大致可信'}` : '材料还不够'), mk('span', 'wl-s', l.why), mk('span', 'wl-s', note)); return d; };
+    g.append(lev('作文', x.writing, `按新加坡${grade}${J ? ' G2 英文' : ''}的要求看`), lev('日记', x.journal, '标准放宽：只看同龄孩子平时怎么写日记，不挑拼写和格式')); box.append(g);
+    if (x.strong.length) box.append(ul('做得好的', x.strong)); if (x.train.length) box.append(ul('可以练的', x.train.map(t => `${t.what}：${t.how}`))); if (x.change) box.append(mk('p', '', `和上次比：${x.change}`));
+    if (x.to_child) { const p = mk('p'); p.append('可以对他说：'); const q = mk('span', '', x.to_child); q.lang = 'en'; p.append(q); box.append(p); }
+    if (x.pieces.length) { const d = mk('details'), w = mk('div'); d.append(mk('summary', '', `逐篇看（${x.pieces.length} 篇）`), w); x.pieces.forEach(p => { const e = mk('div', 'wl-p'); e.append(mk('h4', '', `${dm(p.day)} ${{ journal: '日记', voice: '语音日记', composition: '作文', star: 'English Star 写作' }[p.kind]}：${p.about}`), mk('p', '', `好的地方：${p.good}`), mk('p', '', `可以更好：${p.better}`)); w.append(e); }); box.append(d); }
+    const old = R.filter(r => r.writing.year > 0 || r.journal.year > 0); if (old.length > 1) { const d = mk('details'), w = mk('div'); d.append(mk('summary', '', '以前的分析'), w); old.slice(1).forEach(r => w.append(mk('p', 'wl-s', `${dm(r.day)}：作文 ${WYR(r.writing.year)}，日记 ${WYR(r.journal.year)}。${r.headline}`))); box.append(d); }
+    if (wait) box.append(mk('p', 'wl-s', wait)); box.append(mk('p', 'wl-s', '这是 AI 老师按学校年级要求的估计，不是考试成绩。有新的日记或作文，第二天早上更新。'));
+  }
   function renderJournals() {
     const box = $('#journals'); box.innerHTML = '';
     shown().filter(k => (k.apps || []).includes('journal')).forEach(kid => {
@@ -1494,6 +1512,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const c = mk('article', 'kid');
       const h = mk('div', 'kid-h'); const nm = mk('div'); nm.appendChild(mk('h2', '', `${first}'s journal`)); nm.appendChild(mk('div', 'cn', kid.chinese_name + ' · @' + kid.username));
       h.appendChild(nm); c.appendChild(h);
+      const wb = mk('section', 'wlv'); wb.append(mk('p', 'wl-s', 'Loading…')); if (['jacobgao', 'joshuagao'].includes(kid.username)) { c.append(wb); writingBlock(kid, wb); }
       const rg = mk('div', 'jrange'); const list = mk('div'); c.append(rg, list);
       const ranges = [['7 days', 6], ['30 days', 29], ['90 days', 89], ['All', 3650]];
       let cur = 1;
@@ -1512,6 +1531,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
             mk('small', '', [j.words ? `${j.words} words` : '', j.has_audio ? `🎙️ ${j.seconds || ''} s` : ''].filter(Boolean).join(' · ')));
           r.appendChild(hd);
           if (j.body) r.appendChild(mk('div', 'txt', j.body));
+          if (j.transcript) { const d = mk('details', 'txt'); d.append(mk('summary', '', '电脑听写的文字（可能有错）'), mk('div', '', j.transcript.replace('[heard as English]', '按英文听：').replace('[heard as Chinese]', '按中文听：'))); r.appendChild(d); }
           if (j.has_audio) {
             const pb = mk('button', 'play', '▶ Listen'); pb.type = 'button';
             pb.onclick = async () => {
@@ -1573,7 +1593,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261228.231933';
+  const PAGE_VER = '20261228.233623';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

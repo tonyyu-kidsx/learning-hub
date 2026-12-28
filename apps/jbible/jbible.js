@@ -249,7 +249,7 @@
   }
 
   /* ================= step 2: the story (the spoken word lights up) ================= */
-  const LEVEL = 'Singapore Primary 3-4 child (age 9-10) after a short Bible story; use simple words and short sentences, and ask one clear question about what happens in the story or why a person did something';
+  const LEVEL = 'Singapore Primary 2 child (age 7-8) after a short Bible story; use simple words and short sentences, and ask one clear question about what happens in the story or why a person did something';
   const openOpts = L => ({ passage: L.text.join('\n'), title: L.title, level: LEVEL, count: 2 });
   const say = t => { if (stopReading) stopReading(); KXVoice.speak(t, { lang: 'en-US', rate: 0.95 }); };
   let stopReading = null;

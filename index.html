@@ -627,7 +627,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const k = s.kid;
       const h = new Date().getHours();
       $('#hello').textContent = `${KX.EN ? (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', ' : (h < 12 ? '早上好' : h < 18 ? '下午好' : '晚上好') + ','}${(!KX.EN && k.chinese_name) || k.display_name}!`;
-      $('#helloSub').textContent = KX.isHost() ? '可以和雅格、孔明视频通话，也可以发信息。' : `Hi ${k.display_name.split(' ')[0]}! ${KX.EN ? 'Which one do you want to do first?' : '今天想先练哪个?'}`;
+      $('#helloSub').textContent = k.username === 'daddy' ? '可以和雅格、孔明一起打斗地主，也可以听故事。看成绩请打开家长页。' : KX.isHost() ? '可以和雅格、孔明视频通话，也可以发信息。' : `Hi ${k.display_name.split(' ')[0]}! ${KX.EN ? 'Which one do you want to do first?' : '今天想先练哪个?'}`;
       const cached = KX.cachedStatus();
       if (cached && cached.apps) { const per0 = {}; cached.apps.forEach(a => { per0[a.app] = a.points; }); renderApps(k, per0); } else renderApps(k);
       if (isTrainer(k)) renderTrainer(k, cached);

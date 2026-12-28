@@ -42,6 +42,7 @@
     ? 'Not sure what to write? Anything from your day works: school, classmates and teachers, your classes or training outside, what you talked about at home with Dad, Mum or Carina, something you saw outside, your mood, or what you gained today. Tap an idea to start.'
     : 'Not sure what to write? 写今天发生的任何事: school, classmates and teachers, your class or training outside, what you said at home with Dad, Mum or Carina, something you saw outside, your mood, or what you learned today. Tap an idea to start.';
   document.querySelector('#ideas').before(tip);
+  if (['jacobgao', 'joshuagao'].includes(user)) tip.after(mk('p', 'tipline', user === 'jacobgao' ? 'Mum and Dad can read your journal. They also see a short note on how your writing is growing.' : 'Mum and Dad can read and hear your journal. 爸爸妈妈可以看和听你的日记。'));
   const body = $('#body'), save = $('#save');
   function paintIdeas() {
     const box = $('#ideas'); box.replaceChildren();
@@ -231,11 +232,11 @@
       const r = await KX.journalSaveVoice(day, blob, Math.floor(secs));
       const now = new Date().toISOString();
       const e = entries.find(x => x.day === day);
-      if (e) Object.assign(e, { has_audio: true, seconds: r.seconds, updated_at: now });
-      else entries.unshift({ day, body: '', words: 0, has_audio: true, seconds: r.seconds, created_at: now, updated_at: now });
+      if (e) Object.assign(e, { has_audio: true, seconds: r.seconds, heard: false, updated_at: now });
+      else entries.unshift({ day, body: '', words: 0, has_audio: true, seconds: r.seconds, heard: false, created_at: now, updated_at: now });
       entries.sort((a, b) => b.day.localeCompare(a.day));
       busy = false; open(day); setMode('voice');
-      msg.className = 'msg ok'; msg.textContent = r && r.points ? `Saved! ⭐ +${r.points} points. Great job telling your day!` : 'Recording saved ✓';
+      msg.className = 'msg ok'; msg.textContent = r && r.points ? `Saved! ⭐ +${r.points} points. Great job telling your day!` : 'Recording saved ✓'; setTimeout(writeDown, 1500);
       KX.status().then(paintStreak);
     } catch (e) {
       console.warn(e); busy = false; paintVoice();
@@ -243,6 +244,30 @@
       msgErr(/too short/.test(m) ? `Please record at least ${mmss(voiceMin())}.` : /too big/.test(m) ? 'The recording is too big — please record again.' : /empty/.test(m) ? 'The recording is empty — check the microphone and record again.' : 'Not saved — check the internet connection and try again.');
     }
   };
+
+  /* A voice journal is also written down, so that Mum and Dad can see how he tells things. His own Mac listens to the recording (mac/listen.swift);
+   * nobody knows beforehand which language he spoke, so it listens for English and for Chinese. Nothing is played. */
+  let hearing = false;
+  const hears = m => Promise.race([webkit.messageHandlers.screen.postMessage(m), new Promise(ok => setTimeout(() => ok(null), 60000))]).catch(() => null);
+  async function writeDown() {
+    if (hearing || !['joshuagao', 'jacobgao'].includes(user) || !(window.KX_NATIVE && window.KX_NATIVE.hear >= 2) || !(window.webkit && webkit.messageHandlers && webkit.messageHandlers.screen)) return;
+    hearing = true;
+    try {
+      for (const e of entries.filter(x => x.has_audio && x.heard === false).slice(0, 5)) {
+        if (rec) break;
+        const a = await KX.journalAudio(e.day); if (!a) continue;
+        const raw = await (await fetch(a.src)).arrayBuffer(), OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, snd = await new OC(1, 16000, 16000).decodeAudioData(raw);
+        const oc = new OC(1, Math.min(16000 * 200, Math.ceil(snd.duration * 16000)), 16000), n = oc.createBufferSource(); n.buffer = snd; n.connect(oc.destination); n.start();
+        const f = (await oc.startRendering()).getChannelData(0), p = new Int16Array(f.length); for (let i = 0; i < f.length; i++) p[i] = Math.max(-1, Math.min(1, f[i])) * 32767;
+        const b = new Uint8Array(p.buffer); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); s = btoa(s);
+        const got = {};
+        for (const lang of ['en', 'zh']) { const rd = await hears({ action: 'hearReady', lang }); if (!rd || !rd.ok) continue; const r = await hears({ action: 'hear', lang, page: '', data: s }); if (r && r.ok) got[lang] = String(r.text || '').trim(); }
+        if (got.en == null && got.zh == null) break;   // this Mac cannot listen now: another day
+        await KX.journalHeard(e.day, [got.en && `[heard as English] ${got.en}`, got.zh && `[heard as Chinese] ${got.zh}`].filter(Boolean).join('\n')); e.heard = true;
+      }
+    } catch (e) { console.warn('journal not written down', e); }
+    hearing = false;
+  }
 
   (async () => {
     open(today);
@@ -252,5 +277,6 @@
     } catch (e) { $('#msg').className = 'msg err'; $('#msg').textContent = 'Could not load your journal — check the internet connection.'; }
     open(today);
     KX.status().then(paintStreak);
+    setTimeout(writeDown, 4000);
   })();
 })();

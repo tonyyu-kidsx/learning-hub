@@ -5,7 +5,7 @@
    Training: computer players that grow with the child, end games, counting questions, and after each deal the plays that could have been better. */
 (() => {
   const D = window.DDZ, A = window.DDZS, G = window.DDZA, ses = window.KX && KX.session(); if (!ses) { location.href = '../../index.html'; return; }
-  const APP = 'doudizhu', ME = ses.kid.username, NM = { joshuagao: '孔明', jacobgao: '雅格', esther: 'Esther' }, MY = NM[ME] || ses.kid.chinese_name || ses.kid.display_name, KM = ME === 'joshuagao', BOT = [{ name: '阿福', v: 'a' }, { name: '小梅', v: 'b' }, { name: '老周', v: 'a' }];
+  const APP = 'doudizhu', ME = ses.kid.username, NM = { joshuagao: '孔明', jacobgao: '雅格', esther: 'Esther', daddy: '爸爸' }, MY = NM[ME] || ses.kid.chinese_name || ses.kid.display_name, KM = ME === 'joshuagao', BOT = [{ name: '阿福', v: 'a' }, { name: '小梅', v: 'b' }, { name: '老周', v: 'a' }];
   const root = document.getElementById('root'), demo = document.getElementById('demo'); if (!KX.LIVE) demo.hidden = false;
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }, btn = (x, f, c) => { const b = mk('button', c || '', x); b.type = 'button'; b.onclick = f; return b; }, wait = ms => new Promise(r => setTimeout(r, ms)), day = () => KX.dayKey(), pct = x => Math.round(x * 100);
 
@@ -21,7 +21,7 @@
   /* ---------- drawing ---------- */
   const card = G.card, cards = l => { const e = mk('div', 'cs'); D.sort(l).forEach((c, i) => { const x = card(c); x.style.setProperty('--i', i); e.append(x); }); return e; }, order = l => { const c = D.count(l); return l.slice().sort((a, b) => c[D.rk(b)] - c[D.rk(a)] || b - a); };
   const face = (k, hat = '', mood = 'calm', fan = false) => G.who(k, mood, hat, fan);
-  const FK = { joshuagao: 'kong', jacobgao: 'ya', esther: 'es' };
+  const FK = { joshuagao: 'kong', jacobgao: 'ya', esther: 'es', daddy: 'ba' };
 
   /* ---------- the hall ---------- */
   let T = null, poll = 0, page = '', chan = null; const closed = () => { if (!['joshuagao', 'jacobgao'].includes(ME) || window.DDZ_OPEN) return false; const m = (Date.now() / 60000 + 480) % 1440; return m >= 1312 || m < 420; };

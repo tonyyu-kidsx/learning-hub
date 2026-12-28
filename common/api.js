@@ -37,7 +37,7 @@
     { id: 'abacus', name: '孔明珠心算', en: 'Abacus · in your head · flash', emoji: '🧮', icon: 'icons/abacus.svg', path: 'apps/abacus/index.html',
       desc: 'Every Monday and Thursday, about 12 minutes: sums with the beads, then only in your head · up to 20 points', color: '#1f4d3f', only: ['joshuagao'] },
     { id: 'doudizhu', name: '斗地主', en: 'Card game · 残局 · 记牌', emoji: '🃏', icon: 'icons/doudizhu.svg', path: 'apps/doudizhu/index.html',
-      desc: '和电脑打，也可以三个人一起打。每天练一练脑子，越打越厉害', color: '#1f6b57', only: ['jacobgao', 'joshuagao', 'esther'] },
+      desc: '和电脑打，也可以三个人一起打。每天练一练脑子，越打越厉害', color: '#1f6b57', only: ['jacobgao', 'joshuagao', 'esther', 'daddy'] },
     { id: 'jbible', name: 'Daily Bible Studies', en: 'Pray · Story · 6 questions', emoji: '✝️', path: 'apps/jbible/index.html',
       desc: 'One Bible story a day in Primary 3–4 English: prayer, read along, then 6 questions', color: '#7b4fa3', only: ['joshuagao', 'clarisse', 'natalie'] },
     { id: 'gridteen', name: 'Gravity Grid', en: 'Falling blocks · 3 levels', emoji: '🧱', path: 'apps/blockdrop/index.html?g=teen',
@@ -66,9 +66,9 @@
     { id: 'mathmine', name: 'Speed Math Mine', en: '+ − × ÷ · beat the clock', emoji: '⛏️', path: 'apps/mathmine/index.html',
       desc: '4 tunnels + Match-Up a day: answer fast, dig to Diamond · 3 points each', color: '#6b4a2b', only: ['joshuagao', 'clarisse'] },
     { id: 'babastory', name: '爸爸讲故事', en: '听故事 · 逐词高亮 · 4 道选择题', emoji: '🌙', path: 'apps/babastory/index.html',
-      desc: '挑一个故事听,听完答 4 道题:听完新故事 +1 · 全对 +4', color: '#1f2a4d', only: ['joshuagao', 'jacobgao', 'esther', 'april', 'natalie'], names: { april: '孔明的故事', natalie: '孔明的故事' } },
+      desc: '挑一个故事听,听完答 4 道题:听完新故事 +1 · 全对 +4', color: '#1f2a4d', only: ['joshuagao', 'jacobgao', 'esther', 'daddy', 'april', 'natalie'], names: { april: '孔明的故事', natalie: '孔明的故事' } },
     { id: 'jlibrary', name: 'Jacob Library', en: 'Classic books · listen and read along', emoji: '📚', path: 'apps/jlibrary/index.html',
-      desc: 'One chapter every day, or −5 · +2 points for each section finished', color: '#4a5568', only: ['jacobgao', 'esther'] },
+      desc: 'One chapter every day, or −5 · +2 points for each section finished', color: '#4a5568', only: ['jacobgao', 'esther', 'daddy'] },
     { id: 'horrible', name: 'Horrible Science', en: 'Read along with the audiobook · 5 questions', emoji: '🧪', path: 'apps/horrible/index.html',
       desc: 'One section a day from the contents page · listen and read along, then get all 5 questions right for 6 points · never a deduction', color: '#2d6a1f', only: ['joshuagao', 'jacobgao', 'april'] },
     { id: 'engstar', name: 'Daily English Star', en: 'Grammar · editing · listening · writing', emoji: '⭐', path: 'apps/engstar/index.html',
@@ -689,6 +689,8 @@
       return (db.journal || []).filter(j => j.username === p_username && j.day >= p_from && j.day <= p_to).sort((a, b) => b.day.localeCompare(a.day))
         .map(j => ({ day: j.day, body: j.body || '', words: j.words || 0, has_audio: !!j.has_audio, seconds: j.seconds || null, created_at: j.created_at, updated_at: j.updated_at }));
     },
+    parent_writing() { return ls.get('zz-writing', []); },
+    kid_journal_heard({ p_token, p_day, p_text }) { const db = demoDb(), u = db.sessions[p_token], j = (db.journal || []).find(x => x.username === u && x.day === p_day); if (!j) return false; j.transcript = p_text; j.heard = true; ls.set(DEMO, db); return true; },
     parent_journal_audio({ p_username, p_day }) {
       const a = ls.get('kx-demo-audio', {})[`${p_username}:${p_day}`]; return a || null;
     },
@@ -1245,6 +1247,8 @@
     familyReward: (token, points, note, key) => call('family_reward', { p_share: token, p_points: points, p_note: note, p_key: key }),
     familyDeductUndo: (token, id) => call('family_deduct_undo', { p_share: token, p_id: id }),
     parentJournal: (username, from, to) => pcall('parent_journal', { p_username: username, p_from: from, p_to: to }),
+    /** What the boys write and tell, how good it is, which school year it matches (function writing-level). */
+    parentWriting: () => pcall('parent_writing', {}),
     parentJournalAudio: async (username, day) => LIVE ? journalGet({ ptoken: ls.get(PTOKEN, null) || '', username, day }) : fromB64(await pcall('parent_journal_audio', { p_username: username, p_day: day })),
 
     /* Parent login (username + password, chosen by the parent; the database keeps only a hash). */
@@ -1277,6 +1281,8 @@
       return r;
     },
     /** → { src, mime, seconds } ready for an <audio>, or null */
+    /** The words of his voice journal, found by his own Mac (journal.js). */
+    journalHeard: (day, text) => { const s = KX.session(); return s ? call('kid_journal_heard', { p_token: s.token, p_day: day, p_text: text }) : Promise.resolve(false); },
     journalAudio: async day => { const s = KX.session(); if (!s) return null; return LIVE ? journalGet({ token: s.token, day }) : fromB64(await call('kid_journal_audio', { p_token: s.token, p_day: day })); },
   };
   /** Points an app can give in one day (its normal daily plan), shown as "earned / this" in the progress lists.
