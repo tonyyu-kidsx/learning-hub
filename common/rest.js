@@ -1,10 +1,10 @@
-/* Jacob and Joshua: after 60 minutes of tasks and games in a row, a break of 13 minutes (Joshua: 17). The home page does not count; as many minutes without tasks and games starts the hour again. A child can have no breaks (kids.settings rest = off; Jacob for now). The server keeps the count, so it is one count for every app and every device.
+/* Jacob and Joshua: after 60 minutes of tasks and games in a row, a break of 12 minutes (Joshua: 16). The home page does not count; as many minutes without tasks and games starts the hour again. A child can have no breaks (kids.settings rest = off; Jacob for now). The server keeps the count, so it is one count for every app and every device.
    Games and the home page: a countdown first (the last 5 minutes), then the game saves and the break covers the screen.
    Learning pages: never interrupted, and a break never starts while the child is learning on another computer. It starts when the child is back on the home page or opens a game. Video calls are never covered.
    Loaded by nav.js. A game may offer  KXLock.rest() → { stop, open, asking }  or  window.KXRestHook = { stop, open }. */
 (function () {
   'use strict';
-  const JOSH = ((window.KX && KX.session() || {}).kid || {}).username === 'joshuagao', HOUR = 3600, SOON = HOUR - 300, LONG = 'one hour', BREAK = JOSH ? 1020 : 780, LEN = `${BREAK / 60}-minute`, MIN = 60000;
+  const JOSH = ((window.KX && KX.session() || {}).kid || {}).username === 'joshuagao', HOUR = 3600, SOON = HOUR - 300, LONG = 'one hour', BREAK = JOSH ? 960 : 720, LEN = `${BREAK / 60}-minute`, MIN = 60000;
   /** The same rule as _rest_step in the database: used without a connection, and by the demo. Times in ms, used in seconds. */
   function step(s, mode, on, now) {
     s = Object.assign({ used: 0, seen: 0, at: 0, until: 0, n: 0, learn: 0 }, s); if (s.until > now) return s;

@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261229.182245",
-    "released": "2026-12-29T18:22:45+08:00",
-    "notes": "Parent page: change or reverse a reward, deduction or redemption"
+    "version": "20261229.191321",
+    "released": "2026-12-29T19:13:21+08:00",
+    "notes": "Breaks are one minute shorter"
   }
 }
