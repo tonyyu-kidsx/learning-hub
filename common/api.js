@@ -743,6 +743,10 @@
       const db = demoDb(); const i = (db.ledger || []).findIndex(x => x.id === p_id && !x.sys_key);
       if (i < 0) return null; db.ledger.splice(i, 1); ls.set(DEMO, db); return true;
     },
+    parent_edit_adjust({ p_id, p_kind, p_category, p_points, p_note, p_detail }) {
+      const db = demoDb(), x = (db.ledger || []).find(q => q.id === p_id && !q.sys_key); if (!x) return false;
+      Object.assign(x, { kind: p_kind, category: p_category, points: p_kind === 'reward' ? Math.abs(p_points) : -Math.abs(p_points), note: p_note || '', detail: p_detail || {} }); ls.set(DEMO, db); return true;
+    },
     parent_set_apps({ p_username, p_apps }) {
       const db = demoDb(); const k = db.kids.find(x => x.username === p_username);
       if (!k) return null; k.apps = p_apps; ls.set(DEMO, db); return true;
@@ -1247,6 +1251,7 @@
     EXAM_SUBJECTS: { maths: 'Maths', english: 'English', hcl: 'Higher Chinese', science: 'Science' },
     parentAdjust: (username, kind, category, points, note, day, detail) =>
       pcall('parent_adjust', { p_username: username, p_kind: kind, p_category: category, p_points: points, p_note: note, p_day: day, p_detail: detail || {} }),
+    parentEditAdjust: (id, e) => pcall('parent_edit_adjust', { p_id: id, p_kind: e.kind, p_category: e.category, p_points: e.points, p_note: e.note, p_detail: e.detail || {} }),
     parentDeleteAdjust: id => pcall('parent_delete_adjust', { p_id: id }),
     parentSetApps: (username, apps) => pcall('parent_set_apps', { p_username: username, p_apps: apps }),
     /** Games of Jacob and Joshua: what is being played, for how long, and lock or open it at once. Without a name: only look. */

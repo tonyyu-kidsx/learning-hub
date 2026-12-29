@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261229.020009",
-    "released": "2026-12-29T02:00:09+08:00",
-    "notes": "Calls with Daddy work like a telephone: faster and safer connection, hanging up ends the call for both, call again, a busy message from Daddy, 8-second wait, spoken ring in English for Daddy"
+    "version": "20261229.182245",
+    "released": "2026-12-29T18:22:45+08:00",
+    "notes": "Parent page: change or reverse a reward, deduction or redemption"
   }
 }

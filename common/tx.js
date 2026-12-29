@@ -1,6 +1,6 @@
 'use strict';
 /* Points transactions list — shared by the kids' top bar (common/nav.js) and the parent page.
- *   KXTx.mount(box, { load(from, to) → Promise<{ rows, status }>, onDelete?(row) → Promise, onLoaded?(res) })
+ *   KXTx.mount(box, { load(from, to) → Promise<{ rows, status }>, onDelete?(row) → Promise, onEdit?(row, { kind, category, points, note, detail }) → Promise, onLoaded?(res) })
  * Filters: Recent (30 days) · Today · Week · Month (with ‹ › to step back) · Custom dates; type filter; summary.
  * English only. Include after api.js. */
 (function () {
@@ -31,6 +31,15 @@
   .kxt-g{display:inline-block;margin-top:3px;font-size:13px;font-weight:800;color:#4a5672;font-variant-numeric:tabular-nums}.kxt-g.up{color:#2f8a3a}
   .kxt-p{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
   .kxt-x{margin-left:6px;min-height:28px!important;padding:0 8px!important;font-size:12px!important;background:#fbe6e6!important;color:#a12f2f!important}
+  .kxt-acts{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}.kxt-acts .kxt-x{margin-left:0}
+  .kxt-e{min-height:28px!important;padding:0 8px!important;font-size:12px!important;background:#e6edfb!important;color:#1f4fb0!important}
+  .kxt-form{display:grid;gap:10px;padding:12px;margin:0 0 10px;background:#f8f7fd;border:1px solid #dcd7f0;border-radius:12px}
+  .kxt-form label{display:grid;gap:4px;font-size:13px;font-weight:700;color:#6d6896}
+  .kxt-form input,.kxt-form select{width:100%;border:1px solid #dcd7f0;background:#fff;padding:0 10px}
+  .kxt-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+  .kxt-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.kxt-foot .kxt-say{flex:1 1 180px;font-size:13.5px;font-weight:700}
+  .kxt-foot .kxt-ok{background:#2563eb;color:#fff}
+  @media (max-width:480px){.kxt-acts{flex-direction:column;align-items:flex-end}.kxt-foot .kxt-say{flex-basis:100%}.kxt-foot button{flex:1}}
   .kxt-wait{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;background:#fff3cd;color:#8a5a00;border-radius:6px;padding:1px 6px}
   .kxt-empty{padding:24px 0;text-align:center;color:#6d6896}`;
   let styled = false;
@@ -242,13 +251,41 @@
         mid.append(n); if (desc) mid.appendChild(mk('div', 'kxt-d', desc));
         const g = r.kind === 'app' && progress(r); if (g) mid.appendChild(mk('div', 'kxt-g' + (g[1] ? ' up' : ''), g[0]));
         const p = mk('div', 'kxt-p ' + (r.points < 0 ? 'neg' : 'pos'), signed(r.points));
-        if (opt.onDelete && r.id && ['reward', 'deduct', 'redeem'].includes(r.kind) && r.category !== 'gametime' && (!opt.canDelete || opt.canDelete(r))) {
-          const x = mk('button', 'kxt-x', Z(lang) ? '撤销' : 'Undo'); x.type = 'button'; x.title = Z(lang) ? '删除这一条（按错了）' : 'Remove this entry (made by mistake)';
-          x.onclick = async () => { if (!confirm(Z(lang) ? `删除“${title}”（${signed(r.points)}）？` : `Remove “${title}” (${signed(r.points)})?`)) return; x.disabled = true; try { await opt.onDelete(r); draw(); } catch (e) { x.disabled = false; alert(Z(lang) ? '没有删除，请检查网络。' : 'Could not remove — check the connection.'); } };
-          p.appendChild(x);
+        const mine = r.id && ['reward', 'deduct', 'redeem'].includes(r.kind), acts = mk('div', 'kxt-acts');
+        if (opt.onEdit && mine && r.category !== 'gametime') { const e = mk('button', 'kxt-e', Z(lang) ? '修改' : 'Edit'); e.type = 'button'; e.onclick = () => { const old = row.nextElementSibling; if (old && old.classList.contains('kxt-form')) { old.remove(); return; } list.querySelectorAll('.kxt-form').forEach(x => x.remove()); row.after(editForm(r)); }; acts.appendChild(e); }
+        if (opt.onDelete && mine && (r.category !== 'gametime' || opt.onEdit && r.points < 0) && (!opt.canDelete || opt.canDelete(r))) {
+          const full = !!opt.onEdit, x = mk('button', 'kxt-x', Z(lang) ? '撤销' : full ? 'Reverse' : 'Undo'); x.type = 'button'; x.title = Z(lang) ? '删除这一条（按错了）' : 'Remove this entry (made by mistake)';
+          const ask = Z(lang) ? `删除“${title}”（${signed(r.points)}）？` : !full ? `Remove “${title}” (${signed(r.points)})?` : `Reverse “${title}” (${signed(r.points)})?\n\nThe total changes by ${signed(-r.points)} and this record disappears for everyone. It cannot be brought back.${r.category === 'gametime' ? '\nMinutes of it that are not played yet are taken back too.' : ''}`;
+          x.onclick = async () => { if (!confirm(ask)) return; x.disabled = true; try { await opt.onDelete(r); draw(); } catch (e) { x.disabled = false; alert(Z(lang) ? '没有删除，请检查网络。' : 'Could not remove — check the connection.'); } };
+          acts.appendChild(x);
         }
+        if (acts.childNodes.length) p.appendChild(acts);
         row.append(mid, p); list.appendChild(row);
       });
+    }
+    /** Change one record: what it is, its category, its points and the note. */
+    function editForm(r) {
+      const box = mk('div', 'kxt-form'), names = { redeem: 'Redeem', reward: 'Reward +', deduct: 'Deduct −' }; let kind = r.kind;
+      const seg = mk('div', 'kxt-seg'), two = mk('div', 'kxt-two'), foot = mk('div', 'kxt-foot');
+      const field = (t, el) => { const l = mk('label'); l.append(mk('span', '', t), el); return l; };
+      const cat = mk('select'), pts = mk('input'), note = mk('input'); pts.type = 'number'; pts.min = '1'; pts.step = '1'; pts.inputMode = 'numeric'; pts.value = Math.abs(r.points); note.maxLength = 300; note.value = r.note || '';
+      const say = mk('span', 'kxt-say'), ok = mk('button', 'kxt-ok', 'Save'), no = mk('button', '', 'Cancel'); ok.type = no.type = 'button'; say.setAttribute('role', 'status');
+      const cats = () => { const l = ((KX.ADJUST || {})[kind] || []).filter(c => !c.only || !opt.user || c.only.includes(opt.user)); return kind === r.kind && !l.some(c => c.id === r.category) ? [{ id: r.category, label: r.category === 'family' ? 'From the family page' : r.category }, ...l] : l; };
+      const value = () => { const n = Number(pts.value); return Number.isInteger(n) && n > 0 && n <= 100000 ? n : 0; };
+      const cur = () => cats().find(c => c.id === cat.value) || {}, same = () => kind === r.kind && cat.value === r.category && value() === Math.abs(r.points);
+      const amount = () => { const c = cur(), v = value(); if (!c.per || !v) return null; const a = v / c.per; return c.unit === 'trips' && a % 1 ? null : { amount: a, unit: c.unit }; };
+      function tell() {
+        const v = value(), now = kind === 'reward' ? v : -v, a = amount(), was = r.points; say.className = 'kxt-say';
+        say.textContent = !v ? 'Enter the points (a whole number)' : `${signed(was)} → ${signed(now)} points${a ? a.unit === '$' ? ` ($${a.amount})` : ` (${a.amount} ${a.unit === 'trips' ? 'one-way trip' + (a.amount === 1 ? '' : 's') : a.unit})` : ''} · total changes by ${signed(now - was) || 0}`;
+        ok.disabled = !v || same() && note.value.trim() === (r.note || '').trim();
+      }
+      function fill() { seg.replaceChildren(...Object.keys(names).map(k => { const b = mk('button', k === kind ? 'on' : '', names[k]); b.type = 'button'; b.setAttribute('aria-pressed', String(k === kind)); b.onclick = () => { kind = k; fill(); }; return b; }));
+        cat.replaceChildren(...cats().map(c => { const o = mk('option', '', c.label); o.value = c.id; return o; })); if (kind === r.kind) cat.value = r.category; tell(); }
+      cat.onchange = pts.oninput = note.oninput = tell; no.onclick = () => box.remove();
+      ok.onclick = async () => { ok.disabled = no.disabled = true; say.textContent = 'Saving…';
+        try { if (!await opt.onEdit(r, { kind, category: cat.value, points: value(), note: note.value.trim(), detail: same() ? r.detail || {} : amount() || {} })) throw new Error('not found'); draw(); }
+        catch (e) { console.warn(e); no.disabled = ok.disabled = false; say.className = 'kxt-say neg'; say.textContent = 'Not saved. Check the connection and try again.'; } };
+      two.append(field('Category', cat), field('Points', pts), field('Note', note)); foot.append(say, no, ok); box.append(seg, two, foot); fill(); return box;
     }
     draw();
     return { reload: draw };
