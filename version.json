@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261230.212550",
-    "released": "2026-12-30T21:25:50+08:00",
-    "notes": "Chess: puzzle climb and board colours. Cube: turn it with a finger, play on the screen. Card table: running score, short sayings, keyboard. Ten Fingers: weak-key practice, speed curve, free practice"
+    "version": "20261230.215006",
+    "released": "2026-12-30T21:50:06+08:00",
+    "notes": "Chess: matches between the brothers always start with all the pieces"
   }
 }
