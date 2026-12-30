@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261230.221037';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261230.221607';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -151,8 +151,8 @@ window.KXOne = (() => {
   .kxn-float.on{opacity:1;transform:none}
   .kxn-float .n{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
   .kxn-float .l{font-size:12px;font-weight:700;opacity:.85}
-  .kxp-st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-  .kxp-st div{background:#f8f7fd;border-radius:12px;padding:8px;text-align:center}
+  .kxp-st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  .kxp-st div{background:#f8f7fd;border-radius:12px;padding:4px 6px;text-align:center}
   .kxp-st small{display:block;font-size:11.5px;color:#6d6896;font-weight:700}
   .kxp-st b{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums}
   .kxp-st .neg{color:#c23b3b}
@@ -162,28 +162,30 @@ window.KXOne = (() => {
   .kxp-apps span.zero{background:#fde8e8;color:#a12f2f}
   .kxp-apps span.fin{background:#eef1f6;color:#5b6478}
   .kxp-apps span.goal{background:#fff3d6;color:#7a5200}
-  .kxp-rules{margin-top:10px;font-size:13px;color:#4b4770}
+  .kxp-rules{margin-top:8px;font-size:13px;color:#4b4770}.kxp-rules[open]{max-height:38vh;overflow-y:auto}
   .kxp-rules summary{cursor:pointer;font-weight:800;color:#24214a}
   .kxp-rules ul{margin:6px 0 0;padding-left:18px}.kxp-rules li{margin:3px 0}
   /* points history panel */
-  .kxp{all:initial;position:fixed;inset:0;z-index:1000;display:flex;justify-content:flex-end;background:rgba(30,20,60,.42);
+  .kxp{all:initial;position:fixed;inset:0;z-index:99960;display:flex;justify-content:flex-end;background:rgba(30,20,60,.42);
        font:500 15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",system-ui,sans-serif;color:#24214a;image-rendering:auto}
   .kxp *{box-sizing:border-box;font:inherit;color:inherit;min-width:0}
-  .kxp-card{background:#fff;width:min(460px,100%);height:100%;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.2);animation:kxpin .22s ease-out}
+  .kxp-card{background:#fff;width:min(680px,100%);height:100%;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.2);animation:kxpin .22s ease-out}
   @keyframes kxpin{from{transform:translateX(40px);opacity:0}}
-  .kxp-hd{padding:18px 18px 12px;border-bottom:1px solid #eeeaf8}
+  .kxp-hd{flex:none;padding:12px 18px 10px;border-bottom:1px solid #eeeaf8}
   .kxp-top{display:flex;align-items:center;gap:10px}
   .kxp-top h2{margin:0;font-size:20px;font-weight:800;flex:1}
   .kxp button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-grid;place-items:center;min-width:42px;min-height:42px;border-radius:12px;background:#f2f0fb;font-weight:800;padding:0 10px}
   .kxp button:focus-visible,.kxp input:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
   .kxp button:disabled{opacity:.35;cursor:default}
-  .kxp-who{margin-top:4px;color:#6d6896;font-weight:600}
+  .kxp-who{color:#6d6896;font-weight:600;font-size:16px}
   .kxp-day{display:flex;gap:8px;align-items:center;margin-top:12px}
   .kxp-day input{all:unset;box-sizing:border-box;flex:1;min-height:42px;border-radius:12px;border:1px solid #dcd7f0;padding:0 12px;font-weight:700;text-align:center}
   .kxp-sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
   .kxp-total{font-size:30px;font-weight:900;color:#b77900;font-variant-numeric:tabular-nums}
   .kxp-chip{background:#f6f4fd;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
-  .kxp-list{flex:1;overflow:auto;padding:6px 18px 24px}
+  .kxp-list{flex:1;min-height:0;overflow-y:scroll;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 18px 32px}
+  .kxp-list::-webkit-scrollbar{width:14px}.kxp-list::-webkit-scrollbar-track{background:#f4f2fb}.kxp-list::-webkit-scrollbar-thumb{background:#b3acd3;border-radius:8px;border:3px solid #f4f2fb}
+  .kxp .kxt{gap:8px}.kxp .kxt-sum div{display:flex;align-items:baseline;justify-content:center;gap:8px;padding:5px 10px}.kxp .kxt-sum b{font-size:18px}
   .kxp-row{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #f0edf8}
   .kxp-t{font-size:13px;color:#6d6896;font-weight:700;font-variant-numeric:tabular-nums}
   .kxp-app{font-weight:800}
@@ -1070,9 +1072,10 @@ window.KXOne = (() => {
     const top = mk('div', 'kxp-top'); top.appendChild(mk('h2', '', '⭐ Points & Transactions'));
     const close = mk('button', '', '✕'); close.type = 'button'; close.setAttribute('aria-label', 'Close'); top.appendChild(close);
     hd.appendChild(top);
-    hd.appendChild(mk('div', 'kxp-who', `${s.kid.display_name} · ${kidName(s.kid)}`));
+    top.firstChild.append(mk('span', 'kxp-who', ` ${kidName(s.kid)}`));
     const stats = mk('div', 'kxp-st'); hd.appendChild(stats);
-    const apps = mk('div', 'kxp-apps'); hd.appendChild(apps);
+    /* the records are what the children look for: the points of each app open with a tap */
+    const apps = mk('div', 'kxp-apps'), per = mk('details', 'kxp-rules'); per.append(mk('summary', '', '⭐ Points in each app today'), apps); hd.appendChild(per);
     const rules = mk('details', 'kxp-rules'); rules.open = !!opts.rules;
     rules.appendChild(mk('summary', '', '📜 How points, Star Days and streaks work'));
     const ul = mk('ul'); KX.RULES.text.forEach(t => ul.appendChild(mk('li', '', t))); rules.appendChild(ul);

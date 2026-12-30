@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261230.221037",
-    "released": "2026-12-30T22:10:37+08:00",
-    "notes": "Chinese reading: tap any character for its pinyin. Questions come right after reading"
+    "version": "20261230.221607",
+    "released": "2026-12-30T22:16:07+08:00",
+    "notes": "Points and transactions: much more room for the records, easy to scroll"
   }
 }
