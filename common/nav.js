@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261230.231815';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261230.232346';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -492,6 +492,7 @@ window.KXOne = (() => {
     if (lastProg && !KX.isHost()) paintSum(lastProg);
     if (s && !KX.isHost()) refreshPoints();
     if (s && !KX.TRY) { vcWatch(); vcRingListen(); chatWatch(); noteWatch(); }
+    if (s && s.kid.username === 'esther' && !KX.TRY && !document.querySelector('.kxm') && !/\/apps\/vcall\//.test(location.pathname)) { const d = document.createElement('script'); d.src = ROOT + 'common/mum.js?v=' + WEB_VER; document.head.append(d); }
     if (s && s.kid.username === 'daddy' && !KX.TRY && !document.querySelector('.kxd') && !/\/apps\/vcall\//.test(location.pathname)) { const d = document.createElement('script'); d.src = ROOT + 'common/dad.js?v=' + WEB_VER; document.head.append(d); }
   }
 

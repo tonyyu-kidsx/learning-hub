@@ -182,12 +182,12 @@
       { id: 'competition', label: 'Good competition result' }, { id: 'selflearn', label: 'Learned something new on his own' },
       { id: 'chores', label: 'Housework / chores' }, { id: 'piano', label: 'Piano practice' },
       { id: 'reading', label: 'Reading books' }, { id: 'rubik', label: "Rubik's Cube" }, { id: 'cups', label: 'Cup stacking (shown to Dad)', only: ['joshuagao'] },
-      { id: 'mumclass', label: 'Class with Mum' }, { id: 'mumcall', label: 'Video call with Mum' }, { id: 'cycling', label: 'Cycling (1 km = 10 points)', unit: 'km', per: 10 },
+      { id: 'mumclass', label: 'Class with Mum' }, { id: 'mumcall', label: 'Video call with Mum' }, { id: 'mum', label: 'Points from Mummy' }, { id: 'cycling', label: 'Cycling (1 km = 10 points)', unit: 'km', per: 10 },
       { id: 'other', label: 'Other' },
     ],
     deduct: [
       { id: 'rude', label: 'Misbehaviour (e.g. no manners, rude to Dad or Mum)' }, { id: 'phone', label: 'Phone not handed in on time' },
-      { id: 'absent', label: 'Missed a class or training' }, { id: 'mumcall', label: 'Video call with Mum' },
+      { id: 'absent', label: 'Missed a class or training' }, { id: 'mumcall', label: 'Video call with Mum' }, { id: 'mum', label: 'Points from Mummy' },
       { id: 'drive', label: "Daddy's Drive 爸爸接送 (one way = 30 points)", unit: 'trips', per: 30, only: ['jacobgao'] }, { id: 'other', label: 'Other' },
     ],
     redeem: [
@@ -542,6 +542,9 @@
         starts_at: new Date().toISOString(), invitees: host ? to : [me.username], created_at: new Date().toISOString() };
       db.vcall.push(v); ls.set(DEMO, db); return { id: v.id, room: v.room, voice, to };
     },
+    mum_kids() { const db = demoDb(); return ['jacobgao', 'joshuagao'].map(u => { const k = db.kids.find(q => q.username === u), x = demoStatus(db, k, dayKey()); return { username: u, name: k.chinese_name, on: u === 'jacobgao', app: u === 'jacobgao' ? 'jg2' : 'journal', ago: u === 'jacobgao' ? 9 : 5400, score: { total: x.total, today: x.today, apps: x.apps }, given: (db.ledger || []).filter(l => l.username === u && l.category === 'mum' && l.day === dayKey()).map(l => ({ id: l.id, points: l.points, note: l.note, at: l.created_at })).reverse() }; }); },
+    mum_points({ p_username, p_points, p_note, p_key }) { const db = demoDb(); db.ledger = db.ledger || []; let x = db.ledger.find(q => q.detail && q.detail.key === p_key); if (!x) { x = { id: Math.max(0, ...db.ledger.map(q => q.id || 0)) + 1, username: p_username, day: dayKey(), kind: p_points > 0 ? 'reward' : 'deduct', category: 'mum', points: p_points, note: p_note || '', detail: { key: p_key }, sys_key: null, created_at: new Date().toISOString() }; db.ledger.push(x); ls.set(DEMO, db); } return { ok: true, id: x.id }; },
+    mum_undo({ p_id }) { const db = demoDb(); db.ledger = db.ledger.filter(x => x.id !== p_id); ls.set(DEMO, db); return true; },
     vcall_points({ p_token, p_id, p_username, p_points, p_note, p_key }) {
       const db = demoDb(), me = KX.session().kid; if (me.username !== 'esther') throw new Error('not allowed');
       const v = (db.vcall || []).find(x => x.id === p_id); if (!v || !v.invitees.includes(p_username)) throw new Error('not allowed'); db.ledger = db.ledger || [];
@@ -848,6 +851,7 @@
     TRY, tryKids: async () => { const s = KX.session(); if (!s) return []; const l = await call('try_kids', { p_token: s.token }); ls.set('kx-try-kids', l); return l; }, tryKidsOld: () => ls.get('kx-try-kids', []),
     tryStart(kid, path) { sessionStorage.setItem('kx-try', JSON.stringify({ token: KX.session().token, kid })); location.href = path; },
     tryStop() { sessionStorage.removeItem('kx-try'); location.href = '../../index.html'; },
+    mumKids: () => call('mum_kids', { p_token: (KX.session() || {}).token }), mumPoints: (u, n, note, key) => call('mum_points', { p_token: (KX.session() || {}).token, p_username: u, p_points: n, p_note: note, p_key: key }), mumUndo: id => call('mum_undo', { p_token: (KX.session() || {}).token, p_id: id }),
     familyState: full => call('family_state', { p_token: (KX.session() || {}).token, p_full: !!full }), familySeen: (app, place) => call('family_seen_put', { p_token: (KX.session() || {}).token, p_app: app, p_place: place || null }),
     /** Calls that reach a phone while J&J is closed (function call-push, common/reach.js). */
     pushPut: (endpoint, key, auth, device) => call('push_put', { p_token: (KX.session() || {}).token, p_endpoint: endpoint, p_p256dh: key, p_auth: auth, p_device: device }), pushOff: endpoint => call('push_off', { p_token: (KX.session() || {}).token, p_endpoint: endpoint }),
