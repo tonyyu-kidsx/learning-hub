@@ -3,14 +3,14 @@
  * refreshed in the background for next time. Every release has its own cache name (CACHE below is stamped
  * by mac/release.sh), so a new release starts a clean cache; the Update button also re-downloads everything.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20261230.231134';
+const CACHE = 'jj-shell-20261230.231815';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/config.js', 'common/api.js', 'common/nav.js', 'common/celebrate.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
   'apps/pinyin/', 'apps/pinyin/pinyin.js', 'apps/pinyin/words.js',
   'apps/rightbrain/', 'apps/rightbrain/app.js', 'apps/rightbrain/movie.js', 'apps/rightbrain/style.css',
   'apps/reading/', 'apps/reading/reading.js', 'apps/reading/reading.css', 'apps/reading/lessons/index.js', 'apps/reading/lessons-p1/index.js',
-  'apps/cnreading/', 'apps/cnreading/cnreading.js', 'apps/cnreading/cnreading.css', 'apps/cnreading/lessons/index.js',
+  'apps/cnreading/', 'apps/cnreading/cnreading.js', 'apps/cnreading/pics/shadow-flower.svg', 'apps/cnreading/cnreading.css', 'apps/cnreading/lessons/index.js',
   'apps/jcomp/', 'apps/jcomp/jcomp.js', 'apps/jcomp/jcomp.css', 'apps/jcomp/lessons/index.js',
   'apps/rbteen/', 'apps/rbteen/rbteen.js', 'apps/rbteen/rbteen.css',
   'apps/jg2/', 'apps/jg2/jg2.js', 'apps/jg2/jg2.css', 'apps/jg2/topics/index.js',

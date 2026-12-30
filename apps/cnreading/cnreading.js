@@ -296,7 +296,7 @@
       const f = mk('figure', 'pic'); const im = new Image(); im.loading = 'lazy'; im.alt = p.cap; im.src = p.src;
       im.onerror = () => f.remove();
       const cap = mk('figcaption'); cap.appendChild(document.createTextNode(p.cap + ' '));
-      const a = mk('a', '', '图片来源'); a.href = p.page; a.target = '_blank'; a.rel = 'noopener'; cap.appendChild(a);
+      if (p.page) { const a = mk('a', '', '图片来源'); a.href = p.page; a.target = '_blank'; a.rel = 'noopener'; cap.appendChild(a); }
       f.append(im, cap); row.appendChild(f);
     });
     return row;
