@@ -6,6 +6,8 @@
  * Hints (26 Dec 2026): the teacher shows the method, never the answer; a question with a hint comes back as a new one until no hint is needed.
  * With mistakes or hints, the points wait until the retry list is finished (26 Dec 2026), and no other paper can be opened before that.
  * The retry list gives 1 point for every 4 right answers, 3 at most, never more than 15 together with the paper.
+ * Weak points first (30 Dec 2026): before a new paper, 5 new questions like the ones he missed in his last 3 papers (warm-up, once a day, up to 2 points).
+ *   A missed question is over when a new one like it was right on 2 days. The new paper then brings the new things.
  * Papers: papers/index.js sets window.EXAM_INDEX; papers/<id>.js call EXAM_PAPER({...}). */
 (function () {
   const APP = 'kmexam', PASS = 92, PIN = '2356';
@@ -46,7 +48,7 @@
     show('home'); sub = null;
     const all = INDEX.length, done = INDEX.filter(p => mastered(p.id)).length;
     $('#statBox').innerHTML = `<b>${done} / ${all}</b><span class="small muted">papers mastered</span>`;
-    renderPlan();
+    renderPlan(); renderWarm();
     const box = $('#papers'); box.innerHTML = '';
     const planned = new Set(coming().map(x => x.paper));     // these are in the plan above
     const list = INDEX.filter(p => !planned.has(p.id) && (rec(p.id).tries || draftOf(p.id) || fixLeft(p.id)));
@@ -145,6 +147,7 @@
   async function open(id, unlocked) {
     const due = INDEX.find(p => fixLeft(p.id));      // the retry list of an earlier paper comes first
     if (due) return modal(`<h3>First, your retry list</h3><p class="muted">You still have ${fixLeft(due.id)} question${fixLeft(due.id) > 1 ? 's' : ''} to do from “${esc(due.title)}”. Finish them, then you can start a new paper.</p>`, [['Start my retry list', () => { closeModal(); openFix(due.id); }], ['Not now', closeModal, 'ghost']]);
+    if (!draftOf(id) && warmNeed(id)) return modal(`<h3>First, your weak points</h3><p class="muted">Here are ${warmN()} new questions like the ones you missed in your last papers. They take about 5 minutes. Then you start the new paper.</p>`, [['Start', () => { closeModal(); openWarm(id); }], ['Not now', closeModal, 'ghost']]);
     let paper;
     try { paper = await load(id); } catch (e) { return modal('<h3>Can’t open this paper</h3><p class="muted">Check the internet and try again.</p>', [['OK', closeModal]]); }
     P = paper; sub = P.subject; retake = !!unlocked;
@@ -385,6 +388,63 @@
       f.list = made.flatMap((qs, k) => qs.slice(0, todo[k].one ? 1 : 2).map(q => Object.assign(q, { src: base + k, pick: null, res: null }))); keepFix(id); drawFix(id); scrollTo(0, 0);
     }));
   }
+  /* ---------- weak points first: a short warm-up from his last 3 papers ---------- */
+  const WN = 5, W = () => St.warm || (St.warm = { d: '', list: [], seen: {}, own: [], at: 0 }), last3 = () => Object.values(St.fix).filter(f => f && f.from && f.done).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 3);
+  let warmT = 0; const keepWarm = now => { W().at = Date.now(); save(); clearTimeout(warmT); if (KX.quizProgressSave) warmT = setTimeout(() => KX.quizProgressSave(APP, 'warm', St.warm).catch(() => {}), now ? 0 : 900); };
+  /** The questions he missed (in the last 3 papers, their retry lists, and earlier warm-ups) that are not settled yet; the hardest first. */
+  function weakList() {
+    const w = W(), out = {}, next = (coming()[0] || {}).subject;
+    last3().forEach(f => f.from.forEach((x, k) => { if (!x.passage && x.q) out[x.q] = { q: x.q, options: x.options, answer: x.answer, explain: x.explain, section: x.section, subject: f.subject, k: k >= (f.n0 || 0) + (f.hints || 0) ? 2 : 1 }; }));
+    (w.own || []).forEach(x => { out[x.q] = Object.assign({ k: 2 }, x); });
+    return Object.values(out).filter(x => { const s = w.seen[x.q]; return !s || s.n < 2 && s.d !== today(); }).sort((a, b) => (b.subject === next) - (a.subject === next) || b.k - a.k);
+  }
+  const warmOpen = () => W().d === today() && !W().done && W().list.length, warmDone = () => W().d === today() && W().done;
+  const warmN = () => warmOpen() ? W().list.filter(x => !x.res).length : Math.min(WN, weakList().length);
+  const warmNeed = () => !warmDone() && !W().fail && warmN() > 0;
+  const brief = x => /^Section [A-Z]$/.test(x.section || '') || !x.section ? (x.q.length > 46 ? x.q.slice(0, 44).trim() + '…' : x.q) : x.section;
+  function renderWarm() {
+    let c = $('#warm'); if (!c) { c = document.createElement('section'); c.id = 'warm'; c.className = 'card'; $('#plan').before(c); }
+    const P3 = last3(), wk = weakList(), n = warmN(); c.hidden = !P3.length; if (c.hidden) return; c.replaceChildren();
+    const h = document.createElement('h2'); h.textContent = warmDone() ? 'Your weak points: done for today' : 'Your weak points first'; c.append(h);
+    const p = (t, cls) => { const e = document.createElement('p'); e.className = cls || ''; e.textContent = t; c.append(e); return e; };
+    p(`Your last papers: ${P3.map(f => `${subj(f.subject).name} ${f.score == null ? rec(f.paper).best : f.score}%`).join(', ')}.`, 'muted');
+    if (warmDone()) { const ok = W().list.filter(x => x.res && x.res.ok).length; p(`${ok} of ${W().list.length} right today. ${wk.length || ok < W().list.length ? 'The ones that were still hard come back another day.' : 'Nothing is waiting.'}`); return; }
+    if (!n) { p('Nothing is waiting here. Your next paper brings new things.'); return; }
+    p('Practise: ' + [...new Set((warmOpen() ? W().list.map(x => x.src) : wk.slice(0, WN)).map(brief))].join(' · '));
+    c.append(btnEl(warmOpen() ? `Continue (${n} left)` : `Practise ${n} new question${n > 1 ? 's' : ''}`, 'green', () => openWarm()));
+  }
+  async function openWarm(then) {
+    if (fixBusy.warm) return; fixBusy.warm = true; const w = W();
+    try {
+      show('fix'); $('#fixKick').textContent = 'From your last papers'; $('#fixTitle').textContent = 'Weak points first'; $('#fixBar').innerHTML = ''; $('#fixList').innerHTML = '<p class="muted">Making new questions for you…</p>';
+      $('#fixInfo').textContent = 'These questions are new, but like the ones you missed. They bring up to 2 points.';
+      if (!warmOpen()) {
+        const it = weakList().slice(0, WN), list = [];
+        for (const s of [...new Set(it.map(x => x.subject))]) { const a = it.filter(x => x.subject === s), made = await similar({ subject: s, paper: '', from: a, list: [], hist: [w.list || []] }, a); made.forEach((qs, k) => { if (qs[0]) list.push(Object.assign({}, qs[0], { src: a[k], subject: s, pick: null, res: null })); }); }
+        if (!list.length) { w.fail = true; if ($('#fix').hidden) return; $('#fixList').innerHTML = '<p class="muted">No new questions could be made right now. You can start your paper.</p>'; $('#fixBar').append(btnEl('Back to papers', 'big', renderHome)); return; }
+        Object.assign(w, { d: today(), list, done: false }); keepWarm(true); if ($('#fix').hidden) return;
+      }
+      drawWarm(then);
+    } finally { fixBusy.warm = false; }
+  }
+  /** One question at a time. */
+  function drawWarm(then) {
+    const w = W(), box = $('#fixList'), bar = $('#fixBar'), i = w.list.findIndex(x => !x.res || x.look), x = w.list[i]; box.innerHTML = ''; bar.innerHTML = '';
+    if (!x) return endWarm(then); sub = x.subject; const d = document.createElement('div'); d.className = 'fixq'; d.lang = x.subject === 'hcl' ? 'zh-CN' : 'en';
+    d.innerHTML = `<span class="from">Question ${i + 1} of ${w.list.length} · ${esc(subj(x.subject).name)}</span><h3>${esc(x.q)}</h3>`; const o = document.createElement('div'); o.className = 'opts'; o.setAttribute('role', 'radiogroup');
+    x.options.forEach((t, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(x.pick === k)); b.innerHTML = `<span class="k">${KEYS[k]}</span><span>${esc(t)}</span>`;
+      if (x.res) { b.disabled = true; if (k === x.answer) b.classList.add('good'); else if (k === x.pick) b.classList.add('bad'); } else b.onclick = () => { x.pick = k; [...o.children].forEach((y, j) => y.setAttribute('aria-checked', String(j === k))); chk.disabled = false; }; o.append(b); });
+    const chk = btnEl('Check answer', '', () => { if (x.pick == null) return; const ok = x.pick === x.answer, key = x.src.q, s = w.seen[key]; x.res = { ok }; x.look = 1; w.seen[key] = { n: ok ? (s ? s.n : 0) + 1 : 0, d: today() };
+      if (!ok && !w.own.some(y => y.q === key)) w.own = w.own.concat(x.src).slice(-20); if (ok && w.seen[key].n >= 2) w.own = w.own.filter(y => y.q !== key); if (window.KXAttn) KXAttn.answer({ ok, first: true, words: `${x.q} ${x.options.join(' ')}`.split(/\s+/).length, q: x.q, k: brief(x.src) }); keepWarm(); drawWarm(then); });
+    d.append(o); box.append(d);
+    if (x.res) { const r = document.createElement('div'); r.className = 'res ' + (x.res.ok ? 'ok' : 'no'); r.textContent = (x.res.ok ? 'Correct. ' : `Not yet. The answer is ${KEYS[x.answer]}. `) + (x.explain || ''); d.append(r); bar.append(btnEl(i < w.list.length - 1 ? 'Next' : 'Finish', 'big', () => { delete x.look; keepWarm(); drawWarm(then); scrollTo(0, 0); })); }
+    else { chk.disabled = x.pick == null; bar.append(chk); }
+  }
+  function endWarm(then) {
+    const w = W(), ok = w.list.filter(x => x.res.ok).length, n = w.list.length, pts = Math.min(2, Math.ceil(ok / 3)), hard = w.list.filter(x => !x.res.ok).map(x => brief(x.src)), good = w.list.filter(x => x.res.ok).map(x => brief(x.src));
+    if (!w.done) { w.done = true; keepWarm(true); KX.submit(APP, { once: `warm:${today()}`, points: pts, correct: ok, total: n, detail: { retry: true, warm: true, hard, good, summary: `Weak points from the last papers: ${ok} of ${n} right` } }); }
+    const s = document.createElement('div'); s.className = 'fixsum ok'; s.textContent = `${ok} of ${n} right.${pts ? ` +${pts} point${pts > 1 ? 's' : ''}.` : ''} ${hard.length ? 'The ones that were still hard come back another day.' : 'You are getting better at these.'}`; $('#fixBar').append(s, then ? btnEl('Now the new paper', 'big green', () => open(then)) : btnEl('Back to papers', 'big', renderHome));
+  }
   function btnEl(t, cls, fn) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (cls || ''); b.textContent = t; b.onclick = fn; return b; }
   $('#fixBack').onclick = renderHome;
 
@@ -419,6 +479,7 @@
     let changed = false, mine = false;
     Object.entries(all).forEach(([id, d]) => { if (d && (d.at || 0) > ((St.drafts[id] && St.drafts[id].at) || 0)) { St.drafts[id] = d; changed = true; } });
     Object.entries(St.drafts).forEach(([id, d]) => { if (!all[id] || (all[id].at || 0) < (d.at || 0)) mine = true; });
+    { const w = await KX.quizProgress(APP, 'warm').catch(() => null); if (w && w.seen && (w.at || 0) > (W().at || 0)) { St.warm = w; changed = true; } }
     if (changed) { save(); if (!$('#home').hidden) renderHome(); }
     if (mine) pushDraft();      // this computer has drafts the server does not
     for (const p of INDEX) {

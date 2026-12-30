@@ -311,10 +311,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261230.203926"></script>
-<script src="../common/api.js?v=20261230.203926"></script>
-<script src="../common/tx.js?v=20261230.203926"></script>
-<script src="../common/speed.js?v=20261230.203926"></script>
+<script src="../common/config.js?v=20261230.204447"></script>
+<script src="../common/api.js?v=20261230.204447"></script>
+<script src="../common/tx.js?v=20261230.204447"></script>
+<script src="../common/speed.js?v=20261230.204447"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -458,7 +458,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       return [d.stepName, d.title && `“${d.title}” (${d.date})`, d.normal ? `读了 ${d.minutes} 分钟（正常约 ${d.normal} 分钟）` : '', d.early ? `没读完就按了“读完” ${d.early} 次` : '', d.normal ? '' : d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : ''), r.total ? `${r.correct}/${r.total}` : ''].filter(Boolean).join(' · ');
     }
     if (r.app === 'engstar' || r.app === 'jwrite') { const d = r.detail || {};
-    if (r.app === 'engstar') return [{ lesson: 'Lesson', review: 'Mixed review', test: 'Weekly revision test', writing: 'Writing' }[d.step], d.step !== 'review' && d.step !== 'test' && d.title, d.writing && { read: 'read the models', write: 'first version', rewrite: 'rewritten' }[d.writing], r.total ? `${r.correct}/${r.total} right first time` : '', d.rating].filter(Boolean).join(' · ');
+    if (r.app === 'engstar') return [{ lesson: 'Lesson', review: 'Mixed review', test: 'Weekly revision test', writing: 'Writing' }[d.step], d.step !== 'review' && d.step !== 'test' && d.title, d.writing && { read: 'read the models', write: 'first version', rewrite: 'rewritten' }[d.writing], r.total ? `${r.correct}/${r.total} right first time` : '', d.rating, d.skipped && `已会，跳过：${d.skipped}`, d.step !== 'writing' && d.check && `最近 3 次 ${d.check.r}/${d.check.n}${d.check.weak.length ? `，先复习：${d.check.weak.join('、')}` : '，没有弱项'}`].filter(Boolean).join(' · ');
     if (r.app === 'jwrite') return [d.title && `“${d.title}”`, `${d.score}/100`, d.first !== d.score ? `first version ${d.first}` : '', d.versions ? `${d.versions} versions` : '', d.talked ? `Mr Jack explained ${d.talked} changes` : ''].filter(Boolean).join(' · ');
     }
     if (r.app === 'jg2') { const d = r.detail || {}, l = d.learn; return [d.summary, l && l.parts ? 'learned it first' : '', l && l.again ? `explained again ${l.again}×` : '', l && l.help ? `coach helped with ${l.help} ${l.help === 1 ? 'question' : 'questions'}` : '', l && l.hard && l.hard.length ? `found hard: ${l.hard.join(', ')}` : '', d.wrong ? `${d.wrong} wrong the first time` : '', d.retryTotal ? `retry ${d.retryRight}/${d.retryTotal} right` : '', d.still && d.still.length ? `still hard: ${d.still.join(', ')}${d.back ? ` (asked again from ${pretty(d.back)})` : ''}` : '', d.minutes ? `${d.minutes} min` : ''].filter(Boolean).join(' · '); }
@@ -470,7 +470,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (r.app === 'kmgeo') { const d = r.detail || {}; return [d.summary, d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : '')].filter(Boolean).join(' · '); }
     if (r.app === 'jlibrary') return (r.detail && r.detail.summary) || '';
     if (r.app === 'babastory') { const d = r.detail || {}; return [d.summary, d.step === 'quiz' && d.tries > 1 ? `${d.tries} tries` : ''].filter(Boolean).join(' · '); }
-    if (r.app === 'kmexam') { const d = r.detail || {}; return [KX.EXAM_SUBJECTS[d.subject], d.summary, d.minutes ? `${d.minutes} min` : '', d.retake ? 'retake' : '', d.fix ? `retry list ${d.fix.ok} of ${d.fix.n} right${d.fix.hints ? `, ${d.fix.hints} with a hint` : ''}` : ''].filter(Boolean).join(' · '); }
+    if (r.app === 'kmexam') { const d = r.detail || {}; return [KX.EXAM_SUBJECTS[d.subject], d.summary, d.warm && d.hard && d.hard.length ? `还要练：${d.hard.join('、')}` : '', d.minutes ? `${d.minutes} min` : '', d.retake ? 'retake' : '', d.fix ? `retry list ${d.fix.ok} of ${d.fix.n} right${d.fix.hints ? `, ${d.fix.hints} with a hint` : ''}` : ''].filter(Boolean).join(' · '); }
     if (r.app === 'chess') { const x = r.detail || {}; if (x.step === 'checkin') return '每日打卡奖励'; if (x.step === 'streak') return `连续 ${x.n} 天奖励`; return `${x.grade ? `等级 ${(+x.grade).toFixed(1)} · ` : ''}${x.title || ''}${x.result ? `：${{ won: '赢', draw: '和棋', lost: '输' }[x.result]}${x.moves ? `，${x.moves} 步` : ''}${x.easy ? '（对手已按他的水平调低）' : ''}` : r.total ? ` · ${r.correct}/${r.total}` : ''}`; }
     if (r.app === 'doudizhu') { const d = r.detail || {}; return `${d.summary || ''}${d.quality !== undefined && d.quality !== null ? ` · 好牌率 ${d.quality}%` : ''}`; }
     if (r.app === 'abacus') { const d = r.detail || {}, p = (n, l) => l && l[1] ? `${n} ${l[0]}/${l[1]}` : '', g = d.v == null ? '' : KXTx.rate({ v: d.v, u: 'grade' }, true); return [g, d.no ? `第 ${d.no} 步，共 12 步` : '', p('认珠', d.read), p('拨珠', d.beads), p('心算', d.head), p('闪算', d.flash), d.best ? `闪算最好：${d.best[0]} 个 ${d.best[2]} 位数，每个 ${d.best[1] / 1000} 秒` : '', d.minutes ? `${d.minutes} 分钟` : '', d.practice ? '自己练习，不计分' : ''].filter(Boolean).join(' · '); }
@@ -1477,7 +1477,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   function renderExams() {
     const box = $('#exams'), kid = shown().find(k => (k.apps || []).includes('kmexam')); box.replaceChildren(); if (!kid) return;
     const first = kid.display_name.split(' ')[0], c = mk('article', 'kid'), list = mk('div', 'exl'), msg = mk('div', 'saved'); msg.setAttribute('role', 'status');
-    c.append(mk('h2', '', `${first}'s exam papers`), mk('p', 'note', `One paper every Tuesday and Friday, with the subjects in turn. ${first} can do a paper early: the points count at once, and the next date shown is the paper after it. Only the day a paper is due can lose points (−3). When ${first} makes mistakes, the paper counts and gives points only after the retry list (2 new questions of the same type for each mistake, 3 rounds at most) is finished. The retry list gives 1 more point for every 4 right answers, 3 at most, and never more than 15 together with the paper. Change the subject or the day of any paper below; it saves at once.`));
+    c.append(mk('h2', '', `${first}'s exam papers`), mk('p', 'note', `One paper every Tuesday and Friday, with the subjects in turn. ${first} can do a paper early: the points count at once, and the next date shown is the paper after it. Only the day a paper is due can lose points (−3). When ${first} makes mistakes, the paper counts and gives points only after the retry list (2 new questions of the same type for each mistake, 3 rounds at most) is finished. The retry list gives 1 more point for every 4 right answers, 3 at most, and never more than 15 together with the paper. Before a new paper there is a short warm-up: up to 5 new questions like the ones he missed in his last 3 papers (up to 2 points). A weak point is settled when a new question like it is right on 2 days. Change the subject or the day of any paper below; it saves at once.`));
     const say = (t, bad) => { msg.textContent = t; msg.className = 'saved' + (bad ? ' err' : ''); };
     const run = async (p, ok) => { say('Saving…'); list.inert = true; try { draw(await p); say(ok); load(); } catch (e) { console.error(e); say(/closed/.test(String(e)) ? 'Not changed: this paper is already done.' : 'Not saved — check the connection.', true); try { draw(await KX.parentExamPlan(kid.username)); } catch (e2) { /* offline */ } } list.inert = false; };
     function draw(rows) {
@@ -1607,7 +1607,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261230.203926';
+  const PAGE_VER = '20261230.204447';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

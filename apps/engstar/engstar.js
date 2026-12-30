@@ -4,6 +4,8 @@
  *  mastered ones) and one WRITING step (read two models aloud → plan and write → the teacher marks → type it again).
  *  On Saturday (or Sunday) a 35-minute REVISION TEST replaces the lesson and the review: mostly the parts not yet mastered.
  *  A part is mastered with 85% of the last 10 first tries right, on 2 or more days. With 3 weak parts in a strand the weakest is taught again first.
+ *  Joshua (30 Dec 2026): a daily check of his last 3 days here (check()). The weak parts and the very questions he missed come first in the review,
+ *  a part that went badly is taught again, and when everything goes well a quick check of the next part lets him move on faster (one a day).
  *  Points: lesson 6 · review 4 · writing step 5 · test up to 10. Everything is saved on the server too. Questions: content-tools/engstar. */
 (function () {
   const APP = 'engstar', session = KX.requireApp(APP); if (!session) return;
@@ -28,7 +30,7 @@
     mall1: 'A girl is in a busy shopping centre with her parents. She looks at a toy shop.', mall2: 'The girl is alone among strangers and cries.', mall3: 'A security guard brings the girl to the information counter. Her parents run to her.' };
 
   /* ---------- saved state ---------- */
-  const SK = KX.key('engstar-v1'), blank = () => ({ u: {}, used: {}, day: null, tests: [], w: {}, wi: 0 });
+  const SK = KX.key('engstar-v1'), blank = () => ({ u: {}, used: {}, day: null, tests: [], w: {}, wi: 0, miss: {} });
   let S = Object.assign(blank(), KX.ls.get(SK, {})), pushT = 0;
   const save = () => { S.at = Date.now(); KX.ls.set(SK, S); clearTimeout(pushT); pushT = setTimeout(() => KX.quizProgressSave(APP, 'state', S).catch(() => {}), 1500); };
   const taught = u => !!(S.u[u] && S.u[u].t);
@@ -38,17 +40,26 @@
     return a.length >= 8 && p >= .85 && new Set(a.filter(x => x[0]).map(x => x[1])).size >= 2 ? 'm' : 'l';
   }
   const rate = id => { const a = ((S.u[id] || {}).a || []).slice(-10); return a.length ? a.filter(x => x[0]).length / a.length : 0; };
-  const note = (qid, ok, round) => { S.used[qid] = (S.used[qid] || 0) + 1; if (round > 1) return; const u = S.u[Q[qid].u] = S.u[Q[qid].u] || {}; (u.a = u.a || []).push([ok ? 1 : 0, TODAY]); if (u.a.length > 24) u.a = u.a.slice(-24); };
+  const note = (qid, ok, round) => { S.used[qid] = (S.used[qid] || 0) + 1; if (round > 1) return; const u = S.u[Q[qid].u] = S.u[Q[qid].u] || {}; (u.a = u.a || []).push([ok ? 1 : 0, TODAY]); if (ROTA) { S.miss = S.miss || {}; const m = S.miss[qid]; if (!ok) S.miss[qid] = { d: TODAY, n: 0 }; else if (m && m.d !== TODAY) { m.n++; m.d = TODAY; if (m.n >= 2) delete S.miss[qid]; } } if (u.a.length > 24) u.a = u.a.slice(-24); };
   const LV = { n: ['', 'not yet'], l: ['l', 'learning'], w: ['w', 'needs practice'], m: ['m', 'mastered'] };
+
+  const ROTA = (KX.session() || { kid: {} }).kid.username === 'joshuagao';   // his test follows the lessons, not the weekend
+  /** The daily check: how each part went on his last 3 days with English Star (today not counted). */
+  function check() {
+    const days = [...new Set(UNITS.flatMap(u => ((S.u[u.id] || {}).a || []).map(x => x[1])).filter(d => d < TODAY))].sort().slice(-3), by = {}; let r = 0, n = 0;
+    UNITS.forEach(u => { const a = ((S.u[u.id] || {}).a || []).filter(x => days.includes(x[1])); if (!a.length) return; const k = a.filter(x => x[0]).length; by[u.id] = [k, a.length]; r += k; n += a.length; });
+    const p = u => by[u][0] / by[u][1], ids = Object.keys(by), weak = ids.filter(u => by[u][1] >= 2 && p(u) < .85 || by[u][0] < by[u][1] && level(u) !== 'm').sort((a, b) => p(a) - p(b)), strong = ids.filter(u => !weak.includes(u) && by[u][1] >= 3 && p(u) >= .9);
+    return { days: days.length, r, n, rate: n ? r / n : 0, weak, strong, again: weak.find(u => by[u][1] >= 4 && p(u) < .7) || '' };
+  }
 
   /* ---------- today's plan ---------- */
   function nextUnit() {
+    if (ROTA) { const c = check(); if (c.again) return c.again; }
     for (const s of STRANDS) { const weak = UNITS.filter(u => u.s === s && level(u.id) === 'w'); if (weak.length >= 3) return weak.sort((a, b) => rate(a.id) - rate(b.id))[0].id; }
     const n = UNITS.find(u => !taught(u.id)); if (n) return n.id;
     return UNITS.slice().sort((a, b) => 'wlm'.indexOf(level(a.id)) - 'wlm'.indexOf(level(b.id)) || rate(a.id) - rate(b.id) || String((S.u[a.id] || {}).t).localeCompare(String((S.u[b.id] || {}).t)))[0].id;
   }
   const weekend = DOW === 6 ? TODAY : DOW === 0 ? add(TODAY, -1) : '';
-  const ROTA = (KX.session() || { kid: {} }).kid.username === 'joshuagao';   // his turn comes every third weekday, so the test follows the lessons, not the weekend
   const taughtN = () => UNITS.filter(u => taught(u.id)).length;
   const testDue = () => ROTA ? taughtN() >= 3 && (() => { const l = S.tests[S.tests.length - 1]; return !l || taughtN() - (l.u || 0) >= 3 || l.d <= add(TODAY, -21); })() : !!weekend && UNITS.filter(u => taught(u.id)).length >= 3 && !S.tests.some(t => t.week === weekend);
   function today() {
@@ -58,6 +69,7 @@
     else if (testDue()) n.test = { week: ROTA ? TODAY : weekend };
     else if (d && d.lesson && !d.lesson.done) n.lesson = d.lesson;           // an unfinished lesson waits for the next day
     else n.lesson = { u: nextUnit(), st: {} };
+    if (ROTA) { const c = check(); n.chk = { r: c.r, n: c.n, days: c.days, weak: c.weak.slice(0, 4), strong: c.strong.slice(0, 4) }; if (n.lesson && !n.lesson.st.quiz && !taught(n.lesson.u) && c.n >= 12 && c.rate >= .9 && !c.again) n.lesson.quick = {}; }
     if (!n.test && UNITS.some(u => taught(u.id))) n.review = { st: {} };
     S.day = n; save(); return n;
   }
@@ -65,6 +77,9 @@
   function award(once, step, points, extra) {
     KX.submit(APP, { once, points, correct: extra.correct || 0, total: extra.total || 0, detail: Object.assign({ step, dayDone: dayDone() }, extra.detail) });
   }
+
+  /** The daily check in plain words, kept with the result for the parents. */
+  const chkOf = () => { const k = S.day && S.day.chk; return k && k.n ? { check: { r: k.r, n: k.n, weak: k.weak.map(u => U[u].t), strong: k.strong.map(u => U[u].t) } } : {}; };
 
   /* ---------- choosing questions ---------- */
   const least = ids => shuffle(ids).sort((a, b) => (S.used[a] || 0) - (S.used[b] || 0));
@@ -81,9 +96,10 @@
   }
   function mix(n) {                // weak and learning parts first (about 70%), the rest from mastered parts
     const on = UNITS.filter(u => taught(u.id) && !(S.day.lesson && S.day.lesson.u === u.id)).map(u => u.id), pool = on.length ? on : UNITS.filter(u => taught(u.id)).map(u => u.id);
-    const hard = pool.filter(u => level(u) !== 'm').sort((a, b) => 'wl'.indexOf(level(a)) - 'wl'.indexOf(level(b)) || rate(a) - rate(b)), easy = shuffle(pool.filter(u => level(u) === 'm')); const out = [];
+    const due = ROTA ? Object.keys(S.miss || {}).filter(q => Q[q] && !Q[q].st && S.miss[q].d < TODAY).sort((a, b) => S.miss[a].d.localeCompare(S.miss[b].d)).slice(0, n > 10 ? 6 : 3) : [], wk = ROTA && S.day.chk ? S.day.chk.weak : [], wr = u => wk.includes(u) ? wk.indexOf(u) : 9;      // the questions he missed, then the weak parts of the daily check
+    const hard = pool.filter(u => level(u) !== 'm' || wk.includes(u)).sort((a, b) => wr(a) - wr(b) || 'wl'.indexOf(level(a)) - 'wl'.indexOf(level(b)) || rate(a) - rate(b)), easy = shuffle(pool.filter(u => level(u) === 'm' && !wk.includes(u))); const out = due.slice();
     const take = (list, k) => { list = list.slice(); let guard = 0; while (k > 0 && list.length && guard++ < 200) { const u = list.shift(), a = some(u, Math.min(k, U[u].s === 'Listening' || Object.keys(U[u].st).length ? 3 : 2), out); if (a.length) { out.push(...a); k -= a.length; list.push(u); } } return k; };
-    const e = easy.length ? Math.round(n * .3) : 0; const left = take(hard, n - e); take(easy, e + left); if (out.length < n) take(hard, n - out.length); return bySt(out);
+    const e = easy.length ? Math.round(n * .3) : 0; const left = take(hard, Math.max(0, n - e - due.length)); take(easy, e + left); if (out.length < n) take(hard, n - out.length); return bySt(out);
   }
 
   /* ---------- showing questions ---------- */
@@ -114,11 +130,12 @@
     const c = mk('section', 'card'); c.appendChild(mk('h2', '', dayDone() ? '✓ All done for today. Well done!' : 'Today'));
     const row = (i, t, s, ok, label, fn, pts) => { const r = mk('div', 'es-row' + (ok ? ' ok' : '')), x = mk('div'); x.append(mk('b', '', t), mk('small', '', s)); r.append(mk('span', 'i', ok ? '✓' : i), x); if (ok) { const g = mk('div', 'row'); g.append(mk('span', 'pt', `+${pts}`), btn('Look again', 'ghost small', fn)); r.appendChild(g); } else r.appendChild(btn(label, '', fn)); c.appendChild(r); };
     if (d.test) row('⏱️', 'Weekly revision test', `${TEST_MIN} minutes · mostly the parts you are still learning · up to ${PTS.test} points`, d.test.done, d.test.handed ? 'Fix my mistakes ▶' : d.test.keys ? 'Continue ▶' : 'Start ▶', testPage, d.test.points);
-    if (d.lesson) { const u = U[d.lesson.u]; row('📘', `Lesson: ${u.t}`, `${SN[u.s] || u.s} · Primary ${u.lv.slice(1)}${taught(u.id) && !d.lesson.done && !d.lesson.st.quiz ? ' · let’s learn it again' : ''} · ${PTS.lesson} points`, d.lesson.done, d.lesson.st.quiz ? 'Continue ▶' : 'Start ▶', lessonPage, PTS.lesson); }
+    if (d.lesson) { const u = U[d.lesson.u]; row('📘', `Lesson: ${u.t}`, `${SN[u.s] || u.s} · Primary ${u.lv.slice(1)}${taught(u.id) && !d.lesson.done && !d.lesson.st.quiz ? ' · let’s learn it again' : d.lesson.quick && !d.lesson.quick.end && !d.lesson.done ? ' · with a quick check first' : ''} · ${PTS.lesson} points`, d.lesson.done, d.lesson.st.quiz ? 'Continue ▶' : 'Start ▶', lessonPage, PTS.lesson); }
     if (d.review) row('🔁', 'Mixed review', `8 questions from earlier lessons · ${PTS.review} points`, d.review.done, d.review.st.quiz ? 'Continue ▶' : 'Start ▶', reviewPage, PTS.review);
     const w = mission(), ws = wstep(w); row('✍️', `Writing: ${w.t}`, `${['Step 1: read two model compositions aloud', 'Step 2: plan and write', 'Step 3: type it again with the corrections'][ws]} · ${d.w ? PTS.extra : PTS.writing} points`, false, d.w ? 'Next step ▶' : 'Start ▶', () => writePage(w)); if (d.w) c.lastChild.querySelector('small').textContent += ' · today’s writing is done, this is extra';
+    if (d.chk && d.chk.n) { const k = d.chk, x = mk('div', 'es-chk'), li = (i, t, a) => { if (!a.length) return; const p = mk('p'); p.append(mk('b', '', `${i} ${t}`), mk('span', '', a.map(u => U[u].t).join(' · '))); x.append(p); }; x.append(mk('b', 't', `Your check today: ${k.r} of ${k.n} right on your last ${k.days} ${k.days === 1 ? 'day' : 'days'}`)); li('💪', 'Going well', k.strong); li('🎯', 'Practise first', k.weak); if (d.lesson && !taught(d.lesson.u)) li('🌱', 'New today', [d.lesson.u]); if (!k.weak.length) x.append(mk('p', '', 'No weak part right now. So we go on to new things.')); c.querySelector('h2').after(x); }
     root.appendChild(c);
-    if (!d.test) root.appendChild(mk('p', 'muted small', ROTA ? 'After every 3 lessons there is a 35-minute revision test instead of the lesson.' : 'Every Saturday there is a 35-minute revision test (Sunday if you miss it). It starts after your first 3 lessons.'));
+    if (!d.test) root.appendChild(mk('p', 'muted small', ROTA ? 'Tuesday, Thursday and Saturday are your English Star days. After every 3 lessons there is a 35-minute revision test instead of the lesson.' : 'Every Saturday there is a 35-minute revision test (Sunday if you miss it). It starts after your first 3 lessons.'));
     const p = mk('section', 'card'); p.append(mk('h2', '', 'My English map'), mk('p', 'muted small', 'Green: mastered · Yellow: learning · Red: needs practice, it will come back in your lessons. Tap a part you have learnt to read it again or practise.'));
     STRANDS.forEach(s => { const b = mk('div', 'es-strand'), us = UNITS.filter(u => u.s === s); b.appendChild(mk('h3', '', `${SN[s] || s} · ${us.filter(u => level(u.id) === 'm').length} of ${us.length} mastered`)); const g = mk('div', 'es-chips');
       us.forEach(u => { const l = level(u.id), e = mk(l === 'n' ? 'span' : 'button', 'es-chip ' + LV[l][0], `${l === 'm' ? '⭐ ' : ''}${u.t}`); e.title = LV[l][1]; if (l !== 'n') { e.type = 'button'; e.setAttribute('aria-label', `${u.t}: ${LV[l][1]}`); e.onclick = () => partPage(u); } g.appendChild(e); }); b.appendChild(g); p.appendChild(b); });
@@ -128,17 +145,29 @@
   }
 
   function lessonPage() {
-    const l = S.day.lesson, u = U[l.u]; page(u.t, `${SN[u.s] || u.s} · Primary ${u.lv.slice(1)}`); const c = teach(u), box = mk('div'); 
+    const l = S.day.lesson, u = U[l.u]; page(u.t, `${SN[u.s] || u.s} · Primary ${u.lv.slice(1)}`); const c = teach(u), box = mk('div');
+    if (l.quick && !l.quick.end) return quickCheck(l, u);
     const go = () => { box.replaceChildren(); quiz(box, l.st, () => some(u.id, 6), r => {
       S.u[u.id] = Object.assign(S.u[u.id] || {}, { t: TODAY }); l.done = true; const p = r.firstRight / r.firstTotal, w = p >= .8 ? 'Got it!' : p >= .6 ? 'Nearly there' : 'Needs more practice'; save();
-      award(`L:${TODAY}`, 'lesson', PTS.lesson, { correct: r.firstRight, total: r.firstTotal, detail: { unit: u.id, title: u.t, strand: u.s, level: u.lv, tries: r.tries, rating: w } });
+      award(`L:${TODAY}`, 'lesson', PTS.lesson, { correct: r.firstRight, total: r.firstTotal, detail: { unit: u.id, title: u.t, strand: u.s, level: u.lv, tries: r.tries, rating: w, ...(l.skip ? { skipped: U[l.skip].t } : {}), ...chkOf() } });
       party(`${w}${w.endsWith('!') ? '' : '.'} ${r.firstRight} of ${r.firstTotal} right on the first try.`, PTS.lesson, mk('p', '', p >= .8 ? 'This part will come back now and then. Get it right on another day to master it.' : 'No problem. This part will come back in your reviews until you master it.')); }); };
     if (l.st.quiz) { const d = mk('details'); d.append(mk('summary', 'btn ghost small', '📘 Read the lesson again'), c); root.append(d, box); box.style.marginTop = '14px'; go(); }
     else { root.append(c, box); const b = btn('I understand. Start the questions ▶', 'big'); b.onclick = () => { go(); scrollTo(0, box.getBoundingClientRect().top + scrollY - 70); }; box.style.marginTop = '16px'; box.appendChild(b); }
   }
+  /** Things go very well: 5 questions of the new part before it is taught. All right at the first try = he knows it already, and the next part becomes today's lesson. */
+  function quickCheck(l, u) {
+    const q = l.quick, box = mk('div'), c = mk('section', 'card es-teach'); q.st = q.st || {};
+    const go = () => { box.replaceChildren(); KXQuiz.mount(box, { st: q.st, save, mcq: Q, max: 1, pick: () => some(u.id, 5), like: () => [], fmt, extra, onAnswer: note, onPass: r => {
+      q.end = r.firstRight === r.firstTotal ? 'known' : 'learn'; const s = S.u[u.id] = S.u[u.id] || {}; box.replaceChildren(); const m = mk('section', 'card');
+      if (q.end === 'known') { s.t = TODAY; const nu = nextUnit(); l.skip = u.id; l.u = nu; l.st = {}; l.quick = { end: 'known' }; save(); m.append(mk('h2', '', 'You know this part already! 🎉'), mk('p', '', `${r.firstRight} of ${r.firstTotal} right. It goes into your reviews, and today you learn something newer: ${U[nu].t}.`)); }
+      else { save(); m.append(mk('h2', '', 'Good to know!'), mk('p', '', `${r.firstRight} of ${r.firstTotal} right. Now read the lesson. It shows you how the other ones work.`)); }
+      m.append(btn('Go to the lesson ▶', 'big green', lessonPage)); root.replaceChildren(root.firstChild, m); scrollTo(0, 0); } }); };
+    if (q.st.quiz) { root.append(box); return go(); }
+    c.append(mk('h2', '', 'Quick check first'), mk('p', '', 'Your last days went very well. So here are 5 questions from a new part, before the lesson. If you get all 5 right, you may skip this lesson and learn the next part.'), mk('p', 'muted', 'It is new, so it is fine if you do not know it yet. Nothing is lost.'), btn('Start the 5 questions ▶', 'big', () => { c.remove(); go(); })); root.append(c, box);
+  }
   function reviewPage() {
     const l = S.day.review; page('Mixed review', 'Questions from the parts you have learnt'); const box = mk('div'); root.appendChild(box);
-    quiz(box, l.st, () => mix(8), r => { l.done = true; save(); award(`R:${TODAY}`, 'review', PTS.review, { correct: r.firstRight, total: r.firstTotal, detail: { title: 'Mixed review', tries: r.tries } }); party(`${r.firstRight} of ${r.firstTotal} right on the first try!`, PTS.review); });
+    quiz(box, l.st, () => mix(8), r => { l.done = true; save(); award(`R:${TODAY}`, 'review', PTS.review, { correct: r.firstRight, total: r.firstTotal, detail: { title: 'Mixed review', tries: r.tries, ...chkOf() } }); party(`${r.firstRight} of ${r.firstTotal} right on the first try!`, PTS.review); });
   }
   function partPage(u) {
     page(u.t, `${SN[u.s] || u.s} · ${LV[level(u.id)][1]}`); root.appendChild(teach(u)); const box = mk('div'); box.style.marginTop = '16px'; root.appendChild(box);

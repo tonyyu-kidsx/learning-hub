@@ -19,3 +19,5 @@ u.er{text-decoration-thickness:2px;text-underline-offset:4px;font-weight:700}
 .es-time{position:sticky;top:0;z-index:5;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:800;display:flex;justify-content:space-between;margin:12px 0}
 .es-time.low{color:#a12f2f}
 .card>h2+.q,.card>h2+.kxwr-ed,.card>h2+div{margin-top:12px}
+
+.es-chk{background:#eef4ff;border-radius:12px;padding:12px 14px;margin:10px 0 6px;line-height:1.45}.es-chk .t{display:block;margin-bottom:4px}.es-chk p{margin:4px 0 0}.es-chk p b{margin-right:8px}
