@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261230.215006",
-    "released": "2026-12-30T21:50:06+08:00",
-    "notes": "Chess: matches between the brothers always start with all the pieces"
+    "version": "20261230.215556",
+    "released": "2026-12-30T21:55:56+08:00",
+    "notes": "Chess: a thinking room, see ahead, find his idea, choose well"
   }
 }
