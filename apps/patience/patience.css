@@ -1,0 +1,20 @@
+/* Slow Garden: evening sky, dark earth, one flower at a time. Nothing blinks, nothing hurries. */
+:root{--sky:#2c5a7a;--sky2:#8fb9c4;--earth:#4a3324;--earth2:#38261a;--leaf:#3f7d4a;--sun:#f5c65b;--paper:#fbf4e4;--ink:#24303a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--sky);color:var(--paper);font:500 19px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+.demo{background:#1f4259;text-align:center;font-size:14px;padding:4px}
+#root{max-width:1000px;margin:0 auto;padding:22px 20px 40px}
+h1{margin:0 0 4px;font-size:34px;line-height:1.15;font-weight:800}h2{margin:0 0 6px;font-size:23px;font-weight:800}p{margin:0 0 12px;max-width:44ch}
+button{font:inherit}button:focus-visible,svg:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.big{min-height:60px;padding:10px 32px;border:0;border-radius:14px;background:var(--sun);color:#3b2604;font-weight:800;font-size:21px;cursor:pointer}.big:hover{background:#ffd675}
+.plain{min-height:48px;padding:8px 18px;border:2px solid rgba(251,244,228,.55);border-radius:12px;background:transparent;color:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center}.row p{margin:0}
+.bed{margin:24px 0 22px;border-radius:16px;overflow:hidden;background:linear-gradient(var(--sky2) 0 58%,var(--earth) 58%)}.bed svg{display:block;width:100%;height:auto}.bed p{padding:20px 26px 74px;margin:0;max-width:none;color:var(--ink);font-weight:600;text-align:center}
+.last{border-collapse:collapse;font-size:17px;width:100%;max-width:560px}.last td,.last th{text-align:left;padding:7px 14px 7px 0;border-top:1px solid rgba(251,244,228,.22);font-variant-numeric:tabular-nums}.last tr:first-child th{border-top:0;color:#d6e6ec}
+.steps{display:flex;gap:7px;margin:0 0 14px}.steps i{flex:1;height:10px;border-radius:10px;background:#1f4259}.steps i.on{background:var(--sun)}.steps i.now{box-shadow:inset 0 0 0 3px var(--sun)}
+.stage{border-radius:16px;overflow:hidden;position:relative;background:linear-gradient(#5d93a8,#b9d3cf 62%,var(--earth) 62%)}.stage svg{display:block;width:100%;height:min(62vh,520px);touch-action:none;user-select:none;-webkit-user-select:none}
+.say{min-height:58px;margin:0 0 10px;font-size:22px;font-weight:700;max-width:none}
+.pick{cursor:pointer}.can{cursor:grab}
+.fly{transition:transform 4s ease-in-out}
+.end .big{margin-top:10px}.end .num{font-size:60px;line-height:1.1;font-weight:800;color:var(--sun)}
+@media(max-width:640px){h1{font-size:28px}.say{font-size:19px;min-height:56px}#root{padding:14px 14px 34px}}
+@media(prefers-reduced-motion:reduce){.fly{transition:none}}

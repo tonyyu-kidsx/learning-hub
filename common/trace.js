@@ -5,7 +5,7 @@
  * the other apps tell attn.js about their answers, and it passes them on (ans). S = totals for each app: seconds in it, away, answers, hints, looking back. Loaded by nav.js. */
 (function () {
   const ses = window.KX && KX.session && KX.session(); if (!ses || !['jacobgao', 'joshuagao'].includes(ses.kid.username) || window.KXTrace) return;
-  const APP = (location.pathname.match(/\/apps\/([a-z0-9]+)\//) || [])[1] || '', PLAY = ['sls', 'gclass', 'blockplanet', 'beatleap', 'minecraft', 'blockdrop', 'vcall'].includes(APP);
+  const APP = (location.pathname.match(/\/apps\/([a-z0-9]+)\//) || [])[1] || '', PLAY = ['patience', 'sls', 'gclass', 'blockplanet', 'beatleap', 'minecraft', 'blockdrop', 'vcall'].includes(APP);
   const KEY = KX.key('trace-day'), DEV = KX.key('trace-dev'), IDLE = 90000, now = () => Date.now(), secs = ms => Math.round(ms / 1000);
   let dev = KX.ls.get(DEV, ''); if (!dev) { dev = Math.random().toString(36).slice(2, 8); KX.ls.set(DEV, dev); }
   let D = KX.ls.get(KEY, null), late = 0, hand = now(), last = now(), act = 0, looking = 0, away = 0, gone = 0, goneAt = 0, copied = 0, look = 0, looks = 0, ctx = null;
@@ -51,6 +51,8 @@
     look(on) { tick(); if (on && window.KXAttn) KXAttn.look(); if (on && !looking) { looks++; if (APP) tot(APP).lk++; } looking = on ? 1 : 0; },
     /** The teaching part of an SSP section, before its questions. */
     lesson(id, title) { tick(); ctx = null; act = 0; lesson = { ms: 0 }; const L = lesson, x = item(`L|${id}`, () => ({ a: 'jg2', l: id, t: 'L', q: String(title).slice(0, 110) })), s0 = x.sec; const t = setInterval(() => { if (lesson !== L) return clearInterval(t); x.sec = s0 + secs(L.ms); keep(); }, 5000); },
+    /** The longest stretch of learning in one go today (stay.js), and his own goal. */
+    stay(t, g) { day().S._stay = { t, g: g || 0 }; keep(); },
     data: () => day(), push
   };
 })();
