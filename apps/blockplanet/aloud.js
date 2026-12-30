@@ -30,7 +30,7 @@
     for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) D[i][j] = same(W[i][0], H[j]) ? D[i + 1][j + 1] + 1 : Math.max(D[i + 1][j], D[i][j + 1]);
     const hit = new Uint8Array(n); for (let i = 0, j = 0; i < n && j < m;) if (same(W[i][0], H[j]) && D[i][j] === D[i + 1][j + 1] + 1) { hit[i++] = 1; j++; } else if (D[i + 1][j] >= D[i][j + 1]) i++; else j++;
     const share = (a, b) => { let k = 0; for (let i = a; i < b; i++) k += hit[i]; return b > a ? k / (b - a) : 1; }, third = Math.floor(n / 3), part = share(0, n), miss = [...new Set(W.filter((_, i) => !hit[i]).map(w => w[1]))];
-    return { ok: part >= .48 && share(0, third) >= .3 && share(n - third, n) >= .3, part, miss };
+    return { ok: part >= .475 && share(0, third) >= .3 && share(n - third, n) >= .3, part, miss };
   };
   /** Chinese: compared by sound (syllables without tones), so a word written differently but sounding the same counts. 36 % is enough: he reads slowly and looks words up. */
   const soft = x => String(x).toLowerCase().replace(/ü/g, 'v').replace(/^([zcs])h/, '$1').replace(/ng$/, 'n');
@@ -38,7 +38,7 @@
     const W = page.map(soft), H = heard.map(soft), n = W.length, m = H.length, D = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1)), hit = new Uint8Array(n);
     for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) D[i][j] = W[i] === H[j] ? D[i + 1][j + 1] + 1 : Math.max(D[i + 1][j], D[i][j + 1]);
     for (let i = 0, j = 0; i < n && j < m;) if (W[i] === H[j]) { hit[i++] = 1; j++; } else if (D[i + 1][j] >= D[i][j + 1]) i++; else j++;
-    const part = n ? D[0][0] / n : 1; return { ok: part >= .35, part, miss: W.map((_, i) => i).filter(i => !hit[i]) };
+    const part = n ? D[0][0] / n : 1; return { ok: part >= .355, part, miss: W.map((_, i) => i).filter(i => !hit[i]) };
   };
   /** Only the words the Mac heard just now (Mind Movie in the right-brain app); null if it could not listen. */
   L.text = async () => { if (!mic || !app()) return null; try { const r = await post({ action: 'hear', data: take() }); return r && r.ok ? r.text || '' : null; } catch (e) { return null; } };

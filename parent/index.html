@@ -311,10 +311,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261230.113835"></script>
-<script src="../common/api.js?v=20261230.113835"></script>
-<script src="../common/tx.js?v=20261230.113835"></script>
-<script src="../common/speed.js?v=20261230.113835"></script>
+<script src="../common/config.js?v=20261230.121407"></script>
+<script src="../common/api.js?v=20261230.121407"></script>
+<script src="../common/tx.js?v=20261230.121407"></script>
+<script src="../common/speed.js?v=20261230.121407"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -982,7 +982,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /** Joshua reads to Natalie at the library: twice on a day with more than 1.5 hours of play. */
   function readBlock(D, W, sec, w) {
     const box = mk('div', 'tr-cash'), l = [...D.read].sort((a, b) => a.at - b.at), n = l.filter(x => x.must).length, hm = t => new Date(t * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Singapore' }); box.append(mk('b', '', '📖 去图书馆给 Natalie 读故事')), box.append(mk('p', '', `${w}必读完成 ${n}/2 次${l.length > n ? `，自己多读了 ${l.length - n} 次` : ''}。`));
-    if (l.length) box.append(mk('p', 'er-t', l.map(x => `${hm(x.at)}《${x.t}》${x.l === 'zh' ? `［中文故事，2 道理解题第一次答对 ${x.q || 0} 道］` : ''}${x.ok < 0 ? '（没有麦克风，听不到他有没有读出声）' : x.said >= 0 ? `（${x.n} 页里有 ${x.said} 页和原文对得上${x.d ? `，赚 $${x.d}` : '，没有赚到钱'}）` : x.said === -1 ? `（${x.ok}/${x.n} 页听到他出声，没有核对内容，没有赚钱）` : `（${x.n} 页里有 ${x.ok} 页听到他读出声）`}`).join(' · ')));
+    if (l.length) box.append(mk('p', 'er-t', l.map(x => `${hm(x.at)}《${x.t}》${x.l === 'zh' ? `［中文故事，2 道理解题第一次答对 ${x.q || 0} 道］` : ''}${x.ok < 0 ? '（没有麦克风，听不到他有没有读出声）' : x.said >= 0 ? `（${x.n} 页里有 ${x.said} 页和原文对得上${x.d ? `，赚 $${x.d}` : '，没有赚到钱'}）` : x.said === -1 ? `（${x.ok}/${x.n} 页听到他出声，没有核对内容，没有赚钱）` : `（${x.n} 页里有 ${x.ok} 页听到他读出声）`}${x.pc ? `［和原文对上：${x.pc.map((a, k) => `第 ${k + 1} ${x.l === 'zh' ? '段' : '页'} ${a.length ? a.map((v, j) => `${v}%${j < a.length - 1 ? ' Not pass →' : (x.ps || [])[k] ? ' Pass' : ' Not pass'}`).join(' ') : '没有核对'}`).join('，')}；${x.l === 'zh' ? 36 : 48}% 起 Pass］` : ''}`).join(' · ')));
     box.append(mk('p', 'er-t', `玩到大约 25 分钟去第一次，70 分钟以后去第二次，两次至少隔 40 分钟，不能跳过。读的时候要开麦克风，声音只在他的电脑上和原文比对，比完就丢掉。读完整个故事赚 $8；一页读三次还对不上，可以继续，但那一页不算。中文和英文故事轮流来：中文故事有 3 段，大约 130–155 个字，难的词把鼠标移上去有拼音、图片和意思；读的字和原文对上约 36% 就通过，读完有 2 道不能跳过的理解题。读中文需要把 Mac app 更新到新版。他读的时候 Natalie 只听不说，很久没有声音才轻轻说一句；他不肯读，她有时会断断续续地小声哭，直到他给她读。${n < 2 && sec >= 5400 ? '已经玩超过一个半小时，还没读完的那次，他一回到游戏就会先去读。' : ''}`)); return box;
   }
   /** The three small adventures of the day, the stones, and what each boy builds or flies. */
@@ -1604,7 +1604,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261230.113835';
+  const PAGE_VER = '20261230.121407';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
