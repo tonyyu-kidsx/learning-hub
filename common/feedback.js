@@ -2,7 +2,7 @@
 /* Jacob's ideas: now and then, when he is back on the home page after a game or an app, one short question: how was it, and what could be better? He may type, tap a face, or say no.
  * At most once a day; a game again after 3 days, any other app after 7. Mum and Dad see it on the parent page, and the card says so. No points for it, so that he says what he really thinks. */
 (function () {
-  const s = KX.session(); if (!s || s.kid.username !== 'jacobgao') return; const K = KX.key('ideas'), GAMES = ['blockplanet', 'beatleap', 'gridteen', 'chess', 'cube', 'doudizhu', 'typing'], SKIP = ['vcall', 'chat'];
+  const s = KX.session(); if (!s || s.kid.username !== 'jacobgao') return; const K = KX.key('ideas'), GAMES = ['blockplanet', 'beatleap', 'gridteen', 'chess', 'cube', 'doudizhu', 'typing'], SKIP = ['vcall', 'sls', 'gclass', 'chat'];
   const get = () => Object.assign({ use: {}, last: {}, day: '', q: [] }, KX.ls.get(K, {}) || {}), set = o => KX.ls.set(K, o), here = (location.pathname.match(/\/apps\/([a-z0-9]+)\//) || [])[1];
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
   /** What could not be sent (no internet) goes out later; the key makes sure that nothing arrives twice. */

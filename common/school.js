@@ -1,0 +1,17 @@
+'use strict';
+/* SLS and Google Classroom (Jacob): opens the school site in a window of the J&J Mac app, not in Safari (mac/school.swift).
+ * He logs in by himself there. J&J never sees or keeps what he types. No points, no deductions. */
+(function () {
+  const app = document.body.dataset.school; if (!KX.requireApp(app)) return;
+  const $ = q => document.querySelector(q), name = document.title, NAT = window.KX_NATIVE, URLS = { sls: 'https://vle.learning.moe.edu.sg/login', gclass: 'https://classroom.google.com/' };
+  const say = (a, b) => { $('#msg').textContent = a; $('#tip').textContent = b || ''; };
+  if (NAT && NAT.school) {
+    const open = async () => {
+      let ok = false; try { const r = await window.webkit.messageHandlers.screen.postMessage({ action: 'school', app, kid: KX.TRY ? '' : KX.session().kid.username }); ok = !!(r && r.ok); } catch (e) { /* below */ }
+      if (ok) { $('#go').textContent = `Show ${name} again`; say(`${name} is open in its own window.`, 'Log in there once with your school account. If it asks “Stay signed in?”, press Yes. This Mac remembers it. The school site can still ask you to log in again after some time.'); }
+      else say(`${name} did not open. Press the button to try again.`);
+    };
+    $('#go').onclick = open; open();
+  } else if (NAT) { $('#go').textContent = 'Update J&J now'; say('This needs the newest J&J Learning Space app.', 'After the update, open it here again.'); $('#go').onclick = () => { try { window.webkit.messageHandlers.native.postMessage({ action: 'checkUpdate' }); } catch (e) { /* none */ } }; }
+  else { say('On your Mac, open it in the J&J Learning Space app. It has its own window there.', 'On this device it opens in the browser.'); $('#go').onclick = () => window.open(URLS[app], '_blank', 'noopener'); }
+})();

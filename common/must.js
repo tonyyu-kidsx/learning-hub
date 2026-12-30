@@ -9,7 +9,7 @@
   const ROOT = new URL('../', document.querySelector('script[src*="common/must.js"]').src).href, app = (location.pathname.match(/\/apps\/([a-z0-9]+)\//) || [])[1] || '', J = u === 'jacobgao';
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const NM = { jg2: 'SSP Studies', focus: 'Focus Training', jcomp: 'Daily Comprehension', jwrite: 'English Writing', reading: 'Daily Reading', joshcomp: 'Comprehension', engstar: 'English Star', cnreading: '每日一读', kmexam: 'Exam Papers', pinyin: 'Pinyin 拼音' };
-  const nm = id => NM[id] || (KX.appsFor(u).find(a => a.id === id) || { name: id }).name, go = id => { location.href = ROOT + KX.appById(id).path; }, NONE = ['vcall', 'journal', 'doudizhu', 'minecraft'];      // no points there, or they always count
+  const nm = id => NM[id] || (KX.appsFor(u).find(a => a.id === id) || { name: id }).name, go = id => { location.href = ROOT + KX.appById(id).path; }, NONE = ['vcall', 'sls', 'gclass', 'journal', 'doudizhu', 'minecraft'];      // no points there, or they always count
   const FOC = J ? 'Stay on the page and read before you choose. Guessing and long stops lower your focus score. Mum and Dad see it.' : 'Stay on the page and keep going. Leaving, long stops and quick guesses lower your focus score. Mum and Dad see it.';
   const FZ = '不要离开，不要停很久，也不要乱猜，不然专注分会变低。爸爸妈妈看得到专注分。', E = (max, right, time, foc) => ({ max, right, time, foc: foc || FOC }), NT = 'No points for being fast. Take the time you need.';
   const R = {

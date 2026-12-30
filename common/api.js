@@ -54,6 +54,10 @@
       desc: 'Every Monday and Thursday, about 12 minutes: sums with the beads, then only in your head · up to 20 points', color: '#1f4d3f', only: ['joshuagao'] },
     { id: 'doudizhu', name: '斗地主', en: 'Card game · 残局 · 记牌', emoji: '🃏', icon: 'icons/doudizhu.svg', path: 'apps/doudizhu/index.html',
       desc: '和电脑打，也可以三个人一起打。每天练一练脑子，越打越厉害', color: '#1f6b57', only: ['jacobgao', 'joshuagao', 'esther', 'daddy'] },
+    { id: 'sls', name: 'SLS', en: 'Student Learning Space · school', emoji: '🏫', icon: 'icons/sls.svg', path: 'apps/sls/index.html',
+      desc: 'Your school lessons and homework on SLS. Opens in its own window in the Mac app', color: '#0f5c8c', only: ['jacobgao'] },
+    { id: 'gclass', name: 'Google Classroom', en: 'Classes and homework · school', emoji: '📚', icon: 'icons/gclass.svg', path: 'apps/gclass/index.html',
+      desc: 'Your classes, files and homework. Opens in its own window in the Mac app', color: '#2f6b4f', only: ['jacobgao'] },
     { id: 'jbible', name: 'Daily Bible Studies', en: 'Pray · Story · 6 questions', emoji: '✝️', path: 'apps/jbible/index.html',
       desc: 'One Bible story a day in Primary 3–4 English: prayer, read along, then 6 questions', color: '#7b4fa3', only: ['joshuagao', 'clarisse', 'natalie'] },
     { id: 'gridteen', name: 'Gravity Grid', en: 'Falling blocks · 3 levels', emoji: '🧱', path: 'apps/blockdrop/index.html?g=teen',
@@ -290,7 +294,7 @@
     const seed = { kids: [
       { username: 'esther', display_name: 'Esther', chinese_name: '', pw: null, apps: ['vcall'], settings: { role: 'host' } },
       { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'beatleap', 'blockplanet', 'kmexam', 'kmgeo', 'joshcomp', 'engstar', 'jbible', 'journal', 'vcall', 'chess', 'typing', 'cube', 'doudizhu', 'abacus'] },
-      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'beatleap', 'jg2', 'journal', 'focus', 'jwrite', 'vcall', 'jlibrary', 'blockplanet', 'chess', 'typing', 'cube', 'doudizhu'] },
+      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'beatleap', 'jg2', 'journal', 'focus', 'jwrite', 'vcall', 'jlibrary', 'blockplanet', 'chess', 'typing', 'cube', 'doudizhu', 'sls', 'gclass'] },
     ], sessions: {}, results: [], ledger: [], settled: {}, journal: [] };
     ls.set(DEMO, seed);
     return seed;
@@ -407,7 +411,7 @@
   /** Old timetable by date (the real turns come from the database: planOf). */
   function rotaApp(d) { if (d < '2026-12-28') return null; const e = parseDay(d); if (!(e.getDay() % 6)) return null; let n = 0; for (const x = parseDay('2026-12-28'); x < e; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) n++; return ['reading', 'joshcomp', 'engstar'][n % 3]; }
   const isOptional = (app, d = dayKey(), u) => { const p = planOf(app, d, u); return p ? !!p.optional : optionalRule(app, d, u); };
-  const optionalRule = (app, d = dayKey(), u) => app === 'vcall' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'chess' || app === 'typing' || app === 'cube' || app === 'doudizhu' || app === 'beatleap' || app === 'blockplanet' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
+  const optionalRule = (app, d = dayKey(), u) => app === 'vcall' || app === 'sls' || app === 'gclass' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'chess' || app === 'typing' || app === 'cube' || app === 'doudizhu' || app === 'beatleap' || app === 'blockplanet' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
     || (app === 'kmexam' && d >= RULES.kmexam.from && !examDue(d)) || (app === 'abacus' && (d < RULES.abacus.from || !RULES.abacus.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
   const appNeed = (app, d = dayKey()) => app === 'jg2' && d >= SSP.from ? SSP.need : app === 'horrible' ? RULES.horrible.need : app === 'babastory' ? (d >= RULES.strict.from ? 4 : RULES.babastory.need) : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
   const strictApp = (app, d = dayKey(), u) => d >= RULES.strict.from && RULES.strict.apps.includes(app) && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.strict.kid;
@@ -1374,7 +1378,7 @@
       case 'journal': return JOURNAL_PTS[u || ((KX.session() || {}).kid || {}).username] || 10;
       case 'vcall': case 'beatleap': case 'blockplanet': case 'minecraft': return 0;
       case 'chess': return 12;   // lesson 2, puzzles 2, game 2, wins up to 10 together, and 2 for the check-in; streak rewards come on top
-      case 'doudizhu': return 0;
+      case 'doudizhu': case 'sls': case 'gclass': return 0;
       case 'cube': return 15;   // points for getting better; the server checks each one (_cube_points)
       case 'typing': return 30;   // 3 rounds of 10; the server checks each round (_typing_points)
       case 'jlibrary': return 2;   // one section of up to 50 minutes
