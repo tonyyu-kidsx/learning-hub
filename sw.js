@@ -3,7 +3,7 @@
  * refreshed in the background for next time. Every release has its own cache name (CACHE below is stamped
  * by mac/release.sh), so a new release starts a clean cache; the Update button also re-downloads everything.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20261230.203159';
+const CACHE = 'jj-shell-20261230.203926';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/config.js', 'common/api.js', 'common/nav.js', 'common/celebrate.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
@@ -29,7 +29,7 @@ const CORE = [
   'icons/abacus.svg', 'apps/abacus/', 'apps/abacus/core.js', 'apps/abacus/abacus.js', 'apps/abacus/abacus.css',
   'icons/cube.svg', 'apps/cube/', 'apps/cube/cube.js', 'apps/cube/cube.css', 'apps/cube/core.js', 'apps/cube/view.js', 'apps/cube/scan.js', 'apps/cube/lessons.js',
   'icons/typing.svg', 'apps/typing/', 'apps/typing/typing.js', 'apps/typing/typing.css', 'apps/typing/levels.js', 'apps/typing/hands.js', 'apps/typing/sound.js',
-  'apps/chess/', 'apps/chess/chess.js', 'apps/chess/chess.css', 'apps/chess/board.js', 'apps/chess/cast.js', 'apps/chess/cast.css', 'apps/chess/sfx.js', 'apps/chess/jill.js', 'apps/chess/xigua.js', 'apps/chess/engine.js', 'apps/chess/worker.js', 'apps/chess/lessons.js', 'apps/chess/puzzles.js',
+  'apps/chess/', 'apps/chess/chess.js', 'apps/chess/chess.css', 'apps/chess/board.js', 'apps/chess/cast.js', 'apps/chess/faces.js', 'apps/chess/cast.css', 'apps/chess/sfx.js', 'apps/chess/jill.js', 'apps/chess/xigua.js', 'apps/chess/engine.js', 'apps/chess/worker.js', 'apps/chess/lessons.js', 'apps/chess/puzzles.js',
   'apps/beatleap/', 'apps/beatleap/beatleap.js', 'apps/beatleap/beatleap.css', 'apps/beatleap/sim.js', 'apps/beatleap/levels.js', 'apps/beatleap/master.js', 'apps/beatleap/draw.js', 'apps/beatleap/glow.js',
   'apps/blockdrop/', 'apps/blockdrop/blockdrop.js', 'apps/blockdrop/blockdrop.css',
   'apps/bible/', 'apps/bible/bible.js', 'apps/bible/bible.css', 'apps/bible/chapters/index.js',

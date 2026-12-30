@@ -55,7 +55,10 @@ ${eye(78, 109, 18, SS, { dx: 2, p: .64 })}${eye(122, 109, 18, SS, { dx: -2, p: .
   const act = (p, m, ms = 0) => { clearTimeout(back); all().forEach(a => { a.dataset.p = p; if (m) a.dataset.m = m; }); if (ms) back = setTimeout(() => all().forEach(a => { a.dataset.p = 'idle'; a.dataset.m = 'smile'; }), ms); };
   const look = (x, y) => all().forEach(a => { a.style.setProperty('--lx', x * 2.6 + 'px'); a.style.setProperty('--ly', y * 1.6 + 'px'); });
   const show = (k, c) => { const d = document.createElement('div'); d.className = 'av ' + c; d.innerHTML = WHO[k]; return d; };
-  const O = ['pip', 'bram', 'tess', 'orin', 'vale', 'sable'], opp = (k, c = '') => show(k, 'opp-av ' + c), kid = u => show(u === 'joshuagao' ? 'joshua' : 'jacob', 'kid-av');
+  const O = ['pip', 'bram', 'tess', 'orin', 'vale', 'sable'], opp = (k, c = '') => show(k, 'opp-av ' + c), own = u => u === 'joshuagao' ? 'joshua' : 'jacob';
+  /** A player's picture: the one he chose in his profile (faces.js), or his own drawing on the colour he chose. */
+  const kidPic = (u, f) => { const s = window.FACES && FACES.svg(f.a, f.c); if (s) return s; const w = WHO[own(u)]; return window.FACES && FACES.BG[f.c] ? w.replace(/(<rect width="200" height="200" fill=")[^"]+/, `$1${FACES.BG[f.c]}`) : w; };
+  const kid = (u, f) => { const d = document.createElement('div'); d.className = 'av kid-av'; d.dataset.u = u; d.innerHTML = kidPic(u, f || (window.FACES ? FACES.of(u) : {})); return d; };
 
   /* ---------- signs, all in one hand ---------- */
   const P = {
@@ -63,5 +66,5 @@ ${eye(78, 109, 18, SS, { dx: 2, p: .64 })}${eye(122, 109, 18, SS, { dx: -2, p: .
   };
   const ic = (k, c = '') => { const s = document.createElement('span'); s.className = 'ic ' + c; s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`; return s; };
   addEventListener('pointermove', e => { const a = all()[0]; if (!a || e.pointerType === 'touch') return; const r = a.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height * .4, d = Math.max(160, Math.hypot(x, y)); look(x / d, y / d); }, { passive: true });
-  return { jill: coach, kid, act, look, opp, ic, OPP: O };
+  return { eye, pic, jill: coach, kid, act, look, opp, ic, OPP: O };
 })();

@@ -311,10 +311,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261230.203159"></script>
-<script src="../common/api.js?v=20261230.203159"></script>
-<script src="../common/tx.js?v=20261230.203159"></script>
-<script src="../common/speed.js?v=20261230.203159"></script>
+<script src="../common/config.js?v=20261230.203926"></script>
+<script src="../common/api.js?v=20261230.203926"></script>
+<script src="../common/tx.js?v=20261230.203926"></script>
+<script src="../common/speed.js?v=20261230.203926"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -670,7 +670,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   const SKILL = { detail: '找细节', inference: '推断', vocabulary: '词义', main_idea: '主旨', purpose: '写作用意', cause: '因果', sequence: '顺序', written: '书面回答' };
   /** Chess: his grade in the app, what it means for somebody who does not play, and how it grows. */
   const CHR = [[0, '新手', '刚学会怎么走子'], [3.5, '校园入门', '懂规则，能看到明显的吃子'], [4.5, '校园棋手', '少丢子，会简单的战术'], [5.5, '俱乐部入门', '能看两步战术，开局有章法'], [6.5, '俱乐部棋手', '业余成人俱乐部的普通水平'], [7.5, '俱乐部强手', '业余圈里明显偏强'], [8.5, '比赛棋手', '能打正式公开赛'], [10, '专家', '业余顶尖'], [11, '大师', '接近大师称号的水平']];
-  function chessBlock(kid) { const R = (readD || []).find(x => x.username === kid.username), C = (R && R.chess || []).filter(x => x.day <= day); if (!R || R.chess == null) { const w = mk('div', 'echess'); w.dataset.kid = kid.username; w.hidden = true; return w; } const box = mk('section', 'fcs eread echess'); box.dataset.kid = kid.username; { const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '♞ 国际象棋等级'), mk('span', 'note', 'J&J Chess')); box.append(hd); } box.lang = 'zh'; if (!C.length) { box.append(mk('p', 'er-t', kid.username === 'joshuagao' ? '孔明还没有开始。他的老师是西瓜老师，全英文，从棋子怎么走教起，上完第一课这里就会显示他的等级。' : '雅格还没有做过水平测试。做完第一次测试，这里会显示他的等级和进步。')); return box; }
+  /** The picture, favourite piece and line he chose in his chess profile (drawn by the chess app's own files). */
+  let faceT = null; const one = src => new Promise((r, x) => { const e = document.createElement('script'); e.src = src; e.onload = r; e.onerror = x; document.head.append(e); });
+  function chessFace(box, u, pf) { const row = mk('div'); row.style.cssText = 'display:flex;align-items:center;gap:12px;margin:4px 0 10px'; box.append(row); (faceT = faceT || one('../apps/chess/cast.js').then(() => one('../apps/chess/faces.js'))).then(() => { const F = FACES.ok(pf), a = CAST.kid(u, F); a.style.cssText = 'width:64px;height:64px;flex:none;border-radius:14px;overflow:hidden'; const x = mk('div'); x.append(mk('b', '', '他自己选的头像：' + FACES.name(F.a)), mk('p', 'er-t', [F.p && '最喜欢的棋子：' + { k: '王', q: '后', r: '车', b: '象', n: '马', p: '兵' }[F.p], F.m >= 0 && '“' + FACES.LINES[F.m] + '”'].filter(Boolean).join(' · '))); row.append(a, x); }).catch(() => row.remove()); }
+  function chessBlock(kid) { const R = (readD || []).find(x => x.username === kid.username), C = (R && R.chess || []).filter(x => x.day <= day); if (!R || R.chess == null) { const w = mk('div', 'echess'); w.dataset.kid = kid.username; w.hidden = true; return w; } const box = mk('section', 'fcs eread echess'); box.dataset.kid = kid.username; { const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '♞ 国际象棋等级'), mk('span', 'note', 'J&J Chess')); box.append(hd); } if (R.chess_pf) chessFace(box, kid.username, R.chess_pf); box.lang = 'zh'; if (!C.length) { box.append(mk('p', 'er-t', kid.username === 'joshuagao' ? '孔明还没有开始。他的老师是西瓜老师，全英文，从棋子怎么走教起，上完第一课这里就会显示他的等级。' : '雅格还没有做过水平测试。做完第一次测试，这里会显示他的等级和进步。')); return box; }
     const z = C[C.length - 1], a = C[0], i = CHR.reduce((k, r, n) => z.g >= r[0] ? n : k, 0), nx = CHR[i + 1], wk = C.filter(x => Date.parse(z.day) - Date.parse(x.day) >= 7 * 864e5).pop(), df = +(z.g - (wk || a).g).toFixed(1), top = mk('div', 'er-ge'), num = mk('div', 'er-now'), dm = d => `${+d.slice(8)}/${+d.slice(5, 7)}`; num.append(mk('small', '', '现在的等级'), mk('b', '', z.g.toFixed(1)), mk('small', '', CHR[i][1])); top.append(num);
     if (C.length > 1) { const W = 420, H = 130, l = 34, v = C.map(x => x.g), lo = Math.floor(Math.min(...v) - .3), hi = Math.ceil(Math.max(...v) + .3), t0 = Date.parse(a.day), t1 = Date.parse(z.day), x = d => l + 8 + (W - l - 44) * (Date.parse(d) - t0) / (t1 - t0), y = g => 18 + (H - 42) * (hi - g) / (hi - lo), f = mk('figure', 'er-c'), p = mk('div'); f.style.margin = '0'; f.append(mk('figcaption', '', `进步曲线 · ${df > 0 ? `比 ${dm((wk || a).day)} 高 ${df}` : df < 0 ? `比 ${dm((wk || a).day)} 低 ${-df}` : `和 ${dm((wk || a).day)} 一样`}`));
       p.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="象棋等级进步曲线">${[lo, hi].map(n => `<line x1="${l}" x2="${W}" y1="${y(n)}" y2="${y(n)}" stroke="#e2e8f0"/><text x="${l - 6}" y="${y(n) + 4}" text-anchor="end" font-size="11" fill="#5b6478">${n}</text>`).join('')}<path d="${C.map((c, k) => `${k ? 'L' : 'M'}${x(c.day)} ${y(c.g)}`).join('')}" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>${C.map(c => `<circle cx="${x(c.day)}" cy="${y(c.g)}" r="4" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>${dm(c.day)}：${c.g.toFixed(1)}</title></circle>`).join('')}<text x="${x(z.day) + 8}" y="${y(z.g) + 4}" font-size="12" font-weight="700" fill="#1f2937">${z.g.toFixed(1)}</text><text x="${x(a.day)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#5b6478">${dm(a.day)}</text><text x="${x(z.day)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#5b6478">${dm(z.day)}</text></svg>`; f.append(p); top.append(f); }
@@ -1604,7 +1607,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261230.203159';
+  const PAGE_VER = '20261230.203926';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
