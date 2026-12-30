@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261230.204447';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261230.205124';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -362,12 +362,12 @@ window.KXOne = (() => {
       go.onclick = () => { const d = get(); d.ok = 1; KX.ls.set(K, d); }; no.onclick = () => { const d = get(); d.later = (d.later || 0) + 1; d.at = d.s; if (d.later >= 2) d.ok = 1; KX.ls.set(K, d); b.remove(); };   // "later" asks once more, half an hour of use later
       r.append(go, no); b.append(css, pic, t, tx, r); document.body.append(b);
     }
-    const STEP = 15, look = async add => { if (document.hidden) return; const d = get(); if (add) { d.s += STEP; KX.ls.set(K, d); } if (busy || d.ok || !onHome() || !KX.session() || d.s < 3600 || (d.later && d.s < d.at + 1800) || document.getElementById('kx-read') || (KX.quiet && KX.quiet())) return; busy = true; try { const p = await pick(); if (p && onHome()) card(p); } catch (e) { /* no internet: the next look tries again */ } busy = false; };
+    const STEP = 15, look = async add => { if (document.hidden) return; const d = get(); if (add) { d.s += STEP; KX.ls.set(K, d); } if (busy || d.ok || (KX.must && KX.must()) || !onHome() || !KX.session() || d.s < 3600 || (d.later && d.s < d.at + 1800) || document.getElementById('kx-read') || (KX.quiet && KX.quiet())) return; busy = true; try { const p = await pick(); if (p && onHome()) card(p); } catch (e) { /* no internet: the next look tries again */ } busy = false; };
     setInterval(() => look(true), STEP * 1000); setTimeout(() => look(false), 2500);
   }
 
   function build() {
-    blockTheme(); if (!KX.TRY) { hereWatch(); seenWatch(); lockWatch(); readWatch(); } { const u = ((KX.session() || {}).kid || {}).username, f = { jacobgao: 'jill', joshuagao: 'xihome' }[u]; if (f && onHome()) { const j = document.createElement('script'); j.src = ROOT + `common/${f}.js?v=` + WEB_VER; document.head.append(j); } if (u === 'jacobgao') { const i = document.createElement('script'); if (!KX.TRY) i.src = ROOT + 'common/feedback.js?v=' + WEB_VER; document.head.append(i); if (/\/apps\//.test(location.pathname)) { const c = document.createElement('script'); c.src = ROOT + 'common/care.js?v=' + WEB_VER; document.head.append(c); } } if (f) { const v = document.createElement('script'); v.src = ROOT + 'common/levelup.js?v=' + WEB_VER; document.head.append(v); addEventListener('kx:levels', levelChip); } } { const r = document.createElement('script'); r.src = ROOT + 'common/rest.js?v=' + WEB_VER; document.head.append(r); if (['jacobgao', 'joshuagao', 'esther', 'daddy'].includes(((KX.session() || {}).kid || {}).username)) { const p = document.createElement('script'); p.src = ROOT + 'common/place.js?v=' + WEB_VER; if (!KX.TRY) p.onload = () => { const x = document.createElement('script'); x.src = ROOT + 'common/reach.js?v=' + WEB_VER; document.head.append(x); }; document.head.append(p); } const q = document.createElement('script'); q.src = ROOT + 'common/bro.js?v=' + WEB_VER; document.head.append(q); if (!onHome()) { const a = document.createElement('script'); a.src = ROOT + 'common/attn.js?v=' + WEB_VER; document.head.append(a); if (!window.KXTrace && !document.querySelector('script[src*="common/trace.js"]')) { const t = document.createElement('script'); t.src = ROOT + 'common/trace.js?v=' + WEB_VER; document.head.append(t); } } }
+    blockTheme(); if (!KX.TRY) { hereWatch(); seenWatch(); lockWatch(); readWatch(); } { const u = ((KX.session() || {}).kid || {}).username, f = { jacobgao: 'jill', joshuagao: 'xihome' }[u]; if (f && onHome()) { const j = document.createElement('script'); j.src = ROOT + `common/${f}.js?v=` + WEB_VER; document.head.append(j); } if (u === 'jacobgao') { const i = document.createElement('script'); if (!KX.TRY) i.src = ROOT + 'common/feedback.js?v=' + WEB_VER; document.head.append(i); if (/\/apps\//.test(location.pathname)) { const c = document.createElement('script'); c.src = ROOT + 'common/care.js?v=' + WEB_VER; document.head.append(c); } } if (f) { const v = document.createElement('script'), w = document.createElement('script'); w.src = ROOT + 'common/must.js?v=' + WEB_VER; document.head.append(w); v.src = ROOT + 'common/levelup.js?v=' + WEB_VER; document.head.append(v); addEventListener('kx:levels', levelChip); } } { const r = document.createElement('script'); r.src = ROOT + 'common/rest.js?v=' + WEB_VER; document.head.append(r); if (['jacobgao', 'joshuagao', 'esther', 'daddy'].includes(((KX.session() || {}).kid || {}).username)) { const p = document.createElement('script'); p.src = ROOT + 'common/place.js?v=' + WEB_VER; if (!KX.TRY) p.onload = () => { const x = document.createElement('script'); x.src = ROOT + 'common/reach.js?v=' + WEB_VER; document.head.append(x); }; document.head.append(p); } const q = document.createElement('script'); q.src = ROOT + 'common/bro.js?v=' + WEB_VER; document.head.append(q); if (!onHome()) { const a = document.createElement('script'); a.src = ROOT + 'common/attn.js?v=' + WEB_VER; document.head.append(a); if (!window.KXTrace && !document.querySelector('script[src*="common/trace.js"]')) { const t = document.createElement('script'); t.src = ROOT + 'common/trace.js?v=' + WEB_VER; document.head.append(t); } } }
     const st = mk('style'); st.textContent = css; document.head.appendChild(st);
     bar = mk('nav', 'kxn'); bar.setAttribute('aria-label', 'J&J Learning Space');
     document.body.prepend(bar);
@@ -880,6 +880,7 @@ window.KXOne = (() => {
     const more = mk('button', '', 'Details ›'); more.type = 'button'; more.onclick = () => openHistory({ mode: 'day' });
     const cur = curApp(), bro = sumEl.querySelector('.kxn-bro');
     if (cur) { const g = mk('div', 'grp kxn-cur'); g.append(mk('span', 't', 'Now:'), mk('b', '', `${cur.emoji ? cur.emoji + ' ' : ''}${(cur.names && cur.names[KX.session().kid.username]) || APP_EN[cur.id] || cur.name}`)); inner.append(g); const c = window.KXLevel && KXLevel.chip(cur.id); if (c) g.append(c); }
+    { const c = window.KXMust && KXMust.chip(); if (c) inner.append(c); }
     if (bro) inner.append(bro);
     inner.append(today, yd, more);
     const was = sumEl.offsetHeight; sumEl.replaceChildren(inner); if (sumEl.offsetHeight !== was) dispatchEvent(new Event('resize'));
@@ -1018,7 +1019,7 @@ window.KXOne = (() => {
 
   /* ---------- points history ---------- */
   function describe(r) {
-    const d = r.detail || {};
+    const d = r.detail || {}; if (d.held || d.nopay) return [describe({ ...r, detail: { ...d, held: 0, nopay: 0 } }), d.held ? `${d.held} points wait` : 'no points: important tasks first'].filter(Boolean).join(' · ');
     if (r.app === 'pinyin') {
       const pct = r.total ? Math.round(r.correct / r.total * 100) : 0;
       return `做对 ${r.correct}/${r.total} 题 (${pct}%)` + (d.wrong && d.wrong.length ? ` · 要再练:${d.wrong.slice(0, 6).join(' ')}` : '');
@@ -1099,7 +1100,7 @@ window.KXOne = (() => {
     window.addEventListener('load', () => navigator.serviceWorker.register(ROOT + 'sw.js', { scope: ROOT }).catch(() => {}));
   }
 
-  const KXNav = { playSync, playPost, chatPull, chatSignal, render, refreshPoints, openHistory, flyStar, guard: null, HOME };
+  const KXNav = { sum: () => { if (lastProg) paintSum(KX.cachedStatus() || lastProg); }, playSync, playPost, chatPull, chatSignal, render, refreshPoints, openHistory, flyStar, guard: null, HOME };
   window.KXNav = KXNav;
   if (document.body) build(); else document.addEventListener('DOMContentLoaded', build);
 })();

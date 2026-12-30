@@ -43,7 +43,7 @@
     { id: 'jcomp', name: 'Jacob Daily Comprehension', en: 'Read · 8 questions', emoji: '📰', path: 'apps/jcomp/index.html',
       desc: 'One article a day: read it, then answer 8 questions', color: '#0F6E8C', only: ['jacobgao'] },
     { id: 'bible', name: 'Jacob Daily Bible', en: 'Pray · Read · 8 questions', emoji: '✝️', path: 'apps/bible/index.html',
-      desc: 'One chapter a day, Genesis to Revelation: 3 minutes of prayer, read along, then 8 questions', color: '#7a4e1d', only: ['jacobgao'] },
+      desc: 'One chapter a day, Genesis to Revelation: 1½ minutes of prayer, read along, then 8 questions', color: '#7a4e1d', only: ['jacobgao'] },
     { id: 'chess', name: 'J&J Chess', en: 'Lesson · puzzles · play your brother', emoji: '♞', path: 'apps/chess/index.html',
       desc: 'A lesson, puzzles and one game a day at your own level, exam games, and matches against your brother · up to 10 points, never a deduction', color: '#1f5f43', only: ['jacobgao', 'joshuagao'] },
     { id: 'typing', name: 'Ten Fingers', en: 'Touch typing · 24 levels', emoji: '⌨️', icon: 'icons/typing.svg', path: 'apps/typing/index.html',
@@ -153,9 +153,10 @@
       '🎈 Free apps, never a deduction and not part of the Star Day count: Beat Leap, Minecraft, Joshua Minecraft and Jacob’s “雅格的世界” (they cost 1 point a minute), Horrible Science (+6 a chapter), Jacob Library (+2 a section; its daily chapter is below), 爸爸讲故事 (Jacob), Videocall/Chat and the falling-block games.',
       '🌙 爸爸讲故事: each new story heard to the end +1, all 4 questions right +4. Joshua: one new story every day with its 4 questions right, or −2. Jacob: a bonus app, never a deduction.',
       '📚 Jacob Library (Jacob): finish at least one chapter every day, from 27 December. No chapter finished by 23:59 → −5. The goal of the week is 3 or more chapters of the same book.',
-      '📅 The plan. Joshua: one English app a day, Monday to Friday, in turn: Daily Reading, Comprehension, Daily English Star. The day is set for him; the others cost nothing that day. Chinese reading on Wednesday, Saturday and Sunday. Jacob: SSP (15 points) or Focus Training every day, his choice; the Journal every day, 40 words, +14 points. 28 December to 3 January: Joshua’s right-brain training with 3 games he picks.',
+      '📅 The plan. Joshua: Daily English Star every Tuesday, Thursday and Saturday; on Monday, Wednesday and Friday Daily Reading and Comprehension take turns. The day is set for him; the others cost nothing that day. Chinese reading on Wednesday, Saturday and Sunday. Jacob: SSP (15 points) or Focus Training every day, his choice; the Journal every day, 40 words, +14 points. 28 December to 3 January: Joshua’s right-brain training with 3 games he picks.',
       '🎮 Unlocking a game needs at least 50 points for Jacob and Joshua (30 for others). When their total falls below 50, 25 new points must be earned before the next unlock (from 26 December).',
       '⛏️ From 28 December: when 60% of today’s apps are done, 30 free minutes of Minecraft are added by themselves, once a day. No points are used.',
+      '📋 From 31 December, below 50 points in all: the important tasks come first, one after the other, and only the one whose turn it is gives points. Joshua: the English app of the day → 每日一读 or the exam paper of the day → Pinyin. Jacob: SSP or Focus Training → Daily Comprehension → English Writing on its days. Other apps stay open: the points of tasks that are due today wait and come when the important ones are done; games and free apps give none. With 50 points or more every app counts as usual.',
       '🎁 Mum and Dad can add reward points or take points away.',
       '🚗 Daddy\'s Drive 爸爸接送 (Jacob): each one-way trip costs 30 points.',
       '💵 Spend points: 10 points = $1 · 1 point = 1 minute of screen time (from 25 December).',
@@ -871,6 +872,8 @@
       return p;
     },
     /** Last points status saved on this computer (shown at once while the fresh one loads). */
+    /** Below 50 points the important tasks come first (server: _must): { now, list, total, held }, or null. */
+    must: () => { const c = KX.cachedStatus(); return c && c.must && c.must.now && (!c.day || c.day === dayKey()) && (c.apps || []).every(a => !a.day || a.day === dayKey()) ? c.must : null; },
     cachedStatus() {
       const s = KX.session(); if (!s) return null;
       const st = ls.get('kx-status:' + s.kid.username, null);
@@ -895,7 +898,7 @@
       const item = { p_token: s.token, p_app: app, p_day: dayKey(), p_points: Math.max(0, Math.round(points)),
                      p_correct: correct, p_total: total, p_detail: detail, p_client_id: once ? `${s.kid.username}:${app}:${once}` : uid(), _kid: s.kid.username };
       const box = ls.get(OUTBOX, []); box.push(item); ls.set(OUTBOX, box);
-      if (item.p_points > 0) earned(item.p_points);
+      { const m = KX.must(); if (item.p_points > 0 && m && m.now !== app) { const c = KX.cachedStatus(), a = c && (c.apps || []).find(x => x.app === app); try { dispatchEvent(new CustomEvent('kx:wait', { detail: { app, first: m.now, n: item.p_points, held: !(a && a.optional) } })); } catch (e) { /* old browser */ } } else if (item.p_points > 0) earned(item.p_points); }
       changed();
       return KX.flush();
     },

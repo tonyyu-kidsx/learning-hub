@@ -98,7 +98,7 @@
   /** u = whose row it is (the parent page has several children). */
   function describe(r, u) { if (u) who = u; const d = says(r), f = r.kind === 'app' && focus(r); return f ? [d[0], [d[1], f].filter(Boolean).join(' · ')] : d; }
   function says(r) {
-    const d = r.detail || {};
+    const d = r.detail || {}; if (r.kind === 'app' && (d.held || d.nopay)) { const x = says({ ...r, detail: { ...d, held: 0, nopay: 0 } }), z = Z(lang); return [x[0], [x[1], d.held ? (z ? `${d.held} 分先扣住，重要任务做完就补回` : `${d.held} points wait until the important tasks are done`) : (z ? '低于 50 分，重要任务没做完，不加分' : 'no points: below 50 the important tasks come first')].filter(Boolean).join(' · ')]; }
     if (Z(lang)) switch (r.kind) {
       case 'app': {
         const bits = [d.stepName, d.title && `“${d.title}”`, d.ref, d.game, d.mission, d.skill, d.summary,

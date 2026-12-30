@@ -1,13 +1,13 @@
 'use strict';
 /* Jacob Daily Bible — one chapter a day, Genesis 1 (21 Dec 2026) to Revelation 22 (24 Mar 2030; one day later for each special day), World English Bible.
- *  1. Prayer: 3 minutes with prompts (studies, sport, Dad, Mum and Joshua, the family's safety, Grandma, Aunt Jiaxin)
+ *  1. Prayer: 1 minute 30 seconds with prompts and a countdown (studies, sport, Dad, Mum and Joshua, the family's safety, Grandma, Aunt Jiaxin)
  *  2. Read: the chapter, read aloud verse by verse with the spoken word highlighted
  *  3. Questions: 8 multiple-choice out of 14; any mistake → a different set, until all 8 are right
  * Each step earns its points once per chapter (KX.BIBLE_STEPS). */
 (function () {
   const APP = 'bible';
   const START = '2026-12-21';
-  const PRAY_SEC = 180;
+  const PRAY_SEC = 90;
   const WPM_MAX = 320;                       // reading faster than this means the chapter was skimmed
   const T = new URLSearchParams(location.search).has('fast') ? 20 : 1;   // testing: clocks run 20× faster
 
@@ -219,9 +219,11 @@
   ];
   function stepPray(box, L) {
     const wrap = mk('div', 'card pray');
-    wrap.appendChild(mk('h2', '', '🙏 3 minutes of prayer'));
+    wrap.appendChild(mk('h2', '', '🙏 1 minute 30 seconds of prayer'));
     wrap.appendChild(mk('p', 'muted', 'Find a quiet place. Close your eyes if you like, and talk to God in your own words. The list below lights up to remind you what to pray for.'));
-    const clock = mk('div', 'clock', mmss(PRAY_SEC)); wrap.appendChild(clock);
+    const clock = mk('div', 'clock', mmss(PRAY_SEC)), dial = mk('div', 'pdial'), hint = mk('small', '', 'minutes : seconds'); clock.setAttribute('role', 'timer'); clock.setAttribute('aria-label', 'Prayer time left');
+    dial.style.cssText = 'position:sticky;top:8px;z-index:3;width:196px;height:196px;margin:10px auto 16px;border-radius:50%;display:grid;place-content:center;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.18)'; clock.style.margin = 0; hint.style.cssText = 'color:#5a4a33;font-weight:600';
+    const ring = left => { dial.style.background = `radial-gradient(circle,#fffaf0 0 80px,transparent 81px),conic-gradient(#2f7d4f ${left / PRAY_SEC * 360}deg,#e2d8c4 0)`; }; ring(PRAY_SEC); dial.append(clock, hint); wrap.appendChild(dial);
     const list = mk('div', 'plist');
     const items = (L.special ? XMAS : PRAYERS).map(p => { const it = mk('div', 'pitem'); const tx = mk('div'); tx.append(mk('b', '', p.t), mk('span', 'muted', p.d)); it.append(mk('span', 'e', p.e), tx); list.appendChild(it); return it; });
     wrap.appendChild(list);
@@ -232,10 +234,10 @@
     let t0 = null;
     const start = btn(already ? '↻ Pray again' : '▶ Start prayer time', 'big', () => {
       start.remove(); t0 = Date.now();
-      KXVoice.speak('Prayer time. Three minutes. Talk to God about each thing on the list.', { lang: 'en-US', rate: 0.95 });
+      KXVoice.speak('Prayer time. One and a half minutes. Talk to God about each thing on the list.', { lang: 'en-US', rate: 0.95 });
       const tick = setInterval(() => {
         const el = (Date.now() - t0) / 1000 * T, left = Math.max(0, PRAY_SEC - el);
-        clock.textContent = mmss(left);
+        clock.textContent = mmss(left); ring(left); hint.textContent = left > 0 ? 'time left' : '';
         const k = Math.min(items.length - 1, Math.floor(el / (PRAY_SEC / items.length)));
         items.forEach((it, i) => { it.classList.toggle('now', i === k && left > 0); it.classList.toggle('past', i < k || left === 0); });
         if (left <= 0) {
