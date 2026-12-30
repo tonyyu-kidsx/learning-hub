@@ -4,7 +4,7 @@
    A round = levels 15 to 24 all passed: 10 points, 3 rounds a day at most. Free choice: never a deduction, nothing to unlock. */
 (() => {
   const APP = 'typing', ses = KX.requireApp(APP); if (!ses) return;
-  const { LEVELS, FINGER, FNAME, TUNE, CHECK } = TF, POS = TFH.POS, WHO = ses.kid.username === 'jacobgao' ? 't' : 'j', LSK = 'kx-typing:' + ses.kid.username;
+  const { LEVELS, FINGER, FNAME, TUNE, CHECK, COMMON, ALT } = TF, POS = TFH.POS, WHO = ses.kid.username === 'jacobgao' ? 't' : 'j', LSK = 'kx-typing:' + ses.kid.username;
   const PASS = .87, goal = () => S.v0 >= 35 ? 60 : 40, MAX = 3, LAST = [15, 16, 17, 18, 19, 20, 21, 22, 23, 24], $ = s => document.querySelector(s), root = $('#root');
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const btn = (x, c, f) => { const b = mk('button', 'b ' + (c || ''), x); b.type = 'button'; b.onclick = e => { b.blur(); f(e); }; return b; };
@@ -35,17 +35,25 @@
     const lg = mk('div', 'logo'), row = mk('div', 'caps'); row.setAttribute('aria-hidden', 'true'); [...'asdf jkl;'].forEach(c => row.append(mk('i', c === ' ' ? 'gap' : FINGER[c], c === ' ' ? '' : c.toUpperCase()))); lg.append(row, mk('h1', '', 'Ten Fingers')); root.append(lg);
     if (!S.v) { const c = mk('section', 'intro'); c.append(mk('h2', '', 'How fast do you type today?'), mk('p', '', 'Type one sentence the way you always do. The result only sets your first targets. After that, each level asks for a little more.'), btn('Start the speed check', 'main', check)); const K = TFH.keyboard(), H = TFH.hands(), kb = mk('div', 'kb'); H.show(null, true); kb.append(K.el, H.el); c.append(kb); root.append(c); return; }
     const wrap = mk('div', 'pages'), g = mk('div', 'grid'), go = d => { page = d; home(true); }, L = ico('back', 'Levels 1 to 12', () => go(0)), R = ico('next', 'Levels 13 to 24', () => go(1)); L.classList.toggle('no', page === 0); R.classList.toggle('no', page === 1);
-    for (let n = page * 12 + 1; n <= page * 12 + 12; n++) { const l = S.lv[n], c = mk('button', 'cap' + (inRound(n) ? ' in' : '')); c.type = 'button'; c.disabled = shut; c.title = LEVELS[n][1]; c.append(mk('b', '', String(n)), mk('span', 'n', LEVELS[n][0]), mk('span', 'r', inRound(n) ? 'Passed' : l && l.ok ? `Best ${l.best} wpm` : `Target ${target(n)} wpm`)); c.onclick = () => play(n); g.append(c); }
+    for (let n = page * 12 + 1; n <= page * 12 + 12; n++) { const l = S.lv[n], c = mk('button', 'cap' + (inRound(n) ? ' in' : '')); c.type = 'button'; c.title = LEVELS[n][1]; c.append(mk('b', '', String(n)), mk('span', 'n', LEVELS[n][0]), mk('span', 'r', inRound(n) ? 'Passed' : l && l.ok ? `Best ${l.best} wpm` : `Target ${target(n)} wpm`)); c.onclick = () => play(n); g.append(c); }
     wrap.append(L, g, R); root.append(wrap); const dots = mk('div', 'dots'); dots.setAttribute('aria-hidden', 'true'); dots.append(mk('i', page ? '' : 'on'), mk('i', page ? 'on' : '')); root.append(dots);
     const ft = mk('section', 'foot'), st = mk('dl', 'stats'), one = (a, b) => { const d = mk('div'); d.append(mk('dt', '', a), mk('dd', '', b)); st.append(d); }; one('First speed', `${r1(S.v0)} wpm`); one('Speed now', `${r1(S.v)} wpm`); one('Goal', `${goal()} wpm`); one('This round', shut ? 'Done' : `${p} of 10`);
-    ft.append(st); const nx = left10()[0]; if (!shut) ft.append(btn(`Play level ${nx}`, 'main', () => play(nx))); root.append(ft, mk('p', 'note', shut ? `Three rounds done today, ${done * 10} points earned. Come back tomorrow.` : 'Pass levels 15 to 24 to finish a round and earn 10 points.'));
-    const w = weak(); if (w.length && !shut) { const q = mk('p', 'weak'); q.append('Practise these keys: '); w.forEach(k => { const s = mk('span', FINGER[k]); s.append(mk('b', '', keyName(k)), ' ' + FNAME[FINGER[k]].toLowerCase()); q.append(s); }); root.append(q); }
+    ft.append(st); const nx = left10()[0]; ft.append(btn(shut ? 'Free practice' : `Play level ${nx}`, 'main', () => shut ? free() : play(nx))); if (!shut && weak().length) ft.append(btn('My weak keys', '', free)); root.append(ft, mk('p', 'note', shut ? `Three rounds done today, ${done * 10} points earned. You can go on practising, without points.` : 'Pass levels 15 to 24 to finish a round and earn 10 points.'));
+    root.append(curve()); const w = weak(); if (w.length) { const q = mk('p', 'weak'); q.append('Practise these keys: '); w.forEach(k => { const s = mk('span', FINGER[k]); s.append(mk('b', '', keyName(k)), ' ' + FNAME[FINGER[k]].toLowerCase()); q.append(s); }); root.append(q); }
+  }
+
+  /** His speed day by day: one point for every day with words or sentences. */
+  function curve() {
+    const L = S.hist.filter(h => h.k).slice(-30), box = mk('section', 'curve'); if (L.length < 2) { box.hidden = true; return box; } const W = 640, H = 120, top = Math.max(goal(), ...L.map(h => h.w)) * 1.08, x = i => 14 + i * (W - 28) / (L.length - 1), y = v => H - 8 - v / top * (H - 22), a = L[0], z = L[L.length - 1];
+    box.append(mk('h2', '', z.w > a.w + .5 ? `${r1(z.w - a.w)} wpm faster than on ${+a.d.slice(8)}/${+a.d.slice(5, 7)}` : 'Your speed, day by day')); const s = mk('div'); s.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Speed on ${L.length} days, from ${r1(a.w)} to ${r1(z.w)} words a minute"><line x1="14" x2="${W - 14}" y1="${y(goal())}" y2="${y(goal())}" class="g"/><polyline points="${L.map((h, i) => `${x(i).toFixed(1)},${y(h.w).toFixed(1)}`).join(' ')}"/>${L.map((h, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(h.w).toFixed(1)}" r="${i === L.length - 1 ? 6 : 4}"><title>${+h.d.slice(8)}/${+h.d.slice(5, 7)}: ${r1(h.w)} wpm, ${h.a}% right</title></circle>`).join('')}</svg>`; box.append(s, mk('p', '', `Dashed line: your goal of ${goal()} wpm. Last point: ${r1(z.w)} wpm.`)); return box;
   }
 
   /* ---------- a level ---------- */
+  /** Practice without a target: words full of the keys that are slow or often missed. No points, no slips to count. */
+  function free() { const w = weights(), k = weak(), who = [...COMMON[WHO], ...ALT[WHO]], v = x => [...x].reduce((s, c) => s + (k.includes(c) ? 3 : 0) + (w[c] || 1) - 1, 0) / Math.sqrt(x.length), L = who.filter((x, i) => who.indexOf(x) === i).sort((a, b) => v(b) - v(a)).slice(0, 26), o = []; while (o.join(' ').length < 44) { const x = L[Math.floor(Math.random() * L.length)]; if (!o.slice(-5).includes(x)) o.push(x); } start({ n: 0, free: true, text: o.join(' '), name: k.length ? 'My weak keys' : 'Free practice', tg: 0 }); }
   let tick = 0; const stop = () => { clearInterval(tick); tick = 0; };
   const check = () => start({ n: 0, text: CHECK[WHO], name: 'Speed check', tg: 0 });
-  const play = n => { if (rounds() >= MAX) return home(); start({ n, text: LEVELS[n][3](weights(), WHO), name: `${n}. ${LEVELS[n][0]}`, tg: target(n) }); };
+  const play = n => { start({ n, text: LEVELS[n][3](weights(), WHO), name: `${n}. ${LEVELS[n][0]}`, tg: target(n) }); };
   function start(o) {
     stop(); view = 'play'; const N = o.text.length; root.textContent = ''; root.className = 'play'; scrollTo(0, 0);
     run = Object.assign(o, { i: 0, bad: 0, t0: 0, off: 0, last: 0, st: 'ready', home: { f: false, j: false }, miss: {}, note: 0, lives: o.n ? Math.floor(N * (1 - PASS) / PASS + 1e-9) : 0 });
@@ -68,7 +76,7 @@
     [...r.strip.children].forEach((e, k) => { e.classList.toggle('done', k < r.i); e.classList.toggle('now', k === r.i); }); Object.entries(r.KB.map).forEach(([k, e]) => e.classList.toggle('now', k === c && r.st !== 'ready')); r.H.show(r.st === 'ready' ? null : c); r.tip.textContent = ''; if (c && r.st !== 'ready') { r.tip.append(mk('b', FINGER[c], keyName(c)), FNAME[FINGER[c]]); }
     if (c) { r.beam.style.left = POS[c][0] / 12 + '%'; r.beam.style.height = 24 + r.KB.el.clientHeight * POS[c][1] / TFH.H + 'px'; } r.beam.hidden = r.st === 'ready'; lives(); hud(); }
   function hud() { const r = run, s = secs(), N = r.text.length; r.clk.textContent = mmss(s); r.pc.querySelector('.fill').style.width = r.i / N * 100 + '%'; const g = r.pc.querySelector('.tg'); g.hidden = !r.tg; if (r.tg) { g.style.left = clamp(0, (1 + s / 60 * r.tg * 5) / N * 100, 100) + '%'; if (r.i > 4) r.say.textContent = `${r1(wpm())} wpm · target ${r.tg}`; } }
-  function pause(leave) { const r = run; if (!r) return home(); if (r.st === 'ready' || r.st === 'end') return leave ? home() : null; if (r.st === 'pause') return; r.st = 'pause'; r.stopAt = performance.now(); stop(); const c = r.card; c.hidden = false; c.textContent = ''; const q = mk('div', 'acts'); q.append(btn('Go on', 'main', resume), btn('Start again', '', () => r.n ? play(r.n) : check()), btn('Back to the levels', '', () => home())); c.append(mk('h2', '', 'Paused'), mk('p', '', 'Press the space bar to go on.'), q); }
+  function pause(leave) { const r = run; if (!r) return home(); if (r.st === 'ready' || r.st === 'end') return leave ? home() : null; if (r.st === 'pause') return; r.st = 'pause'; r.stopAt = performance.now(); stop(); const c = r.card; c.hidden = false; c.textContent = ''; const q = mk('div', 'acts'); q.append(btn('Go on', 'main', resume), btn('Start again', '', () => r.free ? free() : r.n ? play(r.n) : check()), btn('Back to the levels', '', () => home())); c.append(mk('h2', '', 'Paused'), mk('p', '', 'Press the space bar to go on.'), q); }
   function resume() { const r = run; if (!r || r.st !== 'pause') return; r.off += performance.now() - r.stopAt; r.last = 0; r.st = 'on'; r.card.hidden = true; tick = setInterval(hud, 200); }
   const ARP = [60, 64, 67, 72, 67, 64, 57, 60, 64, 69, 64, 60, 53, 57, 60, 65, 60, 57, 55, 59, 62, 67, 62, 59];
   function hit(c) {
@@ -84,13 +92,14 @@
   /* ---------- the result, and the next targets ---------- */
   function end() {
     const r = run, full = r.i >= r.text.length; r.stopAt = performance.now(); r.st = 'end'; r.endAt = Date.now(); stop(); const t = secs(), v = r1(wpm()), acc = r.i / (r.i + r.bad || 1), n = r.n;
+    if (r.free) { log(v, acc, r.i, 0); save(); TFS.pass(); const w = weak(); return card('Good practice', [['Time', mmss(t)], ['Accuracy', pct(acc)], ['Speed', `${v} wpm`]], r.bad ? w.length ? `Still to train: ${w.map(k => `${keyName(k)} (${FNAME[FINGER[k]].toLowerCase()})`).join(', ')}.` : 'All your keys are steady now.' : 'Not one slip.', [btn('New words', 'main', free), btn('All levels', '', () => home())], true); }
     if (!n) { S.v = S.v0 = r1(clamp(5, v * clamp(.5, acc, 1), 60)); S.first = day(); log(v, acc, r.i); save(); TFS.pass(); return card('Speed check done', [['Your speed', `${v} wpm`], ['Accuracy', pct(acc)]], S.v0 >= 35 ? 'Already fast. Now do it with ten fingers, clean and steady.' : 'Your first targets sit a little below this speed. They rise as you improve.', [btn('See the levels', 'main', () => home())], true); }
     const l = S.lv[n] = S.lv[n] || { ok: 0, best: 0, acc: 0, n: 0 }; l.n++; const good = full && acc >= PASS, ok = good && v >= r.tg; if (!l.t) l.t = r.tg; if (l.d !== day()) { l.d = day(); l.b = l.t; }
     /* the coach: a pass raises the target a little (6% a day at most, never past what he just showed), too slow twice lowers it */
     if (ok) { l.ok++; l.slow = 0; if (v > l.best) { l.best = v; } l.acc = Math.max(l.acc, r1(acc * 1000) / 1000); if (acc >= .92) l.t = r1(clamp(l.t, Math.min(l.t * 1.04, v * .95, l.b * 1.06), cap(n))); } else if (good) { l.slow = (l.slow || 0) + 1; if (l.slow >= 2) { l.t = r1(Math.max(3, l.t * .95)); l.b = Math.min(l.b, l.t); l.slow = 0; } }
     if (good && f(n) === 1) S.v = r1(clamp(5, S.v * .85 + clamp(S.v * .6, v, S.v * 1.4) * .15, 90));   /* his speed is measured on words and sentences only */ if (full) log(v, acc, r.i, f(n));
     const miss = Object.entries(r.miss).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => `${keyName(k)} (${FNAME[FINGER[k]].toLowerCase()})`), rows = [['Time', mmss(t)], ['Accuracy', pct(acc), acc >= PASS], ['Speed', `${v} wpm`, v >= r.tg]]; let round = false;
-    if (ok && !inRound(n)) S.round.p.push(n); if (ok) { S.round.c += r.i; S.round.t += r.i + r.bad; S.round.ch += r.i; S.round.s += t; if (f(n) === 1) S.round.w = (S.round.w || []).concat(v); if (!left10().length) round = true; }
+    const cnt = rounds() < MAX; if (ok && cnt && !inRound(n)) S.round.p.push(n); if (ok && cnt) { S.round.c += r.i; S.round.t += r.i + r.bad; S.round.ch += r.i; S.round.s += t; if (f(n) === 1) S.round.w = (S.round.w || []).concat(v); if (!left10().length) round = true; }
     if (round) return finish(rows); save();
     const again = btn('Try again', ok ? '' : 'main', () => play(n)), nx = n >= 15 ? left10().find(x => x > n) || left10()[0] : n + 1, list = btn('All levels', '', () => home());
     if (ok) { TFS.pass(); card('Level Passed', rows, `${l.t > r.tg ? `Next time the target here is ${l.t} wpm. ` : ''}${miss.length ? `Watch ${miss.join(', ')}.` : 'Not one slip.'}`, [btn(`Next: level ${nx}`, 'main', () => play(nx)), again, list], true); }
@@ -112,6 +121,6 @@
     const c = CODE[e.code] || (/^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : /^Digit\d$/.test(e.code) ? e.code[5] : ''); if (!c) return; if (c === ' ' && run.st === 'pause' && (document.activeElement || {}).tagName === 'BUTTON') return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) hit(c); }, true);
   addEventListener('blur', () => { if (run && run.st === 'on') pause(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (run && run.st === 'on') pause(); } else if (view === 'home') pull().then(x => { if (x && view === 'home') home(); }); });
   if (matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches) $('#nokey').hidden = false;
-  window.TFT = { get S() { return S; }, set S(x) { S = x; }, get run() { return run; }, hit, play, home, check, target, end, save, weights };
+  window.TFT = { get S() { return S; }, set S(x) { S = x; }, get run() { return run; }, hit, play, home, check, target, end, save, weights, free };
   home(); pull().then(x => { if ((x || !S.at) && view === 'home') home(); });
 })();
