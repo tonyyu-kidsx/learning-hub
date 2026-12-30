@@ -27,7 +27,7 @@ const CE = (() => {
   class Game {
     constructor(fen) { this.load(fen || START); }
     load(fen) {
-      const f = fen.trim().split(/\s+/); this.b = new Uint8Array(128); this.k = [0, 0]; let r = 0, c = 0;
+      const f = fen.trim().split(/\s+/); this.b = new Uint8Array(128); this.k = [-1, -1]; /* -1: no such king (first lessons) */ let r = 0, c = 0;
       for (const ch of f[0]) { if (ch === '/') { r++; c = 0; } else if (ch >= '1' && ch <= '8') c += +ch; else { const p = CH.indexOf(ch); if (p < 1) throw new Error('fen'); this.b[r * 16 + c] = p; if ((p & 7) === K) this.k[p >> 3] = r * 16 + c; c++; } }
       this.t = f[1] === 'b' ? 1 : 0; const cs = f[2] || '-'; this.c = (cs.includes('K') ? 1 : 0) | (cs.includes('Q') ? 2 : 0) | (cs.includes('k') ? 4 : 0) | (cs.includes('q') ? 8 : 0);
       this.e = f[3] && f[3] !== '-' ? sq(f[3]) : -1; this.h = +(f[4] || 0); this.n = +(f[5] || 1); this.u = []; this.rekey(); return this;
@@ -40,7 +40,7 @@ const CE = (() => {
       for (let i = 0; i < 4; i++) { x = s + DB[i]; while (!(x & 0x88)) { const p = b[x]; if (p) { if (p === B + o || p === Q + o) return true; break; } x += DB[i]; } x = s + DR[i]; while (!(x & 0x88)) { const p = b[x]; if (p) { if (p === R + o || p === Q + o) return true; break; } x += DR[i]; } }
       return false;
     }
-    check() { return this.hit(this.k[this.t], this.t ^ 1); }
+    check() { return this.k[this.t] >= 0 && this.hit(this.k[this.t], this.t ^ 1); }
     /* a move: from | to<<7 | promotion<<14 | flag<<17 (1 en passant, 2 castle, 3 pawn two squares) */
     gen(cap) {
       const b = this.b, t = this.t, o = t << 3, L = [];
@@ -60,7 +60,7 @@ const CE = (() => {
       if ((p & 7) === K) { this.k[t] = x; if (fl === 2) { const rf = x > f ? x + 1 : x - 2, rt = x > f ? x - 1 : x + 1, r = b[rf]; b[rf] = 0; b[rt] = r; a ^= Z1[r * 128 + rf] ^ Z1[r * 128 + rt]; z ^= Z2[r * 128 + rf] ^ Z2[r * 128 + rt]; } }
       a ^= Z1[1 + this.c]; z ^= Z2[1 + this.c]; this.c &= CR[f] & CR[x]; a ^= Z1[1 + this.c]; z ^= Z2[1 + this.c]; if (this.e >= 0) { a ^= Z1[20 + (this.e & 7)]; z ^= Z2[20 + (this.e & 7)]; }
       this.e = fl === 3 ? (f + x) / 2 : -1; if (this.e >= 0) { a ^= Z1[20 + (this.e & 7)]; z ^= Z2[20 + (this.e & 7)]; } this.h = cp || (p & 7) === P ? 0 : this.h + 1; if (t) this.n++; this.t ^= 1; this.z1 = a ^ Z1[0]; this.z2 = z ^ Z2[0];
-      if (this.hit(this.k[t], t ^ 1)) { this.undo(); return false; } return true;
+      if (this.k[t] >= 0 && this.hit(this.k[t], t ^ 1)) { this.undo(); return false; } return true;
     }
     undo() { const u = this.u; this.z2 = u.pop(); this.z1 = u.pop(); this.h = u.pop(); this.e = u.pop(); this.c = u.pop(); const cp = u.pop(), m = u.pop(), b = this.b, f = m & 127, x = m >> 7 & 127, fl = m >> 17; this.t ^= 1; const t = this.t; if (t) this.n--;
       b[f] = m >> 14 & 7 ? P | t << 3 : b[x]; b[x] = 0; if (cp) b[fl === 1 ? x + (t ? -16 : 16) : x] = cp; if ((b[f] & 7) === K) { this.k[t] = f; if (fl === 2) { const rf = x > f ? x + 1 : x - 2, rt = x > f ? x - 1 : x + 1; b[rf] = b[rt]; b[rt] = 0; } } return m; }
@@ -82,7 +82,7 @@ const CE = (() => {
         if (k === B || k === R || k === Q) { const D = k === B ? DB : k === R ? DR : DK; let n = 0; for (let i = 0; i < D.length; i++) { let x = s + D[i]; while (!(x & 0x88)) { n++; if (b[x]) break; x += D[i]; } } const v = k === Q ? n - 12 : (n - 6) * 3; mg += bl ? -v : v; eg += bl ? -v : v; } }
       for (const s of ps) { const c = s & 7, r = s >> 4, bl = b[s] >> 3, own = bl ? pb : pw; let v = 0; if (own[c] > 1) v -= 9; if (!(own[c - 1] || own[c + 1])) v -= 12; let pass = true; for (let f = Math.max(0, c - 1); f <= Math.min(7, c + 1); f++) { if (bl) { for (let y = r + 1; y < 7; y++) if (b[y * 16 + f] === P) pass = false; } else for (let y = r - 1; y > 0; y--) if (b[y * 16 + f] === P + 8) pass = false; } const g = bl ? r - 1 : 6 - r, pv = pass ? [5, 10, 20, 38, 65, 105, 0][g] : 0; mg += bl ? -(v + pv / 2) : v + pv / 2; eg += bl ? -(v + pv) : v + pv; }
       for (const s of rw) { const c = s & 7, bl = b[s] >> 3, v = !pw[c] && !pb[c] ? 20 : !(bl ? pb : pw)[c] ? 10 : 0; mg += bl ? -v : v; }
-      for (let t = 0; t < 2; t++) { const s = this.k[t], c = s & 7; if (c > 2 && c < 5) continue; let v = 0; for (let f = Math.max(0, c - 1); f <= Math.min(7, c + 1); f++) { const x = (s >> 4) * 16 + f + (t ? 16 : -16), y = x + (t ? 16 : -16), me = P + t * 8; if (!(x & 0x88) && b[x] === me) v += 12; else if (!(y & 0x88) && b[y] === me) v += 6; else v -= 10; } mg += t ? -v : v; }
+      for (let t = 0; t < 2; t++) { const s = this.k[t], c = s & 7; if (s < 0) continue; if (c > 2 && c < 5) continue; let v = 0; for (let f = Math.max(0, c - 1); f <= Math.min(7, c + 1); f++) { const x = (s >> 4) * 16 + f + (t ? 16 : -16), y = x + (t ? 16 : -16), me = P + t * 8; if (!(x & 0x88) && b[x] === me) v += 12; else if (!(y & 0x88) && b[y] === me) v += 6; else v -= 10; } mg += t ? -v : v; }
       if (bw > 1) { mg += 30; eg += 45; } if (bb > 1) { mg -= 30; eg -= 45; }
       if (ph < 9 && Math.abs(eg) > 350) { const w = eg > 0 ? 0 : 1, l = this.k[w ^ 1], a = this.k[w], dc = Math.max(Math.abs((l & 7) - 3.5), Math.abs((l >> 4) - 3.5)) * 12, dk = 14 - Math.abs((l & 7) - (a & 7)) - Math.abs((l >> 4) - (a >> 4)); eg += (w ? -1 : 1) * (dc + dk * 5); }
       ph = Math.min(24, ph); const v = (mg * ph + eg * (24 - ph)) / 24; return Math.round(this.t ? -v : v) + 8;

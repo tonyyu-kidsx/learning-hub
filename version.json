@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261230.121407",
-    "released": "2026-12-30T12:14:07+08:00",
-    "notes": "Block game: 102 English and 102 Chinese stories without repeats, word hints, percent and Pass for every page"
+    "version": "20261230.203159",
+    "released": "2026-12-30T20:31:59+08:00",
+    "notes": "Chess: new-queen lesson fixed, other lessons and practice games checked, equally good moves count"
   }
 }

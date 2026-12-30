@@ -1,6 +1,7 @@
 'use strict';
 /* The half-year course: 6 stages, 60 short lessons. Every position is checked with the engine (check.js).
-   card: [text, fen, arrows/squares, move to show]; task: [question, fen, "moves" (his, reply, his…), hint, why] */
+   card: [text, fen, arrows/squares, move to show]; task: [question, fen, "moves" (his, reply, his…), hint, why, {move: another why}]; play: [fen, text, win/draw, his colour when he does not begin] */
+const UNDER = 'That is allowed! But the queen is the strongest piece, so nearly always choose her.';
 window.CH_LESSONS = [
  // ---- Stage 1: strong basics
  /* the first six: one piece after another, for somebody who has never played. g: take every pawn, [text, fen] */
@@ -20,13 +21,13 @@ window.CH_LESSONS = [
   ['The pawn walks one step forward. From its first square it may go two steps. It never goes back.', '8/8/8/8/8/8/4P3/8 w - - 0 1', 'e2e4'],
   ['The pawn walks straight, but it captures diagonally.', '8/8/8/3p4/4P3/8/8/8 w - - 0 1', 'e4d5']],
   g: [['Take every pawn, always diagonally.', '8/8/8/3p4/2p5/3p4/4P3/8 w - - 0 1']],
-  k: [['The pawn has reached the end of the board. Take one more step and choose a new piece.', '8/3P4/8/8/7k/8/8/K7 w - - 0 1', 'd7d8', 'One step forward, then choose the strongest piece.', 'A pawn on the last rank becomes a queen. That is why even a small pawn is important.'],
+  k: [['The pawn has reached the end of the board. Take one more step and choose a new piece.', '8/3P4/8/8/7k/8/8/K7 w - - 0 1', 'd7d8q|d7d8r|d7d8b|d7d8n', 'One step forward, then choose the strongest piece.', 'A pawn on the last rank becomes a queen. That is why even a small pawn is important.', { d7d8r: UNDER, d7d8b: UNDER, d7d8n: UNDER }],
       ['Take the knight with the pawn.', '4k3/8/8/3n4/4P3/8/8/4K3 w - - 0 1', 'e4d5', 'Pawns capture diagonally.', 'One step diagonally, and the knight is yours.']] },
  { id: 'check', s: 1, x: 1, th: 'defence', t: 'Check!', c: [
   ['When a piece attacks the king, that is check.', '4k3/8/8/8/8/8/8/R5K1 w - - 0 1', 'a1a8'],
   ['There are three ways out of check: run, block, or capture.', 'k3r3/8/8/8/8/8/3P1P2/3RKB2 w - - 0 1', 'f1e2']],
   k: [['Give check with the rook.', '3k4/8/8/8/8/8/5PPP/R5K1 w - - 0 1', 'a1a8|a1d1', 'Get onto the same line as the king.', 'The rook looks straight at the king.'],
-      ['You are in check. Run!', '4r1k1/5ppp/8/8/8/8/3P1PPP/4K3 w - - 0 1', 'e1d1', 'Which square next to your king is safe?', 'On this square the rook cannot reach your king.'],
+      ['You are in check. Run!', '4r1k1/5ppp/8/8/8/8/3P1PPP/4K3 w - - 0 1', 'e1d1|e1f1', 'Which square next to your king is safe?', 'On this square the rook cannot reach your king.'],
       ['You are in check. Block it.', 'k3r3/8/8/8/8/8/3P1P2/3RKB2 w - - 0 1', 'f1e2', 'Put a piece between the rook and your king.', 'The bishop stands in the way.'],
       ['You are in check. Capture!', '4k3/8/8/8/8/8/3PrP2/3NKN2 w - - 0 1', 'e1e2', 'Nobody protects the rook.', 'The king may capture too, when the piece is not protected.']] },
  { id: 'castle', s: 1, x: 1, th: 'opening', t: 'Castling', c: [
@@ -153,11 +154,11 @@ window.CH_LESSONS = [
  { id: 'square', s: 4, th: 'endgame', t: 'Can the king catch the pawn?', c: [
   ['Draw a square from the pawn to its last rank. If the king can step into the square, he catches it. If not, the pawn becomes a queen.', '8/8/8/P7/5k2/8/8/K7 w - - 0 1', 'a5a6'],
   ['Count both ways: your moves to the last rank and his king’s moves to that corner.', '8/8/8/P7/5k2/8/8/K7 w - - 0 1']],
-  k: [['Run or wait? Choose the winning move.', '8/8/8/P7/5k2/8/8/6K1 w - - 0 1', 'a5a6', 'Is the black king inside the square of the pawn?', 'He is one step too late.']], play: ['8/8/8/P7/5k2/8/8/6K1 w - - 0 1', 'Make a queen and checkmate.', 'win'] },
+  k: [['Run or wait? Choose the winning move.', '8/8/8/P7/4k3/8/8/6K1 w - - 0 1', 'a5a6', 'Is the black king inside the square of the pawn?', 'He is one step too late.']], play: ['8/8/8/P7/4k3/8/8/6K1 w - - 0 1', 'Make a queen and checkmate.', 'win'] },
  { id: 'oppos', s: 4, th: 'endgame', t: 'The opposition', c: [
   ['Two kings face each other with one square between them. The one who does NOT have to move is stronger: the other must step aside.', '8/8/4k3/8/4K3/4P3/8/8 b - - 0 1'],
   ['In king and pawn endings bring your king in front of the pawn. The king makes the way, the pawn follows.', '4k3/8/4K3/4P3/8/8/8/8 w - - 0 1']],
-  k: [['Take the opposition with your king.', '8/8/4k3/8/8/4K3/4P3/8 w - - 0 1', 'e3e4', 'Leave exactly one square between the kings.', 'Now Black has to move and must let you through.']], play: ['8/8/4k3/8/4K3/4P3/8/8 b - - 0 1', 'Use the opposition and win.', 'win'] },
+  k: [['Take the opposition with your king.', '8/8/4k3/8/8/4K3/4P3/8 w - - 0 1', 'e3e4', 'Leave exactly one square between the kings.', 'Now Black has to move and must let you through.']], play: ['8/8/4k3/8/4K3/4P3/8/8 b - - 0 1', 'Use the opposition and win.', 'win', 0] },
  { id: 'kpdraw', s: 4, th: 'endgame', t: 'Hold the draw', c: [
   ['You are the one without a pawn? Keep your king in front of it, and always go straight back, never to the side.', '4k3/8/3KP3/8/8/8/8/8 b - - 0 1'],
   ['When the pawn reaches the 7th rank with check, the defender loses nothing. Without check he is lost.', '4k3/8/3KP3/8/8/8/8/8 b - - 0 1', 'e8d8']],
@@ -165,7 +166,7 @@ window.CH_LESSONS = [
  { id: 'active', s: 4, th: 'endgame', t: 'The king is a fighter', c: [
   ['When the queens are gone, the king is worth about four points. Bring him to the centre at once.', '6k1/pp3ppp/8/8/8/8/PP3PPP/6K1 w - - 0 1', 'g1f1'],
   ['A king in the centre attacks pawns on both sides.', '8/pp3ppp/4k3/8/3K4/8/PP3PPP/8 w - - 0 1']],
-  k: [['Use your king to win the loose pawn.', '6k1/8/8/2p5/8/3K4/2P5/8 w - - 0 1', 'd3c4', 'Walk towards it.', 'The king attacks the pawn, and nothing can protect it.']], play: ['8/pp4pp/8/3k4/8/3K4/PP2PPPP/8 w - - 0 1', 'You have one pawn more. Win the ending.', 'win'] },
+  k: [['Use your king to win the loose pawn.', '6k1/8/8/2p5/8/3K4/2P5/8 w - - 0 1', 'd3c4', 'Walk towards it.', 'The king attacks the pawn, and nothing can protect it.']], play: ['8/pp4pp/8/3k4/8/3K4/PP3PPP/8 w - - 0 1', 'You have one pawn more. Win the ending.', 'win'] },
  { id: 'break', s: 4, th: 'endgame', t: 'The pawn breakthrough', c: [
   ['Three pawns against three can break through by a sacrifice. One of them will run free.', '8/ppp5/8/PPP5/8/8/8/k6K w - - 0 1'],
   ['Always check pawn sacrifices when your pawns are further forward than his.', '8/ppp5/8/PPP5/8/8/8/k6K w - - 0 1']],
@@ -173,7 +174,7 @@ window.CH_LESSONS = [
  { id: 'rookact', s: 4, th: 'endgame', t: 'Rook endings: be active', c: [
   ['Rooks belong behind passed pawns, your own and his. From behind, the rook gets stronger with each step.', '6k1/5ppp/8/P7/8/8/5PPP/R5K1 w - - 0 1', 'a5a6'],
   ['An active rook is often worth more than a pawn.', '6k1/5ppp/8/P7/8/8/5PPP/R5K1 w - - 0 1']],
-  k: [['Put your rook behind the passed pawn.', '6k1/r4ppp/P7/8/8/8/5PPP/2R3K1 w - - 0 1', 'c1c8', 'First look at the last rank!', 'Checks first: the back rank is weak and it is mate.']] },
+  k: [['Put your rook behind the passed pawn.', '6k1/r4ppp/P7/8/8/8/5PPP/2R3K1 w - - 0 1', 'c1c8|c1a1', 'First look at the last rank!', 'Checks first: the back rank is weak and it is mate.', { c1a1: 'Right: the rook stands behind the passed pawn. Here there was even a checkmate, Rc8. Always look at checks first.' }]] },
  { id: 'lucena', s: 4, th: 'endgame', t: 'Build a bridge', c: [
   ['The most important win in rook endings. Your king stands in front of the pawn and wants to come out.', '3K4/3P1k2/8/8/8/8/2r5/4R3 w - - 0 1'],
   ['The rook goes to the fourth rank. Later it will shield the king from checks, like a bridge.', '3K4/3P1k2/8/8/8/8/2r5/4R3 w - - 0 1', 'e1e4']],
@@ -210,7 +211,7 @@ window.CH_LESSONS = [
  { id: 'calc', s: 5, th: 'mate2', t: 'Think three moves ahead', c: [
   ['Say it quietly: “I go, he goes, I go.” Look only at his best answer, not at the one you hope for.', '3r2k1/pp3ppp/8/8/8/8/PP2RPPP/4R1K1 w - - 0 1', 'e2e8 d8e8 e1e8'],
   ['Forcing moves make calculating easy, because he has few answers.', '3r2k1/pp3ppp/8/8/8/8/PP2RPPP/4R1K1 w - - 0 1']],
-  k: [['Mate in two. Calculate to the end before you move.', '1r4k1/5ppp/8/8/8/1Q6/5PPP/1R4K1 w - - 0 1', 'b3b8', 'One capture is enough.', 'The last rank again: you saw it at once because you know the picture.']] },
+  k: [['Mate in two. Calculate to the end before you move.', '1r1r2k1/5ppp/8/8/8/1Q6/5PPP/1R4K1 w - - 0 1', 'b3b8 d8b8 b1b8', 'Look at the last rank.', 'The last rank again: you saw it at once because you know the picture.']] },
  { id: 'defend', s: 5, th: 'defence', t: 'Defend like a rock', c: [
   ['Under attack? Stay calm. First ask what he really threatens. Then choose: capture, block, run, or attack something bigger.', '6k1/5ppp/3b4/8/7q/8/5PPP/1Q3RK1 w - - 0 1'],
   ['Exchange the attacker’s most active piece if you can. Attacks need pieces.', '6k1/5ppp/3b4/8/7q/8/5PPP/1Q3RK1 w - - 0 1']],
