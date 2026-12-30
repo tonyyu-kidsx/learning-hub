@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261230.232346",
-    "released": "2026-12-30T23:23:46+08:00",
-    "notes": "Mummy's home page: the boys' progress and points"
+    "version": "20261230.232833",
+    "released": "2026-12-30T23:28:33+08:00",
+    "notes": "Chinese stories for Natalie: tap any character for its pinyin"
   }
 }
