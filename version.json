@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261230.222901",
-    "released": "2026-12-30T22:29:01+08:00",
-    "notes": "Video calls: Mummy can give 2 points or take 2 points away, with a reward card on the child's screen"
+    "version": "20261230.231134",
+    "released": "2026-12-30T23:11:34+08:00",
+    "notes": "Block game: cows, sheep, pigs, chickens and more animals to hunt in both worlds; zombies, skeletons, spiders and jellies at night"
   }
 }
