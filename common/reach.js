@@ -21,8 +21,8 @@
     const den = pl && P.state === 'denied'; box = mk('section', 'kxr'); box.setAttribute('aria-label', L('Family settings on this device', '这台设备的家庭设置')); const t = mk('div');
     if (den) { t.append(mk('b', '', L('J&J is not allowed to use the location', 'J&J 还不能使用位置')), mk('p', '', NAT ? L('Open System Settings → Privacy & Security → Location Services, switch on J&J Learning Space, then press “Try again”. Ask Mummy or Daddy if you need help.', '打开 系统设置 → 隐私与安全性 → 定位服务，打开 J&J Learning Space，再点“再试一次”。')
       : L('Allow the location for J&J in the settings of this device, then press “Try again”. Ask Mummy or Daddy if you need help.', '在这台设备的设置里允许 J&J 使用位置，再点“再试一次”。'))); }
-    else t.append(mk('b', '', pl && pu ? L('Turn on location and call alerts', '打开位置和来电提醒') : pl ? L('Turn on the location', '打开位置') : L('Turn on call alerts', '打开来电提醒')),
-      mk('p', '', [pl ? L(`Mummy, Daddy and ${me === 'jacobgao' ? 'Joshua' : 'Jacob'} can then see where this device is while you use J&J.`, '雅格、孔明和爸爸能看到这台设备在哪里（只在使用 J&J 的时候）。') : '', pu ? L('This device tells you when family calls, also when J&J is closed.', '家人打来时这台设备会提醒你，J&J 关着也可以。') : ''].filter(Boolean).join(' ') + ' ' + L('Press “Turn on”, then “Allow”.', '点“打开”，再点“允许”。')));
+    else t.append(mk('b', '', pl && pu ? L('Turn on location, call and message alerts', '打开位置、来电和信息提醒') : pl ? L('Turn on the location', '打开位置') : L('Turn on call and message alerts', '打开来电和信息提醒')),
+      mk('p', '', [pl ? L(`Mummy, Daddy and ${me === 'jacobgao' ? 'Joshua' : 'Jacob'} can then see where this device is while you use J&J.`, '雅格、孔明和爸爸能看到这台设备在哪里（只在使用 J&J 的时候）。') : '', pu ? L('This device tells you when family calls or writes, also when J&J is closed.', '家人打来或发信息时这台设备会提醒你，J&J 关着也可以。') : ''].filter(Boolean).join(' ') + ' ' + L('Press “Turn on”, then “Allow”.', '点“打开”，再点“允许”。')));
     box.append(t);
     const go = mk('button', '', busy ? L('One moment…', '请稍等…') : den ? L('Try again', '再试一次') : L('Turn on', '打开')); go.type = 'button'; go.setAttribute('aria-disabled', String(busy));
     go.onclick = async () => { if (busy) return; busy = true;

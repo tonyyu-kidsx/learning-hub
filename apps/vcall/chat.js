@@ -229,7 +229,7 @@
       try {
         const r = m.kind === 'text' ? await KX.chatSend(m.thread, m.uid, m.body) : await KX.chatFn({ action: 'send', thread: m.thread, uid: m.uid, kind: m.kind, seconds: m.seconds || 0, name: m.fname || '', file: m.blob });
         const d = th(m.thread); d.out = d.out.filter(x => x !== m); r.msg.t0 = Date.now(); if (m.url && m.kind !== 'file') r.msg.url = m.url;
-        if (!d.msgs.some(x => x.id === r.msg.id)) d.msgs.push(r.msg); d.msgs.sort((a, b) => a.id - b.id); KXNav.chatSignal(r.to);
+        if (!d.msgs.some(x => x.id === r.msg.id)) d.msgs.push(r.msg); d.msgs.sort((a, b) => a.id - b.id); KXNav.chatSignal(r.to); KX.chatPush(m.uid);
       } catch (e) { m.state = 'failed'; say(errText(e)); }
       if (cur === m.thread && !closed) paint(true);
     }

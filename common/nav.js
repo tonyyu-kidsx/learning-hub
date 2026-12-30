@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261229.191321';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261230.113835';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -600,7 +600,7 @@ window.KXOne = (() => {
   const BUSY = 'Daddy is busy right now, call you shortly';
   async function busyMsg(thread, who) {
     const uid = crypto.randomUUID();   // the same id for every try: it can never arrive twice
-    for (let i = 0; i < 4; i++) { try { const r = await KX.chatSend(thread, uid, BUSY); chatSignal(r && r.to); toast(`💬 已发给${who}`, 4000); return; } catch (e) { await new Promise(f => setTimeout(f, 2000)); } }
+    for (let i = 0; i < 4; i++) { try { const r = await KX.chatSend(thread, uid, BUSY); chatSignal(r && r.to); KX.chatPush(uid); toast(`💬 已发给${who}`, 4000); return; } catch (e) { await new Promise(f => setTimeout(f, 2000)); } }
     toast(`信息没有发出去，请在聊天里再发给${who}`, 8000);
   }
   function endRing(missed) {
@@ -634,7 +634,7 @@ window.KXOne = (() => {
   }
   function chatNews(st) {
     const key = 'kxchat:' + st.me, last = +(localStorage.getItem(key) || 0), zh = ZH_(), group = m => m.thread === 'group';
-    st.threads.forEach(t => { if (!t.unread) { natClear('chat-' + t.thread); document.querySelectorAll('.kxchat').forEach(p => { if (p.dataset.t === t.thread) p.remove(); }); } });
+    st.threads.forEach(t => { if (!t.unread) { natClear('chat-' + t.thread); pushClear('chat-' + t.thread); document.querySelectorAll('.kxchat').forEach(p => { if (p.dataset.t === t.thread) p.remove(); }); } });
     const fresh = st.news.filter(m => m.id > last); if (!fresh.length || FREE) return;
     localStorage.setItem(key, String(fresh[fresh.length - 1].id));
     const tag = m => group(m) && m.kind === 'text' && KX.chatTags(m.body, st.members).some(([, u]) => u === st.me), tagged = fresh.some(tag);   // somebody wrote @me
@@ -673,6 +673,13 @@ window.KXOne = (() => {
     const c = mk('div', 'kxnote' + (n.kind ? ' auto' : '')); c.setAttribute('role', 'status'); c.append(mk('small', '', n.chess ? 'J&J Chess' : n.kind ? 'J&J Learning Space' : 'Message from Mum & Dad'), mk('p', '', n.text)); (document.fullscreenElement || document.body).append(c); if (n.chess) { c.style.cursor = 'pointer'; c.onclick = () => { location.href = ROOT + 'apps/chess/index.html'; }; } else setTimeout(() => { localStorage.setItem(key, String(n.id)); KX.kidNotes(n.id).catch(() => {}); }, 1500); if (!NAT()) chatDing();
     const T1 = n.chess ? 7000 : 3000; setTimeout(() => c.classList.add('out'), T1); setTimeout(() => { c.remove(); noteOn = false; noteShow(); }, T1 + 300);
   }
+  /** Read on any device: the notification of that chat goes away on this phone too. */
+  function pushClear(tag) { if (NAT() || !('serviceWorker' in navigator)) return; navigator.serviceWorker.getRegistration().then(r => r && r.getNotifications ? r.getNotifications({ tag }) : []).then(l => (l || []).forEach(n => n.close())).catch(() => 0); }
+  /** A chat notification of the phone was tapped while J&J is open (sw.js): answer at once, then go there the normal way (the page may ask before it is left). */
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+    const d = e.data || {}; if (d.t !== 'open-chat' || !KX.session()) return; if (e.ports && e.ports[0]) e.ports[0].postMessage(1);
+    if (window.__kxChatOpen && window.__kxChatOpen(d.thread)) return; leave(() => { location.href = ROOT + 'apps/vcall/index.html?chat=' + encodeURIComponent(d.thread); });
+  });
   function natClear(id) { if (sessionStorage.getItem('kxclr:' + id) === '0') return; sessionStorage.setItem('kxclr:' + id, '0'); natPost({ action: 'clear', id }); }
   /** The sound for “somebody tagged me”: four quick rising notes, unlike the two-note message sound. */
   function tagChime() {

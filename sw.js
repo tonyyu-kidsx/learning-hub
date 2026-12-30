@@ -3,7 +3,7 @@
  * refreshed in the background for next time. Every release has its own cache name (CACHE below is stamped
  * by mac/release.sh), so a new release starts a clean cache; the Update button also re-downloads everything.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20261229.191321';
+const CACHE = 'jj-shell-20261230.113835';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/config.js', 'common/api.js', 'common/nav.js', 'common/celebrate.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
@@ -48,19 +48,22 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
-/* A call from the family while J&J is closed (function call-push). Each push rings once; while the call lasts it comes again every few seconds. */
+/* A call or a chat message from the family while J&J is closed (function call-push). Each push rings once; while the call lasts it comes again every few seconds. */
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch (x) { /* empty */ } if (!d.title) d = { title: 'J&J Learning Space', body: '', url: './', kind: '', id: '' };
-  const ring = d.kind === 'ring';
+  const ring = d.kind === 'ring', chat = d.kind === 'chat';
   e.waitUntil((async () => {
-    if (ring && /Android|Windows/.test(self.navigator.userAgent) && (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).some(w => w.visibilityState === 'visible')) return;   // the open page rings itself
-    await self.registration.showNotification(d.title, { body: d.body, tag: 'call-' + d.id, renotify: true, requireInteraction: ring, icon: 'icons/icon-192.png', vibrate: ring ? [500, 250, 500, 250, 500, 250, 900] : [200], data: { url: d.url } });
+    if ((ring || chat) && /Android|Windows/.test(self.navigator.userAgent) && (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).some(w => w.visibilityState === 'visible')) return;   // the open page rings itself
+    await self.registration.showNotification(d.title, { body: d.body, tag: chat ? 'chat-' + d.thread : 'call-' + d.id, renotify: true, requireInteraction: ring, icon: 'icons/icon-192.png', vibrate: ring ? [500, 250, 500, 250, 500, 250, 900] : [200], data: { url: d.url, thread: chat ? d.thread : '' } });
   })());
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close(); const url = new URL((e.notification.data || {}).url || './', self.registration.scope).href;
+  const thread = (e.notification.data || {}).thread;
+  /** An open page goes to the chat by itself (it may be in a call or a question); no answer in 1.2 s = it is opened from here. */
+  const ask = w => new Promise(done => { const c = new MessageChannel(), t = setTimeout(() => done(false), 1200); c.port1.onmessage = () => { clearTimeout(t); done(true); }; w.postMessage({ t: 'open-chat', thread }, [c.port2]); });
   e.waitUntil((async () => {
-    for (const w of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) { try { await w.focus(); const n = await w.navigate(url); if (n) return; } catch (x) { /* a new window then */ } }
+    for (const w of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) { try { await w.focus(); if (thread && await ask(w)) return; const n = await w.navigate(url); if (n) return; } catch (x) { /* a new window then */ } }
     await self.clients.openWindow(url);
   })());
 });

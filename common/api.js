@@ -837,7 +837,9 @@
     familyState: full => call('family_state', { p_token: (KX.session() || {}).token, p_full: !!full }), familySeen: (app, place) => call('family_seen_put', { p_token: (KX.session() || {}).token, p_app: app, p_place: place || null }),
     /** Calls that reach a phone while J&J is closed (function call-push, common/reach.js). */
     pushPut: (endpoint, key, auth, device) => call('push_put', { p_token: (KX.session() || {}).token, p_endpoint: endpoint, p_p256dh: key, p_auth: auth, p_device: device }), pushOff: endpoint => call('push_off', { p_token: (KX.session() || {}).token, p_endpoint: endpoint }),
-    async callPush(o) { if (!LIVE || TRY) return {}; const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/call-push`, { method: 'POST', headers: { apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify(o) }); if (!r.ok) throw new Error('push ' + r.status); return r.json(); },
+    async callPush(o) { if (!LIVE || TRY) return {}; const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/call-push`, { method: 'POST', headers: { apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify(o), keepalive: true }); if (!r.ok) throw new Error('push ' + r.status); return r.json(); },
+    /** A message was sent: phones where J&J is closed get a notification (never waits, never an error for the sender). */
+    chatPush: uid => { KX.callPush({ token: (KX.session() || {}).token, id: uid, what: 'chat' }).catch(() => 0); },
     callPushFor: (id, what) => KX.callPush({ token: (KX.session() || {}).token, id, what }),
 
     /** Refresh the child's assigned apps from the server (falls back to what we have). */
