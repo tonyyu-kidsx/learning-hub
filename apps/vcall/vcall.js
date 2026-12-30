@@ -111,7 +111,7 @@
   let editing = null;
   function host() {
     clearInterval(refreshT); refreshT = setInterval(() => { if (!C) load(); }, 60000);
-    list.replaceChildren(head('📞 视频通话', '可以直接呼叫孩子,也可以预约通话。时间都是新加坡时间。预约的通话,孩子可以在开始前 15 分钟到开始后 3 小时内进入。'));
+    list.replaceChildren(head('📞 视频通话', '可以直接呼叫孩子,也可以预约通话。时间都是新加坡时间。预约的通话,孩子可以在开始前 15 分钟到开始后 3 小时内进入。雅格和孔明开着 J&J 时，开始前 5 分钟会看到倒计时，开始前 1 分钟自动进入。'));
     // call now
     const now = mk('section', 'card callnow');
     now.appendChild(mk('h2', '', '📞 现在呼叫'));
@@ -141,7 +141,7 @@
     acts.appendChild(btn(editing && editing.id ? '💾 保存修改' : '📨 发送邀请', 'primary', async () => {
       const inv = [...kb.querySelectorAll('input:checked')].map(c => c.value);
       if (!d.value || !tm.value) { msg.textContent = '请选择日期和时间。'; return; }
-      try { await KX.vcallSave(editing && editing.id, t.value, fromSg(d.value, tm.value), inv); editing = null; await load(); }
+      try { await KX.vcallSave(editing && editing.id, t.value, fromSg(d.value, tm.value), inv); if (window.KXNav) KXNav.inviteSignal(); editing = null; await load(); }
       catch (e) { msg.textContent = errText(e); }
     }));
     if (editing) acts.appendChild(btn('取消', 'ghost', () => { editing = null; host(); }));
@@ -161,7 +161,7 @@
         if (v.status !== 'expired') r.appendChild(btn('▶ 开始通话', 'primary small', () => join(v.id)));
         r.appendChild(btn(v.status === 'expired' ? '🕒 修改时间' : '✏️ 修改', 'small', () => { editing = v; host(); scrollTo(0, 0); }));
         if (v.status === 'expired') r.appendChild(btn('📨 重新发送', 'small', () => { editing = Object.assign({}, v, { id: null, starts_at: new Date(Math.ceil((Date.now() + 18e5) / 9e5) * 9e5).toISOString() }); host(); scrollTo(0, 0); }));
-        r.appendChild(btn('🗑 删除', 'small danger', async () => { if (!confirm(`删除 ${nice(v.starts_at)} 的通话?`)) return; try { await KX.vcallDelete(v.id); load(); } catch (e) { alert(errText(e)); } }));
+        r.appendChild(btn('🗑 删除', 'small danger', async () => { if (!confirm(`删除 ${nice(v.starts_at)} 的通话?`)) return; try { await KX.vcallDelete(v.id); if (window.KXNav) KXNav.inviteSignal(); load(); } catch (e) { alert(errText(e)); } }));
         it.append(l, r); sec.appendChild(it);
       });
     list.appendChild(sec);
@@ -207,7 +207,7 @@
     });
     list.appendChild(sec);
     notifyCard();
-    list.appendChild(mk('p', 'muted small center', 'Keep J&J open and you will see a reminder 30, 15, 5 and 1 minutes before a planned call.'));
+    list.appendChild(mk('p', 'muted small center', 'Keep J&J open and you will see a reminder 30, 15, 5 and 1 minutes before a planned call.' + (['jacobgao', 'joshuagao'].includes(((KX.session() || {}).kid || {}).username) ? ' A timer starts 5 minutes before, and you go in by yourself 1 minute before.' : '')));
   }
   /** Missed calls of the last 7 days: on top of the page, each with a call-back button. */
   function missedCard() {
@@ -879,6 +879,8 @@
     load();
   }
   if (window.KXNav) KXNav.guard = () => !C || confirm(L('Leave the call?', '要挂断通话吗?'));
+
+  window.__vcDialing = () => !!ringer || !!C; window.__vcJoin = id => { if (!C && !ringer) join(id); };   // the planned meeting starts while this page is open (common/nav.js)
 
   /* =========================================================== start */
   const qs = new URLSearchParams(location.search), want = qs.get('join');

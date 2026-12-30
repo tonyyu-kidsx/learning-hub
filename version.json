@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261230.221607",
-    "released": "2026-12-30T22:16:07+08:00",
-    "notes": "Points and transactions: much more room for the records, easy to scroll"
+    "version": "20261230.222422",
+    "released": "2026-12-30T22:24:22+08:00",
+    "notes": "Meeting with Mummy: a timer counts down and takes the boys in 1 minute before it starts"
   }
 }

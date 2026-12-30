@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261230.221607';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261230.222422';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -65,6 +65,13 @@ window.KXOne = (() => {
   .kxw-go:focus-visible,.kxw-no:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
   .kxvc{all:initial;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:9px 14px;background:linear-gradient(90deg,#e4572e,#f08a24);color:#fff;font:800 15px/1.3 -apple-system,system-ui,sans-serif;text-align:center}
   .kxvc span{all:unset;font:inherit;color:inherit}
+  .kxgo{all:initial;position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:99997;box-sizing:border-box;width:min(560px,calc(100vw - 20px));display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;align-items:center;padding:12px 16px;border-radius:16px;background:#fff;color:#1b2a4a;border:3px solid #f08a24;box-shadow:0 10px 34px rgba(20,30,60,.28);font:600 15px/1.35 -apple-system,system-ui,sans-serif;pointer-events:none}
+  .kxgo b{all:unset;font:900 30px/1 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#c2410c;min-width:74px;text-align:center}
+  .kxgo span{all:unset;display:block;font:inherit;color:inherit}.kxgo span strong{all:unset;display:block;font:800 16px/1.3 -apple-system,system-ui,sans-serif}
+  .kxgo button{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:auto;min-height:42px;padding:0 16px;display:grid;place-items:center;border-radius:12px;background:#c2410c;color:#fff;font:800 15px -apple-system,system-ui,sans-serif}
+  .kxgo button:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+  .kxgo.soon{background:#c2410c;border-color:#fff;color:#fff}.kxgo.soon b{color:#fff;font-size:40px}.kxgo.soon button{background:#fff;color:#c2410c}
+  @media (max-width:480px){.kxgo{grid-template-columns:auto 1fr}.kxgo button{grid-column:1/-1}}
   .kxvc a.kxvc-go{all:unset;display:inline-block;width:auto;flex:0 0 auto;background:#fff;color:#c2410c;border-radius:999px;padding:6px 16px;font:900 14px -apple-system,system-ui,sans-serif;cursor:pointer}
   .kxring{all:initial;position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(10,12,20,.72);font:16px/1.4 -apple-system,system-ui,sans-serif}
   .kxring .box{background:#fff;color:#1f1d2b;border-radius:26px;padding:30px 34px;min-width:300px;max-width:90vw;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
@@ -489,17 +496,55 @@ window.KXOne = (() => {
   }
 
   /* ---------- Mummy's Video Call reminders (children): banner + sound 30, 15, 5 and 1 minutes before, and while it is open ---------- */
-  let vcTimer = 0, vcList = null, vcLoaded = 0;
+  let vcTimer = 0, vcList = null, vcLoaded = 0, goTimer = 0, goSeen = 0, goBusy = false, goMark = '';
   const VC_ALERTS = [30, 15, 5, 1];
   function vcWatch() {
     const s = KX.session();
-    if (!s || KX.isHost() || !(s.kid.apps || []).includes('vcall') || /\/apps\/vcall\//.test(location.pathname)) return;
+    if (!s || KX.isHost() || !(s.kid.apps || []).includes('vcall')) return;
     clearInterval(vcTimer); vcTick(); vcTimer = setInterval(vcTick, 20000);
+    clearInterval(goTimer); if (GO_KIDS.includes(s.kid.username)) goTimer = setInterval(vcGo, 1000);
+  }
+  /* 雅格 / 孔明: the meeting with Mummy takes them in by itself 1 minute before it starts. From 5 minutes before, a timer counts down on
+   * every page. Once per invite and time; who opens J&J later (up to 30 minutes after the start) gets 15 seconds. */
+  const GO_KIDS = ['jacobgao', 'joshuagao'], goKey = v => `kxvcgo:${v.id}:${v.starts_at}`;
+  const goDone = v => { try { return !!localStorage.getItem(goKey(v)); } catch (e) { return false; } };
+  function goHide() { const el = document.querySelector('.kxgo'); if (el) el.remove(); }
+  function vcGo() {
+    if (goBusy) return; const now = Date.now();
+    const v = (vcList || []).filter(x => { const t = Date.parse(x.starts_at); return now >= t - 5 * 60000 && now < t + 30 * 60000 && !goDone(x); }).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
+    if (!v || window.__vcInCall || ringCur || (window.__vcDialing && window.__vcDialing())) { goHide(); if (!v) goSeen = 0; return; }   // a call that is on is never cut
+    if (!goSeen) goSeen = now;
+    const left = Math.ceil((Math.max(Date.parse(v.starts_at) - 60000, goSeen + 15000) - now) / 1000);
+    if (left <= 0) { goIn(v); return; }
+    let el = document.querySelector('.kxgo'); const at = document.fullscreenElement || document.body;
+    if (!el) {
+      el = mk('div', 'kxgo'); el.setAttribute('role', 'status'); const txt = mk('span'); txt.append(mk('strong', '', 'Meeting with Mummy'), mk('span', 'kxgo-t', ''));
+      const b = mk('button', '', 'Go now'); b.type = 'button'; b.onclick = () => goIn(v); el.append(mk('b'), txt, b);
+    }
+    if (el.parentNode !== at) at.appendChild(el);
+    const soon = left <= 60, say = soon ? 'Save your work. You are going in now.' : 'Finish what you are doing. You go in by yourself when the timer ends.';
+    el.classList.toggle('soon', soon); el.querySelector('b').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    const t = el.querySelector('.kxgo-t'); if (t.textContent !== say) t.textContent = say;
+    if (soon && goMark !== goKey(v)) { goMark = goKey(v); if (!KX.quiet()) vcChime(); natPost({ action: 'front' }); }   // also when he is in a school window
+  }
+  async function goIn(v) {
+    if (goBusy) return; goBusy = true;
+    try { const r = await Promise.race([KX.vcallList(), new Promise(f => setTimeout(f, 4000))]); if (r && r.invites) { vcList = r.invites; vcLoaded = Date.now(); if (!vcList.some(x => x.id === v.id && x.starts_at === v.starts_at)) { goBusy = false; goHide(); return; } } } catch (e) { /* offline: go by the list we have */ }
+    if (window.__vcInCall) { goBusy = false; return; }
+    try { localStorage.setItem(goKey(v), '1'); } catch (e) { /* full */ }
+    goHide();
+    if (window.__vcJoin) { goBusy = false; window.__vcJoin(v.id); return; }
+    const ask = window.confirm; window.confirm = () => true;   // the page saves what it can; nothing may hold him back
+    try { if (typeof KXNav.guard === 'function') KXNav.guard(); } catch (e) { console.error(e); }
+    window.confirm = ask; stopVoice();
+    window.addEventListener('beforeunload', e => e.stopImmediatePropagation(), true);
+    location.href = ROOT + 'apps/vcall/index.html?join=' + encodeURIComponent(v.id);
   }
   async function vcTick() {
     try {
-      if (!vcList || Date.now() - vcLoaded > 5 * 60000) { const r = await KX.vcallList(); vcList = (r && r.invites) || []; vcLoaded = Date.now(); natSchedule(vcList); }
+      if (!vcList || Date.now() - vcLoaded > 2 * 60000) { const r = await KX.vcallList(); vcList = (r && r.invites) || []; vcLoaded = Date.now(); natSchedule(vcList); }
     } catch (e) { return; }
+    if (/\/apps\/vcall\//.test(location.pathname)) return;   // there the calls are on the page itself
     const now = Date.now();
     const v = vcList.filter(x => Date.parse(x.starts_at) + 3 * 36e5 > now).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
     let el = document.querySelector('.kxvc');
@@ -560,6 +605,7 @@ window.KXOne = (() => {
   }
   function onRing(m, me) {
     if (m && m.t === 'chat') { if (Array.isArray(m.to) && m.to.includes(me.u)) chatPull(); return; }
+    if (m && m.t === 'invite') { if (!me.host) { vcLoaded = 0; vcTick(); } return; }   // Mummy made, changed or deleted a meeting
     if (!m || !m.id) return;
     if (m.t === 'ring' && Array.isArray(m.to) && m.to.includes(me.u)) {
       if (ringDone.has(m.id)) return;
@@ -1117,7 +1163,7 @@ window.KXOne = (() => {
     window.addEventListener('load', () => navigator.serviceWorker.register(ROOT + 'sw.js', { scope: ROOT }).catch(() => {}));
   }
 
-  const KXNav = { sum: () => { if (lastProg) paintSum(KX.cachedStatus() || lastProg); }, playSync, playPost, chatPull, chatSignal, render, refreshPoints, openHistory, flyStar, guard: null, HOME };
+  const KXNav = { inviteSignal: () => { if (ringRc) ringRc.send({ t: 'invite' }); }, sum: () => { if (lastProg) paintSum(KX.cachedStatus() || lastProg); }, playSync, playPost, chatPull, chatSignal, render, refreshPoints, openHistory, flyStar, guard: null, HOME };
   window.KXNav = KXNav;
   if (document.body) build(); else document.addEventListener('DOMContentLoaded', build);
 })();
