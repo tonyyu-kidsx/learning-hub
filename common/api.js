@@ -155,7 +155,7 @@
       '🎯 Daily Focus Training: every module is worth double, 20 points a day at most. Points come with a finished quiz: 10 after Module 3, 16 after Module 4, 20 after Module 5. A wrong question is explained and swapped once for a new one, then you go on. Listening alone earns nothing.',
       '🔥 Streak: every day with 40 or more points (from apps and Parent rewards, minus Parent deductions) keeps your streak going. Miss 40 and it starts again. Rewards: day 3 +10 · day 7 +30 · day 14 +50 · day 30 +100 · then every 30 days +100.',
       '📔 Journal streak (journal days in a row): every 7th day +15 · every 30th day +50 more.',
-      '📞 Family Videocall/Chat: no points and never a deduction — call or write to Mummy or Daddy any time.',
+      '📞 Family Videocall/Chat: calling and writing give no points and never a deduction. In a video call Mummy can give 2 points or take 2 points away.',
       '🎈 Free apps, never a deduction and not part of the Star Day count: Beat Leap, Minecraft, Joshua Minecraft and Jacob’s “雅格的世界” (they cost 1 point a minute), Horrible Science (+6 a chapter), Jacob Library (+2 a section; its daily chapter is below), 爸爸讲故事 (Jacob), Videocall/Chat and the falling-block games.',
       '🌙 爸爸讲故事: each new story heard to the end +1, all 4 questions right +4. Joshua: one new story every day with its 4 questions right, or −2. Jacob: a bonus app, never a deduction.',
       '📚 Jacob Library (Jacob): finish at least one chapter every day, from 27 December. No chapter finished by 23:59 → −5. The goal of the week is 3 or more chapters of the same book.',
@@ -182,12 +182,12 @@
       { id: 'competition', label: 'Good competition result' }, { id: 'selflearn', label: 'Learned something new on his own' },
       { id: 'chores', label: 'Housework / chores' }, { id: 'piano', label: 'Piano practice' },
       { id: 'reading', label: 'Reading books' }, { id: 'rubik', label: "Rubik's Cube" }, { id: 'cups', label: 'Cup stacking (shown to Dad)', only: ['joshuagao'] },
-      { id: 'mumclass', label: 'Class with Mum' }, { id: 'cycling', label: 'Cycling (1 km = 10 points)', unit: 'km', per: 10 },
+      { id: 'mumclass', label: 'Class with Mum' }, { id: 'mumcall', label: 'Video call with Mum' }, { id: 'cycling', label: 'Cycling (1 km = 10 points)', unit: 'km', per: 10 },
       { id: 'other', label: 'Other' },
     ],
     deduct: [
       { id: 'rude', label: 'Misbehaviour (e.g. no manners, rude to Dad or Mum)' }, { id: 'phone', label: 'Phone not handed in on time' },
-      { id: 'absent', label: 'Missed a class or training' },
+      { id: 'absent', label: 'Missed a class or training' }, { id: 'mumcall', label: 'Video call with Mum' },
       { id: 'drive', label: "Daddy's Drive 爸爸接送 (one way = 30 points)", unit: 'trips', per: 30, only: ['jacobgao'] }, { id: 'other', label: 'Other' },
     ],
     redeem: [
@@ -541,6 +541,13 @@
       const v = { id: uid(), room: uid(), direct: true, caller: me.username, voice, title: dad ? 'Call from Daddy' : host ? 'Call from Mummy' : 'Call from ' + me.display_name,
         starts_at: new Date().toISOString(), invitees: host ? to : [me.username], created_at: new Date().toISOString() };
       db.vcall.push(v); ls.set(DEMO, db); return { id: v.id, room: v.room, voice, to };
+    },
+    vcall_points({ p_token, p_id, p_username, p_points, p_note, p_key }) {
+      const db = demoDb(), me = KX.session().kid; if (me.username !== 'esther') throw new Error('not allowed');
+      const v = (db.vcall || []).find(x => x.id === p_id); if (!v || !v.invitees.includes(p_username)) throw new Error('not allowed'); db.ledger = db.ledger || [];
+      let x = db.ledger.find(q => q.username === p_username && q.detail && q.detail.key === p_key);
+      if (!x) { x = { id: Math.max(0, ...db.ledger.map(q => q.id || 0)) + 1, username: p_username, day: dayKey(), kind: p_points > 0 ? 'reward' : 'deduct', category: 'mumcall', points: p_points, note: p_note || '', detail: { key: p_key }, sys_key: null, created_at: new Date().toISOString() }; db.ledger.push(x); ls.set(DEMO, db); }
+      return { ok: true, id: x.id, points: x.points, total: demoStatus(db, db.kids.find(k => k.username === p_username), dayKey()).total };
     },
     vcall_delete({ p_id }) { const db = demoDb(); db.vcall = (db.vcall || []).filter(v => v.id !== p_id); ls.set(DEMO, db); return true; },
     vcall_join({ p_token, p_id }) {
@@ -1059,6 +1066,8 @@
     isDad: () => { const s = KX.session(); return !!(s && s.kid.settings && s.kid.settings.role === 'dad'); },
     vcallList: () => call('vcall_list', { p_token: (KX.session() || {}).token }),
     vcallSave: (id, title, startsAt, invitees) => call('vcall_save', { p_token: (KX.session() || {}).token, p_id: id || null, p_title: title, p_starts_at: startsAt, p_invitees: invitees }),
+    /** Mummy, in the meeting: points for one child (more or less than 0). The same key never counts twice. */
+    vcallPoints: (id, username, points, note, key) => call('vcall_points', { p_token: (KX.session() || {}).token, p_id: id, p_username: username, p_points: points, p_note: note, p_key: key }),
     vcallDelete: id => call('vcall_delete', { p_token: (KX.session() || {}).token, p_id: id }),
     vcallJoin: id => call('vcall_join', { p_token: (KX.session() || {}).token, p_id: id }),
     vcallDecline: id => call('vcall_decline', { p_token: (KX.session() || {}).token, p_id: id }),

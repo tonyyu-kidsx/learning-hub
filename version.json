@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261230.222422",
-    "released": "2026-12-30T22:24:22+08:00",
-    "notes": "Meeting with Mummy: a timer counts down and takes the boys in 1 minute before it starts"
+    "version": "20261230.222901",
+    "released": "2026-12-30T22:29:01+08:00",
+    "notes": "Video calls: Mummy can give 2 points or take 2 points away, with a reward card on the child's screen"
   }
 }

@@ -28,6 +28,7 @@
     stop: '<rect x="3" y="4" width="18" height="13" rx="2"/><rect x="9" y="8" width="6" height="5" rx="1"/><path d="M8 21h8"/>',
     pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>',
     clear: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    pts: '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/>',
     snap: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     chat: '<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
     fx: '<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
@@ -111,7 +112,7 @@
   let editing = null;
   function host() {
     clearInterval(refreshT); refreshT = setInterval(() => { if (!C) load(); }, 60000);
-    list.replaceChildren(head('📞 视频通话', '可以直接呼叫孩子,也可以预约通话。时间都是新加坡时间。预约的通话,孩子可以在开始前 15 分钟到开始后 3 小时内进入。雅格和孔明开着 J&J 时，开始前 5 分钟会看到倒计时，开始前 1 分钟自动进入。'));
+    list.replaceChildren(head('📞 视频通话', '可以直接呼叫孩子,也可以预约通话。时间都是新加坡时间。预约的通话,孩子可以在开始前 15 分钟到开始后 3 小时内进入。雅格和孔明开着 J&J 时，开始前 5 分钟会看到倒计时，开始前 1 分钟自动进入。通话里可以按“加分 / 减分”给他们加 2 分或减 2 分。'));
     // call now
     const now = mk('section', 'card callnow');
     now.appendChild(mk('h2', '', '📞 现在呼叫'));
@@ -515,10 +516,75 @@
     else if (m.t === 'share') { p.info.screen = m.screen || null; p.info.shareAt = m.screen ? (m.at || Date.now()) : null; if (m.screen) yieldShare(m); layout(); }
     else if (m.t === 'draw') { const first = !C.strokes.length; C.strokes.push(m.s); if (first) layout(); else drawStroke(m.s); }
     else if (m.t === 'strokes') { if (!C.strokes.length) { C.strokes = m.s || []; layout(); redraw(); } }
+    else if (m.t === 'pts') { if (p.info.host && !C.me.host && m.user === C.id.split('-')[0]) ptsShow(m); }   // Mummy gave or took points
     else if (m.t === 'clear') { C.strokes = []; redraw(); layout(); }
     else if (m.t === 'bye') { dropPeer(m.from); if (C.voice && (!C.peers.size || /^daddy-/.test(m.from))) endCall('bye'); }   // like a telephone: one side hangs up, the call is over
   }
   function dropPeer(pid) { const p = C && C.peers.get(pid); if (!p) return; clearInterval(p.dog); try { p.pc && p.pc.close(); } catch (e) { /* closed */ } if (p.tile) p.tile.remove(); C.peers.delete(pid); layout(); }
+
+  /* ---------- points in the meeting: Mummy gives or takes them, he sees it at once on his screen ----------
+   * The database writes the record (category mumcall); the message to his screen only shows it, sent three times under one key in case one is lost. */
+  const PTS_WHY = { up: [['听讲很认真', 'You listened very well'], ['回答得好', 'Great answer'], ['肯动脑筋', 'You thought hard'], ['有礼貌', 'Good manners'], ['作业完成', 'Homework done'], ['进步很大', 'You got much better']],
+    down: [['不专心', 'Not paying attention'], ['没礼貌', 'Not polite'], ['作业没完成', 'Homework not done'], ['一直在玩', 'Playing during the lesson']] };
+  const ptsKids = () => (C.invite.invitees || []).filter(k => ['jacobgao', 'joshuagao'].includes(k.username || k)).map(k => k.username ? k : ((data && data.kids) || []).find(x => x.username === k) || { username: k, display_name: k });
+  const ptsHere = u => [...C.peers.keys()].some(id => id.split('-')[0] === u);
+  function ptsPanel(on) {   // always 2 points, up or down
+    const u = C.ui; if (on == null) on = !u.ptsP; if (u.ptsP) { u.ptsP.remove(); u.ptsP = null; } u.ptsB.classList.toggle('on', on); if (!on) return;
+    const kids = ptsKids(), here = kids.filter(k => ptsHere(k.username)); let who = here.length === 1 ? here[0].username : kids.length === 1 ? kids[0].username : '', why = '', busy = false, key = '', keyOf = '';
+    const P = u.ptsP = mk('section', 'ptsp'); P.setAttribute('aria-label', '加分 / 减分'); u.main.appendChild(P);
+    const note = mk('input'); note.maxLength = 120; note.placeholder = '自己写原因（可以不写）'; note.setAttribute('aria-label', '原因');
+    const msg = mk('p', 'pm'); msg.setAttribute('role', 'status');
+    const row = (...x) => { const r = mk('div', 'pr'); r.append(...x); return r; }, pick = (t, on2, f) => { const b = btn(t, 'pk' + (on2 ? ' on' : ''), f); b.setAttribute('aria-pressed', String(!!on2)); return b; };
+    const name = x => kname(kids.find(k => k.username === x));
+    function paint() {
+      const h = mk('div', 'ph'); h.append(mk('b', '', '加分 / 减分'), btn('关闭', 'pk', () => ptsPanel(false)));
+      P.replaceChildren(h);
+      if (kids.length > 1) P.append(row(...kids.map(k => pick(kname(k), who === k.username, () => { who = k.username; msg.textContent = ''; paint(); }))));
+      [['up', 2], ['down', -2]].forEach(([d, n]) => { const b = btn(who ? `${name(who)} ${n > 0 ? '+2' : '−2'}` : `${n > 0 ? '+2' : '−2'}（先选孩子）`, 'pgo ' + d, () => send(d, n)); b.disabled = busy || !who;
+        P.append(row(...PTS_WHY[d].map((w, i) => pick(w[0], why === d + i, () => { why = why === d + i ? '' : d + i; paint(); }))), b); });
+      P.append(note, msg);
+    }
+    async function send(d, n) {
+      if (busy) return; busy = true;
+      const w = why.startsWith(d) ? PTS_WHY[d][+why.slice(d.length)] : null, own = note.value.trim(), say = [w && w[1], own].filter(Boolean).join(' · '), to = who, c = C, id = [to, n, say].join('|');
+      if (keyOf !== id) { key = crypto.randomUUID(); keyOf = id; } const k = key;   // pressed again after a failed save: the same key, so it counts once
+      msg.className = 'pm'; msg.textContent = '正在保存…'; paint();
+      try {
+        const r = await KX.vcallPoints(c.invite.id, to, n, [w && `${w[1]} ${w[0]}`, own].filter(Boolean).join(' · '), k);
+        keyOf = ''; if (C !== c) return; const m = { t: 'pts', from: c.id, user: to, key: k, n: r.points, why: say, total: r.total };
+        [0, 1500, 4000].forEach(ms => setTimeout(() => { if (C === c) c.sig.send(m); }, ms));
+        msg.className = 'pm ok'; msg.textContent = `${name(to)} ${r.points > 0 ? '+' : '−'}2 分，已记下。现在一共 ${r.total} 分。${ptsHere(to) ? '' : '他现在不在会议里，看不到弹窗。'}`; note.value = ''; why = '';
+      } catch (e) { console.error(e); if (C !== c) return; msg.className = 'pm err'; msg.textContent = /too many/.test(e.message || e) ? '今天在会议里已经加减 40 次了。' : '没有确认保存成功，请再按一次，同一次不会重复算。'; }
+      busy = false; paint();
+    }
+    paint();
+  }
+  /** His side: a reward with stars and falling paper; a deduction is a quiet card. It closes by itself and never covers the buttons. */
+  const ptsSeen = new Set();
+  function ptsShow(m) {
+    if (!m.key || ptsSeen.has(m.key) || Math.abs(m.n) !== 2) return; ptsSeen.add(m.key);
+    const old = callEl.querySelector('.ptsw'); if (old) old.remove();
+    const good = m.n > 0, jac = /^jacobgao/.test(C.id), W = mk('div', `ptsw ${good ? 'good' : 'less'} ${jac ? 'j' : 'k'}`); W.setAttribute('role', 'status');
+    const card = mk('div', 'pc'); if (good) card.append(mk('div', 'pstar', '⭐'));
+    card.append(mk('div', 'pn', `${good ? '+' : '−'}${Math.abs(m.n)}`), mk('div', 'pt', good ? 'Reward from Mummy!' : 'Points taken away by Mummy'));
+    if (m.why) card.append(mk('div', 'pw', String(m.why).slice(0, 160)));
+    card.append(mk('div', 'ps', `${good ? '' : 'You can earn them back. '}Total: ${m.total}`)); const cv = good ? mk('canvas') : null; if (cv) W.append(cv); W.append(card); callEl.appendChild(W);
+    if (cv && !matchMedia('(prefers-reduced-motion: reduce)').matches) ptsPaper(cv, 120, jac); if (good && !KX.quiet()) ptsSound();
+    setTimeout(() => W.classList.add('out'), good ? 5200 : 4600); setTimeout(() => W.remove(), good ? 5700 : 5100);
+    if (window.KXNav && KXNav.refreshPoints) KXNav.refreshPoints();
+  }
+  function ptsPaper(cv, count, jac) {
+    const g = cv.getContext('2d'), w = cv.width = cv.clientWidth, h = cv.height = cv.clientHeight, col = jac ? ['#00d1ff', '#9b5cff', '#ffd166', '#ffffff'] : ['#5fbf4a', '#ffb703', '#e4572e', '#2f9bff'];
+    const P = Array.from({ length: count }, (_, i) => { const a = Math.random() * Math.PI * 2, s = 180 + Math.random() * 520; return { x: w / 2, y: h * .42, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 260, r: Math.random() * 6, vr: (Math.random() - .5) * 12, z: 6 + Math.random() * 9, c: col[i % col.length] }; });
+    let t0 = performance.now(), last = t0;
+    (function step(t) { const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t; if (!cv.isConnected) return; g.clearRect(0, 0, w, h);
+      P.forEach(p => { p.vy += 620 * dt; p.vx *= 1 - 1.1 * dt; p.vy *= 1 - .5 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.z / 2, -p.z / 2, p.z, p.z * (jac ? .45 : 1)); g.restore(); });
+      if (t - t0 < 5600) requestAnimationFrame(step); })(t0);
+  }
+  function ptsSound() {
+    try { const A = new (window.AudioContext || window.webkitAudioContext)(); [523, 659, 784, 1047, 1319].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(), t = A.currentTime + i * .1; o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + (i === 4 ? .9 : .22)); o.connect(g); g.connect(A.destination); o.start(t); o.stop(t + 1); }); setTimeout(() => A.close(), 2000); } catch (e) { /* no sound */ }
+  }
 
   /* ---------- call screen ---------- */
   function buildCall() {
@@ -544,6 +610,7 @@
     bar.append(C.ui.micB, C.ui.camB, C.ui.shareB, C.ui.drawB, C.ui.colors, C.ui.clearB); if (KX.LIVE) bar.append(C.ui.snapB);
     if (!C.voice && window.KX_NATIVE && window.KX_NATIVE.effects) bar.append(tb(btn('', 'cb', openEffects), 'fx', L('Effects', '镜头效果')));
     C.ui.chatB = tb(btn('', 'cb chat', () => openCallChat()), 'chat', L('Chat', '聊天')); if (KX.LIVE) bar.append(C.ui.chatB);
+    if (C.me.host && !C.voice && ptsKids().length) { C.ui.ptsB = tb(btn('', 'cb pts', () => ptsPanel()), 'pts', '加分 / 减分'); bar.append(C.ui.ptsB); }
     bar.append(C.ui.leaveB);
     if (!C.voice) setTimeout(checkEffects, 1500);
     if (C.voice) { tb(C.ui.leaveB, 'leave', L('Hang up', '挂断')); C.ui.leaveB.onclick = () => endCall('me'); }
