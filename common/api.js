@@ -100,14 +100,14 @@
   ];
   /** Steps of a Daily Reading lesson and the points each earns (once per lesson). */
   const READING_STEPS = [
-    { id: 'read', en: 'Read aloud', points: 5 }, { id: 'vocab', en: 'Word meanings', points: 6 },
-    { id: 'spell', en: 'Spelling', points: 6 }, { id: 'comp', en: 'Comprehension', points: 8 },
+    { id: 'read', en: 'Read aloud', points: 5 }, { id: 'comp', en: 'Comprehension', points: 8 }, // right after reading: he still remembers the story
+    { id: 'vocab', en: 'Word meanings', points: 6 }, { id: 'spell', en: 'Spelling', points: 6 },
   ];
   /** Steps of a 孔明一二年级每日一读 lesson and the points each earns (once per lesson). */
   const CN_READING_STEPS = [
     { id: 'listen', zh: '认字', emoji: '👀', points: 3 }, { id: 'read', zh: '朗读', emoji: '🎥', points: 7 },
+    { id: 'comp', zh: '阅读理解', emoji: '🤔', points: 9 }, // right after reading: he still remembers the story
     { id: 'vocab', zh: '词语', emoji: '🔤', points: 8 }, { id: 'pinyin', zh: '拼音', emoji: '✏️', points: 8 },
-    { id: 'comp', zh: '阅读理解', emoji: '🤔', points: 9 },
   ];
   /** Steps of a Jacob Daily Comprehension lesson and the points each earns (once per lesson). */
   const JCOMP_STEPS = [{ id: 'read', en: 'Read', points: 1 }, { id: 'comp', en: 'Comprehension', points: 8 }];

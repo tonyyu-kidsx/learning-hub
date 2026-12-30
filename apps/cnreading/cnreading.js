@@ -1,11 +1,11 @@
 'use strict';
 /* 孔明一、二年级每日一读 — one Chinese story a day, five steps in order:
- *  1. 认字     look through the story paragraph by paragraph; the hard words show no pinyin at first, only when he points at one (pinyin, meaning, picture) (no narration: Dad does not want the AI voice)
+ *  1. 认字     look through the story paragraph by paragraph; the hard words show no pinyin at first, only when he taps one (pinyin, meaning, picture); a tap on any other character shows its pinyin (no narration: Dad does not want the AI voice)
  *  2. 朗读     read it aloud on camera (video saved on this Mac, ≤ 7 MB, shareable to WhatsApp — same as Joshua Daily Reading);
- *              hover a dotted word for its pinyin, a picture and the English meaning
- *  3. 词语     5 words: choose the right pinyin and the right English meaning (any mistake → whole quiz again, mixed up)
- *  4. 拼音     type the pinyin of the 6 words with tones (any mistake → all 6 again)
- *  5. 阅读理解 6 multiple-choice questions, 3 of them asking for thinking (any mistake → again, with other questions)
+ *              tap a dotted word for its pinyin, a picture and the English meaning
+ *  3. 阅读理解 6 multiple-choice questions, 3 of them asking for thinking (any mistake → again, with other questions); right after reading, while he remembers the story
+ *  4. 词语     5 words: choose the right pinyin and the right English meaning (any mistake → whole quiz again, mixed up)
+ *  5. 拼音     type the pinyin of the 6 words with tones (any mistake → all 6 again)
  * Each step earns its points once per lesson (KX.CN_READING_STEPS). */
 (function () {
   const APP = 'cnreading';
@@ -317,8 +317,8 @@
   function storyArticle(L) {
     const entries = wordEntries(L);
     const art = mk('article', 'article zh story');
-    art.appendChild(mk('h2', 'story-title', L.title));
-    addParas(art, L, p => { const el = mk('p'); el.appendChild(wrapText(p.tok.map(t => t[0]).join(''), entries)); return el; });
+    const tt = mk('h2', 'story-title'); tt.append(chars(L.title, pyOf(L, L.title), 0)); art.appendChild(tt);
+    addParas(art, L, p => { const el = mk('p'); const t = p.tok.map(t => t[0]).join(''); el.appendChild(wrapText(t, entries, pyOf(L, t))); return el; });
     attachPopups(art, entries);
     return art;
   }
@@ -326,7 +326,7 @@
   /* ================= step 1: look at the words, one paragraph after another ================= */
   function stepLook(box, L) {
     const p = prog(L.date), was = done(L.date, 'listen');
-    box.append(mk('p', 'muted', '先自己认一认，这一步不写拼音。有虚线的词不认识？把鼠标移到词上（平板点一下），就能看到拼音、意思和图片。每看懂一段，就点“会读了”。'));
+    box.append(mk('p', 'muted', '先自己认一认，这一步不写拼音。哪个字不认识，就按一下那个字，上面会出拼音，再按一下就收起来。有虚线的词，按一下还能看到意思和图片。每看懂一段，就点“会读了”。'));
     const art = storyArticle(L); art.classList.add('look', 'hidepy'); box.appendChild(art);
     if (was) { const n = mk('div', 'note ok', '✓ 这一步已经完成了。 '); n.appendChild(btn('下一步：朗读 ▶', 'green small', nextStep)); art.before(n); return; }
     const paras = [...art.querySelectorAll('p')];
@@ -348,20 +348,32 @@
     L.glossary.forEach(g => list.push(Object.assign({ vocab: false }, g)));
     return list;
   }
+  /** Every character can be tapped: its pinyin appears above it, one more tap takes it away. py: the pinyin of all Chinese characters of this text, i: the first one of this piece. */
+  const pyOf = (L, t) => ((L.apy || {})[t] || '').split(' ');
+  function chars(text, py, i) {
+    const f = document.createDocumentFragment(); let plain = '';
+    for (const c of text) { if (!/[一-鿿]/.test(c)) { plain += c; continue; } const y = py[i++]; if (!y) { plain += c; continue; } if (plain) { f.append(plain); plain = ''; } const s = mk('span', 'ch', c); s.dataset.py = y; f.append(s); }
+    if (plain) f.append(plain); return f;
+  }
+  document.addEventListener('click', ev => {
+    const s = ev.target.closest && ev.target.closest('.ch'); if (!s || String(window.getSelection() || '').length > 1) return;
+    const c = s.dataset.c || s.textContent; if (s.dataset.c) { delete s.dataset.c; s.classList.remove('on'); s.textContent = c; return; }
+    s.dataset.c = c; s.classList.add('on'); const rb = mk('ruby', '', c); rb.append(mk('rt', '', s.dataset.py)); s.replaceChildren(rb);
+  });
   /** A question or an answer with the pinyin above its hard words (made by content-tools/cnreading/qpy.py). */
   function withPy(L, text) {
-    const f = document.createDocumentFragment(); let i = 0;
-    ((L.qpy || {})[text] || []).forEach(([w, py]) => { const j = text.indexOf(w, i); if (j < 0) return; f.append(text.slice(i, j)); const rb = mk('ruby', 'qpy', w); rb.append(mk('rt', '', pyShow(py))); f.append(rb); i = j + w.length; });
-    f.append(text.slice(i)); return f;
+    const f = document.createDocumentFragment(), py = pyOf(L, text), put = (a, b) => f.append(chars(text.slice(a, b), py, hanzi(text.slice(0, a)))); let i = 0;
+    ((L.qpy || {})[text] || []).forEach(([w, py]) => { const j = text.indexOf(w, i); if (j < 0) return; put(i, j); const rb = mk('ruby', 'qpy', w); rb.append(mk('rt', '', pyShow(py))); f.append(rb); i = j + w.length; });
+    put(i); return f;
   }
-  function wrapText(text, entries) {
+  function wrapText(text, entries, py = []) {
     const forms = entries.map((e, i) => [e.word, i]).sort((a, b) => b[0].length - a[0].length);
     const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const re = new RegExp('(' + forms.map(f => esc(f[0])).join('|') + ')', 'g');
     const frag = document.createDocumentFragment();
     let last = 0, m;
     while ((m = re.exec(text))) {
-      frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      frag.appendChild(chars(text.slice(last, m.index), py, hanzi(text.slice(0, last))));
       const i = forms.find(f => f[0] === m[0])[1];
       const e = entries[i];
       const s = mk('span', 'word' + (e.vocab ? ' v' : ''));
@@ -371,7 +383,7 @@
       frag.appendChild(s);
       last = m.index + m[0].length;
     }
-    frag.appendChild(document.createTextNode(text.slice(last)));
+    frag.appendChild(chars(text.slice(last), py, hanzi(text.slice(0, last))));
     return frag;
   }
   const wikiCache = {};
@@ -417,19 +429,14 @@
       const go = () => { if (pinned) return; pop.hidden = true; if (shownFor) shownFor.classList.remove('open'); shownFor = null; };
       if (now) go(); else hideT = setTimeout(go, 280);
     };
-    root.addEventListener('mouseover', ev => { const el = ev.target.closest('.word'); if (el) show(el); });
-    root.addEventListener('mouseout', ev => { if (ev.target.closest('.word')) hide(); });
-    root.addEventListener('focusin', ev => { const el = ev.target.closest('.word'); if (el) show(el); });
     root.addEventListener('click', ev => {
       const el = ev.target.closest('.word'); if (!el) return;
       if (pinned === el) { pinned = null; hide(true); } else { pinned = el; show(el); }
     });
     root.addEventListener('keydown', ev => {
       const el = ev.target.closest('.word');
-      if (el && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); say(entries[+el.dataset.i].word); }
+      if (el && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); el.click(); }
     });
-    pop.onmouseenter = () => clearTimeout(hideT);
-    pop.onmouseleave = () => hide();
     const onKey = ev => { if (ev.key === 'Escape') { pinned = null; hide(true); } };
     const onClick = ev => { if (pinned && !ev.target.closest('.word') && !ev.target.closest('#pop')) { pinned = null; hide(true); } };
     document.addEventListener('keydown', onKey); document.addEventListener('click', onClick);
@@ -467,7 +474,7 @@
     const art = storyArticle(L);
     const cam = mk('aside', 'cam');
     grid.append(art, cam);
-    box.append(mk('p', 'muted', '大声把故事读一遍，读错了没关系，接着读。难的字上面有拼音，点一下还能看意思。'), pyToggle(box));
+    box.append(mk('p', 'muted', '大声把故事读一遍，读错了没关系，接着读。难的字上面有拼音。别的字不认识，按一下就出拼音；有虚线的词，按一下还能看意思。'), pyToggle(box));
     box.appendChild(grid);
     const p = prog(L.date).read;
     renderCam(cam, L, minSec, p && p.path ? p : null);
@@ -781,10 +788,10 @@
     const ASK = 6, THINK = 3;   // half of the questions ask for thinking (marked in the new stories)
     const p = prog(L.date);
     p.seen = p.seen || {};
-    box.appendChild(mk('p', 'muted', `回答 ${ASK} 个问题。全部答对才能得分；有一个不对，就会换一些新的问题再做一遍。`));
+    box.appendChild(mk('p', 'muted', `回答 ${ASK} 个问题。不认识的字，按一下就出拼音。全部答对才能得分；有一个不对，就会换一些新的问题再做一遍。`));
     const rd = btn('📖 再看看故事', 'ghost small', () => toggleStory()); box.appendChild(rd);
     // the same story as in 认字 and 朗读: pinyin above the hard words, a click shows the picture and the English
-    const pyb = pyToggle(box), tip = mk('p', 'muted small', '难的字上面有拼音，点一下能看图片和英文意思。'), story = storyArticle(L); story.style.margin = '12px 0'; box.append(' ', pyb, tip, story);
+    const pyb = pyToggle(box), tip = mk('p', 'muted small', '不认识的字，按一下就出拼音。有虚线的词，按一下还能看图片和英文意思。'), story = storyArticle(L); story.style.margin = '12px 0'; box.append(' ', pyb, tip, story);
     tip.hidden = story.hidden = true;
     const toggleStory = () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); tip.hidden = story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 再看看故事' : '把故事收起来'; };
     const list = mk('div'); list.style.marginTop = '12px'; box.appendChild(list);

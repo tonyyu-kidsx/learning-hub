@@ -14,8 +14,8 @@
   const FZ = '不要离开，不要停很久，也不要乱猜，不然专注分会变低。爸爸妈妈看得到专注分。', E = (max, right, time, foc) => ({ max, right, time, foc: foc || FOC }), NT = 'No points for being fast. Take the time you need.';
   const R = {
     pinyin: { zh: 1, max: '最多几分，看今天有几题', right: '第一次就答对，一题 1 分。答错的要再做对，但是没有分。', time: '做得快没有多的分。看清楚再答。', foc: FZ },
-    cnreading: { zh: 1, max: '一课最多 35 分', right: '认字 3 分，朗读 7 分，词语 8 分，拼音 8 分，阅读理解 9 分。每一步都做对、做完才有分。', time: '做得快没有多的分。慢慢读，读清楚。', foc: FZ },
-    reading: E('Up to 25 points', 'Read aloud 5, word meanings 6, spelling 6, questions 8. A step pays when it is finished and right.', NT),
+    cnreading: { zh: 1, max: '一课最多 35 分', right: '认字 3 分，朗读 7 分，阅读理解 9 分，词语 8 分，拼音 8 分。每一步都做对、做完才有分。', time: '做得快没有多的分。慢慢读，读清楚。', foc: FZ },
+    reading: E('Up to 25 points', 'Read aloud 5, questions 8, word meanings 6, spelling 6. A step pays when it is finished and right.', NT),
     joshcomp: E('Up to 15 points', 'Reading 3, questions 12. The 12 come when every question is right. A wrong one brings new questions.', NT),
     engstar: E('Up to 35 points', 'Lesson 14, review 9, writing 12. A wrong answer brings new questions before you get the points. Right at the first try takes you on faster.', NT),
     kmexam: E('Up to 15 points for a paper', 'Your points follow your score: 100% is 15 points, 80% is 12, 60% is 9. After mistakes, the points wait until the retry list is finished.', 'There is no time limit. Check your answers before you hand in.'),

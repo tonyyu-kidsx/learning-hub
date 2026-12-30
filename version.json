@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261230.215556",
-    "released": "2026-12-30T21:55:56+08:00",
-    "notes": "Chess: a thinking room, see ahead, find his idea, choose well"
+    "version": "20261230.221037",
+    "released": "2026-12-30T22:10:37+08:00",
+    "notes": "Chinese reading: tap any character for its pinyin. Questions come right after reading"
   }
 }

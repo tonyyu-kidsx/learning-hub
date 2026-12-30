@@ -1,9 +1,9 @@
 'use strict';
 /* Joshua Daily Reading — one lesson a day, four steps in order:
  *  1. read the story aloud on camera (video saved on this computer, ≤ 7 MB, shareable to WhatsApp)
- *  2. word meanings quiz (6 words; any mistake → redo, shuffled)
- *  3. spelling (hear the word + meaning, type it; hints after a mistake; all 6 right)
- *  4. comprehension (6 multiple-choice questions; any mistake → redo, questions and choices shuffled)
+ *  2. comprehension (6 multiple-choice questions; any mistake → redo, questions and choices shuffled), right after reading
+ *  3. word meanings quiz (6 words; any mistake → redo, shuffled)
+ *  4. spelling (hear the word + meaning, type it; hints after a mistake; all 6 right)
  * Each step earns its points once per lesson (KX.READING_STEPS). */
 (function () {
   const START = (window.READING_SET || {}).start || '2026-12-20';
@@ -135,7 +135,7 @@
     let L;
     try { L = await KXQuiz.pack('reading', date, prog(date), save) || await loadLesson(date); } catch (e) { alert('Sorry, this lesson could not be opened.'); return; }
     stopEverything();
-    cur = { L, step: step || (STEPS.find(s => !done(date, s.id)) || { id: 'comp' }).id };
+    cur = { L, step: step || (STEPS.find(s => !done(date, s.id)) || STEPS[STEPS.length - 1]).id };
     $('#home').hidden = true; $('#lesson').hidden = false;
     $('#lTitle').textContent = L.title;
     $('#lMeta').textContent = `${pretty(L.date, true)} · ${(GENRE[L.genre] || ['', L.genre])[1]} · Level GE ${L.level.toFixed(1)}`;
@@ -578,7 +578,7 @@
     show();
   }
 
-  /* ================= step 4: comprehension ================= */
+  /* ================= step 2: comprehension ================= */
   // With the AI helper: 3 multiple-choice + 3 written questions (written answers checked by meaning).
   // Without it (offline / not set up): the lesson's 6 multiple-choice questions.
   // Any mistake: try again, with the questions (and choices) mixed up.

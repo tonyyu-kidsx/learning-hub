@@ -75,7 +75,7 @@ h1,h2,h3{margin:0;line-height:1.2}
 .article{background:#fffdf9;border:1px solid var(--line);border-radius:20px;padding:30px clamp(20px,4vw,46px);font:21px/1.75 var(--read);color:#221b17}
 .article p{margin:0 0 1.05em}
 .article .pic{font-size:44px;margin-bottom:6px}
-.word{border-bottom:2px dotted var(--brand);cursor:help;border-radius:3px}
+.word{border-bottom:2px dotted var(--brand);cursor:pointer;border-radius:3px}
 .word:hover,.word.open{background:var(--brand-l)}
 .word.v{border-bottom-style:solid;font-weight:700}
 .cam{position:sticky;top:12px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px}
@@ -220,3 +220,7 @@ input.spell.bad{border-color:var(--bad);background:var(--bad-l)} input.spell.ok{
 .lookbtn{display:block;margin:0 0 18px auto;font-family:var(--ui);letter-spacing:0}
 .lookbtn:disabled{color:var(--ok);border-color:transparent;background:var(--ok-l);opacity:1}
 .qpy rt{font:600 14px/1.1 var(--ui);color:var(--brand);letter-spacing:0;text-align:center;user-select:none}.nopy .qpy rt{display:none}
+
+/* a tap on any character shows its pinyin */
+.ch{cursor:pointer;border-radius:4px;-webkit-tap-highlight-color:transparent}.ch:active{background:var(--brand-l)}.ch.on{color:var(--brand-d)}.ch rt{font:600 14px/1.1 var(--ui);color:var(--brand);text-align:center;user-select:none}
+.nopy .story .word.open rt,.story.hidepy .word.open rt{display:revert}
