@@ -317,10 +317,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261231.120954"></script>
-<script src="../common/api.js?v=20261231.120954"></script>
-<script src="../common/tx.js?v=20261231.120954"></script>
-<script src="../common/speed.js?v=20261231.120954"></script>
+<script src="../common/config.js?v=20261231.125211"></script>
+<script src="../common/api.js?v=20261231.125211"></script>
+<script src="../common/tx.js?v=20261231.125211"></script>
+<script src="../common/speed.js?v=20261231.125211"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -1129,7 +1129,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (!D || Date.now() - D.ts > 60000) setTimeout(() => loadAsks(u, d), 0); if (!D || !D.l) { box.append(mk('p', 'note', D ? '没有读到，请检查网络。' : '正在读取…')); return box; }
     box.append(mk('p', D.l.length ? '' : 'note', D.l.length ? `问了 ${D.l.length} 个问题。按一下看老师怎么回答。` : '这一天没有提问。'));
     D.l.forEach(x => { const w = mk('details', 'ask-d'), s = mk('summary'); s.append(mk('time', '', x.at), mk('b', '', x.q), mk('span', 'note', askKind[x.kind] || '')); w.append(s); if (x.about) w.append(mk('p', 'note', x.about)); String(x.a || '').split('\n').filter(Boolean).forEach(t => w.append(mk('p', '', t))); box.append(w); });
-    box.append(mk('p', 'er-t', `在${J ? ' SSP 学习' : ' Exam Papers '}的右下角可以问老师，用 AI 回答，每天最多 60 个问题。还没做完的题，老师只教方法，不说答案。AI 也会出错。页面上写明了爸爸妈妈看得到。记录保留 90 天。`)); return box;
+    box.append(mk('p', 'er-t', `在${J ? ' SSP 学习' : ' Exam Papers 和 World Explorer '}的右下角可以问老师，用 AI 回答，每天最多 60 个问题。还没做完的题，老师只教方法，不说答案。AI 也会出错。页面上写明了爸爸妈妈看得到。记录保留 90 天。`)); return box;
   }
   /** Patience: the longest stretch of learning in one go each day, and for Joshua the seconds he waits in Slow Garden. */
   function stayBlock(kid) {
@@ -1683,7 +1683,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261231.120954';
+  const PAGE_VER = '20261231.125211';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

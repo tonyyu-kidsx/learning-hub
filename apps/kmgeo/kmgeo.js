@@ -245,6 +245,7 @@
       const go = mk('button', 'btn small', `Open page ${q.card + 1}`); go.type = 'button'; go.onclick = () => peek(q.card); hint.append(go);
       hb.onclick = () => { hint.hidden = !hint.hidden; hb.setAttribute('aria-expanded', String(!hint.hidden)); };
       d.append(o, hb, hint); box.appendChild(d); q.el = d;
+      d.dataset.ask = 1; d.kxask = () => ({ q: q.q, options: q.options, correct: q.options[q.answer], picked: q.pick != null ? q.options[q.pick] : '', open: !q.locked });
     });
     $('#qScore').textContent = tries > 1 ? `Try ${tries}: new questions` : '';
     $('#checkBtn').textContent = 'Check my answers'; $('#checkBtn').onclick = check;
@@ -264,6 +265,23 @@
       set.done = true; rec(L.n).answers = ans; delete rec(L.n).cur; save(); award('quiz', { correct: 8, total: 8, answers: ans }); finish();
     }
     else { set.done = true; keepCur(); say('Almost! Read the tips, then try new questions.'); $('#checkBtn').textContent = 'Try new questions'; $('#checkBtn').onclick = newSet; }
+  }
+
+  /* ---------- 西瓜老师 in the corner (askteacher.js), only for Joshua: he asks what a word in the lesson, a question or an answer means ---------- */
+  if (KX.session().kid.username === 'joshuagao') {
+    const EASY = new Set('about above after again along always answer around because before below best between called choose correct could does doing during each every following found from have here high inside large largest likely long made main make many mean means more most much name near need never often only other over part people place right same should small smallest some something sometimes than that their them there these they thing things this through under usually very want warm water what when where which while whose will with word words world would year your'.split(' '));
+    window.KXAskCtx = () => {
+      const on = L && !$('#lesson').hidden, c = on && !$('#learn').hidden && L.cards[ci - 1];
+      return { subject: 'Geography (World Explorer)', topic: on ? L.title : 'World map and countries', year: 'Primary 2-3',
+        notes: on ? (c ? `The page he reads now:\n${c.title}\n${c.text}` : `${L.cards.map(x => `${x.title}: ${x.text}`).join('\n')}\n${L.words.map(x => `${x.word}: ${x.meaning}`).join('\n')}`) : '',
+        words: d => {
+          const seen = new Set(), out = [], put = w => { const k = w.toLowerCase(); if (!seen.has(k) && out.length < 14) { seen.add(k); out.push(w); } };
+          if (d) { d.options.forEach(o => { if (o.split(' ').length <= 3 && !/^[\d.,%\s]+$/.test(o)) put(o); }); [d.q, ...d.options.filter(o => o.split(' ').length > 3)].forEach(t => (t.match(/[A-Za-z][A-Za-z'’-]{3,}/g) || []).forEach(w => { if (!EASY.has(w.toLowerCase())) put(w); })); }
+          else if (on) { const t = c ? `${c.title} ${c.text}`.toLowerCase() : ''; L.words.forEach(x => { if (!c || t.includes(x.word.toLowerCase())) put(x.word); }); if (c) (c.text.match(/[A-Za-z][A-Za-z'’-]{6,}/g) || []).forEach(w => { if (!EASY.has(w.toLowerCase())) put(w); }); }
+          return out;
+        } };
+    };
+    const s = document.createElement('script'); s.src = '../../common/askteacher.js'; s.dataset.who = 'joshua'; s.dataset.app = APP; document.body.append(s);
   }
 
   /* ---------- points ---------- */
