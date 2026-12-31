@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.20",
-  "released": "2026-12-31T09:31:54+08:00",
-  "notes": "Browser for Jacob: his own web browser window, 5 points for 1 minute; parents see the sites and can close them",
+  "version": "1.6.21",
+  "released": "2026-12-31T09:55:17+08:00",
+  "notes": "Browser for Jacob: Google is the home page while it is open",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.20/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.21/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "f8531ca1df92adcc1485e2b32a2020bacdc5fe427fe855fad4b3e2dec9e91efe",
-    "size": 1162651,
-    "notes": "Browser for Jacob: his own web browser window, 5 points for 1 minute; parents see the sites and can close them",
+    "sha256": "7cca730d787dbb9db1cd7d2d9c212ab5d5557f319e0b4e6a6d70066392356d99",
+    "size": 1166342,
+    "notes": "Browser for Jacob: Google is the home page while it is open",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.093154",
-    "released": "2026-12-31T09:31:54+08:00",
-    "notes": "Browser for Jacob: his own web browser window, 5 points for 1 minute; parents see the sites and can close them"
+    "version": "20261231.095517",
+    "released": "2026-12-31T09:55:17+08:00",
+    "notes": "Browser for Jacob: Google is the home page while it is open"
   }
 }
