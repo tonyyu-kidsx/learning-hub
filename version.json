@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.162139",
-    "released": "2026-12-31T16:21:39+08:00",
-    "notes": "SLS, Google Classroom and the browser now open inside the J&J window, under the top bar. The browser has a new look."
+    "version": "20261231.183640",
+    "released": "2026-12-31T18:36:40+08:00",
+    "notes": "Browser: 15 free minutes every day, points only after that"
   }
 }

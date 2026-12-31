@@ -1,6 +1,6 @@
 'use strict';
 /* Jacob Browser: this page is the door. The browser itself lies on this page, under the top bar (mac/browser.swift, mac/dock.swift).
- * 5 points = 1 minute (database: web_buy, same rule as the games). Closed sites and closed times come from the parent page.
+ * 15 free minutes every day, used first and not kept (database: _web_free). After that 5 points = 1 minute (database: web_buy, same rule as the games). Closed sites and closed times come from the parent page.
  * Mum and Dad can see the addresses he opens; this page says so. */
 (function () {
   if (!KX.requireApp('browser')) return;
@@ -14,10 +14,10 @@
   /** The end of the closed time that is on now. */
   const until = () => { const n = new Date(R.now * 1000 + 288e5).toISOString().slice(11, 16); const p = (R.periods || []).find(p => p.from < p.to ? n >= p.from && n < p.to : n >= p.from || n < p.to); return p ? clock(p.to) : ''; };
   function paint() {
-    const m = Math.ceil(R.secs / 60), go = $('#go'); go.hidden = !TRY && (R.closed || R.secs < 1); go.textContent = 'Open the browser'; box.hidden = TRY || R.closed; box.replaceChildren();
+    const m = Math.ceil(R.secs / 60), f = Math.ceil((R.free || 0) / 60), own = Math.ceil((R.secs - (R.free || 0)) / 60), go = $('#go'); go.hidden = !TRY && (R.closed || R.secs < 1); go.textContent = 'Open the browser'; box.hidden = TRY || R.closed; box.replaceChildren();
     if (TRY) { say('Test: the browser opens without points, and nothing is saved.'); return; }
-    if (R.closed) { say(`The browser is closed until ${until()}.`, m ? `Your ${m} minutes are kept.` : TIP); return; }
-    say(m ? `You have ${m} ${m === 1 ? 'minute' : 'minutes'} left.` : 'You have no browser time now.', TIP);
+    if (R.closed) { say(`The browser is closed until ${until()}.`, own ? `The ${own} ${own === 1 ? 'minute' : 'minutes'} you got with points are kept.` : TIP); return; }
+    say(m ? `You have ${m} ${m === 1 ? 'minute' : 'minutes'} left${f && own ? `: ${f} free today and ${own} from your points` : f ? ', free today' : ''}.` : 'Your browser time is used up. Tomorrow you get 15 free minutes again.', (f ? 'You get 15 free minutes every day. What you do not use today is not kept for tomorrow. ' : '') + TIP);
     box.append(mk('h2', '', m ? 'Get more time' : 'Get time'), mk('p', '', `5 points give 1 minute. You have ${R.total} points.`));
     if (R.need > 0) { box.append(mk('p', '', R.total < 50 ? `You need ${R.need} more points first. Below 50 points you cannot get browser time, the same as in the games.` : `Your points went below 50 before. Earn ${R.need} more points first, the same as in the games.`)); return; }
     const o = mk('div', 'o'); [5, 10, 15, 20, 30].forEach(n => { const b = mk('button', '', `${n} minutes`); b.type = 'button'; b.append(mk('small', '', `${n * 5} points`)); b.disabled = n * 5 > R.total; b.onclick = () => ask(n); o.append(b); }); box.append(o);

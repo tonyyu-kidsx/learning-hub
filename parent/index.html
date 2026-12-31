@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../common/pwa.js?v=20261231.162139"></script>
+<script src="../common/pwa.js?v=20261231.183640"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -351,11 +351,11 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261231.162139"></script>
-<script src="../common/api.js?v=20261231.162139"></script>
-<script src="../common/tx.js?v=20261231.162139"></script>
-<script src="../common/writing.js?v=20261231.162139"></script>
-<script src="../common/speed.js?v=20261231.162139"></script>
+<script src="../common/config.js?v=20261231.183640"></script>
+<script src="../common/api.js?v=20261231.183640"></script>
+<script src="../common/tx.js?v=20261231.183640"></script>
+<script src="../common/writing.js?v=20261231.183640"></script>
+<script src="../common/speed.js?v=20261231.183640"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -1147,7 +1147,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (!fresh && (!D || Date.now() - (D.ts || 0) > 20000)) setTimeout(() => loadWeb(u, d), 0); if (!D || !D.blocked) { box.append(mk('p', 'note', D ? '没有读到，请检查网络。' : '正在读取…')); return box; }
     const set = async (b, site, on) => { b.disabled = true; try { await KX.parentWebBlock(u, site, on); await loadWeb(u, d); } catch (e) { b.disabled = false; alert('没有改成，请检查网址和网络。'); } }, shut = r => D.blocked.some(x => r === x || r.endsWith('.' + x));
     const t = insD && insD.day ? insD.day.filter(x => x.u === u && x.d === d).reduce((s, x) => s + ((x.S && x.S.browser && x.S.browser.t) || 0), 0) : 0, m = new Map(); D.rows.forEach(r => { const o = m.get(r.root) || { n: 0, b: 0, l: [] }; r.b ? o.b++ : o.n++; o.l.push(r); m.set(r.root, o); });
-    box.append(mk('p', '', `用了 ${t >= 60 ? Math.round(t / 60) : t ? '不到 1' : 0} 分钟，花了 ${D.spent} 分换时间（5 分 = 1 分钟）。现在还剩 ${Math.ceil(D.secs / 60)} 分钟没用。`));
+    box.append(mk('p', '', `用了 ${t >= 60 ? Math.round(t / 60) : t ? '不到 1' : 0} 分钟，花了 ${D.spent} 分换时间。现在还剩：今天免费的 ${Math.ceil((D.free || 0) / 60)} 分钟，用分数换的 ${Math.ceil(D.secs / 60)} 分钟。`), mk('p', 'note', '每天免费 15 分钟，先用免费的，当天没用完不留到第二天。用完后 5 分换 1 分钟。'));
     if (!m.size) box.append(mk('p', 'note', '这一天没有打开网页。'));
     [...m].sort((a, b) => b[1].l.length - a[1].l.length).forEach(([r, o]) => { const w = mk('details', 'web-d'), s = mk('summary'), k = r + '|' + d; w.open = webOpen.has(k); w.ontoggle = () => { w.open ? webOpen.add(k) : webOpen.delete(k); };
       s.append(mk('b', '', r), mk('span', '', [o.n ? `打开 ${o.n} 次` : '', o.b ? `被挡 ${o.b} 次` : ''].filter(Boolean).join('，')), btn(shut(r) ? '解除屏蔽' : '屏蔽', b => set(b, D.blocked.includes(r) || !shut(r) ? r : D.blocked.find(x => r.endsWith('.' + x)), !shut(r)), 'wb' + (shut(r) ? '' : ' no'))); s.querySelector('button').addEventListener('click', e => e.preventDefault()); w.append(s);
@@ -1725,7 +1725,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261231.162139';
+  const PAGE_VER = '20261231.183640';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
