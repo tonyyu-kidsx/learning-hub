@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261231.233908';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261231.235503';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -820,6 +820,7 @@ window.KXOne = (() => {
   const callFree = () => !!(window.__vcFree && __vcFree()) && !document.querySelector('.kxw,.kxring,[role="dialog"],[role="alertdialog"]');
   if (/\/apps\/vcall\//.test(location.pathname)) setInterval(() => { if (callFree()) checkWeb(); }, 60000);
   let autoT = null;
+  if (Date.now() < Date.parse('2026-12-31T16:03:00Z')) { const e = document.createElement('script'); e.src = ROOT + 'common/newyear.js'; document.head.append(e); }   // the last minute of 2026 and the fireworks
   async function autoUpdate() {
     clearTimeout(autoT); if (!(onHome() || inBreak() || callFree()) || !isNewer(newest)) return;
     const again = ms => { autoT = setTimeout(autoUpdate, ms); };
