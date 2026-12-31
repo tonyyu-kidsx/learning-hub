@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.19",
-  "released": "2026-12-30T21:05:23+08:00",
-  "notes": "Jacob: SLS and Google Classroom open in their own window of the Mac app",
+  "version": "1.6.20",
+  "released": "2026-12-31T09:31:54+08:00",
+  "notes": "Browser for Jacob: his own web browser window, 5 points for 1 minute; parents see the sites and can close them",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.19/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.20/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "ee92fba560d83d8e616fd6fb90ae55ef09273070daef59226e5ea276aac8494d",
-    "size": 712308,
-    "notes": "Jacob: SLS and Google Classroom open in their own window of the Mac app",
+    "sha256": "f8531ca1df92adcc1485e2b32a2020bacdc5fe427fe855fad4b3e2dec9e91efe",
+    "size": 1162651,
+    "notes": "Browser for Jacob: his own web browser window, 5 points for 1 minute; parents see the sites and can close them",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.090959",
-    "released": "2026-12-31T09:09:59+08:00",
-    "notes": "SLS for Joshua too, in its own window; breaks never cover it"
+    "version": "20261231.093154",
+    "released": "2026-12-31T09:31:54+08:00",
+    "notes": "Browser for Jacob: his own web browser window, 5 points for 1 minute; parents see the sites and can close them"
   }
 }

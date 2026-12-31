@@ -78,7 +78,7 @@
   const CAT_ZH = { drive: '爸爸接送', exam: '考试成绩好', mustdo: '每日必做清单', competition: '比赛成绩好', selflearn: '主动学习新东西', chores: '做家务',
     piano: '练琴', reading: '读书', rubik: '魔方', cups: '叠杯子', mumclass: '跟妈妈上课', mumcall: '和妈妈视频', mum: '妈妈加减分', cycling: '骑自行车', other: '其他',
     rude: '行为不当（如没礼貌、对爸爸妈妈不尊重）', phone: '没按时交手机', absent: '上课或训练缺勤' };
-  const APP_ZH = { patience: '慢慢花园（耐心）', sls: 'SLS', gclass: 'Google Classroom', jbible: '每日圣经学习', engstar: '每日英文之星', jwrite: '雅格英文写作', pinyin: '拼音练习', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', reading: '英文阅读', cnreading: '孔明一二年级每日一读',
+  const APP_ZH = { patience: '慢慢花园（耐心）', sls: 'SLS', gclass: 'Google Classroom', browser: '浏览器', jbible: '每日圣经学习', engstar: '每日英文之星', jwrite: '雅格英文写作', pinyin: '拼音练习', rightbrain: '孔明右脑开发', rbteen: '雅格右脑开发', reading: '英文阅读', cnreading: '孔明一二年级每日一读',
     jcomp: '英文阅读理解', joshcomp: '英文阅读理解', mathmine: '速算', abacus: '珠心算', bible: '每日圣经', gridteen: '方块游戏', dropkid: '方块游戏', beatleap: '节拍跳跃', chess: '国际象棋', typing: '十指打字', cube: '魔方教练', doudizhu: '斗地主', minecraft: 'Minecraft 时间', blockplanet: '挖矿建造游戏',
     kmexam: '孔明 Exam Papers', kmgeo: '世界地理', babastory: '爸爸讲故事', jlibrary: '雅格图书馆', horrible: '可怕的科学', jg2: 'SSP 学习', journal: '每日日记', focus: '每日专注训练' };
   const catLabel = (kind, id) => { if (Z(lang) && CAT_ZH[id]) return CAT_ZH[id]; const c = ((KX.ADJUST || {})[kind] || []).find(x => x.id === id); return c ? c.label.replace(/ \(.*\)$/, '') : id; };
@@ -113,6 +113,7 @@
       case 'deduct': if (r.category === 'family') return ['➖ 家长扣分', r.note || ''];
         return [`➖ 扣分：${catLabel('deduct', r.category)}`, [d.unit === 'trips' ? `单程 ${d.amount} 次` : '', r.note].filter(Boolean).join(' · ')];
       case 'redeem':
+        if (r.category === 'webtime') return [`🌐 浏览器时间：${mins(d.amount)}`, '5 分 = 1 分钟'];
         if (r.category === 'gametime' && d.free) return [`🎁 ${d.why === 'day60' ? '完成今天 60% 的任务，送' : '系统免费解锁：'}${mins(d.amount)}`, `不扣分 · ${appName(d.app)}`];
         if (r.category === 'gametime' && d.quiz) return [`🎮 答题换时间：${mins(d.amount)}`, `答对 5 个英文词：${(d.words || []).join('、')} · 不扣分 · ${appName(d.app)}`];
         if (r.category === 'gametime') return [`🎮 游戏时间：${mins(d.amount || Math.abs(r.points))}`, `1 分 = 1 分钟 · ${appName(d.app || 'beatleap')}`];
@@ -136,6 +137,7 @@
       case 'deduct': if (r.category === 'family') return ['➖ Points deducted by parent', r.note || ''];
         return [`➖ Deduction: ${catLabel('deduct', r.category)}`, [d.unit === 'trips' ? `${d.amount} one-way trip${d.amount === 1 ? '' : 's'}` : '', r.note].filter(Boolean).join(' · ')];
       case 'redeem':
+        if (r.category === 'webtime') return [`🌐 Browser time: ${mins(d.amount)}`, '5 points = 1 minute'];
         if (r.category === 'gametime' && d.free) return [`🎁 ${d.why === 'day60' ? '60% of the day done: free' : '系统免费解锁 (free unlock):'} ${mins(d.amount)}`, `no points used · ${appName(d.app)}`];
         if (r.category === 'gametime' && d.quiz) return [`🎮 Time for words: ${mins(d.amount)}`, `5 English words right: ${(d.words || []).join(', ')} · no points · ${appName(d.app)}`];
         if (r.category === 'gametime') return [`🎮 Game time: ${mins(d.amount || Math.abs(r.points))}`, `1 point = 1 minute · ${appName(d.app || 'beatleap')}`];
@@ -252,10 +254,10 @@
         const g = r.kind === 'app' && progress(r); if (g) mid.appendChild(mk('div', 'kxt-g' + (g[1] ? ' up' : ''), g[0]));
         const p = mk('div', 'kxt-p ' + (r.points < 0 ? 'neg' : 'pos'), signed(r.points));
         const mine = r.id && ['reward', 'deduct', 'redeem'].includes(r.kind), acts = mk('div', 'kxt-acts');
-        if (opt.onEdit && mine && r.category !== 'gametime') { const e = mk('button', 'kxt-e', Z(lang) ? '修改' : 'Edit'); e.type = 'button'; e.onclick = () => { const old = row.nextElementSibling; if (old && old.classList.contains('kxt-form')) { old.remove(); return; } list.querySelectorAll('.kxt-form').forEach(x => x.remove()); row.after(editForm(r)); }; acts.appendChild(e); }
-        if (opt.onDelete && mine && (r.category !== 'gametime' || opt.onEdit && r.points < 0) && (!opt.canDelete || opt.canDelete(r))) {
+        if (opt.onEdit && mine && !['gametime', 'webtime'].includes(r.category)) { const e = mk('button', 'kxt-e', Z(lang) ? '修改' : 'Edit'); e.type = 'button'; e.onclick = () => { const old = row.nextElementSibling; if (old && old.classList.contains('kxt-form')) { old.remove(); return; } list.querySelectorAll('.kxt-form').forEach(x => x.remove()); row.after(editForm(r)); }; acts.appendChild(e); }
+        if (opt.onDelete && mine && (!['gametime', 'webtime'].includes(r.category) || opt.onEdit && r.points < 0) && (!opt.canDelete || opt.canDelete(r))) {
           const full = !!opt.onEdit, x = mk('button', 'kxt-x', Z(lang) ? '撤销' : full ? 'Reverse' : 'Undo'); x.type = 'button'; x.title = Z(lang) ? '删除这一条（按错了）' : 'Remove this entry (made by mistake)';
-          const ask = Z(lang) ? `删除“${title}”（${signed(r.points)}）？` : !full ? `Remove “${title}” (${signed(r.points)})?` : `Reverse “${title}” (${signed(r.points)})?\n\nThe total changes by ${signed(-r.points)} and this record disappears for everyone. It cannot be brought back.${r.category === 'gametime' ? '\nMinutes of it that are not played yet are taken back too.' : ''}`;
+          const ask = Z(lang) ? `删除“${title}”（${signed(r.points)}）？` : !full ? `Remove “${title}” (${signed(r.points)})?` : `Reverse “${title}” (${signed(r.points)})?\n\nThe total changes by ${signed(-r.points)} and this record disappears for everyone. It cannot be brought back.${['gametime', 'webtime'].includes(r.category) ? '\nMinutes of it that are not used yet are taken back too.' : ''}`;
           x.onclick = async () => { if (!confirm(ask)) return; x.disabled = true; try { await opt.onDelete(r); draw(); } catch (e) { x.disabled = false; alert(Z(lang) ? '没有删除，请检查网络。' : 'Could not remove — check the connection.'); } };
           acts.appendChild(x);
         }

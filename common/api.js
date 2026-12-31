@@ -60,6 +60,8 @@
       desc: 'Your school lessons and homework on SLS. Opens in its own window in the Mac app', color: '#0f5c8c', only: ['jacobgao', 'joshuagao'] },
     { id: 'gclass', name: 'Google Classroom', en: 'Classes and homework · school', emoji: '📚', icon: 'icons/gclass.svg', path: 'apps/gclass/index.html',
       desc: 'Your classes, files and homework. Opens in its own window in the Mac app', color: '#2f6b4f', only: ['jacobgao'] },
+    { id: 'browser', name: 'Browser', en: 'Websites · 5 points = 1 minute', emoji: '🌐', icon: 'icons/browser.svg', path: 'apps/browser/index.html',
+      desc: 'Search with Yahoo and open websites in a window of its own in the Mac app. 5 points give 1 minute', color: '#7a3b1d', only: ['jacobgao'] },
     { id: 'jbible', name: 'Daily Bible Studies', en: 'Pray · Story · 6 questions', emoji: '✝️', path: 'apps/jbible/index.html',
       desc: 'One Bible story a day in Primary 3–4 English: prayer, read along, then 6 questions', color: '#7b4fa3', only: ['joshuagao', 'clarisse', 'natalie'] },
     { id: 'gridteen', name: 'Gravity Grid', en: 'Falling blocks · 3 levels', emoji: '🧱', path: 'apps/blockdrop/index.html?g=teen',
@@ -296,7 +298,7 @@
     const seed = { kids: [
       { username: 'esther', display_name: 'Esther', chinese_name: '', pw: null, apps: ['vcall'], settings: { role: 'host' } },
       { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'beatleap', 'blockplanet', 'kmexam', 'kmgeo', 'joshcomp', 'engstar', 'jbible', 'journal', 'vcall', 'chess', 'typing', 'cube', 'doudizhu', 'abacus', 'patience', 'sls'] },
-      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'beatleap', 'jg2', 'journal', 'focus', 'jwrite', 'vcall', 'jlibrary', 'blockplanet', 'chess', 'typing', 'cube', 'doudizhu', 'sls', 'gclass'] },
+      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'beatleap', 'jg2', 'journal', 'focus', 'jwrite', 'vcall', 'jlibrary', 'blockplanet', 'chess', 'typing', 'cube', 'doudizhu', 'sls', 'gclass', 'browser'] },
     ], sessions: {}, results: [], ledger: [], settled: {}, journal: [] };
     ls.set(DEMO, seed);
     return seed;
@@ -413,7 +415,7 @@
   /** Old timetable by date (the real turns come from the database: planOf). */
   function rotaApp(d) { if (d < '2026-12-28') return null; const e = parseDay(d); if (!(e.getDay() % 6)) return null; let n = 0; for (const x = parseDay('2026-12-28'); x < e; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) n++; return ['reading', 'joshcomp', 'engstar'][n % 3]; }
   const isOptional = (app, d = dayKey(), u) => { const p = planOf(app, d, u); return p ? !!p.optional : optionalRule(app, d, u); };
-  const optionalRule = (app, d = dayKey(), u) => app === 'vcall' || app === 'patience' || app === 'sls' || app === 'gclass' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'chess' || app === 'typing' || app === 'cube' || app === 'doudizhu' || app === 'beatleap' || app === 'blockplanet' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
+  const optionalRule = (app, d = dayKey(), u) => app === 'vcall' || app === 'patience' || app === 'sls' || app === 'gclass' || app === 'browser' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'chess' || app === 'typing' || app === 'cube' || app === 'doudizhu' || app === 'beatleap' || app === 'blockplanet' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
     || (app === 'kmexam' && d >= RULES.kmexam.from && !examDue(d)) || (app === 'abacus' && (d < RULES.abacus.from || !RULES.abacus.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
   const appNeed = (app, d = dayKey()) => app === 'jg2' && d >= SSP.from ? SSP.need : app === 'horrible' ? RULES.horrible.need : app === 'babastory' ? (d >= RULES.strict.from ? 4 : RULES.babastory.need) : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
   const strictApp = (app, d = dayKey(), u) => d >= RULES.strict.from && RULES.strict.apps.includes(app) && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.strict.kid;
@@ -568,6 +570,15 @@
       const sum = l => (l || []).filter(x => x.username === u || x.kid === u).reduce((t, x) => t + x.points, 0); return { secs: (db.glock || {})[u + '|beatleap'] ? 0 : (db.game || {})[u] || 0, total: sum(db.results) + sum(db.ledger), need: demo.gneed(db, u) }; },
     /** Points still to earn before the next unlock: 50 or more in all for the two boys (30 for others), and 25 new points after falling below 50. Same rule as _unlock_need on the server. */
     gneed(db, u) { const mn = ['jacobgao', 'joshuagao'].includes(u) ? 50 : 30; let tot = 0, got = 0, shut = true; [...(db.results || []).filter(x => x.kid === u || x.username === u), ...(db.ledger || []).filter(x => x.username === u)].filter(x => x.points).sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)).forEach(x => { tot += x.points; if (shut) { if (x.points > 0) got += x.points; if (got >= 25 && tot >= mn) shut = false; } else if (tot < mn && x.points < 0) { shut = true; got = 0; } }); return mn === 30 ? Math.max(0, 30 - tot) : Math.max(shut ? 25 - got : 0, mn - tot, 0); },
+    _web(db) { return db.web = db.web || { blocked: ['google.com', 'gemini.google.com', 'chatgpt.com', 'copilot.microsoft.com', 'claude.ai'], periods: [{ from: '21:45', to: '06:55' }], secs: 0, ack: '', rows: [], spent: 0 }; },
+    web_sync(a) { const db = demoDb(), u = db.sessions[a.p_token], w = demo._web(db), g = demo.game_time_get(a); (a.p_rows || []).forEach(r => { const t = new Date(r.at * 1000 + 288e5).toISOString(); w.rows.unshift({ day: t.slice(0, 10), at: t.slice(11, 16), root: r.r, url: r.u, title: r.t || '', b: !!r.b }); });
+      if (a.p_use_key && a.p_use > 0 && w.ack !== a.p_use_key) { w.secs = Math.max(0, w.secs - a.p_use); w.ack = a.p_use_key; } ls.set(DEMO, db); const n = new Date(Date.now() + 288e5).toISOString().slice(11, 16);
+      return { blocked: w.blocked, periods: w.periods, now: Date.now() / 1000, secs: w.secs, ack: w.ack, price: 5, closed: w.periods.some(p => p.from < p.to ? n >= p.from && n < p.to : n >= p.from || n < p.to), need: g.need, total: g.total }; },
+    web_buy(a) { const o = demo.web_sync(a), db = demoDb(), w = demo._web(db); if (o.closed) throw new Error('closed now'); if (o.need > 0 || o.total < a.p_minutes * 5) throw new Error('not enough points'); w.secs += a.p_minutes * 60; w.spent += a.p_minutes * 5;
+      db.ledger.push({ id: uid(), username: db.sessions[a.p_token], day: dayKey(), kind: 'redeem', category: 'webtime', points: -5 * a.p_minutes, note: '', detail: { app: 'browser', amount: a.p_minutes }, created_at: new Date().toISOString() }); ls.set(DEMO, db); return demo.web_sync({ p_token: a.p_token }); },
+    parent_web(a) { const w = demo._web(demoDb()); return { blocked: w.blocked, ai: ['chatgpt.com', 'claude.ai', 'copilot.microsoft.com', 'gemini.google.com'], periods: w.periods, secs: w.secs, spent: w.spent, days: {}, rows: w.rows.filter(r => r.day === a.p_day) }; },
+    parent_web_block(a) { const db = demoDb(), w = demo._web(db); w.blocked = w.blocked.filter(x => x !== a.p_site); if (a.p_on) w.blocked.push(a.p_site); ls.set(DEMO, db); return true; },
+    parent_web_times(a) { const db = demoDb(), w = demo._web(db); w.periods = a.p_periods; ls.set(DEMO, db); return true; },
     game_time_buy(a) { const o = demo.game_time_get(a), db = demoDb(), u = db.sessions[a.p_token]; if (o.need > 0) throw new Error('need 30 points'); if (o.total < a.p_minutes) throw new Error('not enough points');
       db.ledger.push({ id: uid(), username: u, day: dayKey(), kind: 'redeem', category: 'gametime', points: -a.p_minutes, note: '', detail: { app: 'beatleap', amount: a.p_minutes }, created_at: new Date().toISOString() });
       db.game = db.game || {}; db.game[u] = (db.game[u] || 0) + a.p_minutes * 60; ls.set(DEMO, db); return demo.game_time_get(a); },
@@ -977,6 +988,9 @@
     here: (app, on) => call('kid_here', { p_token: KX.session().token, p_app: app, p_on: !!on }),
     /** 9:52 pm: 20 more minutes, once a night, until 10:12 pm. */
     gameMore: app => call('game_more', { p_token: KX.session().token, p_app: app }),
+    /** Jacob's Browser (mac/browser.swift): sends the addresses he opened and the seconds used, gets the rules, the time left and his points. */
+    webSync: (rows, useKey, use) => call('web_sync', { p_token: KX.session().token, p_rows: rows || [], p_use_key: useKey || '', p_use: use || 0 }),
+    webBuy: (n, key) => call('web_buy', { p_token: KX.session().token, p_minutes: n, p_key: key }),
     gameBeat: (app, on) => call('game_beat', { p_token: KX.session().token, p_app: app, p_on: !!on }),
     gameTime: {
       get: async () => { const s = KX.session(); return call('game_time_get', { p_token: s.token }); },
@@ -1325,6 +1339,10 @@
     /** No arguments: only the lists of both boys. n = 1 or 2 tickets; drop = take an unused one back. */
     parentVoucher: (username, place, n, key, drop) => pcall('parent_voucher', { p_username: username || null, p_place: place || null, p_n: n || null, p_key: key || null, p_drop: drop || null }),
     parentGameExtend: (username, minutes) => pcall('parent_game_extend', { p_username: username, p_minutes: minutes }),
+    /** Jacob's Browser: the addresses of a day, the closed sites, the closed times. */
+    parentWeb: (username, day) => pcall('parent_web', { p_username: username, p_day: day }),
+    parentWebBlock: (username, site, on) => pcall('parent_web_block', { p_username: username, p_site: site, p_on: !!on }),
+    parentWebTimes: (username, periods) => pcall('parent_web_times', { p_username: username, p_periods: periods }),
     parentGames: (username, apps, on) => pcall('parent_games', { p_username: username || null, p_apps: apps || null, p_on: on == null ? null : on }),
     parentSetSettings: (username, settings) => pcall('parent_set_settings', { p_username: username, p_settings: settings }),
     /** Read-only share page (no login): a child's points summary from a secret link token. */
@@ -1393,7 +1411,7 @@
       case 'journal': return JOURNAL_PTS[u || ((KX.session() || {}).kid || {}).username] || 10;
       case 'vcall': case 'beatleap': case 'blockplanet': case 'minecraft': return 0;
       case 'chess': return 12;   // lesson 2, puzzles 2, game 2, wins up to 10 together, and 2 for the check-in; streak rewards come on top
-      case 'doudizhu': case 'patience': case 'sls': case 'gclass': return 0;
+      case 'doudizhu': case 'patience': case 'sls': case 'gclass': case 'browser': return 0;
       case 'cube': return 15;   // points for getting better; the server checks each one (_cube_points)
       case 'typing': return 30;   // 3 rounds of 10; the server checks each round (_typing_points)
       case 'jlibrary': return 2;   // one section of up to 50 minutes

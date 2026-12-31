@@ -358,6 +358,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     doudizhu: { g: 'linear-gradient(135deg,#3b9478,#1f6b57)', s: 'rgba(31,107,87,.45)', c: '#1f6b57' },
     patience: { g: 'linear-gradient(135deg,#5d93a8,#2c5a7a)', s: 'rgba(44,90,122,.45)', c: '#2c5a7a' },
     sls: { g: 'linear-gradient(135deg,#3d8fc0,#0f5c8c)', s: 'rgba(15,92,140,.45)', c: '#0f5c8c' },
+    browser: { g: 'linear-gradient(135deg,#c27a3f,#7a3b1d)', s: 'rgba(122,59,29,.45)', c: '#7a3b1d' },
     gclass: { g: 'linear-gradient(135deg,#58a07c,#2f6b4f)', s: 'rgba(47,107,79,.45)', c: '#2f6b4f' },
     abacus: { g: 'linear-gradient(135deg,#3a8069,#1f4d3f)', s: 'rgba(31,77,63,.45)', c: '#1f4d3f' },
     cube: { g: 'linear-gradient(135deg,#4f7fd6,#1c4fa8)', s: 'rgba(28,79,168,.45)', c: '#1c4fa8' },
@@ -383,7 +384,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
   /* ---------- 雅格: Trainer HQ (original creature-trainer style; no third-party characters or logos) ---------- */
   const TYPES = {   // each app gets an elemental "type" for its card colour and badge
     jwrite: ['🖋️', 'INK', '#8fb8ff'], rbteen: ['⚡', 'ELECTRIC', '#ffd23f'], jcomp: ['🔮', 'PSYCHIC', '#c77dff'], bible: ['✨', 'LIGHT', '#ffb547'],
-    blockplanet: ['🚲', 'RIDE', '#36b6ff'], minecraft: ['⛏️', 'BUILD', '#7ddc55'], beatleap: ['🎵', 'SOUND', '#ff5fd2'], sls: ['🏫', 'SCHOOL', '#6db7e6'], gclass: ['📚', 'SCHOOL', '#7ccba4'], chess: ['♞', 'MIND', '#e9b85f'], typing: ['⌨️', 'SPEED', '#7fd6a0'], cube: ['🧊', 'LOGIC', '#6fa4ff'], doudizhu: ['🃏', 'MIND', '#57d0a6'], gridteen: ['❄️', 'ICE', '#5ee7ff'], jg2: ['🛡️', 'STEEL', '#9fb4d9'], journal: ['🌿', 'NATURE', '#5dffa8'], focus: ['🎯', 'FOCUS', '#ff3d7f'],
+    blockplanet: ['🚲', 'RIDE', '#36b6ff'], minecraft: ['⛏️', 'BUILD', '#7ddc55'], beatleap: ['🎵', 'SOUND', '#ff5fd2'], sls: ['🏫', 'SCHOOL', '#6db7e6'], gclass: ['📚', 'SCHOOL', '#7ccba4'], browser: ['🌐', 'WEB', '#e7a15f'], chess: ['♞', 'MIND', '#e9b85f'], typing: ['⌨️', 'SPEED', '#7fd6a0'], cube: ['🧊', 'LOGIC', '#6fa4ff'], doudizhu: ['🃏', 'MIND', '#57d0a6'], gridteen: ['❄️', 'ICE', '#5ee7ff'], jg2: ['🛡️', 'STEEL', '#9fb4d9'], journal: ['🌿', 'NATURE', '#5dffa8'], focus: ['🎯', 'FOCUS', '#ff3d7f'],
   };
   const typeOf = id => TYPES[id] || ['💠', 'ENERGY', '#00d1ff'];
   // Original trainer emblem: a hexagonal badge with an inner energy core.
@@ -436,13 +437,13 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       const top = mk('div', 'ttop'); const ty = mk('span', 'ttype'); ty.append(icon, ' ', type); top.append(ty, mk('span', 'tno', `#${String(i + 1).padStart(3, '0')}`));
       const orb = mk('div', 'torb'); orb.innerHTML = orbSvg(col); if (a.icon) { const im = mk('img'); im.src = a.icon; im.alt = ''; im.style.cssText = 'position:absolute;inset:0;margin:auto;width:62%;height:62%;border-radius:10px'; orb.appendChild(im); } else orb.appendChild(mk('span', 'ic', a.emoji));
       const txt = mk('div', 'ttxt'); txt.append(mk('span', 'n', a.name), mk('span', 'en', a.en), mk('span', 'd', a.desc));
-      const hp = mk('div', 'thp' + (done ? ' done' : '')); const ht = mk('div', 'thp-top'); if (!['sls', 'gclass'].includes(a.id)) ht.append(mk('span', '', 'XP TODAY'), mk('b', '', `${pts} / ${mx}`)); else hp.hidden = true;
+      const hp = mk('div', 'thp' + (done ? ' done' : '')); const ht = mk('div', 'thp-top'); if (!['sls', 'gclass', 'browser'].includes(a.id)) ht.append(mk('span', '', 'XP TODAY'), mk('b', '', `${pts} / ${mx}`)); else hp.hidden = true;
       const hb = mk('div', 'thp-bar'); const hi = mk('i'); hi.style.width = '0%'; hb.appendChild(hi); hp.append(ht, hb);
       requestAnimationFrame(() => requestAnimationFrame(() => { hi.style.width = `${Math.min(100, pts / mx * 100)}%`; }));
       const rk = riskText(a.id, pts);
-      const ft = mk('div', 'tfoot'); ft.append(mk('span', 'tstatus' + (done ? ' ok' : ''), a.soon ? 'COMING SOON · 即将开放' : done ? KX.isScheduled(a.id) && offText(a.id, '') || '✓ MISSION CLEAR' : KX.isOptional(a.id) ? ['sls', 'gclass'].includes(a.id) ? 'SCHOOL · OPEN ANY TIME' : offText(a.id, 'BONUS GAME · NO DEDUCTION') : pts >= need ? 'KEEP GOING · NOT FINISHED' : pts ? `${need - pts} XP TO CLEAR` : 'NOT STARTED'), mk('span', 'go-pill', a.soon ? 'LOCKED 🔒' : done ? 'PLAY AGAIN ▸' : 'START ▸'));
+      const ft = mk('div', 'tfoot'); ft.append(mk('span', 'tstatus' + (done ? ' ok' : ''), a.soon ? 'COMING SOON · 即将开放' : done ? KX.isScheduled(a.id) && offText(a.id, '') || '✓ MISSION CLEAR' : KX.isOptional(a.id) ? a.id === 'browser' ? '5 POINTS = 1 MINUTE' : ['sls', 'gclass'].includes(a.id) ? 'SCHOOL · OPEN ANY TIME' : offText(a.id, 'BONUS GAME · NO DEDUCTION') : pts >= need ? 'KEEP GOING · NOT FINISHED' : pts ? `${need - pts} XP TO CLEAR` : 'NOT STARTED'), mk('span', 'go-pill', a.soon ? 'LOCKED 🔒' : done ? 'PLAY AGAIN ▸' : 'START ▸'));
       b.append(top, orb, txt, hp);
-      if (rk) b.appendChild(mk('span', 'trisk', rk)); else if (a.id !== 'vcall' && a.id !== 'patience' && a.id !== 'sls' && a.id !== 'gclass' && a.id !== 'typing' && a.id !== 'cube' && a.id !== 'doudizhu' && a.id !== 'beatleap' && a.id !== 'blockplanet' && a.id !== 'minecraft') b.appendChild(ghost('trisk'));
+      if (rk) b.appendChild(mk('span', 'trisk', rk)); else if (a.id !== 'vcall' && a.id !== 'patience' && a.id !== 'sls' && a.id !== 'gclass' && a.id !== 'browser' && a.id !== 'typing' && a.id !== 'cube' && a.id !== 'doudizhu' && a.id !== 'beatleap' && a.id !== 'blockplanet' && a.id !== 'minecraft') b.appendChild(ghost('trisk'));
       b.appendChild(ft);
       b.dataset.app = a.id; if (a.soon) { b.disabled = true; b.classList.add('soon'); b.setAttribute('aria-label', `${a.name} — coming soon`); } else b.onclick = () => { location.href = a.path; };
       box.appendChild(b);
@@ -545,9 +546,9 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       top.append(blk, tx);
       const hp = mk('div', 'bhp' + (done ? ' done' : '')); const ht = mk('div', 'bhp-top'); ht.append(mk('span', '', '今天 Today'), mk('span', '', `⭐ ${pts} / ${mx}`));
       const hb = mk('div', 'bhp-bar'); const on = Math.min(10, Math.round(pts / mx * 10)); for (let k = 0; k < 10; k++) hb.appendChild(mk('i', k < on ? 'on' : '')); hp.append(ht, hb);
-      if (['sls', 'gclass'].includes(a.id)) { hp.hidden = true; hp.style.display = 'none'; b.setAttribute('aria-label', a.name); } b.append(top, mk('span', 'd', a.desc), hp);
-      const rk = riskText(a.id, pts); if (rk) b.appendChild(mk('span', 'brisk', rk)); else if (a.id !== 'vcall' && a.id !== 'patience' && a.id !== 'sls' && a.id !== 'gclass' && a.id !== 'typing' && a.id !== 'cube' && a.id !== 'doudizhu' && a.id !== 'beatleap' && a.id !== 'blockplanet' && a.id !== 'minecraft') b.appendChild(ghost('brisk'));
-      const ft = mk('div', 'bfoot'); ft.append(mk('span', 'bstatus' + (done ? ' ok' : ''), a.soon ? 'Coming soon · 即将开放' : done ? KX.isScheduled(a.id) && offText(a.id, '') || '✓ Done · 完成' : KX.isOptional(a.id) ? ['sls', 'gclass'].includes(a.id) ? 'School · open any time' : offText(a.id, 'Bonus game · no deduction') : pts >= need ? '还没做完 · Keep going' : pts ? `${need - pts} more to go` : 'Not started'), mk('span', 'bbtn', done ? '再玩 ▸' : '开始 ▸'));
+      if (['sls', 'gclass', 'browser'].includes(a.id)) { hp.hidden = true; hp.style.display = 'none'; b.setAttribute('aria-label', a.name); } b.append(top, mk('span', 'd', a.desc), hp);
+      const rk = riskText(a.id, pts); if (rk) b.appendChild(mk('span', 'brisk', rk)); else if (a.id !== 'vcall' && a.id !== 'patience' && a.id !== 'sls' && a.id !== 'gclass' && a.id !== 'browser' && a.id !== 'typing' && a.id !== 'cube' && a.id !== 'doudizhu' && a.id !== 'beatleap' && a.id !== 'blockplanet' && a.id !== 'minecraft') b.appendChild(ghost('brisk'));
+      const ft = mk('div', 'bfoot'); ft.append(mk('span', 'bstatus' + (done ? ' ok' : ''), a.soon ? 'Coming soon · 即将开放' : done ? KX.isScheduled(a.id) && offText(a.id, '') || '✓ Done · 完成' : KX.isOptional(a.id) ? a.id === 'browser' ? '5 points = 1 minute' : ['sls', 'gclass'].includes(a.id) ? 'School · open any time' : offText(a.id, 'Bonus game · no deduction') : pts >= need ? '还没做完 · Keep going' : pts ? `${need - pts} more to go` : 'Not started'), mk('span', 'bbtn', done ? '再玩 ▸' : '开始 ▸'));
       b.appendChild(ft);
       b.dataset.app = a.id; if (a.soon) { b.disabled = true; b.classList.add('soon'); b.setAttribute('aria-label', `${a.name} — coming soon`); } else b.onclick = () => { location.href = a.path; };
       box.appendChild(b);

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#7a3b1d">
+<link rel="icon" type="image/png" href="../../icons/favicon-64.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<title>Browser</title>
+<link rel="stylesheet" href="../../common/school.css">
+<style>
+[data-school=browser] #go{background:#7a3b1d}#time{width:min(620px,100%);margin:22px auto 0}#time h2{margin:0 0 4px;font-size:20px}#time p{margin:0 0 14px}
+#time .o{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}#time .o button,#time .ask button{min-height:60px;margin:0;padding:8px 12px;border:2px solid #7a3b1d;border-radius:14px;background:#fff;color:#4a2412;font:800 18px/1.2 inherit;font-family:inherit;cursor:pointer}#time .o small{display:block;font-size:14px;font-weight:600}#time button:disabled{opacity:.45;cursor:default}
+#time .ask{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#time .ask button.y{background:#7a3b1d;color:#fff}#time button:focus-visible{outline:3px solid #0a6cff;outline-offset:2px}
+</style>
+</head>
+<body data-school="browser">
+<main><img src="../../icons/browser.svg" alt="" width="84" height="84"><h1>Browser</h1><p id="msg" role="status"></p><button id="go" type="button">Open the browser</button><section id="time" hidden></section><p class="tip" id="tip"></p></main>
+<script src="../../common/config.js"></script>
+<script src="../../common/api.js"></script>
+<script src="../../common/voice.js"></script>
+<script src="../../common/nav.js"></script>
+<script src="browser.js"></script>
+</body>
+</html>

@@ -18,13 +18,13 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261231.090959';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261231.093154';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
   /** 雅格 in J&J Chess and Cube Coach: nothing locks him and nothing pops up, at any hour (28 Dec 2026). Cheers, chat messages, lock notes and new levels wait until he leaves. Only a call, and a message that Mum or Dad write to him, still come. rest.js and levelup.js ask this too. */
   const FREE = window.KXFree = (((window.KX && KX.session() || {}).kid || {}).username === 'jacobgao') && /\/apps\/(chess|cube)\//.test(location.pathname);
-  const APP_EN = { patience: 'Slow Garden', sls: 'SLS', gclass: 'Google Classroom', abacus: '珠心算', jbible: 'Bible Studies', beatleap: 'Beat Leap', chess: 'J&J Chess', typing: 'Ten Fingers', cube: 'Cube Coach', doudizhu: '斗地主', minecraft: 'Minecraft', blockplanet: (((KX.session() || {}).kid || {}).username === 'jacobgao') ? '雅格的世界' : 'Joshua Minecraft', engstar: 'English Star', jwrite: 'Writing', horrible: 'Horrible Science', jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
+  const APP_EN = { patience: 'Slow Garden', sls: 'SLS', gclass: 'Google Classroom', browser: 'Browser', abacus: '珠心算', jbible: 'Bible Studies', beatleap: 'Beat Leap', chess: 'J&J Chess', typing: 'Ten Fingers', cube: 'Cube Coach', doudizhu: '斗地主', minecraft: 'Minecraft', blockplanet: (((KX.session() || {}).kid || {}).username === 'jacobgao') ? '雅格的世界' : 'Joshua Minecraft', engstar: 'English Star', jwrite: 'Writing', horrible: 'Horrible Science', jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
 
   const css = `
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
@@ -331,16 +331,21 @@ window.KXOne = (() => {
   /** SLS and Google Classroom have a window of their own (Mac app). It says every 5 seconds which one he uses and the seconds of each day: times only.
    *  Kept as whole-day totals, so sending them twice changes nothing. */
   let schoolAt = 0;
+  /** Jacob's Browser (mac/browser.swift) does the same, and also sends the addresses and the bought seconds he used; it gets the rules back. */
   function schoolWatch() {
-    const s = KX.session(); if (!s || !(s.kid.apps || []).includes('sls')) return; let on = '', told = 0, kept = '', busy = false;
-    window.addEventListener('kx:school', async e => {
-      const d = e.detail || {}; if (d.kid !== s.kid.username) return; const now = Date.now();
+    const s = KX.session(); if (!s || !(s.kid.apps || []).includes('sls')) return;
+    const heard = (tag, told2 = 0, on = '', told = 0, kept = '', busy = false) => async e => {
+      const d = e.detail || {}; if (d.kid !== s.kid.username) return; const now = Date.now(); if (d.sync) webSync(d);
       if (d.on) { schoolAt = now; if (d.on !== on || now - told > 15000) { on = d.on; told = now; KX.here(on, true).catch(() => 0); } } else if (on) { KX.here(on, false).catch(() => 0); on = ''; schoolAt = 0; }
       const sig = JSON.stringify(d.days || {}), sum = Object.values(d.days || {}).reduce((a, x) => a + Object.values(x).reduce((p, q) => p + q, 0), 0);
       if (busy || sig === kept || (d.on && sum - told2 < 60 && told2)) return; busy = true;
-      try { for (const [day, x] of Object.entries(d.days || {})) { const S = {}; Object.keys(x).forEach(a => { S[a] = { t: Math.round(x[a]) }; }); await KX.quizProgressSave('trace', `${day}:school-${d.dev}`, { v: 2, d: day, it: [], S }); } kept = sig; told2 = sum; } catch (x) { /* offline: the next message has it again */ }
+      try { for (const [day, x] of Object.entries(d.days || {})) { const S = {}; Object.keys(x).forEach(a => { S[a] = { t: Math.round(x[a]) }; }); await KX.quizProgressSave('trace', `${day}:${tag}-${d.dev}`, { v: 2, d: day, it: [], S }); } kept = sig; told2 = sum; } catch (x) { /* offline: the next message has it again */ }
       busy = false;
-    }); let told2 = 0;
+    }; window.addEventListener('kx:school', heard('school')); window.addEventListener('kx:web', heard('web'));
+    let syncing = false; async function webSync(d) {
+      if (syncing || !KX.webSync) return; syncing = true; const l = (d.rows || []).slice(0, 200);
+      try { const r = await KX.webSync(l, d.useKey, d.use); window.webkit.messageHandlers.screen.postMessage({ action: 'browserRules', rules: { ...r, keys: l.map(x => x.k) } }); window.dispatchEvent(new CustomEvent('kx:websync', { detail: r })); } catch (x) { /* offline: the browser sends them again */ } syncing = false;
+    }
   }
   /** Tell the parent page which app is open now: only while it is in front, and used (or playing sound, or in a call) in the last 10 minutes. */
   function hereWatch() {

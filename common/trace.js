@@ -5,7 +5,7 @@
  * the other apps tell attn.js about their answers, and it passes them on (ans). S = totals for each app: seconds in it, away, answers, hints, looking back. Loaded by nav.js. */
 (function () {
   const ses = window.KX && KX.session && KX.session(); if (!ses || !['jacobgao', 'joshuagao'].includes(ses.kid.username) || window.KXTrace) return;
-  const APP = (location.pathname.match(/\/apps\/([a-z0-9]+)\//) || [])[1] || '', PLAY = ['patience', 'sls', 'gclass', 'blockplanet', 'beatleap', 'minecraft', 'blockdrop', 'vcall'].includes(APP);
+  const APP = (location.pathname.match(/\/apps\/([a-z0-9]+)\//) || [])[1] || '', PLAY = ['patience', 'sls', 'gclass', 'browser', 'blockplanet', 'beatleap', 'minecraft', 'blockdrop', 'vcall'].includes(APP);
   const KEY = KX.key('trace-day'), DEV = KX.key('trace-dev'), IDLE = 90000, now = () => Date.now(), secs = ms => Math.round(ms / 1000);
   let dev = KX.ls.get(DEV, ''); if (!dev) { dev = Math.random().toString(36).slice(2, 8); KX.ls.set(DEV, dev); }
   let D = KX.ls.get(KEY, null), late = 0, hand = now(), last = now(), act = 0, looking = 0, away = 0, gone = 0, goneAt = 0, copied = 0, look = 0, looks = 0, ctx = null;
