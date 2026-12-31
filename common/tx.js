@@ -98,6 +98,7 @@
   /** u = whose row it is (the parent page has several children). */
   function describe(r, u) { if (u) who = u; const d = says(r), f = r.kind === 'app' && focus(r); return f ? [d[0], [d[1], f].filter(Boolean).join(' · ')] : d; }
   function says(r) {
+    { const w = r.detail || {}; if (r.kind === 'app' && w.wait5) { const x = says({ ...r, detail: { ...w, wait5: 0 } }); return [x[0], [x[1], Z(lang) ? `${w.wait5} 分，当天 5 关全部做完才给` : `${w.wait5} points, only when all 5 parts are finished that day`].filter(Boolean).join(' · '), ...x.slice(2)]; } }
     const d = r.detail || {}; if (r.kind === 'app' && (d.held || d.nopay)) { const x = says({ ...r, detail: { ...d, held: 0, nopay: 0 } }), z = Z(lang); return [x[0], [x[1], d.held ? (z ? `${d.held} 分先扣住，重要任务做完就补回` : `${d.held} points wait until the important tasks are done`) : (z ? '低于 50 分，重要任务没做完，不加分' : 'no points: below 50 the important tasks come first')].filter(Boolean).join(' · ')]; }
     if (Z(lang)) switch (r.kind) {
       case 'app': {
@@ -251,6 +252,7 @@
         const mid = mk('div'); const n = mk('div', 'kxt-n', title);
         if (r.pending) n.appendChild(mk('span', 'kxt-wait', w().wait));
         mid.append(n); if (desc) mid.appendChild(mk('div', 'kxt-d', desc));
+        if (window.KXMandala && r.kind === 'app' && r.detail && r.detail.mandala) { const m = mk('div'); m.style.cssText = 'width:132px;height:132px;margin:6px 0'; m.innerHTML = KXMandala.show(r.detail.mandala, 'Mandala'); mid.appendChild(m); }
         const g = r.kind === 'app' && progress(r); if (g) mid.appendChild(mk('div', 'kxt-g' + (g[1] ? ' up' : ''), g[0]));
         const p = mk('div', 'kxt-p ' + (r.points < 0 ? 'neg' : 'pos'), signed(r.points));
         const mine = r.id && ['reward', 'deduct', 'redeem'].includes(r.kind), acts = mk('div', 'kxt-acts');

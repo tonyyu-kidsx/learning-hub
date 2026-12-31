@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261231.184056';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261231.190450';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -431,10 +431,12 @@ window.KXOne = (() => {
     dl: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>'
   };
   /** Mac app only: asks the Mac app to look for a newer version of itself (it says so when it is up to date, or offers "Update Now"). */
+  /** The home page in a browser on a Mac has the button too (common/appver.js shows the newest version and the download). */
+  const MACWEB = () => !!window.KXAppCheck && /Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1);
   function dlBtn() {
     const a = mk('button', 'kxn-dl'); a.type = 'button';
     a.innerHTML = ic('dl') + `<span>${KX.EN ? 'Check Mac app update' : '检查 Mac app 更新'}</span>`; a.title = (KX.EN ? '' : '检查 Mac app 有没有新版本 · ') + `Check for a newer Mac app${window.KX_NATIVE && KX_NATIVE.version ? ` (this is ${KX_NATIVE.version})` : ''}`; a.setAttribute('aria-label', a.title);
-    a.onclick = () => { try { window.webkit.messageHandlers.native.postMessage({ action: 'checkUpdate' }); } catch (e) { toast('Please open the J&J Learning Space Mac app to check for updates.'); } };
+    a.onclick = () => { if (window.KXAppCheck) return KXAppCheck(!KX.EN); try { window.webkit.messageHandlers.native.postMessage({ action: 'checkUpdate' }); } catch (e) { toast('Please open the J&J Learning Space Mac app to check for updates.'); } };
     return a;
   }
   const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
@@ -481,7 +483,7 @@ window.KXOne = (() => {
       paintProg(lastProg);
       inner.append(progBtn, ptsBtn, totBtn, stkBtn);
       }
-      if (window.KX_NATIVE) inner.appendChild(dlBtn());
+      if (window.KX_NATIVE || MACWEB()) inner.appendChild(dlBtn());
       inner.appendChild(updBtn());
       const out = mk('button', 'kxn-out'); out.type = 'button'; out.innerHTML = ic('out') + `<span>${KX.isHost() && !EN_ONLY ? '退出' : 'Logout'}</span>`;
       out.setAttribute('aria-label', EN_ONLY ? 'Logout' : '退出 Logout');
@@ -489,7 +491,7 @@ window.KXOne = (() => {
       inner.appendChild(out);
     } else {
       inner.appendChild(mk('div', 'kxn-sp'));
-      if (window.KX_NATIVE) inner.appendChild(dlBtn());
+      if (window.KX_NATIVE || MACWEB()) inner.appendChild(dlBtn());
       inner.appendChild(updBtn());
     }
     bar.replaceChildren(inner);
@@ -1087,6 +1089,7 @@ window.KXOne = (() => {
 
   /* ---------- points history ---------- */
   function describe(r) {
+    { const w = r.detail || {}; if (w.wait5) return [describe({ ...r, detail: { ...w, wait5: 0 } }), `${w.wait5} points, only when all 5 parts are finished that day`].filter(Boolean).join(' · '); }
     const d = r.detail || {}; if (d.held || d.nopay) return [describe({ ...r, detail: { ...d, held: 0, nopay: 0 } }), d.held ? `${d.held} points wait` : 'no points: important tasks first'].filter(Boolean).join(' · ');
     if (r.app === 'pinyin') {
       const pct = r.total ? Math.round(r.correct / r.total * 100) : 0;

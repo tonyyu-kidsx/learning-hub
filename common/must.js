@@ -20,7 +20,7 @@
     joshcomp: E('Up to 15 points', 'Reading 3, questions 12. The 12 come when every question is right. A wrong one brings new questions.', NT),
     engstar: E('Up to 35 points', 'Lesson 14, review 9, writing 12. A wrong answer brings new questions before you get the points. Right at the first try takes you on faster.', NT),
     kmexam: E('Up to 15 points for a paper', 'Your points follow your score: 100% is 15 points, 80% is 12, 60% is 9. After mistakes, the points wait until the retry list is finished.', 'There is no time limit. Check your answers before you hand in.'),
-    mathmine: E('3 points a tunnel, 5 tunnels', 'A wrong sum comes back until you know it.', 'Time counts here! Quick and right takes you deeper, from Stone to Diamond. Diamond gives 2 more points.'),
+    mathmine: E('15 points, only when all 5 parts are finished', '4 tunnels and Match-Up. The points come at the end, all together. Stop before, and there are no points. A wrong sum comes back until you know it.', 'Time counts here! Quick and right takes you deeper, from Stone to Diamond. Diamond gives 2 more points.'),
     kmgeo: E('Up to 10 points', 'Learn 2, quiz 8. The 8 come when the quiz is passed.', NT),
     jbible: E('Up to 8 points', 'Prayer 1, story 2, questions 5. The 5 come when every question is right.', 'The prayer takes 1 minute 30 seconds. For the rest, take the time you need.'),
     abacus: E('Up to 20 points', '8 for the whole training, and up to 12 more for right answers at the first try.', 'The flash numbers get faster when you are right. Being fast and wrong does not help.'),

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../common/pwa.js?v=20261231.184056"></script>
+<script src="../common/pwa.js?v=20261231.190450"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -57,6 +57,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 #bHome{display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-weight:600;text-decoration:none;white-space:nowrap}#bHome[hidden]{display:none}
 .top-r .ic,.top-r .ghost{height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;padding:0 12px}
 .top-r .ic{width:36px;padding:0;font-size:17px}
+#bApp{white-space:nowrap}@media(max-width:900px){#bApp .x{display:none}}
 .top-r button:hover{background:var(--soft)}
 .who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;padding:14px 18px 0}
 .who button{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;cursor:pointer;font:inherit;color:var(--ink);transition:border-color .15s,box-shadow .15s,background .15s}
@@ -316,6 +317,7 @@ main{padding:14px 20px 40px;gap:12px}
     <a class="ghost" id="bHome" href="../index.html" lang="zh" hidden>‹ 首页</a>
     <div class="who" id="who" role="tablist" aria-label="Child"></div>
     <div class="top-r"><span class="status" id="status"></span>
+      <button id="bApp" class="ghost" lang="zh" title="检查有没有最新的 Mac app" aria-label="检查有没有最新的 Mac app"><span class="x">检查最新 </span>Mac app</button>
       <button id="bRefresh" class="ic" title="Refresh" aria-label="Refresh">↻</button>
       <button id="bLogout" class="ghost" hidden>Log out</button></div>
   </div>
@@ -351,11 +353,13 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261231.184056"></script>
-<script src="../common/api.js?v=20261231.184056"></script>
-<script src="../common/tx.js?v=20261231.184056"></script>
-<script src="../common/writing.js?v=20261231.184056"></script>
-<script src="../common/speed.js?v=20261231.184056"></script>
+<script src="../common/config.js?v=20261231.190450"></script>
+<script src="../common/api.js?v=20261231.190450"></script>
+<script src="../common/mandala.js"></script>
+<script src="../common/appver.js"></script>
+<script src="../common/tx.js?v=20261231.190450"></script>
+<script src="../common/writing.js?v=20261231.190450"></script>
+<script src="../common/speed.js?v=20261231.190450"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -478,6 +482,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
 
   function detailText(r) {
+    { const d = r.detail || {}; if (d.wait5) return [detailText({ ...r, detail: { ...d, wait5: 0 } }), `${d.wait5} 分，当天 5 关全部做完才给`].filter(Boolean).join(' · '); }
     { const d = r.detail || {}; if (d.held || d.nopay) return [detailText({ ...r, detail: { ...d, held: 0, nopay: 0 } }), d.held ? `${d.held} 分先扣住，重要任务做完就补回` : '低于 50 分，重要任务没做完，不加分'].filter(Boolean).join(' · '); }
     if (r.app === 'pinyin') {
       const w = (r.detail && r.detail.wrong) || [];
@@ -1158,7 +1163,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const P = mk('details', 'web-d'), ps = mk('summary'); ps.append(mk('b', '', '不能用的时段'), mk('span', '', D.periods.map(p => `${p.from}–${p.to}`).join('，') || '没有')); P.append(ps); P.open = webOpen.has('P'); P.ontoggle = () => { P.open ? webOpen.add('P') : webOpen.delete('P'); };
     const rows = mk('div'), add = btn('加一个时段', () => { line({ from: '13:00', to: '14:00' }); lim(); }), lim = () => { add.disabled = rows.children.length >= 3; }, line = p => { const r = mk('div', 'web-f'), a = mk('input'), z = mk('input'); [[a, p.from, '开始'], [z, p.to, '结束']].forEach(([e, v, n]) => { e.type = 'time'; e.value = v; e.required = true; e.setAttribute('aria-label', n); }); r.append(a, mk('span', '', '到'), z, btn('删掉', () => { r.remove(); lim(); })); rows.append(r); }; D.periods.forEach(line); lim();
     const sv = btn('保存时段', async b => { const l = [...rows.children].map(r => { const [a, z] = r.querySelectorAll('input'); return { from: a.value, to: z.value }; }); if (l.some(x => !x.from || !x.to || x.from === x.to)) { alert('请填好开始和结束的时间，两个不能一样。'); return; } b.disabled = true; try { await KX.parentWebTimes(u, l); await loadWeb(u, d); } catch (e) { b.disabled = false; alert('没有保存，请检查网络。'); } }, 'wb go'), bar = mk('div', 'web-f'); bar.append(add, sv); P.append(rows, bar, mk('p', 'note', '每天都一样，新加坡时间，最多 3 个。晚上到第二天早上也可以，例如 21:45 到 06:55。')); box.append(P);
-    box.append(mk('p', 'er-t', '改了以后，大约 1 分钟内在他的浏览器里生效。主页是 Yahoo，Google、Padlet、Canva、Pleco 和 SEAB 在书签栏里，Google 的搜索只给网页结果，不显示 AI 回答。屏蔽 google.com 以后，Google 图片还能用。成人和赌博网站一直打不开。雅格的浏览器页面写明：爸爸妈妈看得到他打开的网站。记录保留 90 天。')); return box;
+    box.append(mk('p', 'er-t', '改了以后，大约 1 分钟内在他的浏览器里生效。主页是 Yahoo，Google、Padlet、Canva、Pleco、SEAB 和中文词典（Chinese Dictionary，MDBG）在书签栏里，Google 的搜索只给网页结果，不显示 AI 回答。屏蔽 google.com 以后，Google 图片还能用。成人和赌博网站一直打不开。雅格的浏览器页面写明：爸爸妈妈看得到他打开的网站。记录保留 90 天。')); return box;
   }
   /** What he asked the teacher in the corner of his lessons (Coach Jill / 西瓜老师), and her answers, on the chosen day. */
   const askTD = {}, askKind = { method: '怎样做题', word: '词语', science: '科学', place: '地方', study: '学习方法', fact: '课文内容', other: '其他' };
@@ -1332,7 +1337,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
           row.append(mid, mk('div', 'p' + (r.points < 0 ? ' neg' : ''), KXTx.signed(r.points)));
         } else {
           row.appendChild(mk('div', 't', new Date(r.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
-          const mid = mk('div'); mid.appendChild(mk('div', '', appOf(r.app, kid.username) || r.app)); mid.appendChild(mk('div', 'd', detailText(r))); { const f = KXTx.focus(r, true); if (f) mid.appendChild(mk('div', 'd att', f)); }
+          const mid = mk('div'); mid.appendChild(mk('div', '', appOf(r.app, kid.username) || r.app)); mid.appendChild(mk('div', 'd', detailText(r))); if (window.KXMandala && r.detail && r.detail.mandala) { const m = mk('div'); m.style.cssText = 'width:150px;height:150px;margin:6px 0'; m.innerHTML = KXMandala.show(r.detail.mandala, '他涂的 Mandala'); mid.appendChild(m); } { const f = KXTx.focus(r, true); if (f) mid.appendChild(mk('div', 'd att', f)); }
           const D = r.detail || {};
           if (r.app === 'jwrite' && D.text) { const x = mk('details', 'comp'); x.appendChild(mk('summary', '', '📄 Read the composition')); x.append(mk('b', '', `Final version · ${D.score}/100${D.words ? ` · ${D.words} words` : ''}`), mk('p', '', D.text)); if (D.draft && D.draft !== D.text) x.append(mk('b', '', `First version · ${D.first}/100`), mk('p', '', D.draft)); if ((D.learned || []).length) { const u = mk('ul'); D.learned.forEach(q => u.appendChild(mk('li', '', q))); x.append(mk('b', '', 'What he learned with Mr Jack'), u); } mid.appendChild(x); }
           row.append(mid, mk('div', 'p', r.points ? `+${r.points}` : '0'));
@@ -1452,6 +1457,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const rbb = block('rightbrain', '🧠 孔明右脑开发');
       rbb.appendChild(mk('div', 'd', 'Games in the daily session (3 points for each finished game; Number Hunt only when the target time is reached):'));
       if (kid.username === 'joshuagao') rbb.appendChild(mk('div', 'd', '🎬 Mind Movie（照片记忆字串，盖眼睛说出来）：每次必做，不能跳过，也不能关掉。'));
+      if (kid.username === 'joshuagao') rbb.appendChild(mk('div', 'd', '🌸 Mandala Training（8 分钟，每次都有）：慢慢描线 → 看图案、凭记忆涂回来 → 找规律、补对称 → 从中间到外圈涂自己的 Mandala。记图案和找规律各有 12 级，对了就加难，连错两次就变容易。他涂好的 Mandala 会显示在当天的记录里。Dot Cards 改为和 Imagination Trip、Mind Path 轮流。'));
       const games = mk('div', 'games');
       let chosen = [...rb.games];
       KX.RB_GAMES.forEach(g => {
@@ -1725,11 +1731,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261231.184056';
+  const PAGE_VER = '20261231.190450';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
   }
+  $('#bApp').onclick = () => KXAppCheck(true);
   $('#bRefresh').onclick = async () => { if (!await newer()) load(); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) newer(); });
   setInterval(() => { if (!document.hidden && tab === 'results') load(); }, 60000);

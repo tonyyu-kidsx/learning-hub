@@ -88,7 +88,7 @@
       desc: 'Video call Mummy, voice call Daddy, chat with each of them or the whole family · no points, never a deduction', color: '#e4572e', only: ['joshuagao', 'jacobgao', 'esther', 'daddy', 'april', 'natalie'],
       names: { april: 'Videocall/Chat with Joshua', natalie: 'Videocall/Chat with Joshua' }, descs: { april: 'Call Joshua, or chat with Joshua: text, voice, photos, round videos, files, drawings · no points, never a deduction', natalie: 'Call Joshua, or chat with Joshua: text, voice, photos, round videos, files, drawings · no points, never a deduction' } },
     { id: 'mathmine', name: 'Speed Math Mine', en: '+ − × ÷ · beat the clock', emoji: '⛏️', path: 'apps/mathmine/index.html',
-      desc: '4 tunnels + Match-Up a day: answer fast, dig to Diamond · 3 points each', color: '#6b4a2b', only: ['joshuagao', 'clarisse'] },
+      desc: '4 tunnels + Match-Up a day: answer fast, dig to Diamond · 3 points each', descs: { joshuagao: '4 tunnels + Match-Up a day: answer fast, dig to Diamond · 15 points, only when all 5 are finished' }, names: { joshuagao: 'Speed Math Mine' }, color: '#6b4a2b', only: ['joshuagao', 'clarisse'] },
     { id: 'babastory', name: '爸爸讲故事', en: '听故事 · 逐词高亮 · 4 道选择题', emoji: '🌙', path: 'apps/babastory/index.html',
       desc: '挑一个故事听,听完答 4 道题:听完新故事 +1 · 全对 +4', color: '#1f2a4d', only: ['joshuagao', 'jacobgao', 'esther', 'daddy', 'april', 'natalie'], names: { april: '孔明的故事', natalie: '孔明的故事' } },
     { id: 'jlibrary', name: 'Jacob Library', en: 'Classic books · listen and read along', emoji: '📚', path: 'apps/jlibrary/index.html',
@@ -647,6 +647,8 @@
           total: a.p_total, detail: a.p_detail || {}, client_id: a.p_client_id, created_at: new Date().toISOString() });
         ls.set(DEMO, db);
       }
+      if (a.p_app === 'mathmine' && u === 'joshuagao') { const R = db.results.filter(r => r.username === u && r.app === 'mathmine' && r.day === a.p_day), n = new Set(R.filter(r => !(r.detail || {}).practice).map(r => (r.detail || {}).group)).size;   // like _math_release on the server
+        R.forEach(r => { const d = r.detail || (r.detail = {}); if (n < 5 && r.points > 0) { d.wait5 = r.points; r.points = 0; } else if (n >= 5 && d.wait5) { r.points += d.wait5; delete d.wait5; } }); ls.set(DEMO, db); }
       return 1;
     },
     kid_history({ p_token, p_day }) {
@@ -924,7 +926,7 @@
     },
     /** once: for points that can be earned only once (a lesson step, a chapter, a paper a day…), a fixed name for this
      *  award. The server keeps only the first record with that name, so another computer or app cannot pay it twice. */
-    async submit(app, { points, correct = 0, total = 0, detail = {}, once = null }) {
+    async submit(app, { points, correct = 0, total = 0, detail = {}, once = null, show = null }) {   // show: the points that fly to the total now, when it is not `points`
       const s = KX.session(); if (!s) return false;
       const att = window.KXAttn && KXAttn.take(app); if (att) detail = Object.assign({}, detail, { att });   // how focused he was (attn.js)
       const left = KX.capLeft(app);
@@ -932,7 +934,7 @@
       const item = { p_token: s.token, p_app: app, p_day: dayKey(), p_points: Math.max(0, Math.round(points)),
                      p_correct: correct, p_total: total, p_detail: detail, p_client_id: once ? `${s.kid.username}:${app}:${once}` : uid(), _kid: s.kid.username };
       const box = ls.get(OUTBOX, []); box.push(item); ls.set(OUTBOX, box);
-      { const m = KX.must(); if (item.p_points > 0 && m && m.now !== app) { const c = KX.cachedStatus(), a = c && (c.apps || []).find(x => x.app === app); try { dispatchEvent(new CustomEvent('kx:wait', { detail: { app, first: m.now, n: item.p_points, held: !(a && a.optional) } })); } catch (e) { /* old browser */ } } else if (item.p_points > 0) earned(item.p_points); }
+      { const m = KX.must(); if (item.p_points > 0 && m && m.now !== app) { const c = KX.cachedStatus(), a = c && (c.apps || []).find(x => x.app === app); try { dispatchEvent(new CustomEvent('kx:wait', { detail: { app, first: m.now, n: item.p_points, held: !(a && a.optional) } })); } catch (e) { /* old browser */ } } else if ((show ?? item.p_points) > 0) earned(show ?? item.p_points); }
       changed();
       return KX.flush();
     },

@@ -37,13 +37,13 @@ window.KXBrain = (function () {
     const ready = () => cast = cast || new Promise((ok, no) => { if (window.CAST) return ok(); if (who === 'xigua') window.CH_XI = 1; const l = mk('link'); l.rel = 'stylesheet'; l.href = ROOT + 'apps/chess/cast.css'; const s = mk('script'); s.src = ROOT + 'apps/chess/cast.js'; s.onload = ok; s.onerror = no; document.head.append(l, s); });
     const face = (box, pose, mood) => ready().then(() => { if (box.isConnected || box.parentNode) { const o = box.querySelector('.av'); if (o) o.remove(); box.prepend(CAST.jill(pose, mood)); } }).catch(() => 0), talk = v => document.querySelectorAll('.bpc .jill,.bpi .jill').forEach(a => a.classList.toggle('talk', v));
     const stop = () => { tk++; if (au) au.pause(); talk(false); };
-    function play(ids, end, force) {
+    function play(ids, end, force) { ids = ids.filter(Boolean);   // '' = not recorded
       stop(); const my = tk, fin = () => { talk(false); if (my === tk && end) end(); }; if (!(force || on()) || KX.quiet && KX.quiet()) return setTimeout(fin, 0);
       const go = i => { if (my !== tk) return; if (i >= ids.length) return fin(); au = au || new Audio(); au.onended = () => { talk(false); setTimeout(() => go(i + 1), 280); }; au.onerror = () => go(i + 1); au.src = `${VOICE}${who}/${ids[i].slice(0, 2)}/${ids[i]}.m4a`; talk(true); const p = au.play(); if (p) p.catch(e => { if (e && e.name === 'NotAllowedError') fin(); }); }; go(0);
     }
     const put = (t, pose, mood) => { if (!strip) return; strip.querySelector('span').textContent = t; if (window.CAST) face(strip, pose, mood); };
     return {
-      stop, has: g => !!T.g[g],
+      stop, has: g => !!T.g[g], text: g => { const o = T.g[g]; return o && !o.how[0] ? [...o.how[1], ...(o.tip ? [o.tip[1]] : [])].join(' ') : ''; },
       /** The steps and the technique, for the page before the exercise. */
       intro(g) { const o = T.g[g], b = mk('div', 'bpi'); if (!o) return b; const h = mk('h3'); h.textContent = name; const ol = mk('ol'); o.how[1].forEach((t, i) => { const li = mk('li'); li.append(mk('i', '', i + 1), document.createTextNode(t)); ol.append(li); }); b.append(h, ol); if (o.tip) { const p = mk('p'); p.append(mk('b', '', 'Tip: '), o.tip[1]); b.append(p); } face(b, 'point', 'smile'); return b; },
       how(g, end, force) { const o = T.g[g]; if (!o) return end && end(); play([o.how[0], ...(o.tip ? [o.tip[0]] : [])], end, force); },

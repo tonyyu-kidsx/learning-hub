@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.24",
-  "released": "2026-12-31T18:40:14+08:00",
-  "notes": "Browser: Padlet, Canva, Pleco and SEAB in the bookmark bar",
+  "version": "1.6.25",
+  "released": "2026-12-31T19:04:50+08:00",
+  "notes": "Speed Math: points when all five parts are finished; new Mandala Training; Chinese dictionary in the browser; check for the newest Mac app",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.24/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.25/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "ac9a58080b49ed129ca8b0e16c7697e0c9f9bcb8558fcd54bd940b885fe43bf8",
-    "size": 1233680,
-    "notes": "Browser: Padlet, Canva, Pleco and SEAB in the bookmark bar",
+    "sha256": "aa33f9ea8521952ca3bf51460e38d022fcb13c2687023f852e8937aa76300d5a",
+    "size": 1233842,
+    "notes": "Speed Math: points when all five parts are finished; new Mandala Training; Chinese dictionary in the browser; check for the newest Mac app",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.184056",
-    "released": "2026-12-31T18:40:56+08:00",
-    "notes": "Parent page: clearer browser note"
+    "version": "20261231.190450",
+    "released": "2026-12-31T19:04:50+08:00",
+    "notes": "Speed Math: points when all five parts are finished; new Mandala Training; Chinese dictionary in the browser; check for the newest Mac app"
   }
 }

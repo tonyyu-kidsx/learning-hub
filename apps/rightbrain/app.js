@@ -571,7 +571,13 @@ MODULES.forEach(m => { m.emoji = KXArt.icon(m.id); });
 const RBSET = KX.appSettings('rightbrain');
 {
   const TURN = { flash: 'chain', photo: 'house', mandala: 'dots', imagine: 'route' }, FIRST = ['flash', 'imagine'], odd = Math.floor(Date.parse(KX.dayKey()) / 864e5) % 2;   // two new exercises and two older ones on every day
+  /* 孔明: the Mandala Training is in every training; Dot Cards take turns with the two exercises for pictures in the mind, so a training stays as long as before. */
+  let dots = null; if (HUB && HUB.kid.username === 'joshuagao' && window.RBRing) { delete TURN.mandala; const at = id => MODULES.findIndex(m => m.id === id); dots = MODULES.splice(at('dots'), 1)[0];
+    MODULES[at('mandala')] = { id: 'ring', slot: 'mandala', name: 'Mandala Training', emoji: KXArt.icon('mandala'), minutes: 8, color: '#2f6fb5', skill: 'Pattern memory, symmetry and a calm hand', why: 'A mandala is made of rings. When you see how a ring repeats, you can remember a big picture with one small rule.',
+      desc: 'Follow a flower line, remember a mandala, finish a pattern, then colour your own.', say: 'Follow a flower line, remember a mandala, finish a pattern, then colour your own.',
+      start(el, api) { const lv = Store.data.levels = Store.data.levels || {}, save = () => Store.save(); return RBRing.start(el, api, KXBrain.Level(lv, 'ring', save), KXBrain.Level(lv, 'ringrule', save), coach); } }; }
   Object.entries(TURN).forEach(([old, nw]) => { const at = id => MODULES.findIndex(m => m.id === id), nm = MODULES.splice(at(nw), 1)[0]; if (FIRST.includes(old) === !!odd) MODULES[at(old)] = Object.assign(nm, { slot: old }); });
+  if (dots && Math.floor(Date.parse(KX.dayKey()) / 864e5) % 3 === 0) MODULES[MODULES.findIndex(m => m.id === 'imagine' || m.slot === 'imagine')] = Object.assign(dots, { slot: 'imagine' });
   const keep = new Set(RBSET.games || []);
   const on = m => keep.has(m.slot || m.id);
   if (MODULES.some(on)) for (let i = MODULES.length - 1; i >= 0; i--) if (!on(MODULES[i])) MODULES.splice(i, 1);
@@ -636,7 +642,7 @@ const Runner = {
       clearInterval(this.introIv);
       const cd = $('#cd'); if (cd) cd.textContent = '';
       const li = $('#listen'); if (li) li.style.visibility = Store.data.settings.voice ? 'visible' : 'hidden';
-      if (coach.has(m.id)) coach.how(m.id, startCountdown); else speak(m.say, startCountdown);
+      if (coach.has(m.id) && !coach.text(m.id)) coach.how(m.id, startCountdown); else if (coach.has(m.id)) speak(coach.text(m.id), startCountdown); else speak(m.say, startCountdown);
     };
     listen();
     $('#go').onclick = () => { clearInterval(this.introIv); this.begin(); };
@@ -729,7 +735,7 @@ const Runner = {
     // J&J Learning Space: every finished game = 3 points (playing again counts again)
     if (status === 'done') {
       KX.submit('rightbrain', { points: this.low ? 0 : PTS_PER_GAME, correct: this.low ? 0 : 1, total: 1,
-        detail: { game: m.name, ...(((Store.data.levels || {})[m.id] || (score && score.maxLevel)) ? { level: (Store.data.levels || {})[m.id] || score.maxLevel } : {}), minutes: Math.round(sec / 60), summary: (score && score.summary ? score.summary : '') + (this.low ? ' · target not reached, no points' : ''), ...(laps.length ? { times } : {}) } });
+        detail: { game: m.name, ...(((Store.data.levels || {})[m.id] || (score && score.maxLevel)) ? { level: (Store.data.levels || {})[m.id] || score.maxLevel } : {}), minutes: Math.round(sec / 60), summary: (score && score.summary ? score.summary : '') + (this.low ? ' · target not reached, no points' : ''), ...(laps.length ? { times } : {}), ...(score && score.art ? { mandala: score.art } : {}), ...(score && score.fit ? { rule: score.fit, line: score.trace } : {}) } });
     }
   },
   next() { if (this.one) return this.finishDay(); do this.i++; while (this.i < MODULES.length && !inDay(MODULES[this.i])); if (this.i >= MODULES.length) this.finishDay(); else this.intro(); },
@@ -860,6 +866,7 @@ function showHome() {
         <li>Each finished game earns ${PTS_PER_GAME} points in J&amp;J Learning Space, and playing again earns more. The total shows in the top bar, and parents see it on the parent page.</li>
         ${SP ? '<li>Number Hunt has a target time: the average of his three best times, and 5% faster every Monday from 4 January 2027. No points when it is not reached, but he can try again.</li>' : ''}
         <li>Picture Film, Memory House, Dot Cards and Mind Path take turns with Flash Cards, Photo Memory, Mandala and Imagination Trip. They train memory by linking, memory with places, number sense and pictures in the mind, and each has its own level. Training helps most with the skill that is trained; it does not make a child cleverer at everything.</li>
+        ${MODULES.some(m => m.id === 'ring') ? '<li>Mandala Training is in every training: a slow line to follow, a mandala to build again from memory, a pattern to finish, and an own mandala to colour. Remembering and patterns each have 12 levels. His finished mandala is on the parent page. It trains pattern memory, symmetry and patience.</li>' : ''}
         ${MODULES.some(m => m.must) ? '<li>Mind Movie is part of every training and cannot be skipped: a row of letters and numbers as a photo, as a film, built again, and said with covered eyes. The microphone hears him say it; on the Mac app the words are compared on this Mac only, and no sound is kept.</li>' : ''}
         <li>For the breathing and imagination games, sit with your child and ask, “What did you see?”</li>
       </ul>

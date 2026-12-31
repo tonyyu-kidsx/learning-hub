@@ -18,6 +18,7 @@
   if (!HUB) return;
   const QS = new URLSearchParams(location.search);
   const CHEAT = QS.has('fast');
+  const FIVE = HUB.kid.username === 'joshuagao';   // Dad's rule: points only when all five parts are finished (the server keeps them waiting, _math_release)
   const PTS = 3, BONUS = 2, ROUND = 20, START = '2026-12-21';
 
   const $ = (s, el = document) => el.querySelector(s);
@@ -273,7 +274,11 @@
     const rec = dayRec(); const doneN = Object.keys(rec.done).length;
     const stats = $('#stats'); stats.replaceChildren();
     const stat = (icon, n, t) => { const d = mk('div', 'stat panel dark', `<span style="font-size:30px">${icon}</span><div><b>${n}</b><small>${t}</small></div>`); stats.append(d); };
-    stat('⭐', `${doneN * PTS + (rec.bonus || 0)}`, `points today (${doneN}/5 done)`);
+    const waits = FIVE && doneN < 5 ? rec.wait || 0 : 0;
+    stat('⭐', `${doneN * PTS + (rec.bonus || 0) - waits}`, `points today (${doneN}/5 done)`);
+    { const o = $('#five'); if (o) o.remove(); if (FIVE) { const f = mk('div', 'five panel dark', doneN >= 5 ? '<b>All 5 are finished. The points are yours!</b>'
+      : `<b>${doneN ? `${doneN} of 5 finished. ${5 - doneN} more to go!` : 'Finish all 5 to get your points.'}</b><span>${doneN ? `${waits ? `${waits} points are waiting. ` : ''}You get them when all 5 are finished. Stop now, and there are no points.` : 'The points come at the end, all together. Stop before, and there are no points.'}</span>`);
+      f.id = 'five'; stats.after(f); } }
     stat(oreImg(4, 30), mastered(), 'facts at lightning speed');
     stat('🔥', streak(), 'day streak');
     stat('💎', St.diamonds || 0, 'skills dug to Diamond');
@@ -288,7 +293,7 @@
         <span class="st">${oreImg(d)} ${DEPTH[d].name} layer</span>
         <span class="depth">${DEPTH.map((x, i) => `<i style="background-image:url(${oreURL(i)});opacity:${i <= d ? 1 : .25}"></i>`).join('')}</span>
         <span class="goal">⏱ ${s1(s.goal * DEPTH[d].mult)} s per answer · goal ${s1(s.goal)} s</span>
-        <span class="badge ${done ? 'ok' : 'go'}">${done ? '✓ +3 ⭐ — dig again' : '▶ Dig · +3 ⭐'}</span>`;
+        <span class="badge ${done ? 'ok' : 'go'}">${done ? (FIVE && doneN < 5 ? '✓ Finished · points wait' : '✓ +3 ⭐ — dig again') : FIVE ? '▶ Dig' : '▶ Dig · +3 ⭐'}</span>`;
       b.onclick = () => startRound(g);
       box.append(b);
     }
@@ -299,7 +304,7 @@
     m.innerHTML = `<span class="ic">🔗</span><span class="nm">Match-Up</span>
       <span class="sk">8 mixed facts: + − × ÷</span>
       <span class="goal">⏱ ${MATCH_T} s per set · ${MATCH_NEED} sets with no mistakes</span>
-      <span class="badge ${mdone ? 'ok' : 'go'}">${mdone ? '✓ +3 ⭐ — play again' : ready ? '▶ Match · +3 ⭐' : '🔒 After the 4 tunnels'}</span>`;
+      <span class="badge ${mdone ? 'ok' : 'go'}">${mdone ? '✓ +3 ⭐ — play again' : ready ? (FIVE ? '▶ Match · the last one' : '▶ Match · +3 ⭐') : '🔒 After the 4 tunnels'}</span>`;
     if (ready || mdone) m.onclick = () => startMatch(); else { m.disabled = true; m.classList.add('locked'); }
     box.append(m);
 
@@ -315,6 +320,15 @@
       sp.append(c);
     }
   }
+
+  /** Points that wait until all five parts are finished: what he sees, hears, and what flies to his total now. */
+  function wait5(rec, pts) {
+    if (!FIVE || !pts) return {}; const n = Object.keys(rec.done).length, sum = (rec.wait || 0) + pts, one = 5 - n === 1;
+    if (n < 5) { rec.wait = sum; return { show: 0, line: `<b>${n} of 5 finished.</b> ${sum} points are waiting. Finish ${one ? 'the last one' : `${5 - n} more`} to get them. Stop now, and there are no points.`, say: `${one ? 'One more' : `${5 - n} more`} to go. The points come when all five are finished.` }; }
+    rec.wait = 0; return { show: sum, line: `<b>All 5 finished! +${sum} ⭐ points!</b>`, say: `All five are finished! You got ${sum} points.` };
+  }
+  if (FIVE && window.KXNav) KXNav.guard = () => { const e = window.event, rec = dayRec(), n = Object.keys(rec.done).length;   // only when he presses a button himself, never for a call or a break
+    return !(e && e.isTrusted && e.type === 'click' && n > 0 && n < 5) || confirm(`You have finished ${n} of 5. There are no points until all 5 are finished. Leave now?`); };
 
   /* ---------- a round ---------- */
   let R = null;
@@ -444,7 +458,7 @@
     speak(said(f));
   }
 
-  $('#quitBtn').onclick = () => { if (confirm('Stop this tunnel? You will not get the points for it.')) { cancelAnimationFrame(R.raf); R = null; renderHome(); } };
+  $('#quitBtn').onclick = () => { if (confirm(FIVE ? 'Stop this tunnel? You get points only when all 5 are finished.' : 'Stop this tunnel? You will not get the points for it.')) { cancelAnimationFrame(R.raf); R = null; renderHome(); } };
 
   /* ---------- end of a round ---------- */
   function finish() {
@@ -479,10 +493,10 @@
     const rec = dayRec();
     let pts = 0, base = false;
     if (!R.practice && !rec.done[R.g]) { rec.done[R.g] = true; pts = PTS; base = true; }
-    pts += bonus; rec.bonus = (rec.bonus || 0) + bonus;
+    pts += bonus; rec.bonus = (rec.bonus || 0) + bonus; const w5 = wait5(rec, pts);
     save(); pushProg();
     const focusStage = stageOf(R.focus.id);
-    if (pts > 0) KX.submit(APP, { once: base && !bonus ? `${today()}:${R.g}` : null, points: pts, correct: right.length, total: first.length, detail: {
+    if (pts > 0) KX.submit(APP, { once: base && !bonus ? `${today()}:${R.g}` : null, points: pts, show: w5.show, correct: right.length, total: first.length, detail: {
       mission: T[R.g].name, group: R.g, skill: R.focus.name, skillId: R.focus.id, stage: DEPTH[focusStage].name, stageIdx: focusStage,
       avg: Math.round(avg * 10) / 10, fast: counts[4], bonus, practice: R.practice } });
 
@@ -494,7 +508,7 @@
       .filter(([i]) => counts[i]).map(([i, n]) => `<div><img alt="" src="${oreURL(i === 5 ? 'x' : i)}"><b>${counts[i]}</b>${n}</div>`).join('');
     $('#resLine').innerHTML = `${right.length}/${first.length} right first time · average ${s1(avg)} s` +
       (prev ? (avg < prev ? ` · <span style="color:#7dff9b">${s1(prev - avg)} s faster than last time! 🚀</span>` : ` · last time ${s1(prev)} s`) : '') +
-      ` · best combo ${R.best}<br>${pts ? `+${pts} ⭐ points!` : R.practice ? 'Practice round — great for speed!' : 'Points for this tunnel are already yours today.'}`;
+      ` · best combo ${R.best}<br>${w5.line ? w5.line : pts ? `+${pts} ⭐ points!` : R.practice ? 'Practice round — great for speed!' : 'Points for this tunnel are already yours today.'}`;
     $('#resStage').innerHTML = `<div style="font-weight:800;font-size:18px;margin-bottom:6px">⛏️ Digging</div>` + notes.map(n => `<div style="margin:4px 0">${n}</div>`).join('');
     const miss = R.done.filter(x => x.first && (!x.ok || x.grade === 0));
     $('#resFix').innerHTML = miss.length
@@ -506,7 +520,7 @@
     const toMatch = !nextG && !dayRec().done.match;
     $('#nextBtn').textContent = nextG ? `Next: ${T[nextG].name} ▶` : toMatch ? 'Last one: 🔗 Match-Up ▶' : 'Dig again ▶';
     $('#nextBtn').onclick = () => (nextG ? startRound(nextG) : toMatch ? startMatch() : startRound(R.g, R.practice ? R.focus.id : undefined));
-    speak(pts ? `Tunnel cleared! You got ${pts} points.` : 'Tunnel cleared!');
+    speak(w5.say ? 'Tunnel cleared! ' + w5.say : pts ? `Tunnel cleared! You got ${pts} points.` : 'Tunnel cleared!');
   }
   $('#resHome').onclick = () => renderHome();
 
@@ -591,11 +605,11 @@
     }
     const rec = dayRec(); let pts = 0;
     if (!rec.done.match) { rec.done.match = true; pts = PTS; }
-    save();
+    const w5 = wait5(rec, pts); save();
     const avg = M.t0s.reduce((a, b) => a + b, 0) / M.t0s.length;
-    if (pts) KX.submit(APP, { once: `${today()}:match`, points: pts, correct: M.sets, total: M.tries, detail: { mission: 'Match-Up', group: 'match', skill: 'Mixed + − × ÷', avg: Math.round(avg / MATCH_N * 10) / 10, sets: M.sets, tries: M.tries, practice: false } });
-    snd('win'); speak(pts ? `Match-Up done! You got ${pts} points.` : 'Match-Up done!');
-    $('#mMsg').innerHTML = `🏆 Match-Up done! ${MATCH_NEED} sets in ${M.tries} tr${M.tries > 1 ? 'ies' : 'y'} · ${pts ? `+${pts} ⭐ points!` : 'Points for Match-Up are already yours today.'}`;
+    if (pts) KX.submit(APP, { once: `${today()}:match`, points: pts, show: w5.show, correct: M.sets, total: M.tries, detail: { mission: 'Match-Up', group: 'match', skill: 'Mixed + − × ÷', avg: Math.round(avg / MATCH_N * 10) / 10, sets: M.sets, tries: M.tries, practice: false } });
+    snd('win'); speak(w5.say ? 'Match-Up done! ' + w5.say : pts ? `Match-Up done! You got ${pts} points.` : 'Match-Up done!');
+    $('#mMsg').innerHTML = `🏆 Match-Up done! ${MATCH_NEED} sets in ${M.tries} tr${M.tries > 1 ? 'ies' : 'y'} · ${w5.line ? w5.line : pts ? `+${pts} ⭐ points!` : 'Points for Match-Up are already yours today.'}`;
     $('#mNext').textContent = '⛏️ Mine home'; $('#mNext').hidden = false; $('#mNext').onclick = () => { M = null; renderHome(); };
   }
   function drawLines() {
@@ -607,7 +621,7 @@
     }).join('');
   }
   addEventListener('resize', () => { if (M && !$('#match').hidden) drawLines(); });
-  $('#mQuit').onclick = () => { if (!M || M.over && M.sets >= MATCH_NEED || confirm('Stop Match-Up? You will not get the points for it.')) { if (M) cancelAnimationFrame(M.raf); M = null; renderHome(); } };
+  $('#mQuit').onclick = () => { if (!M || M.over && M.sets >= MATCH_NEED || confirm(FIVE ? 'Stop Match-Up? You get points only when all 5 are finished.' : 'Stop Match-Up? You will not get the points for it.')) { if (M) cancelAnimationFrame(M.raf); M = null; renderHome(); } };
 
   /* ---------- recipe card ---------- */
   function recipeHTML(s) {
@@ -711,7 +725,7 @@
         const d = r.detail || {};
         if (r.username !== HUB.kid.username || r.app !== APP) return;
         if (d.skillId && SK[d.skillId] && (d.stageIdx || 0) > stageOf(d.skillId)) { St.stage[d.skillId] = d.stageIdx; changed = true; }
-        if (r.day === today() && d.group && !d.practice && !dayRec().done[d.group]) { dayRec().done[d.group] = true; changed = true; }
+        if (r.day === today() && d.group && !d.practice && !dayRec().done[d.group]) { dayRec().done[d.group] = true; if (FIVE && d.wait5) dayRec().wait = (dayRec().wait || 0) + d.wait5; changed = true; }
       });
       if (changed) { save(); if (!$('#home').hidden) renderHome(); }
     } catch (e) { /* offline: this device's progress only */ }

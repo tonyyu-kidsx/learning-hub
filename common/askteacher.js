@@ -18,6 +18,7 @@
 #kxaskp .ab{flex:none;max-height:38px;box-sizing:border-box;padding:7px 12px;border-top:1px solid #e3e6eb;font-size:14px;color:#454b57;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#kxaskp .ch{display:flex;flex-wrap:wrap;gap:6px;padding:2px 12px 8px}#kxaskp .ch button{min-height:40px;padding:4px 11px;border:1px solid #c3c8d1;border-radius:20px;background:#fff;color:#22252b;font:600 14.5px/1.2 inherit;font-family:inherit;cursor:pointer}
 #kxaskp form{display:flex;gap:8px;padding:0 12px 8px}#kxaskp textarea{flex:1;min-width:0;min-height:48px;max-height:110px;box-sizing:border-box;resize:none;padding:10px 12px;border:1.5px solid #aab0bb;border-radius:12px;background:#fff;color:#22252b;font:500 16.5px/1.4 inherit;font-family:inherit}#kxaskp form button{min-width:74px;border:0;border-radius:12px;background:var(--a);color:#fff;font:800 16px/1 inherit;font-family:inherit;cursor:pointer}#kxaskp button:disabled{opacity:.5;cursor:default}#kxaskp .nt{padding:0 12px 10px;margin:0}
 #kxask:focus-visible,#kxaskp :focus-visible{outline:3px solid #f2b134;outline-offset:2px}body{padding-bottom:96px}@media(max-width:560px){#kxask{padding:4px}#kxask span{display:none}#kxaskp{right:0;left:0;bottom:0;width:100%;height:min(76vh,620px);border-radius:18px 18px 0 0}}@media print{#kxask,#kxaskp{display:none}}`;
+  css.textContent += `#kxasktip{position:fixed;right:16px;bottom:88px;z-index:60;width:min(330px,calc(100vw - 32px));box-sizing:border-box;padding:14px 16px;border:2px solid #5a2a45;border-radius:16px;background:#fff;color:#22252b;font:500 16.5px/1.5 Inter,"PingFang SC",system-ui,sans-serif;box-shadow:0 8px 24px rgba(20,20,40,.22)}#kxasktip p{margin:0 0 10px}#kxasktip div{display:flex;gap:8px;flex-wrap:wrap}#kxasktip button{min-height:44px;padding:0 16px;border:1.5px solid #5a2a45;border-radius:22px;background:#fff;color:#5a2a45;font:700 15.5px/1.2 inherit;font-family:inherit;cursor:pointer}#kxasktip .go{background:#5a2a45;color:#fff}@media print{#kxasktip{display:none}}`;
   document.head.append(css);
 
   /* ---------- the question in front of him ---------- */
@@ -36,22 +37,38 @@
   { const h = mk('header'), f1 = mk('div', 'f'), t = mk('div'), x = mk('button', '', '×'); t.append(mk('b', '', NAME), mk('small', '', 'AI teacher')); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = shut; h.append(f1, t, x); faces = [f0, f1];
     ta.rows = 1; ta.maxLength = 500; ta.placeholder = JO ? 'Type your question…' : 'Type your question here…'; ta.setAttribute('aria-label', 'Your question'); go.type = 'submit'; form.append(ta, go); nt.textContent = `${NAME} is a computer teacher and can make mistakes. Mum and Dad can read this.`; box.append(h, log, about, chips, form, nt); }
   [[JO ? 'How do I do it?' : 'How do I start?', () => send(JO ? 'I don’t know how to do this question.' : 'I don’t know how to start this question.')], ['Explain a word', () => pickWord()], ['Help me remember', () => send('How can I remember this?')]].forEach(([t, fn]) => { const b = mk('button', '', t); b.type = 'button'; b.onclick = fn; chips.append(b); });
+  /* Chinese in Jacob's SSP: she tells him that he can ask her about any character or word (Dad's wish), once for each topic. */
+  const ZH = () => { const c = (window.KXAskCtx || Object)() || {}; return !JO && /Chinese|中文|华文/.test(c.subject || '') ? c : null; }, zhAsk = x => `How do I read “${x}”? What does it mean, and how do I use it?`;
+  let tip = null, told = '';
+  function nudge() {
+    const c = ZH(), k = c && (c.topic || c.subject); if (tip && (!c || btn.hidden)) { tip.remove(); tip = null; } if (!c || btn.hidden || told === k) return; told = k; if (tip) tip.remove();
+    tip = mk('div'); tip.id = 'kxasktip'; tip.setAttribute('role', 'status'); const a = mk('button', 'go', 'Ask about a word'), n = mk('button', '', 'OK'), r = mk('div'); a.type = n.type = 'button'; r.append(a, n);
+    tip.append(mk('p', '', 'Chinese today! If you don’t know a character or a word, ask me. I teach you how to read it, what it means and how to use it.'), r);
+    n.onclick = () => { tip.remove(); tip = null; }; a.onclick = () => { n.onclick(); btn.onclick(); pickWord(); }; document.body.append(tip);
+  }
+  /** The Chinese words on the screen: the question and its answers, or the lesson. */
+  function zhWords(d, ctx) {
+    const t = d ? [d.q, ...(d.options || [])].join('\n') : String(ctx.notes || '').slice(0, 1500); let l = [];
+    try { l = [...new Intl.Segmenter('zh', { granularity: 'word' }).segment(t)].map(x => x.segment); } catch (e) { l = t.match(/[\u4e00-\u9fff]{2,4}/g) || []; }
+    const whole = d ? (d.options || []).map(o => String(o).trim()).filter(o => /^[\u4e00-\u9fff]{2,6}$/.test(o)) : [], inside = x => whole.some(o => o !== x && o.includes(x));   // an idiom stays whole
+    return [...new Set([...whole, ...l.filter(x => !inside(x))].filter(x => /^[\u4e00-\u9fff]{2,}$/.test(x)))].slice(0, 24);
+  }
   const word = w => { ta.value = `What does “${w}” mean?`; ta.focus(); const p = 11 + w.length; ta.setSelectionRange(p, p); };
   /** Words of the question, its answers and the lesson to tap, so that he does not have to type them. */
   function pickWord() {
-    const c = current(items()), ctx = (window.KXAskCtx || Object)() || {}, w = ctx.words ? ctx.words(c && c.d) : []; if (!w.length) return word('');
-    const m = say('Tap a word, or type one below.'), r = mk('div', 'wd'); w.forEach(x => { const b = mk('button', '', x); b.type = 'button'; b.onclick = () => send(`What does “${x}” mean?`); r.append(b); }); m.append(r); word(''); log.scrollTop = 1e6;
+    const c = current(items()), ctx = (window.KXAskCtx || Object)() || {}, zh = !!ZH(), w = ctx.words ? ctx.words(c && c.d) : zh ? zhWords(c && c.d, ctx) : []; if (!w.length) return word('');
+    const m = say('Tap a word, or type one below.'), r = mk('div', 'wd'); w.forEach(x => { const b = mk('button', '', x); b.type = 'button'; b.onclick = () => send(zh ? zhAsk(x) : `What does “${x}” mean?`); r.append(b); }); m.append(r); word(''); log.scrollTop = 1e6;
   }
   const say = d => { const m = mk('div', 'm'); [].concat(d).forEach(x => m.append(typeof x === 'string' ? mk('p', '', x) : x)); log.append(m); return m; };
   function show() { const c = current(items()); about.textContent = c ? `${c.d.open ? 'This question' : 'Checked question'}: ${String(c.d.q).replace(/\s+/g, ' ')}` : 'Ask me about your lesson, a word or a place.'; }
-  function hello() { const ctx = (window.KXAskCtx || Object)() || {}; say([JO ? 'Hello Joshua! Do you have a question?' : 'Hi Jacob. What would you like to ask?', JO ? 'I can show you how to do a question like yours. I can tell you what a word or a place is. I don’t tell you the answer.' : 'I can show you the method with another example, give you a way to remember it, or explain a word or a term. I won’t give you the answer to an open question.', ...(ctx.hint ? [ctx.hint] : [])]); }
+  function hello() { const ctx = (window.KXAskCtx || Object)() || {}; say([JO ? 'Hello Joshua! Do you have a question?' : 'Hi Jacob. What would you like to ask?', JO ? 'I can show you how to do a question like yours. I can tell you what a word or a place is. I don’t tell you the answer.' : 'I can show you the method with another example, give you a way to remember it, or explain a word or a term. I won’t give you the answer to an open question.', ...(ctx.hint ? [ctx.hint] : ZH() ? ['This is Chinese: ask me about any character or word. I tell you the pinyin, what it means and how to use it in a sentence.'] : [])]); }
   let picked = ''; btn.addEventListener('pointerdown', () => { picked = String(getSelection() || '').trim(); });
-  btn.onclick = () => { box.hidden = false; btn.hidden = true; if (!log.childNodes.length) hello(); show(); log.scrollTop = 1e6; if (picked && picked.length <= 40 && !picked.includes('\n')) word(picked); else ta.focus({ preventScroll: true }); picked = ''; };
+  btn.onclick = () => { if (tip) { tip.remove(); tip = null; } box.hidden = false; btn.hidden = true; if (!log.childNodes.length) hello(); show(); log.scrollTop = 1e6; if (picked && picked.length <= 40 && !picked.includes('\n')) word(picked); else ta.focus({ preventScroll: true }); picked = ''; };
   function shut() { box.hidden = true; hush(); see(); btn.focus({ preventScroll: true }); }
   function hush() { if (window.KXVoice && speaking) { KXVoice.stop(); speaking.textContent = 'Listen'; speaking = null; } } let speaking = null;
   box.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') shut(); }); ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send(ta.value); } });
   ['keyup', 'keypress'].forEach(k => box.addEventListener(k, e => e.stopPropagation())); form.onsubmit = e => { e.preventDefault(); send(ta.value); };
-  function see() { const off = !!document.querySelector('[data-noask]'); if (off) { box.hidden = true; btn.hidden = true; } else btn.hidden = !box.hidden; if (!box.hidden && !busy) show(); }
+  function see() { const off = !!document.querySelector('[data-noask]'); if (off) { box.hidden = true; btn.hidden = true; } else btn.hidden = !box.hidden; if (!box.hidden && !busy) show(); nudge(); }
 
   function answer(r, used) {
     const a = []; r.say.forEach(x => a.push(String(x)));
