@@ -7,7 +7,7 @@
 (function () {
   const ses = window.KX && KX.session && KX.session(); if (!ses || !['jacobgao', 'joshuagao'].includes(ses.kid.username) || window.KXAttn) return;
   // how long he may sit still (seconds) before it counts: 0 = never counted, because the task itself is listening, praying, speaking or thinking with closed eyes
-  const STILL = { pinyin: 75, mathmine: 60, abacus: 60, joshcomp: 120, jcomp: 150, jg2: 150, kmexam: 150, kmgeo: 120, horrible: 150, jlibrary: 180, engstar: 0, jwrite: 180, cnreading: 0, reading: 0, bible: 0, jbible: 0, focus: 0, rbteen: 0, rightbrain: 0, typing: 45 };
+  const STILL = { pinyin: 75, mathmine: 60, abacus: 60, joshcomp: 120, jcomp: 150, jg2: 150, kmexam: 150, kmgeo: 120, horrible: 150, jlibrary: 180, engstar: 0, jwrite: 180, social: 180, cnreading: 0, reading: 0, bible: 0, jbible: 0, focus: 0, rbteen: 0, rightbrain: 0, typing: 45 };
   const app = (location.pathname.match(/\/apps\/([a-z0-9]+)\//) || [])[1]; if (!(app in STILL)) return;
   const KEY = `kx-attn:${ses.kid.username}:${app}`, now = () => Date.now(), LONG = 600000, fresh = () => ({ d: KX.dayKey(), t: 0, aw: 0, as: 0, id: 0, n: 0, hs: 0, tap: 0, lk: 0, run: 0, best: 0, q: [] });
   let D; try { D = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { D = null; } if (!D || D.d !== KX.dayKey()) D = fresh();

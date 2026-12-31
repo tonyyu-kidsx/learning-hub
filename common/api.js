@@ -97,6 +97,8 @@
       desc: 'One section a day from the contents page · listen and read along, then get all 5 questions right for 6 points · never a deduction', color: '#2d6a1f', only: ['joshuagao', 'jacobgao', 'april'] },
     { id: 'engstar', name: 'Daily English Star', en: 'Grammar · editing · listening · writing', emoji: '⭐', path: 'apps/engstar/index.html',
       desc: 'Primary 1 to 4 English, step by step: a short lesson, a mixed review and one writing step a day', color: '#2f62d9', only: ['joshuagao', 'april'] },
+    { id: 'social', name: 'SocialX', en: 'Practise talking with people · 20 minutes', emoji: '💬', icon: 'icons/social.svg', path: 'apps/social/index.html',
+      desc: 'Once a week: read a situation, learn one skill, talk with people played by an AI, and get your report · up to 15 points', color: '#16323a', only: ['jacobgao'] },
     { id: 'jwrite', name: 'Jacob English Writing', en: 'Compositions with teacher marking', emoji: '🖋️', path: 'apps/jwrite/index.html',
       desc: 'Due every Monday, Friday and Sunday: write, get it marked, rewrite until you reach 60 · up to 15 points', color: '#1f4f82', only: ['jacobgao'] },
   ];
@@ -133,7 +135,7 @@
     babastory: { need: 1, from: '2026-12-25', kid: 'joshuagao', missed: -2 },   // 孔明: one new story a day (from 27 Dec with its 4 questions right); a bonus app for the others
     strict: { from: '2026-12-27', kid: 'joshuagao', apps: ['reading', 'cnreading', 'babastory'] },   // 孔明: done for the day only when the questions are done too (database: app_strict, app_done)
     horrible: { need: 6, missed: 0 },   // Horrible Science: 6 points a chapter, never a deduction (25 Dec 2026)
-    jbible: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, engstar: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, jwrite: { from: '2026-12-27', days: [1, 5, 0], missed: -15 }, abacus: { from: '2026-12-31', days: [1, 4], missed: -15 }, typing: { from: '2027-01-01', days: [2, 5], kid: 'joshuagao' },   // supabase update_37: English Star counts from 26 Dec; Jacob's writing is due Mon, Fri, Sun
+    jbible: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, engstar: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, jwrite: { from: '2026-12-27', days: [1, 5, 0], missed: -15 }, social: { from: '2027-01-01', days: [0], missed: -10 }, abacus: { from: '2026-12-31', days: [1, 4], missed: -15 }, typing: { from: '2027-01-01', days: [2, 5], kid: 'joshuagao' },   // supabase update_37: English Star counts from 26 Dec; Jacob's writing is due Mon, Fri, Sun
     starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
     finishedNeed: { kmgeo: 12, kmexam: 44 },                          // apps that can be finished (then they stop counting)
     streak: [[3, 10], [7, 30], [14, 50], [30, 100]], streakEvery: [30, 100],      // streak rewards (days in a row with 40+ points)
@@ -143,6 +145,7 @@
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
       '🏁 Finished apps (all 12 World Explorer lessons, or all 44 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
+      '💬 SocialX (Jacob): one practice talk a week, any day until Sunday. Up to 15 points. Not finished by Sunday 23:59: −10. A second one in the same week: up to 5 points.',
       '✍️ Daily Journal: they write, the AI teacher marks it at once, they improve it and type it again. The points come only after that. Jacob: 40 words. Joshua: 20 words at Primary 2 level, one day writing, the next day recording.',
       '⭕ Progress chart: Pinyin, Daily Reading, Comprehension, World Explorer, Speed Math, Journal, Daily English Star and Daily Bible Studies count only when every step is finished. Other apps count from 4 points (Focus Training from 10, SSP Studies from 15).',
       '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. One of SSP (15 points) or Focus Training (10 points) every day; neither done → −21 once (−15 until 27 December).',
@@ -299,7 +302,7 @@
     const seed = { kids: [
       { username: 'esther', display_name: 'Esther', chinese_name: '', pw: null, apps: ['vcall'], settings: { role: 'host' } },
       { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'beatleap', 'blockplanet', 'kmexam', 'kmgeo', 'joshcomp', 'engstar', 'jbible', 'journal', 'vcall', 'chess', 'typing', 'cube', 'doudizhu', 'abacus', 'patience', 'sls'] },
-      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'beatleap', 'jg2', 'journal', 'focus', 'jwrite', 'vcall', 'jlibrary', 'blockplanet', 'chess', 'typing', 'cube', 'doudizhu', 'sls', 'gclass', 'browser'] },
+      { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'beatleap', 'jg2', 'journal', 'focus', 'jwrite', 'social', 'vcall', 'jlibrary', 'blockplanet', 'chess', 'typing', 'cube', 'doudizhu', 'sls', 'gclass', 'browser'] },
     ], sessions: {}, results: [], ledger: [], settled: {}, journal: [] };
     ls.set(DEMO, seed);
     return seed;
@@ -417,13 +420,13 @@
   function rotaApp(d) { if (d < '2026-12-28') return null; const e = parseDay(d); if (!(e.getDay() % 6)) return null; let n = 0; for (const x = parseDay('2026-12-28'); x < e; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) n++; return ['reading', 'joshcomp', 'engstar'][n % 3]; }
   const isOptional = (app, d = dayKey(), u) => { const p = planOf(app, d, u); return p ? !!p.optional : optionalRule(app, d, u); };
   const optionalRule = (app, d = dayKey(), u) => app === 'vcall' || app === 'patience' || app === 'sls' || app === 'gclass' || app === 'browser' || (app === 'babastory' && !(d >= RULES.babastory.from && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.babastory.kid)) || app === 'jlibrary' || app === 'chess' || (app === 'typing' && !(d >= RULES.typing.from && RULES.typing.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()) && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.typing.kid)) || app === 'cube' || app === 'doudizhu' || app === 'beatleap' || app === 'blockplanet' || app === 'minecraft' || app === 'horrible' || (app === 'engstar' && d < startOf('engstar', u)) || (app === 'jbible' && d < startOf('jbible', u))
-    || (app === 'kmexam' && d >= RULES.kmexam.from && !examDue(d)) || (app === 'abacus' && (d < RULES.abacus.from || !RULES.abacus.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
+    || (app === 'kmexam' && d >= RULES.kmexam.from && !examDue(d)) || (app === 'abacus' && (d < RULES.abacus.from || !RULES.abacus.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (app === 'social' && (d < RULES.social.from || !RULES.social.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (app === 'jwrite' && (d < RULES.jwrite.from || !RULES.jwrite.days.includes(new Date(d + 'T12:00:00Z').getUTCDay()))) || (d >= RULES.from1223.day && RULES.from1223.optional.includes(app));
   const appNeed = (app, d = dayKey()) => app === 'jg2' && d >= SSP.from ? SSP.need : app === 'horrible' ? RULES.horrible.need : app === 'babastory' ? (d >= RULES.strict.from ? 4 : RULES.babastory.need) : (d >= RULES.from1223.day && RULES.from1223.need[app]) || RULES.starMin;
   const strictApp = (app, d = dayKey(), u) => d >= RULES.strict.from && RULES.strict.apps.includes(app) && (u === undefined ? ((KX.session() || {}).kid || {}).username : u) === RULES.strict.kid;
   /** Safe tonight for the logged-in child? Enough points, and for the strict apps every step with its questions. */
   const dayOk = (app, pts) => (strictApp(app) ? doneToday(app, pts || 0) : (pts || 0) >= appNeed(app));
   const NO_LOSS = ['natalie'];   // only earns points: no nightly deduction (kids.settings.no_loss)
-  const appMiss = (app, d = dayKey(), user, points = 0) => { if (NO_LOSS.includes(user || ((KX.session() || {}).kid || {}).username)) return 0; if ((app === 'jg2' || app === 'focus') && d >= SSP.more.from) return SSP.more.miss; if (app === 'jg2' && d >= SSP.from) return SSP.miss; if (app === 'horrible') return RULES.horrible.missed; if (app === 'babastory' && (user || ((KX.session() || {}).kid || {}).username) === RULES.babastory.kid) return RULES.babastory.missed; if (d >= RULES.from1225.day && RULES.from1225.missedKid[user]) return RULES.from1225.missedKid[user]; if (app === 'jwrite' || app === 'abacus') return RULES[app].missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
+  const appMiss = (app, d = dayKey(), user, points = 0) => { if (NO_LOSS.includes(user || ((KX.session() || {}).kid || {}).username)) return 0; if ((app === 'jg2' || app === 'focus') && d >= SSP.more.from) return SSP.more.miss; if (app === 'jg2' && d >= SSP.from) return SSP.miss; if (app === 'horrible') return RULES.horrible.missed; if (app === 'babastory' && (user || ((KX.session() || {}).kid || {}).username) === RULES.babastory.kid) return RULES.babastory.missed; if (d >= RULES.from1225.day && RULES.from1225.missedKid[user]) return RULES.from1225.missedKid[user]; if (app === 'jwrite' || app === 'abacus' || app === 'social') return RULES[app].missed; if (app === 'jg2' && d >= RULES.from1224.day) return (points || 0) < RULES.from1224.jg2.full ? RULES.from1224.jg2.low : RULES.from1224.jg2.miss; const m = (d >= RULES.from1223.day && RULES.from1223.missedBy[app]) || RULES.missedBy[app] || RULES.missed;
     return m === RULES.missed && d >= RULES.from1223.day && RULES.from1223.missedKid[user] ? RULES.from1223.missedKid[user] : m; };   // Joshua: −3 from 23 Dec 2026
   function demoSettle(db, k) {
     db.ledger = db.ledger || []; db.settled = db.settled || {}; db.journal = db.journal || [];
@@ -1240,6 +1243,17 @@
       } catch (e) { return { err: 'net' }; } finally { clearTimeout(t); }
     },
 
+    /** SocialX: the people of a practice talk and the coach (Supabase function "social-coach"): mode 'reply', 'hint', 'report', 'redo' → { result, left } or { err: 'limit' | 'net' }. */
+    async social(mode, input, { timeout = 80000 } = {}) {
+      const s = KX.session(); if (!LIVE || !s || !s.token) return { err: 'net' };
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
+      try {
+        const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/social-coach`, { method: 'POST', signal: ctl.signal,
+          headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify({ token: s.token, mode, input }) });
+        const j = await r.json(); return r.ok && j.ok ? { result: j.result, left: j.left } : { err: r.status === 429 ? 'limit' : 'net' };
+      } catch (e) { return { err: 'net' }; } finally { clearTimeout(t); }
+    },
+
     /** Mr Jack goes through a marked composition (Supabase function "writing-teacher"): mode 'plan' or 'reply'; null when he cannot be reached. */
     async writingTeacher(mode, input, { timeout = 90000 } = {}) {
       const s = KX.session(); if (!LIVE || !s || !s.token) return null;
@@ -1457,7 +1471,7 @@
       // a paper: round(score ÷ 10 × 1.5), raised by 50% on 24 Dec 2026
       case 'kmgeo': return 10;
       case 'engstar': return (u || ((KX.session() || {}).kid || {}).username) === 'joshuagao' ? 35 : 15;   // Joshua: lesson 14 + review 9 + one writing step 12; others 6 + 4 + 5
-      case 'jwrite': return 15;
+      case 'jwrite': case 'social': return 15;
       case 'abacus': return 20;   // Monday and Thursday: 8 for the whole training, up to 12 for right answers
       case 'horrible': return 6;   // the daily goal: one chapter heard + all 5 questions right (more chapters give 6 each, no maximum)
       case 'babastory': return 5;   // one new episode: heard +1, all 4 questions right +4

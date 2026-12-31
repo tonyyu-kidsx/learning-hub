@@ -9,7 +9,7 @@ window.KXHome = (function () {
   const saved = u => { const o = KX.ls.get(key(u), null); return o && Array.isArray(o.ids) ? o : null; };
   function order(u, list) {
     if (!can(u)) return list;
-    const o = saved(u), ids = o ? o.ids : FIRST[u], at = a => { const i = ids.indexOf(a.id); return i < 0 ? 1000 : i; };
+    const o = saved(u), ids = o ? o.ids : FIRST[u], at = a => { const i = ids.indexOf(a.id); return i < 0 ? (a.id === 'social' ? 2.5 : 1000) : i;   /* new, once a week: near the top until he moves it */ };
     return list.map((a, i) => [a, i]).sort((x, y) => at(x[0]) - at(y[0]) || x[1] - y[1]).map(x => x[0]);
   }
   /** Get the order from the server once per visit; the newest one wins. */

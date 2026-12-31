@@ -372,6 +372,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
   const LOOK = {
     engstar: { g: 'linear-gradient(135deg,#6d9bff,#2f62d9)', s: 'rgba(47,98,217,.6)', c: '#2f62d9' },
     jbible: { g: 'linear-gradient(135deg,#b98ad8,#6a3f93)', s: 'rgba(106,63,147,.6)', c: '#7b4fa3' },
+    social: { g: 'linear-gradient(135deg,#3f7a86,#16323a)', s: 'rgba(22,50,58,.6)', c: '#1f5763' },
     jwrite: { g: 'linear-gradient(135deg,#5b86b5,#1f3a5f)', s: 'rgba(31,58,95,.6)', c: '#1f4f82' },
     pinyin: { g: 'linear-gradient(135deg,#43c46b,#1f9d8b)', s: 'rgba(31,157,139,.6)', c: '#1f8a5b' },
     rightbrain: { g: 'linear-gradient(135deg,#ff8a5b,#ff5e9a)', s: 'rgba(255,94,154,.6)', c: '#e0457f' },
@@ -418,7 +419,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
 
   /* ---------- 雅格: Trainer HQ (original creature-trainer style; no third-party characters or logos) ---------- */
   const TYPES = {   // each app gets an elemental "type" for its card colour and badge
-    jwrite: ['🖋️', 'INK', '#8fb8ff'], rbteen: ['⚡', 'ELECTRIC', '#ffd23f'], jcomp: ['🔮', 'PSYCHIC', '#c77dff'], bible: ['✨', 'LIGHT', '#ffb547'],
+    social: ['💬', 'PEOPLE', '#ff9d80'], jwrite: ['🖋️', 'INK', '#8fb8ff'], rbteen: ['⚡', 'ELECTRIC', '#ffd23f'], jcomp: ['🔮', 'PSYCHIC', '#c77dff'], bible: ['✨', 'LIGHT', '#ffb547'],
     blockplanet: ['🚲', 'RIDE', '#36b6ff'], minecraft: ['⛏️', 'BUILD', '#7ddc55'], beatleap: ['🎵', 'SOUND', '#ff5fd2'], sls: ['🏫', 'SCHOOL', '#6db7e6'], gclass: ['📚', 'SCHOOL', '#7ccba4'], browser: ['🌐', 'WEB', '#e7a15f'], chess: ['♞', 'MIND', '#e9b85f'], typing: ['⌨️', 'SPEED', '#7fd6a0'], cube: ['🧊', 'LOGIC', '#6fa4ff'], doudizhu: ['🃏', 'MIND', '#57d0a6'], gridteen: ['❄️', 'ICE', '#5ee7ff'], jg2: ['🛡️', 'STEEL', '#9fb4d9'], journal: ['🌿', 'NATURE', '#5dffa8'], focus: ['🎯', 'FOCUS', '#ff3d7f'],
   };
   const typeOf = id => TYPES[id] || ['💠', 'ENERGY', '#00d1ff'];
@@ -493,12 +494,13 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     return Math.abs(id === 'jg2' ? KX.appMiss(id, undefined, undefined, pts) : a && a.miss != null ? a.miss : KX.appMiss(id));
   }
   /** What an app without a deduction today says at the bottom of its card. */
-  const offText = (id, bonus) => { const pl = KX.planText(KX.planOf(id), (KX.session() || { kid: {} }).kid.username); if (pl) return pl; if (id === 'jwrite') return 'Not due today'; if (id === 'abacus') return 'Counts on Monday and Thursday'; if (id === 'jlibrary') { const w = KX.ls.get('kx-libweek', null), p = KX.libraryPlan && KX.libraryPlan(w); if (p) return w.today ? '✓ TODAY’S CHAPTER READ' : 'READ 1 CHAPTER TODAY, OR −5'; } if (id !== 'kmexam') return bonus; const x = KX.examNext(); return x ? `Next: ${KX.EXAM_SUBJECTS[x.subject]}, ${new Date(x.due + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}` : 'Not due today'; };
+  const offText = (id, bonus) => { const pl = KX.planText(KX.planOf(id), (KX.session() || { kid: {} }).kid.username); if (pl) return pl; if (id === 'jwrite') return 'Not due today'; if (id === 'social') return 'Once a week, by Sunday'; if (id === 'abacus') return 'Counts on Monday and Thursday'; if (id === 'jlibrary') { const w = KX.ls.get('kx-libweek', null), p = KX.libraryPlan && KX.libraryPlan(w); if (p) return w.today ? '✓ TODAY’S CHAPTER READ' : 'READ 1 CHAPTER TODAY, OR −5'; } if (id !== 'kmexam') return bonus; const x = KX.examNext(); return x ? `Next: ${KX.EXAM_SUBJECTS[x.subject]}, ${new Date(x.due + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}` : 'Not due today'; };
   /** Empty line of the same height as a warning, so the bars in one row of cards stay level. */
   const ghost = cls => { const g = mk('span', cls + ' ghost', '⚠️ Not done today — you will lose 2 points at 23:59'); g.setAttribute('aria-hidden', 'true'); return g; };
   const riskText = (id, pts) => { const n = atRisk(id, pts), need = KX.appNeed(id); if (!n) return ''; const pl = KX.planOf(id), pt = pl && KX.planText(pl, (KX.session() || { kid: {} }).kid.username);
     if (pl && pl.state === 'due' && pt) return `⚠️ ${pt}${need > KX.RULES.starMin && (pl.choices || []).length < 2 ? ` (${need}+ points)` : ''}, or lose ${n} points at 23:59`;
     if (id === 'kmexam') { const x = KX.examNext(); return `⚠️ ${x ? KX.EXAM_SUBJECTS[x.subject] + ' paper' : 'Exam paper'} due today: hand it in by 23:59 or lose ${n} points`; }
+    if (id === 'social') return `⚠️ Last day for the session of this week: finish it by 23:59 or lose ${n} points`;
     if (id === 'jwrite') return `⚠️ Writing due today: reach 60 marks by 23:59 or lose ${n} points`;
     if (KX.strictApp(id)) return `⚠️ ${id === 'babastory' ? 'Hear a new story and get its 4 questions right' : pts ? 'Not finished: do every step, the questions too' : 'Do every step today, the questions too'}, or lose ${n} points at 23:59`;
     if (need > KX.RULES.starMin) return `⚠️ Get ${need}+ points today (${pts || 0} so far) — under ${need} you lose ${n} points at 23:59`;
@@ -595,7 +597,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
   function renderApps(kid, perApp) {
     if (KXHome.hold()) return;   // a card is being dragged
     { const c = KX.cachedStatus(); perApp = Object.assign({}, perApp);      // writing or a paper due today: what counts is that piece, also when it was done earlier
-      ['jwrite', 'kmexam'].forEach(id => { const a = c && (c.apps || []).find(x => x.app === id); if (a && a.need != null && !KX.isOptional(id)) perApp[id] = a.points; }); }
+      ['jwrite', 'kmexam', 'social'].forEach(id => { const a = c && (c.apps || []).find(x => x.app === id); if (a && a.need != null && !KX.isOptional(id)) perApp[id] = a.points; }); }
     { const old = $('#homeView .kxpb'), w = KX.planBox && KX.planBox(kid.username, id => { const t = $(`#apps [data-app="${id}"]`); if (t) t.click(); else location.href = KX.appById(id).path; }); if (old) old.remove(); if (w) $('#apps').before(w); }
     drawApps(kid, perApp); KXFeast.tile($('#apps')); markApps(kid, perApp); KXHome.attach($('#apps'), kid.username, () => renderApps(kid, perApp));
   }

@@ -8,7 +8,7 @@
   const ses = window.KX && KX.session && KX.session(), u = ses && ses.kid.username; if (!['jacobgao', 'joshuagao'].includes(u) || window.KXMust) return;
   const ROOT = new URL('../', document.querySelector('script[src*="common/must.js"]').src).href, app = (location.pathname.match(/\/apps\/([a-z0-9]+)\//) || [])[1] || '', J = u === 'jacobgao';
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  const NM = { jg2: 'SSP Studies', focus: 'Focus Training', jcomp: 'Daily Comprehension', jwrite: 'English Writing', reading: 'Daily Reading', joshcomp: 'Comprehension', engstar: 'English Star', cnreading: '每日一读', kmexam: 'Exam Papers', pinyin: 'Pinyin 拼音', abacus: '珠心算', typing: 'Ten Fingers' };
+  const NM = { jg2: 'SSP Studies', focus: 'Focus Training', jcomp: 'Daily Comprehension', jwrite: 'English Writing', social: 'SocialX', reading: 'Daily Reading', joshcomp: 'Comprehension', engstar: 'English Star', cnreading: '每日一读', kmexam: 'Exam Papers', pinyin: 'Pinyin 拼音', abacus: '珠心算', typing: 'Ten Fingers' };
   const nm = id => NM[id] || (KX.appsFor(u).find(a => a.id === id) || { name: id }).name, go = id => { location.href = ROOT + KX.appById(id).path; }, NONE = ['vcall', 'patience', 'sls', 'gclass', 'browser', 'journal', 'doudizhu', 'minecraft'];      // no points there, or they always count
   const FOC = J ? 'Stay on the page and read before you choose. Guessing and long stops lower your focus score. Mum and Dad see it.' : 'Stay on the page and keep going. Leaving, long stops and quick guesses lower your focus score. Mum and Dad see it.';
   const FZ = '不要离开，不要停很久，也不要乱猜，不然专注分会变低。爸爸妈妈看得到专注分。', E = (max, right, time, foc) => ({ max, right, time, foc: foc || FOC }), NT = 'No points for being fast. Take the time you need.';
@@ -29,6 +29,7 @@
     jcomp: E('Up to 9 points', 'Reading 1, questions 8. The 8 come when every question is right.', 'Your reading time is checked. The article must really be read to the end before it counts.'),
     jg2: E('15 points finish the day, 40 at most', 'Each section: 3 points when its 5 questions are done, 1 more for the retry questions. Your first answers decide your grade.', NT),
     focus: E('10 points finish the day, 20 at most', '10 after Module 3, 16 after Module 4, 20 after Module 5. Only a finished quiz pays, listening alone does not.', 'About 25 to 30 minutes for everything.'),
+    social: E('Up to 15 points, once a week', '9 for the whole session, up to 5 for how well you talk, 1 for the better line. One-word answers do not count.', 'No points for being fast. Read what they say and look at their faces.'),
     jwrite: E('Up to 15 points', 'The mark decides: 60 gives 12 points, 70 gives 13, 80 gives 14, 90 gives 15. Under 60, improve it and hand it in again.', NT),
     rbteen: E('Up to 17 points', 'Pass 3 different exercises for the first 9 points, then 3 for each new one. Too few right answers gives none.', 'Schulte Table and Mental Rotation have a target time. Slower gives no points, but you can try again.'),
     bible: E('Up to 8 points', 'Prayer 1, chapter 2, questions 5. The 5 come when every question is right.', 'The prayer takes 1 minute 30 seconds. For the rest, take the time you need.')
