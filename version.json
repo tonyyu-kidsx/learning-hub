@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.113546",
-    "released": "2026-12-31T11:35:46+08:00",
-    "notes": "Block game: Jacob's questions follow his SSP Studies, a new set every week"
+    "version": "20261231.114254",
+    "released": "2026-12-31T11:42:54+08:00",
+    "notes": "Parent page: start a 15-minute break at any time, and end it"
   }
 }
