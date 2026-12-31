@@ -112,7 +112,7 @@
   let editing = null;
   function host() {
     clearInterval(refreshT); refreshT = setInterval(() => { if (!C) load(); }, 60000);
-    list.replaceChildren(head('📞 视频通话', '可以直接呼叫孩子,也可以预约通话。时间都是新加坡时间。预约的通话,孩子可以在开始前 15 分钟到开始后 3 小时内进入。雅格和孔明开着 J&J 时，开始前 5 分钟会看到倒计时，开始前 1 分钟自动进入。通话里可以按“加分 / 减分”给他们加 2 分或减 2 分。'));
+    list.replaceChildren(head('📞 视频通话', '可以直接呼叫孩子,也可以预约通话。时间都是新加坡时间。预约的通话,孩子可以在开始前 15 分钟到开始后 3 小时内进入。雅格和孔明开着 J&J 时，开始前 5 分钟会看到倒计时，开始前 1 分钟自动进入。直接呼叫他们也一样：只要开着 J&J，响 5 秒就自动接通。通话里可以按“加分 / 减分”给他们加 2 分或减 2 分。'));
     // call now
     const now = mk('section', 'card callnow');
     now.appendChild(mk('h2', '', '📞 现在呼叫'));
@@ -208,7 +208,7 @@
     });
     list.appendChild(sec);
     notifyCard();
-    list.appendChild(mk('p', 'muted small center', 'Keep J&J open and you will see a reminder 30, 15, 5 and 1 minutes before a planned call.' + (['jacobgao', 'joshuagao'].includes(((KX.session() || {}).kid || {}).username) ? ' A timer starts 5 minutes before, and you go in by yourself 1 minute before.' : '')));
+    list.appendChild(mk('p', 'muted small center', 'Keep J&J open and you will see a reminder 30, 15, 5 and 1 minutes before a planned call.' + (['jacobgao', 'joshuagao'].includes(((KX.session() || {}).kid || {}).username) ? ' A timer starts 5 minutes before, and you go in by yourself 1 minute before. When Mummy calls you, J&J answers by itself after 5 seconds.' : '')));
   }
   /** Missed calls of the last 7 days: on top of the page, each with a call-back button. */
   function missedCard() {

@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.230444",
-    "released": "2026-12-31T23:04:44+08:00",
-    "notes": "Right-brain training: pick four games, at least one that was not in the last two trainings"
+    "version": "20261231.230818",
+    "released": "2026-12-31T23:08:18+08:00",
+    "notes": "Family calls: a call from Mummy is answered by itself after 5 seconds"
   }
 }

@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261231.230444';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261231.230818';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -543,11 +543,15 @@ window.KXOne = (() => {
     try { localStorage.setItem(goKey(v), '1'); } catch (e) { /* full */ }
     goHide();
     if (window.__vcJoin) { goBusy = false; window.__vcJoin(v.id); return; }
+    enter(v.id);
+  }
+  /** Leaves whatever page is open for the call: it saves what it can and does not ask. */
+  function enter(id) {
     const ask = window.confirm; window.confirm = () => true;   // the page saves what it can; nothing may hold him back
     try { if (typeof KXNav.guard === 'function') KXNav.guard(); } catch (e) { console.error(e); }
     window.confirm = ask; stopVoice();
     window.addEventListener('beforeunload', e => e.stopImmediatePropagation(), true);
-    location.href = ROOT + 'apps/vcall/index.html?join=' + encodeURIComponent(v.id);
+    location.href = ROOT + 'apps/vcall/index.html?join=' + encodeURIComponent(id);
   }
   async function vcTick() {
     try {
@@ -639,6 +643,7 @@ window.KXOne = (() => {
     const title = zh ? `${who}正在打${m.voice ? '' : '视频'}电话给你` : `${who} is calling you`;
     const say = dad ? `${({ joshuagao: 'Joshua', jacobgao: 'Jacob' })[m.from] || String(m.fromEn || 'Your child').split(' ')[0]} is calling Daddy` : title, sayLang = dad || !zh ? 'en-US' : 'zh-CN';   // the voice: English for Daddy (his wish)
     const joinUrl = ROOT + 'apps/vcall/index.html?join=' + encodeURIComponent(m.id);
+    const auto = !!m.fromHost && !m.voice && ['jacobgao', 'joshuagao'].includes(me.u);   // Mummy calls one of the boys: J&J answers by itself after 5 seconds
     ringCur = { id: m.id, last: Date.now(), who, zh };
     const o = mk('div', 'kxring'); o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-label', title);
     const box = mk('div', 'box');
@@ -649,14 +654,21 @@ window.KXOne = (() => {
     no.onclick = () => { ringRc.send({ t: 'decline', id: m.id, by: me.u }); KX.vcallDecline(m.id).catch(() => {}); ringDone.add(m.id); endRing(false); };
     yes.onclick = () => { ringRc.send({ t: 'accept', id: m.id, by: me.u }); ringDone.add(m.id); endRing(false);
       if (typeof KXNav.guard === 'function') KXNav.guard = null; location.href = joinUrl; };
-    row.append(no, yes); box.appendChild(row);
+    if (auto) {
+      yes.textContent = 'Answer now'; row.append(yes); box.appendChild(row); const s = box.querySelector('.s'), id = m.id, all = 5000 + Math.random() * 1200;   // two devices never answer at the same moment
+      const go = () => { if (!ringCur || ringCur.id !== id) return; ringRc.send({ t: 'accept', id, by: me.u }); endRing(false); setTimeout(() => { if (window.__vcJoin) window.__vcJoin(id); else enter(id); }, 150); };
+      let run = 0, was = Date.now(), n = 0; yes.onclick = go; natPost({ action: 'front' });
+      const tick = () => { if (!ringCur || ringCur.id !== id) return; const now = Date.now(); if (NAT() || !document.hidden) run += Math.min(1500, now - was); was = now;   // a browser page nobody sees only rings: the camera never starts behind his back
+        if (run >= all) return go(); const k = Math.min(5, Math.ceil((all - run) / 1000)); if (k !== n) { n = k; s.textContent = `Video call. You go in by yourself in ${k}…`; } setTimeout(tick, 200); };
+      tick();
+    } else { row.append(no, yes); box.appendChild(row); }
     if (m.voice && dad) {   // Daddy cannot talk now: one tap sends this to the child's own chat with him, and the child sees it at once
       const note = mk('button', 'say'); note.type = 'button'; note.append(mk('b', '', '💬 发信息，不接电话'), mk('span', '', BUSY));
       note.onclick = () => { ringRc.send({ t: 'decline', id: m.id, by: me.u, msg: true }); KX.vcallDecline(m.id).catch(() => {}); ringDone.add(m.id); endRing(false); busyMsg('dad:' + m.from, who); };
       box.appendChild(note);
     }
     o.appendChild(box);
-    document.body.appendChild(o); ringCur.el = o; yes.focus();
+    (document.fullscreenElement || document.body).appendChild(o); ringCur.el = o; yes.focus();
     natNotify({ action: 'notify', id: 'ring-' + m.id, title: '📞 ' + title, body: zh ? '点这里接听' : 'Click to answer', url: joinUrl, ring: true });
     if (!NAT() && document.hidden) try { if ('Notification' in window && Notification.permission === 'granted') new Notification('📞 ' + title, { silent: KX.quiet() }); } catch (e) { /* none */ }
     let n = 0;
