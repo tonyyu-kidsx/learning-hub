@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.160549",
-    "released": "2026-12-31T16:05:49+08:00",
-    "notes": "Reading and Bible lessons can be opened again with new questions; Focus games get a little harder from January"
+    "version": "20261231.161201",
+    "released": "2026-12-31T16:12:01+08:00",
+    "notes": "Both login pages lead to each other; the browser opens in a parent's test"
   }
 }

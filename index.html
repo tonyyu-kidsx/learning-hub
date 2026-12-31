@@ -70,6 +70,7 @@
   .err{color:#a8321f;font-weight:600;min-height:24px;margin-top:12px}
   .go{width:100%;height:54px;margin-top:6px;border:0;border-radius:6px;cursor:pointer;font-size:18px;font-weight:700;color:#fff;background:#12303f}
   .go:hover{background:#1d4a60}.go:active{background:#0b2230}.go:disabled{opacity:.6;cursor:default}
+  .who2{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin:16px 0 0;font-size:15px;color:#12303f}.who2 a{font-weight:700;color:#1c6a61;text-underline-offset:3px;padding:10px 0}
   .macdl{margin-top:22px;font-size:15px;font-weight:600;color:#1c6a61;text-underline-offset:3px}
   .go:focus-visible,.login input:focus-visible,.tile:focus-visible,.tchip:focus-visible{outline:3px solid #e8622c;outline-offset:3px}
   body:has(#loginView:not([hidden])){background:#fff}body:has(#loginView:not([hidden]))::before{display:none}
@@ -313,6 +314,7 @@
       <input id="p" type="password" autocomplete="current-password" required>
       <div id="err" class="err" role="alert"></div>
       <button class="go" id="go"><span class="zh">登录 </span>Log in</button>
+      <p class="who2"><b>孩子和家人在这里登录</b><a href="parent/index.html">家长登录 · Parent login ›</a></p>
     </form>
     <a class="macdl" id="loginMacDl" href="https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg" hidden>⬇︎ <span class="zh">下载最新 Mac 版 · </span>Download the latest Mac app (.dmg)</a>
     </div>

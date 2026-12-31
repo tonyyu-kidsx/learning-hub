@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../common/pwa.js?v=20261231.160549"></script>
+<script src="../common/pwa.js?v=20261231.161201"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -184,6 +184,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .auth{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
 .auth-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;width:min(420px,100%);display:grid;gap:8px;box-shadow:0 18px 50px rgba(0,0,0,.1)}
 .auth-card h2{margin:0 0 4px;font:700 24px sans-serif}
+.auth-card .tokid{justify-self:start;padding:12px 0;font-weight:700;font-size:15px;color:#1c6a61;text-underline-offset:3px}
 .auth-card label{font-weight:700;font-size:14px;margin-top:6px}
 .auth-card input{height:46px;border-radius:10px;border:1px solid var(--line);padding:0 12px;font:600 16px Inter,sans-serif}
 .auth-card .btn{margin-top:12px;height:48px;font-size:16px}
@@ -305,6 +306,7 @@ main{padding:14px 20px 40px;gap:12px}
     <input id="aPass2" type="password" autocomplete="new-password"></div>
     <div id="aErr" class="aerr" role="alert"></div>
     <button class="btn go" id="aGo" type="submit">Log in</button>
+    <a class="tokid" id="aKid" href="../index.html">‹ 孩子和家人登录 · Child login</a>
   </form>
 </div>
 <div class="demo" id="demo" hidden>Demo mode — showing data saved in this browser only. Add the Supabase settings in common/config.js to go live.</div>
@@ -349,11 +351,11 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261231.160549"></script>
-<script src="../common/api.js?v=20261231.160549"></script>
-<script src="../common/tx.js?v=20261231.160549"></script>
-<script src="../common/writing.js?v=20261231.160549"></script>
-<script src="../common/speed.js?v=20261231.160549"></script>
+<script src="../common/config.js?v=20261231.161201"></script>
+<script src="../common/api.js?v=20261231.161201"></script>
+<script src="../common/tx.js?v=20261231.161201"></script>
+<script src="../common/writing.js?v=20261231.161201"></script>
+<script src="../common/speed.js?v=20261231.161201"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -1723,7 +1725,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261231.160549';
+  const PAGE_VER = '20261231.161201';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
@@ -1770,6 +1772,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     } catch (er) { $('#aErr').textContent = 'Could not reach the database — check the internet connection.'; }
     finally { $('#aGo').disabled = authMode === 'closed'; }
   });
+  $('#aKid').onclick = () => { if (KX.isDad()) KX.logout(); };   // Daddy has just logged out here: the first page then asks who is coming
   $('#bLogout').onclick = async () => {
     await KX.parentLogout();
     try { localStorage.removeItem(OVC); } catch (e) { /* none */ }
