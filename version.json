@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.23",
-  "released": "2026-12-31T16:21:39+08:00",
-  "notes": "SLS, Google Classroom and the browser now open inside the J&J window, under the top bar. The browser has a new look.",
+  "version": "1.6.24",
+  "released": "2026-12-31T18:40:14+08:00",
+  "notes": "Browser: Padlet, Canva, Pleco and SEAB in the bookmark bar",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.23/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.24/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "d8e3e83da6e7957472fafc1aa436a19261e585d52b7a3e2efa3529a7007864ef",
-    "size": 1233018,
-    "notes": "SLS, Google Classroom and the browser now open inside the J&J window, under the top bar. The browser has a new look.",
+    "sha256": "ac9a58080b49ed129ca8b0e16c7697e0c9f9bcb8558fcd54bd940b885fe43bf8",
+    "size": 1233680,
+    "notes": "Browser: Padlet, Canva, Pleco and SEAB in the bookmark bar",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.183640",
-    "released": "2026-12-31T18:36:40+08:00",
-    "notes": "Browser: 15 free minutes every day, points only after that"
+    "version": "20261231.184014",
+    "released": "2026-12-31T18:40:14+08:00",
+    "notes": "Browser: Padlet, Canva, Pleco and SEAB in the bookmark bar"
   }
 }
