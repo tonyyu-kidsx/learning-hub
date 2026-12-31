@@ -43,6 +43,10 @@
   const MIN_KEEP = 2;     // an unfinished paper is kept once it has at least 2 answers
 
   /* ---------- home ---------- */
+  /* 西瓜老师 in the corner (askteacher.js): the question on the screen; when she has shown the way to do it, it counts as a hint */
+  const passText = (id, from) => { const p = id && ((window.__exPapers[from || (P && P.id)] || {}).passages || []).find(x => x.id === id); return p ? `${p.title || ''}\n${p.text || ''}` : ''; }, askQ = (e, f) => { e.dataset.ask = 1; e.kxask = f; };
+  const askD = (x, open, picked, from) => ({ q: x.q, options: x.options, correct: x.options[x.answer], picked: picked == null ? '' : x.options[picked], open, notes: passText(x.passage, from) });
+  window.KXAskCtx = () => { const S = SUBJECTS.find(s => s.id === sub), on = P && !$('#exam').hidden; return { subject: S ? `${S.level} ${S.name}` : '', topic: on ? P.title : '', year: S ? S.level : '', others: on ? P.questions.filter((_, i) => i !== cur).map(q => ({ q: q.q, correct: q.options[q.answer] })) : undefined, hint: on || !$('#fix').hidden ? 'When I show you how to do a question, it counts as a hint.' : '' }; };
   function show(id) { ['home', 'exam', 'result', 'fix'].forEach(x => { $('#' + x).hidden = x !== id; }); scrollTo(0, 0); }
   function renderHome() {
     show('home'); sub = null;
@@ -194,12 +198,13 @@
       b.onclick = () => {
         A[cur] = i; keepDraft(); drawDots();
         [...box.children].forEach((c, j) => c.setAttribute('aria-checked', String(j === i)));
-        if (cur < A.length - 1) setTimeout(() => { cur++; drawQ(); }, 280);
+        if (cur < A.length - 1) { const at = cur; setTimeout(() => { if (cur === at && !$('#exam').hidden) { cur++; drawQ(); } }, 280); }   // two quick presses go on by one question only
         else drawNav();
       };
       box.appendChild(b);
     });
     hintBox($('#hint'), { q, subject: P.subject, H: HN[cur] || (HN[cur] = {}), keep: keepDraft, used: drawDots });
+    { const at = cur, h = HN[at]; askQ(document.querySelector('.qcard'), () => ({ ...askD(q, true, A[at]), q: q.q + (fg ? ' (This question has a picture on the screen that you cannot see.)' : ''), used: () => { h.n = 1; keepDraft(); drawDots(); } })); }
     drawDots(); drawNav(); keepDraft();
   }
   function drawNav() {
@@ -249,6 +254,7 @@
           <div class="a">${A[i] == null ? '<span class="no">(no answer)</span>' : `<span class="no">${KEYS[A[i]]} ${esc(q.options[A[i]])}</span>`} → <span class="yes">${KEYS[q.answer]} ${esc(q.options[q.answer])}</span></div>
           <div class="ex"><b>Explanation</b> ${esc(q.explain)}</div></div>`).join('')
       : '<h2>All answers are correct.</h2>';
+    document.querySelectorAll('#reviewCard .rev').forEach((e, k) => askQ(e, () => askD(wrong[k][0], false, A[wrong[k][1]])));
     if (again.length) {      // 2 questions of the same type for every mistake
       St.fix[P.id] = { paper: P.id, title: P.title, subject: P.subject, round: 0, list: [], hist: [], at: Date.now(), n0: wrong.length, hints, score, pay,
         from: again.map(([q, i]) => ({ one: A[i] === q.answer || undefined, q: q.q, options: q.options, answer: q.answer, explain: q.explain, section: q.section, passage: q.passage })) };
@@ -350,7 +356,7 @@
     if (!f.list.length) { box.innerHTML = '<p class="muted">No retry questions could be made right now. Check the internet and try again.</p>'; bar.appendChild(btnEl('Try again', '', e => { e.target.disabled = true; e.target.textContent = 'Trying…'; f.list = []; openFix(id); })); return; }
     f.list.forEach((x, i) => {
       const d = document.createElement('div'); d.className = 'fixq'; d.lang = zh ? 'zh-CN' : 'en';
-      const src = f.from[x.src] || {};
+      const src = f.from[x.src] || {}; askQ(d, () => ({ ...askD(x, !x.res, x.pick, f.paper), used: x.res ? undefined : () => { (x.h || (x.h = {})).n = 1; keepFix(id); } }));
       d.innerHTML = `<span class="from">${f.round === 1 ? `Like question: ${esc(String(src.q || '').slice(0, 60))}${String(src.q || '').length > 60 ? '…' : ''}` : 'Same type again'}</span><h3><span class="num">${i + 1}</span>${esc(x.q)}</h3>`;
       const p = x.passage && window.__exPapers[f.paper] && (window.__exPapers[f.paper].passages || []).find(y => y.id === x.passage);
       if (p) { const dt = document.createElement('details'); const gr = KXBook.graphOf(p); dt.innerHTML = `<summary>${gr ? 'Bar graph' : 'Passage'}</summary>`; dt.open = !!gr; dt.appendChild(passageEl(p)); d.appendChild(dt); }
@@ -430,7 +436,7 @@
   /** One question at a time. */
   function drawWarm(then) {
     const w = W(), box = $('#fixList'), bar = $('#fixBar'), i = w.list.findIndex(x => !x.res || x.look), x = w.list[i]; box.innerHTML = ''; bar.innerHTML = '';
-    if (!x) return endWarm(then); sub = x.subject; const d = document.createElement('div'); d.className = 'fixq'; d.lang = x.subject === 'hcl' ? 'zh-CN' : 'en';
+    if (!x) return endWarm(then); sub = x.subject; const d = document.createElement('div'); askQ(d, () => askD(x, !x.res, x.pick)); d.className = 'fixq'; d.lang = x.subject === 'hcl' ? 'zh-CN' : 'en';
     d.innerHTML = `<span class="from">Question ${i + 1} of ${w.list.length} · ${esc(subj(x.subject).name)}</span><h3>${esc(x.q)}</h3>`; const o = document.createElement('div'); o.className = 'opts'; o.setAttribute('role', 'radiogroup');
     x.options.forEach((t, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(x.pick === k)); b.innerHTML = `<span class="k">${KEYS[k]}</span><span>${esc(t)}</span>`;
       if (x.res) { b.disabled = true; if (k === x.answer) b.classList.add('good'); else if (k === x.pick) b.classList.add('bad'); } else b.onclick = () => { x.pick = k; [...o.children].forEach((y, j) => y.setAttribute('aria-checked', String(j === k))); chk.disabled = false; }; o.append(b); });

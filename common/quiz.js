@@ -147,6 +147,7 @@
     function mcqCard(it, i) {
       const q = st.quiz, m = mcqAt(it.k), res = q.res[i];
       const card = mk('div', 'q' + (res ? (res.ok ? ' right' : ' wrong') : ''));
+      card.dataset.ask = 1; card.kxask = () => ({ q: m.q, options: m.options, correct: m.options[m.answer], picked: q.ans[i] != null ? m.options[q.ans[i]] : '', open: !q.res[i] });   // for the teacher in the corner (askteacher.js)
       const ex = opt.extra && opt.extra(m, i ? mcqAt(q.list[i - 1].k) : null, !!res); if (ex) card.appendChild(ex);
       if (m.old) card.appendChild(mk('p', 'muted small', m.old));
       const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), fmt(m.q));
@@ -183,6 +184,7 @@
         return c;
       }
       const card = mk('div', 'q' + (res ? (res.ok ? ' right' : ' wrong') : ''));
+      card.dataset.ask = 1; card.kxask = () => ({ q: o.q, options: [], correct: o.answer, picked: q.ans[i] || '', open: !q.res[i] });
       if (o.old) card.appendChild(mk('p', 'muted small', o.old));
       const h = mk('h3'); h.append(mk('span', 'num', `${i + 1}.`), document.createTextNode(o.q)); h.appendChild(mk('span', 'tag', bk ? '(written answer)' : '✍️ write'));
       card.appendChild(h);

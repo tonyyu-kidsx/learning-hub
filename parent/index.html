@@ -252,6 +252,7 @@ main{padding:14px 20px 40px;gap:12px}
 .wlv{padding:14px 16px;margin:6px 0 12px;border:1px solid var(--line);border-radius:14px;background:#fff;display:grid;gap:12px;font-size:14.5px;line-height:1.55}.wlv h3,.wlv h4,.wlv p,.wlv ul{margin:0}.wlv h4{font-size:14px}.wlv ul{padding-left:20px;display:grid;gap:5px}.wlv .wl-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px 24px}.wlv .wl-2>div{display:grid;gap:3px;align-content:start}.wlv .wl-2 b{font-size:21px}.wlv small,.wlv .wl-s{font-size:13px;color:#5b6478}.wlv .wl-c{padding:10px 13px;border-radius:12px;background:#fff1e2;color:#5e3000}.wlv details>div{display:grid;gap:10px;margin-top:8px}.wlv .wl-p{display:grid;gap:2px;padding-top:8px;border-top:1px solid #e2e8f0}.wlv summary{cursor:pointer;font-weight:600;min-height:28px}
 .lvt{margin:8px 0;padding:10px 13px;border-radius:12px;background:#eef6f1;color:#14402c}.lvt.dn{background:#fff1e2;color:#5e3000}.lvt ul{margin:4px 0 0;padding-left:20px}.lvw{overflow-x:auto}.lvtb{border-collapse:collapse;width:100%;font-size:14px}.lvtb th,.lvtb td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e2e8f0;vertical-align:top}.lvtb td:first-child{white-space:nowrap;font-weight:600}.lvtb td{min-width:92px}.lvtb td:nth-child(2){min-width:150px}.lvtb td small{display:block;font-size:12.500px;line-height:1.45;font-weight:400;color:#55627a}.lvtb .pk{font-weight:600}.lvtb .lo{color:#9a3d00}.lvtb .hi{color:#0d6b43}.elevel summary{cursor:pointer;font-weight:700;padding:8px 0}
   .sch-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sch-t th,.sch-t td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid rgba(128,128,128,.25);font-weight:500}.sch-t .now>*{font-weight:800}.sch-t .sum>*{font-weight:700;border-bottom:0}
+.ask-d{border-top:1px solid #dfe5ea;padding:4px 0}.ask-d summary{display:flex;gap:10px;align-items:baseline;min-height:40px;cursor:pointer}.ask-d summary b{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}.ask-d p{margin:4px 0}
 .eweb .wb{min-height:36px;padding:4px 12px;border:1px solid #b9c4cf;border-radius:8px;background:#fff;color:#23303d;font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer}.eweb .wb.no{border-color:#c9584a;color:#a8321f}.eweb .wb.go{background:#1f6f55;border-color:#1f6f55;color:#fff}.eweb .wb:disabled{opacity:.5}
 .web-d{border-top:1px solid #dfe5ea;padding:6px 0}.web-d summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:40px;cursor:pointer}.web-d summary b{overflow-wrap:anywhere}.web-d summary span{color:#56636f;font-size:14px}.web-d summary .wb{margin-left:auto}
 .web-u{display:grid;grid-template-columns:48px 1fr;gap:0 8px;margin:6px 0;font-size:14px}.web-u small{grid-column:2;color:#5d6a76;overflow-wrap:anywhere;user-select:text}.web-u.b span{color:#a8321f}
@@ -317,10 +318,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261231.095720"></script>
-<script src="../common/api.js?v=20261231.095720"></script>
-<script src="../common/tx.js?v=20261231.095720"></script>
-<script src="../common/speed.js?v=20261231.095720"></script>
+<script src="../common/config.js?v=20261231.104555"></script>
+<script src="../common/api.js?v=20261231.104555"></script>
+<script src="../common/tx.js?v=20261231.104555"></script>
+<script src="../common/speed.js?v=20261231.104555"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -1110,6 +1111,16 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const sv = btn('保存时段', async b => { const l = [...rows.children].map(r => { const [a, z] = r.querySelectorAll('input'); return { from: a.value, to: z.value }; }); if (l.some(x => !x.from || !x.to || x.from === x.to)) { alert('请填好开始和结束的时间，两个不能一样。'); return; } b.disabled = true; try { await KX.parentWebTimes(u, l); await loadWeb(u, d); } catch (e) { b.disabled = false; alert('没有保存，请检查网络。'); } }, 'wb go'), bar = mk('div', 'web-f'); bar.append(add, sv); P.append(rows, bar, mk('p', 'note', '每天都一样，新加坡时间，最多 3 个。晚上到第二天早上也可以，例如 21:45 到 06:55。')); box.append(P);
     box.append(mk('p', 'er-t', '改了以后，大约 1 分钟内在他的浏览器里生效。主页是 Yahoo，Google 在书签栏里，它的搜索只给网页结果，不显示 AI 回答。屏蔽 google.com 以后，Google 图片还能用。成人和赌博网站一直打不开。雅格的浏览器页面写明：爸爸妈妈看得到他打开的网站。记录保留 90 天。')); return box;
   }
+  /** What he asked the teacher in the corner of his lessons (Coach Jill / 西瓜老师), and her answers, on the chosen day. */
+  const askTD = {}, askKind = { method: '怎样做题', word: '词语', science: '科学', place: '地方', study: '学习方法', fact: '课文内容', other: '其他' };
+  async function loadAsks(u, d) { const k = u + d; try { askTD[k] = { l: await KX.parentAsks(u, d) || [], ts: Date.now() }; } catch (e) { askTD[k] = askTD[k] || { ts: Date.now() }; } document.querySelectorAll('.easks').forEach(e => { const q = data && data.kids.find(x => x.username === e.dataset.kid); if (q && q.username === u) e.replaceWith(askBlock(q)); }); }
+  function askBlock(kid) {
+    const u = kid.username, J = u === 'jacobgao', d = day, D = askTD[u + d], box = mk('section', 'fcs eread easks'), hd = mk('div', 'fcs-h'); box.dataset.kid = u; box.lang = 'zh'; hd.append(mk('h3', '', J ? '🙋 雅格问 Coach Jill' : '🙋 孔明问西瓜老师'), mk('span', 'note', d === KX.dayKey() ? '今天' : `${+d.slice(8)}/${+d.slice(5, 7)}`)); box.append(hd);
+    if (!D || Date.now() - D.ts > 60000) setTimeout(() => loadAsks(u, d), 0); if (!D || !D.l) { box.append(mk('p', 'note', D ? '没有读到，请检查网络。' : '正在读取…')); return box; }
+    box.append(mk('p', D.l.length ? '' : 'note', D.l.length ? `问了 ${D.l.length} 个问题。按一下看老师怎么回答。` : '这一天没有提问。'));
+    D.l.forEach(x => { const w = mk('details', 'ask-d'), s = mk('summary'); s.append(mk('time', '', x.at), mk('b', '', x.q), mk('span', 'note', askKind[x.kind] || '')); w.append(s); if (x.about) w.append(mk('p', 'note', x.about)); String(x.a || '').split('\n').filter(Boolean).forEach(t => w.append(mk('p', '', t))); box.append(w); });
+    box.append(mk('p', 'er-t', `在${J ? ' SSP 学习' : ' Exam Papers '}的右下角可以问老师，用 AI 回答，每天最多 60 个问题。还没做完的题，老师只教方法，不说答案。AI 也会出错。页面上写明了爸爸妈妈看得到。记录保留 90 天。`)); return box;
+  }
   /** Patience: the longest stretch of learning in one go each day, and for Joshua the seconds he waits in Slow Garden. */
   function stayBlock(kid) {
     const J = kid.username === 'jacobgao', box = mk('section', 'fcs eread estay'), hd = mk('div', 'fcs-h'); box.dataset.kid = kid.username; box.lang = 'zh'; hd.append(mk('h3', '', `🌱 ${J ? '雅格' : '孔明'}的耐心`), mk('span', 'note', '最近 7 天')); box.append(hd); if (!insD || !insD.day) { box.append(mk('p', 'note', insAt ? '正在读取…' : '还没有记录。')); return box; }
@@ -1252,7 +1263,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const A = mk('div', 'col'), B = mk('div', 'col'); c.classList.add('cols'); h.remove(); c.append(A, B);
       const pg = progressBlock(kid, rows); pg.querySelector('.pt').append(mk('span', 'dayp' + (pts < 0 ? ' neg' : ''), `${pts > 0 ? '+' : ''}${pts} points`)); A.appendChild(pg);
       const sumB = day === KX.dayKey() && summaryBlock(kid); if (sumB) B.appendChild(sumB);
-      A.appendChild(coachBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) { A.prepend(mustBlock(kid)); if ((kid.apps || []).includes('sls')) A.appendChild(schoolBlock(kid)); if ((kid.apps || []).includes('browser')) A.appendChild(webBlock(kid)); A.appendChild(stayBlock(kid)); A.appendChild(attnBlock(kid)); A.appendChild(insightBlock(kid)); } A.appendChild(levelBlock(kid)); A.appendChild(ddzBlock(kid)); const er = readingBlock(kid); if (er) A.appendChild(er); if (kid.username === 'jacobgao') A.appendChild(answerBlock(kid)); A.appendChild(chessBlock(kid)); A.appendChild(cubeBlock(kid)); A.appendChild(typingBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) A.appendChild(trailBlock(kid)); B.appendChild(libraryBlock(kid));
+      A.appendChild(coachBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) { A.prepend(mustBlock(kid)); if ((kid.apps || []).includes('sls')) A.appendChild(schoolBlock(kid)); if ((kid.apps || []).includes('browser')) A.appendChild(webBlock(kid)); A.appendChild(askBlock(kid)); A.appendChild(stayBlock(kid)); A.appendChild(attnBlock(kid)); A.appendChild(insightBlock(kid)); } A.appendChild(levelBlock(kid)); A.appendChild(ddzBlock(kid)); const er = readingBlock(kid); if (er) A.appendChild(er); if (kid.username === 'jacobgao') A.appendChild(answerBlock(kid)); A.appendChild(chessBlock(kid)); A.appendChild(cubeBlock(kid)); A.appendChild(typingBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) A.appendChild(trailBlock(kid)); B.appendChild(libraryBlock(kid));
       const sp = speedBlock(kid); if (sp) setTimeout(() => B.appendChild(sp));
       if ((kid.apps || []).includes('focus')) A.appendChild(focusBlock(kid, rows));
 
@@ -1662,7 +1673,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261231.095720';
+  const PAGE_VER = '20261231.104555';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

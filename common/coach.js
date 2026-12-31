@@ -73,7 +73,7 @@
       f.append(inp, r); box.appendChild(f);
     }
     function check(x) {
-      const c = x.L.check, w = mk('div', 'cc'); w.append(mk('div', 'pnow', t.check), mk('h3', '', c.q)); const os = mk('div', 'opts');
+      const c = x.L.check, w = mk('div', 'cc'); w.append(mk('div', 'pnow', t.check), mk('h3', '', c.q)); w.dataset.ask = 1; w.kxask = () => ({ q: c.q, options: c.options, correct: c.options[c.answer], picked: x.pick == null ? '' : c.options[x.pick], open: x.ok == null }); const os = mk('div', 'opts');
       x.ord.forEach((j, n) => { const b = mk('button', 'opt' + (x.ok != null && j === c.answer ? ' good' : x.ok === false && j === x.pick ? ' badpick' : '')); b.type = 'button'; b.append(mk('span', 'k', (window.KXKeys || 'ABCD')[n]), mk('span', '', c.options[j])); b.disabled = x.ok != null;
         b.onclick = () => { x.pick = j; x.ok = j === c.answer; spoken.add(x); if (window.KXTalk) KXTalk.stop(); o.keep(); draw(); }; os.appendChild(b); });
       w.appendChild(os); if (x.ok != null) { const e = mk('div', 'kxq-res ' + (x.ok ? 'ok' : 'bad'), (x.ok ? t.right : t.wrong) + c.why); e.setAttribute('role', 'status'); w.appendChild(e); } return w;

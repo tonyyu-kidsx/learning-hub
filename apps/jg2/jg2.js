@@ -132,7 +132,7 @@
   }
   const setDone = d => plan(d).every(x => stepDone(d, x.no));
 
-  function home() {
+  function home() { window.KXAskCtx = null;
     sub = null;
     guard = null; scrollTo(0, 0);
     const d = today(), P = plan(d), pts = setPts(d), nextNo = (P.find(x => !stepDone(d, x.no)) || {}).no;
@@ -259,6 +259,7 @@
     }
     if (!body.isConnected) return;
     const base = zh ? { lang: 'zh', subject: '中文 (G3, O-Level standard; he is 15, not a small child)', topic: P.topic, year: P.year } : { subject: S.g ? `${S.name} (${S.g}, O-Level standard)` : S.name, topic: P.topic, year: P.year }, cardText = c => `${c.title}\n${c.body}${c.example ? L9('\nWorked example: ', '\n例子：') + c.example : ''}`;
+    window.KXAskCtx = () => ({ ...base, notes: [taught(), passage].filter(Boolean).join('\n\n') });   // for Coach Jill in the corner
     if (!st.read) {
       const C = (st.learn || (st.learn = {}))[0] || (st.learn[0] = { r: [] }); if (C.ok) { st.read = true; keep(); return dstep(d, x); }
       if (!st.qs) { st.qs = shuffle(pool).slice(0, x.n); if (st.old) st.qs[x.n - 2] = mine; keep(); }   // today's questions are chosen first, so that only what they need is taught
@@ -364,7 +365,7 @@
     if (r.learn && !r.quiz) return practice(P); else learn(P, 0);
   }
   function header(P, step) {
-    const S = subj(P.subject), r = T(P.id);
+    const S = subj(P.subject), r = T(P.id); window.KXAskCtx = () => ({ subject: S.name, topic: P.topic, year: P.year, notes: P.cards.map(c => `${c.title}\n${c.body}`).join('\n\n') });
     return `<div class="crumb"><button type="button" id="bk">${esc(S.name)}</button><span>/</span><span class="muted">${S.code} · ${esc(P.year)}${P.strand ? ' · ' + esc(P.strand) : ''} · ${esc(P.syllabus_version)}</span></div>
       <div class="row"><h1 class="sp">${esc(P.topic)}</h1>
       <div class="steps"><span class="${r.learn ? 'ok' : step === 'learn' ? 'on' : ''}">${r.learn ? '' : ''}Learn</span><span class="${r.quiz ? 'ok' : step === 'quiz' ? 'on' : ''}">${r.quiz ? '' : ''}Practice</span></div></div>`;
@@ -422,7 +423,7 @@
         b.innerHTML = `<span class="k">${'ABCD'[k]}</span><span>${esc(t)}</span>`;
         b.onclick = () => { if (q.locked) return; q.pick = k; [...o.children].forEach((x, j) => x.setAttribute('aria-checked', String(j === k))); if (onPick) onPick(); };
         o.appendChild(b); });
-      d.appendChild(o); box.appendChild(d); q.el = d;
+      d.appendChild(o); box.appendChild(d); q.el = d; d.dataset.ask = 1; d.kxask = () => ({ q: q.q, options: q.options, correct: q.options[q.answer], picked: q.pick == null ? '' : q.options[q.pick], open: !q.locked });
     });
   }
   const prep = (q, topicId) => { const ord = shuffle([0, 1, 2, 3]); return { ...q, topicId, options: ord.map(i => q.options[i]), answer: ord.indexOf(q.answer), pick: null, locked: false }; };
@@ -539,7 +540,7 @@
     if (!set.length) return home();
     const mins = Math.round(n * 1.5), t0 = Date.now(); scrollTo(0, 0);
     root.innerHTML = `<div class="crumb"><button type="button" id="bk">Home</button><span class="sp"></span><span class="timer" id="tm"></span></div>
-      <section class="card"><h2>Mock test · ${set.length} questions</h2><p class="muted small">Answers and explanations appear when you submit (or when time runs out).</p><div id="ql"></div>
+      <section class="card" data-noask><h2>Mock test · ${set.length} questions</h2><p class="muted small">Answers and explanations appear when you submit (or when time runs out).</p><div id="ql"></div>
       <div class="row"><button class="btn big" id="ck">Submit test</button></div></section><section class="card result" id="rs" hidden></section>`;
     drawQs($('#ql'), set, q => `${(INDEX.find(t => t.id === q.topicId) || {}).topic || ''} · ${LEVEL[q.level] || ''}`);
     guard = () => confirm('Leave the mock test? It will not be saved.');
@@ -547,7 +548,7 @@
     const end = t0 + mins * 60000;
     const tick = setInterval(() => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)); $('#tm').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; $('#tm').classList.toggle('low', s < 120); if (!s) submit(); }, 500);
     const submit = () => {
-      clearInterval(tick); guard = null;
+      clearInterval(tick); guard = null; const na = root.querySelector('[data-noask]'); if (na) na.removeAttribute('data-noask');
       const right = mark(set), score = Math.round(right / set.length * 100), used = Math.max(1, Math.round((Date.now() - t0) / 60000));
       set.forEach(q => { stat(q.topicId, q.level, q.pick === q.answer); if (q.pick !== q.answer) St.wrong[q.id] = { topic: q.topicId, box: 0, due: addDays(today(), 1) }; });
       const d = dayRec(); let pts = 0; if (!d.mock && right === set.length) { d.mock = true; pts = 10; }   // points only for a perfect mock test

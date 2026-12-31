@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.095720",
-    "released": "2026-12-31T09:57:20+08:00",
-    "notes": "Browser for Jacob: Yahoo Singapore is the home page, Google is in the bookmark bar"
+    "version": "20261231.104555",
+    "released": "2026-12-31T10:45:55+08:00",
+    "notes": "Ask Coach Jill (SSP Studies) and Ask 西瓜老师 (Exam Papers): an AI teacher in the bottom right corner"
   }
 }

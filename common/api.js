@@ -576,6 +576,7 @@
       return { blocked: w.blocked, periods: w.periods, now: Date.now() / 1000, secs: w.secs, ack: w.ack, price: 5, closed: w.periods.some(p => p.from < p.to ? n >= p.from && n < p.to : n >= p.from || n < p.to), need: g.need, total: g.total }; },
     web_buy(a) { const o = demo.web_sync(a), db = demoDb(), w = demo._web(db); if (o.closed) throw new Error('closed now'); if (o.need > 0 || o.total < a.p_minutes * 5) throw new Error('not enough points'); w.secs += a.p_minutes * 60; w.spent += a.p_minutes * 5;
       db.ledger.push({ id: uid(), username: db.sessions[a.p_token], day: dayKey(), kind: 'redeem', category: 'webtime', points: -5 * a.p_minutes, note: '', detail: { app: 'browser', amount: a.p_minutes }, created_at: new Date().toISOString() }); ls.set(DEMO, db); return demo.web_sync({ p_token: a.p_token }); },
+    parent_asks(a) { return (demoDb().asks || []).filter(r => r.u === a.p_username && r.day === a.p_day); },
     parent_web(a) { const w = demo._web(demoDb()); return { blocked: w.blocked, ai: ['chatgpt.com', 'claude.ai', 'copilot.microsoft.com', 'gemini.google.com'], periods: w.periods, secs: w.secs, spent: w.spent, days: {}, rows: w.rows.filter(r => r.day === a.p_day) }; },
     parent_web_block(a) { const db = demoDb(), w = demo._web(db); w.blocked = w.blocked.filter(x => x !== a.p_site); if (a.p_on) w.blocked.push(a.p_site); ls.set(DEMO, db); return true; },
     parent_web_times(a) { const db = demoDb(), w = demo._web(db); w.periods = a.p_periods; ls.set(DEMO, db); return true; },
@@ -1210,6 +1211,17 @@
       } catch (e) { return null; } finally { clearTimeout(t); }
     },
 
+    /** The teacher in the bottom right corner (Supabase function "ask-teacher"): { result, left } or { err: 'limit' | 'net' }. */
+    async askTeacher(input, { timeout = 60000 } = {}) {
+      const s = KX.session(); if (!LIVE || !s || !s.token) return { err: 'net' };
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
+      try {
+        const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/ask-teacher`, { method: 'POST', signal: ctl.signal,
+          headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify({ token: s.token, input }) });
+        const j = await r.json(); return r.ok && j.ok ? { result: j.result, left: j.left } : { err: r.status === 429 ? 'limit' : 'net' };
+      } catch (e) { return { err: 'net' }; } finally { clearTimeout(t); }
+    },
+
     /** Mr Jack goes through a marked composition (Supabase function "writing-teacher"): mode 'plan' or 'reply'; null when he cannot be reached. */
     async writingTeacher(mode, input, { timeout = 90000 } = {}) {
       const s = KX.session(); if (!LIVE || !s || !s.token) return null;
@@ -1340,6 +1352,7 @@
     parentVoucher: (username, place, n, key, drop) => pcall('parent_voucher', { p_username: username || null, p_place: place || null, p_n: n || null, p_key: key || null, p_drop: drop || null }),
     parentGameExtend: (username, minutes) => pcall('parent_game_extend', { p_username: username, p_minutes: minutes }),
     /** Jacob's Browser: the addresses of a day, the closed sites, the closed times. */
+    parentAsks: (username, day) => pcall('parent_asks', { p_username: username, p_day: day }),
     parentWeb: (username, day) => pcall('parent_web', { p_username: username, p_day: day }),
     parentWebBlock: (username, site, on) => pcall('parent_web_block', { p_username: username, p_site: site, p_on: !!on }),
     parentWebTimes: (username, periods) => pcall('parent_web_times', { p_username: username, p_periods: periods }),
