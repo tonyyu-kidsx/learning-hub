@@ -60,7 +60,7 @@
       desc: 'Your school lessons and homework on SLS. Opens in its own window in the Mac app', color: '#0f5c8c', only: ['jacobgao', 'joshuagao'] },
     { id: 'gclass', name: 'Google Classroom', en: 'Classes and homework · school', emoji: '📚', icon: 'icons/gclass.svg', path: 'apps/gclass/index.html',
       desc: 'Your classes, files and homework. Opens in its own window in the Mac app', color: '#2f6b4f', only: ['jacobgao'] },
-    { id: 'browser', name: 'Browser', en: 'Websites · 5 points = 1 minute', emoji: '🌐', icon: 'icons/browser.svg', path: 'apps/browser/index.html',
+    { id: 'browser', name: 'Jacob Browser', en: 'Websites · 5 points = 1 minute', emoji: '🌐', icon: 'icons/browser.svg', path: 'apps/browser/index.html',
       desc: 'Search and open websites in a window of its own in the Mac app. 5 points give 1 minute', color: '#7a3b1d', only: ['jacobgao'] },
     { id: 'jbible', name: 'Daily Bible Studies', en: 'Pray · Story · 6 questions', emoji: '✝️', path: 'apps/jbible/index.html',
       desc: 'One Bible story a day in Primary 3–4 English: prayer, read along, then 6 questions', color: '#7b4fa3', only: ['joshuagao', 'clarisse', 'natalie'] },

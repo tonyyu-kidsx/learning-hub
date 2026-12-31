@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.22",
-  "released": "2026-12-31T09:57:20+08:00",
-  "notes": "Browser for Jacob: Yahoo Singapore is the home page, Google is in the bookmark bar",
+  "version": "1.6.23",
+  "released": "2026-12-31T16:21:39+08:00",
+  "notes": "SLS, Google Classroom and the browser now open inside the J&J window, under the top bar. The browser has a new look.",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.22/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.23/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "6d90baa55aa34b85a1769acea75386851690a683d8bff8226694d78e5da1b94f",
-    "size": 1164548,
-    "notes": "Browser for Jacob: Yahoo Singapore is the home page, Google is in the bookmark bar",
+    "sha256": "d8e3e83da6e7957472fafc1aa436a19261e585d52b7a3e2efa3529a7007864ef",
+    "size": 1233018,
+    "notes": "SLS, Google Classroom and the browser now open inside the J&J window, under the top bar. The browser has a new look.",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.161201",
-    "released": "2026-12-31T16:12:01+08:00",
-    "notes": "Both login pages lead to each other; the browser opens in a parent's test"
+    "version": "20261231.162139",
+    "released": "2026-12-31T16:21:39+08:00",
+    "notes": "SLS, Google Classroom and the browser now open inside the J&J window, under the top bar. The browser has a new look."
   }
 }

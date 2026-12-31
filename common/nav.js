@@ -18,13 +18,13 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261231.161201';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261231.162139';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
   /** 雅格 in J&J Chess and Cube Coach: nothing locks him and nothing pops up, at any hour (28 Dec 2026). Cheers, chat messages, lock notes and new levels wait until he leaves. Only a call, and a message that Mum or Dad write to him, still come. rest.js and levelup.js ask this too. */
   const FREE = window.KXFree = (((window.KX && KX.session() || {}).kid || {}).username === 'jacobgao') && /\/apps\/(chess|cube)\//.test(location.pathname);
-  const APP_EN = { patience: 'Slow Garden', sls: 'SLS', gclass: 'Google Classroom', browser: 'Browser', abacus: '珠心算', jbible: 'Bible Studies', beatleap: 'Beat Leap', chess: 'J&J Chess', typing: 'Ten Fingers', cube: 'Cube Coach', doudizhu: '斗地主', minecraft: 'Minecraft', blockplanet: (((KX.session() || {}).kid || {}).username === 'jacobgao') ? '雅格的世界' : 'Joshua Minecraft', engstar: 'English Star', jwrite: 'Writing', horrible: 'Horrible Science', jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
+  const APP_EN = { patience: 'Slow Garden', sls: 'SLS', gclass: 'Google Classroom', browser: 'Jacob Browser', abacus: '珠心算', jbible: 'Bible Studies', beatleap: 'Beat Leap', chess: 'J&J Chess', typing: 'Ten Fingers', cube: 'Cube Coach', doudizhu: '斗地主', minecraft: 'Minecraft', blockplanet: (((KX.session() || {}).kid || {}).username === 'jacobgao') ? '雅格的世界' : 'Joshua Minecraft', engstar: 'English Star', jwrite: 'Writing', horrible: 'Horrible Science', jlibrary: 'Jacob Library', pinyin: 'Pinyin', rightbrain: 'Right-brain', reading: 'Daily Reading', cnreading: '每日一读', rbteen: 'Right-brain', jcomp: 'Comprehension', mathmine: 'Speed Math', bible: 'Daily Bible', gridteen: 'Blocks', dropkid: 'Blocks', kmexam: 'Exam Papers', kmgeo: 'Geography', babastory: '讲故事', jg2: 'SSP Studies', joshcomp: 'Comprehension', journal: 'Journal', focus: 'Focus' };
 
   const css = `
   .kxn{all:initial;display:block;position:relative;z-index:40;font:500 15px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,sans-serif;
@@ -328,7 +328,7 @@ window.KXOne = (() => {
     const app = (location.pathname.match(/\/apps\/([a-z0-9]+)\//) || [])[1] || 'home'; let used = Date.now(); ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(n => window.addEventListener(n, () => { used = Date.now(); }, { passive: true, capture: true })); document.addEventListener('timeupdate', () => { used = Date.now(); }, true);
     const tell = () => { if (!document.hidden && KX.session() && (Date.now() - used < 600000 || window.__vcInCall)) KX.familySeen(app, (window.KXPlace || {}).state).catch(() => 0); }; addEventListener('kx:place', tell); tell(); setInterval(tell, 30000); document.addEventListener('visibilitychange', tell);
   }
-  /** SLS and Google Classroom have a window of their own (Mac app). It says every 5 seconds which one he uses and the seconds of each day: times only.
+  /** SLS and Google Classroom lie on the page in the Mac app (mac/school.swift). The app says every 5 seconds which one he uses and the seconds of each day: times only.
    *  Kept as whole-day totals, so sending them twice changes nothing. */
   let schoolAt = 0;
   /** Jacob's Browser (mac/browser.swift) does the same, and also sends the addresses and the bought seconds he used; it gets the rules back. */

@@ -1,5 +1,5 @@
 'use strict';
-/* Jacob's Browser: this page is the door. The browser itself is a window of the J&J Mac app (mac/browser.swift).
+/* Jacob Browser: this page is the door. The browser itself lies on this page, under the top bar (mac/browser.swift, mac/dock.swift).
  * 5 points = 1 minute (database: web_buy, same rule as the games). Closed sites and closed times come from the parent page.
  * Mum and Dad can see the addresses he opens; this page says so. */
 (function () {
@@ -10,7 +10,7 @@
   let R = null, busy = false;
   if (!NAT) { say('The browser works in the J&J Learning Space app on your Mac.', 'Open this page there.'); $('#go').hidden = true; return; }
   if (!NAT.browser) { $('#go').textContent = 'Update J&J now'; say('This needs the newest J&J Learning Space app.', 'After the update, open it here again.'); $('#go').onclick = () => { try { window.webkit.messageHandlers.native.postMessage({ action: 'checkUpdate' }); } catch (e) { /* none */ } }; return; }
-  const post = m => window.webkit.messageHandlers.screen.postMessage(m);
+  const IN = KXDock.can('browser'), post = m => window.webkit.messageHandlers.screen.postMessage(m);
   /** The end of the closed time that is on now. */
   const until = () => { const n = new Date(R.now * 1000 + 288e5).toISOString().slice(11, 16); const p = (R.periods || []).find(p => p.from < p.to ? n >= p.from && n < p.to : n >= p.from || n < p.to); return p ? clock(p.to) : ''; };
   function paint() {
@@ -28,13 +28,14 @@
     y.onclick = async () => { if (busy) return; busy = true; y.disabled = x.disabled = true; try { R = await KX.webBuy(n, key); KX.fetchStatus && KX.fetchStatus().catch(() => 0); paint(); await open(); } catch (e) { const t = String(e && e.message || e); p.textContent = /closed now/.test(t) ? 'The browser is closed now. No points were used.' : /enough/.test(t) ? 'You do not have enough points now. No points were used.' : 'No connection. Try again: the points are used only once.'; y.disabled = x.disabled = false; } busy = false; };
   }
   async function open() {
-    let ok = false; try { const r = await post({ action: 'browser', kid: TRY ? '' : KX.session().kid.username, rules: R }); ok = !!(r && r.ok); } catch (e) { /* below */ }
-    if (!ok) say('The browser did not open. Press the button to try again.'); else $('#go').textContent = 'Show the browser again';
+    let ok = false; try { const r = await post({ action: 'browser', kid: TRY ? '' : KX.session().kid.username, rules: R, top: IN ? KXDock.top() : 0 }); ok = !!(r && r.ok); } catch (e) { /* below */ }
+    if (!ok && IN) KXDock.stop(); if (!ok) say('The browser did not open. Press the button to try again.'); else if (IN) KXDock.start(); else $('#go').textContent = 'Show the browser again';
   }
   async function load(first) {
     try { R = await KX.webSync([], '', 0); } catch (e) { say('No connection. Check the internet, then try again.'); $('#go').textContent = 'Try again'; $('#go').onclick = () => load(first); return; }
     $('#go').onclick = open; paint(); if (first && !TRY && !R.closed && R.secs > 0 && !/time/.test(location.search)) open();
   }
   window.addEventListener('kx:websync', e => { if (!R || busy || box.querySelector('.ask')) return; const was = `${Math.ceil(R.secs / 60)}|${R.closed}|${R.total}|${R.need}`; R = e.detail; if (was !== `${Math.ceil(R.secs / 60)}|${R.closed}|${R.total}|${R.need}`) paint(); });
+  addEventListener('pageshow', e => { if (e.persisted && IN) location.reload(); });
   load(true); setInterval(() => { if (!document.hidden && R && !busy && !box.querySelector('.ask') && R.closed) load(false); }, 60000);
 })();
