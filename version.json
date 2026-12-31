@@ -1,19 +1,19 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.21",
-  "released": "2026-12-31T09:55:17+08:00",
-  "notes": "Browser for Jacob: Google is the home page while it is open",
+  "version": "1.6.22",
+  "released": "2026-12-31T09:57:20+08:00",
+  "notes": "Browser for Jacob: Yahoo Singapore is the home page, Google is in the bookmark bar",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.21/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.22/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "7cca730d787dbb9db1cd7d2d9c212ab5d5557f319e0b4e6a6d70066392356d99",
-    "size": 1166342,
-    "notes": "Browser for Jacob: Google is the home page while it is open",
+    "sha256": "6d90baa55aa34b85a1769acea75386851690a683d8bff8226694d78e5da1b94f",
+    "size": 1164548,
+    "notes": "Browser for Jacob: Yahoo Singapore is the home page, Google is in the bookmark bar",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.095517",
-    "released": "2026-12-31T09:55:17+08:00",
-    "notes": "Browser for Jacob: Google is the home page while it is open"
+    "version": "20261231.095720",
+    "released": "2026-12-31T09:57:20+08:00",
+    "notes": "Browser for Jacob: Yahoo Singapore is the home page, Google is in the bookmark bar"
   }
 }

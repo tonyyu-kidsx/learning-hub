@@ -317,10 +317,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261231.095517"></script>
-<script src="../common/api.js?v=20261231.095517"></script>
-<script src="../common/tx.js?v=20261231.095517"></script>
-<script src="../common/speed.js?v=20261231.095517"></script>
+<script src="../common/config.js?v=20261231.095720"></script>
+<script src="../common/api.js?v=20261231.095720"></script>
+<script src="../common/tx.js?v=20261231.095720"></script>
+<script src="../common/speed.js?v=20261231.095720"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -1108,7 +1108,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const P = mk('details', 'web-d'), ps = mk('summary'); ps.append(mk('b', '', '不能用的时段'), mk('span', '', D.periods.map(p => `${p.from}–${p.to}`).join('，') || '没有')); P.append(ps); P.open = webOpen.has('P'); P.ontoggle = () => { P.open ? webOpen.add('P') : webOpen.delete('P'); };
     const rows = mk('div'), add = btn('加一个时段', () => { line({ from: '13:00', to: '14:00' }); lim(); }), lim = () => { add.disabled = rows.children.length >= 3; }, line = p => { const r = mk('div', 'web-f'), a = mk('input'), z = mk('input'); [[a, p.from, '开始'], [z, p.to, '结束']].forEach(([e, v, n]) => { e.type = 'time'; e.value = v; e.required = true; e.setAttribute('aria-label', n); }); r.append(a, mk('span', '', '到'), z, btn('删掉', () => { r.remove(); lim(); })); rows.append(r); }; D.periods.forEach(line); lim();
     const sv = btn('保存时段', async b => { const l = [...rows.children].map(r => { const [a, z] = r.querySelectorAll('input'); return { from: a.value, to: z.value }; }); if (l.some(x => !x.from || !x.to || x.from === x.to)) { alert('请填好开始和结束的时间，两个不能一样。'); return; } b.disabled = true; try { await KX.parentWebTimes(u, l); await loadWeb(u, d); } catch (e) { b.disabled = false; alert('没有保存，请检查网络。'); } }, 'wb go'), bar = mk('div', 'web-f'); bar.append(add, sv); P.append(rows, bar, mk('p', 'note', '每天都一样，新加坡时间，最多 3 个。晚上到第二天早上也可以，例如 21:45 到 06:55。')); box.append(P);
-    box.append(mk('p', 'er-t', '改了以后，大约 1 分钟内在他的浏览器里生效。Google 开着时，它是主页，搜索只给网页结果，不显示 AI 回答；屏蔽 google.com 后，主页自动换成 Yahoo，Google 图片还能用。成人和赌博网站一直打不开。雅格的浏览器页面写明：爸爸妈妈看得到他打开的网站。记录保留 90 天。')); return box;
+    box.append(mk('p', 'er-t', '改了以后，大约 1 分钟内在他的浏览器里生效。主页是 Yahoo，Google 在书签栏里，它的搜索只给网页结果，不显示 AI 回答。屏蔽 google.com 以后，Google 图片还能用。成人和赌博网站一直打不开。雅格的浏览器页面写明：爸爸妈妈看得到他打开的网站。记录保留 90 天。')); return box;
   }
   /** Patience: the longest stretch of learning in one go each day, and for Joshua the seconds he waits in Slow Garden. */
   function stayBlock(kid) {
@@ -1662,7 +1662,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261231.095517';
+  const PAGE_VER = '20261231.095720';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
