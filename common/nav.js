@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261231.233228';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261231.233908';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -816,16 +816,19 @@ window.KXOne = (() => {
     const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value) return false;   // typing a name or password
     return ![...document.querySelectorAll('input[type=password]')].some(x => x.value && x.offsetParent);
   };
+  /** The page of the family calls, while nobody calls: it stays open for hours, so it gets the new version by itself, too. */
+  const callFree = () => !!(window.__vcFree && __vcFree()) && !document.querySelector('.kxw,.kxring,[role="dialog"],[role="alertdialog"]');
+  if (/\/apps\/vcall\//.test(location.pathname)) setInterval(() => { if (callFree()) checkWeb(); }, 60000);
   let autoT = null;
   async function autoUpdate() {
-    clearTimeout(autoT); if (!(onHome() || inBreak()) || !isNewer(newest)) return;
+    clearTimeout(autoT); if (!(onHome() || inBreak() || callFree()) || !isNewer(newest)) return;
     const again = ms => { autoT = setTimeout(autoUpdate, ms); };
-    if (!KXIdle()) { again(4000); return; }
+    if (!KXIdle() && !callFree()) { again(4000); return; }
     // the new files must really be there (they can arrive a few minutes after version.json), and never try in a circle
     let t = null; try { t = JSON.parse(sessionStorage.getItem('kx-auto') || 'null'); } catch (e) { /* none */ }
     if (t && t.v === newest && (t.n >= 4 || Date.now() - t.at < 180000)) { if (t.n < 4) again(60000); return; }
     try { const js = await (await fetch(ROOT + 'common/nav.js?t=' + Date.now(), { cache: 'no-store' })).text(); if (!js.includes(`WEB_VER = '${newest}'`)) { again(60000); return; } } catch (e) { again(60000); return; }
-    if (!KXIdle()) { again(4000); return; }
+    if (!KXIdle() && !callFree()) { again(4000); return; }
     sessionStorage.setItem('kx-auto', JSON.stringify({ v: newest, n: t && t.v === newest ? t.n + 1 : 1, at: Date.now() }));
     if (inBreak()) { KXRest.note('A new version is being installed. Your break goes on.'); doUpdate(); return; }
     const [w, b] = dialog(), left = mk('p', '', ''); let n = 5;

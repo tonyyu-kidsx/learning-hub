@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.233228",
-    "released": "2026-12-31T23:32:28+08:00",
-    "notes": "Block world: a new restaurant, and the skating team likes to eat there. Talks at the team's table can be read by parents, and the table says so. Parent page: the browser section folds to one line."
+    "version": "20261231.233908",
+    "released": "2026-12-31T23:39:08+08:00",
+    "notes": "Family calls: the call page updates itself when nobody is calling, and it shows clearly whether a video call is on"
   }
 }

@@ -188,7 +188,7 @@
     const look = async () => {
       if (C || !box.isConnected) { clearInterval(dadT); return; } if (document.hidden) return;
       let l; try { l = await KX.vcallNow(); } catch (e) { return; } const sig = JSON.stringify(l.map(v => [v.id, v.who])); if (sig === dadSig) return; dadSig = sig;
-      box.hidden = !l.length; box.replaceChildren(...l.flatMap(v => { const who = v.who.map(u => data.kids.find(k => k.username === u)).filter(Boolean).map(kname).join('、') || '孩子', r = mk('div', 'row'); r.append(btn('加入，先听', 'primary big', () => join(v.id)));
+      box.hidden = false; if (!l.length) { box.replaceChildren(mk('h2', '', '📹 妈妈和孩子的视频通话'), mk('p', 'muted small', '现在没有看到正在进行的通话。他们一接通，几秒内这里就会出现“加入，先听”。')); return; } box.replaceChildren(...l.flatMap(v => { const who = v.who.map(u => data.kids.find(k => k.username === u)).filter(Boolean).map(kname).join('、') || '孩子', r = mk('div', 'row'); r.append(btn('加入，先听', 'primary big', () => join(v.id)));
         return [mk('h2', '', `📹 妈妈正在和${who}视频通话`), r, mk('p', 'muted small', '进去时摄像头和麦克风都关着，你看得到、听得到他们。他们的画面上会有一行小字“爸爸在听”。想说话时，再打开麦克风或摄像头。')]; }));
     };
     look(); dadT = setInterval(look, 8000);
@@ -985,6 +985,9 @@
   }
   if (window.KXNav) KXNav.guard = () => !C || confirm(L('Leave the call?', '要挂断通话吗?'));
 
+  /** Nothing is going on here for a minute: a new version may come in now (common/nav.js), so that the next call has everything new. */
+  let hand = Date.now(); ['pointerdown', 'keydown', 'touchstart'].forEach(n => addEventListener(n, () => { hand = Date.now(); }, { passive: true, capture: true }));
+  window.__vcFree = () => !C && !ringer && !dialing && !window.__vcInCall && !list.hidden && !editing && Date.now() - hand > 60000 && !/[?&]join=/.test(location.search);
   window.__vcDialing = () => !!ringer || !!C; window.__vcJoin = id => { if (!C && !ringer) join(id); };   // the planned meeting starts while this page is open (common/nav.js)
 
   /* =========================================================== start */
