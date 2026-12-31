@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../common/pwa.js?v=20261231.232322"></script>
+<script src="../common/pwa.js?v=20261231.233228"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -288,7 +288,7 @@ main{padding:14px 20px 40px;gap:12px}
   .sch-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sch-t th,.sch-t td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid rgba(128,128,128,.25);font-weight:500}.sch-t .now>*{font-weight:800}.sch-t .sum>*{font-weight:700;border-bottom:0}
 .ask-d{border-top:1px solid #dfe5ea;padding:4px 0}.ask-d summary{display:flex;gap:10px;align-items:baseline;min-height:40px;cursor:pointer}.ask-d summary b{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}.ask-d p{margin:4px 0}
 .eweb .wb{min-height:36px;padding:4px 12px;border:1px solid #b9c4cf;border-radius:8px;background:#fff;color:#23303d;font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer}.eweb .wb.no{border-color:#c9584a;color:#a8321f}.eweb .wb.go{background:#1f6f55;border-color:#1f6f55;color:#fff}.eweb .wb:disabled{opacity:.5}
-.web-d{border-top:1px solid #dfe5ea;padding:6px 0}.web-d summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:40px;cursor:pointer}.web-d summary b{overflow-wrap:anywhere}.web-d summary span{color:#56636f;font-size:14px}.web-d summary .wb{margin-left:auto}
+.wtg{all:unset;box-sizing:border-box;flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;min-height:40px;cursor:pointer}.wtg b{font-size:17px}.wtg i{margin-left:auto;font-style:normal;font-weight:600;color:#285bc0;white-space:nowrap}.wtg:focus-visible{outline:3px solid #3f6fd8;outline-offset:3px;border-radius:6px}.eweb.shut .fcs-h{margin:0}.web-d{border-top:1px solid #dfe5ea;padding:6px 0}.web-d summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:40px;cursor:pointer}.web-d summary b{overflow-wrap:anywhere}.web-d summary span{color:#56636f;font-size:14px}.web-d summary .wb{margin-left:auto}
 .web-u{display:grid;grid-template-columns:48px 1fr;gap:0 8px;margin:6px 0;font-size:14px}.web-u small{grid-column:2;color:#5d6a76;overflow-wrap:anywhere;user-select:text}.web-u.b span{color:#a8321f}
 .web-c{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.web-c span{display:inline-flex;align-items:center;gap:8px;padding:3px 4px 3px 10px;border:1px solid #dfe5ea;border-radius:9px;font-size:14px}
 .web-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.web-f input{min-height:38px;padding:4px 10px;border:1px solid #b9c4cf;border-radius:8px;font:inherit;max-width:100%}
@@ -353,13 +353,13 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261231.232322"></script>
-<script src="../common/api.js?v=20261231.232322"></script>
+<script src="../common/config.js?v=20261231.233228"></script>
+<script src="../common/api.js?v=20261231.233228"></script>
 <script src="../common/mandala.js"></script>
 <script src="../common/appver.js"></script>
-<script src="../common/tx.js?v=20261231.232322"></script>
-<script src="../common/writing.js?v=20261231.232322"></script>
-<script src="../common/speed.js?v=20261231.232322"></script>
+<script src="../common/tx.js?v=20261231.233228"></script>
+<script src="../common/writing.js?v=20261231.233228"></script>
+<script src="../common/speed.js?v=20261231.233228"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -929,7 +929,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   setInterval(() => { if (!document.hidden && Date.now() - ansAt > 55000) loadAnswers(); }, 60000);
   const DOES = { build: '盖房子、挖矿', walk: '到处走走看看', stand: '停下来看', talk: '聊天和答题', bag: '整理背包、做东西', bike: '骑自行车', skates: '滑冰鞋滑行', ridechloe: '和 Chloe 一起骑车', roadtalk: '边走边和朋友聊天', dragon: '骑龙飞行', fly: '戴螺旋桨飞行', flymate: '和朋友一起飞行', train: '坐地铁', bus: '坐巴士', play: '游乐场', wheel: '摩天轮', fish: '钓鱼', fight: '保护朋友、打怪物', kayak: '划船', saff: '和 Sapphire 散步' },
     MOODN = { happy: '😄 开心', calm: '🙂 平静', proud: '💪 自豪', tired: '😴 累', stressed: '😣 有压力', worried: '😟 担心', sad: '😢 难过', angry: '😠 生气' }, TOPIC = { try: '没玩过的事', feelings: '心情', friends: '朋友', training: '训练和压力', school: '学校', parents: '爸爸妈妈', joshua: '弟弟孔明', dream: '梦想', faith: '信仰', open: '自己想说的事', cheer: '老师的鼓励', skate: '轮滑队的事和笑话', banter: '和轮滑队互相开玩笑', meal: '和轮滑队一起吃饭', bike: '公路车', build: '盖房子', bikes: '自行车', trains: '地铁', games: '游戏和工具', food: '吃的', films: '电影', silly: '有趣的选择题', riddle: '猜谜语', story: '连载故事《The Lost Map》', miss: '提醒他说说话', hello: 'Sapphire 介绍自己', tag: '抓人游戏', hunt: '找礼物', blocks: '比赛放方块', easy: '请他帮个小忙', beside: '陪在旁边（没有提问）', gift: '带了小礼物回来' }, BEST = { 'Building': '盖房子', 'Exploring': '到处探索', 'Riding my bike': '骑自行车', 'Riding with Chloe': '和 Chloe 骑车', 'Skating': '滑行', 'Flying my dragon': '骑龙飞行', Flying: '飞行', 'Flying with a friend': '和朋友一起飞', 'The train': '坐地铁', 'The bus': '坐巴士', 'The playground': '游乐场', 'The big wheel': '摩天轮', 'Fishing': '钓鱼', 'Being brave': '勇敢保护朋友', 'The kayak': '划船', 'Something else': '别的事' };
-  const SHOP = /^(Workplace|Brick Corner|Furniture shop|Hawker centre|Coffee shop|St Michael Hotel|Yoshinoya|Weapon Shop|Kitten Corner|Dragon Den|Star Cinema|Golden Prata House|Harbour Seafood|Kampong Sweets|Service Corner|Carousel|Splash River|Bumper cars|Dino Dig|River cruise|Night safari|Trishaw ride|Photo booth|Haircut|Universal Studio|Mount Faber Cable Car|Singapore Flyer|East Coast Speedboat|Sentosa Firework Show|Mighty Burger|My money|Bakery|Minimart|Bookshop|(Rice|Drinks|Market) stall)$/, NCH = { build: '正在盖的东西', dig: '挖矿和宝藏', bike: '骑车', skates: '滑冰鞋', dragon: '飞龙和云', night: '星星和晚上', rain: '下雨天', food: '喜欢的食物', zoo: '动物', garden: '花和树', fun: '游乐园', airport: '机场和旅行', hdb: '组屋和邻居', sea: '大海', home: '家', silly: '有趣的选择题和笑话', you: '他自己的一天和喜欢的事' }, WHAT = e => SHOP.test(e.w || '') ? '看看、买东西' : /^Chat: /.test(e.t || '') ? `边玩边聊“${NCH[e.t.slice(6)] || '近况'}”` : /^Visit: /.test(e.t || '') ? `一起去了 ${e.t.slice(7)}` : e.on === 'fly' ? `一起飞行${e.t ? `，聊“${TOPIC[e.t] || '近况'}”` : ''}` : e.on ? `${e.on === 'bike' ? '一起骑车' : '一起走路'}，聊“${TOPIC[e.t] || '近况'}”${e.inv ? `，她邀请他${INV[e.inv] || '一起去玩'}，他${e.yes ? '去了' : '说今天不去'}` : ''}` : /^Natalie asks a|^You taught/.test(e.t || '') ? '听故事、教生词' : /^Natalie asks/.test(e.t || '') ? '回答 Natalie 的问题' : /^You protected/.test(e.t || '') ? '打跑坏孩子，保护了 Natalie' : /^Praying/.test(e.t || '') ? '一起祷告' : /^Lunch/.test(e.t || '') ? '一起吃午饭' : /needs help|^Thank you/.test(e.t || '') ? '帮忙做事' : TOPIC[e.t] ? `聊“${TOPIC[e.t]}”` : e.w === 'Sapphire' && e.t && e.q ? `一起读《${e.t}》` : e.a ? '聊天' : e.q ? '答题' : '打招呼';
+  const SHOP = /^(Workplace|Brick Corner|Furniture shop|Hawker centre|Coffee shop|St Michael Hotel|Yoshinoya|Saizeriya|Weapon Shop|Kitten Corner|Dragon Den|Star Cinema|Golden Prata House|Harbour Seafood|Kampong Sweets|Service Corner|Carousel|Splash River|Bumper cars|Dino Dig|River cruise|Night safari|Trishaw ride|Photo booth|Haircut|Universal Studio|Mount Faber Cable Car|Singapore Flyer|East Coast Speedboat|Sentosa Firework Show|Mighty Burger|My money|Bakery|Minimart|Bookshop|(Rice|Drinks|Market) stall)$/, NCH = { build: '正在盖的东西', dig: '挖矿和宝藏', bike: '骑车', skates: '滑冰鞋', dragon: '飞龙和云', night: '星星和晚上', rain: '下雨天', food: '喜欢的食物', zoo: '动物', garden: '花和树', fun: '游乐园', airport: '机场和旅行', hdb: '组屋和邻居', sea: '大海', home: '家', silly: '有趣的选择题和笑话', you: '他自己的一天和喜欢的事' }, WHAT = e => SHOP.test(e.w || '') ? '看看、买东西' : /^Chat: /.test(e.t || '') ? `边玩边聊“${NCH[e.t.slice(6)] || '近况'}”` : /^Visit: /.test(e.t || '') ? `一起去了 ${e.t.slice(7)}` : e.on === 'fly' ? `一起飞行${e.t ? `，聊“${TOPIC[e.t] || '近况'}”` : ''}` : e.on ? `${e.on === 'bike' ? '一起骑车' : '一起走路'}，聊“${TOPIC[e.t] || '近况'}”${e.inv ? `，她邀请他${INV[e.inv] || '一起去玩'}，他${e.yes ? '去了' : '说今天不去'}` : ''}` : /^Natalie asks a|^You taught/.test(e.t || '') ? '听故事、教生词' : /^Natalie asks/.test(e.t || '') ? '回答 Natalie 的问题' : /^You protected/.test(e.t || '') ? '打跑坏孩子，保护了 Natalie' : /^Praying/.test(e.t || '') ? '一起祷告' : /^Lunch/.test(e.t || '') ? '一起吃午饭' : /needs help|^Thank you/.test(e.t || '') ? '帮忙做事' : TOPIC[e.t] ? `聊“${TOPIC[e.t]}”` : e.w === 'Sapphire' && e.t && e.q ? `一起读《${e.t}》` : e.a ? '聊天' : e.q ? '答题' : '打招呼';
   /** Before 27 Dec 2026 every page after a meeting with Sapphire was noted as hers: put that right when it is shown. */
   const evFix = e => e.w !== 'Sapphire' || !e.t || TOPIC[e.t] || e.on || e.a || e.q || /^Praying/.test(e.t) ? e : SHOP.test(e.t) || /Speedboat|Firework/.test(e.t) ? { ...e, w: e.t, t: '', skip: 0 } : null;
   /* ---------- the track: every day, minute by minute, with whom, and the talks to open ---------- */
@@ -987,10 +987,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /** One talk, word by word. */
   async function openTalk(u, d, it) {
     const e = it.e || {}, me = u === 'jacobgao' ? '雅格' : '孔明', b = mk('dialog', 'tkd'); b.lang = 'zh'; const x = mk('button', 'tkd-x', '×'), hd = mk('div', 'tkd-h'), L = mk('div', 'tkd-l'); x.type = 'button'; x.setAttribute('aria-label', '关闭'); x.onclick = () => b.close();
-    hd.append(mk('h3', '', `${me}和 ${e.w}`), mk('p', 'note', `${dm2(d)} ${hmT(e.at)} · ${{ fly: '一起飞行时', bike: '一起骑车时', walk: '一起走路时' }[e.on] || '面对面聊天'}${TOPIC[e.t] ? ` · 话题：${TOPIC[e.t]}` : ''} · ${lenT(e.s || 1)}`)); if (e.g || MOODN[e.m]) hd.append(mk('p', '', `${e.g ? `总结：${e.g}` : ''}${MOODN[e.m] ? `${e.g ? '　' : ''}心情（推测）：${MOODN[e.m]}` : ''}`));
+    hd.append(mk('h3', '', e.t === 'meal' ? `${me}和 Swift Skating 一起吃饭${e.pl ? ` · ${e.pl}` : ''}` : `${me}和 ${e.w}`), mk('p', 'note', `${dm2(d)} ${hmT(e.at)} · ${{ fly: '一起飞行时', bike: '一起骑车时', walk: '一起走路时' }[e.on] || '面对面聊天'}${TOPIC[e.t] ? ` · 话题：${TOPIC[e.t]}` : ''} · ${lenT(e.s || 1)}`)); if (e.g || MOODN[e.m]) hd.append(mk('p', '', `${e.g ? `总结：${e.g}` : ''}${MOODN[e.m] ? `${e.g ? '　' : ''}心情（推测）：${MOODN[e.m]}` : ''}`));
     b.append(x, hd, L); L.append(mk('p', 'note', '正在读取…')); document.body.append(b); b.onclick = q => { if (q.target === b) b.close(); }; b.onclose = () => b.remove(); b.showModal();
     let l = null; try { l = (await KX.parentTalks(u, d) || []).find(t => t.id === e.id); } catch (er) { L.replaceChildren(mk('p', 'note', '没有读到，请检查网络后再打开。')); return; }
-    if (!l) { L.replaceChildren(mk('p', 'note', '这次聊天还没有传上来，过一分钟再打开。')); return; } L.replaceChildren(...l.l.map(([w, t]) => { const p = mk('div', w ? 'me' : ''); p.append(mk('small', '', w ? me : l.w), mk('p', '', t)); return p; })); if (!l.l.some(m => m[0])) L.append(mk('p', 'note', `${me}没有回答。`));
+    if (!l) { L.replaceChildren(mk('p', 'note', '这次聊天还没有传上来，过一分钟再打开。')); return; } L.replaceChildren(...l.l.map(([w, t]) => { const p = mk('div', w ? 'me' : ''); const s = !w && e.t === 'meal' && /^([^:]{2,24}): ([\s\S]*)$/.exec(t); p.append(mk('small', '', w ? me : s ? s[1] : l.w), mk('p', '', s ? s[2] : t)); return p; })); if (!l.l.some(m => m[0])) L.append(mk('p', 'note', `${me}没有回答。`));
   }
   function trackBlock(kid, R, days, jac) {
     const box = mk('div', 'trk'), me = jac ? '雅格' : '孔明', all = days.map(d => [d, trackOf(R, d, jac)]); box.append(mk('b', '', `🧭 ${me}的详细轨迹 · 最近 7 天`));
@@ -1000,7 +1000,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     function draw() {
       const was = [...wrap.querySelectorAll('details')].map(x => x.open); wrap.replaceChildren(...all.slice().reverse().map(([d, l], i) => {
         const s = l.filter(x => trF === 'all' || x.c.includes(trF)).reverse(), g = mk('details', 'trk-d'), u = mk('ol', 'tr-l'); g.open = was.length ? was[i] : !i; g.append(mk('summary', '', `${dm2(d)}${d === KX.dayKey() ? '（今天）' : ''} · ${s.length ? `${s.length} 条` : '没有记录'}`));
-        s.forEach(x => { const li = mk('li'), t = mk('span', '', `${x.i} ${x.x}`); if (x.id && jac) { const b = mk('button', 'trk-b', '查看聊天内容'); b.type = 'button'; b.onclick = () => openTalk(kid.username, d, x); t.append(' ', b); } else if (x.e && x.e.c && x.e.c.length) t.append(mk('small', '', ` 他选的回答：“${x.e.c.join('”“')}”`)); li.append(mk('time', '', hmT(x.at)), t); u.append(li); }); g.append(u); return g; }));
+        s.forEach(x => { const li = mk('li'), t = mk('span', '', `${x.i} ${x.x}`); if (x.id) { const b = mk('button', 'trk-b', '查看聊天内容'); b.type = 'button'; b.onclick = () => openTalk(kid.username, d, x); t.append(' ', b); } else if (x.e && x.e.c && x.e.c.length) t.append(mk('small', '', ` 他选的回答：“${x.e.c.join('”“')}”`)); li.append(mk('time', '', hmT(x.at)), t); u.append(li); }); g.append(u); return g; }));
     }
     draw(); return box;
   }
@@ -1179,12 +1179,15 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
   /** Jacob's Browser: the sites and addresses of the chosen day, close and open sites, the times it is closed (at most 3). */
   const webD = {}; let webOpen = new Set();
+  /** The browser section is one line until a parent opens it; this device remembers it. */
+  const webFold = () => localStorage.getItem('kx-parent-web') === 'open';
   async function loadWeb(u, d) { const k = u + d; try { webD[k] = await KX.parentWeb(u, d); webD[k].ts = Date.now(); } catch (e) { webD[k] = webD[k] || { err: 1 }; } document.querySelectorAll('.eweb').forEach(e => { const q = data && data.kids.find(x => x.username === e.dataset.kid); if (q && !e.contains(document.activeElement && document.activeElement.matches('input') ? document.activeElement : null)) e.replaceWith(webBlock(q, true)); }); }
   function webBlock(kid, fresh) {
-    const u = kid.username, d = day, D = webD[u + d], box = mk('section', 'fcs eread eweb'), hd = mk('div', 'fcs-h'), btn = (t, f, c) => { const b = mk('button', c || 'wb', t); b.type = 'button'; b.onclick = () => f(b); return b; }; box.dataset.kid = u; box.lang = 'zh'; hd.append(mk('h3', '', '🌐 Jacob Browser（雅格的浏览器）'), mk('span', 'note', d === KX.dayKey() ? '今天' : `${+d.slice(8)}/${+d.slice(5, 7)}`)); box.append(hd);
+    const u = kid.username, d = day, D = webD[u + d], box = mk('section', 'fcs eread eweb'), hd = mk('div', 'fcs-h'), btn = (t, f, c) => { const b = mk('button', c || 'wb', t); b.type = 'button'; b.onclick = () => f(b); return b; }; const open9 = webFold(), tg = mk('button', 'wtg'), sum = mk('span', 'note', d === KX.dayKey() ? '今天' : `${+d.slice(8)}/${+d.slice(5, 7)}`); box.dataset.kid = u; box.lang = 'zh'; tg.type = 'button'; tg.setAttribute('aria-expanded', String(open9)); tg.append(mk('b', '', '🌐 Jacob Browser（雅格的浏览器）'), sum, mk('i', '', open9 ? '收起 ▴' : '展开 ▾')); tg.onclick = () => { localStorage.setItem('kx-parent-web', open9 ? '' : 'open'); const n = webBlock(kid, true); box.replaceWith(n); n.querySelector('.wtg').focus(); }; hd.append(tg); box.append(hd); box.classList.toggle('shut', !open9);
     if (!fresh && (!D || Date.now() - (D.ts || 0) > 20000)) setTimeout(() => loadWeb(u, d), 0); if (!D || !D.blocked) { box.append(mk('p', 'note', D ? '没有读到，请检查网络。' : '正在读取…')); return box; }
     const set = async (b, site, on) => { b.disabled = true; try { await KX.parentWebBlock(u, site, on); await loadWeb(u, d); } catch (e) { b.disabled = false; alert('没有改成，请检查网址和网络。'); } }, shut = r => D.blocked.some(x => r === x || r.endsWith('.' + x));
     const t = insD && insD.day ? insD.day.filter(x => x.u === u && x.d === d).reduce((s, x) => s + ((x.S && x.S.browser && x.S.browser.t) || 0), 0) : 0, m = new Map(); D.rows.forEach(r => { const o = m.get(r.root) || { n: 0, b: 0, l: [] }; r.b ? o.b++ : o.n++; o.l.push(r); m.set(r.root, o); });
+    { const hit = [...m.values()].reduce((s, o) => s + o.b, 0); sum.textContent += ` · 用了 ${t >= 60 ? Math.round(t / 60) : t ? '不到 1' : 0} 分钟 · ${m.size} 个网站${hit ? ` · 被挡 ${hit} 次` : ''}`; } if (!open9) return box;
     box.append(mk('p', '', `用了 ${t >= 60 ? Math.round(t / 60) : t ? '不到 1' : 0} 分钟，花了 ${D.spent} 分换时间。现在还剩：今天免费的 ${Math.ceil((D.free || 0) / 60)} 分钟，用分数换的 ${Math.ceil(D.secs / 60)} 分钟。`), mk('p', 'note', '每天免费 15 分钟，先用免费的，当天没用完不留到第二天。用完后 5 分换 1 分钟。'));
     if (!m.size) box.append(mk('p', 'note', '这一天没有打开网页。'));
     [...m].sort((a, b) => b[1].l.length - a[1].l.length).forEach(([r, o]) => { const w = mk('details', 'web-d'), s = mk('summary'), k = r + '|' + d; w.open = webOpen.has(k); w.ontoggle = () => { w.open ? webOpen.add(k) : webOpen.delete(k); };
@@ -1269,7 +1272,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const T = []; if (Wk.sec >= 1800) { const talkS = Object.entries(Wk.ppl).filter(([x]) => x !== 'Word game').reduce((a, [, v]) => a + v.s, 0), low = P7.find(([, v]) => v.call >= 4 && v.met * 4 <= v.call), hot = wa[0], bad = P7.find(([, v]) => v.q >= 6 && v.r / v.q < .5);
       const inG = hot && (jac ? ['build', 'bike', 'skates', 'fly', 'flymate'] : ['dragon']).includes(hot[0]); if (inG && Wk.bits.length + Wk.ev.filter(e => e.on).length) T.push(`${me}在“${DOES[hot[0]]}”上花的时间最多，学习内容和聊天已经放进这个活动。先看几天他答不答、答对多少，再决定要不要加。`); else if (hot && !inG) T.push(`${me}在“${DOES[hot[0]]}”上花的时间最多，新的学习内容放进这个活动里，他更可能愿意做。`); if (low) T.push(`${low[0]} 叫了他 ${low[1].call} 次，他只回应了 ${low[1].met} 次。可以换开场的话题，或者改成一起做一件事时再聊。`); if (talkS < Wk.sec * .08) T.push(jac ? '和朋友聊天的时间很少。现在骑车和走路时会碰到 Chloe 或 Sapphire。如果他常常不理，可以换开场的话题。' : '和人物说话的时间很少。可以让 Natalie 在他盖房子时边做边问。'); if (bad) T.push(`${bad[0]} 的问题第一次答对不到一半，可以先讲一点再问，或者降低难度。`); }
     if (T.length) { const d = mk('div', 'er-tip'); d.append(mk('b', '', '接下来可以怎么设计：')); T.slice(0, 3).forEach(t => d.append(mk('p', '', t))); box.append(d); }
-    box.append(mk('p', 'er-t', jac ? '从 27/12 晚上的新版开始，雅格和游戏朋友的聊天可以点开看原话；以前的只有总结。游戏里每次聊天都写着“Mum and Dad can read this talk.”。情绪是推测的，不一定准。' : `聊天只显示一句总结和推测的情绪，不显示原话，游戏里也告诉了${me}。推测不一定准。`)); return box;
+    box.append(mk('p', 'er-t', jac ? '从 27/12 晚上的新版开始，雅格和游戏朋友的聊天可以点开看原话；以前的只有总结。游戏里每次聊天都写着“Mum and Dad can read this talk.”。情绪是推测的，不一定准。' : `从 31/12 晚上的新版开始，${me}和轮滑队吃饭时的聊天可以点开看原话，餐桌上写着“Mum and Dad can read this talk.”。其他聊天只显示一句总结和推测的情绪，游戏里也告诉了他。推测不一定准。`)); return box;
   }
   function focusBlock(kid, rows) {
     const box = mk('div', 'fcs');
@@ -1769,7 +1772,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261231.232322';
+  const PAGE_VER = '20261231.233228';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
