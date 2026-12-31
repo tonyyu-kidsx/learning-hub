@@ -3,7 +3,7 @@
  *   write → the teacher circles mistakes, shows better sentences and what to add → the child types the whole piece again → marked again …
  * KXWriting.mount(box, { app, key, level, stage, form, title, task, points, picture, min, max, target, showScore, onDraft(result, n), onPass(result, n) })
  *   for a journal: start (text to begin with), stack (his rewrite stands under the marked text), words(count) (own word line), strict (the corrections and one idea of the teacher
- *   must really be in the rewrite, at the latest version 4 passes), onAway(text) (called when the teacher cannot be reached for the second time)
+ *   must really be in the rewrite, at the latest version `last` (4) passes), count(text) (own way to count words), onAway(text) (called when the teacher cannot be reached for the second time)
  *   target: score needed (0 = no score needed). A piece is passed only from the 2nd version on (one full rewrite), when it is on the task and
  *   reaches the target. Version 2 starts from an empty page (typing it again is the exercise; pasting is off); later ones start from the last text.
  * Everything typed is kept on this device and on the server (quiz_progress), so nothing is lost and it opens on another device too. */
@@ -27,7 +27,7 @@
   let styled = false;
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const btn = (label, cls, fn) => { const b = mk('button', 'btn ' + (cls || ''), label); b.type = 'button'; if (fn) b.onclick = fn; return b; };
-  const count = t => (String(t || '').match(/[A-Za-z0-9]+(?:['’\-][A-Za-z0-9]+)*/g) || []).length;
+  const words = t => (String(t || '').match(/[A-Za-z0-9]+(?:['’\-][A-Za-z0-9]+)*/g) || []).length;
   const total = r => (r.content || 0) + (r.language || 0) + (r.organisation || 0);
   const lkey = (app, key) => KX.key(`${app}-w:${key}`);
 
@@ -68,12 +68,12 @@
   function mount(box, opt) {
     look();
     const LK = lkey(opt.app, opt.key), root = mk('div'); box.appendChild(root);
-    let away = 0, st = KX.ls.get(LK, null) || { v: [], cur: opt.start || '' }, t = 0, alive = true, jack = null;
+    const count = opt.count || words; let away = 0, st = KX.ls.get(LK, null) || { v: [], cur: opt.start || '' }, t = 0, alive = true, jack = null;
     const push = () => { clearTimeout(t); t = setTimeout(() => KX.quizProgressSave(opt.app, 'w:' + opt.key, st).catch(() => {}), 2500); };
     const save = () => { st.at = Date.now(); KX.ls.set(LK, st); push(); };
     // corrections of the last version that are wrong again in this one
     const still = (fb, n) => { const p = st.v[n - 2]; return p ? (fb.marks || []).filter(m => (p.fb.marks || []).some(q => q.wrong.includes(m.wrong) || m.wrong.includes(q.wrong))) : []; };
-    const ok = (fb, n) => n >= 2 && fb.on_task && total(fb) >= (opt.target || 0) && (!opt.strict || n >= 4 || (!still(fb, n).length && (fb.used_idea !== false || !((st.v[n - 2].fb.better || []).length + (st.v[n - 2].fb.add || []).length))));
+    const ok = (fb, n) => n >= 2 && fb.on_task && total(fb) >= (opt.target || 0) && (!opt.strict || n >= (opt.last || 4) || (!still(fb, n).length && (fb.used_idea !== false || !((st.v[n - 2].fb.better || []).length + (st.v[n - 2].fb.add || []).length))));
 
     function editor(place, first) {
       const n = st.v.length, last = st.v[n - 1];
@@ -123,5 +123,5 @@
     KX.quizProgress(opt.app, 'w:' + opt.key).catch(() => null).then(d => { if (alive && d && d.v && (d.at || 0) > (st.at || 0)) { st = d; KX.ls.set(LK, st); draw(); if (st.passed) report(st.v[st.v.length - 1].fb, st.v.length); } });
     return { close: () => { alive = false; if (jack) jack.close(); } };
   }
-  window.KXWriting = { mount, paper, notes, total, count };
+  window.KXWriting = { mount, paper, notes, total, count: words };
 })();

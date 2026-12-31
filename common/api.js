@@ -143,7 +143,7 @@
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
       '🏁 Finished apps (all 12 World Explorer lessons, or all 44 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
-      '✍️ Jacob’s Daily Journal: he writes, the AI teacher marks it at once, he improves it and types it again. The points come only after that.',
+      '✍️ Daily Journal: they write, the AI teacher marks it at once, they improve it and type it again. The points come only after that. Jacob: 40 words. Joshua: 20 words at Primary 2 level, one day writing, the next day recording.',
       '⭕ Progress chart: Pinyin, Daily Reading, Comprehension, World Explorer, Speed Math, Journal, Daily English Star and Daily Bible Studies count only when every step is finished. Other apps count from 4 points (Focus Training from 10, SSP Studies from 15).',
       '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. One of SSP (15 points) or Focus Training (10 points) every day; neither done → −21 once (−15 until 27 December).',
       '📖 Joshua Comprehension: up to 15 points a story from 28 December: reading 3, the 8 questions 12.',
@@ -173,7 +173,7 @@
     ],
   };
   const JOURNAL_PTS = { jacobgao: 14 };   // 10 for everyone else
-  const JOURNAL_MIN = { jacobgao: 40, joshuagao: 30, clarisse: 20, april: 20, natalie: 20 }, JOURNAL_MAX = { clarisse: 40, april: 40, natalie: 40 };   // a child with a maximum types only: no recordings, English words only (kids.settings.journal)
+  const JOURNAL_MIN = { jacobgao: 40, joshuagao: 20, clarisse: 20, april: 20, natalie: 20 }, JOURNAL_MAX = { clarisse: 40, april: 40, natalie: 40 };   // a child with a maximum types only: no recordings, English words only (kids.settings.journal)
   /** Look of the home page and the points effect per child ('trainer' = 雅格's creature-trainer theme, original artwork). */
   const THEMES = { jacobgao: 'trainer', joshuagao: 'blocks' };
   /** Daily no-phone times (24-hour clock) shown in the top bar. */

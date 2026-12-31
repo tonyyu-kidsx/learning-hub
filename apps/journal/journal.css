@@ -59,7 +59,7 @@ button.save:focus-visible,button.ghost:focus-visible{outline:3px solid #ffb703;o
 @media (prefers-reduced-motion:reduce){.meter i{transition:none}}
 .tipline{margin:0 0 8px;font-size:14px;color:var(--muted);line-height:1.45}
 
-.modes{display:inline-flex;gap:4px;background:#efe9f7;border-radius:14px;padding:4px;margin-bottom:12px}
+.modes[hidden]{display:none}.modes{display:inline-flex;gap:4px;background:#efe9f7;border-radius:14px;padding:4px;margin-bottom:12px}
 .modes button{all:unset;cursor:pointer;padding:9px 16px;border-radius:10px;font-weight:800;font-size:15px;color:var(--brand2)}
 .modes button.on{background:#fff;box-shadow:0 2px 8px rgba(60,30,110,.12)}
 .modes button:focus-visible{outline:3px solid #ffb703}
