@@ -224,3 +224,4 @@ input.spell.bad{border-color:var(--bad);background:var(--bad-l)} input.spell.ok{
 /* a tap on any character shows its pinyin */
 .ch{cursor:pointer;border-radius:4px;-webkit-tap-highlight-color:transparent}.ch:active{background:var(--brand-l)}.ch.on{color:var(--brand-d)}.ch rt{font:600 14px/1.1 var(--ui);color:var(--brand);text-align:center;user-select:none}
 .nopy .story .word.open rt,.story.hidepy .word.open rt{display:revert}
+.en2{display:block;margin-top:4px;font-family:Inter,system-ui,sans-serif}

@@ -20,6 +20,8 @@
 
   const $ = s => document.querySelector(s);
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  /** an instruction in Chinese, with the English under it */
+  const bi = (cls, zh, en) => { const p = mk('p', cls, zh), e = mk('span', 'en2', en); e.lang = 'en'; p.appendChild(e); return p; };
   const btn = (text, cls, onclick) => { const b = mk('button', 'btn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; if (onclick) b.onclick = onclick; return b; };
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const WEEK = '日一二三四五六';
@@ -326,7 +328,7 @@
   /* ================= step 1: look at the words, one paragraph after another ================= */
   function stepLook(box, L) {
     const p = prog(L.date), was = done(L.date, 'listen');
-    box.append(mk('p', 'muted', '先自己认一认，这一步不写拼音。哪个字不认识，就按一下那个字，上面会出拼音，再按一下就收起来。有虚线的词，按一下还能看到意思和图片。每看懂一段，就点“会读了”。'));
+    box.append(bi('muted', '先自己认一认，这一步不写拼音。哪个字不认识，就按一下那个字，上面会出拼音，再按一下就收起来。有虚线的词，按一下还能看到意思和图片。每看懂一段，就点“会读了”。', 'Try to read the words by yourself first. There is no pinyin in this step. If you do not know a word, tap it to see its pinyin, and tap it again to hide it. Words with dots under them also show the meaning and a picture. When you can read a paragraph, press “会读了” (I can read it).'));
     const art = storyArticle(L); art.classList.add('look', 'hidepy'); box.appendChild(art);
     if (was) { const n = mk('div', 'note ok', '✓ 这一步已经完成了。 '); n.appendChild(btn('下一步：朗读 ▶', 'green small', nextStep)); art.before(n); return; }
     const paras = [...art.querySelectorAll('p')];
@@ -474,7 +476,7 @@
     const art = storyArticle(L);
     const cam = mk('aside', 'cam');
     grid.append(art, cam);
-    box.append(mk('p', 'muted', '大声把故事读一遍，读错了没关系，接着读。难的字上面有拼音。别的字不认识，按一下就出拼音；有虚线的词，按一下还能看意思。'), pyToggle(box));
+    box.append(bi('muted', '大声把故事读一遍，读错了没关系，接着读。难的字上面有拼音。别的字不认识，按一下就出拼音；有虚线的词，按一下还能看意思。', 'Read the whole story aloud. If you make a mistake, that is fine, just keep reading. Hard words have pinyin above them. Tap any other word you do not know to see its pinyin. Words with dots under them also show the meaning.'), pyToggle(box));
     box.appendChild(grid);
     const p = prog(L.date).read;
     renderCam(cam, L, minSec, p && p.path ? p : null);
@@ -483,7 +485,7 @@
   function renderCam(cam, L, minSec, lastVideo) {
     cam.replaceChildren();
     cam.appendChild(mk('h3', '', '🎥 朗读视频'));
-    cam.appendChild(mk('p', 'small muted', `点“开始”，然后大声读整个故事。读完点“我读完了”。（大约要 ${mmss(minSec)} 或更久。）`));
+    cam.appendChild(bi('small muted', `点“开始”，然后大声读整个故事。读完点“我读完了”。（大约要 ${mmss(minSec)} 或更久。）`, `Press “开始” (Start) and read the whole story aloud. When you finish, press “我读完了” (I have finished). It takes about ${mmss(minSec)} or longer.`));
     if (done(L.date, 'read')) {
       cam.appendChild(mk('div', 'note ok', '✓ 这个故事你已经读过了。'));
       if (lastVideo) cam.appendChild(savedActions(L, lastVideo));
@@ -628,7 +630,7 @@
   /* ================= step 3: words — pinyin + English ================= */
   function stepVocab(box, L) {
     const p = prog(L.date);
-    box.appendChild(mk('p', 'muted', `今天的 ${L.vocab.length} 个词：给每个词选出正确的拼音和英文意思。全部做对才能得分；有一个不对，就要把整套题打乱再做一遍。`));
+    box.appendChild(bi('muted', `今天的 ${L.vocab.length} 个词：给每个词选出正确的拼音和英文意思。全部做对才能得分；有一个不对，就要把整套题打乱再做一遍。`, `Today's ${L.vocab.length} words: choose the right pinyin and the right English meaning for each word. You get the points when all are right. If one is wrong, you do them all again in a new order.`));
     const list = mk('div', 'vgrid'); box.appendChild(list);
     const bar = mk('div', 'bar'); box.appendChild(bar);
     function build() {
@@ -676,7 +678,7 @@
   /* ================= step 4: pinyin practice ================= */
   function stepPinyin(box, L) {
     const p = prog(L.date);
-    box.appendChild(mk('p', 'muted', `给今天的 ${L.vocab.length} 个词写拼音：先打字母（v = ü），再点蓝色的字母，选声调。全部都要写对；有一个不对，就再写一遍。`));
+    box.appendChild(bi('muted', `给今天的 ${L.vocab.length} 个词写拼音：先打字母（v = ü），再点蓝色的字母，选声调。全部都要写对；有一个不对，就再写一遍。`, `Write the pinyin of today's ${L.vocab.length} words: type the letters first (v = ü), then press a blue letter and choose its tone. All must be right. If one is wrong, you write them again.`));
     const card = mk('div', 'pycard'); box.appendChild(card);
     let order, results, i, st, sel;
     function round() { order = shuffle(L.vocab); results = []; i = 0; show(); }
@@ -788,10 +790,10 @@
     const ASK = 6, THINK = 3;   // half of the questions ask for thinking (marked in the new stories)
     const p = prog(L.date);
     p.seen = p.seen || {};
-    box.appendChild(mk('p', 'muted', `回答 ${ASK} 个问题。不认识的字，按一下就出拼音。全部答对才能得分；有一个不对，就会换一些新的问题再做一遍。`));
+    box.appendChild(bi('muted', `回答 ${ASK} 个问题。不认识的字，按一下就出拼音。全部答对才能得分；有一个不对，就会换一些新的问题再做一遍。`, `Answer ${ASK} questions. Tap a word you do not know to see its pinyin. You get the points when all are right. If one is wrong, you try again with some new questions.`));
     const rd = btn('📖 再看看故事', 'ghost small', () => toggleStory()); box.appendChild(rd);
     // the same story as in 认字 and 朗读: pinyin above the hard words, a click shows the picture and the English
-    const pyb = pyToggle(box), tip = mk('p', 'muted small', '不认识的字，按一下就出拼音。有虚线的词，按一下还能看图片和英文意思。'), story = storyArticle(L); story.style.margin = '12px 0'; box.append(' ', pyb, tip, story);
+    const pyb = pyToggle(box), tip = bi('muted small', '不认识的字，按一下就出拼音。有虚线的词，按一下还能看图片和英文意思。', 'Tap a word you do not know to see its pinyin. Words with dots under them also show a picture and the English meaning.'), story = storyArticle(L); story.style.margin = '12px 0'; box.append(' ', pyb, tip, story);
     tip.hidden = story.hidden = true;
     const toggleStory = () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); tip.hidden = story.hidden = !story.hidden; rd.textContent = story.hidden ? '📖 再看看故事' : '把故事收起来'; };
     const list = mk('div'); list.style.marginTop = '12px'; box.appendChild(list);

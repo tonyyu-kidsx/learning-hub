@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261230.232833",
-    "released": "2026-12-30T23:28:33+08:00",
-    "notes": "Chinese stories for Natalie: tap any character for its pinyin"
+    "version": "20261231.084047",
+    "released": "2026-12-31T08:40:47+08:00",
+    "notes": "Daily Chinese reading: instructions in Chinese and English. Parent page: screen time starts at 15 minutes"
   }
 }
