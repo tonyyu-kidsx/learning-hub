@@ -624,15 +624,17 @@ const Runner = {
   start(from = 0) {
     while (from < MODULES.length - 1 && !inDay(MODULES[from])) from++;
     this.i = from; this.sessionPts = 0; this.one = false; showScreen('run');
-    // Warm-up: 3½ minutes of calm music before the games (once a day; after that it can be skipped).
+    // Warm-up: 3½ minutes of calm music before the games, once a day. Heard already (here or on another device): straight to the games. Left in the middle: only the rest.
     const day = Store.today();
+    if (day.music || (Recent.days || []).some(x => x.day === Store.dayKey())) { this.music = null; this.intro(); return; }
     this.music = KXMusic.session($('#run'), {
       minutes: 3.5, style: 'kid', kick: 'Warm-up · Brain music · 3½ minutes', title: 'Brain Music',
       sub: 'Sit comfortably and listen. Let the music paint pictures in your mind. When it ends, the games begin!',
       lines: ['Relax your shoulders. Let your hands rest on your legs.', 'Breathe slowly in through your nose… and out.',
         'Imagine colours floating with the music.', 'Which colour do you see? Let it move slowly.', 'Picture a quiet garden. What is growing there?',
         'Listen to the high bells and the low sounds.', 'Your body is calm. Your mind is clear.', 'Get ready — the games are coming!'],
-      canSkip: !!day.music, skipText: 'Skip music (already heard today)', nextText: 'Start the games',
+      heard: day.heard || 0, onHeard: s => { day.heard = Math.round(s); if (s >= 200) day.music = true; Store.save(); },
+      canSkip: (day.heard || 0) >= 60, skipText: 'I already heard it. Skip', nextText: 'Start the games',
       onDone: () => { day.music = true; Store.save(); this.music = null; this.intro(); },
     });
   },
@@ -978,5 +980,5 @@ function confetti() {
 // shared top bar: confirm before leaving in the middle of a game
 if (window.KXNav) KXNav.guard = () => $('#run').hidden || confirm('Leave now? This game will not count.' + (EN ? '' : '\n现在离开,这个游戏不算分哦。'));
 if (!KX.LIVE) window.RBK = { Runner, MODULES, Store };
-if (HUB) showHome();
+if (HUB) { showHome(); if (MINE) Recent.load(); }
 if (SP) SP.load().then(ok => { if (ok && !$('#home').hidden) showHome(); });

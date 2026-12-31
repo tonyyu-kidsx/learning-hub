@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.230818",
-    "released": "2026-12-31T23:08:18+08:00",
-    "notes": "Family calls: a call from Mummy is answered by itself after 5 seconds"
+    "version": "20261231.231147",
+    "released": "2026-12-31T23:11:46+08:00",
+    "notes": "Right-brain apps: the music plays once a day, and its screen is readable again"
   }
 }

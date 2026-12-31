@@ -431,15 +431,16 @@
     i: 0, gen: 0, real: 0, last: 0, paused: false, ended: true, timers: [], loop: null, sessionPts: 0, inst: null, L: null, score: '',
     start(from) {
       this.i = from; this.sessionPts = 0; this.one = false; show('run');
-      // Warm-up: 3½ minutes of calm, original music before the games (once a day; after that it can be skipped).
-      const t = today();
+      // Warm-up: 3½ minutes of calm, original music before the games (once a day: heard already, straight to the games; left in the middle, only the rest).
+      const t = today(); if (t.music) { this.intro(); return; }
       KXMusic.session($('#run'), {
         minutes: 3.5, style: 'teen', kick: 'Warm-up · Focus music · 3½ minutes', title: 'Focus Music',
         sub: 'Phone away, sit tall, and just listen. Let your mind slow down and make pictures with the sound. The games start when the music ends.',
         lines: ['Drop your shoulders. Unclench your jaw.', 'Breathe in for 4… and out for 6.', 'Notice the low notes, then the high bells.',
           'Picture a wide, calm ocean at night.', 'Let one image grow clearer: a place you love.', 'Thoughts can come and go — bring your attention back to the music.',
           'Your mind is clear and switched on.', 'Ready. The first game is next.'],
-        canSkip: !!t.music, skipText: 'Skip music (already heard today)', nextText: 'Start the exercises',
+        heard: t.heard || 0, onHeard: s => { t.heard = Math.round(s); if (s >= 200) t.music = true; save(); },
+        canSkip: (t.heard || 0) >= 60, skipText: 'I already heard it. Skip', nextText: 'Start the exercises',
         onDone: () => { t.music = true; save(); this.intro(); },
       });
     },

@@ -6,29 +6,30 @@
  *
  *   KXMusic.session(box, { minutes: 3.5, style: 'kid' | 'teen', title, lines: [...], canSkip, onDone })
  *     box: element to draw into. onDone() runs when the music ends (or is skipped, if canSkip).
+ *     heard: seconds he has already heard today (only the rest is played) · onHeard(seconds): called every few seconds.
  *   Testing: ?fast=N in the page URL makes the music N× shorter. */
 (function () {
   const css = `
-  .kxm{position:relative;border-radius:0;overflow:hidden;padding:28px 22px 24px;text-align:center;color:#fff;min-height:440px;
+  .kxmus{position:relative;border-radius:0;overflow:hidden;padding:28px 22px 24px;text-align:center;color:#fff;min-height:440px;
        background:#1f2a44}
-  .kxm.teen{background:#14171c}
-  .kxm canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.95}
-  .kxm .in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px}
-  .kxm .kick{font-size:16px;font-weight:600;opacity:.8}
-  .kxm h2{font-size:44px;letter-spacing:-.02em;margin:0;line-height:1.2}
-  .kxm .sub{max-width:520px;opacity:.88;line-height:1.5;margin:0}
-  .kxm .clock{position:static;float:none;align-self:center;margin:6px auto 0;padding:0;background:none;border:0;box-shadow:none;color:#fff;font-size:54px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:2px;margin-top:6px}
-  .kxm .bar{width:min(420px,90%);height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
-  .kxm .bar i{display:block;height:100%;width:0;background:#f2b134;transition:width .5s linear}
-  .kxm .line{min-height:52px;font-size:19px;font-weight:600;max-width:560px;line-height:1.45;transition:opacity .8s}
-  .kxm .line.fade{opacity:0}
-  .kxm .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
-  .kxm button{font:inherit;font-weight:800;border:0;border-radius:8px;padding:14px 28px;cursor:pointer;font-size:18px;background:#fff;color:#1d2160}
-  .kxm button.ghost{background:rgba(255,255,255,.14);color:#fff;font-size:15px;padding:10px 18px}
-  .kxm button:disabled{opacity:.45;cursor:default}
-  .kxm button:focus-visible{outline:3px solid #8be9fd;outline-offset:3px}
-  .kxm .vol{display:flex;align-items:center;gap:8px;font-size:14px;opacity:.85}
-  .kxm .vol input{accent-color:#c4b5fd}`;
+  .kxmus.teen{background:#14171c}
+  .kxmus canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.95}
+  .kxmus .in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .kxmus .kick{font-size:16px;font-weight:600;opacity:.8}
+  .kxmus h2{font-size:44px;letter-spacing:-.02em;margin:0;line-height:1.2}
+  .kxmus .sub{max-width:520px;opacity:.88;line-height:1.5;margin:0}
+  .kxmus .clock{position:static;float:none;align-self:center;margin:6px auto 0;padding:0;background:none;border:0;box-shadow:none;color:#fff;font-size:54px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:2px;margin-top:6px}
+  .kxmus .bar{width:min(420px,90%);height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+  .kxmus .bar i{display:block;height:100%;width:0;background:#f2b134;transition:width .5s linear}
+  .kxmus .line{min-height:52px;font-size:19px;font-weight:600;max-width:560px;line-height:1.45;transition:opacity .8s}
+  .kxmus .line.fade{opacity:0}
+  .kxmus .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+  .kxmus button{font:inherit;font-weight:800;border:0;border-radius:8px;padding:14px 28px;cursor:pointer;font-size:18px;background:#fff;color:#1d2160}
+  .kxmus button.ghost{background:rgba(255,255,255,.14);color:#fff;font-size:15px;padding:10px 18px}
+  .kxmus button:disabled{opacity:.45;cursor:default}
+  .kxmus button:focus-visible{outline:3px solid #8be9fd;outline-offset:3px}
+  .kxmus .vol{display:flex;align-items:center;gap:8px;font-size:14px;opacity:.85}
+  .kxmus .vol input{accent-color:#c4b5fd}`;
   let styled = false;
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.max(0, Math.floor(s % 60))).padStart(2, '0')}`;
@@ -148,9 +149,9 @@
   function session(box, opt = {}) {
     if (!styled) { const s = mk('style'); s.textContent = css; document.head.appendChild(s); styled = true; }
     const style = opt.style === 'teen' ? 'teen' : 'kid';
-    const total = Math.max(20, (opt.minutes || 3.5) * 60) / SPEED;
+    const had = opt.heard || 0, total = Math.max(20, (opt.minutes || 3.5) * 60 - had) / SPEED;
     const lines = opt.lines && opt.lines.length ? opt.lines : [];
-    const wrap = mk('div', 'kxm ' + style);
+    const wrap = mk('div', 'kxmus ' + style);
     const cv = mk('canvas'); wrap.appendChild(cv);
     const inn = mk('div', 'in'); wrap.appendChild(inn);
     inn.append(mk('div', 'kick', opt.kick || 'Warm-up · Brain music'), mk('h2', '', opt.title || '🎵 Calm music'),
@@ -160,13 +161,13 @@
     const row = mk('div', 'row');
     const play = mk('button', '', '▶ Start the music'); play.type = 'button';
     row.appendChild(play);
-    const skip = mk('button', 'ghost', opt.skipText || 'Skip (already listened today)'); skip.type = 'button';
+    const skip = mk('button', '', opt.skipText || 'Skip (already listened today)'); skip.type = 'button';
     if (opt.canSkip) row.appendChild(skip);
     const vr = mk('label', 'vol'); const vi = mk('input'); vi.type = 'range'; vi.min = 0; vi.max = 1; vi.step = 0.05; vi.value = 0.8; vr.append('🔈', vi, '🔊');
     inn.append(clock, bar, line, row, vr);
     box.replaceChildren(wrap);
 
-    let P = null, raf = 0, iv = 0, li = -1, ended = false;
+    let P = null, raf = 0, iv = 0, li = -1, ended = false, told = 0;
     const finish = () => { if (ended) return; ended = true; cancelAnimationFrame(raf); clearInterval(iv); if (P) P.stop(); opt.onDone && opt.onDone(); };
     skip.onclick = finish;
     vi.oninput = () => P && P.setVolume(+vi.value);
@@ -200,6 +201,7 @@
       iv = setInterval(() => {
         const el = P ? P.elapsed() : (Date.now() - t0) / 1000, left = Math.max(0, total - el);
         clock.textContent = fmt(left * SPEED); fill.style.width = `${Math.min(100, el / total * 100)}%`;
+        if (opt.onHeard && (el - told >= 3 / SPEED || left <= 0)) { told = el; opt.onHeard(had + Math.min(el, total) * SPEED); }
         const k = lines.length ? Math.min(lines.length - 1, Math.floor(el / (total / lines.length))) : -1;
         if (k !== li && k >= 0) { li = k; line.classList.add('fade'); setTimeout(() => { line.textContent = lines[k]; line.classList.remove('fade'); }, 600); }
         if (left <= 0) {
