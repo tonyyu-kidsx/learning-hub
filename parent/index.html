@@ -36,7 +36,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .who .sub{font-size:13px;color:var(--muted)}
 .onl{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:13px;font-weight:600;color:#5b6478;white-space:nowrap}.onl[hidden]{display:none}.onl::before{content:"";width:9px;height:9px;border-radius:50%;background:#aab1bf}.onl.on{color:#157a3c}.onl.on::before{background:#1fa950}.onl.brk{color:#96500a}.onl.brk::before{background:#e08a1e}
 #games .now .dl,.herenow .dl{display:block}.dl.brk,#games .live .now .dl.brk{color:#96500a}
-#brk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:8px}#brk[hidden]{display:none}#brk>div{display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;border-radius:12px;background:#fff;color:#1d3340;font-size:16px}#brk>div.on{background:#fff4e2;color:#4a2c06}#brk>div:not(.on) small{color:#5b6478}#brk>div:not(.on) button{background:#12716f}#brk span{flex:1;min-width:0}#brk small{display:block;font-size:14px;color:#7a4a12}#brk button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#96500a;color:#fff;font:700 16px/1 inherit;font-family:inherit;cursor:pointer}#brk button:disabled{opacity:.6}#brk button:focus-visible{outline:3px solid #1d3340;outline-offset:2px}
+#games .st{display:flex;align-items:center;gap:10px}#games .st>div{flex:1;min-width:0;font-size:14px;font-weight:600;color:#5b6478;line-height:1.35}#games .st .on{color:#157a3c}#games .st .brk{color:#96500a}#games .st span{display:block}#games .st button{flex:none;background:#12716f!important;border-color:#12716f!important;color:#fff!important}#games .st button.end{background:#96500a!important;border-color:#96500a!important}#games button.tg{display:flex;align-items:center;gap:8px;width:100%;margin-top:5px;padding:0!important;border:0!important;border-top:1px solid #e6e9ef!important;border-radius:0!important;background:none!important;color:#5b6478!important;font-weight:500!important;text-align:left;cursor:pointer}#games .tg b{color:#1d2129;font-size:13.5px}#games .tg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#games .tg i{font-style:normal;font-weight:700;color:#2449c8}#games button.tg:focus-visible,#games .st button:focus-visible{outline:2px solid #2449c8;outline-offset:2px}#games .bx{padding-top:4px}@media(max-width:640px){.who button{position:relative;gap:7px!important;padding-right:6px!important}.who .av{width:26px!important;height:26px!important;font-size:12px!important}.who .pc{display:block!important;position:absolute;top:50%;right:6px;transform:translateY(-50%);padding:0 6px!important;font-size:11.5px!important;line-height:17px}.who .sub{font-size:11.5px!important;letter-spacing:-.01em}}
 @media(max-width:760px){.onl:not([hidden]){display:flex;margin:1px 0;font-size:12.5px}}
 .who .sub b{color:var(--ink);font-weight:600}
 .who .pc{margin-left:auto;font-weight:700;font-size:14px;color:var(--blue);background:#e0ecff;border-radius:999px;padding:3px 10px}
@@ -300,7 +300,6 @@ main{padding:14px 20px 40px;gap:12px}
   </div>
 </header>
 <main>
-  <div id="brk" role="status" hidden></div>
   <section class="gm" id="games" aria-label="Games now" hidden></section>
   <section class="gm" id="pass" aria-label="Free tickets" hidden></section>
   <form class="nt" id="note" hidden><label for="noteT">Send a message to <b></b></label><div><input id="noteT" maxlength="160" autocomplete="off" placeholder="Shows as a pop-up for 3 seconds and as a Mac notification"><button type="submit">Send</button></div><p id="noteS" role="status"></p><ul id="noteL"></ul><button type="button" id="noteM" aria-controls="noteL" hidden></button><section id="cheer" hidden></section></form>
@@ -318,10 +317,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261231.114254"></script>
-<script src="../common/api.js?v=20261231.114254"></script>
-<script src="../common/tx.js?v=20261231.114254"></script>
-<script src="../common/speed.js?v=20261231.114254"></script>
+<script src="../common/config.js?v=20261231.120954"></script>
+<script src="../common/api.js?v=20261231.120954"></script>
+<script src="../common/tx.js?v=20261231.120954"></script>
+<script src="../common/speed.js?v=20261231.120954"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -369,16 +368,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
   const lineEls = L => L.map(x => mk('span', 'dl' + (x.brk ? ' brk' : ''), `● ${x.text}`));
   /** Online: he is in any app right now (the apps report every few seconds). Without a connection nothing is claimed. */
-  function paintOnline() { document.querySelectorAll('.onl').forEach(e => { const k = (gamesD || []).find(x => x.username === e.dataset.kid); e.hidden = !k || stale(); if (e.hidden) return; const g = k.games.find(x => x.playing), rest = !!k.rest && k.rest.left > 0, on = !rest && !!(doingOf(k).length || g), s = rest ? 'Break' : on ? 'Online' : 'Offline'; e.classList.toggle('on', on); e.classList.toggle('brk', rest); if (e.textContent !== s) e.textContent = s; }); paintBreaks(); }
-  /** Under the two tabs: a break of 15 minutes for each boy at any time, and a button that ends it. */
+  function paintOnline() { document.querySelectorAll('.onl').forEach(e => { const k = (gamesD || []).find(x => x.username === e.dataset.kid); e.hidden = !k || stale(); if (e.hidden) return; const g = k.games.find(x => x.playing), rest = !!k.rest && k.rest.left > 0, on = !rest && !!(doingOf(k).length || g), s = rest ? 'Break' : on ? 'Online' : 'Offline'; e.classList.toggle('on', on); e.classList.toggle('brk', rest); if (e.textContent !== s) e.textContent = s; }); }
+  /** A break of 15 minutes at any time, and its end: the button is in the card of the child whose tab is open. */
   const brkErr = {}, ending = {};
-  function paintBreaks() {
-    const box = $('#brk'), L = stale() ? [] : (gamesD || []).slice(), left = k => k.rest && k.rest.left > 0 ? k.rest.left : 0; sig = JSON.stringify(L.map(k => [k.username, Math.ceil(left(k) / 60), !!ending[k.username], brkErr[k.username]])); if (box.dataset.sig === sig) return; box.dataset.sig = sig; box.hidden = !L.length; const act = document.activeElement, keep = act && box.contains(act) ? act.dataset.k : '';
-    box.replaceChildren(...L.map(k => { const u = k.username, first = u === 'jacobgao' ? 'Jacob' : 'Joshua', r = mk('div'), on = left(k) > 0, t = mk('span', '', on ? `${first} is on a break` : first), b = mk('button', '', ending[u] ? on ? 'Ending…' : 'Starting…' : on ? 'End break' : 'Break 15 min'); r.className = on ? 'on' : ''; t.append(mk('small', '', brkErr[u] || (on ? `${Math.ceil(left(k) / 60)} min left` : 'No break now'))); b.type = 'button'; b.dataset.k = u; b.disabled = !!ending[u]; b.setAttribute('aria-label', on ? `End the break for ${first}` : `Start a 15-minute break for ${first} now`); b.onclick = () => setBreak(u, !on); r.append(t, b); return r; }));
-    if (keep) { const b = [...box.querySelectorAll('button')].find(x => x.dataset.k === keep); if (b) b.focus({ preventScroll: true }); }
-  }
   async function setBreak(u, on) {
-    if (ending[u]) return; ending[u] = true; delete brkErr[u]; paintBreaks(); const n = ++gamesN;
+    if (ending[u]) return; ending[u] = true; delete brkErr[u]; paintGames(); const n = ++gamesN;
     try { const r = await (on ? KX.parentRestStart(u) : KX.parentRestEnd(u)); if (n === gamesN) { gamesD = r; gamesAt = Date.now(); } } catch (e) { brkErr[u] = `Not ${on ? 'started' : 'ended'}. Check the connection and try again.`; }
     delete ending[u]; paintGames(); paintHere();
   }
@@ -582,10 +576,17 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const box = $('#games'), mine = (gamesD || []).filter(k => k.username === who); box.hidden = !mine.length; if (!mine.length) { box.replaceChildren(); return; } const act = document.activeElement, keep = act && box.contains(act) ? act.dataset.k : '';
     box.replaceChildren(...mine.map(k => {
       const first = k.username === 'jacobgao' ? 'Jacob' : 'Joshua', live = k.games.find(g => g.playing && !g.locked), all = k.games.length && k.games.every(g => g.locked), nm = g => appOf(g.app, k.username) || (KX.APPS.find(x => x.id === g.app) || {}).name || g.app;
-      const DL = stale() || k.night ? [] : doingLines(k), a = mk('article', DL.some(x => !x.brk) ? 'live' : ''), h = mk('header'), t = mk('div'), set = (b, key, apps, on) => { b.type = 'button'; b.dataset.k = k.username + key; b.onclick = () => setLock(k.username, apps, on, b); return b; };
-      t.append(mk('h2', '', first), mk('span', 'sum', `${k.used} ${k.used === 1 ? 'unlock' : 'unlocks'} · ${k.spent} points · ${k.need > 0 ? `must earn ${k.need} more ${k.need === 1 ? 'point' : 'points'} before the next unlock` : 'can unlock'} · closed 9:52 pm–7:00 am, or from 10:12 pm if he chooses 20 more minutes`), mk('span', 'now', stale() ? 'No connection now. Trying again…' : k.night ? '🌙 Games closed until 7:00 am' : DL.length ? '' : all ? '🔒 games locked' : '')); if (DL.length) t.lastChild.append(...lineEls(DL)); if (k.rest && !stale()) t.append(mk('span', 'sum', k.rest.off && !k.rest.left ? 'No automatic breaks' : (k.rest.left > 0 ? `☕ On a break, ${Math.ceil(k.rest.left / 60)} min left` : k.rest.used >= 3600 ? 'Break is due. It starts when he finishes his task' : `${Math.floor(k.rest.used / 60)} of ${60} min of tasks and games in a row before the next ${k.username === 'joshuagao' ? 16 : 12}-minute break`) + (k.rest.n ? ` · ${k.rest.n} ${k.rest.n === 1 ? 'break' : 'breaks'} today` : ''))); h.append(t, set(mk('button', all ? 'on' : '', all ? 'Unlock all' : 'Lock all'), '*', k.games.map(g => g.app), !all)); a.append(h);
+      const DL = stale() ? [] : doingLines(k), a = mk('article', DL.some(x => !x.brk) ? 'live' : ''), h = mk('header'), t = mk('div'), set = (b, key, apps, on) => { b.type = 'button'; b.dataset.k = k.username + key; b.onclick = () => setLock(k.username, apps, on, b); return b; };
+      // first line: what he is doing now, and the break
+      const u = k.username, left = k.rest && k.rest.left > 0 ? k.rest.left : 0, st = mk('div', 'st'), now = mk('div'), bb = mk('button', left ? 'end' : '', ending[u] ? left ? 'Ending…' : 'Starting…' : left ? 'End break' : 'Break 15 min');
+      if (stale()) now.textContent = 'No connection now. Trying again…'; else { now.append(...(DL.length ? DL.map(x => mk('span', x.brk ? 'brk' : 'on', `● ${x.text}`)) : [mk('span', '', '● Offline')])); if (left) now.append(mk('span', 'brk', `${Math.ceil(left / 60)} min left`)); } if (brkErr[u]) now.append(mk('span', 'brk', brkErr[u]));
+      bb.type = 'button'; bb.dataset.k = u + ':brk'; bb.disabled = !!ending[u]; bb.setAttribute('aria-label', left ? `End the break for ${first}` : `Start a 15-minute break for ${first} now`); bb.onclick = () => setBreak(u, !left); st.append(now, bb); a.append(st);
+      // second line: the games, folded until a parent opens them
+      const open = localStorage.getItem('kx-parent-games') === 'open', shut = k.games.filter(g => g.locked), tg = mk('button', 'tg'), bx = mk('div', 'bx'); tg.type = 'button'; tg.dataset.k = u + ':fold'; tg.setAttribute('aria-expanded', String(open));
+      tg.append(mk('b', '', 'Games'), mk('span', '', k.night ? 'closed until 7:00 am' : all ? '🔒 all locked' : shut.length ? `🔒 ${shut.map(nm).join(', ')}` : 'none locked'), mk('i', '', open ? 'Close ▴' : 'Open ▾')); tg.onclick = () => { localStorage.setItem('kx-parent-games', open ? '' : 'open'); paintGames(); };
+      t.append(mk('span', 'sum', `${k.used} ${k.used === 1 ? 'unlock' : 'unlocks'} · ${k.spent} points · ${k.need > 0 ? `must earn ${k.need} more ${k.need === 1 ? 'point' : 'points'} before the next unlock` : 'can unlock'} · closed 9:52 pm–7:00 am, or from 10:12 pm if he chooses 20 more minutes`)); if (k.rest && !stale() && !left) t.append(mk('span', 'sum', (k.rest.off ? 'No automatic breaks' : k.rest.used >= 3600 ? 'Break is due. It starts when he finishes his task' : `${Math.floor(k.rest.used / 60)} of 60 min of tasks and games in a row before the next ${u === 'joshuagao' ? 16 : 12}-minute break`) + (k.rest.n ? ` · ${k.rest.n} ${k.rest.n === 1 ? 'break' : 'breaks'} today` : ''))); h.append(t, set(mk('button', all ? 'on' : '', all ? 'Unlock all' : 'Lock all'), '*', k.games.map(g => g.app), !all));
       if (k.late && !stale()) { const r = mk('div', 'g'), d = mk('div'), end = new Date(Date.now() + (k.left || 0) * 1000).toLocaleTimeString('en-US', { timeZone: 'Asia/Singapore', hour: 'numeric', minute: '2-digit' }).toLowerCase(); d.append(mk('b', '', k.extra ? `Games open until ${end}` : 'Give more time tonight'), mk('span', '', k.extra ? k.gift ? 'you gave more time' : 'he chose 20 more minutes' : 'he still needs play time or points')); r.append(d); [15, 30].forEach(n => { const b = mk('button', 'ext', `+${n} min`); b.type = 'button'; b.dataset.k = k.username + 'x' + n; b.setAttribute('aria-label', `Give ${first} ${n} more minutes of games tonight`); b.onclick = () => giveTime(k.username, n, b); r.append(b); }); a.append(r); }
-      k.games.forEach(g => { const r = mk('div', 'g'), d = mk('div'), b = set(mk('button', g.locked ? 'on' : '', g.locked ? 'Unlock' : 'Lock'), g.app, [g.app], !g.locked); b.setAttribute('aria-label', `${g.locked ? 'Unlock' : 'Lock'} ${nm(g)} for ${first}`); d.append(mk('b', '', nm(g)), mk('span', '', `${g.locked ? '🔒 ' : ''}${g.today ? `${spell(g.today)} today` : 'not played'}${g.left != null ? ` · ${Math.floor(g.left / 60)} min left` : ''}`)); r.append(d, b); a.append(r); });
+      k.games.forEach(g => { const r = mk('div', 'g'), d = mk('div'), b = set(mk('button', g.locked ? 'on' : '', g.locked ? 'Unlock' : 'Lock'), g.app, [g.app], !g.locked); b.setAttribute('aria-label', `${g.locked ? 'Unlock' : 'Lock'} ${nm(g)} for ${first}`); d.append(mk('b', '', nm(g)), mk('span', '', `${g.locked ? '🔒 ' : ''}${g.today ? `${spell(g.today)} today` : 'not played'}${g.left != null ? ` · ${Math.floor(g.left / 60)} min left` : ''}`)); r.append(d, b); bx.append(r); }); bx.prepend(h); a.append(tg); if (open) a.append(bx);
       a.title = 'All games are closed from 9:52 pm to 7:00 am. At 9:52 pm he can choose 20 more minutes, once a night'; if (gamesErr[k.username]) a.append(mk('div', 'err', gamesErr[k.username])); return a;
     })); if (keep) { const b = [...box.querySelectorAll('button')].find(x => x.dataset.k === keep); if (b) b.focus({ preventScroll: true }); }
   }
@@ -1682,7 +1683,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261231.114254';
+  const PAGE_VER = '20261231.120954';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

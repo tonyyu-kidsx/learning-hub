@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.114254",
-    "released": "2026-12-31T11:42:54+08:00",
-    "notes": "Parent page: start a 15-minute break at any time, and end it"
+    "version": "20261231.120954",
+    "released": "2026-12-31T12:09:54+08:00",
+    "notes": "Parent page: one small card for the chosen child, games fold away, status easy to see on a phone"
   }
 }
