@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../common/pwa.js?v=20261231.133808"></script>
+<script src="../common/pwa.js?v=20261231.134839"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -349,11 +349,11 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261231.133808"></script>
-<script src="../common/api.js?v=20261231.133808"></script>
-<script src="../common/tx.js?v=20261231.133808"></script>
-<script src="../common/writing.js?v=20261231.133808"></script>
-<script src="../common/speed.js?v=20261231.133808"></script>
+<script src="../common/config.js?v=20261231.134839"></script>
+<script src="../common/api.js?v=20261231.134839"></script>
+<script src="../common/tx.js?v=20261231.134839"></script>
+<script src="../common/writing.js?v=20261231.134839"></script>
+<script src="../common/speed.js?v=20261231.134839"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -612,7 +612,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const DL = stale() ? [] : doingLines(k), a = mk('article', DL.some(x => !x.brk) ? 'live' : ''), h = mk('header'), t = mk('div'), set = (b, key, apps, on) => { b.type = 'button'; b.dataset.k = k.username + key; b.onclick = () => setLock(k.username, apps, on, b); return b; };
       // first line: what he is doing now, and the break
       const u = k.username, left = k.rest && k.rest.left > 0 ? k.rest.left : 0, st = mk('div', 'st'), now = mk('div'), bb = mk('button', left ? 'end' : '', ending[u] ? left ? 'Ending…' : 'Starting…' : left ? 'End break' : 'Break 15 min');
-      if (stale()) now.textContent = 'No connection now. Trying again…'; else { now.append(...(DL.length ? DL.map(x => mk('span', x.brk ? 'brk' : 'on', `● ${x.text}`)) : [mk('span', '', '● Offline')])); if (left) now.append(mk('span', 'brk', `${Math.ceil(left / 60)} min left`)); } if (brkErr[u]) now.append(mk('span', 'brk', brkErr[u]));
+      if (stale()) now.textContent = 'No connection now. Trying again…'; else { now.append(...(DL.length ? DL.map(x => mk('span', x.brk ? 'brk' : 'on', `● ${x.text}`)) : [mk('span', '', '● Offline')])); if (left) { now.append(mk('span', 'brk', `${Math.ceil(left / 60)} min left`)); if (k.rest.next) now.append(mk('span', '', `Next: ${appNm(k.rest.next, u)}`)); } } if (brkErr[u]) now.append(mk('span', 'brk', brkErr[u]));
       bb.type = 'button'; bb.dataset.k = u + ':brk'; bb.disabled = !!ending[u]; bb.setAttribute('aria-label', left ? `End the break for ${first}` : `Start a 15-minute break for ${first} now`); bb.onclick = () => setBreak(u, !left); st.append(now, bb); a.append(st);
       // second line: the games, folded until a parent opens them
       const open = localStorage.getItem('kx-parent-games') === 'open', shut = k.games.filter(g => g.locked), tg = mk('button', 'tg'), bx = mk('div', 'bx'); tg.type = 'button'; tg.dataset.k = u + ':fold'; tg.setAttribute('aria-expanded', String(open));
@@ -1723,7 +1723,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261231.133808';
+  const PAGE_VER = '20261231.134839';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

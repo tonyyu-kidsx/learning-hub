@@ -2,6 +2,7 @@
    Games and the home page: a countdown first (the last 5 minutes), then the game saves and the break covers the screen.
    Learning pages: never interrupted, and a break never starts while the child is learning on another computer. It starts when the child is back on the home page or opens a game. Video calls are never covered.
    Mum and Dad can start a break of 15 minutes on the parent page at any time, and end it (S.by). That one covers learning pages too, and chess and the cube; only calls and the school websites stay open.
+   Joshua (31 Dec 2026): in the break he picks his next task, and the break ends with a button that opens it. Every page is covered for him, also a learning page left open, the SLS page and the chat. Only a call or a meeting goes through.
    Loaded by nav.js. A game may offer  KXLock.rest() → { stop, open, asking }  or  window.KXRestHook = { stop, open }. */
 (function () {
   'use strict';
@@ -28,22 +29,43 @@
   /** In a game, a question or a story on the screen is finished first (at most 10 minutes). */
   const asking = () => { const h = hook(); if (GAME && h.film && h.film()) return true;   /* a film at the cinema is seen to its end first */ if (!GAME || !h.asking || !h.asking()) { asked = 0; return false; } asked = asked || Date.now(); return Date.now() - asked < 10 * MIN; };
   /** A learning page that was open before the break began is never covered: finish first, the break is on the home page. */
-  const LEN9 = () => S.by ? S.len || 900 : BREAK, spared = () => !S.by && !!app && !GAME && !CALL && opened < S.until - BREAK * 1000;
+  const LEN9 = () => S.by ? S.len || 900 : BREAK, spared = () => !JOSH && !S.by && !!app && !GAME && !CALL && opened < S.until - BREAK * 1000;
   const mode = () => GAME ? asking() ? 'learn' : 'game' : app ? 'learn' : 'home';
 
-  const css = `.kxr-p{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99994;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:9px 18px 9px 11px;border-radius:14px;background:#fff;color:#1d3340;box-shadow:0 3px 0 #b9cbd2,0 10px 26px rgba(12,34,46,.25);font:700 16px/1.25 -apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI",sans-serif;pointer-events:none}
-.kxr-p b{min-width:62px;padding:6px 9px;border-radius:9px;background:#12716f;color:#fff;font-size:20px;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums}.kxr-p.low{top:auto!important;bottom:22px}.kxr-p.last{top:20px;padding:13px 24px 13px 15px;font-size:19px}.kxr-p.last b{background:#c4481c;font-size:32px;min-width:84px}
-.kxr{position:fixed;inset:0;z-index:99995;overflow:auto;display:grid;grid-template-rows:minmax(150px,38%) 1fr;background:#f3f7f2;color:#1d3340;font:500 18px/1.5 -apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI",sans-serif;text-align:left;cursor:default}
-.kxr svg{display:block;width:100%;height:100%}.kxr-m{box-sizing:border-box;width:min(820px,100%);margin:0 auto;padding:26px 24px 34px;display:grid;grid-template-columns:auto 1fr;gap:6px 38px;align-content:center;align-items:center}
-.kxr-t{grid-row:1/3;font-size:clamp(68px,13vw,124px);font-weight:800;line-height:1;letter-spacing:-.03em;color:#12716f;font-variant-numeric:tabular-nums;min-width:2.7em}.kxr h2{margin:0;align-self:end;font-size:30px;line-height:1.2;font-weight:800;color:#1d3340}.kxr p{margin:0;align-self:start;color:#47606b}
-.kxr ul{grid-column:1/3;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 0;padding:0;list-style:none}.kxr li{padding:13px 16px;border-top:4px solid #12716f;background:#fff;color:#47606b;font-size:16px;line-height:1.4}.kxr li b{display:block;color:#1d3340;font-size:18px}
-.kxr button{grid-column:1/3;justify-self:start;margin-top:20px;min-height:54px;padding:0 34px;border:0;border-radius:14px;background:#12716f;box-shadow:0 4px 0 #0b4d4b;color:#fff;font:800 19px/1 inherit;font-family:inherit;cursor:pointer}.kxr button:active{transform:translateY(3px);box-shadow:0 1px 0 #0b4d4b}.kxr button:focus-visible{outline:3px solid #e8a21c;outline-offset:3px}.kxr [hidden]{display:none}.kxr .kxr-u{grid-column:1/3;margin-top:16px;font-size:16px}
-.kxr-x{grid-column:1/3;display:flex;align-items:center;gap:20px;margin-top:20px;padding:14px 18px;border-radius:18px;background:#fff}.kxr-x .av,.kxr-x>svg{flex:none;width:128px;height:auto;border-radius:16px}.kxr-x>div:last-child{display:grid;gap:4px;min-width:0}.kxr-x b{font-size:19px;color:#1d3340}.kxr-x span{color:#1d3340;font-size:18px}.kxr .kxr-x button{grid-column:auto;margin-top:6px;min-height:44px;padding:0 20px;font-size:16px;box-shadow:none;background:#5a2a45}
-@media(max-width:640px){.kxr-x{grid-column:1;padding:12px;gap:12px;align-items:flex-start}.kxr-x .av,.kxr-x>svg{width:78px}.kxr-x span{font-size:16px}.kxr{grid-template-rows:170px 1fr}.kxr-m{grid-template-columns:1fr;padding:18px 18px 26px;align-content:start}.kxr-t,.kxr ul,.kxr button{grid-column:1;grid-row:auto}.kxr ul{grid-template-columns:1fr;gap:8px;margin-top:14px}.kxr h2{font-size:25px}.kxr-p{width:max-content;font-size:15px}.kxr-p.last{font-size:16px}}`;
-  const style = () => { if (!document.getElementById('kxr-css')) { const s = mk('style'); s.id = 'kxr-css'; s.textContent = css; document.head.append(s); } };
+  /** Pages the break does not cover. Joshua: only a call that is on, or that he has just answered (the page was opened with ?join=). */
+  const JOIN = (() => { try { return /[?&]join=/.test(performance.getEntriesByType('navigation')[0].name); } catch (e) { return /[?&]join=/.test(location.search); } })(); let inCall = 0;
+  const open9 = () => { if (!CALL) return false; if (!JOSH) return true; if (app !== 'vcall') return false; if (window.__vcInCall) inCall = Date.now(); return Date.now() - inCall < 5000 || JOIN && Date.now() - opened < 60000; };
+  /* Joshua's next task: today's tasks that are not finished and whose turn it is; below 50 points the important one stands first. */
+  let ends = 0; const until9 = () => (ends = S.until || ends);   // the server forgets the time when the break is over
+  const NEXT = KEY + '-next', nextApp = () => { const d = KX.ls.get(NEXT, null); return d && Math.abs(d.until - until9()) < 120000 && tasks().some(a => a.id === d.app) ? d.app : ''; };
+  function tasks() {
+    const u = ses.kid.username, c = KX.cachedStatus(), m = KX.must && KX.must(), L = c && c.apps || [], day = KX.dayKey();
+    const l = KX.appsFor(u).filter(a => { const x = L.find(q => q.app === a.id); return x && (!x.day || x.day === day) && !a.soon && !x.optional && !KX.isOptional(a.id) && !KX.isPaused(a.id, u) && !['beatleap', 'blockplanet', 'dropkid', 'gridteen', 'minecraft', 'vcall'].includes(a.id) && !KX.dayOk(a.id, x.points) && !KX.turnFirst(a.id); });
+    return m ? l.sort((a, b) => (b.id === m.now) - (a.id === m.now)) : l;
+  }
+  const nameOf = a => (a.names || {})[ses.kid.username] || a.name;
+  function pickNext(id) { const v = nextApp() === id ? '' : id; KX.ls.set(NEXT, { until: until9(), app: v }); KX.quizProgressSave('home', 'next', { until: until9(), app: v }).catch(() => 0); paintNext(); }
+  function paintNext() {
+    const w = box && box.querySelector('.kxbk-n'); if (!w) return; const l = tasks(), now = nextApp(), m = KX.must && KX.must(), a = l.find(x => x.id === now), go = box.querySelector('.kxbk-go'); w.hidden = !l.length; w.replaceChildren();
+    w.append(mk('h3', '', 'What will you do next?'), mk('p', '', a ? `${nameOf(a)} opens after your break.` : 'Pick one task. It opens after your break.')); const g = mk('div', 'g');
+    l.forEach(x => { const b = mk('button', x.id === now ? 'on' : ''), im = x.icon ? mk('img') : mk('i', '', x.emoji), s = mk('span', '', nameOf(x)); b.type = 'button'; b.dataset.app = x.id; b.setAttribute('aria-pressed', String(x.id === now)); if (x.icon) { im.src = new URL('../' + x.icon, ROOT).href; im.alt = ''; } if (m && m.now === x.id) s.append(mk('small', '', 'Do this one first')); b.append(im, s); if (x.id === now) b.append(mk('b', '', '✓')); b.onclick = () => { pickNext(x.id); const e = box && box.querySelector(`.kxbk-n [data-app="${x.id}"]`); if (e) e.focus({ preventScroll: true }); }; g.append(b); });
+    w.append(g); go.textContent = a ? `Start: ${nameOf(a)}` : 'Continue';
+  }
+
+  const css = `.kxbk-p{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99994;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:9px 18px 9px 11px;border-radius:14px;background:#fff;color:#1d3340;box-shadow:0 3px 0 #b9cbd2,0 10px 26px rgba(12,34,46,.25);font:700 16px/1.25 -apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI",sans-serif;pointer-events:none}
+.kxbk-p b{min-width:62px;padding:6px 9px;border-radius:9px;background:#12716f;color:#fff;font-size:20px;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums}.kxbk-p.low{top:auto!important;bottom:22px}.kxbk-p.last{top:20px;padding:13px 24px 13px 15px;font-size:19px}.kxbk-p.last b{background:#c4481c;font-size:32px;min-width:84px}
+.kxbk{position:fixed;inset:0;z-index:99995;overflow:auto;display:grid;grid-template-rows:minmax(150px,38%) 1fr;background:#f3f7f2;color:#1d3340;font:500 18px/1.5 -apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI",sans-serif;text-align:left;cursor:default}
+.kxbk svg{display:block;width:100%;height:100%}.kxbk-m{box-sizing:border-box;width:min(820px,100%);margin:0 auto;padding:26px 24px 34px;display:grid;grid-template-columns:auto 1fr;gap:6px 38px;align-content:center;align-items:center}
+.kxbk-t{grid-row:1/3;font-size:clamp(68px,13vw,124px);font-weight:800;line-height:1;letter-spacing:-.03em;color:#12716f;font-variant-numeric:tabular-nums;min-width:2.7em}.kxbk h2{margin:0;align-self:end;font-size:30px;line-height:1.2;font-weight:800;color:#1d3340}.kxbk p{margin:0;align-self:start;color:#47606b}
+.kxbk ul{grid-column:1/3;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 0;padding:0;list-style:none}.kxbk li{padding:13px 16px;border-top:4px solid #12716f;background:#fff;color:#47606b;font-size:16px;line-height:1.4}.kxbk li b{display:block;color:#1d3340;font-size:18px}
+.kxbk button{grid-column:1/3;justify-self:start;margin-top:20px;min-height:54px;padding:0 34px;border:0;border-radius:14px;background:#12716f;box-shadow:0 4px 0 #0b4d4b;color:#fff;font:800 19px/1 inherit;font-family:inherit;cursor:pointer}.kxbk button:active{transform:translateY(3px);box-shadow:0 1px 0 #0b4d4b}.kxbk button:focus-visible{outline:3px solid #e8a21c;outline-offset:3px}.kxbk [hidden]{display:none}.kxbk .kxbk-u{grid-column:1/3;margin-top:16px;font-size:16px}
+.kxbk-x{grid-column:1/3;display:flex;align-items:center;gap:20px;margin-top:20px;padding:14px 18px;border-radius:18px;background:#fff}.kxbk-x .av,.kxbk-x>svg{flex:none;width:128px;height:auto;border-radius:16px}.kxbk-x>div:last-child{display:grid;gap:4px;min-width:0}.kxbk-x b{font-size:19px;color:#1d3340}.kxbk-x span{color:#1d3340;font-size:18px}.kxbk .kxbk-x button{grid-column:auto;margin-top:6px;min-height:44px;padding:0 20px;font-size:16px;box-shadow:none;background:#5a2a45}
+.kxbk-n{grid-column:1/3;margin-top:18px}.kxbk-n h3{margin:0;font-size:22px;line-height:1.25;color:#1d3340}.kxbk-n .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:12px}.kxbk .kxbk-n .g button{grid-column:auto;justify-self:stretch;margin:0;min-height:60px;padding:8px 14px;display:flex;align-items:center;gap:12px;background:#fff;color:#1d3340;border:2px solid #a9c4c3;box-shadow:none;font-size:16px;line-height:1.25;text-align:left}.kxbk .kxbk-n .g button.on{border-color:#12716f;background:#dff1ec}.kxbk-n img,.kxbk-n i{flex:none;width:38px;height:38px;border-radius:9px;font-size:28px;font-style:normal;line-height:38px;text-align:center}.kxbk-n .g span{flex:1;min-width:0}.kxbk-n small{display:block;color:#a13c12;font-size:14px;font-weight:700}.kxbk-n .g b{color:#12716f;font-size:20px}
+@media(max-width:640px){.kxbk-n{grid-column:1}.kxbk-n .g{grid-template-columns:1fr}.kxbk-x{grid-column:1;padding:12px;gap:12px;align-items:flex-start}.kxbk-x .av,.kxbk-x>svg{width:78px}.kxbk-x span{font-size:16px}.kxbk{grid-template-rows:170px 1fr}.kxbk-m{grid-template-columns:1fr;padding:18px 18px 26px;align-content:start}.kxbk-t,.kxbk ul,.kxbk button{grid-column:1;grid-row:auto}.kxbk ul{grid-template-columns:1fr;gap:8px;margin-top:14px}.kxbk h2{font-size:25px}.kxbk-p{width:max-content;font-size:15px}.kxbk-p.last{font-size:16px}}`;
+  const style = () => { if (!document.getElementById('kxbk-css')) { const s = mk('style'); s.id = 'kxbk-css'; s.textContent = css; document.head.append(s); } };
   const clock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
   function paintPill(ms, ask, other) {
-    style(); if (!pill) { pill = mk('div', 'kxr-p' + (GAME ? '' : ' low')); pill.append(mk('b'), mk('span')); pill.setAttribute('role', 'status'); } if (pill.parentNode !== host()) host().append(pill);
+    style(); if (!pill) { pill = mk('div', 'kxbk-p' + (GAME ? '' : ' low')); pill.append(mk('b'), mk('span')); pill.setAttribute('role', 'status'); } if (pill.parentNode !== host()) host().append(pill);
     const last = ms <= MIN && !ask, t = ask ? 'Break' : clock(ms), x = other ? 'Finish your learning first, then it is time for your break.' : ask ? 'Finish this first, then it is time for your break.' : last ? GAME ? 'Break is starting. Your game saves by itself.' : 'Break is starting.' : `until your ${LEN} break`;
     pill.classList.toggle('last', last); if (pill.firstChild.textContent !== t) { pill.firstChild.textContent = t; pill.firstChild.setAttribute('aria-hidden', 'true'); } if (pill.lastChild.textContent !== x) pill.lastChild.textContent = x;
   }
@@ -67,26 +89,26 @@
       const p = au.play(); if (p) p.catch(() => { if (my !== tk) return; words = 0; face(false); tap = () => { removeEventListener('pointerdown', tap, true); tap = null; go(i); }; addEventListener('pointerdown', tap, true); }); }; go(0);
   }
   async function teacher(m) {
-    if (!JOSH) return; if (window.KXXi) KXXi.hush(); const l = lines(), my = box, w = mk('div', 'kxr-x'), t = mk('div'), b = mk('button', '', 'Hear it again'); b.type = 'button'; b.onclick = () => say(l); t.append(mk('b', '', '西瓜老师'), mk('span', '', l.map(x => x[1]).join(' ')), b); w.append(t); m.append(w); const old = said(); mid = old ? old.mid : 0; if (!old) setTimeout(() => { if (box === my && !done) say(l); }, 900);
+    if (!JOSH) return; if (window.KXXi) KXXi.hush(); const l = lines(), my = box, w = mk('div', 'kxbk-x'), t = mk('div'), b = mk('button', '', 'Hear it again'); b.type = 'button'; b.onclick = () => say(l); t.append(mk('b', '', '西瓜老师'), mk('span', '', l.map(x => x[1]).join(' ')), b); w.append(t); m.append(w); const old = said(); mid = old ? old.mid : 0; if (!old) setTimeout(() => { if (box === my && !done) say(l); }, 900);
     try { if (!window.CAST) { window.CH_XI = 1; const at = f => new URL('../apps/chess/' + f, ROOT).href, c = mk('link'); c.rel = 'stylesheet'; c.href = at('cast.css'); document.head.append(c); await new Promise((ok, no) => { const e = mk('script'); e.src = at('cast.js'); e.onload = ok; e.onerror = no; document.head.append(e); }); } w.prepend(CAST.jill('wave', 'smile')); } catch (e) { /* the words are enough */ }
   }
   function cover() {
-    if (box || CALL) return; noPill(); style(); done = false; box = mk('div', 'kxr'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Break time'); box.tabIndex = -1; box.innerHTML = SCENE;
-    const m = mk('div', 'kxr-m'), t = mk('div', 'kxr-t'), ul = mk('ul'), b = mk('button', '', 'Continue'); t.setAttribute('role', 'timer');
+    if (box || open9()) return; noPill(); style(); done = false; box = mk('div', 'kxbk'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Break time'); box.tabIndex = -1; box.innerHTML = SCENE;
+    const m = mk('div', 'kxbk-m'), t = mk('div', 'kxbk-t'), ul = mk('ul'), b = mk('button', 'kxbk-go', 'Continue'), nx = JOSH ? mk('div', 'kxbk-n') : null; t.setAttribute('role', 'timer');
     [['Eyes', 'Look at something far away.'], ['Water', 'Drink a full glass.'], ['Body', 'Stand up, stretch and walk.']].forEach(([h, x]) => { const li = mk('li'); li.append(mk('b', '', h), x); ul.append(li); });
-    b.type = 'button'; b.hidden = true; b.onclick = uncover; m.append(t, mk('h2', '', 'Time for a break'), mk('p', '', S.by ? `Mum or Dad gave you a break. ${GAME ? 'Your game is saved.' : 'Your work stays here.'}` : GAME ? `You had ${LONG} of tasks and games without a break. Your game is saved.` : `You had ${LONG} of tasks and games without a break. Everything opens again when the clock reaches zero.`), ul, b); teacher(m); box.append(m); host().append(box); alone(true);
+    b.type = 'button'; b.hidden = true; b.onclick = uncover; m.append(t, mk('h2', '', 'Time for a break'), mk('p', '', S.by ? `Mum or Dad gave you a break. ${GAME ? 'Your game is saved.' : 'Your work stays here.'}` : GAME ? `You had ${LONG} of tasks and games without a break. Your game is saved.` : `You had ${LONG} of tasks and games without a break. Everything opens again when the clock reaches zero.`), ...(nx ? [nx] : []), ul, b); teacher(m); box.append(m); host().append(box); alone(true); if (nx) { paintNext(); KX.status().then(paintNext).catch(() => 0); }
     if (document.exitPointerLock) try { document.exitPointerLock(); } catch (e) { /* none */ } if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); box.focus({ preventScroll: true });
     document.querySelectorAll('audio,video').forEach(a => { if (!a.paused) a.pause(); }); if (window.speechSynthesis) speechSynthesis.cancel();
     const h = hook(); saved = false; since = Date.now(); stopping = Promise.resolve().then(() => h.stop && h.stop()).catch(e => console.error(e)); stopping.then(() => { saved = true; }); paintBox(); if (window.KXCheckWeb) KXCheckWeb();
   }
   function paintBox() {
-    if (box.parentNode !== host()) host().append(box); const left = S.until - Date.now(), t = box.querySelector('.kxr-t'), x = clock(left); if (t.textContent !== x) t.textContent = x;
+    if (box.parentNode !== host()) host().append(box); until9(); const left = S.until - Date.now(), t = box.querySelector('.kxbk-t'), x = clock(left); if (t.textContent !== x) t.textContent = x;
     const p = Math.min(1, Math.max(0, 1 - left / (LEN9() * 1000))), sun = box.querySelector('.sun'); sun.setAttribute('cx', 120 + 960 * p); sun.setAttribute('cy', 200 - 130 * Math.sin(Math.PI * p));
     if (window.KXCheckWeb && Date.now() - checked > 180000) { checked = Date.now(); KXCheckWeb(); } if (JOSH && !mid && left > MIN && left < LEN9() * 500) { mid = 1; say(lines().slice(1)); }
-    if (left <= 0 && !done) { hush(); done = true; box.querySelector('h2').textContent = 'Break finished'; box.querySelector('p').textContent = early ? 'Your parent ended this break early. You can go on now.' : 'Well done. You can go on now.'; early = false; const b = box.querySelector('button'); b.hidden = false; b.focus({ preventScroll: true }); }
+    if (left <= 0 && !done) { hush(); done = true; box.querySelector('h2').textContent = 'Break finished'; box.querySelector('p').textContent = early ? 'Your parent ended this break early. You can go on now.' : 'Well done. You can go on now.'; early = false; const b = box.querySelector('.kxbk-go'); b.hidden = false; if (JOSH) box.querySelector('p').after(b); b.focus({ preventScroll: true }); }
     else if (left > 0 && done) { box.remove(); box = null; alone(false); cover(); }
   }
-  async function uncover() { if (S.until > Date.now()) return; const h = hook(); await stopping; hush(); if (box) box.remove(); box = null; alone(false); touched = Date.now(); if (h.open) h.open(); beat(); }
+  async function uncover() { if (S.until > Date.now()) return; const h = hook(), nx = JOSH && nextApp(), to = nx && KX.appsFor(ses.kid.username).find(a => a.id === nx); await stopping; hush(); if (to) KX.ls.set(NEXT, null); if (to && nx !== app) { if (window.KXNav) KXNav.guard = null; location.href = new URL('../' + to.path, ROOT).href; return; } if (box) box.remove(); box = null; alone(false); touched = Date.now(); if (h.open) h.open(); beat(); }
   ['keydown', 'keyup', 'keypress'].forEach(n => window.addEventListener(n, e => { if (!box || e.metaKey) return; if (done && box.contains(e.target) && ['Enter', ' '].includes(e.key)) { e.stopImmediatePropagation(); return; } e.stopImmediatePropagation(); e.preventDefault(); }, true));
 
   async function beat() {
@@ -96,17 +118,17 @@
     busy = false; keep(); tick();
   }
   function tick() {
-    const now = Date.now(); if (box) return paintBox(); if (S.until > now && (S.by || !FREE) && !spared()) return cover(); if (document.hidden || FREE) return;
+    const now = Date.now(); if (box && JOSH && CALL && !done && open9()) { hush(); box.remove(); box = null; alone(false); return; } if (box) return paintBox(); if (S.until > now && (S.by || !FREE) && !spared()) return cover(); if (document.hidden || FREE) return;
     if (wait && (GAME || !app)) { paintPill(0, true, true); return; }
     const ask = asking(), ms = S.at - now;
     if (S.at && ms > -20000 && (GAME || !app)) { if (ask) { if (ms < MIN) paintPill(0, true); else paintPill(ms); return; } paintPill(ms); if (ms <= 0 && now - triedAt > 1500) { triedAt = now; beat(); } return; }
     noPill();
-    if (!GAME && app && !CALL && !told && S.used >= HOUR) { told = true; style(); const p = mk('div', 'kxr-p low'); p.setAttribute('role', 'status'); p.append(mk('b', '', '1 hour'), mk('span', '', `Finish this first. Then take a ${LEN} break.`)); host().append(p); setTimeout(() => p.remove(), 8000); }
+    if (!GAME && app && !CALL && !told && S.used >= HOUR) { told = true; style(); const p = mk('div', 'kxbk-p low'); p.setAttribute('role', 'status'); p.append(mk('b', '', '1 hour'), mk('span', '', `Finish this first. Then take a ${LEN} break.`)); host().append(p); setTimeout(() => p.remove(), 8000); }
   }
   /** A new version of the website or of the Mac app installs itself behind the break (nav.js KXIdle; the Mac app asks it too): the game is saved, nobody is speaking, and at least 45 seconds are left.
    *  Afterwards the page opens with the same break and the same clock. A run of Block Drop or Beat Leap cannot be kept, so there it waits for the home page. */
   window.KXRest.covering = () => !!box; window.KXRest.safe = () => !!box && !done && saved && Date.now() - since > 6000 && !talking() && S.until - Date.now() > 45000 && !(GAME && app !== 'blockplanet');
-  window.KXRest.note = t => { if (!box) return; let n = box.querySelector('.kxr-u'); if (!n) { n = mk('p', 'kxr-u'); n.setAttribute('role', 'status'); box.querySelector('.kxr-m').append(n); } n.textContent = t; };
+  window.KXRest.note = t => { if (!box) return; let n = box.querySelector('.kxbk-u'); if (!n) { n = mk('p', 'kxbk-u'); n.setAttribute('role', 'status'); box.querySelector('.kxbk-m').append(n); } n.textContent = t; };
   window.KXRest.beat = beat; window.KXRest.mode = mode; Object.defineProperty(window.KXRest, 'state', { get: () => S });
   tick(); beat(); setInterval(beat, 15000); setInterval(tick, 250); document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });
 })();

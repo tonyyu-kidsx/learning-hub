@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.133808",
-    "released": "2026-12-31T13:38:08+08:00",
-    "notes": "Joshua can tell his teacher that the cube and the cups are done; she does not remind him again that day"
+    "version": "20261231.134839",
+    "released": "2026-12-31T13:48:39+08:00",
+    "notes": "Break: Joshua picks his next task, and every other page shows the break"
   }
 }
