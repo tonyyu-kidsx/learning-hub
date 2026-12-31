@@ -475,7 +475,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     pinyin: ['Oak', '#b98b4e', '🔤'], rightbrain: ['Amethyst', '#9b6bd6', '🧠'], reading: ['Bookshelf', '#8a5a2b', '📖'],
     cnreading: ['Bamboo', '#7cb342', '📗'], mathmine: ['Iron ore', '#9aa3ad', '⛏️'], dropkid: ['Rainbow gem', '#e0457f', '🌈'],
     kmexam: ['Gold', '#f2b632', '📝'], kmgeo: ['Grass', '#5fa83a', '🌍'], joshcomp: ['Crystal', '#2ec4c4', '📖'], journal: ['Paper', '#e8dcc0', '📔'],
-    babastory: ['Night sky', '#2b3a6b', '🌙'], blockplanet: ['Grass', '#4f9a3a', '🟩'], minecraft: ['Grass and dirt', '#4f9a3a', '⛏️'], beatleap: ['Note', '#c2479f', '🎵'], typing: ['Iron', '#6d7f8a', '⌨️'], patience: ['Garden earth', '#6b4a31', '🌱'], abacus: ['Jade', '#1f6b53', '🧮'], cube: ['Lapis', '#2f5fb3', '🧊'], doudizhu: ['Emerald', '#1f8a63', '🃏'],
+    babastory: ['Night sky', '#2b3a6b', '🌙'], blockplanet: ['Grass', '#4f9a3a', '🟩'], minecraft: ['Grass and dirt', '#4f9a3a', '⛏️'], beatleap: ['Note', '#c2479f', '🎵'], typing: ['Iron', '#6d7f8a', '⌨️'], patience: ['Garden earth', '#6b4a31', '🌱'], sls: ['School', '#2f7fb0', '🏫'], abacus: ['Jade', '#1f6b53', '🧮'], cube: ['Lapis', '#2f5fb3', '🧊'], doudizhu: ['Emerald', '#1f8a63', '🃏'],
     horrible: ['Slime green', '#3f7f24', '🧪'], engstar: ['Star stone', '#3f6fd9', '⭐'], jbible: ['Purple glass', '#8a57b5', '✝️'],
   };
   const matOf = id => MATS[id] || ['Stone', '#8b8f98', '⭐'];
@@ -545,9 +545,9 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
       top.append(blk, tx);
       const hp = mk('div', 'bhp' + (done ? ' done' : '')); const ht = mk('div', 'bhp-top'); ht.append(mk('span', '', '今天 Today'), mk('span', '', `⭐ ${pts} / ${mx}`));
       const hb = mk('div', 'bhp-bar'); const on = Math.min(10, Math.round(pts / mx * 10)); for (let k = 0; k < 10; k++) hb.appendChild(mk('i', k < on ? 'on' : '')); hp.append(ht, hb);
-      b.append(top, mk('span', 'd', a.desc), hp);
+      if (['sls', 'gclass'].includes(a.id)) { hp.hidden = true; hp.style.display = 'none'; b.setAttribute('aria-label', a.name); } b.append(top, mk('span', 'd', a.desc), hp);
       const rk = riskText(a.id, pts); if (rk) b.appendChild(mk('span', 'brisk', rk)); else if (a.id !== 'vcall' && a.id !== 'patience' && a.id !== 'sls' && a.id !== 'gclass' && a.id !== 'typing' && a.id !== 'cube' && a.id !== 'doudizhu' && a.id !== 'beatleap' && a.id !== 'blockplanet' && a.id !== 'minecraft') b.appendChild(ghost('brisk'));
-      const ft = mk('div', 'bfoot'); ft.append(mk('span', 'bstatus' + (done ? ' ok' : ''), a.soon ? 'Coming soon · 即将开放' : done ? KX.isScheduled(a.id) && offText(a.id, '') || '✓ Done · 完成' : KX.isOptional(a.id) ? offText(a.id, 'Bonus game · no deduction') : pts >= need ? '还没做完 · Keep going' : pts ? `${need - pts} more to go` : 'Not started'), mk('span', 'bbtn', done ? '再玩 ▸' : '开始 ▸'));
+      const ft = mk('div', 'bfoot'); ft.append(mk('span', 'bstatus' + (done ? ' ok' : ''), a.soon ? 'Coming soon · 即将开放' : done ? KX.isScheduled(a.id) && offText(a.id, '') || '✓ Done · 完成' : KX.isOptional(a.id) ? ['sls', 'gclass'].includes(a.id) ? 'School · open any time' : offText(a.id, 'Bonus game · no deduction') : pts >= need ? '还没做完 · Keep going' : pts ? `${need - pts} more to go` : 'Not started'), mk('span', 'bbtn', done ? '再玩 ▸' : '开始 ▸'));
       b.appendChild(ft);
       b.dataset.app = a.id; if (a.soon) { b.disabled = true; b.classList.add('soon'); b.setAttribute('aria-label', `${a.name} — coming soon`); } else b.onclick = () => { location.href = a.path; };
       box.appendChild(b);

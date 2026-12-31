@@ -1,5 +1,5 @@
 'use strict';
-/* SLS and Google Classroom (Jacob): opens the school site in a window of the J&J Mac app, not in Safari (mac/school.swift).
+/* SLS and Google Classroom (Jacob; Joshua has SLS): opens the school site in a window of the J&J Mac app, not in Safari (mac/school.swift).
  * He logs in by himself there. J&J never sees or keeps what he types. No points, no deductions. */
 (function () {
   const app = document.body.dataset.school; if (!KX.requireApp(app)) return;

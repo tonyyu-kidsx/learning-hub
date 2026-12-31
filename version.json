@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.084047",
-    "released": "2026-12-31T08:40:47+08:00",
-    "notes": "Daily Chinese reading: instructions in Chinese and English. Parent page: screen time starts at 15 minutes"
+    "version": "20261231.090959",
+    "released": "2026-12-31T09:09:59+08:00",
+    "notes": "SLS for Joshua too, in its own window; breaks never cover it"
   }
 }

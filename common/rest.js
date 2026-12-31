@@ -19,7 +19,7 @@
   window.KXRest = { step }; if (window.KXFree) return;   // 雅格 in chess and with the cube: never a break
   const ses = window.KX && KX.session(), path = location.pathname, app = (path.match(/\/apps\/([a-z0-9]+)\//) || [])[1] || '';
   if (!ses || !KX.restBeat || !['jacobgao', 'joshuagao'].includes(ses.kid.username) || /\/(parent|share)\//.test(path)) return;
-  const GAME = ['beatleap', 'blockplanet', 'blockdrop', 'minecraft'].includes(app), CALL = app === 'vcall', KEY = 'kx-rest-' + ses.kid.username, mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+  const GAME = ['beatleap', 'blockplanet', 'blockdrop', 'minecraft'].includes(app), CALL = ['vcall', 'sls', 'gclass'].includes(app), SCHOOL = app === 'sls' || app === 'gclass',   /* school sites: never covered, and their time does not count */ KEY = 'kx-rest-' + ses.kid.username, mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
   let S = Object.assign({ used: 0, seen: 0, at: 0, until: 0, n: 0 }, KX.ls.get(KEY, {})), touched = Date.now(), pill = null, box = null, done = false, busy = false, asked = 0, triedAt = 0, told = false, stopping = null, wait = false, early = false; const opened = Date.now();
   const keep = () => KX.ls.set(KEY, S), hook = () => (window.KXLock && KXLock.rest && KXLock.rest()) || window.KXRestHook || {}, host = () => document.fullscreenElement || document.body;
   ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(n => window.addEventListener(n, () => { touched = Date.now(); }, { passive: true, capture: true })); document.addEventListener('timeupdate', () => { touched = Date.now(); }, true);
@@ -89,7 +89,7 @@
   ['keydown', 'keyup', 'keypress'].forEach(n => window.addEventListener(n, e => { if (!box || e.metaKey) return; if (done && box.contains(e.target) && ['Enter', ' '].includes(e.key)) { e.stopImmediatePropagation(); return; } e.stopImmediatePropagation(); e.preventDefault(); }, true));
 
   async function beat() {
-    if (busy || document.hidden || !KX.session()) return; busy = true; const md = mode(), on = active();
+    if (busy || document.hidden || !KX.session()) return; busy = true; const md = mode(), on = active() && !SCHOOL;
     try { const r = await KX.restBeat(md, on), now = Date.now(); if (r && box && !done && r.left <= 0 && S.until - now > 5000) early = true; if (r) S = { used: r.used, seen: on ? now : S.seen, at: r.at == null ? 0 : now + r.at * 1000, until: r.left > 0 ? now + r.left * 1000 : 0, n: r.n, ...(r.off ? { off: true } : {}) }; wait = !!(r && r.wait); }
     catch (e) { if (!S.off) S = step(S, md, on, Date.now()); /* no connection: this computer counts */ }
     busy = false; keep(); tick();

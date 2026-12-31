@@ -312,10 +312,10 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261231.084047"></script>
-<script src="../common/api.js?v=20261231.084047"></script>
-<script src="../common/tx.js?v=20261231.084047"></script>
-<script src="../common/speed.js?v=20261231.084047"></script>
+<script src="../common/config.js?v=20261231.090959"></script>
+<script src="../common/api.js?v=20261231.090959"></script>
+<script src="../common/tx.js?v=20261231.090959"></script>
+<script src="../common/speed.js?v=20261231.090959"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -1074,12 +1074,14 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (!L.some(x => x[1].acc0)) box.append(mk('p', 'er-t', '之前的记录还不够，满一周后会自动比较进步还是退步。')); box.append(mk('p', 'er-t', '每题用时、提示、回看和离开页面，从 27/12 的新版开始记录；答对率和次数来自以前的成绩。这些是提醒，不是结论，最好再问问他。游戏、下棋、打字和魔方在各自的卡片里。')); return box;
   }
   /** SLS and Google Classroom: only how long, never what. */
+  const SCH = { sls: 'SLS', gclass: 'Google Classroom' };
   function schoolBlock(kid) {
-    const box = mk('section', 'fcs eread eschool'), hd = mk('div', 'fcs-h'); box.dataset.kid = kid.username; box.lang = 'zh'; hd.append(mk('h3', '', '🏫 SLS 和 Google Classroom 用了多久'), mk('span', 'note', '最近 7 天')); box.append(hd);
+    const SA = Object.keys(SCH).filter(a => (kid.apps || []).includes(a));
+    const box = mk('section', 'fcs eread eschool'), hd = mk('div', 'fcs-h'); box.dataset.kid = kid.username; box.lang = 'zh'; hd.append(mk('h3', '', `🏫 ${SA.map(a => SCH[a]).join(' 和 ')} 用了多久`), mk('span', 'note', '最近 7 天')); box.append(hd);
     if (!insD || !insD.day) { box.append(mk('p', 'note', insAt ? '正在读取…' : '还没有记录。')); return box; }
     const at = n => { const t = new Date(day + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); }, secs = (d, a) => insD.day.filter(x => x.u === kid.username && x.d === d).reduce((s, x) => s + ((x.S && x.S[a] && x.S[a].t) || 0), 0), say = s => s < 1 ? '—' : s < 60 ? '不到 1 分钟' : s < 3600 ? `${Math.round(s / 60)} 分钟` : `${Math.floor(s / 3600)} 小时 ${Math.round(s % 3600 / 60)} 分钟`;
-    const days = [0, 1, 2, 3, 4, 5, 6].map(at), tb = mk('table', 'sch-t'), row = (h, l, c) => { const r = mk('tr', c || ''); r.append(mk('th', '', h), ...l.map(x => mk('td', '', x))); return r; }, top = mk('tr'); top.append(...['日期', 'SLS', 'Google Classroom'].map(x => mk('th', '', x))); tb.append(top);
-    days.forEach((d, i) => tb.append(row(d === KX.dayKey() ? '今天' : `${+d.slice(8)}/${+d.slice(5, 7)}`, ['sls', 'gclass'].map(a => say(secs(d, a))), i ? '' : 'now'))); tb.append(row('7 天一共', ['sls', 'gclass'].map(a => say(days.reduce((s, d) => s + secs(d, a), 0))), 'sum')); box.append(tb);
+    const days = [0, 1, 2, 3, 4, 5, 6].map(at), tb = mk('table', 'sch-t'), row = (h, l, c) => { const r = mk('tr', c || ''); r.append(mk('th', '', h), ...l.map(x => mk('td', '', x))); return r; }, top = mk('tr'); top.append(...['日期', ...SA.map(a => SCH[a])].map(x => mk('th', '', x))); tb.append(top);
+    days.forEach((d, i) => tb.append(row(d === KX.dayKey() ? '今天' : `${+d.slice(8)}/${+d.slice(5, 7)}`, SA.map(a => say(secs(d, a))), i ? '' : 'now'))); tb.append(row('7 天一共', SA.map(a => say(days.reduce((s, d) => s + secs(d, a), 0))), 'sum')); box.append(tb);
     box.append(mk('p', 'er-t', '只算窗口在最前面、并且 5 分钟内动过鼠标或键盘的时间。只记时长，不记内容。只有在 Mac app 里打开才算得到，手机浏览器里的算不到。')); return box;
   }
   /** Patience: the longest stretch of learning in one go each day, and for Joshua the seconds he waits in Slow Garden. */
@@ -1634,7 +1636,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261231.084047';
+  const PAGE_VER = '20261231.090959';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

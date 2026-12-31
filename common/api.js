@@ -57,7 +57,7 @@
     { id: 'patience', name: 'Slow Garden', en: 'Wait calmly · 3 minutes', emoji: '🌱', icon: 'icons/patience.svg', path: 'apps/patience/index.html',
       desc: 'Grow a flower without hurrying, and carry water with slow hands. The longer you can wait, the rarer the flower', color: '#2c5a7a', only: ['joshuagao'] },
     { id: 'sls', name: 'SLS', en: 'Student Learning Space · school', emoji: '🏫', icon: 'icons/sls.svg', path: 'apps/sls/index.html',
-      desc: 'Your school lessons and homework on SLS. Opens in its own window in the Mac app', color: '#0f5c8c', only: ['jacobgao'] },
+      desc: 'Your school lessons and homework on SLS. Opens in its own window in the Mac app', color: '#0f5c8c', only: ['jacobgao', 'joshuagao'] },
     { id: 'gclass', name: 'Google Classroom', en: 'Classes and homework · school', emoji: '📚', icon: 'icons/gclass.svg', path: 'apps/gclass/index.html',
       desc: 'Your classes, files and homework. Opens in its own window in the Mac app', color: '#2f6b4f', only: ['jacobgao'] },
     { id: 'jbible', name: 'Daily Bible Studies', en: 'Pray · Story · 6 questions', emoji: '✝️', path: 'apps/jbible/index.html',
@@ -295,7 +295,7 @@
     }
     const seed = { kids: [
       { username: 'esther', display_name: 'Esther', chinese_name: '', pw: null, apps: ['vcall'], settings: { role: 'host' } },
-      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'beatleap', 'blockplanet', 'kmexam', 'kmgeo', 'joshcomp', 'engstar', 'jbible', 'journal', 'vcall', 'chess', 'typing', 'cube', 'doudizhu', 'abacus', 'patience'] },
+      { username: 'joshuagao', display_name: 'Joshua Gao', chinese_name: '孔明', pw: null, apps: ['pinyin', 'rightbrain', 'reading', 'cnreading', 'mathmine', 'dropkid', 'beatleap', 'blockplanet', 'kmexam', 'kmgeo', 'joshcomp', 'engstar', 'jbible', 'journal', 'vcall', 'chess', 'typing', 'cube', 'doudizhu', 'abacus', 'patience', 'sls'] },
       { username: 'jacobgao', display_name: 'Jacob Gao', chinese_name: '雅格', pw: null, apps: ['rbteen', 'jcomp', 'bible', 'gridteen', 'beatleap', 'jg2', 'journal', 'focus', 'jwrite', 'vcall', 'jlibrary', 'blockplanet', 'chess', 'typing', 'cube', 'doudizhu', 'sls', 'gclass'] },
     ], sessions: {}, results: [], ledger: [], settled: {}, journal: [] };
     ls.set(DEMO, seed);
