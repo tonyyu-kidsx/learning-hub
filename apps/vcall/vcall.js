@@ -87,7 +87,7 @@
   function openCallChat(on, thread) {
     const u = C.ui; if (!u.chatP) { u.chatP = mk('div', 'cchat'); u.main.appendChild(u.chatP); }
     if (on == null) on = !u.chat; u.chatP.hidden = !on;
-    if (on && !u.chat) { const inCall = [...C.peers.values()].map(p => String(p.id || '').replace(/-[a-z0-9]+$/, '')).filter(Boolean);
+    if (on && !u.chat) { const inCall = [...C.peers.values()].map(p => String(p.id || '').replace(/-[a-z0-9]+$/, '')).filter(u2 => u2 && u2 !== 'daddy');
       u.chat = KXChat.mount(u.chatP, { dark: true, lock: !ZH, thread: !ZH ? myThread() : thread || (inCall.length === 1 ? (DAD ? 'dad:' : 'dm:') + inCall[0] : 'group'),
         mic: () => { const s = new MediaStream(C.local.getAudioTracks().map(t => t.clone())); s.getTracks().forEach(t => { t.enabled = true; }); return s; },
         cam: () => { const g = k => { const t = C && C.local && C.local[k]().find(x => x.readyState === 'live'); if (!t) return null; const c = t.clone(); c.enabled = true; return c; }, v = g('getVideoTracks'); return v ? { v, a: g('getAudioTracks') } : null; } }); }
@@ -112,7 +112,7 @@
   let editing = null;
   function host() {
     clearInterval(refreshT); refreshT = setInterval(() => { if (!C) load(); }, 60000);
-    list.replaceChildren(head('📞 视频通话', '可以直接呼叫孩子,也可以预约通话。时间都是新加坡时间。预约的通话,孩子可以在开始前 15 分钟到开始后 3 小时内进入。雅格和孔明开着 J&J 时，开始前 5 分钟会看到倒计时，开始前 1 分钟自动进入。直接呼叫他们也一样：只要开着 J&J，响 5 秒就自动接通。通话里可以按“加分 / 减分”给他们加 2 分或减 2 分。'));
+    list.replaceChildren(head('📞 视频通话', '可以直接呼叫孩子,也可以预约通话。时间都是新加坡时间。预约的通话,孩子可以在开始前 15 分钟到开始后 3 小时内进入。雅格和孔明开着 J&J 时，开始前 5 分钟会看到倒计时，开始前 1 分钟自动进入。直接呼叫他们也一样：只要开着 J&J，响 5 秒就自动接通。爸爸可以加入你和他们的视频通话，他在听的时候，画面上会写“爸爸在听”。通话里可以按“加分 / 减分”给他们加 2 分或减 2 分。'));
     // call now
     const now = mk('section', 'card callnow');
     now.appendChild(mk('h2', '', '📞 现在呼叫'));
@@ -172,12 +172,26 @@
   // ---------- Daddy — Chinese, voice only ----------
   function dad() {
     clearInterval(refreshT); refreshT = setInterval(() => { if (!C) load(); }, 60000);
-    list.replaceChildren(head('📞 语音通话', '和雅格、孔明打语音电话，不开摄像头。'));
+    list.replaceChildren(head('📞 语音通话', '和雅格、孔明打语音电话，不开摄像头。妈妈和他们视频通话时，你也可以加入。'));
+    const on = mk('section', 'card callnow'); on.hidden = true; list.appendChild(on); dadNow(on);
     const now = mk('section', 'card callnow'), row = mk('div', 'row'); now.appendChild(mk('h2', '', '📞 现在呼叫'));
     data.kids.forEach(k => row.appendChild(btn(`📞 打给${kname(k)}`, 'primary big', () => callNow([k.username]))));
     if (data.kids.length > 1) row.appendChild(btn('📞 同时打给两个孩子', 'big', () => callNow(data.kids.map(k => k.username))));
     now.append(row, mk('p', 'muted small', '孩子那边会响铃 2 分钟（要打开 J&J）。没人接就自动挂断，孩子会看到未接来电。'));
     list.appendChild(now); notifyCard();
+  }
+
+  /** Mummy's video call with 雅格 or 孔明 that is on now: Daddy can go in. He starts without camera and microphone, and everybody sees “Daddy is listening”. */
+  let dadT = 0, dadSig = '';
+  function dadNow(box) {
+    clearInterval(dadT); dadSig = '';
+    const look = async () => {
+      if (C || !box.isConnected) { clearInterval(dadT); return; } if (document.hidden) return;
+      let l; try { l = await KX.vcallNow(); } catch (e) { return; } const sig = JSON.stringify(l.map(v => [v.id, v.who])); if (sig === dadSig) return; dadSig = sig;
+      box.hidden = !l.length; box.replaceChildren(...l.flatMap(v => { const who = v.who.map(u => data.kids.find(k => k.username === u)).filter(Boolean).map(kname).join('、') || '孩子', r = mk('div', 'row'); r.append(btn('加入，先听', 'primary big', () => join(v.id)));
+        return [mk('h2', '', `📹 妈妈正在和${who}视频通话`), r, mk('p', 'muted small', '进去时摄像头和麦克风都关着，你看得到、听得到他们。他们的画面上会有一行小字“爸爸在听”。想说话时，再打开麦克风或摄像头。')]; }));
+    };
+    look(); dadT = setInterval(look, 8000);
   }
 
   // ---------- children — English ----------
@@ -208,7 +222,7 @@
     });
     list.appendChild(sec);
     notifyCard();
-    list.appendChild(mk('p', 'muted small center', 'Keep J&J open and you will see a reminder 30, 15, 5 and 1 minutes before a planned call.' + (['jacobgao', 'joshuagao'].includes(((KX.session() || {}).kid || {}).username) ? ' A timer starts 5 minutes before, and you go in by yourself 1 minute before. When Mummy calls you, J&J answers by itself after 5 seconds.' : '')));
+    list.appendChild(mk('p', 'muted small center', 'Keep J&J open and you will see a reminder 30, 15, 5 and 1 minutes before a planned call.' + (['jacobgao', 'joshuagao'].includes(((KX.session() || {}).kid || {}).username) ? ' A timer starts 5 minutes before, and you go in by yourself 1 minute before. When Mummy calls you, J&J answers by itself after 5 seconds. Daddy can join a call with Mummy. You always see it when he is there.' : '')));
   }
   /** Missed calls of the last 7 days: on top of the page, each with a call-back button. */
   function missedCard() {
@@ -327,9 +341,9 @@
     const R = C.relay = { peers: new Map(), abuf: [], lastScr: 0, scrSig: '' };
     C.peers.forEach(p => { try { p.pc && p.pc.close(); } catch (e) { /* closed */ } p.pc = null; p.streams.clear(); p.t0 = Date.now(); });
     if (why !== 'remote') C.sig.send({ t: 'relay', from: C.id });
+    R.mic = () => { if (R.src || !R.ac || !R.sp || !C.local.getAudioTracks().length) return; R.src = R.ac.createMediaStreamSource(C.local); R.src.connect(R.sp); };
     try {   // microphone → 12 kHz samples
       const A = R.ac = new (window.AudioContext || window.webkitAudioContext)();
-      const src = A.createMediaStreamSource(C.local);
       const sp = R.sp = A.createScriptProcessor(4096, 1, 1), ratio = A.sampleRate / AR;
       sp.onaudioprocess = e => {
         if (!C || !C.relay) return; const d = e.inputBuffer.getChannelData(0);
@@ -337,7 +351,7 @@
         for (let x = 0; x < d.length; x += ratio) { let a = 0, n = 0; for (let k = Math.floor(x), e2 = Math.min(d.length, Math.floor(x + ratio)); k < e2; k++) { a += d[k]; n++; } R.abuf.push(n ? a / n : 0); }
         if (R.abuf.length > AR) R.abuf.splice(0, R.abuf.length - AR);
       };
-      const mute = A.createGain(); mute.gain.value = 0; src.connect(sp); sp.connect(mute); mute.connect(A.destination);
+      const mute = A.createGain(); mute.gain.value = 0; sp.connect(mute); mute.connect(A.destination); R.mic(); 
       if (A.state === 'suspended') showTap();
     } catch (e) { console.warn(e); }
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 144; const g = cv.getContext('2d');
@@ -404,11 +418,11 @@
     if (chat) { chat.close(); chat = null; } if (place) { place.close(); place = null; } tabsEl.hidden = chatEl.hidden = placeEl.hidden = true;
     list.hidden = true; callEl.hidden = false; document.body.classList.add('incall');
     callEl.style.top = '0';   // the meeting fills the whole window, like a meeting app
-    callEl.replaceChildren(mk('div', 'connecting', j.voice ? L('🎙️ Turning on your microphone…', '🎙️ 正在打开麦克风…') : L('📷 Turning on your camera and microphone…', '📷 正在打开摄像头和麦克风…')));
+    callEl.replaceChildren(mk('div', 'connecting', j.me.guest ? L('Joining…', '正在加入，不开摄像头和麦克风…') : j.voice ? L('🎙️ Turning on your microphone…', '🎙️ 正在打开麦克风…') : L('📷 Turning on your camera and microphone…', '📷 正在打开摄像头和麦克风…')));
     // the line to the other side opens while the microphone starts (on a slow network it needs several seconds)
     let openAt = 0; const sig = KX.channel('vc-' + j.room, onSignal); sig.onopen = () => { openAt = openAt || Date.now(); if (C) { C.openAt = openAt; C.sig.send(helloMsg()); } };
-    let local;
-    try { local = await navigator.mediaDevices.getUserMedia({ video: j.voice ? false : CAM_Q, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+    let local; const guest = !!j.me.guest;   // Daddy in Mummy's call: no camera, no microphone; everybody sees that he is listening
+    try { local = guest ? new MediaStream() : await navigator.mediaDevices.getUserMedia({ video: j.voice ? false : CAM_Q, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
     catch (e) {
       sig.close(); ringStop(true); window.__vcInCall = false;
       callEl.replaceChildren(mk('div', 'connecting', j.voice ? L('⚠️ The microphone could not be turned on. Please allow it for J&J (System Settings → Privacy & Security → Microphone) and try again.', '⚠️ 无法打开麦克风。请在 系统设置 → 隐私与安全性 → 麦克风 里允许 J&J，然后再试。') : L('⚠️ The camera or microphone could not be turned on. Please allow them for J&J (System Settings → Privacy & Security → Camera / Microphone) and try again.',
@@ -416,12 +430,13 @@
       callEl.firstChild.appendChild(btn(L('Back', '返回'), 'primary', leave)); return;
     }
     C = { id: `${j.me.username}-${Math.random().toString(36).slice(2, 8)}`, me: j.me, invite: j.invite, local, peers: new Map(), screen: null,
-          mic: true, cam: !j.voice, voice: !!j.voice, draw: false, color: j.me.host ? '#ff3b6b' : j.me.username === 'jacobgao' ? '#2f9bff' : j.me.username === 'april' ? '#f59e0b' : j.me.username === 'natalie' ? '#e879b9' : '#2ec27e', strokes: [] };
+          guest, mic: !guest, cam: !guest && !j.voice, voice: !!j.voice, draw: false, color: j.me.host ? '#ff3b6b' : j.me.username === 'jacobgao' ? '#2f9bff' : j.me.username === 'april' ? '#f59e0b' : j.me.username === 'natalie' ? '#e879b9' : '#2ec27e', strokes: [] };
     C.sig = sig; C.openAt = openAt; C.caller = !!calling; C.since = Date.now();
     C.to = !C.voice ? [] : DAD ? (j.invite.invitees || []).map(k => k.username || k) : ['daddy'];
     buildCall();
     if (!KX.LIVE) { window.__vc = C; window.__vcRelay = () => relayOn('local'); }   // demo mode only: lets tests look inside the call
     window.__vcInCall = true;
+    if (!C.voice && !guest && !C.me.pal) { const id2 = j.invite.id, beat = () => KX.vcallBeat(id2).catch(() => 0); beat(); C.beatT = setInterval(beat, 20000); }   // so Daddy can see that this call is on
     if (calling && ringer) {   // ringing the other side: show “Calling …” until someone joins, declines, or 60 s pass
       const o = mk('div', 'ringing'); const names = C.voice ? partner() : ZH ? '孩子' : other();
       o.append(mk('div', 'pulse', '📞'), mk('div', 'big', L(`Calling ${names}…`, C.voice ? `正在打给${names}…` : '正在呼叫…')), mk('p', '', L(`Ringing — wait for ${names} to answer.`, C.voice ? '对方正在响铃。' : '正在响铃,等待孩子接听。')), btn(C.voice ? L('Hang up', '挂断') : L('Cancel', '取消'), 'cb leave', leave));
@@ -434,9 +449,11 @@
   }
   // direct calls: “Call with Mummy” for the children, “视频通话” for Mummy; planned calls keep their title
   function callTitle() { if (C.voice) return L(`📞 Voice call with ${other()}`, '📞 语音通话'); return /^Call from /.test(C.invite.title) ? L(`📞 Call with ${other()}`, '📞 视频通话') : `📞 ${C.invite.title}`; }
+  const hears = () => !!C.guest && !C.mic && !C.cam;   // Daddy without camera and microphone
+  const talkers = () => [...C.peers.values()].filter(p => !p.info.listen);
   function helloMsg(to) {
     return { t: 'hello', from: C.id, to, name: C.me.name, host: C.me.host, locked: C.me.locked, mic: C.mic, cam: C.cam, screen: C.screen ? (C.relay ? 'relay' : C.screen.id) : null,
-      relay: !!C.relay, shareAt: C.screen ? C.screenAt : null };
+      relay: !!C.relay, shareAt: C.screen ? C.screenAt : null, listen: hears() };
   }
   function bye() { if (ringer && C && C.voice) ringer.rc.send({ t: 'cancel', id: ringer.id }); if (C && C.sig) C.sig.send({ t: 'bye', from: C.id }); }
 
@@ -454,6 +471,7 @@
     C.peers.set(pid, p);
     C.local.getTracks().forEach(t => tune(pc.addTrack(t, C.local), false));
     if (C.screen) C.screen.getTracks().forEach(t => tune(pc.addTrack(t, C.screen), true));
+    if (C.guest && !p.polite) ['audio', 'video'].forEach(k => { if (!C.local.getTracks().some(t => t.kind === k)) pc.addTransceiver(k, { direction: 'recvonly' }); });   // only receive
     pc.onnegotiationneeded = async () => {
       // the first offer always comes from the “impolite” side, so the two never start at the same moment
       if (p.polite && !pc.remoteDescription) return;
@@ -486,10 +504,10 @@
     if (m.t === 'hello') {
       const known = C.peers.has(m.from), user = String(m.from).split('-')[0];
       if (!known) C.peers.forEach(p => { if (p.id !== m.from && p.id.split('-')[0] === user) dropPeer(p.id); });   // the same person came back (reload / reconnect)
-      peer(m.from, { name: m.name, host: m.host, locked: m.locked, mic: m.mic, cam: m.cam, screen: m.screen || null, shareAt: m.shareAt || null });
+      peer(m.from, { name: m.name, host: m.host, locked: m.locked, mic: m.mic, cam: m.cam, screen: m.screen || null, shareAt: m.shareAt || null, listen: !!m.listen });
       if (m.screen) yieldShare(m);
       if (m.relay && !C.relay) relayOn('remote');
-      if (ringer) ringStop(false);   // the person we called is here
+      if (ringer && !/^daddy-/.test(m.from)) ringStop(false);   // the person we called is here
       if (C.voice) { const q = C.peers.get(m.from); q.seen = Date.now(); if (!C.t0) C.t0 = Date.now(); }
       if (!known) C.sig.send(helloMsg(m.from));
       if (!known && C.strokes.length && (C.me.host || C.me.pal)) C.sig.send({ t: 'strokes', from: C.id, to: m.from, s: C.strokes.slice(-400) });
@@ -512,7 +530,7 @@
     } else if (m.t === 'ice') {
       if (!p.pc.remoteDescription) { p.pending.push(m.c); return; }   // arrived before the offer/answer: keep it for later
       try { await p.pc.addIceCandidate(m.c); } catch (e) { if (!p.ignore) console.warn(e); }
-    } else if (m.t === 'state') { Object.assign(p.info, { mic: m.mic, cam: m.cam }); paintTile(p); }
+    } else if (m.t === 'state') { Object.assign(p.info, { mic: m.mic, cam: m.cam, listen: !!m.listen }); layout(); }
     else if (m.t === 'share') { p.info.screen = m.screen || null; p.info.shareAt = m.screen ? (m.at || Date.now()) : null; if (m.screen) yieldShare(m); layout(); }
     else if (m.t === 'draw') { const first = !C.strokes.length; C.strokes.push(m.s); if (first) layout(); else drawStroke(m.s); }
     else if (m.t === 'strokes') { if (!C.strokes.length) { C.strokes = m.s || []; layout(); redraw(); } }
@@ -615,12 +633,14 @@
     if (!C.voice) setTimeout(checkEffects, 1500);
     if (C.voice) { tb(C.ui.leaveB, 'leave', L('Hang up', '挂断')); C.ui.leaveB.onclick = () => endCall('me'); }
     if (C.voice) [C.ui.camB, C.ui.shareB, C.ui.drawB, C.ui.colors, C.ui.clearB, C.ui.snapB].forEach(b => b.remove());   // a call with Daddy: sound only
+    if (C.guest) [C.ui.shareB, C.ui.drawB, C.ui.colors, C.ui.clearB, C.ui.snapB, C.ui.chatB].forEach(b => b.remove());   // Daddy: only microphone, camera, leave
     callEl.classList.toggle('voice', C.voice);
+    C.ui.ear = mk('div', 'ear'); C.ui.ear.hidden = true; C.ui.ear.setAttribute('role', 'status');
     const main = mk('div', 'cmain'); main.append(stage, tiles); C.ui.main = main;
-    callEl.replaceChildren(top, main, bar);
+    callEl.replaceChildren(top, C.ui.ear, main, bar);
     // my own tile
     C.selfTile = mk('div', 'tile me'); const v = mk('video'); v.autoplay = true; v.playsInline = true; v.muted = true; v.srcObject = C.local;
-    C.selfTile.append(v, mk('div', 'nm', `${C.me.name} ${L('(you)', '(我)')}`)); tiles.appendChild(C.selfTile);
+    C.selfTile.append(v, mk('div', 'nm', `${C.guest ? '爸爸' : C.me.name} ${L('(you)', '(我)')}`)); tiles.appendChild(C.selfTile);
     if (C.me.locked) C.selfTile.appendChild(mk('div', 'lock', '🔒 camera & mic stay on'));
     inkSetup(cv);
     const t0 = Date.now(); C.clock = setInterval(() => { if (C.voice && !phoneCheck()) return; const s = Math.floor((Date.now() - (C.voice ? C.t0 || Date.now() : t0)) / 1000); C.ui.top.querySelector('.ctime').textContent = `${Math.floor(s / 3600) ? Math.floor(s / 3600) + ':' : ''}${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; }, 1000);
@@ -639,8 +659,8 @@
   }
   function paintBar() {
     const u = C.ui;
-    tb(u.micB, C.mic ? 'mic' : 'micOff', C.mic ? L('Mute', '静音') : L('Unmute', '解除静音')); u.micB.classList.toggle('off', !C.mic);
-    tb(u.camB, C.cam ? 'cam' : 'camOff', C.cam ? L('Stop video', '关闭视频') : L('Start video', '开启视频')); u.camB.classList.toggle('off', !C.cam);
+    tb(u.micB, C.mic ? 'mic' : 'micOff', C.mic ? L('Mute', C.guest ? '关麦克风' : '静音') : L('Unmute', C.guest ? '打开麦克风' : '解除静音')); u.micB.classList.toggle('off', !C.mic);
+    tb(u.camB, C.cam ? 'cam' : 'camOff', C.cam ? L('Stop video', '关闭视频') : L('Start video', C.guest ? '打开摄像头' : '开启视频')); u.camB.classList.toggle('off', !C.cam);
     u.micB.disabled = u.camB.disabled = !!C.me.locked;
     if (C.me.locked) { u.micB.title = u.camB.title = 'Camera and microphone stay on during Mummy’s call'; }
     tb(u.shareB, C.screen ? 'stop' : 'share', C.screen ? L('Stop share', '停止共享') : L('Share screen', '共享屏幕')); u.shareB.classList.toggle('on', !!C.screen);
@@ -649,8 +669,23 @@
     [...u.colors.children].forEach(s => s.classList.toggle('on', s.dataset.c === C.color));
     if (u.cv) u.cv.classList.toggle('erasing', C.draw && C.color === 'erase');
   }
-  function toggleMic() { if (C.me.locked) return; C.mic = !C.mic; C.local.getAudioTracks().forEach(t => { t.enabled = C.mic; }); paintBar(); C.sig.send({ t: 'state', from: C.id, mic: C.mic, cam: C.cam }); }
-  function toggleCam() { if (C.me.locked) return; C.cam = !C.cam; C.local.getVideoTracks().forEach(t => { t.enabled = C.cam; }); paintBar(); C.sig.send({ t: 'state', from: C.id, mic: C.mic, cam: C.cam }); }
+  /** Daddy turns his microphone or camera on: only now the device is asked. From then on he is a normal person in the call. */
+  async function guestOn(kind) {
+    const B = kind === 'audio' ? C.ui.micB : C.ui.camB, c0 = C; if (B.disabled) return false; B.disabled = true; let s = null;
+    try { s = await navigator.mediaDevices.getUserMedia(kind === 'audio' ? { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } } : { video: CAM_Q }); } catch (e) { alert(kind === 'audio' ? '无法打开麦克风。请在 系统设置 → 隐私与安全性 → 麦克风 里允许 J&J，然后再试。' : '无法打开摄像头。请在 系统设置 → 隐私与安全性 → 摄像头 里允许 J&J，然后再试。'); }
+    B.disabled = false; if (!s) return false; if (C !== c0) { s.getTracks().forEach(t => t.stop()); return false; }
+    s.getTracks().forEach(t => { C.local.addTrack(t); C.peers.forEach(p => { if (p.pc) tune(p.pc.addTrack(t, C.local), false); }); });
+    if (C.relay && kind === 'audio') C.relay.mic(); C.selfTile.querySelector('video').srcObject = C.local; return true;
+  }
+  /** Daddy turns it off again: the device really stops (the camera light goes out). */
+  function guestOff(kind) {
+    C.local.getTracks().filter(t => t.kind === kind).forEach(t => { t.stop(); C.local.removeTrack(t);
+      C.peers.forEach(p => { const snd = p.pc && p.pc.getSenders().find(x => x.track === t); if (snd) { try { p.pc.removeTrack(snd); } catch (e) { /* closed */ } } }); });
+    if (C.relay && kind === 'audio') { if (C.relay.src) C.relay.src.disconnect(); C.relay.src = null; C.relay.abuf = []; }
+  }
+  const sayState = () => { paintBar(); layout(); C.sig.send({ t: 'state', from: C.id, mic: C.mic, cam: C.cam, listen: hears() }); };
+  async function toggleMic() { if (C.me.locked) return; if (C.guest && !C.mic && !C.local.getAudioTracks().length && !await guestOn('audio')) return; C.mic = !C.mic; if (C.guest && !C.mic) guestOff('audio'); C.local.getAudioTracks().forEach(t => { t.enabled = C.mic; }); sayState(); }
+  async function toggleCam() { if (C.me.locked) return; if (C.guest && !C.cam && !C.local.getVideoTracks().length && !await guestOn('video')) return; C.cam = !C.cam; if (C.guest && !C.cam) guestOff('video'); C.local.getVideoTracks().forEach(t => { t.enabled = C.cam; }); sayState(); }
   async function toggleShare() {
     if (C.screen) return stopShare();
     let s = null;
@@ -738,7 +773,7 @@
     const cv = document.createElement('canvas'), g = cv.getContext('2d'), W = 320, H = 180;
     C.facesT = setInterval(() => {
       if (!C || !C.screen) return facesOff();
-      const list = [...C.peers.values()].map(p => ({ v: p.tile && p.tile.querySelector('video'), name: p.info.host && !ZH ? 'Mummy' : (p.info.name || ''), off: p.info.cam === false }));
+      const list = talkers().map(p => ({ v: p.tile && p.tile.querySelector('video'), name: p.info.host && !ZH ? 'Mummy' : (p.info.name || ''), off: p.info.cam === false }));
       list.push({ v: C.selfTile && C.selfTile.querySelector('video'), name: L('You', '我'), off: !C.cam, me: true });
       const n = Math.min(list.length, 3); cv.width = W; cv.height = H * n;
       g.fillStyle = '#1e1f23'; g.fillRect(0, 0, W, H * n);
@@ -804,11 +839,13 @@
     else { u.sv.srcObject = null; u.sv.hidden = true; u.top.querySelector('.ctitle').textContent = callTitle(); }
     u.cv.classList.toggle('active', C.draw); u.snapB.hidden = !(C.draw || C.strokes.length);
     u.cv.classList.toggle('erasing', C.draw && C.color === 'erase');
+    C.selfTile.hidden = hears();
+    { const daddy = [...C.peers.values()].some(p => p.info.listen), t = C.guest ? (hears() ? '👂 你在听，摄像头和麦克风都关着。他们的画面上写着“爸爸在听”。想说话就打开麦克风或摄像头。' : '') : daddy ? L('👂 Daddy is listening', '👂 爸爸在听') : ''; if (u.ear.textContent !== t) u.ear.textContent = t; u.ear.hidden = !t; }
     C.peers.forEach(p => { if (!p.tile) { p.tile = mk('div', 'tile'); const v = mk('video'); v.autoplay = true; v.playsInline = true; p.tile.append(v, mk('div', 'nm', ''), mk('div', 'st', '')); u.tiles.appendChild(p.tile); }
-      const v = p.tile.querySelector('video'), s = camStream(p); if (s && v.srcObject !== s) { v.srcObject = s; playIt(v); } paintTile(p); });
-    u.tiles.dataset.n = String(C.peers.size + 1);
+      const v = p.tile.querySelector('video'), s = camStream(p); if (s && v.srcObject !== s) { v.srcObject = s; playIt(v); } p.tile.hidden = !!p.info.listen; paintTile(p); });
+    const seen = talkers().length; u.tiles.dataset.n = String(seen + (hears() ? 0 : 1));
     requestAnimationFrame(() => { sizeInk(); redraw(); });
-    if (!C.peers.size) { if (!u.wait) { u.wait = mk('div', 'waiting', C.voice ? L('Connecting…', '正在接通…') : ZH ? '等待孩子进入…' : `Waiting for ${other()}…`); u.tiles.appendChild(u.wait); } }
+    if (!seen) { if (!u.wait) { u.wait = mk('div', 'waiting', C.voice ? L('Connecting…', '正在接通…') : ZH ? '等待孩子进入…' : `Waiting for ${other()}…`); u.tiles.appendChild(u.wait); } }
     else if (u.wait) { u.wait.remove(); u.wait = null; }
   }
   /** Start a video; if the browser blocks playing with sound, show one big “tap to start” button. */
@@ -827,7 +864,7 @@
   function paintTile(p) {
     if (!p.tile) return;
     const i = p.info, st = peerState(p);
-    p.tile.querySelector('.nm').textContent = `${i.host && !ZH ? 'Mummy' : i.name || '…'}${i.mic === false ? ' 🔇' : ''}`;
+    p.tile.querySelector('.nm').textContent = `${i.host && !ZH ? 'Mummy' : /^daddy-/.test(p.id) ? L('Daddy', '爸爸') : i.name || '…'}${i.mic === false ? ' 🔇' : ''}`;
     p.tile.querySelector('.st').textContent = st === 'connected'
       ? (C.voice ? (C.relay ? L('🛟 backup route', '🛟 备用线路') : '') : i.cam === false ? L('🚫 camera off', '🚫 摄像头关') : C.camPaused ? L('⏸ picture paused while sharing', '⏸ 共享屏幕时暂停画面') : C.relay ? L('🛟 backup route', '🛟 备用线路') : '')
       : st === 'failed' ? C.voice ? L('⚠️ No sound yet — check the internet', '⚠️ 还收不到声音，请检查网络') : L('⚠️ No picture or sound yet — check the internet', '⚠️ 还收不到画面和声音,请检查网络')
@@ -883,7 +920,7 @@
     const show = (t, ms) => { tb(b, 'snap', t); clearTimeout(b._t); if (ms) b._t = setTimeout(() => tb(b, 'snap', SNAP()), ms); };
     if (!C.strokes.length) { show(L('Draw first', '先画一画'), 2000); return; }
     // the children: always their own chat with Mummy; Mummy: the child in the call, or the group when both are there
-    const kids = [...C.peers.values()].map(p => String(p.id || '').replace(/-[a-z0-9]+$/, '')).filter(Boolean);
+    const kids = [...C.peers.values()].map(p => String(p.id || '').replace(/-[a-z0-9]+$/, '')).filter(u2 => u2 && u2 !== 'daddy');
     const thread = !ZH ? myThread() : kids.length === 1 ? 'dm:' + kids[0] : 'group';
     b.disabled = true; show(L('Sending…', '发送中…'));
     try { const pic = await snapshot(); if (!pic) throw new Error('no picture'); await KXChat.post(thread, pic); show(L('✓ Sent', '✓ 已发送'), 2500); }
@@ -929,6 +966,7 @@
       if (C.ui && C.ui.chat) C.ui.chat.close();
       facesOff();
       bye(); clearInterval(C.helloT); clearInterval(C.clock); clearInterval(C.lockT);
+      if (C.beatT) { clearInterval(C.beatT); KX.vcallBeat(C.invite.id, true).catch(() => 0); }
       if (C.screen) C.screen.getTracks().forEach(t => t.stop());
       if (C.local) C.local.getTracks().forEach(t => t.stop());
       if (C.screen && C.screen._stopNative) C.screen._stopNative();

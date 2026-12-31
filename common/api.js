@@ -559,12 +559,14 @@
       return { ok: true, id: x.id, points: x.points, total: demoStatus(db, db.kids.find(k => k.username === p_username), dayKey()).total };
     },
     vcall_delete({ p_id }) { const db = demoDb(); db.vcall = (db.vcall || []).filter(v => v.id !== p_id); ls.set(DEMO, db); return true; },
+    vcall_beat({ p_token, p_id, p_off }) { const db = demoDb(), u = db.sessions[p_token]; db.vlive = db.vlive || {}; const o = db.vlive[p_id] = db.vlive[p_id] || {}; if (p_off) delete o[u]; else o[u] = Date.now(); ls.set(DEMO, db); return true; },
+    vcall_now() { const db = demoDb(); return (db.vcall || []).filter(v => !v.voice).map(v => ({ id: v.id, who: Object.entries((db.vlive || {})[v.id] || {}).filter(x => Date.now() - x[1] < 50000).map(x => x[0]) })).filter(x => x.who.includes('esther') && x.who.length > 1); },
     vcall_join({ p_token, p_id }) {
       const db = demoDb(), me = db.kids.find(k => k.username === db.sessions[p_token]); const v = (db.vcall || []).find(x => x.id === p_id);
       if (!v) throw new Error('not found');
       const host = !!(me.settings && me.settings.role === 'host'), st = vcStatus(v.starts_at);
       if (st === 'expired') throw new Error('expired'); if (st === 'upcoming' && !host) throw new Error('too early');
-      const dad = (me.settings || {}).role === 'dad'; return { room: v.room, voice: !!v.voice, invite: v, me: { username: me.username, name: dad ? 'Daddy' : me.chinese_name || me.display_name, host, locked: !host && !v.voice && me.username === 'jacobgao', pal: v.voice && !dad ? 'Daddy' : null, thread: v.voice && !dad ? 'dad:' + me.username : null } };
+      const dad = (me.settings || {}).role === 'dad'; return { room: v.room, voice: !!v.voice, invite: v, me: { username: me.username, name: dad ? 'Daddy' : me.chinese_name || me.display_name, host, guest: dad && !v.voice, locked: !host && !v.voice && me.username === 'jacobgao', pal: v.voice && !dad ? 'Daddy' : null, thread: v.voice && !dad ? 'dad:' + me.username : null } };
     },
     kid_me({ p_token }) {
       const db = demoDb(); const u = db.sessions[p_token];
@@ -1102,6 +1104,9 @@
     vcallPoints: (id, username, points, note, key) => call('vcall_points', { p_token: (KX.session() || {}).token, p_id: id, p_username: username, p_points: points, p_note: note, p_key: key }),
     vcallDelete: id => call('vcall_delete', { p_token: (KX.session() || {}).token, p_id: id }),
     vcallJoin: id => call('vcall_join', { p_token: (KX.session() || {}).token, p_id: id }),
+    /** In a video call, every 20 s: “I am in this call” (off = I left). Daddy sees Mummy's running call with the boys through vcallNow and can join it. */
+    vcallBeat: (id, off) => call('vcall_beat', { p_token: (KX.session() || {}).token, p_id: id, p_off: !!off }),
+    vcallNow: () => call('vcall_now', { p_token: (KX.session() || {}).token }),
     vcallDecline: id => call('vcall_decline', { p_token: (KX.session() || {}).token, p_id: id }),
     /** Missed calls of the last 7 days that this person has not looked at yet on this device. */
     missedNew: list => { const s = KX.session(), t = s && ls.get('kx-missed-seen:' + s.kid.username, ''); return (list || []).filter(m => !t || m.at > t); },

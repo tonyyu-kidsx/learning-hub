@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.231147",
-    "released": "2026-12-31T23:11:46+08:00",
-    "notes": "Right-brain apps: the music plays once a day, and its screen is readable again"
+    "version": "20261231.232322",
+    "released": "2026-12-31T23:23:22+08:00",
+    "notes": "Family calls: Daddy can join a video call with Mummy, always visible to everyone. Parent page: all sections show again"
   }
 }

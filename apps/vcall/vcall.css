@@ -183,3 +183,6 @@ body.incall,#call{background:#1e1f23}
 .ptsw.less{place-items:start center;padding-top:70px}.ptsw.less .pt{font-size:18px}.ptsw.less .pc{padding:16px 22px}
 @keyframes ptsin{from{opacity:0}}@keyframes ptspop{from{transform:scale(.4);opacity:0}}@keyframes ptsstar{50%{transform:scale(1.14) rotate(8deg)}}
 @media (prefers-reduced-motion:reduce){.ptsw .pc,.ptsw .pstar{animation:none!important}}
+/* Daddy without camera and microphone in Mummy's call */
+.ear{padding:7px 16px;background:#2e3038;color:#e9ebf2;font-size:14px;line-height:1.4;border-bottom:1px solid #3a3d47}
+.ear[hidden],.tile[hidden]{display:none!important}
