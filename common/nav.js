@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20261231.203529';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20261231.225808';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -302,7 +302,8 @@ window.KXOne = (() => {
       const nm = id => { const a = KX.appsFor(s.kid.username).find(x => x.id === id) || KX.appById(id); return id === 'jg2' ? 'SSP Studies' : id === 'focus' ? 'Focus Training' : a.name; }, mk = (t, x, c) => { const e = document.createElement(t); if (x) e.textContent = x; if (c) e.style.cssText = c; return e; }, up = new URL('../../', location.href).href, link = (x, h, c) => { const a = mk('a', x, 'display:flex;align-items:center;justify-content:center;min-height:54px;padding:6px 18px;border-radius:13px;text-decoration:none;font:800 18px/1.25 Inter,system-ui,sans-serif;' + c); a.href = h; return a; };
       box = mk('div', '', 'position:fixed;inset:0;z-index:99990;display:grid;place-items:center;padding:18px;background:#16202ef2'); box.id = 'kx-turn'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Whose turn it is'); const c = mk('div', '', 'box-sizing:border-box;width:min(520px,100%);background:#fff;color:#1b2430;border-radius:20px;padding:26px 24px;display:grid;gap:12px;text-align:center;font:500 18px/1.5 Inter,system-ui,sans-serif');
       const go = link(`Open ${nm(f)}`, up + KX.appById(f).path, 'background:#1b6e3c;color:#fff'); c.append(mk('h2', `${nm(f)} comes first`, 'margin:0;font:800 25px/1.25 Inter,system-ui,sans-serif;color:#1b2430'), mk('p', `They take turns, and now it is the turn of ${nm(f)}. ${nm(m[1])} opens as soon as ${nm(f)} is finished.`, 'margin:0 0 4px;color:#1b2430'), go, link('Home', up + 'index.html', 'background:#e9eef4;color:#1b2430')); box.append(c); document.body.append(box); go.focus(); };
-    const start = () => { look(); iv = setInterval(look, 3000); setInterval(() => { if (!document.hidden && KX.status) KX.status().catch(() => 0); }, 45000); };   // a parent may swap the turn of today if (document.body) start(); else addEventListener('DOMContentLoaded', start);
+    const start = () => { look(); iv = setInterval(look, 3000); setInterval(() => { if (!document.hidden && KX.status) KX.status().catch(() => 0); }, 45000); };   // a parent may swap the turn of today
+    if (document.body) start(); else addEventListener('DOMContentLoaded', start);
   })();
 
   let progBtn = null, lastProg = null;

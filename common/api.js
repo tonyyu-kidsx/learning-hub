@@ -135,7 +135,7 @@
     babastory: { need: 1, from: '2026-12-25', kid: 'joshuagao', missed: -2 },   // 孔明: one new story a day (from 27 Dec with its 4 questions right); a bonus app for the others
     strict: { from: '2026-12-27', kid: 'joshuagao', apps: ['reading', 'cnreading', 'babastory'] },   // 孔明: done for the day only when the questions are done too (database: app_strict, app_done)
     horrible: { need: 6, missed: 0 },   // Horrible Science: 6 points a chapter, never a deduction (25 Dec 2026)
-    jbible: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, engstar: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, jwrite: { from: '2026-12-27', days: [1, 5, 0], missed: -15 }, social: { from: '2027-01-01', days: [0], missed: -10 }, abacus: { from: '2026-12-31', days: [1, 4], missed: -15 }, typing: { from: '2027-01-01', days: [2, 5], kid: 'joshuagao' },   // supabase update_37: English Star counts from 26 Dec; Jacob's writing is due Mon, Fri, Sun
+    jbible: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, engstar: { from: '2026-12-26', fromKid: { joshuagao: '2026-12-25' } }, jwrite: { from: '2026-12-27', days: [1, 5, 0], missed: -15 }, social: { from: '2027-01-01', days: [0], missed: -10 }, abacus: { from: '2027-01-04', days: [1, 4], missed: -15 }, typing: { from: '2027-01-01', days: [2, 5], kid: 'joshuagao' },   // supabase update_37: English Star counts from 26 Dec; Jacob's writing is due Mon, Fri, Sun
     starPct: { joshuagao: 70, jacobgao: 80 }, starPctDefault: 70,   // share of active apps that need 4+ points
     finishedNeed: { kmgeo: 12, kmexam: 44 },                          // apps that can be finished (then they stop counting)
     streak: [[3, 10], [7, 30], [14, 50], [30, 100]], streakEvery: [30, 100],      // streak rewards (days in a row with 40+ points)
@@ -913,6 +913,8 @@
     /** Last points status saved on this computer (shown at once while the fresh one loads). */
     /** Below 50 points the important tasks come first (server: _must): { now, list, total, held }, or null. */
     must: () => { const c = KX.cachedStatus(); return c && c.must && c.must.now && (!c.day || c.day === dayKey()) && (c.apps || []).every(a => !a.day || a.day === dayKey()) ? c.must : null; },
+    /** Joshua, once a day: another task of today first, the one whose turn it is comes right after it (server: must_skip). */
+    mustSkip: async pick => { const s = KX.session(); if (!s) return false; const r = await call('kid_must_skip', { p_token: s.token, p_pick: pick }); await KX.home(true).catch(() => 0); return !!(r && r.ok); },
     cachedStatus() {
       const s = KX.session(); if (!s) return null;
       const st = ls.get('kx-status:' + s.kid.username, null);

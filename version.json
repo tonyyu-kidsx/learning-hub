@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.203529",
-    "released": "2026-12-31T20:35:29+08:00",
-    "notes": "Abacus: a first check, step by step lessons and an analysis for parents. Block game: own voices for the skating team, and card games at the table"
+    "version": "20261231.225808",
+    "released": "2026-12-31T22:58:08+08:00",
+    "notes": "Mental abacus starts on 4 January; once a day another task can be done first"
   }
 }
