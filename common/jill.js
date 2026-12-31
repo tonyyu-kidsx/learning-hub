@@ -102,9 +102,19 @@
     if (!window.KX_NATIVE && !/[?&]gift/.test(location.search) || KX.quiet() || Date.now() - giftAt < 24e4) return false; let l = []; try { l = await KX.bonus() || []; } catch (e) { return false; } const g = l[0]; giftAt = Date.now(); if (!g) return false;
     const lines = (g.k === 'day60' ? DAY60 : GIFT)[Math.min(1, g.told)]; await ready(); card('--', lines, null); const w = document.getElementById('kx-jill'), a = mk('a', '', `Play: ${g.min} free minutes`), r = mk('div', 'r'), ap = (KX.APPS || []).find(x => x.id === g.app); if (ap) { a.href = ROOT + ap.path; r.append(a); w.querySelector('.t').append(r); } talk(lines); KX.bonus(g.id).catch(() => 0); return true;
   }
+  /** Something she has to tell him herself (kid_notes, kind "jill"; written by a parent's wish, never in this file): it stays until he closes it. */
+  let noteAt = 0;
+  async function note() {
+    if (Date.now() - noteAt < 25e3) return false; noteAt = Date.now(); let n = null; try { n = await KX.jillNote(); } catch (e) { return false; } if (!n || !n.text) return false;
+    const seen = () => { KX.jillNote(n.id).catch(() => 0); }; await ready(); card('--', n.text.split('\n').filter(Boolean).map(t => ['', t]), null);
+    const w = document.getElementById('kx-jill'), r = mk('div', 'r'), c = KX.cachedStatus(), open = (n.go || []).map(id => (KX.APPS || []).find(a => a.id === id)).filter(a => a && a.path && !((c && c.apps || []).find(x => x.app === a.id) || {}).complete);
+    w.classList.add('note'); w.replaceChild(CAST.jill('idle', 'oh'), w.querySelector('.av')); w.querySelector('.x button').remove(); w.querySelector('.x button').addEventListener('click', seen);   // no recording for these words
+    open.forEach(a => { const e = mk('a', '', `Start again: ${(a.names || {}).jacobgao || a.name}`); e.href = ROOT + a.path; e.addEventListener('click', seen); r.append(e); }); if (open.length) w.querySelector('.t').append(r); return true;
+  }
   /** At most 4 times a day, 90 minutes apart; at once when the training is done and only the chapter is left, and once when everything is done. */
   async function look(force) {
     if (busy || document.hidden || (window.KXOne && KXOne.resting) || !KX.session() || document.getElementById('kx-jill')) return; busy = true;
+    if (!force) { let on = false; try { on = await note(); } catch (e) { /* next time */ } if (on) { busy = false; return; } }
     if (!force && await gift()) { busy = false; return; }
     try {
       if (LIB) try { week = await KX.libraryWeek() || week; } catch (e) { week = week || KX.ls.get('kx-libweek', null); if (week && !(week.today && (week.chapters || []).some(c => c.day === KX.dayKey()))) week.today = 0; } tile();
@@ -122,5 +132,5 @@
     } catch (e) { /* no internet: the next look tries again */ } busy = false;
   }
   window.KXJill = { look, hush, cube }; addEventListener('pagehide', hush); document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); else setTimeout(look, 1500); });
-  addEventListener('kx:changed', () => { setTimeout(tile, 400); setTimeout(() => { const o = document.getElementById('kx-jill'); if (news() && o && !o.querySelector('.g')) { hush(); o.remove(); } look(); }, 1800); }); setTimeout(look, 2500); setInterval(look, 30000);
+  addEventListener('kx:changed', () => { setTimeout(tile, 400); setTimeout(() => { const o = document.getElementById('kx-jill'); if (news() && o && !o.querySelector('.g') && !o.classList.contains('note')) { hush(); o.remove(); } look(); }, 1800); }); setTimeout(look, 2500); setInterval(look, 30000);
 })();

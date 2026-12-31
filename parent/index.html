@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../common/pwa.js?v=20261231.154908"></script>
+<script src="../common/pwa.js?v=20261231.160549"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -349,11 +349,11 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261231.154908"></script>
-<script src="../common/api.js?v=20261231.154908"></script>
-<script src="../common/tx.js?v=20261231.154908"></script>
-<script src="../common/writing.js?v=20261231.154908"></script>
-<script src="../common/speed.js?v=20261231.154908"></script>
+<script src="../common/config.js?v=20261231.160549"></script>
+<script src="../common/api.js?v=20261231.160549"></script>
+<script src="../common/tx.js?v=20261231.160549"></script>
+<script src="../common/writing.js?v=20261231.160549"></script>
+<script src="../common/speed.js?v=20261231.160549"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -641,7 +641,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const A = (notesD || {})['auto:' + who], C = $('#cheer'); C.hidden = !A;   // the automatic lines, kept apart from the parents' own messages
     if (A) { const P = (who === 'jacobgao' ? notesD.plan : notesD['plan:' + who]) || {}, tr = who === 'jacobgao', h12 = v => v ? `${(+v.slice(0, 2) + 11) % 12 + 1}:${v.slice(3)} ${+v.slice(0, 2) < 12 ? 'am' : 'pm'}` : '', kind = { public: 'Public holiday', school: tr ? 'School holiday, training as usual' : 'School holiday', weekend: tr ? 'Weekend, after training' : 'Weekend', weekday: 'School day' }[P.typ] || '', ul = mk('ul'); A.forEach(n => { const l = mk('li'), late = Date.parse(n.exp) < Date.now(); l.append(mk('span', '', n.text), mk('small', n.seen || n.got ? 'ok' : '', n.seen ? `Shown ${t(n.seen)}` : n.got ? `Mac notification ${t(n.got)}` : late ? `Not delivered (${t(n.at)}), app closed or already started` : `Sent ${t(n.at)} · not shown yet`)); ul.append(l); });
       C.replaceChildren(mk('b', '', 'Automatic encouragement today'), ul, mk('small', 'plan', `${A.length ? '' : 'None yet. '}${kind}${P.name && P.typ !== 'weekend' ? ` (${P.name})` : ''}${kind ? '. ' : ''}Reminders at ${h12(P.t1)} and ${h12(P.t2)}, only if he has not started learning. One line of praise after his first task.`)); }
-    $('#noteL').replaceChildren(...(all ? N : N.slice(0, 2)).map(n => { const l = mk('li'); l.append(mk('span', '', n.text), mk('small', n.seen ? 'ok' : '', n.seen ? `Shown ${t(n.seen)}` : `Sent ${t(n.at)} · not shown yet`)); return l; }));
+    $('#noteL').replaceChildren(...(all ? N : N.slice(0, 2)).map(n => { const l = mk('li'); l.append(mk('span', '', (n.jill ? 'Coach Jill 说的话：' : '') + n.text), mk('small', n.seen ? 'ok' : '', n.seen ? `Shown ${t(n.seen)}` : `Sent ${t(n.at)} · not shown yet`)); return l; }));
   }
   async function loadNotes() { if (KX.LIVE && !KX.parentLoggedIn()) { notesD = null; return paintNotes(); } try { notesD = await KX.parentNotes(); paintNotes(); } catch (e) { /* asked again soon */ } }
   $('#note').onsubmit = async e => { e.preventDefault(); const i = $('#noteT'), b = $('#note button[type=submit]'), s = $('#noteS'), u = who, v = i.value.trim(); if (!v || b.disabled) return; b.disabled = true; b.textContent = 'Sending…'; s.textContent = ''; noteKey = noteKey || `${u}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`; try { notesD = await KX.parentNotes(u, v, noteKey); noteKey = ''; noteDraft[u] = ''; if (who === u) i.value = ''; paintNotes(); } catch (x) { s.textContent = /too many/.test(x.message) ? 'That is enough messages for one day (60).' : 'Not sent. Check the connection and try again.'; } b.disabled = false; b.textContent = 'Send'; };
@@ -1228,7 +1228,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
   function focusBlock(kid, rows) {
     const box = mk('div', 'fcs');
-    const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '🎯 Daily Focus Training'), mk('span', 'note', 'focus score 0–100 · last 30 days'));
+    const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '🎯 Daily Focus Training'), mk('span', 'note', 'focus score 0–100 · last 30 days · 游戏从 2027 年 1 月 1 日起难 9%'));
     box.appendChild(hd);
     const chart = mk('div', 'fcs-chart'); chart.appendChild(mk('div', 'empty', 'Loading…')); box.appendChild(chart);
     // the chosen day
@@ -1723,7 +1723,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261231.154908';
+  const PAGE_VER = '20261231.160549';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

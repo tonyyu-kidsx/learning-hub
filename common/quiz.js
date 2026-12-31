@@ -102,7 +102,8 @@
       save();
     }
     function start() {
-      st.quiz = { round: 0, used: { m: [], o: [] }, gen: [], tries: 0, firstRight: null, firstTotal: null };
+      const was = st.skip || {}; st.quiz = { round: 0, used: { m: [...(was.m || [])], o: [...(was.o || [])] },   // skip: questions of a try that was taken back
+         gen: [], tries: 0, firstRight: null, firstTotal: null };
       const m = opt.pick ? opt.pick() : pickFrom(poolM(), opt.first.mcq, [], 'm');
       const o = opt.pickOpen ? opt.pickOpen() : pickFrom((opt.open || []).map((_, k) => k), (opt.first || {}).open || 0, [], 'o');
       newRound([...m.map(k => ({ t: 'm', k })), ...o.map(k => ({ t: 'o', k }))]);
@@ -373,5 +374,19 @@
     if (st.src === 'ai') throw err || new Error('lesson');
     st.src = 'lib'; save(); return null;
   }
-  window.KXQuiz = { mount, openFor, backfill, pack };
+  /** A parent took a day's lesson back (quiz_progress, app "redo", lesson = the app: { "2026-12-31": { at, skip } }): the copy on this device starts
+   *  again, once for each "at". skip = the questions he had, so that the new try begins with others. True when something was cleared. */
+  async function redo(app, lessons, save) {
+    let r = null; try { r = window.KX && KX.quizProgress ? await KX.quizProgress('redo', app) : null; } catch (e) { return false; }
+    const user = ((KX.session() || {}).kid || {}).username; let hit = false;
+    Object.keys(r || {}).forEach(d => {
+      const x = r[d], old = lessons[d] || {}; if (!x || !x.at || (old.redo || 0) >= x.at) return;
+      const had = Object.keys(old).length > 0; lessons[d] = { redo: x.at, skip: x.skip || null }; if (x.keepOpen && old.openQs) lessons[d].openQs = old.openQs;
+      const K = KX.key(app + '-packs'), box = KX.ls.get(K, {}); if (box[d]) { delete box[d]; KX.ls.set(K, box); }
+      if (d === KX.dayKey()) { const c = 'kx-cap:' + user, m = KX.ls.get(c, {}); if (m[app]) { delete m[app]; KX.ls.set(c, m); } }
+      hit = hit || had;
+    });
+    if (Object.keys(r || {}).length) save(); return hit;
+  }
+  window.KXQuiz = { mount, openFor, backfill, pack, redo };
 })();

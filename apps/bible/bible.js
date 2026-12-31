@@ -387,6 +387,5 @@
   $('#backBtn').onclick = () => renderHome();
   const want = new URLSearchParams(location.search).get('d');
   if (want && INDEX.some(x => x.date === want) && open(want)) openLesson(want); else renderHome();
-  syncFromServer();
-  KXQuiz.backfill('bible', S.lessons, save);
+  KXQuiz.redo('bible', S.lessons, save).then(again => { if (again) return location.reload(); syncFromServer(); KXQuiz.backfill('bible', S.lessons, save); });
 })();

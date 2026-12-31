@@ -211,6 +211,9 @@
   }
   const lvl = id => Math.max(1, Math.min(12, S.levels[id] || 1));
 
+  /* From 1 Jan 2027 the games are 9% harder (his father's wish, 31 Dec 2026): 9% less time to look, remember and react; the two games
+   * without a clock use a 9% higher level, so some of their rounds already come from the next level. */
+  const HARD = today >= '2027-01-01' ? 1.09 : 1, up = L => { const v = L * HARD; return Math.min(12, Math.floor(v) + (Math.random() < v % 1 ? 1 : 0)); };
   const GAMES = [
     { id: 'observe', name: 'Shape Scan', icon: '👁️', skill: 'Observation',
       how: 'A group of shapes appears for a few seconds. Study it carefully — then answer a question about what you saw.' },
@@ -286,7 +289,7 @@
   const ROUND = {
     // Shape Scan: memorise a set of shapes, then count one kind.
     observe(stage, L, done) {
-      const n = Math.min(26, 6 + Math.round(L * 1.6)), view = Math.max(2.2, 6.5 - L * 0.35) * (FAST ? 0.4 : 1);
+      const n = Math.min(26, 6 + Math.round(L * 1.6)), view = Math.max(2.2, 6.5 - L * 0.35) / HARD * (FAST ? 0.4 : 1);
       const cols = 6, rows = Math.ceil(n / cols) + 1, cells = shuffle([...Array(cols * rows).keys()]).slice(0, n);
       const items = cells.map(() => [pick(SHAPES.slice(0, 3 + Math.min(2, Math.floor(L / 3)))), pick(COLORS.slice(0, 3 + Math.min(2, Math.floor(L / 4))))]);
       const box = mk('div', 'shapes');
@@ -307,7 +310,8 @@
       }, view * 1000);
     },
     // Spot the Difference: tap the changed squares on the right board.
-    diff(stage, L, done) {
+    diff(stage, L0, done) {
+      const L = up(L0);
       const n = Math.min(8, 4 + Math.floor(L / 3)), k = 1 + Math.floor(L / 5), size = n > 6 ? 34 : 42;
       const base = [...Array(n * n)].map(() => ({ s: pick(SHAPES), c: pick(COLORS)[1], r: 0 }));
       const changed = new Set(shuffle([...Array(n * n).keys()]).slice(0, k));
@@ -330,7 +334,8 @@
       tw.append(a, b); stage.appendChild(tw);
     },
     // Rule Hunt: tap every square that follows the rule.
-    rule(stage, L, done) {
+    rule(stage, L0, done) {
+      const L = up(L0);
       const n = Math.min(7, 5 + Math.floor(L / 5)), cols = COLORS.slice(0, L < 4 ? 3 : 4);
       const RULES = [
         [c => c.col === 'blue', 'Tap every BLUE number'],
@@ -355,7 +360,7 @@
     // Memory Lock: digits (backwards at higher levels) or a pattern of lit squares.
     memory(stage, L, done) {
       const pattern = Math.random() < 0.45;
-      const len = Math.min(9, 3 + Math.floor(L / 2)), gap = Math.max(450, 950 - L * 40) * (FAST ? 0.5 : 1);
+      const len = Math.min(9, 3 + Math.floor(L / 2)), gap = Math.max(450, 950 - L * 40) / HARD * (FAST ? 0.5 : 1);
       if (!pattern) {
         const seq = [...Array(len)].map(() => rnd(10)), back = L >= 7 && Math.random() < 0.5;
         const disp = mk('div', 'digits', ''); stage.append(mk('div', 'mu', back ? 'Remember the numbers — you will type them BACKWARDS' : 'Remember the numbers in order'), disp);
@@ -389,7 +394,7 @@
     },
     // Noise Filter: flanker arrows and colour-word (Stroop) trials.
     filter(stage, L, done) {
-      const limit = Math.max(1100, 3000 - L * 160) * (FAST ? 1.5 : 1);
+      const limit = Math.max(1100, 3000 - L * 160) / HARD * (FAST ? 1.5 : 1);
       const t1 = Date.now(); let ended = false;
       const end = (ok, msg) => { if (ended) return; ended = true; document.removeEventListener('keydown', key); done(ok, msg, Date.now() - t1); };
       const tm = later(() => end(false, '✗ Too slow — trust your first look'), limit);

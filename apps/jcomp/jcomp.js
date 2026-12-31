@@ -421,6 +421,5 @@
   const want = new URLSearchParams(location.search).get('d');
   if (want && INDEX.some(x => x.date === want) && open(want)) openLesson(want); else renderHome();
   const ready = () => { const t = todayLesson(); if (t && t.date === TODAY && t.date >= ADAPT && new Date().getHours() >= 6) lessonOf(t.date).then(() => { if (!$('#home').hidden) renderHome(); }).catch(() => {}); };   // so the card already names the right article
-  syncFromServer().then(ready);
-  KXQuiz.backfill('jcomp', S.lessons, save);
+  KXQuiz.redo('jcomp', S.lessons, save).then(again => { if (again) return location.reload(); syncFromServer().then(ready); KXQuiz.backfill('jcomp', S.lessons, save); });
 })();
