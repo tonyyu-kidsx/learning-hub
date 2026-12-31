@@ -1203,6 +1203,17 @@
       } catch (e) { return null; } finally { clearTimeout(t); }
     },
 
+    /** The children at the skating team's table answer Joshua (Supabase function "table-talk"); null when they cannot be reached. */
+    async tableTalk(input, { timeout = 25000 } = {}) {
+      const s = KX.session(); if (!LIVE || !s || !s.token) return null;
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
+      try {
+        const r = await fetch(`${cfg.supabaseUrl.replace(/\/$/, '')}/functions/v1/table-talk`, { method: 'POST', signal: ctl.signal,
+          headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify({ token: s.token, input }) });
+        const j = await r.json(); return r.ok && j.ok ? j.result : null;
+      } catch (e) { return null; } finally { clearTimeout(t); }
+    },
+
     /** The study coach of Jacob SSP S3-S4 Studies (Supabase function "study-coach"): teaches an idea or a method; null when it cannot be reached. */
     async studyCoach(input, { timeout = 75000 } = {}) {
       const s = KX.session(); if (!LIVE || !s || !s.token) return null;
