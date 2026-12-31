@@ -35,7 +35,7 @@
       const W = new Worker(`${me.replace(/[^/]*$/, '')}coachvoice-worker.js?base=${encodeURIComponent(B)}&cache=${CACHE}`, { type: 'module' }), wait = new Map(); let id = 0;
       W.onmessage = e => { const f = wait.get(e.data.id); wait.delete(e.data.id); if (f) f(e.data); };
       const dead = () => { wait.forEach(f => f({ err: 'closed' })); wait.clear(); }; W.onerror = dead;
-      return { W, dead, ask: text => new Promise(r => { const k = ++id; wait.set(k, r); W.postMessage({ id: k, lang: l, text }); }) };
+      return { W, dead, ask: (text, o) => new Promise(r => { const k = ++id; wait.set(k, r); W.postMessage({ id: k, lang: l, text, ...o }); }) };
     };
     const w = Array.from({ length: N }, mk); pool = { l, w, ready: Promise.all(w.map(x => x.ask(''))) }; return pool;
   }
@@ -73,7 +73,11 @@
       if (!good) throw new Error('no speech'); stop();
     } catch (e) { if (alive()) { stop(); close(); o.state('fail'); } }
   }
+  /* ---------- other people's voices (folk.js of the block game): one sentence in a given voice, as sound samples ---------- */
+  let turn = 0; const ready = () => pct.en >= 100 && !!(pool && pool.l === 'en' && pool.ok);
+  async function warm() { if (!can) return false; try { await download('en'); rest(); const P = start('en'); await P.ready; P.ok = true; return true; } catch (e) { return false; } }
+  async function voice(text, o) { if (!can || !await warm()) return null; rest(); const w = pool.w[turn++ % pool.w.length], r = await w.ask(enText(text), o); return r.err || !r.audio || !r.audio.length ? null : r.audio; }
   addEventListener('pagehide', () => { stop(); close(); });
   let auto = true; try { auto = localStorage.getItem('kx-coach-voice') !== 'off'; } catch (e) { }
-  window.KXTalk = { can, prepare, play, stop, get auto() { return auto; }, set auto(v) { auto = v; try { localStorage.setItem('kx-coach-voice', v ? 'on' : 'off'); } catch (e) { } }, _: { cut, enText } };
+  window.KXTalk = { can, prepare, play, stop, warm, voice, ready, get auto() { return auto; }, set auto(v) { auto = v; try { localStorage.setItem('kx-coach-voice', v ? 'on' : 'off'); } catch (e) { } }, _: { cut, enText } };
 })();

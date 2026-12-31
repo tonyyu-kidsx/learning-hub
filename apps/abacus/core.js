@@ -1,5 +1,5 @@
 'use strict';
-/* 孔明珠心算: the rules of the abacus (one bead of 5 above the bar, four beads of 1 below) and the course of 12 steps.
+/* 孔明珠心算: the rules of the abacus (one bead of 5 above the bar, four beads of 1 below) and the course of 13 steps (how each one is taught: teach.js).
  * Order of the course as it is usual for children of 7 and 8: beads that simply move, then the friends of 5, then the friends of 10, then both together, then more digits.
  * Nothing in here touches the page, so that content-tools can check it. */
 (function (W) {
@@ -19,6 +19,7 @@
   const ALL = ['d+', 'd-', 'f+', 'f-', 't+', 't-', 'm+', 'm-'];
   /* id, name, the movement that is new, digits of the numbers, how many numbers on the abacus and in the head, highest total */
   A.SK = [
+    { n: 'Know the beads', use: ['d+', 'd-'], new: ['d+', 'd-'], dg: 1, rows: 2, head: 2, max: 9, know: 1 },
     { n: 'Beads that just move', use: ['d+', 'd-'], new: ['d+', 'd-'], dg: 1, rows: 3, head: 2, max: 9 },
     { n: 'Friends of 5: adding', use: ['d+', 'd-', 'f+'], new: ['f+'], dg: 1, rows: 3, head: 2, max: 9 },
     { n: 'Friends of 5: taking away', use: ['d+', 'd-', 'f+', 'f-'], new: ['f-'], dg: 1, rows: 4, head: 3, max: 9 },
@@ -35,10 +36,11 @@
   A.sum = (i, o = {}) => {
     const k = A.SK[i], rows = o.rows || k.rows, dg = o.dg || k.dg, lo = dg === 1 ? 1 : 10 ** (dg - 1), hi = 10 ** dg - 1;
     if (k.times && !o.plus) { const a = R(12, 99), b = R(2, 9); return a % 10 ? { a, b, ans: a * b, nums: [a, b], x: 1, i } : A.sum(i, o); }
+    const nw = o.want ? [o.want] : k.new;
     for (let t = 0; t < 4000; t++) {
       const nums = [R(lo, hi)]; let tot = nums[0], fresh = 0, bad = false;
       while (nums.length < rows && !bad) {
-        let ok = false; for (let q = 0; q < 24 && !ok; q++) { const minus = !o.plus && k.use.some(x => x[1] === '-') && Math.random() < (k.new.length === 1 && k.new[0][1] === '-' ? .62 : .4), n = R(lo, hi) * (minus ? -1 : 1); if (tot + n <= 0 || tot + n > k.max || n === -nums[nums.length - 1]) continue; const s = A.steps(tot, n).list; if (s.some(x => !k.use.includes(x.k))) continue; fresh += s.filter(x => k.new.includes(x.k)).length; nums.push(n); tot += n; ok = true; }
+        let ok = false; for (let q = 0; q < 24 && !ok; q++) { const minus = !o.plus && k.use.some(x => x[1] === '-') && Math.random() < (nw.length === 1 && nw[0][1] === '-' ? .62 : .4), n = R(lo, hi) * (minus ? -1 : 1); if (tot + n <= 0 || tot + n > k.max || n === -nums[nums.length - 1]) continue; const s = A.steps(tot, n).list; if (s.some(x => !k.use.includes(x.k))) continue; fresh += s.filter(x => nw.includes(x.k)).length; nums.push(n); tot += n; ok = true; }
         bad = !ok;
       }
       if (!bad && (fresh || o.any)) return { nums, ans: tot, i };
@@ -57,9 +59,9 @@
   A.grade = v => v >= 12 ? 'Dan 3' : v >= 11 ? 'Dan 2' : v >= 10 ? 'Dan 1' : `Grade ${10 - Math.floor(v)}`;
   /* the flashing numbers: how many, how long each one stays (ms), digits */
   A.FL = [[2, 2000, 1], [3, 1900, 1], [3, 1500, 1], [4, 1500, 1], [4, 1200, 1], [5, 1200, 1], [5, 1000, 1], [6, 1000, 1], [7, 900, 1], [8, 800, 1], [10, 750, 1], [3, 1800, 2], [3, 1500, 2], [4, 1500, 2], [5, 1300, 2], [6, 1200, 2], [8, 1000, 2], [10, 900, 2], [3, 1800, 3], [5, 1500, 3], [8, 1200, 3], [10, 1000, 3]];
-  A.flash = (lv, sk) => { const [rows, ms, dg] = A.FL[Math.max(0, Math.min(A.FL.length - 1, lv))]; let i = Math.min(sk, 6); if (dg === 2) i = 8; if (dg === 3) i = 11; return { ...A.sum(i, { rows, dg, any: true }), ms }; };
+  A.flash = (lv, sk) => { const [rows, ms, dg] = A.FL[Math.max(0, Math.min(A.FL.length - 1, lv))]; let i = Math.max(1, Math.min(sk, 7)); if (dg === 2) i = 9; if (dg === 3) i = 12; return { ...A.sum(i, { rows, dg, any: true }), ms }; };
   /** Points for one session: 8 for doing it to the end, up to 12 more for right answers at the first try. */
   A.points = (right, all) => all ? 8 + Math.round(12 * Math.max(0, Math.min(1, (right / all - .4) / .55))) : 0;
   /** After a session: how far he has come in his step of the course. up/down: whole steps; f = abacus, h = in the head. */
-  A.grow = (S, f, h) => { const o = { sk: S.sk, m: S.m }, a = f * .55 + h * .45; let d = a >= .93 ? .5 : a >= .8 ? .35 : a >= .65 ? .15 : a >= .5 ? 0 : -.25; o.m = Math.round((o.m + d) * 100) / 100; if (o.m >= .99) { o.sk = Math.min(11, o.sk + 1); o.m = S.sk === 11 ? 1 : 0; } else if (o.m < 0) { if (o.sk && S.low) { o.sk--; o.m = .5; } else o.m = 0; } o.low = d < 0 ? 1 : 0; return o; };
+  A.grow = (S, f, h) => { const o = { sk: S.sk, m: S.m }, a = f * .55 + h * .45; let d = a >= .93 ? .5 : a >= .8 ? .35 : a >= .65 ? .15 : a >= .5 ? 0 : -.25; o.m = Math.round((o.m + d) * 100) / 100; if (o.m >= .99) { o.sk = Math.min(12, o.sk + 1); o.m = S.sk === 12 ? 1 : 0; } else if (o.m < 0) { if (o.sk && S.low) { o.sk--; o.m = .5; } else o.m = 0; } o.low = d < 0 ? 1 : 0; return o; };
 })(typeof window === 'undefined' ? globalThis : window);

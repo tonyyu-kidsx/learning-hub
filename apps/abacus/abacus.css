@@ -27,3 +27,7 @@ button{font:inherit;color:inherit}button:focus-visible{outline:3px solid #ffe08a
 .end{display:grid;grid-template-columns:170px minmax(0,1fr);gap:26px;align-items:center}.end .av{width:170px;border-radius:20px}.pts{font-size:58px;font-weight:800;color:var(--on);line-height:1.1}
 @media(max-width:760px){.two,.board{grid-template-columns:minmax(0,1fr)}.top,.end{grid-template-columns:92px minmax(0,1fr);gap:14px}.top .av,.end .av{width:92px}h1{font-size:25px}.sum{font-size:30px;padding:12px 18px}.show{font-size:110px;min-height:130px}#root{padding:14px 14px 40px}}
 @media(prefers-reduced-motion:reduce){.aba .bd g{transition:none}}
+/* the lesson */
+.tchr .av,.tchr>svg,.tchr>*{width:100%;max-width:200px;border-radius:20px}.talk{font-size:22px;line-height:1.4;min-height:3.9em}.solo .tch{width:150px;border-radius:20px;margin:0 auto 12px;display:block}
+@media(max-width:760px){.tchr>*{max-width:96px}.talk{font-size:20px}}
+@media(max-width:760px){.board .sum{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;font-size:26px;padding:8px 14px}.board .sum hr{display:none}.board .sum .a{min-height:0}.board .sum .a::before{content:"= ";color:var(--ink)}.board{gap:12px}.tchr{display:none}}

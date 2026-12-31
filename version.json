@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.201101",
-    "released": "2026-12-31T20:11:01+08:00",
-    "notes": "New: SocialX, a weekly practice in talking with people"
+    "version": "20261231.203529",
+    "released": "2026-12-31T20:35:29+08:00",
+    "notes": "Abacus: a first check, step by step lessons and an analysis for parents. Block game: own voices for the skating team, and card games at the table"
   }
 }

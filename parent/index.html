@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../common/pwa.js?v=20261231.201101"></script>
+<script src="../common/pwa.js?v=20261231.203529"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -353,13 +353,13 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261231.201101"></script>
-<script src="../common/api.js?v=20261231.201101"></script>
+<script src="../common/config.js?v=20261231.203529"></script>
+<script src="../common/api.js?v=20261231.203529"></script>
 <script src="../common/mandala.js"></script>
 <script src="../common/appver.js"></script>
-<script src="../common/tx.js?v=20261231.201101"></script>
-<script src="../common/writing.js?v=20261231.201101"></script>
-<script src="../common/speed.js?v=20261231.201101"></script>
+<script src="../common/tx.js?v=20261231.203529"></script>
+<script src="../common/writing.js?v=20261231.203529"></script>
+<script src="../common/speed.js?v=20261231.203529"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -517,7 +517,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (r.app === 'chess') { const x = r.detail || {}; if (x.step === 'checkin') return '每日打卡奖励'; if (x.step === 'streak') return `连续 ${x.n} 天奖励`; return `${x.grade ? `等级 ${(+x.grade).toFixed(1)} · ` : ''}${x.title || ''}${x.result ? `：${{ won: '赢', draw: '和棋', lost: '输' }[x.result]}${x.moves ? `，${x.moves} 步` : ''}${x.easy ? '（对手已按他的水平调低）' : ''}` : r.total ? ` · ${r.correct}/${r.total}` : ''}`; }
     if (r.app === 'doudizhu') { const d = r.detail || {}; return `${d.summary || ''}${d.quality !== undefined && d.quality !== null ? ` · 好牌率 ${d.quality}%` : ''}`; }
     if (r.app === 'patience') { const d = r.detail || {}; return [`平均安静等了 ${d.v} 秒`, d.best ? `最长 ${d.best} 秒` : '', `${r.correct}/${r.total} 次没有急着碰`, `提水留住 ${d.water}%`, d.minutes ? `${d.minutes} 分钟` : ''].filter(Boolean).join(' · '); }
-    if (r.app === 'abacus') { const d = r.detail || {}, p = (n, l) => l && l[1] ? `${n} ${l[0]}/${l[1]}` : '', g = d.v == null ? '' : KXTx.rate({ v: d.v, u: 'grade' }, true); return [g, d.no ? `第 ${d.no} 步，共 12 步` : '', p('认珠', d.read), p('拨珠', d.beads), p('心算', d.head), p('闪算', d.flash), d.best ? `闪算最好：${d.best[0]} 个 ${d.best[2]} 位数，每个 ${d.best[1] / 1000} 秒` : '', d.minutes ? `${d.minutes} 分钟` : '', d.practice ? '自己练习，不计分' : ''].filter(Boolean).join(' · '); }
+    if (r.app === 'abacus') { const d = r.detail || {}, p = (n, l) => l && l[1] ? `${n} ${l[0]}/${l[1]}` : '', g = d.v == null ? '' : KXTx.rate({ v: d.v, u: 'grade' }, true); return [g, d.no ? `第 ${d.no} 步，共 ${d.an ? 13 : 12} 步` : '', p('认珠', d.read), p('拨珠', d.beads), p('心算', d.head), p('闪算', d.flash), d.best ? `闪算最好：${d.best[0]} 个 ${d.best[2]} 位数，每个 ${d.best[1] / 1000} 秒` : '', d.minutes ? `${d.minutes} 分钟` : '', d.practice ? '自己练习，不计分' : ''].filter(Boolean).join(' · '); }
     if (r.app === 'cube') { const d = r.detail || {}; return `${d.title || ''} · 在屏幕上独立做完，没有用提示`; }
     if (r.app === 'typing') { const d = r.detail || {}; if (d.step === 'train') return `当天训练 · ${(d.levels || []).length} 关打得干净（第 ${(d.levels || []).join('、')} 关） · 准确率 ${d.acc}% · ${Math.round((d.secs || 0) / 60)} 分钟`; return `第 ${d.round} 次 · 15–24 关全过 · 每分钟 ${d.wpm} 词 · 准确率 ${d.acc}%`; }
     if (r.app === 'gridteen' || r.app === 'dropkid' || r.app === 'beatleap') return (r.detail && r.detail.summary) || '';
@@ -716,7 +716,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   const speedCache = {};
   /* ---- English reading: the teacher's report of the day and the last 7 days ---- */
   let readD = null, readAt = 0;
-  async function loadReading() { if (KX.LIVE && !KX.parentLoggedIn()) return; try { readD = await KX.parentReading(); readAt = Date.now(); document.querySelectorAll('.echess[data-kid]').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (k) e.replaceWith(e.classList.contains('esoc') ? socialBlock(k) : e.classList.contains('eddz') ? ddzBlock(k) : e.classList.contains('elevel') ? levelBlock(k) : e.classList.contains('etype') ? typingBlock(k) : e.classList.contains('ecube') ? cubeBlock(k) : chessBlock(k)); }); document.querySelectorAll('.eread:not(.echess):not(.etrail):not(.eans)').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid), n = k && readingBlock(k); if (n) e.replaceWith(n); }); document.querySelectorAll('.elib').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (k) e.replaceWith(libraryBlock(k)); }); document.querySelectorAll('.ecoach').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid), open = e.querySelector('details'); if (k) { const n = coachBlock(k), d = n.querySelector('details'); if (open && d) d.open = open.open; e.replaceWith(n); } }); } catch (e) { /* asked again in a minute */ } }
+  async function loadReading() { if (KX.LIVE && !KX.parentLoggedIn()) return; try { readD = await KX.parentReading(); readAt = Date.now(); document.querySelectorAll('.echess[data-kid]').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (k) e.replaceWith(e.classList.contains('esoc') ? socialBlock(k) : e.classList.contains('eaba') ? abacusBlock(k) : e.classList.contains('eddz') ? ddzBlock(k) : e.classList.contains('elevel') ? levelBlock(k) : e.classList.contains('etype') ? typingBlock(k) : e.classList.contains('ecube') ? cubeBlock(k) : chessBlock(k)); }); document.querySelectorAll('.eread:not(.echess):not(.etrail):not(.eans)').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid), n = k && readingBlock(k); if (n) e.replaceWith(n); }); document.querySelectorAll('.elib').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (k) e.replaceWith(libraryBlock(k)); }); document.querySelectorAll('.ecoach').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid), open = e.querySelector('details'); if (k) { const n = coachBlock(k), d = n.querySelector('details'); if (open && d) d.open = open.open; e.replaceWith(n); } }); } catch (e) { /* asked again in a minute */ } }
   setInterval(() => { if (!document.hidden && Date.now() - readAt > 55000) loadReading(); }, 60000);
   const SKILL = { detail: '找细节', inference: '推断', vocabulary: '词义', main_idea: '主旨', purpose: '写作用意', cause: '因果', sequence: '顺序', written: '书面回答' };
   /** Chess: his grade in the app, what it means for somebody who does not play, and how it grows. */
@@ -754,6 +754,21 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       if ((x.talk || []).length) { const t = mk('details'); t.append(mk('summary', '', '看整段对话'), ...x.talk.map(([w, y]) => p(`${w || '雅格'}：${y}`))); d.append(t); } box.append(d); });
     box.append(p('分数是 AI 的练习反馈，不是专业评估。他知道你们看得到；对话保留 90 天。', 'note')); return box;
   }
+  /* 珠心算：现在的水平、弱在哪个指法、每次训练的分析、下次学什么 */
+  function abacusBlock(kid) {
+    const R = (readD || []).find(x => x.username === kid.username), box = mk('section', 'fcs eread echess eaba'); box.dataset.kid = kid.username; box.lang = 'zh'; if (!R || !R.abacus) { box.hidden = true; return box; }
+    const ST = ['认识珠子', '直接拨珠', '5 的朋友：加', '5 的朋友：减', '10 的朋友：加（进位）', '10 的朋友：减（退位）', '5 和 10 一起：加', '5 和 10 一起：减', '两位数，3 个数', '两位数，5 个数', '两位数乘一位数', '三位数，3 个数', '三位数，5 个数'], MV = { 'd+': '直接加', 'd-': '直接减', 'f+': '5 的朋友加', 'f-': '5 的朋友减', 't+': '进位加', 't-': '退位减', 'm+': '5 和 10 一起加', 'm-': '5 和 10 一起减' }, SL = { ten: '忘了进位或退位', five: '上面的 5 珠弄错', near: '差一两颗，拨快了或数错', other: '中间漏了一个数或看错数' };
+    const L = R.abacus.filter(x => x.an), hd = mk('div', 'fcs-h'), p = (t, c) => mk('p', c || '', t), dm = d => `${+d.slice(8)}/${+d.slice(5, 7)}`; hd.append(mk('h3', '', '🧮 珠心算'), mk('span', 'note', L.length ? KXTx.rate({ v: L[0].v, u: 'grade' }, true) : '还没有等级')); box.append(hd);
+    if (!L.length) { box.append(p('还没有做过新的训练。第一次先做小测，看看他以前学的还会多少，再从合适的一步开始教。', 'note')); return box; }
+    const x = L[0], a = x.an, all = l => [l.reduce((s, q) => s + q[0], 0), l.reduce((s, q) => s + q[1], 0)], pc = q => q && q[1] ? Math.round(100 * q[0] / q[1]) : null, rows = Object.keys(MV).filter(k => a.mv && a.mv[k] && a.mv[k][1] > 1), g = mk('div', 'soc-d'), v3 = l => pc(all(l.flatMap(q => [q.beads, q.head]).filter(Boolean)));
+    box.append(p(`现在学第 ${a.nx} 步（共 13 步）：${ST[a.nx - 1]}，完成 ${Math.max(0, Math.min(100, a.m))}%。`)); const now = v3(L.slice(0, 3)), was = L.length > 3 ? v3(L.slice(3, 6)) : null; if (now != null) box.append(p(`最近 ${Math.min(3, L.length)} 次，第一次就算对 ${now}%${was == null ? '' : now - was > 4 ? `，比之前高 ${now - was}%` : was - now > 4 ? `，比之前低 ${was - now}%` : '，和之前差不多'}。`));
+    if (rows.length) { rows.forEach(k => { const v = pc(a.mv[k]), r = mk('div'), i = mk('i'), u = mk('u'); u.style.width = v + '%'; i.append(u); r.append(mk('span', '', MV[k]), i, mk('b', '', v + '%'), mk('small', '', a.wk === k ? '要多练' : '')); g.append(r); }); box.append(p('每种指法最近 12 次的正确率：'), g); }
+    const sl = {}; L.slice(0, 3).forEach(q => Object.entries(q.an.slip || {}).forEach(([k, n]) => { sl[k] = (sl[k] || 0) + n; })); const top = Object.entries(sl).sort((m, n) => n[1] - m[1]); if (top.length) box.append(p(`最近 3 次的错误：${top.map(([k, n]) => `${SL[k]} ${n} 次`).join('；')}。`));
+    if (a.wk) box.append(p(`下次会自动多练“${MV[a.wk]}”。`));
+    L.slice(0, 8).forEach(q => { const n = q.an, d = mk('details', 'comp'), t = (w, l) => l && l[1] ? `${w} ${l[0]}/${l[1]}` : '', ch = { start: `小测：从第 ${n.start} 步开始`, up: '升到下一步', down: '退回一步，先巩固', same: '继续这一步' }[n.ch] || '', e = n.les; d.append(mk('summary', '', `${dm(q.day)} 第 ${q.no} 步 ${ST[q.no - 1]}：${ch}`)); d.append(p([t('认珠', q.read), t('拨珠', q.beads), t('心算', q.head), t('闪算', q.flash), `${q.minutes} 分钟`].filter(Boolean).join(' · ')));
+      if (e) d.append(p(`${e.full ? '新课' : '复习'}“${ST[e.no - 1]}”：自己做对 ${e.ok}/${e.of}${e.again ? '，多教了一遍' : ''}${e.help ? `，一起做时请老师示范 ${e.help} 步` : ''}。${!e.full ? (e.ok === e.of ? '记得很好。' : '还不够熟。') : e.pass ? '学会了。' : '还没学会，下次再教一次。'}`)); if (n.tb || n.th) d.append(p([n.tb ? `拨珠一题约 ${n.tb} 秒` : '', n.th ? `心算一题约 ${n.th} 秒` : ''].filter(Boolean).join('，') + '。')); box.append(d); });
+    box.append(p('等级是这个 app 自己的估计，不是珠算协会的考级。难度跟着他走：连对会多一个数，连错会变容易。', 'note')); return box;
+  }
   const put2 = (e, ...k) => { e.append(...k); return e; };
   /* 魔方教练：雅格学到哪一步，孔明的速度，每天练了多少 */
   /* every app of the two boys: level, bonus points, and better or worse than before (server: _skill_list, _skill_trend) */
@@ -769,7 +784,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       case 'wpm': { const [a, b, t] = J ? [30, 40, '高中生'] : [7, 10, '小二学生']; return ['英文，每 5 个字符算 1 词', ...cmp(a, b, `${t}常见速度（${a}–${b}）`), 'Typing.com 参考']; }
       case 'idx': { const p = Object.entries(x).sort((a, b) => a[1] - b[1]); return [p.length ? `最弱：${FGN[p[0][0]]} ${p[0][1]}；最强：${FGN[p[p.length - 1][0]]} ${p[p.length - 1][1]}` : '', ...(v < 70 ? ['明显低于 15–16 岁平均', 'lo'] : v < 85 ? ['低于 15–16 岁平均', 'lo'] : v < 95 ? ['平均范围内，偏低', 'ok'] : v <= 115 ? ['15–16 岁平均水平', 'ok'] : ['高于 15–16 岁平均', 'hi']), '本 app 标准，100 = 平均']; }
       case 'brain': { const [a, b, t] = J ? [52, 68, '15 岁参考'] : [29, 45, '8 岁参考']; return [[x.sec && `找完 1–25 用 ${x.sec} 秒`, x.span && `按顺序记住 ${x.span} 个`].filter(Boolean).join('，'), ...cmp(a, b, `${t}（${a}–${b}）`), '本 app 标准']; }
-      case 'grade': return [`12 步课程的第 ${Math.min(12, Math.floor(v) + 1)} 步；从 10 级开始，1 级之后是段位`, '', '', '本 app 标准，不是考试级别'];
+      case 'grade': return [`13 步课程的第 ${Math.min(13, Math.floor(v) + 1)} 步；从 10 级开始，1 级之后是段位`, '', '', '本 app 标准，不是考试级别'];
       case 'soc': return [v >= 80 ? '很好' : v >= 65 ? '适合他的年龄' : v >= 50 ? '有礼貌，但是自己说得少' : '要加强', '', '', '本 app 标准，AI 估算，不是专业评估'];
       case 'wait': return ['不碰、不急，能安静等多久（最近两次平均）', '', '', '本 app 标准，只和他自己比'];
       case 'pm': return ['加减乘除基本题，含打字时间', ...cmp(25, 30, '美国小二目标（25–30）'), 'Rocket Math 参考'];
@@ -945,6 +960,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         if (l.k === 'hang' && l.a === 'goal') return add(l.at, ['talk'], '🎯', 'Sapphire 和他聊了他的两个目标：奥运场地自行车手，所有科目 65–80%');
         if (l.k === 'hang' && l.a === 'try') return add(l.at, l.yes ? ['talk', 'fun'] : ['talk'], '✨', `${l.w} 提醒他试试${{ trip: '坐飞机出国', boat: '快艇', hotel: 'St Michael Hotel 住一晚', swift: 'Swift 轮滑队', coaster: '过山车', show: '烟花秀', cable: '缆车', safari: '夜间动物园', cinema: '电影院', flyer: '摩天轮', splash: '激流勇进', bumper: '碰碰车', dig: '挖恐龙化石', cruise: '游河', trishaw: '三轮车', carousel: '旋转木马' }[l.t] || '新的地方'}：${l.yes ? '他答应了，马上去' : '他说先不去'}`);
         if (l.k === 'hang') return add(l.at, l.a === 'story' || l.a === 'riddle' ? ['talk', 'fun'] : l.a === 'remind' || l.a === 'left' || l.a === 'back' || l.a === 'easy' ? ['talk'] : ['fun'], l.a === 'left' ? '🚪' : l.a === 'story' ? '🗺️' : '🎈', { tag: `和 ${l.w} 玩抓人，${l.ok ? '他赢了' : '时间到了'}`, hunt: `找 ${l.w} 藏的礼物，${l.ok ? '找到了' : '没有找到'}`, blocks: l.w === 'Natalie' ? `和 Natalie 一起盖东西，${l.ok ? '放好了 15 块' : '没有放完'}` : `和 ${l.w} 比赛放方块，${l.ok ? '两分钟放了 20 块' : '差一点'}`, riddle: `和 ${l.w} 猜谜语，答对 ${l.n}/3 题`, story: `听 Sapphire 讲连载故事，第 ${l.n} 集，共 ${l.of} 集`, easy: `帮 ${l.w} 做了一个小决定：${{ hat: `帽子选${l.w === 'Chloe' ? ['红色', '蓝色'][l.i] : ['黄色', '绿色'][l.i]}`, bike: `给单车取名 ${['Rocket', 'Noodle'][l.i]}`, hand: '猜哪只手，得到 2 块饼干', sun: `星期天选${['沙滩', '骑车'][l.i]}`, tree: `种${['芒果', '苹果'][l.i]}树`, door: `门漆成${['红色', '白色'][l.i]}`, shell: `选了${['大', '小'][l.i]}贝壳` }[l.t] || ''}`, remind: `他没有回应，Sapphire 第 ${l.n} 次提醒他说说话`, left: 'Sapphire 一直等不到回应，先离开了这个世界（第二天会回来，他也可以叫她回来）', back: '他把 Sapphire 叫回来了' }[l.a] + (l.d ? `，赚 $${l.d}` : ''), { w: l.a === 'left' ? '' : l.w });
+        if (l.k === 'swift' && l.a === 'cards') return add(l.at, ['fun', 'talk'], '🃏', `吃饭时和 ${l.w} 一起玩${l.g === 'two' ? '扑克牌（大老二）' : '配色牌'}，${Math.max(1, Math.round((l.s || 0) / 60))} 分钟${l.n ? `，第 ${l.n} 名（共 ${l.of} 人）` : '，没有打完'}`, { w: l.w, fun: 1 });
         if (l.k === 'swift') return add(l.at, ['fun', 'go'], '🛼', l.a === 'joke' ? `一边滑，一边和 ${l.w} 开玩笑` : l.a === 'call' ? `${l.w} 约他一起去，他答应了` : `和 Swift 轮滑队（${l.w}）在体育场三楼 100PLUS 跑道${{ team: '排队一起滑', race: '比赛 500 米', game: '玩红灯绿灯' }[l.a] || '滑'}${l.end ? `：${l.m} 米，${Math.floor(l.s / 60)} 分 ${Math.round(l.s % 60)} 秒${l.n ? `，第 ${l.n} 名（共 ${l.of} 人）` : ''}` : `，滑了 ${l.m || 0} 米就停了`}`, { w: l.w, fun: l.a !== 'call' });
         if (l.k === 'steven') return add(l.at, l.a === 'learn' || l.a === 'review' ? ['learn'] : ['fun', 'go'], '🚴', l.a === 'learn' ? `Steven 教他“${l.t}”，${l.ok ? '第一次就答对' : '第一次没有答对'}` : l.a === 'review' ? `Steven 考他“${l.t}”，${l.ok ? '还记得' : '忘了，会再教'}` : l.a === 'race' ? `和 Steven 参加 ${l.t}，得第 ${l.n} 名${l.d ? `，奖金 $${l.d}` : ''}` : l.a === 'rank' ? `车手等级升到 ${RIDER[l.t] || l.t}` : '和 Steven 一起骑车', { w: 'Steven', fun: l.a === 'race' || l.a === 'ride' });
         if (l.k === 'at') return l.s >= 20 && add(l.at, ['do'], '📍', `在 ${l.t} 待了 ${lenT(l.s)}`);
@@ -1107,7 +1123,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /* ---------- every learning app of Jacob and Joshua: how it goes, what to notice (parent_insight; common/trace.js, attn.js) ---------- */
   let insD = null, insAt = 0;
   async function loadInsight() { if (KX.LIVE && !KX.parentLoggedIn() || !KX.parentInsight) return; insAt = Date.now(); try { insD = await KX.parentInsight() || insD; document.querySelectorAll('.estay').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (k) e.replaceWith(stayBlock(k)); }); document.querySelectorAll('.eschool').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (k) e.replaceWith(schoolBlock(k)); }); document.querySelectorAll('.eins').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (!k) return; const o = new Set([...e.querySelectorAll('details[open]')].map(d => d.dataset.a)), n = insightBlock(k); n.querySelectorAll('details').forEach(d => { d.open = o.has(d.dataset.a); }); e.replaceWith(n); }); } catch (e) { insAt = 0; } }
-  const INS_SKIP = ['patience', 'social', 'sls', 'gclass', 'browser', 'blockplanet', 'beatleap', 'minecraft', 'gridteen', 'dropkid', 'vcall', 'chess', 'typing', 'cube', 'doudizhu'];   // games and the apps with a card of their own
+  const INS_SKIP = ['patience', 'social', 'abacus', 'sls', 'gclass', 'browser', 'blockplanet', 'beatleap', 'minecraft', 'gridteen', 'dropkid', 'vcall', 'chess', 'typing', 'cube', 'doudizhu'];   // games and the apps with a card of their own
   const SUBJ = { ess: 'Exercise and Sports Science', cl: '中文 (G3)', nfs: 'Nutrition and Food Science', eng: 'English', math: 'Mathematics', maths: 'Mathematics', sci: 'Science', science: 'Science', hum: 'Humanities', english: 'English', chinese: '中文', hcl: '高级华文', dnt: 'Design & Technology' };
   /** What the records of one app say. now = the seven days up to the chosen day, was = the three weeks before. */
   function insightOf(u, a) {
@@ -1334,7 +1350,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const A = mk('div', 'col'), B = mk('div', 'col'); c.classList.add('cols'); h.remove(); c.append(A, B);
       const pg = progressBlock(kid, rows); pg.querySelector('.pt').append(mk('span', 'dayp' + (pts < 0 ? ' neg' : ''), `${pts > 0 ? '+' : ''}${pts} points`)); A.appendChild(pg);
       const sumB = day === KX.dayKey() && summaryBlock(kid); if (sumB) B.appendChild(sumB);
-      A.appendChild(coachBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) { A.prepend(mustBlock(kid)); if (kid.username === 'joshuagao') A.insertBefore(toldBlock(), A.children[1]); if ((kid.apps || []).includes('social')) A.appendChild(socialBlock(kid)); if ((kid.apps || []).includes('sls')) A.appendChild(schoolBlock(kid)); if ((kid.apps || []).includes('browser')) A.appendChild(webBlock(kid)); A.appendChild(askBlock(kid)); A.appendChild(stayBlock(kid)); A.appendChild(attnBlock(kid)); A.appendChild(insightBlock(kid)); } A.appendChild(levelBlock(kid)); A.appendChild(ddzBlock(kid)); const er = readingBlock(kid); if (er) A.appendChild(er); if (kid.username === 'jacobgao') A.appendChild(answerBlock(kid)); A.appendChild(chessBlock(kid)); A.appendChild(cubeBlock(kid)); A.appendChild(typingBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) A.appendChild(trailBlock(kid)); B.appendChild(libraryBlock(kid));
+      A.appendChild(coachBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) { A.prepend(mustBlock(kid)); if (kid.username === 'joshuagao') A.insertBefore(toldBlock(), A.children[1]); if ((kid.apps || []).includes('social')) A.appendChild(socialBlock(kid)); if (kid.username === 'joshuagao' && (kid.apps || []).includes('abacus')) A.appendChild(abacusBlock(kid)); if ((kid.apps || []).includes('sls')) A.appendChild(schoolBlock(kid)); if ((kid.apps || []).includes('browser')) A.appendChild(webBlock(kid)); A.appendChild(askBlock(kid)); A.appendChild(stayBlock(kid)); A.appendChild(attnBlock(kid)); A.appendChild(insightBlock(kid)); } A.appendChild(levelBlock(kid)); A.appendChild(ddzBlock(kid)); const er = readingBlock(kid); if (er) A.appendChild(er); if (kid.username === 'jacobgao') A.appendChild(answerBlock(kid)); A.appendChild(chessBlock(kid)); A.appendChild(cubeBlock(kid)); A.appendChild(typingBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) A.appendChild(trailBlock(kid)); B.appendChild(libraryBlock(kid));
       const sp = speedBlock(kid); if (sp) setTimeout(() => B.appendChild(sp));
       if ((kid.apps || []).includes('focus')) A.appendChild(focusBlock(kid, rows));
 
@@ -1748,7 +1764,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261231.201101';
+  const PAGE_VER = '20261231.203529';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

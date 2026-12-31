@@ -23,7 +23,7 @@
     mathmine: E('15 points, only when all 5 parts are finished', '4 tunnels and Match-Up. The points come at the end, all together. Stop before, and there are no points. A wrong sum comes back until you know it.', 'Time counts here! Quick and right takes you deeper, from Stone to Diamond. Diamond gives 2 more points.'),
     kmgeo: E('Up to 10 points', 'Learn 2, quiz 8. The 8 come when the quiz is passed.', NT),
     jbible: E('Up to 8 points', 'Prayer 1, story 2, questions 5. The 5 come when every question is right.', 'The prayer takes 1 minute 30 seconds. For the rest, take the time you need.'),
-    abacus: E('Up to 20 points', '8 for the whole training, and up to 12 more for right answers at the first try.', 'The flash numbers get faster when you are right. Being fast and wrong does not help.'),
+    abacus: E('Up to 20 points', '8 for the whole training, and up to 12 more for right answers at the first try.', 'First the lesson, then your turn. In the first check nothing is a mistake: just show what you know.'),
     ...(!J && !KX.isOptional('typing') ? { typing: E('10 points for the training of today', 'Type 5 different levels cleanly, with few slips. Speed does not matter for these points.', 'It takes about 10 minutes. After 12 minutes of typing you are done too, with 6 points.') } : {}),
     rightbrain: E('3 points a game', 'You need enough right answers in a game to get its points.', 'Number Hunt has a target time. Slower than the target gives no points, but you can try again.'),
     jcomp: E('Up to 9 points', 'Reading 1, questions 8. The 8 come when every question is right.', 'Your reading time is checked. The article must really be read to the end before it counts.'),
