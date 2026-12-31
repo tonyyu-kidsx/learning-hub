@@ -8,7 +8,7 @@
   const ses = window.KX && KX.session && KX.session(), u = ses && ses.kid.username; if (!['jacobgao', 'joshuagao'].includes(u) || window.KXMust) return;
   const ROOT = new URL('../', document.querySelector('script[src*="common/must.js"]').src).href, app = (location.pathname.match(/\/apps\/([a-z0-9]+)\//) || [])[1] || '', J = u === 'jacobgao';
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  const NM = { jg2: 'SSP Studies', focus: 'Focus Training', jcomp: 'Daily Comprehension', jwrite: 'English Writing', reading: 'Daily Reading', joshcomp: 'Comprehension', engstar: 'English Star', cnreading: '每日一读', kmexam: 'Exam Papers', pinyin: 'Pinyin 拼音' };
+  const NM = { jg2: 'SSP Studies', focus: 'Focus Training', jcomp: 'Daily Comprehension', jwrite: 'English Writing', reading: 'Daily Reading', joshcomp: 'Comprehension', engstar: 'English Star', cnreading: '每日一读', kmexam: 'Exam Papers', pinyin: 'Pinyin 拼音', abacus: '珠心算', typing: 'Ten Fingers' };
   const nm = id => NM[id] || (KX.appsFor(u).find(a => a.id === id) || { name: id }).name, go = id => { location.href = ROOT + KX.appById(id).path; }, NONE = ['vcall', 'patience', 'sls', 'gclass', 'browser', 'journal', 'doudizhu', 'minecraft'];      // no points there, or they always count
   const FOC = J ? 'Stay on the page and read before you choose. Guessing and long stops lower your focus score. Mum and Dad see it.' : 'Stay on the page and keep going. Leaving, long stops and quick guesses lower your focus score. Mum and Dad see it.';
   const FZ = '不要离开，不要停很久，也不要乱猜，不然专注分会变低。爸爸妈妈看得到专注分。', E = (max, right, time, foc) => ({ max, right, time, foc: foc || FOC }), NT = 'No points for being fast. Take the time you need.';
@@ -24,6 +24,7 @@
     kmgeo: E('Up to 10 points', 'Learn 2, quiz 8. The 8 come when the quiz is passed.', NT),
     jbible: E('Up to 8 points', 'Prayer 1, story 2, questions 5. The 5 come when every question is right.', 'The prayer takes 1 minute 30 seconds. For the rest, take the time you need.'),
     abacus: E('Up to 20 points', '8 for the whole training, and up to 12 more for right answers at the first try.', 'The flash numbers get faster when you are right. Being fast and wrong does not help.'),
+    ...(!J && !KX.isOptional('typing') ? { typing: E('10 points for the training of today', 'Type 5 different levels cleanly, with few slips. Speed does not matter for these points.', 'It takes about 10 minutes. After 12 minutes of typing you are done too, with 6 points.') } : {}),
     rightbrain: E('3 points a game', 'You need enough right answers in a game to get its points.', 'Number Hunt has a target time. Slower than the target gives no points, but you can try again.'),
     jcomp: E('Up to 9 points', 'Reading 1, questions 8. The 8 come when every question is right.', 'Your reading time is checked. The article must really be read to the end before it counts.'),
     jg2: E('15 points finish the day, 40 at most', 'Each section: 3 points when its 5 questions are done, 1 more for the retry questions. Your first answers decide your grade.', NT),

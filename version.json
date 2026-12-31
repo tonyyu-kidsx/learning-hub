@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.190450",
-    "released": "2026-12-31T19:04:50+08:00",
-    "notes": "Speed Math: points when all five parts are finished; new Mandala Training; Chinese dictionary in the browser; check for the newest Mac app"
+    "version": "20261231.192935",
+    "released": "2026-12-31T19:29:35+08:00",
+    "notes": "Ten Fingers: a short training on two days a week; mental abacus and typing appear in the weekly plan"
   }
 }

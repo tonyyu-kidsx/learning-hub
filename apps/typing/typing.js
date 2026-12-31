@@ -1,7 +1,7 @@
 'use strict';
 /* Ten Fingers: touch typing for Jacob and Joshua, 24 levels, all in English.
    Pass a level: 87% accuracy and the speed target of today. Targets start from the child's own speed and rise a little after every pass, up to 40 words a minute, the speed of an adult who types with ten fingers (60 for a child who starts at 35 or more).
-   A round = levels 15 to 24 all passed: 10 points, 3 rounds a day at most. Free choice: never a deduction, nothing to unlock. */
+   A round = levels 15 to 24 all passed: 10 points, 3 rounds a day at most. Free choice, except for Joshua on Tuesday and Friday (from 1 Jan 2027): his training of the day has to be done. */
 (() => {
   const APP = 'typing', ses = KX.requireApp(APP); if (!ses) return;
   const { LEVELS, FINGER, FNAME, TUNE, CHECK, COMMON, ALT } = TF, POS = TFH.POS, WHO = ses.kid.username === 'jacobgao' ? 't' : 'j', LSK = 'kx-typing:' + ses.kid.username;
@@ -24,6 +24,20 @@
   const weak = () => { const w = weights(); return Object.keys(w).filter(k => k !== ' ' && S.keys[k][0] + S.keys[k][1] >= 6 && w[k] > 1.55).sort((a, b) => w[b] - w[a]).slice(0, 4); };
   const keyName = c => c === ' ' ? 'Space' : c.toUpperCase();
 
+  /* ---------- Joshua's training on Tuesday and Friday: 5 different levels typed cleanly = 10 points, or 12 minutes of typing = 6 (server: _typing_points) ---------- */
+  const NEED = 5, FULL = 720, due = () => WHO === 'j' && !KX.isOptional(APP), T = () => S.tr && S.tr.d === day() ? S.tr : S.tr = { d: day(), ok: [], s: 0, c: 0, t: 0, done: 0 };
+  const nextT = () => { const o = T().ok, L = Object.keys(LEVELS).map(Number).filter(n => n >= 1 && n <= 24 && !o.includes(n)).sort((a, b) => a - b); return L.find(n => !(S.lv[n] || {}).ok) || L.find(n => n >= 15) || L[0]; };
+  /** One finished try of a level: adds to the training, and hands it in when it is complete. Returns the line for the result card. */
+  function train(n, good, secs, hits, all) {
+    if (!due() || T().done) return ''; const t = T(), seen = t.ok.includes(n); t.s += Math.min(secs, 300); t.c += hits; t.t += all; if (good && !seen) t.ok.push(n);
+    const five = t.ok.length >= NEED; if (five || t.s >= FULL) { t.done = five ? 10 : 6; const acc = Math.floor(t.c / t.t * 100), m = Math.max(1, Math.round(t.s / 60));
+      KX.submit(APP, { points: t.done, correct: t.c, total: t.t, once: `${day()}:train`, detail: { step: 'train', levels: [...t.ok], secs: Math.round(t.s), wpm: S.v, acc, title: 'Training of the day', summary: `Training: ${t.ok.length} clean levels, ${acc}% right, ${m} min` } });
+      return `Today’s training is done: ${t.done} points! ${five ? 'Five clean levels.' : 'You kept going for 12 minutes.'} `; }
+    return good && !seen ? `Clean! ${t.ok.length} of ${NEED} levels for today. ` : seen && good ? `Level ${n} already counts for today. Take another one. ` : `${t.ok.length} of ${NEED} levels for today. `; }
+  function trainBox() {
+    const t = T(), b = mk('section', 'train' + (t.done ? ' ok' : '')), x = mk('div'), d = mk('div', 'five'), m = Math.floor(t.s / 60); d.setAttribute('role', 'img'); d.setAttribute('aria-label', `${t.ok.length} of ${NEED} levels done`); for (let i = 0; i < NEED; i++) d.append(mk('i', i < t.ok.length ? 'on' : '', t.ok[i] ? String(t.ok[i]) : ''));
+    x.append(mk('h2', '', t.done ? '✓ Today’s training is done' : 'Today’s training'), mk('p', '', t.done ? `${t.done} points. You may go on, just for practice.` : `Type 5 different levels with few slips: 10 points. Slow is fine.${m ? ` ${m} minute${m === 1 ? '' : 's'} typed so far.` : ''} Not done by 23:59: −3 points.`)); b.append(x, d); if (!t.done) b.append(btn(`${t.ok.length || t.s ? 'Go on' : 'Start'}: level ${nextT()}`, 'main', () => play(nextT()))); return b; }
+
   /* ---------- the list of levels: two pages of twelve ---------- */
   const ICO = { back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', pause: '<path d="M8 5v14M16 5v14"/>', on: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>', off: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>' };
   const ico = (k, label, fn) => { const b = btn('', 'ico', fn); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`; b.setAttribute('aria-label', label); b.title = label; return b; };
@@ -33,12 +47,13 @@
     if (keep !== true) page = S.round.p.length ? 1 : page; view = 'home'; stop(); run = null; root.textContent = ''; root.className = 'home'; const done = rounds(), shut = done >= MAX, p = LAST.length - left10().length;
     const hd = mk('header', 'top'), snd = ico(TFS.on ? 'on' : 'off', TFS.on ? 'Turn sound off' : 'Turn sound on', () => { TFS.toggle(); home(true); }); hd.append(snd, roundTag()); root.append(hd);
     const lg = mk('div', 'logo'), row = mk('div', 'caps'); row.setAttribute('aria-hidden', 'true'); [...'asdf jkl;'].forEach(c => row.append(mk('i', c === ' ' ? 'gap' : FINGER[c], c === ' ' ? '' : c.toUpperCase()))); lg.append(row, mk('h1', '', 'Ten Fingers')); root.append(lg);
-    if (!S.v) { const c = mk('section', 'intro'); c.append(mk('h2', '', 'How fast do you type today?'), mk('p', '', 'Type one sentence the way you always do. The result only sets your first targets. After that, each level asks for a little more.'), btn('Start the speed check', 'main', check)); const K = TFH.keyboard(), H = TFH.hands(), kb = mk('div', 'kb'); H.show(null, true); kb.append(K.el, H.el); c.append(kb); root.append(c); return; }
+    if (!S.v) { const c = mk('section', 'intro'); c.append(mk('h2', '', 'How fast do you type today?'), ...(due() ? [mk('p', '', 'Today is a training day. First this check, then 5 levels.')] : []), mk('p', '', 'Type one sentence the way you always do. The result only sets your first targets. After that, each level asks for a little more.'), btn('Start the speed check', 'main', check)); const K = TFH.keyboard(), H = TFH.hands(), kb = mk('div', 'kb'); H.show(null, true); kb.append(K.el, H.el); c.append(kb); root.append(c); return; }
+    if (due()) root.append(trainBox());
     const wrap = mk('div', 'pages'), g = mk('div', 'grid'), go = d => { page = d; home(true); }, L = ico('back', 'Levels 1 to 12', () => go(0)), R = ico('next', 'Levels 13 to 24', () => go(1)); L.classList.toggle('no', page === 0); R.classList.toggle('no', page === 1);
     for (let n = page * 12 + 1; n <= page * 12 + 12; n++) { const l = S.lv[n], c = mk('button', 'cap' + (inRound(n) ? ' in' : '')); c.type = 'button'; c.title = LEVELS[n][1]; c.append(mk('b', '', String(n)), mk('span', 'n', LEVELS[n][0]), mk('span', 'r', inRound(n) ? 'Passed' : l && l.ok ? `Best ${l.best} wpm` : `Target ${target(n)} wpm`)); c.onclick = () => play(n); g.append(c); }
     wrap.append(L, g, R); root.append(wrap); const dots = mk('div', 'dots'); dots.setAttribute('aria-hidden', 'true'); dots.append(mk('i', page ? '' : 'on'), mk('i', page ? 'on' : '')); root.append(dots);
     const ft = mk('section', 'foot'), st = mk('dl', 'stats'), one = (a, b) => { const d = mk('div'); d.append(mk('dt', '', a), mk('dd', '', b)); st.append(d); }; one('First speed', `${r1(S.v0)} wpm`); one('Speed now', `${r1(S.v)} wpm`); one('Goal', `${goal()} wpm`); one('This round', shut ? 'Done' : `${p} of 10`);
-    ft.append(st); const nx = left10()[0]; ft.append(btn(shut ? 'Free practice' : `Play level ${nx}`, 'main', () => shut ? free() : play(nx))); if (!shut && weak().length) ft.append(btn('My weak keys', '', free)); root.append(ft, mk('p', 'note', shut ? `Three rounds done today, ${done * 10} points earned. You can go on practising, without points.` : 'Pass levels 15 to 24 to finish a round and earn 10 points.'));
+    ft.append(st); const nx = left10()[0]; ft.append(btn(shut ? 'Free practice' : `Play level ${nx}`, due() && !T().done ? '' : 'main', () => shut ? free() : play(nx))); if (!shut && weak().length) ft.append(btn('My weak keys', '', free)); root.append(ft, mk('p', 'note', shut ? `Three rounds done today, ${done * 10} points earned. You can go on practising, without points.` : WHO === 'j' && !due() ? 'Your training days are Tuesday and Friday. Levels 15 to 24 all passed: 10 points on any day.' : 'Pass levels 15 to 24 to finish a round and earn 10 points.'));
     root.append(curve()); const w = weak(); if (w.length) { const q = mk('p', 'weak'); q.append('Practise these keys: '); w.forEach(k => { const s = mk('span', FINGER[k]); s.append(mk('b', '', keyName(k)), ' ' + FNAME[FINGER[k]].toLowerCase()); q.append(s); }); root.append(q); }
   }
 
@@ -100,10 +115,11 @@
     if (good && f(n) === 1) S.v = r1(clamp(5, S.v * .85 + clamp(S.v * .6, v, S.v * 1.4) * .15, 90));   /* his speed is measured on words and sentences only */ if (full) log(v, acc, r.i, f(n));
     const miss = Object.entries(r.miss).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => `${keyName(k)} (${FNAME[FINGER[k]].toLowerCase()})`), rows = [['Time', mmss(t)], ['Accuracy', pct(acc), acc >= PASS], ['Speed', `${v} wpm`, v >= r.tg]]; let round = false;
     const cnt = rounds() < MAX; if (ok && cnt && !inRound(n)) S.round.p.push(n); if (ok && cnt) { S.round.c += r.i; S.round.t += r.i + r.bad; S.round.ch += r.i; S.round.s += t; if (f(n) === 1) S.round.w = (S.round.w || []).concat(v); if (!left10().length) round = true; }
-    if (round) return finish(rows); save();
-    const again = btn('Try again', ok ? '' : 'main', () => play(n)), nx = n >= 15 ? left10().find(x => x > n) || left10()[0] : n + 1, list = btn('All levels', '', () => home());
-    if (ok) { TFS.pass(); card('Level Passed', rows, `${l.t > r.tg ? `Next time the target here is ${l.t} wpm. ` : ''}${miss.length ? `Watch ${miss.join(', ')}.` : 'Not one slip.'}`, [btn(`Next: level ${nx}`, 'main', () => play(nx)), again, list], true); }
-    else { TFS.fail(); card(!full ? 'Too many slips' : 'Clean, but too slow', rows, !full ? `Slow down and find each key with the right finger. Speed comes later.${miss.length ? ` Watch ${miss.join(', ')}.` : ''}` : `${v} wpm, and the target is ${r.tg}. Look one letter ahead while you type.${l.t < r.tg ? ` The target is now ${l.t}.` : ''}`, [again, list], false); }
+    const tl = train(n, good, t, r.i, r.i + r.bad); if (round) return finish(rows); save(); const on = due() && !T().done;
+    const again = btn('Try again', ok ? '' : 'main', () => play(n)), nx = on ? nextT() : n >= 15 ? left10().find(x => x > n) || left10()[0] : n + 1, list = btn('All levels', '', () => home());
+    if (ok) { TFS.pass(); card('Level Passed', rows, `${tl}${l.t > r.tg ? `Next time the target here is ${l.t} wpm. ` : ''}${miss.length ? `Watch ${miss.join(', ')}.` : 'Not one slip.'}`, [btn(`Next: level ${nx}`, 'main', () => play(nx)), again, list], true); }
+    else if (tl && good) { TFS.pass(); card('Clean typing', rows, `${tl}${on ? '' : 'Well done. '}Speed comes with practice.`, on ? [btn(`Next: level ${nx}`, 'main', () => play(nx)), again, list] : [list, again], true); if (on) again.classList.remove('main'); else list.classList.add('main'); }
+    else { TFS.fail(); card(!full ? 'Too many slips' : 'Clean, but too slow', rows, !full ? `Slow down and find each key with the right finger. Speed comes later.${miss.length ? ` Watch ${miss.join(', ')}.` : ''}` : `${v} wpm, and the target is ${r.tg}. Look one letter ahead while you type.${l.t < r.tg ? ` The target is now ${l.t}.` : ''}`, [again, ...(tl && on ? [btn(`Another one: level ${nextT() === n ? n + 1 : nextT()}`, '', () => play(nextT() === n ? n + 1 : nextT()))] : []), list], false); if (tl) run.card.querySelector('p').prepend(tl); }
   }
   const log = (v, a, n, k = 1) => { let h = S.hist.find(x => x.d === day()); if (!h) S.hist.push(h = { d: day(), w: 0, a: 0, n: 0, l: 0 }); if (k === 1) { h.k = (h.k || 0) + 1; h.w = r1(h.w + (v - h.w) / h.k); } h.a = Math.round((h.a * h.l + a * 100) / (h.l + 1)); h.l++; h.n += n; };
   async function finish(rows) {
