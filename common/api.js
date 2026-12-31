@@ -143,6 +143,7 @@
       '⭐ Every app gives points as usual — each time you earn some, a star flies to your score.',
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
       '🏁 Finished apps (all 12 World Explorer lessons, or all 44 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
+      '✍️ Jacob’s Daily Journal: he writes, the AI teacher marks it at once, he improves it and types it again. The points come only after that.',
       '⭕ Progress chart: Pinyin, Daily Reading, Comprehension, World Explorer, Speed Math, Journal, Daily English Star and Daily Bible Studies count only when every step is finished. Other apps count from 4 points (Focus Training from 10, SSP Studies from 15).',
       '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. One of SSP (15 points) or Focus Training (10 points) every day; neither done → −21 once (−15 until 27 December).',
       '📖 Joshua Comprehension: up to 15 points a story from 28 December: reading 3, the 8 questions 12.',
@@ -739,7 +740,7 @@
     parent_journal({ p_username, p_from, p_to }) {
       const db = demoDb();
       return (db.journal || []).filter(j => j.username === p_username && j.day >= p_from && j.day <= p_to).sort((a, b) => b.day.localeCompare(a.day))
-        .map(j => ({ day: j.day, body: j.body || '', words: j.words || 0, has_audio: !!j.has_audio, seconds: j.seconds || null, created_at: j.created_at, updated_at: j.updated_at }));
+        .map(j => ({ day: j.day, body: j.body || '', words: j.words || 0, has_audio: !!j.has_audio, seconds: j.seconds || null, created_at: j.created_at, updated_at: j.updated_at, versions: (ls.get(`zz-srv:journal:w:${j.day}`, null) || {}).v }));
     },
     parent_writing() { return ls.get('zz-writing', []); },
     kid_journal_heard({ p_token, p_day, p_text }) { const db = demoDb(), u = db.sessions[p_token], j = (db.journal || []).find(x => x.username === u && x.day === p_day); if (!j) return false; j.transcript = p_text; j.heard = true; ls.set(DEMO, db); return true; },

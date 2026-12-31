@@ -1,6 +1,8 @@
 'use strict';
 /* Daily Journal — 孔明 (30 words) and 雅格 (40 words). English UI.
  * Or a voice journal instead of typing: 孔明 up to 1 minute, 雅格 up to 3 minutes (at least 75% of that). Typing is the default.
+ * 雅格's typed journal goes to his teacher first (common/writing.js + function mark-writing): marked at once, he types it again below with the corrections,
+ * and only then it is saved and gives the points. Both versions and the marks are kept in quiz_progress (journal, w:<day>).
  * Words: every Chinese character counts as one word, and every English word counts as one (KX.countWords, same as the database).
  * First save of the day: +10 points, 雅格 +14 (given by the database). Old entries can be read and edited any time.
  * Journal streak rewards (database, after each day): every 7th day in a row +15, every 30th day +50 more. */
@@ -17,6 +19,7 @@
   let min = (KX.JOURNAL_MIN || {})[user] || 30;
   const max = (KX.JOURNAL_MAX || {})[user] || 0;   // set = short English journal: typing only, no recordings
   const NOT_EN = /[^\P{L}\p{Script=Latin}]/u;   // a letter that is not A–Z / é / ñ
+  const TEACH = user === 'jacobgao' && !!window.KXWriting; let teacher = null, tdone = false, loaded = false;
   let entries = [], day = today, saved = '', busy = false;
   let voiceMax = user === 'jacobgao' ? 90 : 60; const PTS = KX.dailyMax('journal');
   const voiceMin = () => Math.floor(voiceMax * 0.75);
@@ -35,7 +38,7 @@
     'My mood today (今天的心情)', 'What I learned today (今天的收获)',
   ];
   $('#sub').innerHTML = '';
-  $('#sub').append(max ? 'Write about your day in English — ' : 'Write about your day — at least ', mk('b', '', max ? `${min} to ${max} words` : `${min} words`), user === 'joshuagao' ? ' (Chinese characters and English words both count). ' : '. ', 'Your first entry each day earns ', mk('b', '', `${PTS} points`), '.');
+  $('#sub').append(max ? 'Write about your day in English — ' : 'Write about your day — at least ', mk('b', '', max ? `${min} to ${max} words` : `${min} words`), user === 'joshuagao' ? ' (Chinese characters and English words both count). ' : '. ', TEACH ? 'Your teacher marks it, you improve it, and then you get ' : 'Your first entry each day earns ', mk('b', '', `${PTS} points`), '.');
 
   const tip = document.createElement('p'); tip.className = 'tipline';
   tip.textContent = max ? 'Not sure what to write? Tap an idea to start.' : user === 'jacobgao'
@@ -47,7 +50,7 @@
   function paintIdeas() {
     const box = $('#ideas'); box.replaceChildren();
     if (day !== today) return;
-    IDEAS.forEach(t => { const b = mk('button', '', '💡 ' + t); b.type = 'button'; b.onclick = () => { const sep = body.value && !/\s$/.test(body.value) ? '\n\n' : ''; body.value += sep + t.replace(/ \(.*\)$/, '').replace(/\?$/, '') + ': '; body.focus(); body.selectionStart = body.selectionEnd = body.value.length; paintCount(); }; box.appendChild(b); });
+    IDEAS.forEach(t => { const b = mk('button', '', '💡 ' + t); b.type = 'button'; b.onclick = () => { if (teacher) { const e = $('#tw textarea'); if (!e) return; e.value += (e.value && !/\s$/.test(e.value) ? '\n\n' : '') + t.replace(/\?$/, '') + ': '; e.focus(); e.selectionStart = e.selectionEnd = e.value.length; e.oninput(); return; } const sep = body.value && !/\s$/.test(body.value) ? '\n\n' : ''; body.value += sep + t.replace(/ \(.*\)$/, '').replace(/\?$/, '') + ': '; body.focus(); body.selectionStart = body.selectionEnd = body.value.length; paintCount(); }; box.appendChild(b); });
   }
   function paintCount() {
     const w = KX.countWords(body.value);
@@ -62,9 +65,40 @@
     const cur = entries.find(e => e.day === day);
     save.disabled = busy || over || foreign || (w < min && !(cur && cur.has_audio && w > 0)) || !changed;
     save.textContent = !entries.some(e => e.day === day) ? (day === today ? `Save (+${PTS} points)` : 'Save') : changed ? 'Save changes' : 'Saved ✓';
-    if (day === today) try { localStorage.setItem(DRAFT, JSON.stringify({ day, body: body.value })); } catch (e) { /* storage full */ }
+    if (day === today && !teaching(day)) try { localStorage.setItem(DRAFT, JSON.stringify({ day, body: body.value })); } catch (e) { /* storage full */ }
   }
   body.addEventListener('input', paintCount);
+
+  /* ---------- the teacher (雅格) ---------- */
+  async function finish(st, text) {   // the improved version becomes the journal of the day, with the points
+    if (tdone) return; tdone = true; const msg = $('#msg'); msg.className = 'msg'; msg.textContent = 'Saving…'; const w = KX.countWords(text);
+    try {
+      const r = await KX.journalSave(today, text), now = new Date().toISOString(), e = entries.find(x => x.day === today);
+      if (e) Object.assign(e, { body: text, words: w, updated_at: now }); else entries.unshift({ day: today, body: text, words: w, created_at: now, updated_at: now });
+      saved = text; localStorage.removeItem(DRAFT); badge(); paintList(); $('#ideas').replaceChildren(); steps(3);
+      msg.className = 'msg ok'; msg.textContent = r && r.points ? `Saved! ⭐ +${r.points} points. You improved your own writing.` : 'Saved ✓'; KX.status().then(paintStreak);
+    } catch (e) {
+      console.warn(e); tdone = false; msg.className = 'msg err'; msg.textContent = 'Not saved yet. Check the internet connection. Your writing is kept. '; const b = mk('button', 'save', 'Save again'); b.type = 'button'; b.onclick = () => finish(st, text); msg.append(b);
+    }
+  }
+  function steps(n) { const s = $('#tsteps'); if (s) s.querySelectorAll('li').forEach((x, i) => { x.className = i < n ? 'done' : i === n ? 'now' : ''; }); }
+  function mountTeacher() {
+    const box = $('#tw'); box.replaceChildren(); const key = KX.key(`journal-w:${today}`), had = KX.ls.get(key, null); let dr = null; try { dr = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) { /* bad draft */ }
+    const ol = mk('ol', 'tsteps'); ol.id = 'tsteps'; ['Write about your day', 'Your teacher marks it', 'Improve it and write it again', `Get ${PTS} points`].forEach(t => ol.append(mk('li', '', t))); box.append(ol, mk('p', 'trule', `You get the points only after you improve it. Finish before midnight.`));
+    const n = had && had.v ? had.v.length : 0; if (n) $('#ideas').replaceChildren();
+    teacher = KXWriting.mount(box, { app: APP, key: today, level: 'journal', stage: 'Secondary 3 to 4, G2 English', form: 'Personal journal', title: `Journal of ${pretty(today)}`, task: 'Write about your own day: what happened, what you thought and how you felt.', min, max: 250, target: 0, showScore: false, strict: true, stack: true,
+      start: dr && dr.day === today ? dr.body : '', words: c => c >= min ? `${c} words ✓ enough` : `${c} of ${min} English words`,
+      onDraft: () => { $('#ideas').replaceChildren(); steps(2); },
+      onPass: (fb, k, st) => { if (!entries.some(e => e.day === today && e.body)) finish(st, st.v[k - 1].text); else steps(3); },
+      onAway: text => { if ($('#tskip')) return; const b = mk('button', 'ghost', 'Save it without the teacher today'); b.type = 'button'; b.id = 'tskip'; b.onclick = () => { b.remove(); finish(null, text).then(() => { if (tdone) open(today); }); }; box.append(b); } });
+    steps(n ? 2 : 0); if (had && had.passed) finish(had, had.v[had.v.length - 1].text);
+  }
+  const teaching = d => TEACH && d === today && !entries.some(x => x.day === d);
+  async function marked(d) {   // an older entry: his first version with the teacher's marks
+    const x = $('#told'); x.replaceChildren(); if (!TEACH) return; const s = KX.ls.get(KX.key(`journal-w:${d}`), null) || await KX.quizProgress(APP, 'w:' + d).catch(() => null);
+    if (day !== d || !s || !s.v || !s.v.length) return; const t = mk('details', 'told'); t.append(mk('summary', '', 'My first version and what my teacher marked'), KXWriting.paper(s.v[0].text, s.v[0].fb), KXWriting.notes(s.v[0].fb, {})); x.replaceChildren(t);
+  }
+  function badge() { const e = entries.find(x => x.day === day), b = $('#pgBadge'); b.className = 'badge' + (e ? ' done' : ''); if (e && day === today) b.textContent = `✓ Done today · +${PTS} points earned`; }
 
   function open(d) {
     if (body.value !== saved && day !== d && body.value.trim() && !confirm('You have changes that are not saved. Leave them?')) return;
@@ -80,8 +114,10 @@
     resetVoice();
     setMode(e && e.has_audio && !e.body ? 'voice' : 'write');
     $('#back').hidden = d === today;
+    if (teacher) { teacher.close(); teacher = null; } $('#tw').replaceChildren(); $('#told').replaceChildren(); const tch = teaching(d); $('#plain').hidden = tch;
     $('#msg').textContent = ''; $('#msg').className = 'msg';
     paintIdeas(); paintCount(); paintList();
+    if (tch) { if (loaded) mountTeacher(); } else marked(d);
   }
   $('#back').onclick = () => open(today);
 
@@ -274,6 +310,7 @@
     try {
       const res = await KX.journalList();
       if (res) { min = res.min || min; entries = res.entries || []; if (res.voice_secs) voiceMax = res.voice_secs; }
+      loaded = true;
     } catch (e) { $('#msg').className = 'msg err'; $('#msg').textContent = 'Could not load your journal — check the internet connection.'; }
     open(today);
     KX.status().then(paintStreak);

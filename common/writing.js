@@ -2,6 +2,8 @@
 /* Composition writing with an AI teacher (Supabase function "mark-writing"), shared by Daily English Star and Jacob English Writing.
  *   write → the teacher circles mistakes, shows better sentences and what to add → the child types the whole piece again → marked again …
  * KXWriting.mount(box, { app, key, level, stage, form, title, task, points, picture, min, max, target, showScore, onDraft(result, n), onPass(result, n) })
+ *   for a journal: start (text to begin with), stack (his rewrite stands under the marked text), words(count) (own word line), strict (the corrections and one idea of the teacher
+ *   must really be in the rewrite, at the latest version 4 passes), onAway(text) (called when the teacher cannot be reached for the second time)
  *   target: score needed (0 = no score needed). A piece is passed only from the 2nd version on (one full rewrite), when it is on the task and
  *   reaches the target. Version 2 starts from an empty page (typing it again is the exercise; pasting is off); later ones start from the last text.
  * Everything typed is kept on this device and on the server (quiz_progress), so nothing is lost and it opens on another device too. */
@@ -30,7 +32,9 @@
   const lkey = (app, key) => KX.key(`${app}-w:${key}`);
 
   /** The child's text with circled mistakes (correction in red behind each) and underlined sentences that could be better. */
+  function look() { if (styled) return; const s = mk('style'); s.textContent = css; document.head.appendChild(s); styled = true; }
   function paper(text, fb) {
+    look();
     const p = mk('div', 'kxwr-paper'), spans = [];
     const put = (from, kind, m) => { let i = -1; do { i = text.indexOf(from, i + 1); if (i < 0) return; } while (spans.some(s => i < s.b && i + from.length > s.a)); spans.push({ a: i, b: i + from.length, kind, m }); };
     (fb.marks || []).forEach(m => put(m.wrong, 'm', m));
@@ -62,12 +66,14 @@
   }
 
   function mount(box, opt) {
-    if (!styled) { const s = mk('style'); s.textContent = css; document.head.appendChild(s); styled = true; }
+    look();
     const LK = lkey(opt.app, opt.key), root = mk('div'); box.appendChild(root);
-    let st = KX.ls.get(LK, null) || { v: [], cur: '' }, t = 0, alive = true, jack = null;
+    let away = 0, st = KX.ls.get(LK, null) || { v: [], cur: opt.start || '' }, t = 0, alive = true, jack = null;
     const push = () => { clearTimeout(t); t = setTimeout(() => KX.quizProgressSave(opt.app, 'w:' + opt.key, st).catch(() => {}), 2500); };
     const save = () => { st.at = Date.now(); KX.ls.set(LK, st); push(); };
-    const ok = (fb, n) => n >= 2 && fb.on_task && total(fb) >= (opt.target || 0);
+    // corrections of the last version that are wrong again in this one
+    const still = (fb, n) => { const p = st.v[n - 2]; return p ? (fb.marks || []).filter(m => (p.fb.marks || []).some(q => q.wrong.includes(m.wrong) || m.wrong.includes(q.wrong))) : []; };
+    const ok = (fb, n) => n >= 2 && fb.on_task && total(fb) >= (opt.target || 0) && (!opt.strict || n >= 4 || (!still(fb, n).length && (fb.used_idea !== false || !((st.v[n - 2].fb.better || []).length + (st.v[n - 2].fb.add || []).length))));
 
     function editor(place, first) {
       const n = st.v.length, last = st.v[n - 1];
@@ -76,17 +82,18 @@
       const stop = e => { e.preventDefault(); say('Please type it yourself: copying is switched off here.'); }; ta.onpaste = stop; ta.ondrop = stop;
       const cnt = mk('span', 'kxwr-n'), msg = mk('div', 'kxwr-wait'); msg.hidden = true; const say = x => { msg.textContent = x; msg.hidden = !x; };
       const go = btn(first ? '✓ Show it to my teacher' : '✓ Hand in my new version', 'big', hand), bar = mk('div', 'kxwr-bar'); bar.append(go, cnt);
-      const paint = () => { const c = count(ta.value); cnt.textContent = `${c} words (${opt.min} to ${opt.max})${c > opt.max * 1.3 ? ': that is long, keep only what matters' : ''}`; cnt.classList.toggle('ok', c >= opt.min); go.disabled = c < opt.min; };
+      const paint = () => { const c = count(ta.value); cnt.textContent = opt.words ? opt.words(c) : `${c} words (${opt.min} to ${opt.max})${c > opt.max * 1.3 ? ': that is long, keep only what matters' : ''}`; cnt.classList.toggle('ok', c >= opt.min); go.disabled = c < opt.min; };
       ta.oninput = () => { st.cur = ta.value; save(); paint(); say(''); }; paint();
       async function hand() {
         const text = ta.value.trim(); if (count(text) < opt.min) return;
         if (last && !first && text === last.text.trim()) { say('This is the same as your last version. Use the notes to make it better first.'); return; }
         go.disabled = true; ta.readOnly = true; go.textContent = '⏳ Your teacher is reading… (about 15 seconds)'; say('');
         const fb = await KX.markWriting({ level: opt.level, stage: opt.stage, form: opt.form, title: opt.title, task: opt.task, points: opt.points, picture: opt.picture, min: opt.min, max: opt.max, text,
-          before: last ? { text: last.text, marks: last.fb.marks } : undefined });
-        if (!fb) { go.textContent = 'Try again ✓'; go.disabled = false; ta.readOnly = false; save(); say('⏳ Your teacher can’t be reached right now. Your writing is saved. Try again in a little while.'); return; }
+          before: last ? { text: last.text, marks: last.fb.marks, better: last.fb.better, add: last.fb.add } : undefined });
+        if (!fb) { go.textContent = 'Try again ✓'; go.disabled = false; ta.readOnly = false; save(); say('⏳ Your teacher can’t be reached right now. Your writing is saved. Try again in a little while.'); if (++away > 1 && opt.onAway) opt.onAway(text); return; }
         st.v.push({ text, fb, at: Date.now() }); st.cur = null; const k = st.v.length;
-        if (ok(fb, k)) st.passed = true; save(); if (!alive) { report(fb, k); return; }
+        if (ok(fb, k)) st.passed = true; save(); clearTimeout(t); KX.quizProgressSave(opt.app, 'w:' + opt.key, st).catch(push);   // at once: he may leave the page now
+        if (!alive) { report(fb, k); return; }
         draw(); report(fb, k); scrollTo(0, Math.max(0, root.getBoundingClientRect().top + scrollY - 70));
       }
       place.append(ta, bar, msg);
@@ -108,8 +115,8 @@
         jack = KXJack.mount(root, { first: n === 1, info: { stage: opt.stage, form: opt.form, title: opt.title, task: opt.task }, text: last.text, fb: last.fb, saved: last.talk, save: k => { last.talk = k; save(); }, done: k => { last.talk = k || { done: Date.now(), rules: [] }; last.talk.done = last.talk.done || Date.now(); save(); draw(); scrollTo(0, Math.max(0, root.getBoundingClientRect().top + scrollY - 70)); }, skip: () => { last.skip = 1; save(); draw(); } });
         older(n - 1); return;
       }
-      root.append(score(last.fb, opt), mk('p', 'muted', bad ? 'This does not answer the task yet. Read the task again and write about it.' : n === 1 ? 'Your teacher has marked your work. Now type the whole piece again in the box, with every correction and your new ideas.' : opt.target ? `Not at ${opt.target} yet. Use the new notes, improve your text and hand it in again.` : 'Use the new notes, improve your text and hand it in again.'));
-      const two = mk('div', 'kxwr-two'), a = mk('div'), b = mk('div', 'stick'); a.append(mk('div', 'kxwr-h', `Marked: version ${n}`), paper(last.text, last.fb), notes(last.fb, opt)); b.appendChild(mk('div', 'kxwr-h', `✍️ Version ${n + 1}`)); const ru = window.KXJack && KXJack.rules(last.talk); if (ru) b.appendChild(ru);
+      root.append(score(last.fb, opt), mk('p', 'muted', bad ? 'This does not answer the task yet. Read the task again and write about it.' : opt.strict && n > 1 ? (still(last.fb, n).length ? `Still to put right: ${still(last.fb, n).map(m => `“${m.wrong}” → “${m.right || 'take it out'}”`).join(', ')}.` : 'The corrections are in. Now also use at least one idea of your teacher: a better sentence or one more detail.') : n === 1 ? 'Your teacher has marked your work. Now type the whole piece again in the box, with every correction and your new ideas.' : opt.target ? `Not at ${opt.target} yet. Use the new notes, improve your text and hand it in again.` : 'Use the new notes, improve your text and hand it in again.'));
+      const two = mk('div', opt.stack ? '' : 'kxwr-two'), a = mk('div'), b = mk('div', opt.stack ? '' : 'stick'); a.append(mk('div', 'kxwr-h', `Marked: version ${n}`), paper(last.text, last.fb), notes(last.fb, opt)); b.appendChild(mk('div', 'kxwr-h', `✍️ Version ${n + 1}`)); const ru = window.KXJack && KXJack.rules(last.talk); if (ru) b.appendChild(ru);
       editor(b, false); two.append(a, b); root.appendChild(two); older(n - 1);
     }
     draw();

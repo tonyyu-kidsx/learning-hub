@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.125211",
-    "released": "2026-12-31T12:52:11+08:00",
-    "notes": "World Explorer: ask the teacher what a word means"
+    "version": "20261231.130415",
+    "released": "2026-12-31T13:04:15+08:00",
+    "notes": "Home screen: J&J opens like an app on iPhone, iPad, Android and Huawei tablets. Daily Journal: a teacher marks the writing at once, then it is improved. World Explorer: ask the AI teacher"
   }
 }
