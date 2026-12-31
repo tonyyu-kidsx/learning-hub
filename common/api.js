@@ -743,6 +743,7 @@
         .map(j => ({ day: j.day, body: j.body || '', words: j.words || 0, has_audio: !!j.has_audio, seconds: j.seconds || null, created_at: j.created_at, updated_at: j.updated_at, versions: (ls.get(`zz-srv:journal:w:${j.day}`, null) || {}).v }));
     },
     parent_writing() { return ls.get('zz-writing', []); },
+    parent_told() { const t = ls.get(`zz-srv:cube:told:${dayKey()}`, null) || {}, l = demoDb().ledger || [], p = c => l.filter(x => x.username === 'joshuagao' && x.day === dayKey() && x.category === c && x.points > 0).reduce((s, x) => s + x.points, 0); return { cube: t.cube, cups: t.cups, cube_pts: p('rubik'), cups_pts: p('cups') }; },
     kid_journal_heard({ p_token, p_day, p_text }) { const db = demoDb(), u = db.sessions[p_token], j = (db.journal || []).find(x => x.username === u && x.day === p_day); if (!j) return false; j.transcript = p_text; j.heard = true; ls.set(DEMO, db); return true; },
     parent_journal_audio({ p_username, p_day }) {
       const a = ls.get('kx-demo-audio', {})[`${p_username}:${p_day}`]; return a || null;
@@ -1371,6 +1372,7 @@
     parentJournal: (username, from, to) => pcall('parent_journal', { p_username: username, p_from: from, p_to: to }),
     /** What the boys write and tell, how good it is, which school year it matches (function writing-level). */
     parentWriting: () => pcall('parent_writing', {}),
+    parentTold: () => pcall('parent_told', {}),
     parentJournalAudio: async (username, day) => LIVE ? journalGet({ ptoken: ls.get(PTOKEN, null) || '', username, day }) : fromB64(await pcall('parent_journal_audio', { p_username: username, p_day: day })),
 
     /* Parent login (username + password, chosen by the parent; the database keeps only a hash). */

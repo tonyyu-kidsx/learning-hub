@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../common/pwa.js?v=20261231.133233"></script>
+<script src="../common/pwa.js?v=20261231.133808"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -349,11 +349,11 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261231.133233"></script>
-<script src="../common/api.js?v=20261231.133233"></script>
-<script src="../common/tx.js?v=20261231.133233"></script>
-<script src="../common/writing.js?v=20261231.133233"></script>
-<script src="../common/speed.js?v=20261231.133233"></script>
+<script src="../common/config.js?v=20261231.133808"></script>
+<script src="../common/api.js?v=20261231.133808"></script>
+<script src="../common/tx.js?v=20261231.133808"></script>
+<script src="../common/writing.js?v=20261231.133808"></script>
+<script src="../common/speed.js?v=20261231.133808"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -717,6 +717,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   let faceT = null; const one = src => new Promise((r, x) => { const e = document.createElement('script'); e.src = src; e.onload = r; e.onerror = x; document.head.append(e); });
   function chessFace(box, u, pf) { const row = mk('div'); row.style.cssText = 'display:flex;align-items:center;gap:12px;margin:4px 0 10px'; box.append(row); (faceT = faceT || one('../apps/chess/cast.js').then(() => one('../apps/chess/faces.js'))).then(() => { const F = FACES.ok(pf), a = CAST.kid(u, F); a.style.cssText = 'width:64px;height:64px;flex:none;border-radius:14px;overflow:hidden'; const x = mk('div'); x.append(mk('b', '', '他自己选的头像：' + FACES.name(F.a)), mk('p', 'er-t', [F.p && '最喜欢的棋子：' + { k: '王', q: '后', r: '车', b: '象', n: '马', p: '兵' }[F.p], F.m >= 0 && '“' + FACES.LINES[F.m] + '”'].filter(Boolean).join(' · '))); row.append(a, x); }).catch(() => row.remove()); }
   /** Below 50 points: the important tasks come first (server: _must). */
+  /** 孔明 told 西瓜老师 that the cube or the cups are done and Daddy gave the points; next to it what the records really say. */
+  function toldBlock() { const w = mk('section', 'fcs'); w.dataset.kid = 'joshuagao'; w.lang = 'zh'; w.hidden = true; if (day !== KX.dayKey()) return w;
+    KX.parentTold().then(t => { const L = [['cube', '魔方'], ['cups', '叠杯子']].filter(([k]) => t && t[k]); if (!L.length) return; const h = mk('div', 'fcs-h'); h.append(mk('h3', '', '🍉 孔明告诉西瓜老师'), mk('span', 'note', '今天不再提醒'));
+      w.append(h, ...L.map(([k, n]) => { const at = new Date(t[k]).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), p = t[k + '_pts']; return mk('p', '', `${n}：${at} 说做完了，爸爸看过也给分了。${p ? `记录里今天有 ${p} 分。` : '记录里今天还没有这项的分。'}`); })); w.hidden = false; }).catch(() => 0); return w; }
   function mustBlock(kid) { const w = mk('section', 'fcs'), R = (readD || []).find(x => x.username === kid.username), m = R && R.must; w.dataset.kid = kid.username; w.lang = 'zh'; if (!m || day !== KX.dayKey()) { w.hidden = true; return w; }
     const N = { jg2: 'SSP', focus: 'Focus Training', jcomp: '英文阅读理解', jwrite: '英文写作', reading: 'Daily Reading', joshcomp: 'Comprehension', engstar: 'English Star', cnreading: '每日一读', kmexam: 'Exam Papers', pinyin: '拼音' }, h = mk('div', 'fcs-h'); h.append(mk('h3', '', '📋 低于 50 分：先做重要任务'), mk('span', 'note', `总分 ${m.total}`)); w.append(h, mk('p', '', `现在要做：${N[m.now] || m.now}`), mk('p', 'er-t', m.list.map(x => `${x.done ? '✓ ' : ''}${N[x.app] || x.app}`).join(' → ')), mk('p', 'er-t', `别的 app 可以打开。今天必做的 app 先扣住分，重要任务做完就补回${m.held ? `（现在扣住 ${m.held} 分）` : ''}；游戏和自选 app 不加分。`)); return w; }
   function chessBlock(kid) { const R = (readD || []).find(x => x.username === kid.username), C = (R && R.chess || []).filter(x => x.day <= day); if (!R || R.chess == null) { const w = mk('div', 'echess'); w.dataset.kid = kid.username; w.hidden = true; return w; } const box = mk('section', 'fcs eread echess'); box.dataset.kid = kid.username; { const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '♞ 国际象棋等级'), mk('span', 'note', 'J&J Chess')); box.append(hd); } if (R.chess_pf) chessFace(box, kid.username, R.chess_pf); box.lang = 'zh'; if (R.chess_climb && R.chess_climb.b) box.append(mk('p', 'er-t', `谜题闯关（Puzzle climb，一题比一题难，错三题结束）：最高一次做对 ${+R.chess_climb.b} 题。不加分。`)); if (R.chess_think) { const N = { see: ['往前算', '不动棋子，在脑子里走几步再找出好棋'], idea: ['看懂对手', '先找出对手想做什么，再挡住'], pick: ['比较着选', '三步棋里比较对手的回应，再选最好的'] }, L = Object.keys(N).filter(k => R.chess_think[k] && R.chess_think[k].n); if (L.length) { box.append(mk('p', '', '🧠 思考能力（和棋力同一个尺度，是本 app 自己的估计）')); L.forEach(k => { const v = R.chess_think[k]; box.append(mk('p', 'er-t', `${N[k][0]} ${(+v.g || 0).toFixed(1)}：${N[k][1]}。练了 ${v.n} 次，第一次就对 ${Math.round(v.ok / v.n * 100)}%。`)); }); } } if (!C.length) { box.append(mk('p', 'er-t', kid.username === 'joshuagao' ? '孔明还没有开始。他的老师是西瓜老师，全英文，从棋子怎么走教起，上完第一课这里就会显示他的等级。' : '雅格还没有做过水平测试。做完第一次测试，这里会显示他的等级和进步。')); return box; }
@@ -1306,7 +1310,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const A = mk('div', 'col'), B = mk('div', 'col'); c.classList.add('cols'); h.remove(); c.append(A, B);
       const pg = progressBlock(kid, rows); pg.querySelector('.pt').append(mk('span', 'dayp' + (pts < 0 ? ' neg' : ''), `${pts > 0 ? '+' : ''}${pts} points`)); A.appendChild(pg);
       const sumB = day === KX.dayKey() && summaryBlock(kid); if (sumB) B.appendChild(sumB);
-      A.appendChild(coachBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) { A.prepend(mustBlock(kid)); if ((kid.apps || []).includes('sls')) A.appendChild(schoolBlock(kid)); if ((kid.apps || []).includes('browser')) A.appendChild(webBlock(kid)); A.appendChild(askBlock(kid)); A.appendChild(stayBlock(kid)); A.appendChild(attnBlock(kid)); A.appendChild(insightBlock(kid)); } A.appendChild(levelBlock(kid)); A.appendChild(ddzBlock(kid)); const er = readingBlock(kid); if (er) A.appendChild(er); if (kid.username === 'jacobgao') A.appendChild(answerBlock(kid)); A.appendChild(chessBlock(kid)); A.appendChild(cubeBlock(kid)); A.appendChild(typingBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) A.appendChild(trailBlock(kid)); B.appendChild(libraryBlock(kid));
+      A.appendChild(coachBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) { A.prepend(mustBlock(kid)); if (kid.username === 'joshuagao') A.insertBefore(toldBlock(), A.children[1]); if ((kid.apps || []).includes('sls')) A.appendChild(schoolBlock(kid)); if ((kid.apps || []).includes('browser')) A.appendChild(webBlock(kid)); A.appendChild(askBlock(kid)); A.appendChild(stayBlock(kid)); A.appendChild(attnBlock(kid)); A.appendChild(insightBlock(kid)); } A.appendChild(levelBlock(kid)); A.appendChild(ddzBlock(kid)); const er = readingBlock(kid); if (er) A.appendChild(er); if (kid.username === 'jacobgao') A.appendChild(answerBlock(kid)); A.appendChild(chessBlock(kid)); A.appendChild(cubeBlock(kid)); A.appendChild(typingBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) A.appendChild(trailBlock(kid)); B.appendChild(libraryBlock(kid));
       const sp = speedBlock(kid); if (sp) setTimeout(() => B.appendChild(sp));
       if ((kid.apps || []).includes('focus')) A.appendChild(focusBlock(kid, rows));
 
@@ -1719,7 +1723,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261231.133233';
+  const PAGE_VER = '20261231.133808';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
