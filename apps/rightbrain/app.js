@@ -526,7 +526,7 @@ const MODULES = [
       };
       const reflect = () => {
         el.innerHTML = `<div class="reflect"><h2>Which game did you like best today?</h2>
-          <div class="fav">${MODULES.filter(m => m.id !== 'imagine').map(m => `<button class="favb" data-id="${m.id}">${KXArt.icon(m.id)}<small>${m.name}</small></button>`).join('')}</div>
+          <div class="fav">${MODULES.filter(m => m.id !== 'imagine' && inDay(m)).map(m => `<button class="favb" data-id="${m.id}">${KXArt.icon(m.id)}<small>${m.name}</small></button>`).join('')}</div>
           <h2>How do you feel now?</h2><div class="moods">${['Great', 'Good', 'OK', 'Sleepy'].map(x => `<button class="moodb">${x}</button>`).join('')}</div>
           <button class="big-btn" id="fin" disabled>I'm done for today</button></div>`;
         api.speak('Open your eyes. Which game did you like best today? And how do you feel?');
@@ -569,6 +569,7 @@ const MODULES = [
 MODULES.forEach(m => { m.emoji = KXArt.icon(m.id); });
 // Parent settings (parent page → Apps & Settings): which games are in the session, voice on/off
 const RBSET = KX.appSettings('rightbrain');
+const MINE = !!(HUB && HUB.kid.username === 'joshuagao');   // 孔明 picks four of all the games himself; the other children play the plan of the day
 {
   const TURN = { flash: 'chain', photo: 'house', mandala: 'dots', imagine: 'route' }, FIRST = ['flash', 'imagine'], odd = Math.floor(Date.parse(KX.dayKey()) / 864e5) % 2;   // two new exercises and two older ones on every day
   /* 孔明: the Mandala Training is in every training; Dot Cards take turns with the two exercises for pictures in the mind, so a training stays as long as before. */
@@ -576,8 +577,11 @@ const RBSET = KX.appSettings('rightbrain');
     MODULES[at('mandala')] = { id: 'ring', slot: 'mandala', name: 'Mandala Training', emoji: KXArt.icon('mandala'), minutes: 8, color: '#2f6fb5', skill: 'Pattern memory, symmetry and a calm hand', why: 'A mandala is made of rings. When you see how a ring repeats, you can remember a big picture with one small rule.',
       desc: 'Follow a flower line, remember a mandala, finish a pattern, then colour your own.', say: 'Follow a flower line, remember a mandala, finish a pattern, then colour your own.',
       start(el, api) { const lv = Store.data.levels = Store.data.levels || {}, save = () => Store.save(); return RBRing.start(el, api, KXBrain.Level(lv, 'ring', save), KXBrain.Level(lv, 'ringrule', save), coach); } }; }
-  Object.entries(TURN).forEach(([old, nw]) => { const at = id => MODULES.findIndex(m => m.id === id), nm = MODULES.splice(at(nw), 1)[0]; if (FIRST.includes(old) === !!odd) MODULES[at(old)] = Object.assign(nm, { slot: old }); });
-  if (dots && Math.floor(Date.parse(KX.dayKey()) / 864e5) % 3 === 0) MODULES[MODULES.findIndex(m => m.id === 'imagine' || m.slot === 'imagine')] = Object.assign(dots, { slot: 'imagine' });
+  if (MINE) {   // every game is there to choose; a switch of the parent page stands for both games of its pair
+    if (dots) MODULES.push(Object.assign(dots, { slot: 'mandala' })); Object.entries({ chain: 'flash', house: 'photo', route: 'imagine' }).forEach(([id, s]) => { const m = MODULES.find(x => x.id === id); if (m) m.slot = s; });
+    const ORDER = ['breathe', 'flash', 'chain', 'photo', 'house', 'schulte', 'match', 'ring', 'mandala', 'dots', 'route', 'imagine']; MODULES.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  } else Object.entries(TURN).forEach(([old, nw]) => { const at = id => MODULES.findIndex(m => m.id === id), nm = MODULES.splice(at(nw), 1)[0]; if (FIRST.includes(old) === !!odd) MODULES[at(old)] = Object.assign(nm, { slot: old }); });
+  if (!MINE && dots && Math.floor(Date.parse(KX.dayKey()) / 864e5) % 3 === 0) MODULES[MODULES.findIndex(m => m.id === 'imagine' || m.slot === 'imagine')] = Object.assign(dots, { slot: 'imagine' });
   const keep = new Set(RBSET.games || []);
   const on = m => keep.has(m.slot || m.id);
   if (MODULES.some(on)) for (let i = MODULES.length - 1; i >= 0; i--) if (!on(MODULES[i])) MODULES.splice(i, 1);
@@ -590,8 +594,23 @@ if (HUB && HUB.kid.username === 'joshuagao' && window.RBMovie) MODULES.splice(MO
 });
 const VOICE_ALLOWED = RBSET.voice !== false;
 if (!VOICE_ALLOWED) Store.data.settings.voice = false;
-/* Trial week: he picks 3 games (or more) for the day */
-const PICK = (KX.inWeek && KX.inWeek(KX.dayKey()) || (!KX.LIVE && /[?&]pick/.test(location.search))) ? (KX.WEEK.pick[(KX.session() || { kid: {} }).kid.username] || 0) : 0;
+/* 孔明 picks four games for every training (Mind Movie comes on top). At least one of them must be a game that was not in his last two trainings. */
+const PICK = MINE ? Math.min(4, MODULES.filter(m => !m.must).length) : 0;
+const Recent = {
+  days: null, wait: null,
+  ids: names => names.map(n => (MODULES.find(m => m.name === n || (n === 'Mandala' && m.id === 'ring') || (n === 'Magic Breathing' && m.id === 'breathe')) || {}).id).filter(Boolean),
+  load() { return this.wait = this.wait || Promise.race([KX.rbRecent(), new Promise(r => setTimeout(r, 5000))]).then(l => { if (Array.isArray(l)) this.days = l.map(x => ({ day: x.day, ids: this.ids(x.games || []) })); else this.wait = null; }).catch(() => { this.wait = null; }); },   // no connection: what this device knows
+  /** The games of the last two trainings, newest first. Playing again on the same day is a new training. */
+  sets() {
+    const k = Store.dayKey(), d = Store.peekToday(), done = x => MODULES.filter(m => !m.must && x.modules[m.id] && x.modules[m.id].status === 'done').map(m => m.id);
+    const before = this.days ? this.days.filter(x => x.day < k).map(x => x.ids) : Object.keys(Store.data.days).filter(x => x < k).sort().reverse().map(x => done(Store.data.days[x]));
+    const away = this.days ? this.days.filter(x => x.day === k && x.ids.length >= PICK).map(x => x.ids) : [], here = [...(d && d.finished ? [done(d)] : []), ...(d && d.sets || [])];
+    return [...(here.length ? here : away), ...before].filter(x => x.length).slice(0, 2);
+  },
+  /** The games that count as new today. */
+  fresh() { const s = this.sets(), all = MODULES.filter(m => !m.must).map(m => m.id), not = l => all.filter(id => !l.some(x => x.includes(id))); return not(s).length ? not(s) : not(s.slice(0, 1)); },
+};
+const noSkip = m => m.must || !!PICK;   // what he picked himself is played, not skipped
 const inDay = m => { const d = Store.peekToday(); return m.must || !PICK || !d || !d.pick || d.pick.includes(m.id); };
 const PTS_PER_GAME = 3;   // every finished game = 3 points
 const TOTAL_MIN = MODULES.reduce((s, m) => s + m.minutes, 0);
@@ -630,7 +649,7 @@ const Runner = {
       ${m.why ? `<p class="intro-why">${m.why} (${m.minutes} minutes)</p>` : ''}${speedLine(m.id) ? `<p class="spd">${speedLine(m.id)}<br>Reach one of them to earn ${PTS_PER_GAME} points. 达到其中一个就有分。</p>` : ''}
       <div class="listen" id="listen">Listen…</div>
       <button class="big-btn pulse" id="go">Start! <span id="cd"></span></button>
-      <div class="row"><button class="ghost" id="again">Hear again</button>${m.must ? '' : '<button class="ghost" id="skipIntro">Skip this game</button>'}<button class="ghost" id="quit">Finish for today</button></div></div>`;
+      <div class="row"><button class="ghost" id="again">Hear again</button>${noSkip(m) ? '' : '<button class="ghost" id="skipIntro">Skip this game</button>'}<button class="ghost" id="quit">Finish for today</button></div></div>`;
     if (coach.has(m.id)) $('#coachBox').append(coach.intro(m.id));
     const startCountdown = () => {
       const li = $('#listen'); if (li) li.style.visibility = 'hidden';
@@ -647,7 +666,7 @@ const Runner = {
     listen();
     $('#go').onclick = () => { clearInterval(this.introIv); this.begin(); };
     $('#again').onclick = listen;
-    if (!m.must) $('#skipIntro').onclick = () => { clearInterval(this.introIv); hush(); this.record('skipped', 0, null); this.next(); };
+    if (!noSkip(m)) $('#skipIntro').onclick = () => { clearInterval(this.introIv); hush(); this.record('skipped', 0, null); this.next(); };
     $('#quit').onclick = () => { clearInterval(this.introIv); this.finishDay(); };
   },
   begin() {
@@ -659,11 +678,11 @@ const Runner = {
         <div class="tb-name">${m.emoji} ${m.name}</div>
         <div class="tb-steps">${MODULES.map((x, k) => !inDay(x) && k !== this.i ? '' : `<span class="dot ${k < this.i ? 'past' : k === this.i ? 'cur' : ''}" title="${x.name}"></span>`).join('')}</div>
         <div class="tb-time"><span id="clock">${fmt(this.dur)}</span><div class="bar"><div id="barfill"></div></div></div>
-        <button class="tb-btn" id="pauseBtn">Pause</button>${m.must ? '' : '<button class="tb-btn" id="skipBtn">Skip</button>'}
+        <button class="tb-btn" id="pauseBtn">Pause</button>${noSkip(m) ? '' : '<button class="tb-btn" id="skipBtn">Skip</button>'}
       </div><div class="stage" id="stage"></div>`;
     this.stage = $('#stage');
     $('#pauseBtn').onclick = () => this.pause();
-    if (!m.must) $('#skipBtn').onclick = () => this.pause(true);
+    if (!noSkip(m)) $('#skipBtn').onclick = () => this.pause(true);
     window.scrollTo(0, 0); coach.begin(m.id, $('#run'));
     this.last = performance.now();
     clearInterval(this.loop);
@@ -708,7 +727,7 @@ const Runner = {
          <div class="row"><button class="big-btn" id="ovSkip">Skip</button><button class="big-btn alt" id="ovResume">Keep playing</button></div></div>`
       : `<div class="card"><h2>Take a break</h2><p>The timer is paused. Tap “Continue” when you're ready.</p>
          <button class="big-btn alt" id="ovResume">Continue</button>
-         <div class="row">${m.must ? '' : '<button class="ghost" id="ovSkip">Skip this game</button>'}<button class="ghost" id="ovQuit">Finish for today</button></div></div>`;
+         <div class="row">${noSkip(m) ? '' : '<button class="ghost" id="ovSkip">Skip this game</button>'}<button class="ghost" id="ovQuit">Finish for today</button></div></div>`;
     document.body.appendChild(ov);
     $('#ovResume', ov).onclick = () => this.resume();
     if ($('#ovSkip', ov)) $('#ovSkip', ov).onclick = () => { ov.remove(); this.paused = false; this.end('skipped'); };
@@ -719,7 +738,7 @@ const Runner = {
     if (this.ended) return;
     this.ended = true; clearInterval(this.loop); this.timers = []; hush();
     try { this.inst.stop && this.inst.stop(); } catch (e) { console.error(e); }
-    if (status === 'done' || !MODULES[this.i].must) this.record(status, Math.round(this.real * SPEED / 1000), this.score);   // left in the middle: it still waits for him
+    if (status === 'done' || !noSkip(MODULES[this.i])) this.record(status, Math.round(this.real * SPEED / 1000), this.score);   // left in the middle: it still waits for him
     const go = () => { if (quit) this.finishDay(); else this.next(); };
     if (status === 'done' && this.low) { missed(MODULES[this.i], this.low).then(again => { if (again) this.begin(); else go(); }); }
     else if (status === 'done') { this.sessionPts += PTS_PER_GAME; reward(MODULES[this.i], this.sessionPts).then(go); }
@@ -836,18 +855,18 @@ function showHome() {
   const streak = Store.streak();
   let main;
   if (day && day.finished) main = `<div class="done-banner">You finished today's training. Great job!</div><div class="row"><button class="big-btn alt" id="startBtn">Play again</button><button class="ghost" id="viewRes">Today's results</button></div>`;
-  else if (doneIds.length && nextIdx >= 0) main = `<button class="big-btn pulse" id="contBtn">Continue today (${MODULES[nextIdx].name})</button><div class="row"><button class="ghost" id="startBtn">Start over</button><button class="ghost" id="viewRes">Today's results</button></div>`;
+  else if (doneIds.length && nextIdx >= 0) main = `<button class="big-btn pulse" id="contBtn">Continue today (${MODULES[nextIdx].name})</button><div class="row">${PICK ? '' : '<button class="ghost" id="startBtn">Start over</button>'}<button class="ghost" id="viewRes">Today's results</button></div>`;
   else if (PICK) main = `<button class="big-btn pulse" id="startBtn">Pick my ${PICK} games</button>`;
   else main = `<button class="big-btn pulse" id="startBtn">Start today's training</button>`;
-  const plan = MODULES.map((m, i) => {
+  const picked = PICK && day && day.pick && !day.finished, plan = MODULES.map((m, i) => { if (picked && !inDay(m)) return '';
     const r = recs[m.id];
     const st = !r ? '' : r.low ? `<button class="ghost" data-again="${i}">Try again</button>` : r.status === 'done' ? '<b class="okk">Done</b>' : 'Skipped';
-    return `<div class="plan-item" style="--c:${m.color}"><div class="pi-num">${i + 1}</div><div class="pi-e">${m.emoji}</div>
+    return `<div class="plan-item" style="--c:${m.color}"><div class="pi-num">${picked ? MODULES.slice(0, i + 1).filter(inDay).length : i + 1}</div><div class="pi-e">${m.emoji}</div>
       <div class="pi-body"><div class="pi-name">${m.name}</div><div class="pi-desc">${m.desc}</div>${speedLine(m.id) ? `<div class="spd">${speedLine(m.id)}</div>` : ''}</div><div class="pi-min">${m.minutes} min<br><span class="pi-pts">+${PTS_PER_GAME}</span></div><div class="pi-st">${st}</div></div>`;
   }).join('');
   $('#home').innerHTML = `<div class="home">
     <h1 class="title">${APP_NAME}</h1>
-    <div class="subtitle">Right-brain training · ${PICK ? `you pick ${PICK} games a day` : `${TOTAL_MIN} minutes a day`} · look, remember, draw, imagine<br><b>Every finished game = ${PTS_PER_GAME} points</b>${SP ? '<br>Number Hunt: reach today\'s target time to earn the points. 达到目标时间才有分，可以再试。' : ''}</div>
+    <div class="subtitle">Right-brain training · ${PICK ? `you pick ${PICK} games each time, and Mind Movie is always there` : `${TOTAL_MIN} minutes a day`} · look, remember, draw, imagine<br><b>Every finished game = ${PTS_PER_GAME} points</b>${SP ? '<br>Number Hunt: reach today\'s target time to earn the points. 达到目标时间才有分，可以再试。' : ''}</div>
     ${SPEED > 1 ? `<div class="fastnote">Fast test mode: every game is ${SPEED}× shorter</div>` : ''}
     <div class="stats">
       <div class="stat fire"><div class="stat-n">${streak}</div><div class="stat-l">Day streak</div></div>
@@ -855,18 +874,18 @@ function showHome() {
     </div>
     <div class="week">${weekStrip()}</div>
     <div class="main-act">${main}</div>
-    <h3 class="sec">Today's plan</h3>
+    <h3 class="sec">${PICK && !picked ? 'All the games' : 'Today\'s plan'}</h3>
     <div class="plan">${plan}</div>
     ${VOICE_ALLOWED ? `<div class="settings"><label class="toggle"><input type="checkbox" id="voiceT" ${Store.data.settings.voice ? 'checked' : ''}> Voice instructions</label></div>` : ''}
     <details class="parent"><summary>Notes for parents</summary>
       <ul>
-        <li>Each day has ${MODULES.length} games, ${TOTAL_MIN} minutes in total. Before every game a voice explains what to do. Each game has a timer and moves on by itself when time is up.</li>
-        <li>Use “Pause” at the top to stop the timer and “Skip” to skip a game. The pause menu can also end today's session early.</li>
-        <li>Today counts as done when every game is either finished or skipped (at least one finished). The streak counts days in a row. If you leave halfway, “Continue” picks up where you stopped.</li>
+        <li>${PICK ? `He picks ${PICK} games for every training, and Mind Movie comes on top. At least one of the ${PICK} must be a game that was not in his last two trainings, so he does not play the same ones each time.` : `Each day has ${MODULES.length} games, ${TOTAL_MIN} minutes in total.`} Before every game a voice explains what to do. Each game has a timer and moves on by itself when time is up.</li>
+        <li>Use “Pause” at the top to stop the timer${PICK ? '. The games he picked cannot be skipped' : ' and “Skip” to skip a game'}. The pause menu can also end today's session early.</li>
+        <li>Today counts as done when ${PICK ? `the ${PICK} games are finished` : 'every game is either finished or skipped (at least one finished)'}. The streak counts days in a row. If you leave halfway, “Continue” picks up where you stopped.</li>
         <li>Each finished game earns ${PTS_PER_GAME} points in J&amp;J Learning Space, and playing again earns more. The total shows in the top bar, and parents see it on the parent page.</li>
         ${SP ? '<li>Number Hunt has a target time: the average of his three best times, and 5% faster every Monday from 4 January 2027. No points when it is not reached, but he can try again.</li>' : ''}
-        <li>Picture Film, Memory House, Dot Cards and Mind Path take turns with Flash Cards, Photo Memory, Mandala and Imagination Trip. They train memory by linking, memory with places, number sense and pictures in the mind, and each has its own level. Training helps most with the skill that is trained; it does not make a child cleverer at everything.</li>
-        ${MODULES.some(m => m.id === 'ring') ? '<li>Mandala Training is in every training: a slow line to follow, a mandala to build again from memory, a pattern to finish, and an own mandala to colour. Remembering and patterns each have 12 levels. His finished mandala is on the parent page. It trains pattern memory, symmetry and patience.</li>' : ''}
+        <li>Picture Film, Memory House, Dot Cards and Mind Path ${PICK ? '' : 'take turns with Flash Cards, Photo Memory, Mandala and Imagination Trip. They '}train memory by linking, memory with places, number sense and pictures in the mind, and each has its own level. Training helps most with the skill that is trained; it does not make a child cleverer at everything.</li>
+        ${MODULES.some(m => m.id === 'ring') ? '<li>Mandala Training: a slow line to follow, a mandala to build again from memory, a pattern to finish, and an own mandala to colour. Remembering and patterns each have 12 levels. His finished mandala is on the parent page. It trains pattern memory, symmetry and patience.</li>' : ''}
         ${MODULES.some(m => m.must) ? '<li>Mind Movie is part of every training and cannot be skipped: a row of letters and numbers as a photo, as a film, built again, and said with covered eyes. The microphone hears him say it; on the Mac app the words are compared on this Mac only, and no sound is kept.</li>' : ''}
         <li>For the breathing and imagination games, sit with your child and ask, “What did you see?”</li>
       </ul>
@@ -874,22 +893,26 @@ function showHome() {
     </details>
   </div>`;
   againBtns($('#home'));
-  $('#startBtn').onclick = () => { if (PICK) return choose(); const d = Store.today(); d.modules = {}; Store.save(); Runner.start(0); };
+  if ($('#startBtn')) $('#startBtn').onclick = () => { if (PICK) return choose(); const d = Store.today(); d.modules = {}; Store.save(); Runner.start(0); };
   const cb = $('#contBtn'); if (cb) cb.onclick = () => Runner.start(nextIdx);
   const vr = $('#viewRes'); if (vr) vr.onclick = () => showResults(false);
   if ($('#voiceT')) $('#voiceT').onchange = ev => { Store.data.settings.voice = ev.target.checked; Store.save(); if (!ev.target.checked) hush(); };
   $('#resetAll').onclick = () => { if (confirm('Delete all streaks and scores? This cannot be undone.')) { localStorage.removeItem(KEY); Store.load(); showHome(); } };
 }
 
-/** Pick the games of the day: at least PICK, more when he likes. */
-function choose() {
-  const on = new Set();
-  $('#home').innerHTML = `<div class="home"><h1 class="title">Which games today?</h1><div class="subtitle">Pick ${PICK} games you like. You can pick more.</div>
-    <div class="pickg">${MODULES.filter(m => !m.must).map(m => `<button type="button" class="pickb" data-id="${m.id}" aria-pressed="false" style="--c:${m.color}"><span class="pi-e">${m.emoji}</span><b>${m.name}</b><small>${m.minutes} min</small></button>`).join('')}</div>
-    <div class="main-act"><button class="big-btn" id="pickGo" disabled>Pick ${PICK} more</button><div class="row"><button class="ghost" id="pickNo">Back</button></div></div></div>`;
-  document.querySelectorAll('.pickb').forEach(b => { b.onclick = () => { const id = b.dataset.id; if (on.has(id)) on.delete(id); else on.add(id); b.setAttribute('aria-pressed', on.has(id)); const n = PICK - on.size, g = $('#pickGo'); g.disabled = n > 0; g.textContent = n > 0 ? `Pick ${n} more` : `Start my ${on.size} games`; }; });
-  $('#pickNo').onclick = showHome; window.scrollTo(0, 0);
-  $('#pickGo').onclick = () => { const d = Store.today(); d.modules = {}; d.finished = false; d.pick = [...on]; Store.save(); Runner.start(0); };
+/** Pick the games of this training: exactly PICK, and at least one that was not in the last two trainings. */
+async function choose() {
+  $('#home').innerHTML = '<div class="home"><h1 class="title">Which games today?</h1><p class="subtitle">One moment…</p></div>'; window.scrollTo(0, 0);
+  await Recent.load(); if ($('#home').hidden) return;
+  const on = new Set(), all = MODULES.filter(m => !m.must), fresh = Recent.fresh(), rule = fresh.length > 0 && fresh.length < all.length, movie = MODULES.find(m => m.must);
+  $('#home').innerHTML = `<div class="home"><h1 class="title">Which ${PICK} games today?</h1><div class="subtitle">Pick ${PICK} games.${rule ? ' <b>At least one must have a ★.</b> These were not in your last two trainings.<br>选 4 个，至少一个是带 ★ 的。' : ''}${movie ? `<br>${movie.name} comes too.` : ''}</div>
+    <div class="pickg">${all.map(m => `<button type="button" class="pickb" data-id="${m.id}" aria-pressed="false" style="--c:${m.color}">${rule && fresh.includes(m.id) ? '<span class="pk-new">★ New today</span>' : ''}<span class="pi-e">${m.emoji}</span><b>${m.name}</b><small>${m.minutes} min</small></button>`).join('')}</div>
+    <div class="main-act"><p class="pk-say" id="pickSay" role="status"></p><button class="big-btn" id="pickGo" disabled></button><div class="row"><button class="ghost" id="pickNo">Back</button></div></div></div>`;
+  const say = t => { $('#pickSay').textContent = t; }, ok = () => !rule || [...on].some(id => fresh.includes(id));
+  const draw = () => { const n = PICK - on.size, g = $('#pickGo'); g.disabled = n > 0 || !ok(); g.textContent = n > 0 ? `Pick ${n} more` : ok() ? `Start my ${PICK} games` : 'One must have a ★'; say(n === 0 && !ok() ? 'Take one game out and pick one with a ★.' : n === 1 && !ok() ? 'The last one must have a ★.' : ''); };
+  $$('.pickb').forEach(b => { b.onclick = () => { const id = b.dataset.id; if (on.has(id)) on.delete(id); else if (on.size >= PICK) return say(`You have ${PICK} games. Take one out first.`); else on.add(id); b.setAttribute('aria-pressed', on.has(id)); draw(); }; });
+  draw(); $('#pickNo').onclick = showHome;
+  $('#pickGo').onclick = () => { if (on.size !== PICK || !ok()) return; const d = Store.today(); d.sets = Recent.sets().slice(0, d.finished || d.sets ? 2 : 0); d.modules = {}; d.finished = false; d.pick = [...on]; Store.save(); Runner.start(0); };
 }
 
 function showResults(fresh) {

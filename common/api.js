@@ -914,6 +914,7 @@
     /** Below 50 points the important tasks come first (server: _must): { now, list, total, held }, or null. */
     must: () => { const c = KX.cachedStatus(); return c && c.must && c.must.now && (!c.day || c.day === dayKey()) && (c.apps || []).every(a => !a.day || a.day === dayKey()) ? c.must : null; },
     /** Joshua, once a day: another task of today first, the one whose turn it is comes right after it (server: must_skip). */
+    rbRecent: async () => { const s = KX.session(); return s ? call('kid_rb_recent', { p_token: s.token }) : null; },   // 孔明's last right-brain trainings: which games
     mustSkip: async pick => { const s = KX.session(); if (!s) return false; const r = await call('kid_must_skip', { p_token: s.token, p_pick: pick }); await KX.home(true).catch(() => 0); return !!(r && r.ok); },
     cachedStatus() {
       const s = KX.session(); if (!s) return null;
@@ -1445,12 +1446,13 @@
   /** Points an app can give in one day (its normal daily plan), shown as "earned / this" in the progress lists.
    *  Apps without a fixed daily cap use one day's plan: Exam Papers and World Explorer = one paper / lesson,
    *  SSP Studies = today's set (10 steps × 4). Bonuses (e.g. Speed Math 💎 +2) can go above it. */
+  const rbNeed = st => Math.min(4, (Array.isArray(st.games) && st.games.length ? st.games : ['flash', 'photo']).reduce((n, g) => n + (['flash', 'photo', 'mandala', 'imagine'].includes(g) ? 2 : 1), 0));
   function dailyMax(app, settings, u) {
     const st = (settings && settings[app]) || {};
     const sum = steps => steps.reduce((t, s) => t + s.points, 0);
     switch (app) {
       case 'pinyin': return Number(st.count) > 0 ? Number(st.count) : 20;                 // 1 point per word, 20 words by default
-      case 'rightbrain': return 3 * ((Array.isArray(st.games) && st.games.length ? st.games.length : 7) + (u === 'joshuagao' ? 1 : 0));   // 孔明: Mind Movie on top, always
+      case 'rightbrain': return u === 'joshuagao' ? 3 * (rbNeed(st) + 1) : 3 * (Array.isArray(st.games) && st.games.length ? st.games.length : 7);   // 孔明: four games he picks, and Mind Movie on top
       case 'rbteen': return RULES.from1224.cap.rbteen;   // 7 games × 3, at most 17 a day
       case 'reading': return sum(READING_STEPS);
       case 'cnreading': return sum(CN_READING_STEPS);
@@ -1484,7 +1486,7 @@
   /** Apps with several steps: they count in the progress chart only when every step is done (the server says so: 'complete').
    *  All other apps: 4+ points (拼音 and the journal give points only when finished). Deductions and Star Day stay at 4+ points. */
   function isComplete(a) {
-    const full = ['reading', 'cnreading', 'joshcomp', 'jcomp', 'kmgeo', 'mathmine', 'engstar', 'jbible', 'babastory'];
+    const full = ['reading', 'cnreading', 'joshcomp', 'jcomp', 'kmgeo', 'mathmine', 'engstar', 'jbible', 'babastory', 'rightbrain'];
     return full.includes(a.app) && a.complete != null ? !!a.complete : a.points >= (a.app === 'babastory' ? appNeed('babastory') : Math.max(RULES.starMin, appNeed(a.app)));   // Focus needs 10 and SSP 25: below that they still lose points
   }
   /** The same rule from result rows (demo mode). Mirrors app_complete() in supabase/update_33_progress_full.sql. */
@@ -1496,6 +1498,7 @@
     if (steps) return now.some(t => new Set(mine.filter(r => x(r).date === x(t).date && x(r).step).map(r => x(r).step)).size >= steps);
     if (app === 'kmgeo') return now.some(r => x(r).step === 'quiz' && r.points > 0);
     if (app === 'engstar') return now.some(r => x(r).dayDone);
+    if (app === 'rightbrain' && now[0].username === 'joshuagao' && d >= '2027-01-01') return new Set(now.map(r => x(r).game).filter(g => g && g !== 'Mind Movie')).size >= 4;
     if (app === 'mathmine') return new Set(now.filter(r => !x(r).practice).map(r => x(r).group).filter(Boolean)).size >= 5;
     return true;
   }

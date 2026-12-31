@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20261231.225808",
-    "released": "2026-12-31T22:58:08+08:00",
-    "notes": "Mental abacus starts on 4 January; once a day another task can be done first"
+    "version": "20261231.230444",
+    "released": "2026-12-31T23:04:44+08:00",
+    "notes": "Right-brain training: pick four games, at least one that was not in the last two trainings"
   }
 }

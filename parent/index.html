@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../common/pwa.js?v=20261231.225808"></script>
+<script src="../common/pwa.js?v=20261231.230444"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -353,13 +353,13 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20261231.225808"></script>
-<script src="../common/api.js?v=20261231.225808"></script>
+<script src="../common/config.js?v=20261231.230444"></script>
+<script src="../common/api.js?v=20261231.230444"></script>
 <script src="../common/mandala.js"></script>
 <script src="../common/appver.js"></script>
-<script src="../common/tx.js?v=20261231.225808"></script>
-<script src="../common/writing.js?v=20261231.225808"></script>
-<script src="../common/speed.js?v=20261231.225808"></script>
+<script src="../common/tx.js?v=20261231.230444"></script>
+<script src="../common/writing.js?v=20261231.230444"></script>
+<script src="../common/speed.js?v=20261231.230444"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -1488,9 +1488,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       // right-brain
       const rb = KX.settingsFor(kid.settings, 'rightbrain');
       const rbb = block('rightbrain', '🧠 孔明右脑开发');
-      rbb.appendChild(mk('div', 'd', 'Games in the daily session (3 points for each finished game; Number Hunt only when the target time is reached):'));
-      if (kid.username === 'joshuagao') rbb.appendChild(mk('div', 'd', '🎬 Mind Movie（照片记忆字串，盖眼睛说出来）：每次必做，不能跳过，也不能关掉。'));
-      if (kid.username === 'joshuagao') rbb.appendChild(mk('div', 'd', '🌸 Mandala Training（8 分钟，每次都有）：慢慢描线 → 看图案、凭记忆涂回来 → 找规律、补对称 → 从中间到外圈涂自己的 Mandala。记图案和找规律各有 12 级，对了就加难，连错两次就变容易。他涂好的 Mandala 会显示在当天的记录里。Dot Cards 改为和 Imagination Trip、Mind Path 轮流。'));
+      rbb.appendChild(mk('div', 'd', kid.username === 'joshuagao' ? '他可以选的游戏（每完成一个 3 分；Number Hunt 要达到目标时间才有分）：' : 'Games in the daily session (3 points for each finished game; Number Hunt only when the target time is reached):'));
+      if (kid.username === 'joshuagao') rbb.appendChild(mk('div', 'd', '🎬 Mind Movie（照片记忆字串，盖眼睛说出来）：每次必做，不能跳过，也不能关掉。'), mk('div', 'd', '🎯 每次训练他自己选 4 个游戏（Mind Movie 另外算），至少 1 个是前两次训练没做过的，选了就不能跳过。从 1 月 1 日起，4 个都做完才显示“完成”。下面的开关决定他可以选哪些；一个开关管两个游戏时，两个都可以选。'));
+      if (kid.username === 'joshuagao') rbb.appendChild(mk('div', 'd', '🌸 Mandala Training（8 分钟，可以选）：慢慢描线 → 看图案、凭记忆涂回来 → 找规律、补对称 → 从中间到外圈涂自己的 Mandala。记图案和找规律各有 12 级，对了就加难，连错两次就变容易。他涂好的 Mandala 会显示在当天的记录里。'));
       const games = mk('div', 'games');
       let chosen = [...rb.games];
       KX.RB_GAMES.forEach(g => {
@@ -1764,7 +1764,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20261231.225808';
+  const PAGE_VER = '20261231.230444';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
