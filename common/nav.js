@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20270101.085458';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20270101.090330';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -434,9 +434,10 @@ window.KXOne = (() => {
   /** Mac app only: asks the Mac app to look for a newer version of itself (it says so when it is up to date, or offers "Update Now"). */
   /** The home page in a browser on a Mac has the button too (common/appver.js shows the newest version and the download). */
   const MACWEB = () => !!window.KXAppCheck && /Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1);
+  const DROID = window.KXDroid;
   function dlBtn() {
     const a = mk('button', 'kxn-dl'); a.type = 'button';
-    a.innerHTML = ic('dl') + `<span>${KX.EN ? 'Check Mac app update' : '检查 Mac app 更新'}</span>`; a.title = (KX.EN ? '' : '检查 Mac app 有没有新版本 · ') + `Check for a newer Mac app${window.KX_NATIVE && KX_NATIVE.version ? ` (this is ${KX_NATIVE.version})` : ''}`; a.setAttribute('aria-label', a.title);
+    a.innerHTML = ic('dl') + `<span>${KX.EN ? `Check ${DROID ? 'Android' : 'Mac'} app update` : `检查${DROID ? '安卓' : ' Mac'} app 更新`}</span>`; a.title = DROID ? 'Check for a newer Android app' : (KX.EN ? '' : '检查 Mac app 有没有新版本 · ') + `Check for a newer Mac app${window.KX_NATIVE && KX_NATIVE.version ? ` (this is ${KX_NATIVE.version})` : ''}`; a.setAttribute('aria-label', a.title);
     a.onclick = () => { if (window.KXAppCheck) return KXAppCheck(!KX.EN); try { window.webkit.messageHandlers.native.postMessage({ action: 'checkUpdate' }); } catch (e) { toast('Please open the J&J Learning Space Mac app to check for updates.'); } };
     return a;
   }
@@ -484,7 +485,7 @@ window.KXOne = (() => {
       paintProg(lastProg);
       inner.append(progBtn, ptsBtn, totBtn, stkBtn);
       }
-      if (window.KX_NATIVE || MACWEB()) inner.appendChild(dlBtn());
+      if (window.KX_NATIVE || MACWEB() || DROID && window.KXAppCheck) inner.appendChild(dlBtn());
       inner.appendChild(updBtn());
       const out = mk('button', 'kxn-out'); out.type = 'button'; out.innerHTML = ic('out') + `<span>${KX.isHost() && !EN_ONLY ? '退出' : 'Logout'}</span>`;
       out.setAttribute('aria-label', EN_ONLY ? 'Logout' : '退出 Logout');
@@ -492,7 +493,7 @@ window.KXOne = (() => {
       inner.appendChild(out);
     } else {
       inner.appendChild(mk('div', 'kxn-sp'));
-      if (window.KX_NATIVE || MACWEB()) inner.appendChild(dlBtn());
+      if (window.KX_NATIVE || MACWEB() || DROID && window.KXAppCheck) inner.appendChild(dlBtn());
       inner.appendChild(updBtn());
     }
     bar.replaceChildren(inner);

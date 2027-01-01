@@ -3,7 +3,7 @@
  * refreshed in the background for next time. Every release has its own cache name (CACHE below is stamped
  * by mac/release.sh), so a new release starts a clean cache; the Update button also re-downloads everything.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20270101.085458';
+const CACHE = 'jj-shell-20270101.090330';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/pwa.js', 'common/config.js', 'common/api.js', 'common/nav.js', 'common/celebrate.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
@@ -79,6 +79,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin) return;           // database, fonts, downloads: straight to the network
   if (url.pathname.endsWith('/version.json')) return;        // always fresh
   if (url.pathname.startsWith('/learning-hub-voice/')) return;   // the coach's voice files: coachvoice.js keeps its own copy
+  if (url.pathname.endsWith('.apk')) return;                 // the Android app file: always the newest one
   if (url.pathname.endsWith('.m4a')) return;                 // story audio: the browser streams it (range requests)
   // the parents' page must be the newest one: network first, the saved copy only without a connection (or after 5 seconds)
   if (req.mode === 'navigate' && /\/parent\/(index\.html)?$/.test(url.pathname)) {

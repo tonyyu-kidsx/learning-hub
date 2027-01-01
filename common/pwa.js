@@ -5,7 +5,25 @@
 (function () {
   'use strict';
   const D = document, H = D.documentElement, touch = navigator.maxTouchPoints > 0 && (matchMedia('(pointer:coarse)').matches || /Android|HarmonyOS|OpenHarmony|iP(hone|ad|od)/i.test(navigator.userAgent)), ios = touch && (/iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel');
-  const app = touch && (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches);
+  const app = touch && (!!window.JJDroid || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches);
+  /* the J&J app for Android (android/): an app window has no reading voice and cannot save files by itself, the app does both */
+  const A = window.JJDroid; if (A) {
+    window.KXDroid = { version: A.version() };
+    if (!window.speechSynthesis) {
+      const all = new Map(), ss = new EventTarget(); let n = 0, list = null, now = '';
+      window.SpeechSynthesisUtterance = function (t) { this.text = t == null ? '' : String(t); this.lang = ''; this.rate = this.pitch = this.volume = 1; this.voice = null; };
+      const fire = (u, k, x) => { const e = Object.assign({ type: k, utterance: u, elapsedTime: 0 }, x), f = u['on' + k]; if (f) try { f.call(u, e); } catch (q) { console.error(q); } };
+      Object.assign(ss, { paused: false, onvoiceschanged: null, getVoices() { if (!list || !list.length) try { list = JSON.parse(A.voices()).map((v, i) => ({ name: v.name, lang: v.lang, voiceURI: v.name, localService: true, default: !i })); } catch (e) { list = []; } return list; },
+        speak(u) { const id = 'u' + (++n); all.set(id, u); const big = String(u.text).slice(0, 3900); if (!big.trim()) { setTimeout(() => { if (all.delete(id)) fire(u, 'end'); }, 0); return; } A.speak(id, big, u.lang || (u.voice && u.voice.lang) || D.documentElement.lang || 'en-US', (u.voice && u.voice.name) || '', +u.rate || 1, +u.pitch || 1, u.volume == null ? 1 : +u.volume); },
+        cancel() { const old = [...all.values()]; all.clear(); now = ''; A.hush(); old.forEach(u => setTimeout(() => fire(u, 'error', { error: 'interrupted' }), 0)); }, pause() {}, resume() {} });
+      Object.defineProperties(ss, { speaking: { get: () => all.size > 0 }, pending: { get: () => all.size > 1 } });
+      window.JJSpeech = (k, id, a, b) => { if (k === 'voices') { list = null; const e = new Event('voiceschanged'); ss.dispatchEvent(e); if (ss.onvoiceschanged) ss.onvoiceschanged(e); return; } const u = all.get(id); if (!u) return; if (k === 'start') { now = id; fire(u, 'start'); } else if (k === 'word') fire(u, 'boundary', { name: 'word', charIndex: a, charLength: b }); else { all.delete(id); if (k === 'end' || !u.onerror) fire(u, 'end'); else fire(u, 'error', { error: 'synthesis-failed' }); } };
+      Object.defineProperty(window, 'speechSynthesis', { value: ss, configurable: true });
+    }
+    window.open = u => { if (u) A.open(new URL(u, location.href).href); return null; };
+    D.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[download][href^="blob:"]'); if (!a) return; e.preventDefault(); const id = 's' + Date.now() + Math.random().toString(36).slice(2, 6), name = a.download || 'JJ-file';
+      fetch(a.href).then(r => r.blob()).then(async b => { const N = 393216; for (let i = 0; i === 0 || i < b.size; i += N) { const part = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1] || ''); f.onerror = no; f.readAsDataURL(b.slice(i, i + N)); }); if (!A.save(id, name, b.type || '', part, i + N >= b.size)) return; } }).catch(q => console.error(q)); }, true);
+  }
   window.KXPwa = { ios, app, touch }; if (!touch) return;
   H.classList.add('kx-touch'); if (app) H.classList.add('kx-app');
   // iPhone and iPad zoom in when a small text box is tapped, and stay zoomed: not with a largest scale of 1

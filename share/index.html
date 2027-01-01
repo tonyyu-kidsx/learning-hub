@@ -7,6 +7,13 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#24214a">
 <link rel="icon" type="image/png" href="../icons/favicon-64.png">
+<!-- on the home screen of a phone or tablet it opens like an app, straight on this child's page (the link's key stays in the address) -->
+<script src="../common/pwa.js"></script>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Points">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <title>Points · J&amp;J Learning Space</title>
 <style>
 :root{--ink:#24214a;--muted:#6d6896;--line:#e7e3f3;--green:#2f8a3a;--red:#c23b3b}
@@ -75,6 +82,8 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
   .updated{margin-left:0;flex-basis:100%;order:3}
 }
 @media (max-width:340px){.cells{grid-template-columns:1fr}}
+.kx-app .wrap{padding-left:16px;padding-right:16px}
+.inst{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px}.inst p{flex:1 1 220px;margin:0;font-weight:600}.inst small{display:block;color:var(--muted);font-weight:500;font-size:14px}.inst button{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--ink);color:#fff;font:700 15px/1.2 inherit;font-family:inherit;cursor:pointer}.inst button.x{background:#eeebf7;color:var(--ink)}.inst button:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -186,6 +195,23 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
     ready(); sec.append(h, f, m, mk('p', 'note', x.dN)); return sec;
   }
 
+  /* ---------- on the home screen like an app ---------- */
+  const P = window.KXPwa || {}, UA = navigator.userAgent, mob = P.touch || /Android|iP(hone|ad|od)/.test(UA); let ask = null, named = '', gone = false; try { gone = Date.now() - (+localStorage.getItem('kx-share-inst') || 0) < 30 * 864e5; } catch (e) { /* private window */ }
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; if (data) paint(); }); addEventListener('appinstalled', () => { ask = null; gone = true; if (data) paint(); });
+  function install(first, cn) {
+    const name = `${first} · ${lang === 'zh' ? '积分' : 'Points'}`; document.querySelector('meta[name=apple-mobile-web-app-title]').content = name;
+    if (!P.ios && named !== name) {   // iPhone and iPad keep the address of this page by themselves; the others read it here
+      named = name; const u = f => new URL(f, location.href).href, start = location.origin + location.pathname + location.search; let l = document.querySelector('link[rel=manifest]'); if (!l) { l = document.createElement('link'); l.rel = 'manifest'; document.head.append(l); }
+      l.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify({ name, short_name: first, id: start, start_url: start, scope: u('./'), display: 'standalone', orientation: 'any', background_color: '#f6f4fb', theme_color: '#f6f4fb', icons: [['icon-192.png', '192x192', 'any'], ['icon-512.png', '512x512', 'any'], ['maskable-512.png', '512x512', 'maskable']].map(([f, sizes, purpose]) => ({ src: u('../icons/' + f), sizes, type: 'image/png', purpose })) }));
+    }
+    if (P.app || gone || !(ask || mob)) return; const zh = lang === 'zh', hw = /HUAWEI|HarmonyOS|OpenHarmony|HMSCore/i.test(UA);
+    const s = mk('section', 'inst'), p = mk('p', '', zh ? '把这一页放到桌面，像 app 一样打开' : 'Keep this page on your home screen and open it like an app');
+    if (!ask) p.append(mk('small', '', P.ios ? (zh ? '用 Safari 打开，按“分享”⬆︎，再选“添加到主屏幕”。' : 'In Safari, tap Share ⬆︎, then Add to Home Screen.') : hw ? (zh ? '打开浏览器菜单，选“添加至桌面”。' : 'Open the browser menu, then choose Add to Home screen.') : zh ? '打开 Chrome 菜单 ⋮，选“添加到主屏幕”或“安装应用”。' : 'Open the Chrome menu ⋮, then choose Add to Home screen or Install app.'));
+    s.append(p); if (ask) { const b = mk('button', '', zh ? '放到桌面' : 'Add it'); b.type = 'button'; b.onclick = async () => { const q = ask; ask = null; if (!q) return; q.prompt(); await q.userChoice.catch(() => 0); paint(); }; s.append(b); }
+    const c = mk('button', 'x', zh ? '不用了' : 'No thanks'); c.type = 'button'; c.onclick = () => { gone = true; try { localStorage.setItem('kx-share-inst', Date.now()); } catch (e) { /* only for now */ } s.remove(); }; s.append(c); app.append(s);
+  }
+  if ('serviceWorker' in navigator && KX.LIVE) addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
+
   function setLang(l, keep) {
     lang = l; if (!keep) localStorage.setItem('kx-share-lang', l);
     document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
@@ -202,6 +228,7 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
     $('#updated').textContent = x.updated(new Date().toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
     app.replaceChildren(mk('h1', '', x.title(first, cn)));
 
+    install(first, cn);
     // 1. this child's total
     const c0 = mk('div', 'tot');
     const nm0 = mk('div'); nm0.append(mk('div', 'n', lang === 'zh' ? cn : first), mk('div', 'cn', x.total));
@@ -254,6 +281,7 @@ section h2 small{color:var(--muted);font-weight:600;font-size:13px}
   }
   setLang(lang, true);
   load();
+  let hid = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) hid = Date.now(); else if (hid && Date.now() - hid > 60000 && !ded.busy && !rew.busy) load(); });   // opened again from the home screen: today's numbers
   setInterval(() => { if (!document.hidden && !ded.busy && !rew.busy && !(document.activeElement && document.activeElement.closest('.ded'))) load(); }, 5 * 60 * 1000);
 })();
 </script>
