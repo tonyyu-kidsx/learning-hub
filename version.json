@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270101.205545",
-    "released": "2027-01-01T20:55:45+08:00",
-    "notes": "Joshua Minecraft has Add-ons: Surprise Blocks, the Storm Titan, four new night creatures and a little dragon that hatches from an egg."
+    "version": "20270101.223235",
+    "released": "2027-01-01T22:32:35+08:00",
+    "notes": "Joshua Minecraft: the Storm Titan now comes when it rains. Small fixes for the rescue scene."
   },
   "android": {
     "version": "1.0.4",

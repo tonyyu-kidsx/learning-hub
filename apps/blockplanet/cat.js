@@ -78,7 +78,7 @@
   };
   /* ---------- the needs ---------- */
   const LOSS = { food: 100 / 1300, water: 100 / 1700, litter: 100 / 2300, fur: 100 / 5200, love: 100 / 3000 }, WORD = { food: 'hungry', water: 'thirsty', litter: 'waiting for a clean litter box', fur: 'dirty', love: 'bored' }, low = () => Object.keys(S.need).filter(k => S.need[k] < 35).sort((a, b) => S.need[a] - S.need[b]);
-  const quiet = G => { const p = G.p; return G.state === 'play' && !(G.bag || G.foe || G.train || G.lap || G.spin || G.toy || G.sky || G.ride || G.deep || p.wet || p.fly || J.Cards.on() || J.Pal.open || J.Ask.now() || J.Ask.sad() || J.Bits.asking && J.Bits.asking() || J.Brave.on && J.Brave.on() || J.Park.busy() || J.Cinema.busy()) && document.querySelector('#veil').hidden; };
+  const quiet = G => { const p = G.p; return G.state === 'play' && !(G.bag || G.foe || G.train || G.lap || G.spin || G.toy || G.sky || G.ride || G.deep || p.wet || p.fly || J.Cards.on() || J.Pal.open || J.Ask.now() || J.Ask.sad() || J.Bits.asking && J.Bits.asking() || J.Brave.active() || J.Park.busy() || J.Cinema.busy()) && document.querySelector('#veil').hidden; };
   C.tick = (G, dt) => {
     if (world !== G) { world = G; wait = 3; told = {}; remind = 60; } wait -= dt;
     if (S.n) J.KIND.cat.name = S.n; if (S.n && !S.doc) { const d = today(); if (S.day !== d) { if (S.day) { S.need.food = Math.min(S.need.food, 45); S.need.water = Math.min(S.need.water, 45); S.need.litter = Math.min(S.need.litter, 50); S.need.fur = Math.min(S.need.fur, Math.max(35, S.need.fur - 12)); } S.day = d; S.q = 0; S.gift = 0; keep(); }

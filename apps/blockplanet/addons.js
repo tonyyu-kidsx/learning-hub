@@ -32,7 +32,7 @@
   Object.keys(LOOK).forEach(k => { KIND[k].mk = LOOK[k]; });
   /** The Storm Titan: a body of thundercloud, two stone fists that float beside it, a crown of lightning and one big heart of light. size grows with e.st (0, 1, 2). */
   LOOK.titan = (q, m, e, t) => {
-    const k = [1.3, 1.7, 2.2][e.st || 0], lo = e.low, ang = [[.44, .5, .68], [.44, .38, .64], [.36, .24, .44]][e.st || 0], A = ang, B = ang.map(v => v * 1.28), C = ang.map(v => v * .72), L = e.st === 2 ? [1, .45, .3] : e.st ? [.95, .55, 1] : [1, .92, .4], o = m.c(); o.s(k); if (lo) o.rx(.28).rz(Math.sin(t * 3) * .07); const br = Math.sin(t * 2) * .8;
+    const k = e.k || [1.3, 1.7, 2.2][e.st || 0], lo = e.low, ang = [[.44, .5, .68], [.44, .38, .64], [.36, .24, .44]][e.st || 0], A = ang, B = ang.map(v => v * 1.28), C = ang.map(v => v * .72), L = e.st === 2 ? [1, .45, .3] : e.st ? [.95, .55, 1] : [1, .92, .4], o = m.c(); o.s(k); if (lo) o.rx(.28).rz(Math.sin(t * 3) * .07); const br = Math.sin(t * 2) * .8;
     q(o, 0, 12, 0, 30 + br, 16, 22 + br, A); q(o, 0, 8, 0, 22, 5, 16, C); q(o, 0, 27, -1, 24 + br, 9, 18, B); for (const [x, y, z, w] of [[-13, 16, 4, 11], [13, 15, -3, 12], [-9, 24, -7, 11], [10, 25, 5, 10], [0, 17, -11, 14]]) q(o, x, y + Math.sin(t * 1.6 + x) * .7, z, w, w * .8, w, (x + z) % 2 ? A : B);
     for (let i = 0; i < 5; i++) q(o, Math.sin(t * 1.3 + i * 1.3) * (4 - i * .5), 5.6 - i * 2.7, Math.cos(t * 1.3 + i * 1.3) * (4 - i * .5), 14 - i * 2.5, 3, 12 - i * 2.1, i % 2 ? A : C);
     for (const x of [-1, 1]) { q(o, x * 6, 26, 9.6, 5, lo ? 1 : 4.4, 1.4, L, 1); if (!lo) q(o, x * 5.4, 27, 10.4, 1.8, 2.6, .5, [.08, .05, .14]); q(at(o, x * 6, 31.4, 9.8).rz(x * (lo ? -.2 : .34)), 0, 0, 0, 7, 1.8, 1.8, C); } q(o, 0, 21, 10.4, lo ? 5 : 10, lo ? 3 : 2.4, 1.2, [.08, .05, .14]); if (!lo) for (const x of [-3, 0, 3]) q(o, x, 22.4, 11, 1.3, 1.1, .5, [.95, .95, 1]);
@@ -54,11 +54,11 @@
   if (JAC || !document.querySelector) return;
   /* ---------- keeping ---------- */
   const KEY = KX.key('bp-addons'), today = () => new Date(J.clock() + 288e5).toISOString().slice(0, 10), $ = s => document.querySelector(s);
-  const PACKS = [['box', 'Surprise Blocks', 'Break one and see what comes out. Some are waiting in the wild, and you can make them: 4 gold ingots and 1 ember dust.'], ['titan', 'Storm Titan', 'A giant made of thunder. Blow the Storm Horn outside the city. It never breaks what you built.'], ['night', 'Night Creatures', 'Lava Crab, Lantern Ghost, Frost Imp and Moss Giant come out in the dark.'], ['whelp', 'Little Dragon', 'Hatch an egg. Feed your little dragon, and it grows and helps you.']];
+  const PACKS = [['box', 'Surprise Blocks', 'Break one and see what comes out. Some are waiting in the wild, and you can make them: 4 gold ingots and 1 ember dust.'], ['titan', 'Storm Titan', 'A giant made of thunder. It comes when it rains, or when you blow the Storm Horn outside the city. It never breaks what you built.'], ['night', 'Night Creatures', 'Lava Crab, Lantern Ghost, Frost Imp and Moss Giant come out in the dark.'], ['whelp', 'Little Dragon', 'Hatch an egg. Feed your little dragon, and it grows and helps you.']];
   const base = o => Object.assign({ v: 1, u: 0, off: {}, gift: 0, day: '', found: 0, open: 0, wins: 0, best: 0, pet: null }, o || {});
   let S = base(KX.ls.get(KEY, null)), A = {}, late = 0, ready = false, world = null, boss = null, bolts = [], rings = [], wave = null, bar = null, find = 70, wait = 2, fire = 0, last = [], told = 0, boxLog = null;
   const sync = async () => { try { const o = await KX.quizProgress('blockplanet', 'addons'); if (o && o.u > S.u) S = base(o); KX.ls.set(KEY, S); if (S.u && !(o && o.u === S.u)) await KX.quizProgressSave('blockplanet', 'addons', S); ready = true; } catch (x) { ready = true; late = setTimeout(sync, 30000); } }, keep = () => { S.u = Date.now(); KX.ls.set(KEY, S); clearTimeout(late); late = setTimeout(sync, 2500); };
-  Z.on = a => { A = a; sync(); }; Z.data = () => S; Z.now = () => ({ boss, bolts, rings, wave, pet: pet() });
+  Z.on = a => { A = a; sync(); }; Z.data = () => S; Z.now = () => ({ boss, eye, soon, bolts, rings, wave, pet: pet() });
   const has = k => !S.off[k], calm = G => J.peace || G.p.free, log = (t, o) => J.Trail.ride(Object.assign({ k: 'addon', t, d: 0, s: 1, end: 1 }, o || {}));
   const give = (key, n) => { const G = A.G(), g = { id: K[key], n }; if (!A.give(g)) A.drop(G.p.x, G.p.y + 1, G.p.z, g.id, g.n); A.hud(); };
   const solid = (W, x, y, z) => J.SOLID[W.get(F(x), F(y), F(z))], open9 = (W, x, y, z) => (W.light(F(x), F(y), F(z)) >> 4) > 13;
@@ -109,23 +109,40 @@
   function horn(G) {
     const p = G.p, W = G.W; if (!has('titan')) return A.tip('The Storm Titan is switched off. Press − for your add-ons.', 4); if (J.peace) return A.tip('Your world is on Calm. Choose Easy or Normal in Settings (O), then blow the horn again.', 5); if (p.free) return A.tip('The Storm Titan only comes in Survival Mode.', 4); if (boss) return A.tip('It is already here!', 2); if (G.deep) return A.tip('Here you cannot see the sky. Go up first.', 3);
     const a = W.areaAt(F(p.x), F(p.z), 12); if (a) { const l = [['west', p.x - a.X0], ['east', a.X0 + a.w - p.x], ['north', p.z - a.Z0], ['south', a.Z0 + a.d - p.z]].sort((x, y) => x[1] - y[1])[0]; J.snd.play('roar', .3); return A.tip(`Not in the city! Go ${l[0]} for ${Math.max(10, Math.round(l[1] + 16))} m, then blow the horn.`, 6); } if (!open9(W, p.x, p.y + 1, p.z)) return A.tip('Go outside, where you can see the sky.', 3);
-    const x = p.x - Math.sin(p.yaw) * 12, z = p.z - Math.cos(p.yaw) * 12; boss = J.newMob('titan', x, p.y + 22, z, { st: 0, mode: 'come', clk: 0, ang: Math.atan2(x - p.x, z - p.z), born: G.age, tm: 3, n: 0, g0: p.y }); [boss.w, boss.h] = SIZE[0]; G.ents.push(boss); J.snd.play('roar'); G.shake = .5; A.cheer('The Storm Titan', 'It is coming'); A.tip('Run away from the yellow rings! Use your bow, or wait until it gets tired and falls down.', 7); if (!S.met) { S.met = 1; keep(); }
+    call(G);
+  }
+  /** It comes down from the clouds; an eye that was already flying over him becomes the real one. */
+  function call(G, wet) {
+    const p = G.p; if (eye) eye.gone = true; const eye9 = !!eye, x = eye ? eye.x : p.x - Math.sin(p.yaw) * 12, z = eye ? eye.z : p.z - Math.cos(p.yaw) * 12, y = eye ? eye.y : p.y + 22; eye = null; boss = J.newMob('titan', x, y, z, { wet: !!wet, k: eye9 ? 2.8 : 0, st: 0, mode: 'come', clk: 0, ang: Math.atan2(x - p.x, z - p.z), born: G.age, tm: 3, n: 0, g0: p.y }); [boss.w, boss.h] = SIZE[0]; G.ents.push(boss); J.snd.play('roar'); G.shake = .5; A.cheer('The Storm Titan', 'It is coming'); A.tip('Run away from the yellow rings! Use your bow, or wait until it gets tired and falls down.', 7); if (!S.met) { S.met = 1; keep(); }
+  }
+  /* When it rains it comes by itself, once in every rain. Over the city (or in Creative) it only flies high up and looks: nobody is hurt there. */
+  let eye = null, came = false, soon = 0;
+  const idle = G => G.state === 'play' && !(G.bag || G.foe || G.train || G.lap || G.spin || G.toy || G.sky || G.deep || G.p.wet || J.Cards.on() || J.Brave.active() || J.Bits.asking && J.Bits.asking());
+  function rainy(G, dt) {
+    const p = G.p, wet = J.isle.wet(G); if (!wet) came = false;
+    if (eye && (!wet || G.rain < .3 || boss || J.peace || !has('titan') || G.deep || G.sky || !G.ents.includes(eye))) { eye.gone = true; eye = null; }
+    if (!has('titan') || J.peace || boss || !wet || !(G.rain > .5)) { soon = 0; return; }
+    const town = p.free || !!G.W.areaAt(F(p.x), F(p.z), 12), open = idle(G) && open9(G.W, p.x, p.y + 1, p.z);
+    if (soon > 0) { if (town) { soon = 0; came = false; return; } if (open && (soon -= dt) <= 0) { soon = 0; call(G, true); } return; }
+    if (!open || p.hp < 8) return;
+    if (!town && (eye || !came)) { came = true; soon = eye ? 3 : 7; J.snd.play('roar', .4); A.tip('Thunder! The Storm Titan is coming with the rain. Take your sword and bow, or run back to the city!', 6); return; }
+    if (town && !came) { came = true; const a = p.yaw + 3.14; eye = J.newMob('titan', p.x + Math.sin(a) * 34, p.y + 40, p.z + Math.cos(a) * 34, { st: 0, mode: 'watch', clk: 0, ang: a, k: 2.8 }); [eye.w, eye.h] = SIZE[2]; G.ents.push(eye); J.snd.play('roar', .5); A.tip(p.free ? 'Look up! The Storm Titan came with the rain. In Survival Mode you can fight it.' : 'Look up! The Storm Titan came with the rain. Here you are safe. Walk out of the city to fight it!', 7); }
   }
   function leave(t) { if (boss) boss.gone = true; boss = null; rings = []; wave = null; const G = A.G(); if (G) G.ents = G.ents.filter(e => e.kind !== 'sprite'); if (bar) bar.hidden = true; if (t) A.tip(t, 5); }
   const strike = (G, x, y, z) => { bolts.push({ x, y, z, t: .32, s: R() * 99 }); spark(G, x, y + .2, z, 12, [1, .95, .5], 3); G.sound('boom', { x: x + 6, y, z }); };
   /** How much a hit takes away: never past the next step, so that it always grows before he goes on. */
-  Z.hurt = (e, d) => { if (e.kind !== 'titan') return d; if (e.mode === 'come' || e.mode === 'grow') return 0; const room = e.hp - STEP[e.st], q = Math.min(d, 20) * (e.low ? 1 : .6); return Math.max(0, Math.min(q, room)); };
+  Z.hurt = (e, d) => { if (e.kind !== 'titan') return d; if (e.mode === 'watch' || e.mode === 'come' || e.mode === 'grow') return 0; const room = e.hp - STEP[e.st], q = Math.min(d, 20) * (e.low ? 1 : .6); return Math.max(0, Math.min(q, room)); };
   function grow(G, e) { e.st++; e.mode = 'grow'; e.clk = 2.2; e.low = false; e.n = 0; rings = []; [e.w, e.h] = SIZE[e.st]; J.snd.play('roar'); G.shake = .8; spark(G, e.x, e.y + 2, e.z, 60, e.st === 2 ? [1, .4, .25] : [.9, .5, 1], 7); A.cheer(e.st === 2 ? 'It is furious!' : 'It grows!', 'Storm Titan'); }
   function won(G, e) { e.mode = 'dead'; e.clk = 0; e.low = true; rings = []; wave = null; G.ents.forEach(x => { if (x.kind === 'sprite') x.gone = true; }); J.snd.play('roar', .6); }
   /** The Titan moves by itself: nothing in the way, and no block is ever changed. Returns true when this creature was looked after here. */
   Z.move = (G, e, dt) => {
-    if (e.kind !== 'titan') return false; if (e !== boss) { e.gone = true; return true; } const p = G.p; e.age += dt; e.hurt = Math.max(0, e.hurt - dt); e.slam = Math.max(0, (e.slam || 0) - dt); if (G.state !== 'play') return true;
+    if (e.kind !== 'titan') return false; if (e === eye) { if (G.state !== 'play') return true; const p = G.p, f = 1 - Math.exp(-dt * .9); e.age += dt; e.vx = e.vz = 0; e.ang += dt * .1; e.x += (p.x + Math.sin(e.ang) * 24 - e.x) * f; e.z += (p.z + Math.cos(e.ang) * 24 - e.z) * f; e.y += (p.y + 12 + Math.sin(G.age * 1.1) * 1.2 - e.y) * f; e.yaw = Math.atan2(p.x - e.x, p.z - e.z); if (R() < dt * .25) strike(G, e.x, e.y - 12, e.z); return true; } if (e !== boss) { e.gone = true; return true; } const p = G.p; e.age += dt; e.hurt = Math.max(0, e.hurt - dt); e.slam = Math.max(0, (e.slam || 0) - dt); if (G.state !== 'play') return true;
     const d = Math.hypot(p.x - e.x, p.z - e.z), to = Math.atan2(p.x - e.x, p.z - e.z), q = Math.atan2(Math.sin(to - e.yaw), Math.cos(to - e.yaw)); e.vx = e.vz = 0; if (e.mode !== 'dead') e.yaw += q * Math.min(1, dt * (e.low ? 1 : 4));
-    if (d > 75 || p.free || G.deep || G.W.areaAt(F(p.x), F(p.z), 0)) { leave('The Storm Titan flew away. Blow your horn when you want to try again.'); log('titan', { r: 0, n: e.st + 1 }); return true; }
+    if (d > 75 || p.free || G.deep || G.W.areaAt(F(p.x), F(p.z), 0)) { leave('The Storm Titan flew away. Blow your horn, or wait for the next rain, to try again.'); log('titan', { r: 0, n: e.st + 1, ...(e.wet ? { w: 'rain' } : {}) }); return true; }
     const ease = (x, y, z, k) => { const f = 1 - Math.exp(-dt * k); e.x += (x - e.x) * f; e.y += (y - e.y) * f; e.z += (z - e.z) * f; }, ground = floor(G.W, p.x, p.y, p.z), hover = ground + 5.5 + e.st * .8 + Math.sin(G.age * 1.7) * .5, r = 10 + e.st * 1.4;
-    if (e.mode === 'dead') { e.clk += dt; ease(e.x, floor(G.W, e.x, e.y, e.z), e.z, 3); if (R() < dt * 30) spark(G, e.x + (R() - .5) * e.w, e.y + R() * e.h, e.z + (R() - .5) * e.w, 4, [1, .95, .6], 4); if (e.clk > 2.4) { const s = Math.round(G.age - e.born); S.wins++; if (!S.best || s < S.best) S.best = s; keep(); for (const [k, n] of [['storm_shard', 3], ['emerald', 4], ['diamond', 2], ['surprise', 2], ['golden_apple', 1]]) for (let i = 0; i < n; i++) A.drop(e.x, e.y + 1.5, e.z, K[k], 1); for (let i = 0; i < 5; i++) spark(G, e.x, e.y + 2 + i, e.z, 40, pick([[1, .8, .3], [.5, .9, 1], [1, .5, .9]]), 7); J.snd.goal(); log('titan', { r: 1, s }); A.cheer('You beat the Storm Titan!', S.wins === 1 ? 'What a hero' : `Win number ${S.wins}`); A.tip('3 storm shards and a diamond sword make the Storm Sword.', 7); e.gone = true; boss = null; if (bar) bar.hidden = true; } return true; }
+    if (e.mode === 'dead') { e.clk += dt; ease(e.x, floor(G.W, e.x, e.y, e.z), e.z, 3); if (R() < dt * 30) spark(G, e.x + (R() - .5) * e.w, e.y + R() * e.h, e.z + (R() - .5) * e.w, 4, [1, .95, .6], 4); if (e.clk > 2.4) { const s = Math.round(G.age - e.born); S.wins++; if (!S.best || s < S.best) S.best = s; keep(); for (const [k, n] of [['storm_shard', 3], ['emerald', 4], ['diamond', 2], ['surprise', 2], ['golden_apple', 1]]) for (let i = 0; i < n; i++) A.drop(e.x, e.y + 1.5, e.z, K[k], 1); for (let i = 0; i < 5; i++) spark(G, e.x, e.y + 2 + i, e.z, 40, pick([[1, .8, .3], [.5, .9, 1], [1, .5, .9]]), 7); J.snd.goal(); log('titan', { r: 1, s, ...(e.wet ? { w: 'rain' } : {}) }); A.cheer('You beat the Storm Titan!', S.wins === 1 ? 'What a hero' : `Win number ${S.wins}`); A.tip('3 storm shards and a diamond sword make the Storm Sword.', 7); e.gone = true; boss = null; if (bar) bar.hidden = true; } return true; }
     if (e.hp <= STEP[e.st] + .01 && e.mode !== 'grow') { if (e.st === 2) won(G, e); else grow(G, e); return true; }
-    e.clk -= dt;
+    e.clk -= dt; if (e.k) e.k = e.k > 1.35 ? e.k - dt * .7 : 0;
     if (e.mode === 'come' || e.mode === 'grow') { if (e.mode === 'come' && e.t0 === undefined) { e.t0 = 1; e.clk = 2.6; } ease(p.x + Math.sin(e.ang) * r, hover, p.z + Math.cos(e.ang) * r, 1.6); if (e.clk <= 0) { e.mode = 'air'; e.clk = 13 - e.st; e.tm = 1; } return true; }
     if (e.mode === 'air') {
       e.ang += dt * (.28 + e.st * .1); ease(p.x + Math.sin(e.ang) * r, hover, p.z + Math.cos(e.ang) * r, 1.8); e.tm -= dt;
@@ -136,7 +153,7 @@
     return true;
   };
   function storm(G, dt) {
-    if (boss && (!G.ents.includes(boss) || boss.gone)) { const lost = G.state === 'dead' || G.p.safe > 1; const st = boss.st; leave(lost ? 'The Storm Titan flew away. Eat well, take a bow, and try again!' : ''); log('titan', { r: 0, n: st + 1 }); }
+    if (boss && (!G.ents.includes(boss) || boss.gone)) { const lost = G.state === 'dead' || G.p.safe > 1; const st = boss.st, w = boss.wet ? { w: 'rain' } : {}; leave(lost ? 'The Storm Titan flew away. Eat well, take a bow, and try again!' : ''); log('titan', { r: 0, n: st + 1, ...w }); }
     bolts = bolts.filter(b => (b.t -= dt) > 0); const p = G.p;
     rings = rings.filter(r => { r.t -= dt; if (r.t > 0) return true; strike(G, r.x, r.y, r.z); if (Math.hypot(p.x - r.x, p.z - r.z) < r.r && Math.abs(p.y - r.y) < 3) G.harm(3 + (boss ? boss.st : 0) * .7, r.x, r.z, false, boss); return false; });
     if (wave) { const was = wave.r; wave.r += dt * 9; const d = Math.hypot(p.x - wave.x, p.z - wave.z); if (d > was && d <= wave.r && p.y - wave.y < .45 && p.y - wave.y > -1.5) G.harm(3, wave.x, wave.z, false, boss); if (wave.r > 17) wave = null; }
@@ -172,8 +189,8 @@
   Z.use = (G, it) => { if (it.key === 'storm_horn') { G.swing = .001; horn(G); return true; } if (it.key === 'whelp_egg') { G.swing = .001; hatch(G); return true; } return false; };
   /* ---------- every moment ---------- */
   Z.tick = (G, dt) => {
-    if (world !== G) { world = G; boss = null; bolts = []; rings = []; wave = null; if (bar) bar.hidden = true; G.ents = G.ents.filter(e => e.kind !== 'titan' && e.kind !== 'sprite'); find = 70; wait = 3; if (S.pet) KIND.whelp.name = S.pet.n; }
-    storm(G, dt); if (!ready) return; help(G, dt); if ((wait -= dt) <= 0) { wait = 1.5; const p = G.p, e = pet(); if (S.pet && S.pet.w && has('whelp') && p.ground && !p.wet && !(G.sky || G.train || G.ride || G.toy)) { if (!e) bring(G); else if (e.follow && Math.hypot(e.x - p.x, e.z - p.z) + Math.abs(e.y - p.y) > 20) bring(G); } if (!S.gift && !told && G.age > 20) { told = 1; A.tip(A.touch() ? 'New: Add-ons! Press Pause, then Add-ons. A starter box is waiting for you.' : 'New: Add-ons! Press − (minus). A starter box is waiting for you.', 8); } }
+    if (world !== G) { world = G; boss = eye = null; came = false; soon = 0; bolts = []; rings = []; wave = null; if (bar) bar.hidden = true; G.ents = G.ents.filter(e => e.kind !== 'titan' && e.kind !== 'sprite'); find = 70; wait = 3; if (S.pet) KIND.whelp.name = S.pet.n; }
+    storm(G, dt); if (!ready) return; rainy(G, dt); help(G, dt); if ((wait -= dt) <= 0) { wait = 1.5; const p = G.p, e = pet(); if (S.pet && S.pet.w && has('whelp') && p.ground && !p.wet && !(G.sky || G.train || G.ride || G.toy)) { if (!e) bring(G); else if (e.follow && Math.hypot(e.x - p.x, e.z - p.z) + Math.abs(e.y - p.y) > 20) bring(G); } if (!S.gift && !told && G.age > 20) { told = 1; A.tip(A.touch() ? 'New: Add-ons! Press Pause, then Add-ons. A starter box is waiting for you.' : 'New: Add-ons! Press − (minus). A starter box is waiting for you.', 8); } }
     if (has('box') && !boss && (find -= dt) <= 0) { find = 110 + R() * 80; hide(G); }
   };
 })(window.JM);
