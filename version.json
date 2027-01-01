@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270101.094255",
-    "released": "2027-01-01T09:42:55+08:00",
-    "notes": "Android app 1.0.3: asks for camera, microphone and location when it is opened for the first time."
+    "version": "20270101.094945",
+    "released": "2027-01-01T09:49:45+08:00",
+    "notes": "Neater lines under the top bar on phones, folding phones and tablets."
   },
   "android": {
     "version": "1.0.3",

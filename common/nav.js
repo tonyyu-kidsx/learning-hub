@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20270101.094255';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20270101.094945';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -118,9 +118,9 @@ window.KXOne = (() => {
   .kxn-sum .grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 10px;border-radius:14px}
   .kxn-sum .grp.kxn-td{background:#fff4d6;border:1px solid #f3dc9a}
   .kxn-sum .grp.kxn-yd{background:#e9eefc;border:1px solid #cfd8f5}
-  .kxn-sum .t{font-weight:800;color:#24214a;margin-right:2px}
-  .kxn-sum .c{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.06);white-space:nowrap}
-  .kxn-sum .c b{font-weight:900;font-variant-numeric:tabular-nums}
+  .kxn-sum .kxs-t{font-weight:800;color:#24214a;margin-right:2px}
+  .kxn-sum .kxs-c{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.06);white-space:nowrap}
+  .kxn-sum .kxs-c b{font-weight:900;font-variant-numeric:tabular-nums}
   .kxn-sum .pos b{color:#2f8a3a}.kxn-sum .neg b{color:#c23b3b}
   .kxn-sum .lost small{font-weight:600;opacity:.8}
   .kxn-sum .sep{width:1px;height:20px;background:#e1ddf2}
@@ -237,9 +237,9 @@ window.KXOne = (() => {
   .kxn-sum .grp{border-radius:10px;padding:4px 8px}
   .kxn-sum .grp.kxn-td{background:#eef4ff;border:1px solid #d3e2fb}
   .kxn-sum .grp.kxn-yd{background:#fff;border:1px solid #e3e9f3}
-  .kxn-sum .t{color:#0f2350;font-weight:700}
+  .kxn-sum .kxs-t{color:#0f2350;font-weight:700}
   .kxn-sum .kxn-cur b{font-size:14px;font-weight:800;color:#12303f}
-  .kxn-sum .c{background:#fff;border:1px solid #e3e9f3;padding:2px 8px}
+  .kxn-sum .kxs-c{background:#fff;border:1px solid #e3e9f3;padding:2px 8px}
   .kxn-sum button{color:#1f6feb;font-weight:700}
   .kxn-sum .sep{background:#e3e9f3}
   .kxn-phone{background:#eef4ff;color:#1b3a7a;border-bottom-color:#d3e2fb;font-size:12.5px}
@@ -270,7 +270,14 @@ window.KXOne = (() => {
   .kxn .kxn-upd.new{background:#e8622c!important;border-color:#e8622c!important;color:#1d0d04!important;box-shadow:none;padding:0 14px}.kxn .kxn-upd.new:hover{background:#f07a48!important}.kxn .kxn-upd.new svg.i{stroke:#1d0d04}
   .kxn .kxn-out:hover{background:#f7e9e5!important}
   .kx-donut-track{stroke:#cfd9dd}.kx-donut-fill,.kx-donut-fill.star{stroke:#2f8f83}.kx-donut-fill.full{stroke:#1c6a4a}.kx-donut-mark{stroke:#12303f}
-  .kxn-sum{background:#eef2f3;border-bottom-color:#cfd9dd;color:#33505d;font-size:13px}.kxn-sum .grp,.kxn-sum .grp.kxn-td,.kxn-sum .grp.kxn-yd{background:transparent;border:0;border-radius:0;padding:2px 0}.kxn-sum .t{color:#12303f}.kxn-sum .c{background:transparent;border:0;padding:0 6px}.kxn-sum button{color:#1c6a61}.kxn-sum .sep{background:#b9c7cd}
+  .kxn-sum{background:#eef2f3;border-bottom-color:#cfd9dd;color:#33505d;font-size:13px}.kxn-sum .grp,.kxn-sum .grp.kxn-td,.kxn-sum .grp.kxn-yd{background:transparent;border:0;border-radius:0;padding:2px 0}.kxn-sum .kxs-t{color:#12303f}.kxn-sum .kxs-c{background:transparent;border:0;padding:0 6px}.kxn-sum button{color:#1c6a61}.kxn-sum .sep{background:#b9c7cd}
+  /* tablets and unfolded phones: yesterday has a line of its own. Phones: the day on one line, its numbers below in equal columns */
+  .kxn-sum .kxs-g{display:contents}.kxn-sum .kxs-r .kx-donut{flex:none}
+  @media (max-width:1100px){.kxn-sum .grp.kxn-yd{flex:1 0 100%}.kxn-sum .lost small{display:none}.kxn-sum .kxn-yd button{margin-left:auto}}
+  @media (max-width:920px){.kxn-sum-in{gap:4px 14px}.kxn-sum .grp.kxn-yd{gap:6px 4px;padding-top:6px;border-top:1px solid #cfd9dd}.kxn-sum .kxs-t{margin-right:0}
+    .kxn-sum .kxs-g{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);order:5;flex:1 0 100%;gap:4px}.kxn-sum .kxs-g .kxs-c{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;padding:2px 0;text-align:center}.kxn-sum .kxs-g b{font-size:15px;line-height:1.3}.kxn-sum .kxs-l{white-space:nowrap}}
+  @media (max-width:560px){.kxn-sum .grp.kxn-cur,.kxn-sum .grp.kxn-td{flex:1 0 100%}}
+  @media (max-width:350px){.kxn-sum .kxs-l{font-size:11.5px}}
   @media (max-width:640px){.kxn-in{gap:0;padding:0 8px}.kxn-brand{margin-right:2px}.kxn-who{padding-right:8px;margin-right:2px}}
   .kxn-pts.pos .n::before{content:'+'}.kxn-pts.pos .n{color:#1c6a4a}.kxn-pts.neg .n{color:#a8321f}
   /* phone: today's points and the total are always there, each with its word under the number */
@@ -946,31 +953,31 @@ window.KXOne = (() => {
     if (!bar || !KX.session() || !st || !st.yesterday) { if (sumEl && !KX.session()) { sumEl.remove(); sumEl = null; } return; }
     if (!sumEl || !sumEl.isConnected) { sumEl = mk('div', 'kxn-sum'); sumEl.setAttribute('role', 'region'); sumEl.setAttribute('aria-label', "Today's parent points and yesterday's summary"); (phone && phone.isConnected ? phone : bar).after(sumEl); }
     const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
-    const chip = (icon, label, n, show0) => { if (!n && !show0) return null; const c = mk('span', 'c ' + (n > 0 ? 'pos' : n < 0 ? 'neg' : '')); c.append(icon + ' ' + label + ' ', mk('b', '', sg(n))); return c; };
+    const chip = (icon, label, n, show0) => { if (!n && !show0) return null; const c = mk('span', 'kxs-c ' + (n > 0 ? 'pos' : n < 0 ? 'neg' : '')); c.append(mk('span', 'kxs-l', `${icon} ${label}`), ' ', mk('b', '', sg(n))); return c; };
     const pt = st.parent_today || {}, y = st.yesterday;
     // Lost = −2 for each app not done + points Parent took away (the breakdown is shown next to the total)
     const lostChip = yy => { const lost = yy.lost != null ? yy.lost : (yy.missed || 0) + (yy.deduct || 0); if (!lost) return null;
-      const c = mk('span', 'c neg lost'); c.append('📉 lost ', mk('b', '', sg(lost)));
+      const c = mk('span', 'kxs-c neg lost'); c.append(mk('span', 'kxs-l', '📉 lost'), ' ', mk('b', '', sg(lost)));
       const parts = [yy.missed ? `apps not done ${sg(yy.missed)}` : '', yy.deduct ? `Parent ${sg(yy.deduct)}` : ''].filter(Boolean).join(' · ');
       if (parts) c.appendChild(mk('small', '', ` (${parts})`)); c.title = 'Points lost yesterday: points for each app not done, plus points Parent took away'; return c; };
     sumEl.classList.toggle('trainer', trainer());
     const inner = mk('div', 'kxn-sum-in');
-    const today = mk('div', 'grp kxn-td'); today.appendChild(mk('span', 't', 'Today from Parent:'));
+    const today = mk('div', 'grp kxn-td'); today.appendChild(mk('span', 'kxs-t', 'Today from Parent:'));
     const tc = [chip('🎁', 'added', pt.reward || 0), chip('➖', 'deducted', pt.deduct || 0), chip('💵', 'spent', pt.redeem || 0)].filter(Boolean);
-    if (tc.length) tc.forEach(c => today.appendChild(c)); else today.appendChild(mk('span', 'c', 'nothing yet'));
-    const yd = mk('div', 'grp kxn-yd'); yd.appendChild(mk('span', 't', 'Yesterday:'));
-    const ring = mk('span', 'c'); ring.append(KX.donut(y.pct || 0, { size: 18, stroke: 3.5, label: `Yesterday ${y.pct}% of apps done` }), ' ', mk('b', '', `${y.pct || 0}%`), ` (${y.done}/${y.total} apps)`);
+    if (tc.length) tc.forEach(c => today.appendChild(c)); else today.appendChild(mk('span', 'kxs-c', 'nothing yet'));
+    const yd = mk('div', 'grp kxn-yd'); yd.appendChild(mk('span', 'kxs-t', 'Yesterday:'));
+    const ring = mk('span', 'kxs-c kxs-r'), cells = mk('div', 'kxs-g'); ring.append(KX.donut(y.pct || 0, { size: 18, stroke: 3.5, label: `Yesterday ${y.pct}% of apps done` }), ' ', mk('b', '', `${y.pct || 0}%`), ` (${y.done}/${y.total} apps)`);
     yd.appendChild(ring);
-    [chip('⭐', 'apps', y.app_points || 0, true), chip('🌟', 'bonus', y.bonus || 0), chip('🎁', 'from Parent', y.reward || 0),
+    [chip('⭐', 'apps', y.app_points || 0, true), chip('🌟', 'bonus', y.bonus || 0), chip('🎁', 'Parent', y.reward || 0),
      lostChip(y), chip('💵', 'spent', y.redeem || 0)]
-      .filter(Boolean).forEach(c => yd.appendChild(c));
-    const net = mk('span', 'c ' + (y.net >= 0 ? 'pos' : 'neg')); net.append('= ', mk('b', '', sg(y.net || 0))); yd.appendChild(net);
-    const more = mk('button', '', 'Details ›'); more.type = 'button'; more.onclick = () => openHistory({ mode: 'day' });
+      .filter(Boolean).forEach(c => cells.appendChild(c)); yd.appendChild(cells);
+    const net = mk('span', 'kxs-c kxs-n ' + (y.net >= 0 ? 'pos' : 'neg')); net.append('= ', mk('b', '', sg(y.net || 0))); yd.appendChild(net);
+    const more = mk('button', '', 'Details ›'); more.type = 'button'; more.onclick = () => openHistory({ mode: 'day' }); yd.appendChild(more);
     const cur = curApp(), bro = sumEl.querySelector('.kxn-bro');
-    if (cur) { const g = mk('div', 'grp kxn-cur'); g.append(mk('span', 't', 'Now:'), mk('b', '', `${cur.emoji ? cur.emoji + ' ' : ''}${(cur.names && cur.names[KX.session().kid.username]) || APP_EN[cur.id] || cur.name}`)); inner.append(g); const c = window.KXLevel && KXLevel.chip(cur.id); if (c) g.append(c); }
+    if (cur) { const g = mk('div', 'grp kxn-cur'); g.append(mk('span', 'kxs-t', 'Now:'), mk('b', '', `${cur.emoji ? cur.emoji + ' ' : ''}${(cur.names && cur.names[KX.session().kid.username]) || APP_EN[cur.id] || cur.name}`)); inner.append(g); const c = window.KXLevel && KXLevel.chip(cur.id); if (c) g.append(c); }
     { const c = window.KXMust && KXMust.chip(); if (c) inner.append(c); }
     if (bro) inner.append(bro);
-    inner.append(today, yd, more);
+    inner.append(today, yd);
     const was = sumEl.offsetHeight; sumEl.replaceChildren(inner); if (sumEl.offsetHeight !== was) dispatchEvent(new Event('resize'));
   }
 
