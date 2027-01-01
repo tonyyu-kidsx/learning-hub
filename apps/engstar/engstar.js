@@ -7,7 +7,7 @@
  *  Joshua (30 Dec 2026): a daily check of his last 3 days here (check()). The weak parts and the very questions he missed come first in the review,
  *  a part that went badly is taught again, and when everything goes well a quick check of the next part lets him move on faster (one a day).
  *  Joshua (from 2 Jan 2027): 38 points for the WHOLE day (lesson, review, find and fix, writing; or test, find and fix, writing), nothing for a part of it
- *  (the server checks it too). Every day about 15% more: lesson 7, review 9, test 35 questions, 6 sentences to find and fix (fix.js). A part with a mistake stays
+ *  (the server checks it too). Every day about 15% more: lesson 7, review 9, test 18 questions in 20 minutes, 4 sentences to find and fix (fix.js). A part with a mistake stays
  *  in every review and in find and fix, each time with other questions, until it was right on 3 different days in a row (learnt()).
  *  Points: lesson 6 · review 4 · writing step 5 · test up to 10. Everything is saved on the server too. Questions: content-tools/engstar. */
 (function () {
@@ -19,7 +19,7 @@
   const root = document.getElementById('app'), TODAY = KX.dayKey(), DOW = new Date(TODAY + 'T12:00:00+08:00').getUTCDay();
   const add = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
   const PTS = ((KX.session() || {}).kid || {}).username === 'joshuagao' ? { lesson: 14, review: 9, writing: 12, extra: 5, test: 23 } : { lesson: 6, review: 4, writing: 5, extra: 5, test: 10 };
-  const NEW = ((KX.session() || {}).kid || {}).username === 'joshuagao' && TODAY >= '2027-01-02', ALL = 38, TEST_MIN = NEW ? 40 : 35, TEST_N = NEW ? 35 : 30, N_LESSON = NEW ? 7 : 6, N_REVIEW = NEW ? 9 : 8, N_FIX = 6;
+  const NEW = ((KX.session() || {}).kid || {}).username === 'joshuagao' && TODAY >= '2027-01-02', ALL = 38, TEST_MIN = NEW ? 20 : 35, TEST_N = NEW ? 18 : 30, N_LESSON = NEW ? 7 : 6, N_REVIEW = NEW ? 9 : 8, N_FIX = 4;
   const UNITS = window.ES_BANK, U = {}, Q = {}; const STRANDS = ['Grammar', 'Synthesis', 'Editing', 'Listening'], SN = { Synthesis: 'Sentence synthesis', Editing: 'Editing and proofreading', Listening: 'Listening comprehension' };
   UNITS.forEach(u => { U[u.id] = u; u.q.forEach(([id, q, options, answer, explain, st]) => { Q[id] = { id, q, options, answer, explain, u: u.id, st: st ? u.id + st : '', sx: st ? u.st[st] : null }; }); });
   const F = {}, FU = NEW ? window.ES_FIX || {} : {}; Object.keys(FU).forEach(u => FU[u].forEach(([id, q, why]) => { F[id] = { id, q, why, u }; }));
