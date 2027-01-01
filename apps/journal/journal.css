@@ -90,3 +90,4 @@ button.rec:disabled{opacity:.5;cursor:default}
 .trule{margin:0 0 12px;font-weight:700}
 #tw .btn{all:unset;cursor:pointer;box-sizing:border-box;background:var(--brand2);color:#fff;font-weight:800;border-radius:14px;padding:12px 18px}#tw .btn:disabled{opacity:.5;cursor:default}#tw .btn:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
 #tw .muted{color:var(--muted)}#tw .kxwr-ed{min-height:200px}.told{margin-top:14px}.told summary,#tw summary{cursor:pointer;font-weight:700;color:var(--brand2);padding:6px 0}.told .kxwr-paper{margin-top:8px}
+@media (max-width:520px){#voice .foot{flex-wrap:wrap}#voice .count{flex:1 1 100%}}

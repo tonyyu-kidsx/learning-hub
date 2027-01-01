@@ -9,12 +9,12 @@
   L.live = () => !!mic;
   /** Opens the microphone. Throws if it is not allowed. */
   L.open = async () => {
-    const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), c = new (window.AudioContext || window.webkitAudioContext)(), src = c.createMediaStreamSource(s), p = c.createScriptProcessor(4096, 1, 1), mute = c.createGain(); mute.gain.value = 0;
-    const m = { s, c, p, buf: [], n: 0, lev: 0, skip: 0, pos: 0, sum: 0, k: 0 }, step = c.sampleRate / RATE;
+    const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), c = new (window.AudioContext || window.webkitAudioContext)(), src = c.createMediaStreamSource(s), p = c.createScriptProcessor(4096, 1, 1), mute = c.createGain(), an = c.createAnalyser(); an.fftSize = 1024; mute.gain.value = 0;
+    const m = { s, c, p, an, buf: [], n: 0, lev: 0, skip: 0, pos: 0, sum: 0, k: 0 }, step = c.sampleRate / RATE;
     p.onaudioprocess = e => { const d = e.inputBuffer.getChannelData(0); let a = 0; for (const v of d) a += v * v; m.lev = Math.sqrt(a / d.length); if (performance.now() < m.skip || m.n > MAX) return; const out = new Int16Array(Math.ceil(d.length / step) + 1); let o = 0; for (const v of d) { m.sum += v; m.k++; if (++m.pos >= step) { m.pos -= step; out[o++] = Math.max(-1, Math.min(1, m.sum / m.k)) * 32767; m.sum = m.k = 0; } } m.buf.push(out.subarray(0, o)); m.n += o; };
-    src.connect(p); p.connect(mute); mute.connect(c.destination); if (c.state === 'suspended') c.resume().catch(() => 0); mic = m; return m;
+    src.connect(an); src.connect(p); p.connect(mute); mute.connect(c.destination); if (c.state === 'suspended') c.resume().catch(() => 0); mic = m; return m;
   };
-  L.level = () => mic ? mic.lev : 0; L.skip = ms => { if (mic) mic.skip = performance.now() + ms; }; L.clear = () => { if (mic) { mic.buf = []; mic.n = 0; } };
+  L.level = () => mic ? mic.lev : 0; L.an = () => mic && mic.an; L.hears = () => !!mic && performance.now() >= mic.skip; L.skip = ms => { if (mic) mic.skip = performance.now() + ms; }; L.clear = () => { if (mic) { mic.buf = []; mic.n = 0; } };
   L.close = () => { const m = mic; mic = null; if (!m) return; m.p.onaudioprocess = null; m.buf = []; m.s.getTracks().forEach(t => t.stop()); try { m.c.close(); } catch (e) { /* closed */ } };
   const take = () => { const b = new Uint8Array(mic.n * 2); let o = 0; for (const x of mic.buf) { b.set(new Uint8Array(x.buffer, x.byteOffset, x.byteLength), o); o += x.byteLength; } L.clear(); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s); };
   /* ---------- the comparison ---------- */

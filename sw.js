@@ -3,7 +3,7 @@
  * refreshed in the background for next time. Every release has its own cache name (CACHE below is stamped
  * by mac/release.sh), so a new release starts a clean cache; the Update button also re-downloads everything.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20270101.083637';
+const CACHE = 'jj-shell-20270101.085458';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/pwa.js', 'common/config.js', 'common/api.js', 'common/nav.js', 'common/celebrate.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
@@ -15,7 +15,7 @@ const CORE = [
   'apps/rbteen/', 'apps/rbteen/rbteen.js', 'apps/rbteen/rbteen.css',
   'apps/jg2/', 'apps/jg2/jg2.js', 'apps/jg2/jg2.css', 'apps/jg2/topics/index.js',
   'apps/joshcomp/', 'apps/joshcomp/joshcomp.js', 'apps/joshcomp/joshcomp.css', 'apps/joshcomp/lessons/index.js',
-  'common/rest.js', 'common/newyear.js', 'common/place.js', 'common/dad.js', 'common/mum.js', 'common/reach.js', 'common/jill.js', 'common/feedback.js', 'common/care.js', 'common/askteacher.js', 'common/stay.js', 'common/xihome.js', 'common/levelup.js', 'common/must.js', 'common/trace.js', 'common/bro.js', 'common/attn.js', 'common/scenes.js', 'common/scenes-sci.js', 'common/book.js', 'common/book.css', 'common/tx.js', 'common/speed.js', 'common/brainart.js', 'common/brainlines.js', 'common/brainplus.js', 'common/homeorder.js', 'common/feast.js', 'common/quiz.js', 'common/coach.js', 'common/coachvoice.js', 'common/coachvoice-worker.js', 'common/brainmusic.js', 'common/bgmusic.js', 'common/blocks.css', 'apps/focus/', 'apps/focus/focus.js', 'apps/focus/focus.css', 'apps/focus/lessons/index.js', 'apps/journal/', 'apps/journal/journal.js', 'apps/journal/journal.css', 'apps/vcall/', 'apps/vcall/vcall.js', 'apps/vcall/vcall.css', 'apps/vcall/stickers.js', 'apps/vcall/chat.js', 'apps/vcall/chat.css',
+  'common/rest.js', 'common/newyear.js', 'common/place.js', 'common/dad.js', 'common/mum.js', 'common/reach.js', 'common/jill.js', 'common/feedback.js', 'common/care.js', 'common/askteacher.js', 'common/stay.js', 'common/wave.js', 'common/xihome.js', 'common/levelup.js', 'common/must.js', 'common/trace.js', 'common/bro.js', 'common/attn.js', 'common/scenes.js', 'common/scenes-sci.js', 'common/book.js', 'common/book.css', 'common/tx.js', 'common/speed.js', 'common/brainart.js', 'common/brainlines.js', 'common/brainplus.js', 'common/homeorder.js', 'common/feast.js', 'common/quiz.js', 'common/coach.js', 'common/coachvoice.js', 'common/coachvoice-worker.js', 'common/brainmusic.js', 'common/bgmusic.js', 'common/blocks.css', 'apps/focus/', 'apps/focus/focus.js', 'apps/focus/focus.css', 'apps/focus/lessons/index.js', 'apps/journal/', 'apps/journal/journal.js', 'apps/journal/journal.css', 'apps/vcall/', 'apps/vcall/vcall.js', 'apps/vcall/vcall.css', 'apps/vcall/stickers.js', 'apps/vcall/chat.js', 'apps/vcall/chat.css',
   'apps/kmgeo/', 'apps/kmgeo/kmgeo.js', 'apps/kmgeo/kmgeo.css', 'apps/kmgeo/lessons/index.js', 'apps/kmgeo/globe.js', 'apps/kmgeo/scenes.js', 'apps/kmgeo/atlas.js', 'apps/kmgeo/atlas/data.js', 'apps/kmgeo/atlas/world110.json',
   'apps/babastory/', 'apps/babastory/babastory.js', 'apps/babastory/babastory.css', 'apps/babastory/stories/index.js',
   'apps/jlibrary/', 'apps/jlibrary/jlibrary.js', 'apps/jlibrary/jlibrary.css', 'apps/jlibrary/books/index.js',
@@ -29,7 +29,7 @@ const CORE = [
   'icons/social.svg', 'apps/social/', 'apps/social/scenes.js', 'apps/social/faces.js', 'apps/social/social.js', 'apps/social/social.css',
   'icons/patience.svg', 'apps/patience/', 'apps/patience/patience.js', 'apps/patience/flowers.js', 'apps/patience/patience.css',
   'common/school.js', 'common/dock.js', 'common/school.css', 'icons/sls.svg', 'icons/gclass.svg', 'apps/sls/', 'apps/gclass/', 'icons/browser.svg', 'apps/browser/browser.js', 'apps/browser/',
-  'icons/cnwrite.svg', 'apps/cnwrite/', 'apps/cnwrite/lessons.js', 'apps/cnwrite/ink.js', 'apps/cnwrite/cnwrite.js', 'apps/cnwrite/cnwrite.css',
+  'icons/cnwrite.svg', 'apps/cnwrite/', 'apps/cnwrite/lessons.js', 'apps/cnwrite/words.js', 'apps/cnwrite/shapes.js', 'apps/cnwrite/shape.js', 'apps/cnwrite/ink.js', 'apps/cnwrite/cnwrite.js', 'apps/cnwrite/cnwrite.css',
   'icons/abacus.svg', 'apps/abacus/', 'apps/abacus/core.js', 'apps/abacus/teach.js', 'apps/abacus/abacus.js', 'apps/abacus/abacus.css',
   'icons/cube.svg', 'apps/cube/', 'apps/cube/cube.js', 'apps/cube/cube.css', 'apps/cube/core.js', 'apps/cube/view.js', 'apps/cube/scan.js', 'apps/cube/lessons.js',
   'icons/typing.svg', 'apps/typing/', 'apps/typing/typing.js', 'apps/typing/typing.css', 'apps/typing/levels.js', 'apps/typing/hands.js', 'apps/typing/sound.js',

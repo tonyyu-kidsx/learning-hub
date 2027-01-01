@@ -521,7 +521,7 @@
     const v = mk('video', 'mirror'); v.muted = true; v.playsInline = true; v.autoplay = true; v.srcObject = stream;
     const sz = mk('div', 'small muted', '');
     const stop = btn('■ 我读完了', 'big', () => recorder.stop()); stop.style.width = '100%'; stop.style.marginTop = '10px';
-    cam.append(head, v, sz, stop);
+    const wv = mk('div'); cam.append(head, wv, v, sz, stop); KXWave.on(wv, stream, { zh: true, pin: true });
     recorder.ondataavailable = e => { if (e.data && e.data.size) { rec.chunks.push(e.data); rec.bytes += e.data.size; } };
     recorder.onstop = () => finishRecording(cam, L, minSec);
     recorder.start(1000);

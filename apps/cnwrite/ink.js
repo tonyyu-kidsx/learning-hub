@@ -42,7 +42,27 @@ window.INK = (function () {
     }
     return { el: svg, done, demo, hint, again: () => { if (i >= data.s.length || busy) return; i = 0; miss = 0; ink.textContent = ''; if (opt.onStroke) opt.onStroke(0, data.s.length); }, off: () => { dead = true; }, take, get at() { return i; } };
   }
+  /** The square for his own handwriting: no order, no direction, no place. He says when it is finished, then the whole shape is looked at.
+   * opt: {onLook(result, misses), onHint(), onInk(lines)}. done → {help, miss} */
+  function free(ch, data, opt) {
+    const svg = el('svg', { viewBox: '0 0 1024 1024', class: 'tian', role: 'img', 'aria-label': '田字格' }), g = el('g', { class: 'grid' }, svg); el('rect', { x: 8, y: 8, width: 1008, height: 1008 }, g); el('path', { d: 'M512 8v1008M8 512h1008' }, g);
+    const ghost = el('g', { class: 'ghost', transform: 'translate(0,900) scale(1,-1)' }, svg), mine = el('g', { class: 'mine' }, svg); data.s.forEach(d => el('path', { d }, ghost)); ghost.style.display = 'none';
+    let lines = [], cur = null, pid = null, miss = 0, help = false, busy = false, dead = false, end; const done = new Promise(r => { end = r; }), rest = ms => new Promise(r => setTimeout(r, ms));
+    const at = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 1024, 900 - (e.clientY - r.top) / r.height * 1024]; }, put = l => l.node.setAttribute('points', l.map(q => `${q[0].toFixed(0)},${(900 - q[1]).toFixed(0)}`).join(' ')), told = () => { if (opt.onInk) opt.onInk(lines.length); };
+    const clear = () => { lines = []; mine.textContent = ''; told(); };
+    svg.addEventListener('pointerdown', e => { if (busy || dead || pid !== null || e.button > 0) return; e.preventDefault(); pid = e.pointerId; try { svg.setPointerCapture(pid); } catch (x) { /* a test event */ } cur = [at(e)]; cur.node = el('polyline', {}, mine); put(cur); });
+    svg.addEventListener('pointermove', e => { if (e.pointerId !== pid || !cur) return; e.preventDefault(); (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(x => { const q = at(x); if (dist(q, cur[cur.length - 1]) > 4) cur.push(q); }); put(cur); });
+    const up = e => { if (e.pointerId !== pid) return; pid = null; const l = cur; cur = null; if (!l) return; if (e.type === 'pointercancel' || len(l) < 12) { l.node.remove(); return; } lines.push(l); told(); }; svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+    ['touchstart', 'touchmove'].forEach(n => svg.addEventListener(n, e => e.preventDefault(), { passive: false }));
+    async function hint() { if (busy || dead) return; busy = true; help = true; clear(); if (opt.onHint) opt.onHint(); ghost.style.display = ''; await rest(2600); ghost.style.display = 'none'; busy = false; }
+    async function look() {
+      if (busy || dead || !lines.length) return; busy = true; const r = SHAPE.look(lines, ch); if (r.ok) { svg.classList.add('full'); opt.onLook(r, miss); await rest(900); return end({ help, miss }); }
+      miss++; svg.classList.add('wrong'); opt.onLook(r, miss); await rest(1900); svg.classList.remove('wrong'); if (dead) return; busy = false; if (miss >= 5) return end({ help: true, miss }); if (miss >= 2) hint(); else clear();
+    }
+    const copy = () => { const s = el('svg', { viewBox: '0 0 1024 1024', 'aria-hidden': 'true', class: 'mine' }); lines.forEach(l => s.append(l.node.cloneNode())); return s; };
+    return { el: svg, done, look, hint, copy, back: () => { if (!busy && lines.length) { lines.pop().node.remove(); told(); } }, again: () => { if (!busy) clear(); }, off: () => { dead = true; }, lines: () => lines };
+  }
   /** a finished character, small */
   const small = d => { const s = el('svg', { viewBox: '0 0 1024 1024', 'aria-hidden': 'true' }), g = el('g', { transform: 'translate(0,900) scale(1,-1)' }, s); d.s.forEach(p => el('path', { d: p }, g)); return s; };
-  return { load, box, small, judge, far, fits };
+  return { load, box, free, small, judge, far, fits };
 })();

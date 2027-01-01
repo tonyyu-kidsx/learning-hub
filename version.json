@@ -12,8 +12,8 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270101.083637",
-    "released": "2027-01-01T08:36:37+08:00",
-    "notes": "New daily task: read, know and write Chinese"
+    "version": "20270101.085458",
+    "released": "2027-01-01T08:54:58+08:00",
+    "notes": "Voice waves while reading aloud and recording; word meanings with pictures and own handwriting in daily Chinese"
   }
 }

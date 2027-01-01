@@ -251,13 +251,13 @@
       rec = { }; let s; try { s = opt.mic ? opt.mic() : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { rec = null; say(L('The microphone is off. Allow it for J&J and try again.', '麦克风打不开，请允许 J&J 使用麦克风后再试。')); return; }
       if (closed) { s.getTracks().forEach(t => t.stop()); return; }
       const R = new MediaRecorder(s, { mimeType: type, audioBitsPerSecond: 48000 }), parts = [], t0 = Date.now(); R.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
-      const bar = mk('div', 'kxc-rec'), n = mk('b', '', '0:00'); let send = false, secs = 0, asked = false;
+      const bar = mk('div', 'kxc-rec'), wv = mk('div'), n = mk('b', '', '0:00'); let send = false, secs = 0, asked = false;
       const stop = ok => { if (!rec) return; asked = true; send = ok; secs = Math.round((Date.now() - t0) / 1000); clearInterval(tick); R.state !== 'inactive' && R.stop(); };
-      R.onstop = () => { s.getTracks().forEach(t => t.stop()); rec = null; bar.remove(); row.hidden = false; clearInterval(tick); if (!asked) say(L('The recording stopped by itself — please record again.', '录音中断了，请再录一次。')); if (!send) return; if (Date.now() - t0 < 800 || !parts.length) { say(L('That was too short.', '录音太短了。')); return; }
+      R.onstop = () => { s.getTracks().forEach(t => t.stop()); rec = null; bar.remove(); wv.remove(); row.hidden = false; clearInterval(tick); if (!asked) say(L('The recording stopped by itself — please record again.', '录音中断了，请再录一次。')); if (!send) return; if (Date.now() - t0 < 800 || !parts.length) { say(L('That was too short.', '录音太短了。')); return; }
         const b = new Blob(parts, { type: type.split(';')[0] }); if (cur !== to && !closed) open(to); cur = to; add({ kind: 'voice', blob: b, url: URL.createObjectURL(b), seconds: Math.max(1, secs), size: b.size }); };
       bar.append(mk('i', 'dot'), n, mk('span', 'gap', L('Recording…', '正在录音…')), tbtn(L('Cancel', '取消'), 'kxc-b', () => stop(false)), tbtn(L('Send', '发送'), 'kxc-b pri', () => stop(true)));
       const tick = setInterval(() => { const x = (Date.now() - t0) / 1000; n.textContent = mmss(x); if (x >= 180) stop(true); }, 250);
-      rec = { stop }; R.start(1000); row.hidden = true; comp.appendChild(bar);
+      rec = { stop }; R.start(1000); row.hidden = true; comp.append(wv, bar); if (window.KXWave) KXWave.on(wv, s, { zh: ZH });
     }
     const row = mk('div', 'kxc-row'), ta = mk('textarea'); ta.rows = 1; ta.maxLength = 4000; ta.placeholder = L('Type a message', '输入信息'); ta.setAttribute('aria-label', ta.placeholder);
     const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight + 2) + 'px'; sendB.disabled = !ta.value.trim(); };

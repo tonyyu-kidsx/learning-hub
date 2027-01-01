@@ -16,7 +16,7 @@ h1{font-size:22px;margin:0}h2{font-size:30px;margin:0 0 6px}h3{font-size:19px;ma
 .b.quiet{font-size:16px;color:var(--green);min-height:44px;padding:6px 14px}.b.peek,.b.peek:disabled{opacity:1;font-size:22px;color:var(--ink)}
 .zi{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.book .zi{justify-content:flex-start}
 .zi span{width:44px;height:44px;border:1.500px solid var(--green);display:grid;place-items:center;font:26px/1 "Kaiti SC","STKaiti","KaiTi",serif;background:#fff}
-.bar{scroll-margin-top:60px;list-style:none;display:flex;gap:4px;margin:0 0 12px;padding:0;overflow-x:auto;scrollbar-width:none}
+.bar{scroll-margin-top:8px;list-style:none;display:flex;gap:4px;margin:0 0 12px;padding:0;overflow-x:auto;scrollbar-width:none}
 .bar li{flex:1 0 auto;text-align:center;font-size:15px;color:var(--soft);padding:4px 8px;border-bottom:4px solid var(--rule);white-space:nowrap}
 .bar li.ok{border-color:var(--green);color:var(--green)}.bar li.on{border-color:var(--red);color:var(--ink);font-weight:700}
 .ask{font-size:20px;font-weight:700}.count{color:var(--soft);font-size:16px;margin-bottom:4px}
@@ -38,6 +38,11 @@ h1{font-size:22px;margin:0}h2{font-size:30px;margin:0 0 6px}h3{font-size:19px;ma
 .cell{display:flex;flex-direction:column;align-items:center}.cell small{font-size:15px;color:var(--soft);line-height:1.3}.sq{width:46px;height:46px;border:1.500px solid var(--rule);background:#fff}.sq svg{width:100%;height:100%;display:block;fill:var(--ink)}
 .cell.on .sq{border-color:var(--red);border-width:3px}.cell.on small{color:var(--red);font-weight:700}.cell.ok .sq{border-color:var(--green)}.cell.help .sq svg{fill:var(--red)}
 .mean{font-size:20px;font-weight:600}
+.c.on{background:#e2f1e7}
+.gloss{min-height:124px;display:flex;align-items:center;justify-content:center;gap:16px;text-align:left;border:1px solid var(--rule);border-radius:6px;padding:10px 14px;margin:4px 0 10px;background:#fff}.gloss p{margin:0}.gloss .pic{font-size:60px;line-height:1.1;flex:none}.gloss .pic.many{font-size:32px}.gloss .w b{font-size:24px;margin-right:10px}.gloss .w .py{color:var(--green);font-size:19px}.gloss .z{font-size:18px;line-height:1.4}.gloss .e{font-size:17px;color:var(--soft)}
+.o .zh{display:block;font-size:18px;line-height:1.35}.o .en{margin-top:3px;font-size:15px}.o.yes .en{color:var(--ink)}.card .zh{font-size:18px}
+.mine polyline{fill:none;stroke:var(--ink);stroke-width:42;stroke-linecap:round;stroke-linejoin:round}.sq .mine polyline{stroke-width:62}.sq svg.mine{fill:none}.full .mine polyline{stroke:var(--green)}.wrong .mine polyline{stroke:var(--red)}.wrong{animation:shake .25s}
+.say.bad{color:#fff;background:var(--red);border-radius:6px;padding:6px 10px;font-weight:700}.say.bad .en{color:#fff}.tian~.b.go{margin:4px 0 8px}
 @keyframes in{from{opacity:0}}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-@media(max-width:480px){.sentence{font-size:32px}.page,.stage{padding:16px 12px}.sq{width:40px;height:40px}.o{font-size:18px;padding:8px}}
+@media(max-width:480px){.gloss{min-height:112px;padding:8px 12px}.gloss .pic{font-size:52px}.say{min-height:30px;margin:6px 0}.act{min-height:60px}.sentence{margin:8px 0}.o .zh{font-size:17px}.sentence{font-size:32px}.page,.stage{padding:16px 12px}.sq{width:40px;height:40px}.o{font-size:18px;padding:8px}}
 @media(prefers-reduced-motion:reduce){.bad,.ink .new{animation:none}}

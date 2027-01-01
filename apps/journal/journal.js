@@ -250,7 +250,7 @@
       $('#vPlay').replaceChildren(mk('div', 'vtip', 'Listen before you save:'), au);
       rec = null; paintVoice();
     };
-    rec.start(1000); startAt = Date.now(); secs = 0;
+    rec.start(1000); startAt = Date.now(); secs = 0; KXWave.on($('#vWave'), stream);
     $('#msg').textContent = '';
     tick = setInterval(() => { secs = Math.min(voiceMax, (Date.now() - startAt) / 1000); if (secs >= voiceMax) stopRec(); else paintVoice(); }, 250);
     paintVoice();
@@ -260,7 +260,7 @@
     secs = Math.min(voiceMax, (Date.now() - startAt) / 1000);
     if (discard && rec) { rec.onstop = null; rec = null; }
     try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) { /* already stopped */ }
-    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    KXWave.off($('#vWave')); if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
     paintVoice();
   }
   function msgErr(t) { const m = $('#msg'); m.className = 'msg err'; m.textContent = t; }
