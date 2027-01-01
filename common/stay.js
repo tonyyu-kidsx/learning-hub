@@ -4,7 +4,7 @@
  * Jacob sets his own goal in minutes on the home page and sees his week. No points, no reminders while he works. Mum and Dad see the minutes (trace row of the day: S._stay = {t, g}). */
 (function () {
   const ses = window.KX && KX.session && KX.session(), u = ses && ses.kid.username; if (!['jacobgao', 'joshuagao'].includes(u) || KX.TRY || window.KXStay) return;
-  const APP = (location.pathname.match(/\/apps\/([a-z0-9]+)\//) || [])[1] || '', LEARN = ['pinyin', 'reading', 'cnreading', 'joshcomp', 'engstar', 'mathmine', 'abacus', 'kmexam', 'kmgeo', 'rightbrain', 'jbible', 'jcomp', 'jg2', 'focus', 'jwrite', 'social', 'rbteen', 'bible', 'journal', 'jlibrary', 'horrible', 'babastory'].includes(APP);
+  const APP = (location.pathname.match(/\/apps\/([a-z0-9]+)\//) || [])[1] || '', LEARN = ['pinyin', 'reading', 'cnreading', 'cnwrite', 'joshcomp', 'engstar', 'mathmine', 'abacus', 'kmexam', 'kmgeo', 'rightbrain', 'jbible', 'jcomp', 'jg2', 'focus', 'jwrite', 'social', 'rbteen', 'bible', 'journal', 'jlibrary', 'horrible', 'babastory'].includes(APP);
   const KEY = KX.key('stay'), RUN = KX.key('stay-run'), now = () => Date.now(), get = () => Object.assign({ goal: 0, days: {} }, KX.ls.get(KEY, null) || {}), mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
   if (LEARN) {
     let hand = now(), last = now(), r = KX.ls.get(RUN, null), kept = 0; if (!r || now() - r.at > 15000) r = { ms: 0, at: now() };

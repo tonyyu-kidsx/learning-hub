@@ -1,0 +1,43 @@
+:root{--paper:#f6f8f1;--sheet:#fdfefb;--ink:#1d2a26;--soft:#5b6a63;--green:#2f7a55;--rule:#cfe0d3;--red:#bf3329}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.55 -apple-system,"PingFang SC","Noto Sans SC",sans-serif}
+#root{max-width:680px;margin:0 auto;padding:14px 16px calc(40px + env(safe-area-inset-bottom))}
+.demo{background:#fff3cf;text-align:center;font-size:14px;padding:4px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 12px}
+h1{font-size:22px;margin:0}h2{font-size:30px;margin:0 0 6px}h3{font-size:19px;margin:0 0 4px}p{margin:0 0 10px}
+.en{display:block;font-size:15px;color:var(--soft);font-weight:400;line-height:1.4}
+.page,.book,.stage{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:22px 20px;text-align:center}
+.book{margin-top:14px;text-align:left}
+.emo{font-size:52px;line-height:1.1;margin:0 0 4px}.lead{font-size:19px}.rule{color:var(--red);font-weight:600}.tip,.sub{color:var(--soft);font-size:16px}
+.b{font:inherit;color:inherit;border:1px solid var(--rule);background:#fff;border-radius:6px;min-height:48px;padding:8px 18px;cursor:pointer;touch-action:manipulation}
+.b:focus-visible,.c:focus-visible{outline:3px solid #e0a52c;outline-offset:2px}
+.b.go{background:var(--green);border-color:var(--green);color:#fff;font-weight:700;font-size:20px;min-width:180px;margin:10px 0 12px}
+.b.go.on{background:var(--red);border-color:var(--red)}.b:disabled{opacity:.55;cursor:default}
+.b.quiet{font-size:16px;color:var(--green);min-height:44px;padding:6px 14px}.b.peek,.b.peek:disabled{opacity:1;font-size:22px;color:var(--ink)}
+.zi{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.book .zi{justify-content:flex-start}
+.zi span{width:44px;height:44px;border:1.500px solid var(--green);display:grid;place-items:center;font:26px/1 "Kaiti SC","STKaiti","KaiTi",serif;background:#fff}
+.bar{scroll-margin-top:60px;list-style:none;display:flex;gap:4px;margin:0 0 12px;padding:0;overflow-x:auto;scrollbar-width:none}
+.bar li{flex:1 0 auto;text-align:center;font-size:15px;color:var(--soft);padding:4px 8px;border-bottom:4px solid var(--rule);white-space:nowrap}
+.bar li.ok{border-color:var(--green);color:var(--green)}.bar li.on{border-color:var(--red);color:var(--ink);font-weight:700}
+.ask{font-size:20px;font-weight:700}.count{color:var(--soft);font-size:16px;margin-bottom:4px}
+.cue{font-size:26px;line-height:1.7}.cue b{display:inline-block;color:var(--red);border-bottom:3px solid var(--red);padding:0 6px;font-weight:600;line-height:1.25}
+.sentence{font-size:38px;line-height:1.3;margin:12px 0}
+.c{font:inherit;color:inherit;background:none;border:0;padding:0 1px;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;border-radius:4px;touch-action:manipulation}
+.c small{font-size:16px;line-height:1.3;color:var(--green);visibility:hidden;min-width:1em}.c.py small{visibility:visible}.c.miss{color:var(--red)}
+.say{min-height:52px;font-size:17px;margin:10px 0}.act{min-height:70px}
+.big{font:64px/1.25 "Kaiti SC","STKaiti","KaiTi",serif;margin:8px 0 12px}
+.opts{display:grid;gap:10px;grid-template-columns:1fr 1fr}.o{font-size:21px;min-height:64px}
+.o.yes,.o.yes:disabled{opacity:1;background:#dff0e4;border-color:var(--green);font-weight:700}.o.no,.o.no:disabled{opacity:1;background:#fbe3e0;border-color:var(--red);text-decoration:line-through}
+.card{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:center;margin:14px 0 0}.card b{font-size:26px}.card .py{color:var(--green);font-size:20px}.card .en{display:inline;font-size:18px}
+.pad{margin-top:8px}.tian{display:block;width:min(100%,360px,58vh);margin:0 auto;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.grid rect{fill:none;stroke:var(--green);stroke-width:10}.grid path{stroke:var(--green);stroke-width:5;stroke-dasharray:22 18;opacity:.6}
+.ghost path{fill:#d5ddd7}.ink path{fill:var(--ink)}.ink .new{animation:in .18s}.show polyline{fill:none;stroke:var(--red);stroke-width:210;stroke-linejoin:round;stroke-linecap:round}
+.me{fill:none;stroke:#33507a;stroke-width:38;stroke-linecap:round;stroke-linejoin:round}.full .ink path{fill:var(--green)}.bad{animation:shake .25s}
+.tools{display:flex;gap:10px;justify-content:center}
+.row{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:flex-end;margin:6px 0 10px}.row i{font-style:normal;font-size:26px}
+.cell{display:flex;flex-direction:column;align-items:center}.cell small{font-size:15px;color:var(--soft);line-height:1.3}.sq{width:46px;height:46px;border:1.500px solid var(--rule);background:#fff}.sq svg{width:100%;height:100%;display:block;fill:var(--ink)}
+.cell.on .sq{border-color:var(--red);border-width:3px}.cell.on small{color:var(--red);font-weight:700}.cell.ok .sq{border-color:var(--green)}.cell.help .sq svg{fill:var(--red)}
+.mean{font-size:20px;font-weight:600}
+@keyframes in{from{opacity:0}}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(max-width:480px){.sentence{font-size:32px}.page,.stage{padding:16px 12px}.sq{width:40px;height:40px}.o{font-size:18px;padding:8px}}
+@media(prefers-reduced-motion:reduce){.bad,.ink .new{animation:none}}
