@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270101.095239",
-    "released": "2027-01-01T09:52:39+08:00",
-    "notes": "Android app 1.0.4: asks only for camera and microphone."
+    "version": "20270101.112650",
+    "released": "2027-01-01T11:26:50+08:00",
+    "notes": "Breaks work the same way in every account: 16 minutes after one hour, with a choice of the next task."
   },
   "android": {
     "version": "1.0.4",

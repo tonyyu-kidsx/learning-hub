@@ -1,13 +1,13 @@
-/* Jacob and Joshua: after 60 minutes of tasks and games in a row, a break of 12 minutes (Joshua: 16). The home page does not count; as many minutes without tasks and games starts the hour again. A child can have no breaks (kids.settings rest = off; Jacob for now). The server keeps the count, so it is one count for every app and every device.
+/* Jacob and Joshua: after 60 minutes of tasks and games in a row, a break of 16 minutes, the same for both (since 1 Jan 2027). The home page does not count; as many minutes without tasks and games starts the hour again. A child can have no breaks (kids.settings rest = off). Chess and the cube are never interrupted for Jacob. The server keeps the count, so it is one count for every app and every device.
    Games and the home page: a countdown first (the last 5 minutes), then the game saves and the break covers the screen.
    Learning pages: never interrupted, and a break never starts while the child is learning on another computer. It starts when the child is back on the home page or opens a game. Video calls are never covered.
    Mum and Dad can start a break of 15 minutes on the parent page at any time, and end it (S.by). That one covers learning pages too, and chess and the cube; only calls and the school websites stay open.
-   Joshua (31 Dec 2026): in the break he picks his next task, and the break ends with a button that opens it. Every page is covered for him, also a learning page left open, the SLS page and the chat. Only a call or a meeting goes through.
+   In the break they pick their next task, and the break ends with a button that opens it. Every page is covered, also a learning page left open, the SLS page and the chat. Only a call or a meeting goes through.
    The break screen can also update the lessons, the Mac app and the Android app (updates()).
    Loaded by nav.js. A game may offer  KXLock.rest() → { stop, open, asking }  or  window.KXRestHook = { stop, open }. */
 (function () {
   'use strict';
-  const JOSH = ((window.KX && KX.session() || {}).kid || {}).username === 'joshuagao', HOUR = 3600, SOON = HOUR - 300, LONG = 'one hour', BREAK = JOSH ? 960 : 720, LEN = `${BREAK / 60}-minute`, MIN = 60000;
+  const JOSH = ((window.KX && KX.session() || {}).kid || {}).username === 'joshuagao', HOUR = 3600, SOON = HOUR - 300, LONG = 'one hour', BREAK = 960, LEN = `${BREAK / 60}-minute`, MIN = 60000;
   /** The same rule as _rest_step in the database: used without a connection, and by the demo. Times in ms, used in seconds. */
   function step(s, mode, on, now) {
     s = Object.assign({ used: 0, seen: 0, at: 0, until: 0, n: 0, learn: 0 }, s); if (s.until > now) return s;
@@ -29,14 +29,13 @@
   const active = () => Date.now() - touched < 5 * MIN || !!window.__vcInCall || !!(window.speechSynthesis && speechSynthesis.speaking);
   /** In a game, a question or a story on the screen is finished first (at most 10 minutes). */
   const asking = () => { const h = hook(); if (GAME && h.film && h.film()) return true;   /* a film at the cinema is seen to its end first */ if (!GAME || !h.asking || !h.asking()) { asked = 0; return false; } asked = asked || Date.now(); return Date.now() - asked < 10 * MIN; };
-  /** A learning page that was open before the break began is never covered: finish first, the break is on the home page. */
-  const LEN9 = () => S.by ? S.len || 900 : BREAK, spared = () => !JOSH && !S.by && !!app && !GAME && !CALL && opened < S.until - BREAK * 1000;
+  const LEN9 = () => S.by ? S.len || 900 : BREAK;
   const mode = () => GAME ? asking() ? 'learn' : 'game' : app ? 'learn' : 'home';
 
-  /** Pages the break does not cover. Joshua: only a call that is on, or that he has just answered (the page was opened with ?join=). */
+  /** Pages the break does not cover: only a call that is on, or that he has just answered (the page was opened with ?join=). */
   const JOIN = (() => { try { return /[?&]join=/.test(performance.getEntriesByType('navigation')[0].name); } catch (e) { return /[?&]join=/.test(location.search); } })(); let inCall = 0;
-  const open9 = () => { if (!CALL) return false; if (!JOSH) return true; if (app !== 'vcall') return false; if (window.__vcInCall) inCall = Date.now(); return Date.now() - inCall < 5000 || JOIN && Date.now() - opened < 60000; };
-  /* Joshua's next task: today's tasks that are not finished and whose turn it is; below 50 points the important one stands first. */
+  const open9 = () => { if (!CALL) return false; if (app !== 'vcall') return false; if (window.__vcInCall) inCall = Date.now(); return Date.now() - inCall < 5000 || JOIN && Date.now() - opened < 60000; };
+  /* The next task: today's tasks that are not finished and whose turn it is; below 50 points the important one stands first. */
   let ends = 0; const until9 = () => (ends = S.until || ends);   // the server forgets the time when the break is over
   const NEXT = KEY + '-next', nextApp = () => { const d = KX.ls.get(NEXT, null); return d && Math.abs(d.until - until9()) < 120000 && tasks().some(a => a.id === d.app) ? d.app : ''; };
   function tasks() {
@@ -116,9 +115,9 @@
   }
   function cover() {
     if (box || open9()) return; noPill(); style(); done = false; box = mk('div', 'kxbk'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Break time'); box.tabIndex = -1; box.innerHTML = SCENE;
-    const m = mk('div', 'kxbk-m'), t = mk('div', 'kxbk-t'), ul = mk('ul'), b = mk('button', 'kxbk-go', 'Continue'), nx = JOSH ? mk('div', 'kxbk-n') : null; t.setAttribute('role', 'timer');
+    const m = mk('div', 'kxbk-m'), t = mk('div', 'kxbk-t'), ul = mk('ul'), b = mk('button', 'kxbk-go', 'Continue'), nx = mk('div', 'kxbk-n'); t.setAttribute('role', 'timer');
     [['Eyes', 'Look at something far away.'], ['Water', 'Drink a full glass.'], ['Body', 'Stand up, stretch and walk.']].forEach(([h, x]) => { const li = mk('li'); li.append(mk('b', '', h), x); ul.append(li); });
-    b.type = 'button'; b.hidden = true; b.onclick = uncover; m.append(t, mk('h2', '', 'Time for a break'), mk('p', '', S.by ? `Mum or Dad gave you a break. ${GAME ? 'Your game is saved.' : 'Your work stays here.'}` : GAME ? `You had ${LONG} of tasks and games without a break. Your game is saved.` : `You had ${LONG} of tasks and games without a break. Everything opens again when the clock reaches zero.`), ...(nx ? [nx] : []), ul, b); teacher(m); updates(m); box.append(m); host().append(box); alone(true); if (nx) { paintNext(); KX.status().then(paintNext).catch(() => 0); }
+    b.type = 'button'; b.hidden = true; b.onclick = uncover; m.append(t, mk('h2', '', 'Time for a break'), mk('p', '', S.by ? `Mum or Dad gave you a break. ${GAME ? 'Your game is saved.' : 'Your work stays here.'}` : GAME ? `You had ${LONG} of tasks and games without a break. Your game is saved.` : `You had ${LONG} of tasks and games without a break. Everything opens again when the clock reaches zero.`), nx, ul, b); teacher(m); updates(m); box.append(m); host().append(box); alone(true); paintNext(); KX.status().then(paintNext).catch(() => 0);
     if (document.exitPointerLock) try { document.exitPointerLock(); } catch (e) { /* none */ } if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); box.focus({ preventScroll: true });
     document.querySelectorAll('audio,video').forEach(a => { if (!a.paused) a.pause(); }); if (window.speechSynthesis) speechSynthesis.cancel();
     const h = hook(); saved = false; since = Date.now(); stopping = Promise.resolve().then(() => h.stop && h.stop()).catch(e => console.error(e)); stopping.then(() => { saved = true; }); paintBox(); if (window.KXCheckWeb) KXCheckWeb();
@@ -127,10 +126,10 @@
     if (box.parentNode !== host()) host().append(box); until9(); const left = S.until - Date.now(), t = box.querySelector('.kxbk-t'), x = clock(left); if (t.textContent !== x) t.textContent = x;
     const p = Math.min(1, Math.max(0, 1 - left / (LEN9() * 1000))), sun = box.querySelector('.sun'); sun.setAttribute('cx', 120 + 960 * p); sun.setAttribute('cy', 200 - 130 * Math.sin(Math.PI * p));
     if (window.KXCheckWeb && Date.now() - checked > 180000) { checked = Date.now(); KXCheckWeb(); } if (JOSH && !mid && left > MIN && left < LEN9() * 500) { mid = 1; say(lines().slice(1)); }
-    if (left <= 0 && !done) { hush(); done = true; box.querySelector('h2').textContent = 'Break finished'; box.querySelector('p').textContent = early ? 'Your parent ended this break early. You can go on now.' : 'Well done. You can go on now.'; early = false; const b = box.querySelector('.kxbk-go'); b.hidden = false; if (JOSH) box.querySelector('p').after(b); b.focus({ preventScroll: true }); }
+    if (left <= 0 && !done) { hush(); done = true; box.querySelector('h2').textContent = 'Break finished'; box.querySelector('p').textContent = early ? 'Your parent ended this break early. You can go on now.' : 'Well done. You can go on now.'; early = false; const b = box.querySelector('.kxbk-go'); b.hidden = false; box.querySelector('p').after(b); b.focus({ preventScroll: true }); }
     else if (left > 0 && done) { box.remove(); box = null; alone(false); cover(); }
   }
-  async function uncover() { if (S.until > Date.now()) return; const h = hook(), nx = JOSH && nextApp(), to = nx && KX.appsFor(ses.kid.username).find(a => a.id === nx); await stopping; hush(); if (to) KX.ls.set(NEXT, null); if (to && nx !== app) { if (window.KXNav) KXNav.guard = null; location.href = new URL('../' + to.path, ROOT).href; return; } if (box) box.remove(); box = null; alone(false); touched = Date.now(); if (h.open) h.open(); beat(); }
+  async function uncover() { if (S.until > Date.now()) return; const h = hook(), nx = nextApp(), to = nx && KX.appsFor(ses.kid.username).find(a => a.id === nx); await stopping; hush(); if (to) KX.ls.set(NEXT, null); if (to && nx !== app) { if (window.KXNav) KXNav.guard = null; location.href = new URL('../' + to.path, ROOT).href; return; } if (box) box.remove(); box = null; alone(false); touched = Date.now(); if (h.open) h.open(); beat(); }
   ['keydown', 'keyup', 'keypress'].forEach(n => window.addEventListener(n, e => { if (!box || e.metaKey) return; if (box.contains(e.target) && (done || e.target.closest('.kxbk-v')) && ['Enter', ' '].includes(e.key)) { e.stopImmediatePropagation(); return; } e.stopImmediatePropagation(); e.preventDefault(); }, true));
 
   async function beat() {
@@ -140,7 +139,7 @@
     busy = false; keep(); tick();
   }
   function tick() {
-    const now = Date.now(); if (box && JOSH && CALL && !done && open9()) { hush(); box.remove(); box = null; alone(false); return; } if (box) return paintBox(); if (S.until > now && (S.by || !FREE) && !spared()) return cover(); if (document.hidden || FREE) return;
+    const now = Date.now(); if (box && CALL && !done && open9()) { hush(); box.remove(); box = null; alone(false); return; } if (box) return paintBox(); if (S.until > now && (S.by || !FREE)) return cover(); if (document.hidden || FREE) return;
     if (wait && (GAME || !app)) { paintPill(0, true, true); return; }
     const ask = asking(), ms = S.at - now;
     if (S.at && ms > -20000 && (GAME || !app)) { if (ask) { if (ms < MIN) paintPill(0, true); else paintPill(ms); return; } paintPill(ms); if (ms <= 0 && now - triedAt > 1500) { triedAt = now; beat(); } return; }
