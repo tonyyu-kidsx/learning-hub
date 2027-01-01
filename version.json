@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270101.092025",
-    "released": "2027-01-01T09:20:25+08:00",
-    "notes": "The Android icon now looks like the other J&J icons."
+    "version": "20270101.093224",
+    "released": "2027-01-01T09:32:24+08:00",
+    "notes": "The break screen can update the lessons, the Mac app and the Android app."
   },
   "android": {
     "version": "1.0.2",

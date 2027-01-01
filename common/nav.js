@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20270101.092025';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20270101.093224';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -805,7 +805,7 @@ window.KXOne = (() => {
     if (upd) { upd.classList.add('new'); upd.innerHTML = ic('upd') + '<span>Update ●</span>'; upd.title = 'A new version is ready — tap to update'; upd.setAttribute('aria-label', upd.title); }
     autoUpdate();
   }
-  window.KXCheckWeb = checkWeb;
+  window.KXCheckWeb = checkWeb; window.KXWeb = { ver: WEB_VER, update: () => doUpdate() };   // the break screen has an update button too (rest.js)
   /* A new website installs itself: on the home page, when nothing else is going on. Inside an app (questions, recordings, calls)
    * nothing pops up: it happens when the child is back on the home page. The login stays. */
   const onHome = () => !/\/(apps|parent|share)\//.test(location.pathname);
