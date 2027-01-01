@@ -18,7 +18,7 @@ window.KXOne = (() => {
   return { rest(e) { only = e; if (e) live.forEach(x => { if (x !== e && on(x)) x.pause(); }); }, get resting() { return !!only; }, busy: mine => !!only && only !== mine || !!own && own !== mine && (on(own) || Date.now() - end < 700) };
 })();
 (function () {
-  const WEB_VER = '20270101.130435';   // set by mac/release.sh to the website version being published
+  const WEB_VER = '20270101.132410';   // set by mac/release.sh to the website version being published
   const ROOT = new URL('../', document.currentScript.src).href;     // web/ folder (works for http and file://)
   const HOME = ROOT + 'index.html';
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -1122,7 +1122,7 @@ window.KXOne = (() => {
     }
     if (r.app === 'rightbrain') return [KX.EN ? 'Game done' : '完成游戏', d.game, d.summary].filter(Boolean).join(' · ');
     if (r.app === 'reading') return [d.stepName, d.title && `“${d.title}”`, d.date].filter(Boolean).join(' · ');
-    if (r.app === 'engstar') return [{ lesson: 'Lesson', review: 'Mixed review', test: 'Weekly revision test', writing: 'Writing' }[d.step], d.step !== 'review' && d.step !== 'test' && d.title, d.writing && { read: 'read the models', write: 'first version', rewrite: 'rewritten' }[d.writing], r.total ? `${r.correct}/${r.total} right first time` : '', d.rating].filter(Boolean).join(' · ');
+    if (r.app === 'engstar') return [{ lesson: 'Lesson', review: 'Mixed review', fix: 'Find and fix', all: 'Everything finished', test: 'Weekly revision test', writing: 'Writing' }[d.step], !['review', 'test', 'fix', 'all'].includes(d.step) && d.title, d.writing && { read: 'read the models', write: 'first version', rewrite: 'rewritten' }[d.writing], r.total ? `${r.correct}/${r.total} right first time` : '', d.rating].filter(Boolean).join(' · ');
     if (r.app === 'jwrite') return [d.title && `“${d.title}”`, `${d.score}/100`, d.first !== d.score ? `first version ${d.first}` : '', d.versions ? `${d.versions} versions` : ''].filter(Boolean).join(' · ');
     if (r.app === 'jg2') return d.summary || '';
     if (r.app === 'kmgeo') return d.summary || '';

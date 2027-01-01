@@ -172,6 +172,7 @@
       '📅 The plan. Joshua: Daily English Star every Tuesday, Thursday and Saturday; on Monday, Wednesday and Friday Daily Reading and Comprehension take turns. The day is set for him; the others cost nothing that day. Chinese reading on Wednesday, Saturday and Sunday. Jacob: SSP (15 points) or Focus Training every day, his choice; the Journal every day, 40 words, +14 points. 28 December to 3 January: Joshua’s right-brain training with 3 games he picks.',
       '🎮 Unlocking a game needs at least 50 points for Jacob and Joshua (30 for others). When their total falls below 50, they must earn at least 30 new points and have more than 75 in all before the next unlock (from 1 January 2027; before: 25 new points).',
       '🎒 School list (Jacob and Joshua, school days from 2 pm): every item gives its points when it is ticked. Not ticked by the end of the day: the same points are lost. Ticked but not done: −100. The other apps open when the list is finished.',
+      '⭐ Daily English Star, Joshua, from 2 January 2027: 38 points for the whole day (lesson, mixed review, find and fix, one writing step). Nothing is paid until every part is finished.',
       '⛏️ From 28 December: when 60% of today’s apps are done, 30 free minutes of Minecraft are added by themselves, once a day. No points are used.',
       '📋 From 31 December, below 50 points in all: the important tasks come first, one after the other, and only the one whose turn it is gives points. Joshua: the English app of the day → 每日一读 or the exam paper of the day → Pinyin. Jacob: SSP or Focus Training → Daily Comprehension → English Writing on its days. Other apps stay open: the points of tasks that are due today wait and come when the important ones are done; games and free apps give none. With 50 points or more every app counts as usual.',
       '🎁 Mum and Dad can add reward points or take points away.',
@@ -1515,7 +1516,7 @@
       case 'kmexam': return 17;      // with the warm-up on his weak points (2)
       // a paper: round(score ÷ 10 × 1.5), raised by 50% on 24 Dec 2026
       case 'kmgeo': return 10;
-      case 'engstar': return (u || ((KX.session() || {}).kid || {}).username) === 'joshuagao' ? 35 : 15;   // Joshua: lesson 14 + review 9 + one writing step 12; others 6 + 4 + 5
+      case 'engstar': return (u || ((KX.session() || {}).kid || {}).username) === 'joshuagao' ? (dayKey() >= '2027-01-02' ? 38 : 35) : 15;   // Joshua: lesson 14 + review 9 + one writing step 12; others 6 + 4 + 5
       case 'jwrite': case 'social': case 'huawen': return 15;
       case 'cnwrite': return 20;   // all parts of the day finished
       case 'abacus': return 20;   // Monday and Thursday: 8 for the whole training, up to 12 for right answers

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../common/pwa.js?v=20270101.130435"></script>
+<script src="../common/pwa.js?v=20270101.132410"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -354,13 +354,13 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20270101.130435"></script>
-<script src="../common/api.js?v=20270101.130435"></script>
+<script src="../common/config.js?v=20270101.132410"></script>
+<script src="../common/api.js?v=20270101.132410"></script>
 <script src="../common/mandala.js"></script>
 <script src="../common/appver.js"></script>
-<script src="../common/tx.js?v=20270101.130435"></script>
-<script src="../common/writing.js?v=20270101.130435"></script>
-<script src="../common/speed.js?v=20270101.130435"></script>
+<script src="../common/tx.js?v=20270101.132410"></script>
+<script src="../common/writing.js?v=20270101.132410"></script>
+<script src="../common/speed.js?v=20270101.132410"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -501,7 +501,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       return [d.stepName, d.title && `“${d.title}” (${d.date})`, d.normal ? `读了 ${d.minutes} 分钟（正常约 ${d.normal} 分钟）` : '', d.early ? `没读完就按了“读完” ${d.early} 次` : '', d.normal ? '' : d.tries > 1 ? `${d.tries} tries` : (d.tries === 1 ? 'first try' : ''), r.total ? `${r.correct}/${r.total}` : ''].filter(Boolean).join(' · ');
     }
     if (r.app === 'engstar' || r.app === 'jwrite') { const d = r.detail || {};
-    if (r.app === 'engstar') return [{ lesson: 'Lesson', review: 'Mixed review', test: 'Weekly revision test', writing: 'Writing' }[d.step], d.step !== 'review' && d.step !== 'test' && d.title, d.writing && { read: 'read the models', write: 'first version', rewrite: 'rewritten' }[d.writing], r.total ? `${r.correct}/${r.total} right first time` : '', d.rating, d.skipped && `已会，跳过：${d.skipped}`, d.step !== 'writing' && d.check && `最近 3 次 ${d.check.r}/${d.check.n}${d.check.weak.length ? `，先复习：${d.check.weak.join('、')}` : '，没有弱项'}`].filter(Boolean).join(' · ');
+    if (r.app === 'engstar') return [{ lesson: 'Lesson', review: 'Mixed review', fix: '找错并打字改正', all: '全部做完（38 分）', test: 'Weekly revision test', writing: 'Writing' }[d.step], !['review', 'test', 'fix', 'all'].includes(d.step) && d.title, d.writing && { read: 'read the models', write: 'first version', rewrite: 'rewritten' }[d.writing], r.total ? `${r.correct}/${r.total} right first time` : '', d.rating, d.skipped && `已会，跳过：${d.skipped}`, d.step !== 'writing' && d.check && `最近 3 次 ${d.check.r}/${d.check.n}${d.check.weak.length ? `，先复习：${d.check.weak.join('、')}` : '，没有弱项'}`, (d.missed || []).length && `第一次没改对：${d.missed.map(m => `${m[0]} → ${m[1]}`).join('；')}`, (d.learning || []).length && `还不熟，继续换题考：${d.learning.map(l => `${l[0]}（${l[1]}/3 天全对）`).join('、')}`].filter(Boolean).join(' · ');
     if (r.app === 'social') return d.step === 'care' ? '⚠️ 他写了一句要重视的话，看“社交练习”卡片' : [`“${d.title}”`, `${d.score}/100`, `说了 ${d.turns} 句`].join(' · ');
     if (r.app === 'jwrite') return [d.title && `“${d.title}”`, `${d.score}/100`, d.first !== d.score ? `first version ${d.first}` : '', d.versions ? `${d.versions} versions` : '', d.talked ? `Mr Jack explained ${d.talked} changes` : ''].filter(Boolean).join(' · ');
     }
@@ -1802,7 +1802,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20270101.130435';
+  const PAGE_VER = '20270101.132410';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

@@ -19,7 +19,7 @@
       en: { max: 'Up to 35 points a lesson. Finishing is not enough: it has to be right, and done with care.', right: 'Know the words 3, read aloud 7, questions 9, words 8, pinyin 8. A step pays when it is finished and right.', time: 'No points for being fast. Read slowly and clearly.', foc: FOC } },
     reading: E('Up to 25 points', 'Read aloud 5, questions 8, word meanings 6, spelling 6. A step pays when it is finished and right.', NT),
     joshcomp: E('Up to 15 points', 'Reading 3, questions 12. The 12 come when every question is right. A wrong one brings new questions.', NT),
-    engstar: E('Up to 35 points', 'Lesson 14, review 9, writing 12. A wrong answer brings new questions before you get the points. Right at the first try takes you on faster.', NT),
+    engstar: E('38 points, only when everything is finished', 'Lesson, review, find and fix, and one writing step. One part missing: no points. A wrong answer brings new questions before you get the points. Right at the first try takes you on faster.', NT),
     kmexam: E('Up to 15 points for a paper', 'Your points follow your score: 100% is 15 points, 80% is 12, 60% is 9. After mistakes, the points wait until the retry list is finished.', 'There is no time limit. Check your answers before you hand in.'),
     mathmine: E('15 points, only when all 5 parts are finished', '4 tunnels and Match-Up. The points come at the end, all together. Stop before, and there are no points. A wrong sum comes back until you know it.', 'Time counts here! Quick and right takes you deeper, from Stone to Diamond. Diamond gives 2 more points.'),
     kmgeo: E('Up to 10 points', 'Learn 2, quiz 8. The 8 come when the quiz is passed.', NT),

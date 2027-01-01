@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270101.130435",
-    "released": "2027-01-01T13:04:35+08:00",
-    "notes": "School list on school days: items are ticked one by one, progress and remarks are saved, and the parent page shows the progress."
+    "version": "20270101.132410",
+    "released": "2027-01-01T13:24:10+08:00",
+    "notes": "Daily English Star: new Find and fix section, parts with mistakes come back with other questions until they are known, and points when the whole day is finished."
   },
   "android": {
     "version": "1.0.4",
