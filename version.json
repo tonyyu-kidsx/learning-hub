@@ -12,12 +12,12 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270101.094945",
-    "released": "2027-01-01T09:49:45+08:00",
-    "notes": "Neater lines under the top bar on phones, folding phones and tablets."
+    "version": "20270101.095239",
+    "released": "2027-01-01T09:52:39+08:00",
+    "notes": "Android app 1.0.4: asks only for camera and microphone."
   },
   "android": {
-    "version": "1.0.3",
+    "version": "1.0.4",
     "url": "android/JJ-Learning-Space.apk",
     "size": 53973,
     "minimumAndroid": "8.0"

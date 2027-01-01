@@ -47,7 +47,7 @@ window.KXMap = (function () {
   function mount(el, { ZH, DAD, L }) {
     const me = KX.session().kid.username, card = mk('section', 'card mp'), top = mk('div', 'mp-top'), ppl = mk('div', 'mp-ppl'), past = mk('div', 'mp-past'), box = mk('div', 'mp-box'), foot = mk('p', 'muted small'), msg = mk('p', 'msg');
     const bro = me === 'jacobgao' ? 'Joshua' : 'Jacob';
-    top.append(mk('h2', '', L('Where we are', '全家的位置')), mk('p', 'muted small', DAD ? '你能看到雅格、孔明和妈妈。你自己的位置只有你看得到。' : ZH ? '雅格、孔明和爸爸能看到你的位置。你能看到雅格和孔明，看不到爸爸。' : `Mummy, Daddy and ${bro} can see where you are. You can see Mummy and ${bro}. Daddy’s place is not shown.`));
+    top.append(mk('h2', '', L('Where we are', '全家的位置')), mk('p', 'muted small', DAD ? '你能看到雅格、孔明和妈妈。你自己的位置只有你看得到。' : ZH ? '雅格、孔明和爸爸能看到你的位置。你能看到雅格和孔明，看不到爸爸。' : `${KXPlace.apk ? 'Your place is seen from the Mac app or the web page, not from this app.' : `Mummy, Daddy and ${bro} can see where you are.`} You can see Mummy and ${bro}. Daddy’s place is not shown.`));
     const act = mk('div', 'row'); top.append(act, msg); card.append(top, ppl, box, past, foot); el.replaceChildren(card);
     foot.textContent = L('You see where each person last used J&J. Tap a person for the last 5 places.', '显示每个人最后使用 J&J 的设备在哪里。点名字可以看最近 5 个地方。');
     const M = map(box, L); let list = [], closed = false, wait = false, who = null, spot = null;
@@ -61,7 +61,8 @@ window.KXMap = (function () {
       app: L('Please update the Mac app first (it updates by itself on the home page).', '请先更新 Mac app（停在首页时会自动更新）。'), net: L('Check the internet and try again.', '请检查网络后再试。'), off: '', none: L('This device could not find its place. Try again in a moment.', '这台设备暂时找不到位置，请稍后再试。') };
     function paint() {
       act.replaceChildren(); const on = KXPlace.isOn();
-      if (!on) act.append(b(wait ? L('Finding this device…', '正在定位…') : L('📍 Turn on my location', '📍 打开我的位置'), 'primary', async () => { if (wait) return; wait = true; msg.textContent = ''; paint(); const r = await KXPlace.start(); wait = false; if (closed) return; if (!r.ok) msg.textContent = WHY[r.why] ?? WHY.none; paint(); load(); }));
+      if (KXPlace.apk) act.append(mk('span', '', 'This Android app does not send your location.'));
+      else if (!on) act.append(b(wait ? L('Finding this device…', '正在定位…') : L('📍 Turn on my location', '📍 打开我的位置'), 'primary', async () => { if (wait) return; wait = true; msg.textContent = ''; paint(); const r = await KXPlace.start(); wait = false; if (closed) return; if (!r.ok) msg.textContent = WHY[r.why] ?? WHY.none; paint(); load(); }));
       else if (ZH) act.append(b('关闭我的位置', 'small', async () => { try { await KXPlace.stop(); } catch (e) { msg.textContent = WHY.net; } paint(); load(); }));
       else act.append(mk('span', 'mp-on', '✓ Your location is on. To turn it off, ask Mummy or Daddy.'));
       ppl.replaceChildren(...list.map(p => { const x = mk('button', 'mp-p'), ok = p.lat != null; x.type = 'button'; x.disabled = !ok; const d = mk('i'); d.style.background = COLOR[p.username] || '#555';

@@ -2,16 +2,18 @@
 /* Where the family is — only 雅格, 孔明, Mummy and Daddy (nobody else is ever asked). J&J asks for it by itself on the home page; the device's own question decides.
  * The place shown is that of the device used last: only a device somebody is using now (page in front, touched in the last 10 minutes) sends its place,
  * at most every 5 minutes, to our own database. The last five places are kept, with device and time. Who may see whom is decided there.
+ * In the Android app (APK) 雅格 and 孔明 are not asked and nothing is sent, for now: their place comes from the Mac app or the web pages.
  * The name of a place (road, area): in the Mac app from the Mac's map service, elsewhere from OpenStreetMap — asked with the place rounded to about 100 m, never with a person's name. */
 (function () {
   if (window.KXPlace || KX.TRY) return;
   const s = KX.session(); if (!s || !['jacobgao', 'joshuagao', 'esther', 'daddy'].includes(s.kid.username) || !(s.kid.apps || []).includes('vcall')) return;
-  const me = s.kid.username, K = 'kx-place:' + me, KT = 'kx-place-at:' + me, KN = 'kx-place-no:' + me, NAT = window.KX_NATIVE, EVERY = 5 * 60000, UA = navigator.userAgent;
+  const me = s.kid.username, K = 'kx-place:' + me, KT = 'kx-place-at:' + me, KN = 'kx-place-no:' + me, NAT = window.KX_NATIVE, EVERY = 5 * 60000, UA = navigator.userAgent, APK = !!(window.KXDroid || window.JJDroid || /JJAndroid\//.test(UA)) && ['jacobgao', 'joshuagao'].includes(me);
   const here = () => { const x = KX.session(); return !!x && x.kid.username === me; };
   const device = NAT ? 'mac' : /iPhone/.test(UA) ? 'iphone' : /iPad/.test(UA) || (/Mac/.test(UA) && navigator.maxTouchPoints > 1) ? 'ipad' : /Android.*Mobile/.test(UA) ? 'android' : /Android/.test(UA) ? 'tablet' : 'computer';
   const DEV = { mac: ['Mac app', 'Mac app'], iphone: ['iPhone', 'iPhone'], ipad: ['iPad', 'iPad'], android: ['Android phone', '安卓手机'], tablet: ['Android tablet', '安卓平板'], computer: ['computer (web)', '电脑网页'], phone: ['phone', '手机'] };
   /** → { ok, lat, lng, acc } or { ok: false, why: 'denied' | 'wait' | 'app' | 'none' } */
   async function get() {
+    if (APK) return { ok: false, why: 'apk' };
     if (NAT) {
       if (!NAT.place) return { ok: false, why: 'app' };
       try { return await window.webkit.messageHandlers.screen.postMessage({ action: 'place' }); } catch (e) { return { ok: false, why: 'none' }; }
@@ -20,9 +22,10 @@
     return new Promise(done => navigator.geolocation.getCurrentPosition(p => done({ ok: true, lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }),
       e => done({ ok: false, why: e.code === 1 ? 'denied' : 'none' }), { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }));
   }
-  const isOn = () => localStorage.getItem(K) === '1';
+  const isOn = () => !APK && localStorage.getItem(K) === '1';
   let busy = null, state = isOn() ? 'on' : 'ask'; const set = w => { state = w; dispatchEvent(new CustomEvent('kx:place', { detail: w })); };
   function send(start) {
+    if (APK) return Promise.resolve({ ok: false, why: 'apk' });
     if (busy) return busy;
     return busy = (async () => {
       try {
@@ -57,7 +60,7 @@
       if (t) { saved[k] = t; const ks = Object.keys(saved); if (ks.length > 80) delete saved[ks[0]]; localStorage.setItem(NK, JSON.stringify(saved)); } else setTimeout(() => asking.delete(k), 60000); return t; });
     asking.set(k, ask); line = ask.catch(() => 0); return ask;
   }
-  window.KXPlace = { isOn, can: !NAT || !!NAT.place, get state() { return state; }, get off() { return localStorage.getItem(KN) === '1'; }, device, dev: (d, zh) => DEV[d] ? DEV[d][zh ? 1 : 0] : '', known: p => saved[key(p)] || '', name,
+  window.KXPlace = { isOn, apk: APK, can: !APK && (!NAT || !!NAT.place), get state() { return APK ? null : state; }, get off() { return localStorage.getItem(KN) === '1'; }, device, dev: (d, zh) => DEV[d] ? DEV[d][zh ? 1 : 0] : '', known: p => saved[key(p)] || '', name,
     start: () => send(true), ask: () => send(false), now: () => (isOn() ? send() : Promise.resolve(null)), stop: async () => { await KX.placeOff(); localStorage.removeItem(K); localStorage.setItem(KN, '1'); set('off'); } };
   setTimeout(tick, 4000); setInterval(tick, 60000);
   document.addEventListener('visibilitychange', tick);
