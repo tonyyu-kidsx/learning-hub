@@ -12,12 +12,12 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270101.090330",
-    "released": "2027-01-01T09:03:30+08:00",
-    "notes": "Android app (.apk) in the footer; points pages for other parents open like an app from the home screen"
+    "version": "20270101.091848",
+    "released": "2027-01-01T09:18:48+08:00",
+    "notes": "Daily Chinese: a new reading and writing app. Cinema: one film a day in one of the games. The Android app is now called J&J Android, and the version installed from Chrome J&J ChromeApp."
   },
   "android": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "url": "android/JJ-Learning-Space.apk",
     "size": 45781,
     "minimumAndroid": "8.0"

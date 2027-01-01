@@ -3,7 +3,7 @@
  * refreshed in the background for next time. Every release has its own cache name (CACHE below is stamped
  * by mac/release.sh), so a new release starts a clean cache; the Update button also re-downloads everything.
  * Only this site's own files are cached; the database (supabase.co) is never cached. */
-const CACHE = 'jj-shell-20270101.090330';
+const CACHE = 'jj-shell-20270101.091848';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'common/pwa.js', 'common/config.js', 'common/api.js', 'common/nav.js', 'common/celebrate.js', 'common/voice.js', 'common/blocks.js', 'common/kx.css',
@@ -29,6 +29,7 @@ const CORE = [
   'icons/social.svg', 'apps/social/', 'apps/social/scenes.js', 'apps/social/faces.js', 'apps/social/social.js', 'apps/social/social.css',
   'icons/patience.svg', 'apps/patience/', 'apps/patience/patience.js', 'apps/patience/flowers.js', 'apps/patience/patience.css',
   'common/school.js', 'common/dock.js', 'common/school.css', 'icons/sls.svg', 'icons/gclass.svg', 'apps/sls/', 'apps/gclass/', 'icons/browser.svg', 'apps/browser/browser.js', 'apps/browser/',
+  'icons/huawen.svg', 'apps/huawen/', 'apps/huawen/lessons.js', 'apps/huawen/shapes.js', 'apps/huawen/huawen.js', 'apps/huawen/huawen.css',
   'icons/cnwrite.svg', 'apps/cnwrite/', 'apps/cnwrite/lessons.js', 'apps/cnwrite/words.js', 'apps/cnwrite/shapes.js', 'apps/cnwrite/shape.js', 'apps/cnwrite/ink.js', 'apps/cnwrite/cnwrite.js', 'apps/cnwrite/cnwrite.css',
   'icons/abacus.svg', 'apps/abacus/', 'apps/abacus/core.js', 'apps/abacus/teach.js', 'apps/abacus/abacus.js', 'apps/abacus/abacus.css',
   'icons/cube.svg', 'apps/cube/', 'apps/cube/cube.js', 'apps/cube/cube.css', 'apps/cube/core.js', 'apps/cube/view.js', 'apps/cube/scan.js', 'apps/cube/lessons.js',

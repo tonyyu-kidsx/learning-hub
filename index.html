@@ -397,6 +397,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     sls: { g: 'linear-gradient(135deg,#3d8fc0,#0f5c8c)', s: 'rgba(15,92,140,.45)', c: '#0f5c8c' },
     browser: { g: 'linear-gradient(135deg,#c27a3f,#7a3b1d)', s: 'rgba(122,59,29,.45)', c: '#7a3b1d' },
     gclass: { g: 'linear-gradient(135deg,#58a07c,#2f6b4f)', s: 'rgba(47,107,79,.45)', c: '#2f6b4f' },
+    huawen: { g: 'linear-gradient(135deg,#4f7fa8,#31577a)', s: 'rgba(49,87,122,.5)', c: '#31577a' },
     cnwrite: { g: 'linear-gradient(135deg,#4d9a74,#2f7a55)', s: 'rgba(47,122,85,.45)', c: '#2f7a55' },
     abacus: { g: 'linear-gradient(135deg,#3a8069,#1f4d3f)', s: 'rgba(31,77,63,.45)', c: '#1f4d3f' },
     cube: { g: 'linear-gradient(135deg,#4f7fd6,#1c4fa8)', s: 'rgba(28,79,168,.45)', c: '#1c4fa8' },
@@ -421,7 +422,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
 
   /* ---------- 雅格: Trainer HQ (original creature-trainer style; no third-party characters or logos) ---------- */
   const TYPES = {   // each app gets an elemental "type" for its card colour and badge
-    social: ['💬', 'PEOPLE', '#ff9d80'], jwrite: ['🖋️', 'INK', '#8fb8ff'], rbteen: ['⚡', 'ELECTRIC', '#ffd23f'], jcomp: ['🔮', 'PSYCHIC', '#c77dff'], bible: ['✨', 'LIGHT', '#ffb547'],
+    social: ['💬', 'PEOPLE', '#ff9d80'], huawen: ['📜', '华文', '#9cc4e6'], jwrite: ['🖋️', 'INK', '#8fb8ff'], rbteen: ['⚡', 'ELECTRIC', '#ffd23f'], jcomp: ['🔮', 'PSYCHIC', '#c77dff'], bible: ['✨', 'LIGHT', '#ffb547'],
     blockplanet: ['🚲', 'RIDE', '#36b6ff'], minecraft: ['⛏️', 'BUILD', '#7ddc55'], beatleap: ['🎵', 'SOUND', '#ff5fd2'], sls: ['🏫', 'SCHOOL', '#6db7e6'], gclass: ['📚', 'SCHOOL', '#7ccba4'], browser: ['🌐', 'WEB', '#e7a15f'], chess: ['♞', 'MIND', '#e9b85f'], typing: ['⌨️', 'SPEED', '#7fd6a0'], cube: ['🧊', 'LOGIC', '#6fa4ff'], doudizhu: ['🃏', 'MIND', '#57d0a6'], gridteen: ['❄️', 'ICE', '#5ee7ff'], jg2: ['🛡️', 'STEEL', '#9fb4d9'], journal: ['🌿', 'NATURE', '#5dffa8'], focus: ['🎯', 'FOCUS', '#ff3d7f'],
   };
   const typeOf = id => TYPES[id] || ['💠', 'ENERGY', '#00d1ff'];

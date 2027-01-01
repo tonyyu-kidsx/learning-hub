@@ -16,8 +16,10 @@
   let A = {}, tok = 0, films = null, title9 = FOLDER, hall = null; V.on = a => { A = a; }; V.busy = () => !!hall; if (!document.querySelector) return;
   const KEY = KX.key('bp-cinema'), today = () => new Date(J.clock() + 288e5).toISOString().slice(0, 10), st = () => Object.assign({ seen: {}, count: 0, tick: null }, KX.ls.get(KEY, {}) || {}), keep = s => KX.ls.set(KEY, s);
   const N = () => window.KX_NATIVE, reply = () => N() && window.webkit && webkit.messageHandlers && webkit.messageHandlers.screen, clock = s => `${F(s / 60)}:${String(F(s % 60)).padStart(2, '0')}`;
+  /** Joshua sees one film a day (his parents' rule): the day is used up when he sits down. Going out and coming back to the same film is still that one. */
+  const sat = (S, id) => { if (!JAC) S.day = { d: today(), id }; }, full = () => !JAC && (st().day || {}).d === today(); V.full = full;
   /** Is there something to see? Friends only ask then. */
-  V.ready = () => st().count > 0 || !JAC && !!(N() && N().films);
+  V.ready = () => !(full() && !live()) && (st().count > 0 || !JAC && !!(N() && N().films));
   /* ---------- the films ---------- */
   /** Season, episode and a name with the show in it: "Magic School Bus - Episode 1" (Joshua). f.k = the name without the show. */
   function film(id, get) {
@@ -54,8 +56,9 @@
   const over = () => { tok++; A.hush(); A.resume(); }, talk = (t, who) => { if (A.read()) A.say(t, JAC ? who : undefined); };
   V.open = async (who = '', again) => {
     if (hall) return; const my = ++tok; J.snd.cinema(1); A.stop(); const p = A.panel('<h2>Star Cinema</h2><p class="who"></p><p class="say">One moment …</p>', [['Back to the city', '', over]], over); p.classList.add('wide', 'cash', 'cine'); let r; try { r = await find(again); } catch (e) { r = { why: 'none' }; } if (my !== tok || hall) return;
-    if (!r.films || !r.films.length) return empty(p, r.films ? 'none' : r.why, who); const t = live(); if (t) ticket(p, t, who); else counter(p, who);
+    if (!r.films || !r.films.length) return empty(p, r.films ? 'none' : r.why, who); const t = live(); if (t) ticket(p, t, who); else if (full()) enough(p); else counter(p, who);
   };
+  function enough(p) { p.querySelector('.say').textContent = 'You have seen your film for today.'; p.querySelector('.say').after(mk('p', 'tell', 'One film a day. Choose the next one tomorrow. You do not pay anything now.')); }
   function empty(p, why, who) {
     const T = { old: ['The cinema needs the newest J&J app.', 'Click "Update the app". It takes about a minute, then come back.'], denied: ['Your Mac does not let the app open the film folder yet.', `Ask Mum or Dad: System Settings, Privacy & Security, Files and Folders, J&J Learning Space, switch on every folder there.`], choose: ['Where are your films?', `Click "Choose the folder" and pick “${FOLDER}”${JAC ? '' : '. Mum or Dad can help you'}.`], here: ['The films are on your Mac.', 'Open the game on your own MacBook to watch them.'], none: JAC ? ['Coming soon', 'There is no film here yet. When Dad adds films to this Mac, they will be shown here. You do not pay anything today.'] : ['There are no films here yet.', `Ask Mum or Dad to help you find the folder “${FOLDER}” on this Mac.`] }[why] || ['There are no films here yet.', ''];
     p.querySelector('.say').textContent = T[0]; const m = mk('p', 'tell', T[1]); p.querySelector('.say').after(m); const a = p.querySelector('.acts'), b = mk('button', 'b gold');
@@ -74,11 +77,11 @@
     bar.append(mk('s')); bar.firstChild.style.width = (d ? Math.min(100, 100 * q / d) : 0) + '%'; tx.append(mk('b', '', nm), mk('small', '', `${q > 3 ? `You stopped at ${clock(q)}${d ? ` of ${clock(d)}` : ''}` : 'Not started yet'}${t.who ? `  ·  with ${PAIR[t.who]}` : ''}`), bar); box.append(mk('i', '', (f || t).ep || '★'), tx); say.before(mk('p', 'show', 'Your ticket'), box); p.querySelector('.who').textContent = `You have ${$$(J.Cash.wallet())}`;
     function main(msg) {
       acts.textContent = ''; say.textContent = msg || (f ? 'Your film is waiting for you. You do not pay again.' : 'This film is not in the folder now. Your ticket is still good.');
-      if (f) but(acts, q > 3 ? 'Continue watching' : 'Go in', 'b gold', async b => { const v = await openFilm(p, f, b); if (v === false) return; if (!v) return main('The film does not open right now. Your ticket is still good.'); const S = st(); Object.assign(S.tick, { id: f.id, se: f.se, ep: f.ep, t: f.t, p: q }); keep(S); A.hush(); show(f, v, t.who || '', q); });
+      if (f) but(acts, q > 3 ? 'Continue watching' : 'Go in', 'b gold', async b => { const v = await openFilm(p, f, b); if (v === false) return; if (!v) return main('The film does not open right now. Your ticket is still good.'); const S = st(); Object.assign(S.tick, { id: f.id, se: f.se, ep: f.ep, t: f.t, p: q }); sat(S, f.id); keep(S); A.hush(); show(f, v, t.who || '', q); });
       else if (N() || window.showDirectoryPicker) but(acts, 'Choose the folder', 'b gold', () => V.open(who, true));
       but(acts, 'I don’t want this film', 'b', sure); but(acts, 'Back to the city', 'b home', over);
     }
-    function sure() { acts.textContent = ''; J.snd.play('click', .5); say.textContent = 'Stop this film for good? Then your ticket is over, and the next film needs a new ticket.'; but(acts, 'No, keep my ticket', 'b gold', () => main()); but(acts, 'Yes, stop this film', 'b', () => { J.Trail.film({ t: f ? nameT(f) : nm, w: t.who ? PAIR[t.who] : '', s: 0, d: Math.round(d), p: d ? Math.round(100 * q / d) : 0, tk: t.at, out: 1 }); drop(); V.open(who); }); }
+    function sure() { acts.textContent = ''; J.snd.play('click', .5); say.textContent = JAC ? 'Stop this film for good? Then your ticket is over, and the next film needs a new ticket.' : 'Stop this film for good? Then your ticket is over. You can see one film a day, so the next film is tomorrow.'; but(acts, 'No, keep my ticket', 'b gold', () => main()); but(acts, 'Yes, stop this film', 'b', () => { J.Trail.film({ t: f ? nameT(f) : nm, w: t.who ? PAIR[t.who] : '', s: 0, d: Math.round(d), p: d ? Math.round(100 * q / d) : 0, tk: t.at, out: 1 }); drop(); V.open(who); }); }
     main();
   }
   function counter(p, who) {
@@ -88,7 +91,7 @@
     const seas = [...new Set(films.map(f => f.se))]; if (seas.length > 1) seas.forEach(n => { const b = mk('button', n === se ? 'on' : '', n ? `Season ${n}` : 'Others'); b.onclick = () => { se = n; [...tabs.children].forEach(x => x.classList.toggle('on', x === b)); list(); }; tabs.append(b); }); else tabs.hidden = true;
     function list() { grid.replaceChildren(...films.filter(f => f.se === se).map(f => { const q = s.seen[f.id], b = mk('button', (f === on ? 'on' : '') + (q && q.done ? ' seen' : '')), d = mk('span'); d.append(mk('b', '', f.t), q && q.done ? mk('em', '', '✓ Watched') : mk('small', '', q && q.p > 3 ? 'Started, not finished' : f.cloud ? 'In iCloud, it may take a while' : 'New for you')); b.append(mk('i', '', f.ep || '★'), d); b.onclick = () => { on = f; J.snd.play('click', .5); [...grid.children].forEach(x => x.classList.toggle('on', x === b)); foot(); }; return b; })); }
     function foot(msg) {
-      p.querySelector('.who').textContent = `You have ${$$(C.wallet())}`; say.textContent = msg || (!on ? 'Choose a film. One ticket is for one film.' : `“${on.t}”: ${mate ? `two tickets, ${$$(TWO)}` : `one ticket, ${$$(ONE)}`}. After you pay you cannot change the film.`); acts.textContent = '';
+      p.querySelector('.who').textContent = `You have ${$$(C.wallet())}`; say.textContent = msg || (!on ? JAC ? 'Choose a film. One ticket is for one film.' : 'Choose a film. You can see one film a day.' : `“${on.t}”: ${mate ? `two tickets, ${$$(TWO)}` : `one ticket, ${$$(ONE)}`}. After you pay you cannot change the film.`); acts.textContent = '';
       if (on && J.Pass.n('cinema')) but(acts, J.Pass.label('cinema', mate), 'b gold', b => enter(b, true)); if (on) but(acts, C.wallet() >= price() ? `Pay ${$$(price())} and go in` : `You need ${$$(price() - C.wallet())} more`, 'b gold', b => mate || C.wallet() < ONE ? enter(b) : ask()); but(acts, 'Back to the city', 'b home', over);
     }
     /** Is he sure that nobody comes along? Asked once more before he pays for one. */
@@ -103,7 +106,7 @@
       if (pass) return J.Pass.use(b, 'cinema', PAIR[m], () => seat(f, v, m, 0), () => { URL.revokeObjectURL(v.src); foot(); }); seat(f, v, m, cost);
     }
     function seat(f, v, m, cost) {
-      if (cost) C.add(m ? 'treat' : 'spend', cost, m ? 'Cinema tickets' : 'Cinema ticket', m ? PAIR[m] : ''); C.filmDone(); const S = st(); S.tick = { d: today(), at: F(Date.now() / 1000), id: f.id, se: f.se, ep: f.ep, t: f.t, who: m, p: 0 }; keep(S); J.snd.play('make', .8); A.hush(); show(f, v, m, 0);
+      if (cost) C.add(m ? 'treat' : 'spend', cost, m ? 'Cinema tickets' : 'Cinema ticket', m ? PAIR[m] : ''); C.filmDone(); const S = st(); S.tick = { d: today(), at: F(Date.now() / 1000), id: f.id, se: f.se, ep: f.ep, t: f.t, who: m, p: 0 }; sat(S, f.id); keep(S); J.snd.play('make', .8); A.hush(); show(f, v, m, 0);
     }
     list(); foot();
   }
@@ -155,7 +158,7 @@
     function askOut() {
       if (ended) return leave(); if (asking) return; was = begun && !v.paused; asking = mk('div', 'cn-ask'); if (open9) { open9.off(); open9 = null; pend = opened; } v.pause(); save9(); A.hush(); bub.hidden = true; root.append(asking); asking.setAttribute('role', 'alertdialog'); asking.setAttribute('aria-label', 'Leave the cinema'); wake();
       const say = (h, t, L) => { const a = mk('div', 'ac'); asking.replaceChildren(mk('b', '', h), mk('p', '', t), a); L.forEach(([x, k, fn]) => { const b = mk('button', k, x); b.type = 'button'; b.onclick = fn; a.append(b); }); a.firstChild.focus({ preventScroll: true }); };
-      const first = () => say('Leaving already?', `Your ticket stays good. When you come back, the film goes on at ${clock(at)}.`, [...(v.error ? [] : [['Keep watching', 'gold', stay]]), ['Watch the rest later', '', () => leave()], ['Stop this film for good', '', () => say('Are you sure?', 'Then this film is over for you. The next film needs a new ticket.', [['No, keep my ticket', 'gold', first], ['Yes, stop this film', 'out', () => { rec.out = 1; drop(); leave(); }]])]]); first();
+      const first = () => say('Leaving already?', `Your ticket stays good. When you come back, the film goes on at ${clock(at)}.`, [...(v.error ? [] : [['Keep watching', 'gold', stay]]), ['Watch the rest later', '', () => leave()], ['Stop this film for good', '', () => say('Are you sure?', JAC ? 'Then this film is over for you. The next film needs a new ticket.' : 'Then this film is over for you. You can see one film a day, so the next film is tomorrow.', [['No, keep my ticket', 'gold', first], ['Yes, stop this film', 'out', () => { rec.out = 1; drop(); leave(); }]])]]); first();
     }
     function stay() { if (!asking) return; asking.remove(); asking = null; const q = pend; pend = null; if (q) q(); else if (was) play(); was = false; wake(); }
     function leave() { shut(); over(); if (mate && A.G()) J.Cash.goodbye(mate); }
