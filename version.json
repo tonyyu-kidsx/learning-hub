@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270101.165001",
-    "released": "2027-01-01T16:50:01+08:00",
-    "notes": "Daily Journal: a blank page for one whole piece of writing, without prompts."
+    "version": "20270101.172102",
+    "released": "2027-01-01T17:21:02+08:00",
+    "notes": "Daily Journal: writing only on the blank page; earlier recordings can still be played."
   },
   "android": {
     "version": "1.0.4",

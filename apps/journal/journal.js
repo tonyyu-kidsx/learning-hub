@@ -1,6 +1,6 @@
 'use strict';
 /* Daily Journal — 孔明 (30 words) and 雅格 (68 words, a blank page without any ideas or prompts). English UI.
- * Or a voice journal instead of typing: 孔明 up to 1 minute, 雅格 up to 3 minutes (at least 75% of that). Typing is the default.
+ * Or a voice journal instead of typing (at least 75% of the given time). 雅格 only writes: no new recordings since 1 Jan 2027, his old ones can still be played.
  * 雅格's typed journal goes to his teacher first (common/writing.js + function mark-writing): marked at once, he types it again below with the corrections,
  * and only then it is saved and gives the points. Both versions and the marks are kept in quiz_progress (journal, w:<day>).
  * 孔明 does the same at the level of Primary 2 (20 words, English or Chinese), every second day; on the days between he records his voice. 1 Jan 2027 is a writing day.
@@ -185,10 +185,11 @@
   function micOut(t) { msgErr(t); if (!KM || noMic || entries.some(x => x.day === today)) return; const b = mk('button', 'ghost', 'Write today instead'); b.type = 'button'; b.onclick = () => { noMic = true; open(today); }; $('#msg').append(' ', b); }
   function setMode(m) {
     if (max) m = 'write';
+    if (JG) { const e = entries.find(x => x.day === day), a = !!(e && e.has_audio); if (!a) m = 'write'; document.querySelector('.modes').hidden = !(a && e.body); if (m === 'voice') $('#voice').append($('#back')); else $('#save').before($('#back')); }   // the way back to today stays in sight
     $('#write').hidden = m !== 'write'; $('#voice').hidden = m !== 'voice';
     [['#mWrite', 'write'], ['#mVoice', 'voice']].forEach(([id, k]) => { $(id).classList.toggle('on', m === k); $(id).setAttribute('aria-selected', String(m === k)); });
     $('#mVoice').textContent = `🎙️ Record (${voiceMax >= 120 ? voiceMax / 60 + ' min' : voiceMax === 60 ? '1 min' : voiceMax + ' s'})`;
-    if (m === 'voice') paintVoice();
+    if (m === 'voice' || JG) paintVoice();
   }
   $('#mWrite').onclick = () => { if (!rec) setMode('write'); };
   $('#mVoice').onclick = () => setMode('voice');
@@ -217,9 +218,10 @@
     paintVoice();
   }
   function paintVoice() {
+    if (JG) { document.querySelectorAll('#voice .vrow,#voice .meter,#voice .foot').forEach(x => { x.style.display = 'none'; }); $('#vTip').textContent = 'Your recording of this day.'; $('#mVoice').textContent = '🎙️ Recording'; return; }
     const e = entries.find(x => x.day === day);
     const canRecord = day === today || !!e;
-    $('#vTip').textContent = JG ? `Think back over your day and tell it in your own words. Record up to ${mmss(voiceMax)} (at least ${mmss(voiceMin())}).` + (e && e.has_audio ? ' Recording again replaces your saved recording.' : '') : `Tell the story of your day in your own voice — school, classmates and teachers, your class or training, ${KM ? 'home with Dad, Mum and Carina' : 'your family'}, something you saw, your mood, what you learned. Record up to ${mmss(voiceMax)} (at least ${mmss(voiceMin())}).` + (e && e.has_audio ? ' Recording again replaces your saved recording.' : '');
+    $('#vTip').textContent = `Tell the story of your day in your own voice — school, classmates and teachers, your class or training, ${KM ? 'home with Dad, Mum and Carina' : 'your family'}, something you saw, your mood, what you learned. Record up to ${mmss(voiceMax)} (at least ${mmss(voiceMin())}).` + (e && e.has_audio ? ' Recording again replaces your saved recording.' : '');
     $('#vMax').textContent = mmss(voiceMax);
     $('#vTime').textContent = mmss(secs);
     const bar = $('#vBar'); bar.style.width = Math.min(100, secs / voiceMax * 100) + '%'; bar.classList.toggle('full', secs >= voiceMin());
@@ -233,7 +235,7 @@
     vs.textContent = !e && day === today ? `Save recording (+${PTS} points)` : 'Save recording';
   }
   async function startRec() {
-    if (max) return;
+    if (max || JG) return;
     const mime = pickMime();
     if (mime === null || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micOut('Recording is not supported here. Please use the J&J Mac app or Chrome.'); return; }
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
