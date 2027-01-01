@@ -753,6 +753,7 @@ const E = (zh, en) => (KX.EN ? '' : zh) + en;</script>
     $('#download').hidden = true; $('#apkDl').hidden = true;
     const line = $('#nativeLine'); line.hidden = false; line.append(`J&J Learning Space for Android · ${E('版本 ', 'Version')} ${KXDroid.version}`);
     const b = mk('button', '', E('检查更新 ', 'Check for updates')); b.type = 'button'; b.onclick = () => KXAppCheck(!KX.EN); line.appendChild(b);
+    if (window.JJDroid && JJDroid.off) { const p = mk('button', ''), show = () => { p.textContent = JJDroid.off() ? E('打开权限：摄像头、麦克风、位置 ', 'Allow camera, microphone, location') : E('权限都打开了 ', 'Camera, microphone, location: on'); }; p.type = 'button'; p.onclick = () => JJDroid.access(); show(); addEventListener('focus', show); document.addEventListener('visibilitychange', show); line.appendChild(p); }
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => { if (v && v.android && KXVerCmp(v.android.version, KXDroid.version) > 0) { const a = $('#apkDl'); a.hidden = false; a.lastElementChild.textContent = E('下载新版安卓 app ', 'Download the new Android app') + ' ' + v.android.version; } }).catch(() => 0);
   } else {
     if (isPhone) $('#macCard').hidden = true;
