@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270101.112650",
-    "released": "2027-01-01T11:26:50+08:00",
-    "notes": "Breaks work the same way in every account: 16 minutes after one hour, with a choice of the next task."
+    "version": "20270101.114938",
+    "released": "2027-01-01T11:49:38+08:00",
+    "notes": "Games: after falling below 50 points, 30 new points and more than 75 in all are needed before the next unlock."
   },
   "android": {
     "version": "1.0.4",

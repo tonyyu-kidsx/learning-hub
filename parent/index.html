@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../common/pwa.js?v=20270101.112650"></script>
+<script src="../common/pwa.js?v=20270101.114938"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -353,13 +353,13 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20270101.112650"></script>
-<script src="../common/api.js?v=20270101.112650"></script>
+<script src="../common/config.js?v=20270101.114938"></script>
+<script src="../common/api.js?v=20270101.114938"></script>
 <script src="../common/mandala.js"></script>
 <script src="../common/appver.js"></script>
-<script src="../common/tx.js?v=20270101.112650"></script>
-<script src="../common/writing.js?v=20270101.112650"></script>
-<script src="../common/speed.js?v=20270101.112650"></script>
+<script src="../common/tx.js?v=20270101.114938"></script>
+<script src="../common/writing.js?v=20270101.114938"></script>
+<script src="../common/speed.js?v=20270101.114938"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -626,7 +626,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       // second line: the games, folded until a parent opens them
       const open = localStorage.getItem('kx-parent-games') === 'open', shut = k.games.filter(g => g.locked), tg = mk('button', 'tg'), bx = mk('div', 'bx'); tg.type = 'button'; tg.dataset.k = u + ':fold'; tg.setAttribute('aria-expanded', String(open));
       tg.append(mk('b', '', 'Games'), mk('span', '', k.night ? 'closed until 7:00 am' : all ? '🔒 all locked' : shut.length ? `🔒 ${shut.map(nm).join(', ')}` : 'none locked'), mk('i', '', open ? 'Close ▴' : 'Open ▾')); tg.onclick = () => { localStorage.setItem('kx-parent-games', open ? '' : 'open'); paintGames(); };
-      t.append(mk('span', 'sum', `${k.used} ${k.used === 1 ? 'unlock' : 'unlocks'} · ${k.spent} points · ${k.need > 0 ? `must earn ${k.need} more ${k.need === 1 ? 'point' : 'points'} before the next unlock` : 'can unlock'} · closed 9:52 pm–7:00 am, or from 10:12 pm if he chooses 20 more minutes`)); if (k.rest && !stale() && !left) t.append(mk('span', 'sum', (k.rest.off ? 'No automatic breaks' : k.rest.used >= 3600 ? 'Break is due. It starts when he finishes his task' : `${Math.floor(k.rest.used / 60)} of 60 min of tasks and games in a row before the next 16-minute break`) + (k.rest.n ? ` · ${k.rest.n} ${k.rest.n === 1 ? 'break' : 'breaks'} today` : ''))); h.append(t, set(mk('button', all ? 'on' : '', all ? 'Unlock all' : 'Lock all'), '*', k.games.map(g => g.app), !all));
+      t.append(mk('span', 'sum', `${k.used} ${k.used === 1 ? 'unlock' : 'unlocks'} · ${k.spent} points · ${k.need > 0 ? `must earn ${k.need} more ${k.need === 1 ? 'point' : 'points'} before the next unlock (after falling below 50: 30 new points and more than 75 in all)` : 'can unlock'} · closed 9:52 pm–7:00 am, or from 10:12 pm if he chooses 20 more minutes`)); if (k.rest && !stale() && !left) t.append(mk('span', 'sum', (k.rest.off ? 'No automatic breaks' : k.rest.used >= 3600 ? 'Break is due. It starts when he finishes his task' : `${Math.floor(k.rest.used / 60)} of 60 min of tasks and games in a row before the next 16-minute break`) + (k.rest.n ? ` · ${k.rest.n} ${k.rest.n === 1 ? 'break' : 'breaks'} today` : ''))); h.append(t, set(mk('button', all ? 'on' : '', all ? 'Unlock all' : 'Lock all'), '*', k.games.map(g => g.app), !all));
       if (k.late && !stale()) { const r = mk('div', 'g'), d = mk('div'), end = new Date(Date.now() + (k.left || 0) * 1000).toLocaleTimeString('en-US', { timeZone: 'Asia/Singapore', hour: 'numeric', minute: '2-digit' }).toLowerCase(); d.append(mk('b', '', k.extra ? `Games open until ${end}` : 'Give more time tonight'), mk('span', '', k.extra ? k.gift ? 'you gave more time' : 'he chose 20 more minutes' : 'he still needs play time or points')); r.append(d); [15, 30].forEach(n => { const b = mk('button', 'ext', `+${n} min`); b.type = 'button'; b.dataset.k = k.username + 'x' + n; b.setAttribute('aria-label', `Give ${first} ${n} more minutes of games tonight`); b.onclick = () => giveTime(k.username, n, b); r.append(b); }); a.append(r); }
       k.games.forEach(g => { const r = mk('div', 'g'), d = mk('div'), b = set(mk('button', g.locked ? 'on' : '', g.locked ? 'Unlock' : 'Lock'), g.app, [g.app], !g.locked); b.setAttribute('aria-label', `${g.locked ? 'Unlock' : 'Lock'} ${nm(g)} for ${first}`); d.append(mk('b', '', nm(g)), mk('span', '', `${g.locked ? '🔒 ' : ''}${g.today ? `${spell(g.today)} today` : 'not played'}${g.left != null ? ` · ${Math.floor(g.left / 60)} min left` : ''}`)); r.append(d, b); bx.append(r); }); bx.prepend(h); a.append(tg); if (open) a.append(bx);
       a.title = 'All games are closed from 9:52 pm to 7:00 am. At 9:52 pm he can choose 20 more minutes, once a night'; if (gamesErr[k.username]) a.append(mk('div', 'err', gamesErr[k.username])); return a;
@@ -1784,7 +1784,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20270101.112650';
+  const PAGE_VER = '20270101.114938';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }
