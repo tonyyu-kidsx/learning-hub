@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270101.172102",
-    "released": "2027-01-01T17:21:02+08:00",
-    "notes": "Daily Journal: writing only on the blank page; earlier recordings can still be played."
+    "version": "20270101.205545",
+    "released": "2027-01-01T20:55:45+08:00",
+    "notes": "Joshua Minecraft has Add-ons: Surprise Blocks, the Storm Titan, four new night creatures and a little dragon that hatches from an egg."
   },
   "android": {
     "version": "1.0.4",

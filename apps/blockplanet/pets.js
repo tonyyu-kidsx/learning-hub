@@ -35,7 +35,7 @@
   }
   /** U on the pet. */
   P.meet = e => {
-    if (e.kind === 'cat' || e.kind === 'catset') return J.Cat.meet(e);
+    if (e.kind === 'whelp') return J.Addons.meet(e); if (e.kind === 'cat' || e.kind === 'catset') return J.Cat.meet(e);
     if (e.kind === 'pup') { const G = A.G(), s = G.hand(), q = s && items[s.id].key; if (GOOD.includes(q)) { G.swing = .001; return eat(G, e, q, G.p.sel); } if (BAD[q]) return A.tip(BAD[q], 4); }
     const G = A.G(), k = e.kind, s = S[k] || { n: J.KIND[k].name }, n = s.n; A.stop(); const back = f => () => { A.resume(); f && f(); };
     const p = A.panel('<h2></h2><p></p>', [...(k === 'pony' ? [['Ride', 'gold', back(() => P.ride(e))], ['Give an apple', '', back(() => { hearts(G, e); G.sound('pony', e); A.tip(`${n} loves apples.`, 2); })]] : [['Fetch!', 'gold', back(() => fetchIt(G, e))], ['Feed', 'gold', () => feedBox(G, e)], ['Stroke it', '', back(() => { hearts(G, e); G.sound('pup', e); found(G, e); })]]), [e.follow ? k === 'pup' ? 'Sit' : 'Wait here' : 'Come with me', '', back(() => { e.follow = !e.follow; G.sound(k, e); A.tip(e.follow ? `${n} comes with you.` : `${n} waits here.`, 2); })], ['Go home', '', back(() => { e.gone = true; if (S[k]) { S[k].w = 0; keep(); } A.tip(`${n} runs home. ${k === 'pup' ? 'The puppy whistle' : 'The pony bell'} calls it back.`, 4); })], ['Bye', '', back()]], back());

@@ -60,7 +60,7 @@
     const angry = k.foe && alive && dist < 18 && (!k.calm || G.day < .4 || e.mad) && (e.saw = dist < 16 && (e.saw || G.sees(e, p)) || dist < 5);
     if (angry) {
       e.yaw += turn(e.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 8);
-      if (k.far) { sp = d > 9 ? k.sp : d < 5 ? -k.sp * .8 : 0; if (d < 15 && e.cool <= 0 && G.sees(e, p)) { e.cool = 2.2; const q = d / 16; G.ents.push({ t: 'arrow', x: e.x, y: e.y + .8, z: e.z, vx: dx / d * 16 + (R() - .5), vy: dy / Math.max(q, .2) * 1 + 6 * q * 1.1 + 1, vz: dz / d * 16 + (R() - .5), w: .2, h: .2, foe: true, dmg: 3, age: 0, from: e }); G.sound('shoot', e); } }
+      if (k.far) { sp = d > 9 ? k.sp : d < 5 ? -k.sp * .8 : 0; if (d < 15 && e.cool <= 0 && G.sees(e, p)) { e.cool = 2.2; const q = d / 16; G.ents.push({ t: 'arrow', ball: k.ball, x: e.x, y: e.y + .8, z: e.z, vx: dx / d * 16 + (R() - .5), vy: dy / Math.max(q, .2) * 1 + 6 * q * 1.1 + 1, vz: dz / d * 16 + (R() - .5), w: .2, h: .2, foe: true, dmg: 3, age: 0, from: e }); G.sound('shoot', e); } }
       else if (e.kind === 'fizz') { if (dist < 2.8) { if (!e.fuse) G.sound('hiss', e); e.fuse += dt; if (e.fuse > 1.5) { e.gone = true; G.boom(e.x, e.y + .5, e.z, 2.8, !J.JAC); /* it hurts Joshua, but never breaks what he built */ return; } } else { e.fuse = Math.max(0, e.fuse - dt); sp = k.sp; } }
       else { sp = k.sp; if (d < e.w / 2 + .85 && Math.abs(dy) < 1.8 && e.cool <= 0) { e.cool = 1; G.harm(k.dmg, e.x, e.z, false, e); } }
       gx = Math.sin(e.yaw) * sp; gz = Math.cos(e.yaw) * sp;
@@ -120,6 +120,7 @@
       if (me.cut === 'long') { q(o, 0, -4, -3.3, 7.8, 9, 1.6, H); for (const k of [-1, 1]) q(o, k * 3.8, -2.5, -1.8, 1, 8, 3, H); } if (me.cut === 'tail') { q(o, 0, 5, -4.6, 2.6, 2.4, 1.8, me.top); q(o, 0, -2.5, -5.2, 2.2, 8, 1.8, H); } if (me.cut === 'pony') { q(o, 0, 5.6, -4.4, 2.4, 2.4, 1.4, me.trim); const t = o.c().t(0, 7 / 16, -5 / 16).rx(-.3 + Math.abs(sw) * -.35).rz(Math.sin(e.walk) * .12); q(t, 0, -4, -.6, 2.6, 4.6, 2.2, H); q(t, 0, -8, -.4, 2, 4.4, 1.8, H); q(t, 0, -9.6, -.2, 1.2, 1.8, 1.2, H); } if (me.cut === 'two') for (const k of [-1, 1]) { q(o, k * 4.5, 3.4, -1, 1.4, 1.4, 1.8, [.9, .35, .45]); q(o, k * 5, -1.6, -1, 1.8, 5.2, 2, H); }
       return;
     }
+    if (KIND[e.kind].paint) return J.Addons.mob(B, m, e, s, l, sw, time);
     if (KIND[e.kind].draw) return KIND[e.kind].draw(m, b, leg, F, sw, e, time);
     switch (e.kind) {
       case 'cat': case 'catset': J.Cat.draw(B, m, e, sw, time, s, l); break;
