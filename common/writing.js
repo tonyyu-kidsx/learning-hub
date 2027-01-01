@@ -10,6 +10,7 @@
 (function () {
   const css = `
   .kxwr-ed{width:100%;min-height:240px;font:18px/1.7 var(--read,Georgia,serif);padding:14px 16px;border:2px solid var(--line,#d6dbe3);border-radius:14px;background:#fff;color:#22252b;resize:vertical;box-sizing:border-box}
+  .kxwr-ed.kxwr-blank{min-height:min(62vh,640px);padding:30px 34px;border:1px solid #e3e3e3;border-radius:3px;box-shadow:0 2px 14px rgba(40,30,70,.12);line-height:1.9}@media(max-width:560px){.kxwr-ed.kxwr-blank{padding:20px 18px}}
   .kxwr-ed:focus{outline:none;border-color:var(--brand,#2f62d9)}
   .kxwr-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}.kxwr-n{font-weight:700;color:#5a6472}.kxwr-n.ok{color:#1f7a3c}
   .kxwr-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}@media(max-width:860px){.kxwr-two{grid-template-columns:1fr}}
@@ -78,7 +79,7 @@
     function editor(place, first) {
       const n = st.v.length, last = st.v[n - 1];
       const ta = mk('textarea', 'kxwr-ed'); ta.spellcheck = false; ta.setAttribute('autocorrect', 'off'); ta.setAttribute('autocapitalize', 'off'); ta.autocomplete = 'off'; ta.setAttribute('aria-label', 'Your writing');
-      if (st.cur == null) st.cur = n >= 2 ? last.text : ''; ta.value = st.cur; ta.placeholder = first ? 'Start writing here…' : 'Type the whole piece again here, with the corrections…';
+      if (st.cur == null) st.cur = n >= 2 ? last.text : ''; ta.value = st.cur; if (opt.blank) ta.classList.add('kxwr-blank'); ta.placeholder = first ? (opt.blank ? '' : 'Start writing here…') : 'Type the whole piece again here, with the corrections…';
       const stop = e => { e.preventDefault(); say('Please type it yourself: copying is switched off here.'); }; ta.onpaste = stop; ta.ondrop = stop;
       const cnt = mk('span', 'kxwr-n'), msg = mk('div', 'kxwr-wait'); msg.hidden = true; const say = x => { msg.textContent = x; msg.hidden = !x; };
       const go = btn(first ? '✓ Show it to my teacher' : '✓ Hand in my new version', 'big', hand), bar = mk('div', 'kxwr-bar'); bar.append(go, cnt);

@@ -1,5 +1,5 @@
 'use strict';
-/* Daily Journal — 孔明 (30 words) and 雅格 (40 words). English UI.
+/* Daily Journal — 孔明 (30 words) and 雅格 (68 words, a blank page without any ideas or prompts). English UI.
  * Or a voice journal instead of typing: 孔明 up to 1 minute, 雅格 up to 3 minutes (at least 75% of that). Typing is the default.
  * 雅格's typed journal goes to his teacher first (common/writing.js + function mark-writing): marked at once, he types it again below with the corrections,
  * and only then it is saved and gives the points. Both versions and the marks are kept in quiz_progress (journal, w:<day>).
@@ -20,7 +20,7 @@
   let min = (KX.JOURNAL_MIN || {})[user] || 30;
   const max = (KX.JOURNAL_MAX || {})[user] || 0;   // set = short English journal: typing only, no recordings
   const NOT_EN = /[^\P{L}\p{Script=Latin}]/u;   // a letter that is not A–Z / é / ñ
-  const KM = user === 'joshuagao', TEACH = (KM || user === 'jacobgao') && !!window.KXWriting;
+  const KM = user === 'joshuagao', TEACH = (KM || user === 'jacobgao') && !!window.KXWriting, JG = user === 'jacobgao';
   const writeDay = d => Math.round((Date.parse(d) - Date.parse('2027-01-01')) / 864e5) % 2 === 0; let noMic = false;   // noMic: the microphone does not work on a recording day, so he may write
   let teacher = null, tdone = false, loaded = false;
   let entries = [], day = today, saved = '', busy = false;
@@ -29,11 +29,11 @@
   const mmss = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
 
   const pretty = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
-  const IDEAS = user === 'jacobgao' ? [
-    'What happened at school today?', 'Something with a classmate or teacher', 'My class or training outside school today',
-    'What I talked about at home with Dad, Mum or Carina', 'Something I saw outside today', 'My mood today',
-    'What I gained or learned today', 'A goal for tomorrow',
-  ] : max ? [
+  // 雅格 gets no ideas: he thinks of his day himself. The old prompts do not count as his words if he types them.
+  const OLD = /(what happened at school today|something with a classmate or teacher|my class or training outside school today|what i talked about at home with dad, mum or carina|something i saw outside today|my mood today|what i gained or learned today|a goal for tomorrow) *[?:]/gi;
+  const own = t => KX.countWords(JG ? String(t || '').replace(OLD, ' ') : t);
+  const least = d => JG && d < '2027-01-02' ? Math.min(min, 40) : min;   // entries from before the 68-word rule can still be corrected
+  const IDEAS = JG ? [] : max ? [
     'What did I do today?', 'Something I played', 'Something I ate', 'My family', 'My friends', 'How I feel today', 'What I learned today',
   ] : [
     'What happened at school today? (学校里发生了什么)', 'My classmates and teachers (同学和老师)', 'My class or training outside (课外班 / 训练)',
@@ -42,13 +42,12 @@
   ];
   $('#sub').innerHTML = '';
   if (KM) { const w = writeDay(today); $('#sub').append(mk('b', '', w ? '✏️ Today is a writing day.' : '🎙️ Today is a recording day.'), w ? ` Write at least ${min} words. Your teacher marks it, you improve it, and then you get ` : ' Tell us about your day and get ', mk('b', '', `${PTS} points`), w ? '. Tomorrow you record your voice.' : '. Tomorrow you write.'); }
-  else $('#sub').append(max ? 'Write about your day in English — ' : 'Write about your day — at least ', mk('b', '', max ? `${min} to ${max} words` : `${min} words`), '. ', TEACH ? 'Your teacher marks it, you improve it, and then you get ' : 'Your first entry each day earns ', mk('b', '', `${PTS} points`), '.');
+  else $('#sub').append(max ? 'Write about your day in English — ' : JG ? 'A blank page for your day. Think back and write one whole piece in your own words — at least ' : 'Write about your day — at least ', mk('b', '', max ? `${min} to ${max} words` : `${min} words`), '. ', TEACH ? 'Your teacher marks it, you improve it, and then you get ' : 'Your first entry each day earns ', mk('b', '', `${PTS} points`), '.');
 
   const tip = document.createElement('p'); tip.className = 'tipline';
-  tip.textContent = max ? 'Not sure what to write? Tap an idea to start.' : user === 'jacobgao'
-    ? 'Not sure what to write? Anything from your day works: school, classmates and teachers, your classes or training outside, what you talked about at home with Dad, Mum or Carina, something you saw outside, your mood, or what you gained today. Tap an idea to start.'
+  tip.textContent = max ? 'Not sure what to write? Tap an idea to start.'
     : 'Not sure what to write? 写今天发生的任何事: school, classmates and teachers, your class or training outside, what you said at home with Dad, Mum or Carina, something you saw outside, your mood, or what you learned today. Tap an idea to start.';
-  document.querySelector('#ideas').before(tip);
+  document.querySelector('#ideas').before(tip); tip.hidden = JG; if (JG) { document.body.classList.add('blank'); $('#body').placeholder = ''; }
   if (['jacobgao', 'joshuagao'].includes(user)) tip.after(mk('p', 'tipline', user === 'jacobgao' ? 'Mum and Dad can read your journal. They also see a short note on how your writing is growing.' : 'Mum and Dad can read and hear your journal. 爸爸妈妈可以看和听你的日记。'));
   const body = $('#body'), save = $('#save');
   function paintIdeas() {
@@ -57,7 +56,7 @@
     IDEAS.forEach(t => { const b = mk('button', '', '💡 ' + t); b.type = 'button'; b.onclick = () => { if (teacher) { const e = $('#tw textarea'); if (!e) return; e.value += (e.value && !/\s$/.test(e.value) ? '\n\n' : '') + t.replace(/ \(.*\)$/, '').replace(/\?$/, '') + ': '; e.focus(); e.selectionStart = e.selectionEnd = e.value.length; e.oninput(); return; } const sep = body.value && !/\s$/.test(body.value) ? '\n\n' : ''; body.value += sep + t.replace(/ \(.*\)$/, '').replace(/\?$/, '') + ': '; body.focus(); body.selectionStart = body.selectionEnd = body.value.length; paintCount(); }; box.appendChild(b); });
   }
   function paintCount() {
-    const w = KX.countWords(body.value);
+    const w = own(body.value), min = least(day);
     const pct = Math.min(100, Math.round(w / min * 100));
     const bar = $('#bar'); bar.style.width = pct + '%'; bar.classList.toggle('full', w >= min);
     const c = $('#count'); c.replaceChildren();
@@ -88,10 +87,10 @@
   function steps(n) { const s = $('#tsteps'); if (s) s.querySelectorAll('li').forEach((x, i) => { x.className = i < n ? 'done' : i === n ? 'now' : ''; }); }
   function mountTeacher() {
     const box = $('#tw'); box.replaceChildren(); const key = KX.key(`journal-w:${today}`), had = KX.ls.get(key, null); let dr = null; try { dr = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) { /* bad draft */ }
-    const ol = mk('ol', 'tsteps'); ol.id = 'tsteps'; ['Write about your day', 'Your teacher marks it', 'Improve it and write it again', `Get ${PTS} points`].forEach(t => ol.append(mk('li', '', t))); box.append(ol, mk('p', 'trule', `You get the points only after you improve it. Finish before midnight.`));
+    const ol = mk('ol', 'tsteps'); ol.id = 'tsteps'; [JG ? 'Write your own piece' : 'Write about your day', 'Your teacher marks it', 'Improve it and write it again', `Get ${PTS} points`].forEach(t => ol.append(mk('li', '', t))); box.append(ol, mk('p', 'trule', `You get the points only after you improve it. Finish before midnight.`));
     const n = had && had.v ? had.v.length : 0; if (n) $('#ideas').replaceChildren();
-    teacher = KXWriting.mount(box, { app: APP, key: today, level: KM ? 'journal-p' : 'journal', stage: KM ? 'Primary 2, age 7' : 'Secondary 3 to 4, G2 English', count: KM ? KX.countWords : undefined, last: KM ? 3 : 4, form: 'Personal journal', title: `Journal of ${pretty(today)}`, task: 'Write about your own day: what happened, what you thought and how you felt.', min, max: KM ? 120 : 250, target: 0, showScore: false, strict: true, stack: true,
-      start: dr && dr.day === today ? dr.body : '', words: c => c >= min ? `${c} words ✓ enough` : KM ? `${c} of ${min} words (English or 中文)` : `${c} of ${min} English words`,
+    teacher = KXWriting.mount(box, { app: APP, key: today, level: KM ? 'journal-p' : 'journal', stage: KM ? 'Primary 2, age 7' : 'Secondary 3 to 4, G2 English', count: KM ? KX.countWords : JG ? own : undefined, blank: JG, last: KM ? 3 : 4, form: 'Personal journal', title: `Journal of ${pretty(today)}`, task: JG ? 'Write one whole connected piece about your own day, in full sentences, on a blank page without any prompts. Labels with short answers behind them (such as "My mood today: Happy") or a list are not on task: then ask in "next" for full sentences that belong together. Never offer headings or a list of topics.' : 'Write about your own day: what happened, what you thought and how you felt.', min, max: KM ? 120 : 250, target: 0, showScore: false, strict: true, stack: true,
+      start: dr && dr.day === today ? dr.body : '', words: c => c >= min ? `${c} words ✓ enough` : KM ? `${c} of ${min} words (English or 中文)` : `${c} of ${min} words`,
       onDraft: () => { $('#ideas').replaceChildren(); steps(2); },
       onPass: (fb, k, st) => { if (!entries.some(e => e.day === today && e.body)) finish(st, st.v[k - 1].text); else steps(3); },
       onAway: text => { if ($('#tskip')) return; const b = mk('button', 'ghost', 'Save it without the teacher today'); b.type = 'button'; b.id = 'tskip'; b.onclick = () => { b.remove(); finish(null, text).then(() => { if (tdone) open(today); }); }; box.append(b); } });
@@ -153,7 +152,7 @@
   }
 
   save.onclick = async () => {
-    const w = KX.countWords(body.value);
+    const w = own(body.value), min = least(day);
     if (w < min || (max && (w > max || NOT_EN.test(body.value)))) return;
     busy = true; paintCount();
     const msg = $('#msg'); msg.className = 'msg'; msg.textContent = 'Saving…';
@@ -220,7 +219,7 @@
   function paintVoice() {
     const e = entries.find(x => x.day === day);
     const canRecord = day === today || !!e;
-    $('#vTip').textContent = `Tell the story of your day in your own voice — school, classmates and teachers, your class or training, ${['jacobgao', 'joshuagao'].includes(user) ? 'home with Dad, Mum and Carina' : 'your family'}, something you saw, your mood, what you learned. Record up to ${mmss(voiceMax)} (at least ${mmss(voiceMin())}).` + (e && e.has_audio ? ' Recording again replaces your saved recording.' : '');
+    $('#vTip').textContent = JG ? `Think back over your day and tell it in your own words. Record up to ${mmss(voiceMax)} (at least ${mmss(voiceMin())}).` + (e && e.has_audio ? ' Recording again replaces your saved recording.' : '') : `Tell the story of your day in your own voice — school, classmates and teachers, your class or training, ${KM ? 'home with Dad, Mum and Carina' : 'your family'}, something you saw, your mood, what you learned. Record up to ${mmss(voiceMax)} (at least ${mmss(voiceMin())}).` + (e && e.has_audio ? ' Recording again replaces your saved recording.' : '');
     $('#vMax').textContent = mmss(voiceMax);
     $('#vTime').textContent = mmss(secs);
     const bar = $('#vBar'); bar.style.width = Math.min(100, secs / voiceMax * 100) + '%'; bar.classList.toggle('full', secs >= voiceMin());

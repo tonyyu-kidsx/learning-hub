@@ -150,7 +150,7 @@
       '🌟 Star Day: get 4 or more points in most of your apps in one day → +20 bonus. Joshua: at least 70% of your apps. Jacob: at least 80% of your apps.',
       '🏁 Finished apps (all 12 World Explorer lessons, or all 44 Exam Papers at 92%+) no longer count — no deduction and not part of the Star Day count.',
       '💬 SocialX (Jacob): one practice talk a week, any day until Sunday. Up to 15 points. Not finished by Sunday 23:59: −10. A second one in the same week: up to 5 points.',
-      '✍️ Daily Journal: they write, the AI teacher marks it at once, they improve it and type it again. The points come only after that. Jacob: 40 words. Joshua: 20 words at Primary 2 level, one day writing, the next day recording.',
+      '✍️ Daily Journal: they write, the AI teacher marks it at once, they improve it and type it again. The points come only after that. Jacob: a blank page without prompts, one whole piece of at least 68 words. Joshua: 20 words at Primary 2 level, one day writing, the next day recording.',
       '⭕ Progress chart: Pinyin, Daily Reading, Comprehension, World Explorer, Speed Math, Journal, Daily English Star and Daily Bible Studies count only when every step is finished. Other apps count from 4 points (Focus Training from 10, SSP Studies from 15).',
       '✅ 4 or more points in an app that day keeps it safe tonight. ⚠️ Every app with fewer than 4 points → Joshua −3, Jacob −2 (no app done at all → that × number of apps). Jacob Daily Comprehension under 4 points → −10. One of SSP (15 points) or Focus Training (10 points) every day; neither done → −21 once (−15 until 27 December).',
       '📖 Joshua Comprehension: up to 15 points a story from 28 December: reading 3, the 8 questions 12.',
@@ -169,7 +169,7 @@
       '🎈 Free apps, never a deduction and not part of the Star Day count: Beat Leap, Minecraft, Joshua Minecraft and Jacob’s “雅格的世界” (they cost 1 point a minute), Horrible Science (+6 a chapter), Jacob Library (+2 a section; its daily chapter is below), 爸爸讲故事 (Jacob), Videocall/Chat and the falling-block games.',
       '🌙 爸爸讲故事: each new story heard to the end +1, all 4 questions right +4. Joshua: one new story every day with its 4 questions right, or −2. Jacob: a bonus app, never a deduction.',
       '📚 Jacob Library (Jacob): finish at least one chapter every day, from 27 December. No chapter finished by 23:59 → −5. The goal of the week is 3 or more chapters of the same book.',
-      '📅 The plan. Joshua: Daily English Star every Tuesday, Thursday and Saturday; on Monday, Wednesday and Friday Daily Reading and Comprehension take turns. The day is set for him; the others cost nothing that day. Chinese reading on Wednesday, Saturday and Sunday. Jacob: SSP (15 points) or Focus Training every day, his choice; the Journal every day, 40 words, +14 points. 28 December to 3 January: Joshua’s right-brain training with 3 games he picks.',
+      '📅 The plan. Joshua: Daily English Star every Tuesday, Thursday and Saturday; on Monday, Wednesday and Friday Daily Reading and Comprehension take turns. The day is set for him; the others cost nothing that day. Chinese reading on Wednesday, Saturday and Sunday. Jacob: SSP (15 points) or Focus Training every day, his choice; the Journal every day, 68 words, +14 points. 28 December to 3 January: Joshua’s right-brain training with 3 games he picks.',
       '🎮 Unlocking a game needs at least 50 points for Jacob and Joshua (30 for others). When their total falls below 50, they must earn at least 30 new points and have more than 75 in all before the next unlock (from 1 January 2027; before: 25 new points).',
       '🎒 School list (Jacob and Joshua, school days from 2 pm): every item gives its points when it is ticked. Not ticked by the end of the day: the same points are lost. Ticked but not done: −100. The other apps open when the list is finished.',
       '⭐ Daily English Star, Joshua, from 2 January 2027: 38 points for the whole day (lesson, mixed review, find and fix, one writing step). Nothing is paid until every part is finished. The revision test after every 3 lessons: 18 questions, 20 minutes.',
@@ -182,7 +182,7 @@
     ],
   };
   const JOURNAL_PTS = { jacobgao: 14 };   // 10 for everyone else
-  const JOURNAL_MIN = { jacobgao: 40, joshuagao: 20, clarisse: 20, april: 20, natalie: 20 }, JOURNAL_MAX = { clarisse: 40, april: 40, natalie: 40 };   // a child with a maximum types only: no recordings, English words only (kids.settings.journal)
+  const JOURNAL_MIN = { jacobgao: 68, joshuagao: 20, clarisse: 20, april: 20, natalie: 20 }, JOURNAL_MAX = { clarisse: 40, april: 40, natalie: 40 };   // a child with a maximum types only: no recordings, English words only (kids.settings.journal)
   /** Look of the home page and the points effect per child ('trainer' = 雅格's creature-trainer theme, original artwork). */
   const THEMES = { jacobgao: 'trainer', joshuagao: 'blocks' };
   /** Daily no-phone times (24-hour clock) shown in the top bar. */
