@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../common/pwa.js?v=20270101.114938"></script>
+<script src="../common/pwa.js?v=20270101.130435"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -161,6 +161,7 @@ h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700}
 .dsum .c{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
 .dsum .c b{font-weight:800;color:var(--ink)}.dsum .pos b{color:var(--green)}.dsum .neg b{color:var(--red)}
 .fcs{margin:10px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:#fff;display:grid;gap:10px}
+.esl ol{list-style:none;margin:0;padding:0;display:grid}.esl li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.esl li>i{font-style:normal;font-weight:800;color:var(--muted)}.esl li.ok>i{color:#1b6a4b}.esl li.bad>i,.esl li.bad>span{color:var(--red)}.esl li small{grid-column:2/4;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.esl-b{height:8px;border-radius:4px;background:#dfe7ee;overflow:hidden}.esl-b i{display:block;height:100%;background:#1b6a4b}.esl button{min-height:34px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:700 13px/1.2 inherit;font-family:inherit;cursor:pointer}.esl button:disabled{opacity:.5}.esl .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.esl .wtg{all:unset;cursor:pointer;margin-left:auto;padding:8px 0;color:#1f4fb0;font:700 14px/1.2 inherit;font-family:inherit}.esl .wtg:focus-visible{outline:3px solid #ffb703;outline-offset:2px}.esl p{margin:0;font-size:14px}
 .fcs-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .fcs-h h3{margin:0;font-size:16px}
 .fcs-t{font-weight:800}
@@ -353,13 +354,13 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20270101.114938"></script>
-<script src="../common/api.js?v=20270101.114938"></script>
+<script src="../common/config.js?v=20270101.130435"></script>
+<script src="../common/api.js?v=20270101.130435"></script>
 <script src="../common/mandala.js"></script>
 <script src="../common/appver.js"></script>
-<script src="../common/tx.js?v=20270101.114938"></script>
-<script src="../common/writing.js?v=20270101.114938"></script>
-<script src="../common/speed.js?v=20270101.114938"></script>
+<script src="../common/tx.js?v=20270101.130435"></script>
+<script src="../common/writing.js?v=20270101.130435"></script>
+<script src="../common/speed.js?v=20270101.130435"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -698,7 +699,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     // Lost = −2 for each app not done + points Parent took away (the breakdown is shown next to the total)
     const lostChip = yy => { const lost = yy.lost != null ? yy.lost : (yy.missed || 0) + (yy.deduct || 0); if (!lost) return null;
       const c = mk('span', 'c neg lost'); c.append('📉 lost ', mk('b', '', sg(lost)));
-      const parts = [yy.missed ? `apps not done ${sg(yy.missed)}` : '', yy.deduct ? `Parent ${sg(yy.deduct)}` : ''].filter(Boolean).join(' · ');
+      const parts = [yy.missed ? `not done ${sg(yy.missed)}` : '', yy.deduct ? `Parent ${sg(yy.deduct)}` : ''].filter(Boolean).join(' · ');
       if (parts) c.appendChild(mk('small', '', ` (${parts})`)); c.title = 'Points lost yesterday: apps not done (each app has its own deduction, see the rules under Points), plus points Parent took away'; return c; };
     const box = mk('div', 'dsum');
     const r1 = mk('div', 'row today'); r1.appendChild(mk('span', 't', 'Today from Parent'));
@@ -730,6 +731,23 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   function toldBlock() { const w = mk('section', 'fcs'); w.dataset.kid = 'joshuagao'; w.lang = 'zh'; w.hidden = true; if (day !== KX.dayKey()) return w;
     KX.parentTold().then(t => { const L = [['cube', '魔方'], ['cups', '叠杯子']].filter(([k]) => t && t[k]); if (!L.length) return; const h = mk('div', 'fcs-h'); h.append(mk('h3', '', '🍉 孔明告诉西瓜老师'), mk('span', 'note', '今天不再提醒'));
       w.append(h, ...L.map(([k, n]) => { const at = new Date(t[k]).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), p = t[k + '_pts']; return mk('p', '', `${n}：${at} 说做完了，爸爸看过也给分了。${p ? `记录里今天有 ${p} 分。` : '记录里今天还没有这项的分。'}`); })); w.hidden = false; }).catch(() => 0); return w; }
+  /** The school list of the chosen day: progress, ticks and remarks; an item that was ticked but not done costs 100 points. Folded to one line and a bar; read again every 15 seconds. */
+  let slD = null, slAt = 0, slErr = ''; const slBusy = new Set(), slOpen = () => localStorage.getItem('kx-parent-school') === 'open';
+  async function loadSchoolList() { if (KX.LIVE && !KX.parentLoggedIn()) { slD = null; return; } try { slD = await KX.parentSchool(); slAt = Date.now(); paintSchoolList(); } catch (e) { /* asked again soon */ } }
+  function paintSchoolList() { document.querySelectorAll('.esl').forEach(e => { const k = data && data.kids.find(x => x.username === e.dataset.kid); if (!k) return; const a = document.activeElement, f = a && e.contains(a) ? a.dataset.k : '', n = listBlock(k); e.replaceWith(n); if (f) { const b = [...n.querySelectorAll('button')].find(x => x.dataset.k === f); if (b) b.focus({ preventScroll: true }); } }); }
+  setInterval(() => { if (!document.hidden && document.querySelector('.esl')) loadSchoolList(); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden && document.querySelector('.esl')) loadSchoolList(); });
+  function listBlock(kid) {
+    const u = kid.username, w = mk('section', 'fcs esl'), x = slD && (slD[u] || []).find(q => q.day === day), today = day === KX.dayKey(); w.dataset.kid = u; w.lang = 'zh'; if (!slAt) setTimeout(loadSchoolList, 0); if (!x || !x.school) { w.hidden = true; return w; }
+    const L = x.items, done = L.length - x.left, open = slOpen(), h = mk('div', 'fcs-h'), t9 = v => new Date(v).toLocaleTimeString('en-GB', { timeZone: 'Asia/Singapore', hour: '2-digit', minute: '2-digit' }), tg = mk('button', 'wtg', open ? '收起 ▴' : '展开 ▾'), act = async (key, fn) => { if (slBusy.has(key)) return; slBusy.add(key); slErr = ''; paintSchoolList(); try { slD = await fn(); load(); } catch (e) { slErr = '没有改成，请检查网络再试。'; } slBusy.delete(key); paintSchoolList(); };
+    tg.type = 'button'; tg.dataset.k = 'fold'; tg.setAttribute('aria-expanded', String(open)); tg.onclick = () => { localStorage.setItem('kx-parent-school', open ? '' : 'open'); paintSchoolList(); };
+    h.append(mk('h3', '', '🎒 放学清单'), mk('span', 'note', x.off ? '今天不用做' : `${done}/${L.length} 项 · ${x.pct}%`), tg); w.append(h); if (x.off && !open) return w;
+    if (!x.off) { const b = mk('div', 'esl-b'), i = mk('i'); i.style.width = x.pct + '%'; b.append(i); b.setAttribute('role', 'progressbar'); b.setAttribute('aria-label', '放学清单完成'); b.setAttribute('aria-valuenow', x.pct); w.append(b); const nx = L.find(i => !i.at); w.append(mk('p', 'er-t', !x.left ? '全部完成，其他 app 已经打开。' : !today ? `有 ${x.left} 项没有 tick，已扣同等分数。` : x.opens > 0 ? '下午 2 点开始。' : `正在做：${KX.schoolItem(nx.id, u).zh}。做完以前，其他 app 不能用。`)); }
+    if (slErr) w.append(mk('p', 'neg', slErr)); if (!open) return w;
+    const ol = mk('ol'); L.forEach((i, n) => { const q = KX.schoolItem(i.id, u), li = mk('li', i.false ? 'bad' : i.at ? 'ok' : ''), key = `${u}|${day}|${i.id}`; li.append(mk('i', '', i.false ? '✕' : i.at ? '✓' : String(n + 1)), mk('span', '', q.zh)); if (i.at) { const b = mk('button', '', slBusy.has(key) ? '保存中…' : i.false ? '取消罚分' : '没做，扣 100 分'); b.type = 'button'; b.dataset.k = key; b.disabled = slBusy.has(key); b.setAttribute('aria-label', `${q.zh}：${b.textContent}`); b.onclick = () => { if (i.false || confirm(`${q.zh}\n\n他 tick 了但是没有做，扣 100 分？`)) act(key, () => KX.parentSchoolFalse(u, x.day, i.id, !i.false)); }; li.append(b); }
+      const bits = [i.at ? t9(i.at) : '', i.ans ? (i.ans === 'none' ? q.noneZh : q.doneZh) : '', i.false ? '没做却 tick 了，已扣 100 分' : i.at ? `+${i.p} 分` : today ? `${i.p} 分` : `没有 tick，−${i.p} 分`].filter(Boolean); li.append(mk('small', '', bits.join(' · '))); if (i.note) li.append(mk('small', '', `备注：${i.note}`)); ol.append(li); }); w.append(ol);
+    if (today) { const r = mk('div', 'r'), b = mk('button', '', slBusy.has(u) ? '保存中…' : x.off ? '今天还是要做' : '今天不用做清单'); b.type = 'button'; b.dataset.k = u + 'off'; b.disabled = slBusy.has(u); b.onclick = () => act(u, () => KX.parentSchoolOff(u, !x.off)); r.append(b, mk('span', 'er-t', '生病或学校有活动时用，不扣分。')); w.append(r); }
+    return w;
+  }
   function mustBlock(kid) { const w = mk('section', 'fcs'), R = (readD || []).find(x => x.username === kid.username), m = R && R.must; w.dataset.kid = kid.username; w.lang = 'zh'; if (!m || day !== KX.dayKey()) { w.hidden = true; return w; }
     const N = { jg2: 'SSP', focus: 'Focus Training', jcomp: '英文阅读理解', jwrite: '英文写作', social: 'SocialX 社交练习', reading: 'Daily Reading', joshcomp: 'Comprehension', engstar: 'English Star', cnreading: '每日一读', cnwrite: '每日认读写', huawen: '每日华文', kmexam: 'Exam Papers', pinyin: '拼音', abacus: '珠心算', typing: 'Ten Fingers' }, h = mk('div', 'fcs-h'); h.append(mk('h3', '', '📋 低于 50 分：先做重要任务'), mk('span', 'note', `总分 ${m.total}`)); w.append(h, mk('p', '', `现在要做：${N[m.now] || APPN[m.now] || m.now}`), mk('p', 'er-t', m.list.map(x => `${x.done ? '✓ ' : ''}${N[x.app] || APPN[x.app] || x.app}`).join(' → ')), mk('p', 'er-t', `别的 app 可以打开。今天必做的 app 先扣住分，重要任务做完就补回${m.held ? `（现在扣住 ${m.held} 分）` : ''}；游戏和自选 app 不加分。`)); if (kid.username === 'joshuagao') { const s = m.skip, n = id => N[id] || APPN[id] || id; w.append(mk('p', 'er-t', s ? `今天的一次“先做别的”用掉了：先做 ${n(s.pick)}，${n(s.app)} ${s.open ? '接着做' : '已经轮回来了'}。没做完还是照常扣分。` : '他每天可以有一次先做别的 task，暂时放下的那个接着还要做。今天还没有用。')); } return w; }
   function chessBlock(kid) { const R = (readD || []).find(x => x.username === kid.username), C = (R && R.chess || []).filter(x => x.day <= day); if (!R || R.chess == null) { const w = mk('div', 'echess'); w.dataset.kid = kid.username; w.hidden = true; return w; } const box = mk('section', 'fcs eread echess'); box.dataset.kid = kid.username; { const hd = mk('div', 'fcs-h'); hd.append(mk('h3', '', '♞ 国际象棋等级'), mk('span', 'note', 'J&J Chess')); box.append(hd); } if (R.chess_pf) chessFace(box, kid.username, R.chess_pf); box.lang = 'zh'; if (R.chess_climb && R.chess_climb.b) box.append(mk('p', 'er-t', `谜题闯关（Puzzle climb，一题比一题难，错三题结束）：最高一次做对 ${+R.chess_climb.b} 题。不加分。`)); if (R.chess_think) { const N = { see: ['往前算', '不动棋子，在脑子里走几步再找出好棋'], idea: ['看懂对手', '先找出对手想做什么，再挡住'], pick: ['比较着选', '三步棋里比较对手的回应，再选最好的'] }, L = Object.keys(N).filter(k => R.chess_think[k] && R.chess_think[k].n); if (L.length) { box.append(mk('p', '', '🧠 思考能力（和棋力同一个尺度，是本 app 自己的估计）')); L.forEach(k => { const v = R.chess_think[k]; box.append(mk('p', 'er-t', `${N[k][0]} ${(+v.g || 0).toFixed(1)}：${N[k][1]}。练了 ${v.n} 次，第一次就对 ${Math.round(v.ok / v.n * 100)}%。`)); }); } } if (!C.length) { box.append(mk('p', 'er-t', kid.username === 'joshuagao' ? '孔明还没有开始。他的老师是西瓜老师，全英文，从棋子怎么走教起，上完第一课这里就会显示他的等级。' : '雅格还没有做过水平测试。做完第一次测试，这里会显示他的等级和进步。')); return box; }
@@ -1370,7 +1388,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       const A = mk('div', 'col'), B = mk('div', 'col'); c.classList.add('cols'); h.remove(); c.append(A, B);
       const pg = progressBlock(kid, rows); pg.querySelector('.pt').append(mk('span', 'dayp' + (pts < 0 ? ' neg' : ''), `${pts > 0 ? '+' : ''}${pts} points`)); A.appendChild(pg);
       const sumB = day === KX.dayKey() && summaryBlock(kid); if (sumB) B.appendChild(sumB);
-      A.appendChild(coachBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) { A.prepend(mustBlock(kid)); if (kid.username === 'joshuagao') A.insertBefore(toldBlock(), A.children[1]); if ((kid.apps || []).includes('social')) A.appendChild(socialBlock(kid)); if (kid.username === 'joshuagao' && (kid.apps || []).includes('abacus')) A.appendChild(abacusBlock(kid)); if ((kid.apps || []).includes(kid.username === 'jacobgao' ? 'huawen' : 'cnwrite')) A.appendChild(ziBlock(kid)); if ((kid.apps || []).includes('sls')) A.appendChild(schoolBlock(kid)); if ((kid.apps || []).includes('browser')) A.appendChild(webBlock(kid)); A.append(askBlock(kid), callBlock(kid)); A.appendChild(stayBlock(kid)); A.appendChild(attnBlock(kid)); A.appendChild(insightBlock(kid)); } A.appendChild(levelBlock(kid)); A.appendChild(ddzBlock(kid)); const er = readingBlock(kid); if (er) A.appendChild(er); if (kid.username === 'jacobgao') A.appendChild(answerBlock(kid)); A.appendChild(chessBlock(kid)); A.appendChild(cubeBlock(kid)); A.appendChild(typingBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) A.appendChild(trailBlock(kid)); B.appendChild(libraryBlock(kid));
+      A.appendChild(coachBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) { A.prepend(mustBlock(kid)); if (kid.username === 'joshuagao') A.insertBefore(toldBlock(), A.children[1]); A.prepend(listBlock(kid)); if ((kid.apps || []).includes('social')) A.appendChild(socialBlock(kid)); if (kid.username === 'joshuagao' && (kid.apps || []).includes('abacus')) A.appendChild(abacusBlock(kid)); if ((kid.apps || []).includes(kid.username === 'jacobgao' ? 'huawen' : 'cnwrite')) A.appendChild(ziBlock(kid)); if ((kid.apps || []).includes('sls')) A.appendChild(schoolBlock(kid)); if ((kid.apps || []).includes('browser')) A.appendChild(webBlock(kid)); A.append(askBlock(kid), callBlock(kid)); A.appendChild(stayBlock(kid)); A.appendChild(attnBlock(kid)); A.appendChild(insightBlock(kid)); } A.appendChild(levelBlock(kid)); A.appendChild(ddzBlock(kid)); const er = readingBlock(kid); if (er) A.appendChild(er); if (kid.username === 'jacobgao') A.appendChild(answerBlock(kid)); A.appendChild(chessBlock(kid)); A.appendChild(cubeBlock(kid)); A.appendChild(typingBlock(kid)); if (['jacobgao', 'joshuagao'].includes(kid.username)) A.appendChild(trailBlock(kid)); B.appendChild(libraryBlock(kid));
       const sp = speedBlock(kid); if (sp) setTimeout(() => B.appendChild(sp));
       if ((kid.apps || []).includes('focus')) A.appendChild(focusBlock(kid, rows));
 
@@ -1385,7 +1403,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
         const row = mk('div', 'res');
         if (isLed) {
           const [title, desc] = KXTx.describe(r, kid.username);
-          row.appendChild(mk('div', 't', ['bonus', 'penalty', 'streak'].includes(r.kind) ? '23:59:59' : new Date(r.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
+          row.appendChild(mk('div', 't', ['bonus', 'penalty', 'streak'].includes(r.kind) && !(r.category === 'school' && r.kind === 'bonus') ? '23:59:59' : new Date(r.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
           const mid = mk('div'); mid.appendChild(mk('div', '', title)); if (desc) mid.appendChild(mk('div', 'd', desc));
           row.append(mid, mk('div', 'p' + (r.points < 0 ? ' neg' : ''), KXTx.signed(r.points)));
         } else {
@@ -1784,7 +1802,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20270101.114938';
+  const PAGE_VER = '20270101.130435';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

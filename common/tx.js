@@ -71,7 +71,8 @@
   /** A skill on its real scale (server: _skill_rate), in words. */
   const AL = v => v >= 90 ? 1 : v >= 85 ? 2 : v >= 80 ? 3 : v >= 75 ? 4 : v >= 65 ? 5 : v >= 45 ? 6 : v >= 20 ? 7 : 8, G2 = v => v >= 75 ? '1' : v >= 70 ? '2' : v >= 65 ? '3' : v >= 60 ? '4' : v >= 50 ? '5' : 'U';
   const rate = (r, zh) => { const v = +(+r.v).toFixed(1), k = { soc: [`social score ${Math.round(v)}`, `社交分 ${Math.round(v)}`], wait: [`${Math.round(v)} s of calm waiting`, `安静等待 ${Math.round(v)} 秒`], grade: [v >= 10 ? `Dan ${Math.min(3, Math.floor(v) - 9)}` : `Grade ${10 - Math.floor(v)}`, v >= 10 ? `${Math.min(3, Math.floor(v) - 9)} 段` : `${10 - Math.floor(v)} 级`], ge: [`GE ${v.toFixed(1)}`, `GE ${v.toFixed(1)}`], rating: [`rating ${Math.round(v)}`, `棋力 ${Math.round(v)}`], wpm: [`${v} words a minute`, `每分钟 ${v} 词`], idx: [`focus score ${Math.round(v)}`, `专注指数 ${Math.round(v)}`], brain: [`brain score ${Math.round(v)}`, `${Math.round(v)} / 100`], pm: [`${v} sums a minute`, `每分钟 ${v} 题`], al: [`AL${AL(v)}, ${v} marks`, `AL${AL(v)}（${v} 分）`], g2: [`Grade ${G2(v)}, ${v}%`, `G2 Grade ${G2(v)}（${v}%）`], '%': [`${Math.round(v)}% right`, `${Math.round(v)}%`], cleared: [`${v} levels cleared`, `通过 ${v} 关`], chapters: [`${v} chapters read`, `读完 ${v} 章`], puzzles: [`${v} end games solved`, `残局解开 ${v} 关`], points: [`best score ${v}`, `最高 ${v} 分`] }[r.u]; return k ? k[zh ? 1 : 0] : String(v); };
-  const when = r => ['bonus', 'penalty', 'streak'].includes(r.kind) && r.category !== 'levelup' || !r.created_at ? Date.parse(r.day + 'T23:59:59+08:00') : Date.parse(r.created_at);
+  const live = r => r.category === 'levelup' || r.category === 'school' && r.kind === 'bonus';
+  const when = r => ['bonus', 'penalty', 'streak'].includes(r.kind) && !live(r) || !r.created_at ? Date.parse(r.day + 'T23:59:59+08:00') : Date.parse(r.created_at);
   const oneMin = r => { const a = Number((r.detail || {}).amount); return a > 0 && Math.ceil(a) === Math.abs(r.points); };   // how this record was charged (older ones: 2 minutes a point)
   const screenMin = x => x.kind === 'redeem' && x.category === 'screen' ? Number((x.detail || {}).amount) || Math.abs(x.points) * 2 : 0;
 
@@ -100,6 +101,7 @@
   function says(r) {
     { const w = r.detail || {}; if (r.kind === 'app' && w.wait5) { const x = says({ ...r, detail: { ...w, wait5: 0 } }); return [x[0], [x[1], Z(lang) ? `${w.wait5} 分，当天 5 关全部做完才给` : `${w.wait5} points, only when all 5 parts are finished that day`].filter(Boolean).join(' · '), ...x.slice(2)]; } }
     const d = r.detail || {}; if (r.kind === 'app' && (d.held || d.nopay)) { const x = says({ ...r, detail: { ...d, held: 0, nopay: 0 } }), z = Z(lang); return [x[0], [x[1], d.held ? (z ? `${d.held} 分先扣住，重要任务做完就补回` : `${d.held} points wait until the important tasks are done`) : (z ? '低于 50 分，重要任务没做完，不加分' : 'no points: below 50 the important tasks come first')].filter(Boolean).join(' · ')]; }
+    if (r.category === 'school') { const z = Z(lang), i = KX.schoolItem(d.item, who), n = z ? i.zh : i.t; return r.kind === 'bonus' ? [`✅ ${z ? '放学清单' : 'School list'}: ${n}`, z ? '做完并 tick 了' : 'Ticked'] : r.kind === 'penalty' ? [`⚠️ ${z ? '放学清单' : 'School list'}: ${n}`, z ? '当天没有 tick' : 'Not ticked that day'] : [`➖ ${z ? '放学清单' : 'School list'}: ${n}`, z ? '没做却 tick 了' : 'Ticked but not done']; }
     if (Z(lang)) switch (r.kind) {
       case 'app': {
         const bits = [d.stepName, d.title && `“${d.title}”`, d.ref, d.game, d.mission, d.skill, d.summary,
@@ -247,7 +249,7 @@
         }
         const [title, desc] = describe(r);
         const row = mk('div', 'kxt-row');
-        const tm = r.created_at && (r.kind !== 'bonus' || r.category === 'levelup') && r.kind !== 'penalty' && r.kind !== 'streak' ? new Date(r.created_at) : null;
+        const tm = r.created_at && (r.kind !== 'bonus' || live(r)) && r.kind !== 'penalty' && r.kind !== 'streak' ? new Date(r.created_at) : null;
         row.appendChild(mk('div', 'kxt-t', tm ? `${pad(tm.getHours())}:${pad(tm.getMinutes())}` : '23:59:59'));
         const mid = mk('div'); const n = mk('div', 'kxt-n', title);
         if (r.pending) n.appendChild(mk('span', 'kxt-wait', w().wait));

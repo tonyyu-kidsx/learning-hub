@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270101.114938",
-    "released": "2027-01-01T11:49:38+08:00",
-    "notes": "Games: after falling below 50 points, 30 new points and more than 75 in all are needed before the next unlock."
+    "version": "20270101.130435",
+    "released": "2027-01-01T13:04:35+08:00",
+    "notes": "School list on school days: items are ticked one by one, progress and remarks are saved, and the parent page shows the progress."
   },
   "android": {
     "version": "1.0.4",
