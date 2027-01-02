@@ -87,7 +87,7 @@
     let seed = Number(d.replace(/-/g, '')) % 2147483647;
     const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
     const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    if (d >= S4) return plan4(d, mix);
+    if (d >= S4) return strengthen(d, plan4(d, mix));
     const keys = ['eng', 'math', 'sci', 'hum', 'nfs'].filter(k => subjTopics(k).length);
     const r1 = mix(keys), r2 = mix(keys); if (r2[0] === r1[r1.length - 1]) r2.push(r2.shift());   // never the same subject twice in a row
     const seen = {};
@@ -107,6 +107,23 @@
       const u = units[(t + (one ? 1 : (units.length + 2) % 4) * Math.floor(t / units.length)) % units.length]; return { no: i + 1, n: i < 8 ? 4 : 5, subject: k, topicId: u.topicId, part: u.part, topic: (INDEX.find(q => q.id === u.topicId) || {}).topic || '' };
     });
   }
+  /* Since 2 Jan 2027: a set starts with up to two STRENGTHEN sections, each on one topic he still gets wrong (St.again, newest first, another subject
+   * than last time when possible). They take the place of that subject's first new section, so the first five sections, the 15 points he needs,
+   * hold the weak points and the other subjects. Chosen once a day and kept with the list of wrong questions, on the server too. */
+  const FIX0 = '2027-01-02', FIXN = 2;
+  const fixOf = d => (St.again && St.again.fix && St.again.fix[d]) || [];
+  function strengthen(d, P) {
+    const F = fixOf(d); if (!F.length) return P; const first = P.slice(0, 5).filter(x => !F.some(f => f.subject === x.subject));
+    return [...F.map(f => ({ ...f, fix: true, part: 0, n: 4, topic: (INDEX.find(t => t.id === f.topicId) || {}).topic || '' })), ...first, ...P.slice(5)].slice(0, 10).map((x, i) => ({ ...x, no: i + 1, n: x.fix ? 4 : i < 8 ? 4 : 5 }));
+  }
+  function chooseFix(d) {
+    if (d < FIX0) return; const A = St.again, all = A.fix || {}; if (all[d]) return;
+    const rec = St.daily[d], begun = rec && Object.values(rec.steps).some(s => s.done || s.read || s.qs || s.quiz || s.learn), last = all[Object.keys(all).sort().pop()] || [], g = {};
+    A.list.filter(e => !e.fx && SUBJ.some(s => s.key === e.subject)).forEach(e => { const t = g[e.topicId] || (g[e.topicId] = { topicId: e.topicId, subject: e.subject, ids: [], due: '' }); t.ids.push(e.id); if (e.due > t.due) t.due = e.due; });
+    const was = t => last.some(f => f.subject === t.subject) ? 1 : 0, L = Object.values(g).sort((a, b) => was(a) - was(b) || (a.due < b.due ? 1 : a.due > b.due ? -1 : b.ids.length - a.ids.length)), out = [];
+    if (!begun) L.forEach(t => { if (out.length < FIXN && !out.some(o => o.subject === t.subject)) out.push({ topicId: t.topicId, subject: t.subject, ids: t.ids.slice(-8) }); });
+    A.fix = Object.fromEntries([...Object.entries(all), [d, out]].sort((a, b) => a[0] < b[0] ? -1 : 1).slice(-6)); againSave();
+  }
   St.daily = St.daily || {};
   const DR = d => St.daily[d] || (St.daily[d] = { steps: {} });
   const SS = (d, no) => DR(d).steps[no] || (DR(d).steps[no] = {});
@@ -117,17 +134,28 @@
   /* ---------- questions still wrong: explained, then asked again in a later section of the same subject ---------- */
   St.again = St.again || { at: 0, list: [] };
   const againSave = () => { St.again.at = Date.now(); save(); if (KX.quizProgressSave) KX.quizProgressSave(APP, 'again', St.again).catch(() => {}); };
-  const againGet = async () => { const v = KX.quizProgress && await KX.quizProgress(APP, 'again').catch(() => null); if (v && Array.isArray(v.list) && (v.at || 0) > (St.again.at || 0)) { St.again = v; save(); } };
+  /** false: the list on the server could not be read. */
+  const againGet = async () => { let bad = !KX.quizProgress; const v = !bad && await KX.quizProgress(APP, 'again').catch(() => { bad = true; return null; }); if (v && Array.isArray(v.list) && (v.at || 0) > (St.again.at || 0)) { St.again = v; save(); } return !bad; };
   /** After the first try, and again after the retry: which questions are still wrong. */
+  /** What he chose the last time he got this question wrong. */
+  function pickOf(e) {
+    if (e.pick) return e.pick; let out = '';
+    Object.keys(St.daily).sort().forEach(d => { const s9 = St.daily[d].steps; plan(d).forEach(x => { const s = s9[x.no], P = window.__g2[e.topicId]; if (!s || !s.quiz || x.topicId !== e.topicId || !P) return; const rot = P.mcq.slice(x.part * 5).concat(P.mcq.slice(0, x.part * 5));
+      (s.quiz.hist || []).concat({ list: s.quiz.list, ans: s.quiz.ans, res: s.quiz.res }).forEach(r => (r.list || []).forEach((it, i) => { const m = it.t === 'm' && rot[it.k]; if (m && m.id === e.id && r.res[i] && !r.res[i].ok && m.options[r.ans[i]]) out = m.options[r.ans[i]]; })); }); });
+    return out;
+  }
   function track(d, x, q, keyOf) {
-    const R = (q.hist || []).concat({ list: q.list, res: q.res }), a = R[0], b = R[1], bi = { m: 0, o: 0 }, still = [];
+    const R = (q.hist || []).concat({ list: q.list, ans: q.ans || {}, res: q.res }), a = R[0], b = R[1], bi = { m: 0, o: 0 }, still = [];
     a.list.forEach((it, i) => {
       const e = keyOf(it); if (!e || !a.res[i]) return;
-      let ok = a.res[i].ok;
+      let ok = a.res[i].ok; const one = ok, prev = St.again.list.find(y => y.id === e.id);
       if (!ok && b) { const same = b.list.map((y, k) => [y, k]).filter(([y]) => y.t === it.t)[bi[it.t]++]; ok = !!(same && b.res[same[1]] && b.res[same[1]].ok); }
       const L = St.again.list = St.again.list.filter(y => y.id !== e.id);
-      if (!ok) { L.push({ ...e, subject: x.subject, due: addDays(d, BACK_DAYS) }); still.push(e.name); }
+      if (x.fix && one) { if (prev) L.push({ ...prev, fx: prev.fx || d, due: prev.fx ? prev.due : addDays(d, 4) }); return; }      // right now; asked once more on a later day before it leaves the list
+      if (!ok || x.fix) { const m = it.t === 'm' ? e.pickText && e.pickText((a.ans || {})[i]) : String((a.ans || {})[i] || '').slice(0, 300), { pickText, ...c } = e; L.push({ ...c, ...(m ? { pick: m } : {}), subject: x.subject, due: addDays(d, BACK_DAYS) }); still.push(e.name); }
     });
+    // a strengthened idea whose questions were all right at the first try: the old mistakes of that idea only come back once more
+    if (x.fix && x.ideaOf) { const by = {}; a.list.forEach((it, i) => { const c = x.ideaOf(it); if (c != null && a.res[i]) (by[c] = by[c] || []).push(a.res[i].ok); }); St.again.list.forEach(e => { const c = e.topicId === x.topicId && !e.fx ? x.ideaOf(e) : null; if (c != null && by[c] && by[c].every(Boolean)) { e.fx = d; e.due = addDays(d, 4); } }); }
     St.again.list = St.again.list.slice(-60); againSave(); return [...new Set(still)];
   }
   const setDone = d => plan(d).every(x => stepDone(d, x.no));
@@ -139,7 +167,7 @@
     const need = KX.appNeed ? KX.appNeed(APP, d) : NEED;
     const ok = pts >= need, nDone = P.filter(x => stepDone(d, x.no)).length;
     root.innerHTML = `<header class="head"><div><h1>Jacob SSP S3-S4 Studies</h1><p class="muted">Your Secondary 4 subjects for 2027 · SEAB syllabus</p></div></header>
-      <div class="cols"><section class="list"><header><h2>Today's set</h2><p class="muted small">Work through the sections in order. Each section starts with a lesson on what its questions need, including topics not yet taught in school. Then complete the exercise. Answer its 4 or 5 questions to earn ${FIRST_PTS} points and open the next section. One short round of retry questions earns 1 more point, now or later today.</p></header><ol class="dsteps" id="dsteps"></ol></section>
+      <div class="cols"><section class="list"><header><h2>Today's set</h2><p class="muted small">Work through the sections in order. Each section starts with a lesson on what its questions need, including topics not yet taught in school. Then complete the exercise. ${P.some(x => x.fix) ? 'The set starts with what was still difficult last time: it is explained again, one idea at a time, and then practised. ' : ''}Answer its 4 or 5 questions to earn ${FIRST_PTS} points and open the next section. One short round of retry questions earns 1 more point, now or later today.</p></header><ol class="dsteps" id="dsteps"></ol></section>
       <aside class="card side"><h2>Progress today</h2><dl><dt>Points</dt><dd>${pts} / 40</dd><dt>Sections completed</dt><dd>${nDone} / 10</dd></dl>
         <div class="meter big"><i style="width:${pts / 40 * 100}%"></i><b style="left:${need / 40 * 100}%" title="${need} points"></b></div>
         <p class="notice${ok ? ' ok' : ''}">${ok ? `You have ${need} points or more. No deduction tonight.` : `Get at least ${need} points here by 23:59, or do Focus Training today. If neither is done, ${Math.abs(KX.appMiss('jg2'))} points are lost.`}</p></aside></div>
@@ -148,7 +176,7 @@
     P.forEach(x => {
       const S = subj(x.subject), done = stepDone(d, x.no), next = x.no === nextNo, going = next && (SS(d, x.no).read || SS(d, x.no).learn), yr = (INDEX.find(t => t.id === x.topicId) || {}).year || '';
       const li = document.createElement('li'); li.className = 'dstep' + (done ? ' done' : next ? ' next' : '');
-      li.innerHTML = `<span class="no">${x.no}</span><span><b>${esc(x.topic)}</b>${/4/.test(yr) ? `<span class="pill new">${yr === 'Sec 4' ? 'Sec 4 · new topic' : 'Sec 3–4'}</span>` : ''}<br><span class="muted small">${esc(S.name.split(' (')[0])} · Part ${x.part + 1} of 3${OPEN_SUBJ.includes(x.subject) ? ' · 1 written answer' : ''}</span></span>
+      li.innerHTML = `<span class="no">${x.no}</span><span><b>${esc(x.topic)}</b>${x.fix ? '<span class="pill warn fx">Strengthen</span>' : /4/.test(yr) ? `<span class="pill new">${yr === 'Sec 4' ? 'Sec 4 · new topic' : 'Sec 3–4'}</span>` : ''}<br><span class="muted small">${esc(S.name.split(' (')[0])} · ${x.fix ? 'Explained again, then practised' : `Part ${x.part + 1} of 3`}${OPEN_SUBJ.includes(x.subject) ? ' · 1 written answer' : ''}</span></span>
         <span class="st">${done ? `Completed · +${stepPts(d, x.no)}` : going ? 'In progress' : 'Not started'}</span><span class="act"></span>`;
       if (done || next) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + (done ? ' ghost' : ''); b.textContent = done && !stepFull(d, x.no) ? 'Retry · +1' : done ? 'Review' : going ? 'Continue' : 'Start'; b.onclick = () => dstep(d, x); li.querySelector('.act').appendChild(b); }
       ol.appendChild(li);
@@ -212,7 +240,7 @@
     });
   }
 
-  const { mk, bt, coach, asking, lessonText } = window.KXCoach;      // common/coach.js
+  const { mk, bt, coach, teach, asking, lessonText } = window.KXCoach;      // common/coach.js
   /** What the parent page shows: parts learned, explained again, help asked, still hard. */
   const learnSum = st => { const L = Object.values(st.learn || {}), H = Object.values(st.help || {}), n = C => Math.max(0, C.r.length - 1);
     return { parts: L.filter(C => C.ok).length, again: L.concat(H).reduce((t, C) => t + n(C), 0), help: H.filter(C => C.r.length).length, hard: L.some(C => C.hard || C.r.length > 2) ? (st.notes || []) : [] }; };
@@ -226,12 +254,22 @@
     const passage = cards.map(c => `${c.title}\n${c.body}${c.example ? '\nWorked example: ' + c.example : ''}`).join('\n\n');
     const zh = !!S.zh, L9 = (en, cn) => zh ? cn : en, level = `Secondary 3-4 ${S.g || 'G2'} (Singapore, 2027 SEAB syllabus) ${S.name} lesson: ${P.topic}`;
     const wantOpen = OPEN_SUBJ.includes(x.subject);
+    let cardIx = null;
     const rot = P.mcq.slice(x.part * 5).concat(P.mcq.slice(0, x.part * 5));   // the order in saved quizzes: never change it
     // the 16 questions of a topic in the order of the notes, a third for each part: a step only asks what goes together
     const wd = t => new Set((String(t || '').toLowerCase().match(/[a-z²]{3,}/g) || []).map(w => w.slice(0, 5)));
     const cardOf = q => { const a = wd(q.subtopic), b = wd(`${q.subtopic} ${q.q}`); let best = 0, top = -1; P.cards.forEach((c, i) => { const ct = wd(c.title), cb = wd(`${c.body} ${c.example || ''}`); const v = (c.title === q.subtopic ? 1000 : 0) + [...a].filter(w => ct.has(w)).length * 10 + [...b].filter(w => cb.has(w)).length / 5; if (v > top) { top = v; best = i; } }); return best; };
     const pool = P.mcq.map((q, k) => [cardOf(q), k]).sort((m, n) => m[0] - n[0] || m[1] - n[1]).slice([0, 6, 11][x.part], [6, 11, 16][x.part]).map(m => rot.indexOf(P.mcq[m[1]]));
-    const taught = () => { const C = (st.learn || {})[0], l = C && C.r[C.r.length - 1]; return l ? `${lessonText(l.L)}\n${l.L.remember}` : ''; };
+    if (x.fix) {      // the one or two ideas behind his mistakes, and the questions that belong to them: new ones first
+      const ideaOf = e => { if (e.t === 'o') { const o = e.o || (st.openQs || [])[e.k]; return o ? cardOf({ subtopic: o.q, q: o.q }) : null; } const m = P.mcq.find(q => q.id === (e.id || (rot[e.k] || {}).id)); return m ? cardOf(m) : null; };
+      const E = x.ids.map(id => St.again.list.find(e => e.id === id)).filter(Boolean), cnt = {};
+      if (!st.ideas) { E.forEach(e => { const c = ideaOf(e); cnt[c] = (cnt[c] || 0) + 1; }); st.ideas = Object.keys(cnt).map(Number).sort((m, n) => cnt[n] - cnt[m] || m - n).slice(0, 2).sort((m, n) => m - n).map(c => ({ c, miss: E.filter(e => ideaOf(e) === c).map(e => e.t === 'm' ? { id: e.id, pick: pickOf(e) } : { o: e.o, pick: e.pick || '' }).slice(0, 2) })); if (!st.ideas.length) st.ideas = [{ c: 0, miss: [] }]; }
+      cardIx = st.ideas.map(y => y.c); cards = cardIx.map(c => P.cards[c]); x = { ...x, ideaOf };
+      pool.splice(0, pool.length, ...rot.map((q, k) => k).filter(k => cardIx.includes(cardOf(rot[k]))));
+      if (pool.length < 4) rot.map((q, k) => k).filter(k => !pool.includes(k)).sort((m, n) => Math.abs(cardOf(rot[m]) - cardIx[0]) - Math.abs(cardOf(rot[n]) - cardIx[0])).slice(0, 4 - pool.length).forEach(k => pool.push(k));
+    }
+    const fixQs = () => { const old = new Set(x.ids), by = {}; shuffle(pool).sort((m, n) => old.has(rot[m].id) - old.has(rot[n].id)).forEach(k => { const c = cardOf(rot[k]); (by[c] = by[c] || []).push(k); }); const out = [], G = Object.values(by); for (let i = 0; out.length < x.n && i < 16; i++) G.forEach(g => { if (g[i] != null && out.length < x.n) out.push(g[i]); }); return out; };
+    const taught = () => Object.values(st.learn || {}).map(C => C.r[C.r.length - 1]).filter(Boolean).map(l => `${lessonText(l.L)}\n${l.L.remember}`).join('\n\n');
     const notes = () => {
       const n = document.createElement('section'); n.className = 'card note';
       n.innerHTML = (x.part === 0 ? `<h2>${L9('Learning outcomes', '学习目标')}</h2><ul class="outcomes">${P.outcomes.map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : '') +
@@ -240,19 +278,19 @@
       return n;
     };
     root.innerHTML = `<div class="crumb"><button type="button" id="bk">Today's set</button><span>/</span><span class="muted">Section ${x.no} of 10 · ${S.code} · ${esc(P.year)}</span></div>
-      <div class="row"><h1 class="sp chap"><small>${esc(S.name.split(' (')[0])} · Chapter ${+P.id.split('-')[1]}.${x.part + 1}</small>${esc(P.topic)}</h1>
+      <div class="row"><h1 class="sp chap"><small>${esc(S.name.split(' (')[0])} · Chapter ${+P.id.split('-')[1]}${x.fix ? ' · Strengthen' : `.${x.part + 1}`}</small>${esc(P.topic)}</h1>
       <div class="steps"><span class="${st.read ? 'ok' : 'on'}">Lesson</span><span class="${st.done ? 'ok' : st.read ? 'on' : ''}">Exercise</span></div></div>
       <div id="body"></div>`;
     $('#bk').onclick = home;
     const body = $('#body');
     // what he learned and asked is kept here and on the server, so another computer goes on from the same place
     const lkey = `learn:${d}:${x.no}`, slim = C => ({ ...C, r: C.r.slice(-3) });
-    const keep = () => { st.lat = Date.now(); save(); clearTimeout(keepT); if (KX.quizProgressSave) keepT = setTimeout(() => KX.quizProgressSave(APP, lkey, { lat: st.lat, qs: st.qs, old: st.old, oldO: st.oldO, notes: st.notes, read: !!st.read, learn: st.learn, help: Object.fromEntries(Object.entries(st.help || {}).map(([k, C]) => [k, slim(C)])) }).catch(() => {}), 900); };
-    if (!full() && KX.quizProgress) { const v = await KX.quizProgress(APP, lkey).catch(() => null); if (v && (v.lat || 0) > (st.lat || 0)) { st.lat = v.lat; st.learn = v.learn; if (v.qs) { st.qs = v.qs; st.old = v.old; st.oldO = v.oldO; st.notes = v.notes; } st.help = v.help; if (v.read) st.read = true; save(); } if (!body.isConnected) return; }
-    if (!st.qs && !st.quiz) await againGet();
-    const mine = rot.length, dueNow = t => St.again.list.find(e => e.t === t && e.subject === x.subject && e.due <= d);   // one question from an earlier day
+    const keep = () => { st.lat = Date.now(); save(); clearTimeout(keepT); if (KX.quizProgressSave) keepT = setTimeout(() => KX.quizProgressSave(APP, lkey, { lat: st.lat, qs: st.qs, ideas: st.ideas, old: st.old, oldO: st.oldO, notes: st.notes, read: !!st.read, learn: st.learn, help: Object.fromEntries(Object.entries(st.help || {}).map(([k, C]) => [k, slim(C)])) }).catch(() => {}), 900); };
+    if (!full() && KX.quizProgress) { const v = await KX.quizProgress(APP, lkey).catch(() => null); if (v && (v.lat || 0) > (st.lat || 0)) { st.lat = v.lat; st.learn = v.learn; if (v.ideas && x.fix && !st.quiz) { st.ideas = v.ideas; if (!v.qs) { save(); return dstep(d, x); } } if (v.qs) { st.qs = v.qs; st.old = v.old; st.oldO = v.oldO; st.notes = v.notes; } st.help = v.help; if (v.read) st.read = true; save(); } if (!body.isConnected) return; }
+    if (!st.qs && !st.quiz && !x.fix) await againGet();
+    const mine = rot.length, dueNow = t => St.again.list.filter(e => e.t === t && e.subject === x.subject && e.due <= d && !fixOf(d).some(f => f.topicId === e.topicId)).sort((m, n) => !!n.fx - !!m.fx)[0];   // one question from an earlier day
     const label = e => `From an earlier section: ${e.topic}`;
-    if (!st.qs && !st.quiz && !st.read) { const e = dueNow('m'); if (e) st.old = e; const o = wantOpen && dueNow('o'); if (o) st.oldO = o; }
+    if (!st.qs && !st.quiz && !st.read) { const e = !x.fix && dueNow('m'); if (e) st.old = e; const o = wantOpen && (x.fix ? St.again.list.find(y => y.t === 'o' && y.topicId === P.id && !y.fx) : dueNow('o')); if (o) st.oldO = o; }
     if (st.old) {
       let q = null; try { q = (await load(st.old.topicId)).mcq.find(y => y.id === st.old.id); } catch (e) { return modal('<h3>Could not open this step</h3><p class="muted">Check the internet and try again.</p>', [['OK', closeModal]]); }
       if (q) rot.push({ ...q, old: label(st.old) }); else st.old = null;
@@ -260,6 +298,7 @@
     if (!body.isConnected) return;
     const base = zh ? { lang: 'zh', subject: '中文 (G3, O-Level standard; he is 15, not a small child)', topic: P.topic, year: P.year } : { subject: S.g ? `${S.name} (${S.g}, O-Level standard)` : S.name, topic: P.topic, year: P.year }, cardText = c => `${c.title}\n${c.body}${c.example ? L9('\nWorked example: ', '\n例子：') + c.example : ''}`;
     window.KXAskCtx = () => ({ ...base, notes: [taught(), passage].filter(Boolean).join('\n\n') });   // for Coach Jill in the corner
+    if (!st.read && x.fix) return fixLesson();
     if (!st.read) {
       const C = (st.learn || (st.learn = {}))[0] || (st.learn[0] = { r: [] }); if (C.ok) { st.read = true; keep(); return dstep(d, x); }
       if (!st.qs) { st.qs = shuffle(pool).slice(0, x.n); if (st.old) st.qs[x.n - 2] = mine; keep(); }   // today's questions are chosen first, so that only what they need is taught
@@ -273,6 +312,23 @@
       body.appendChild(n); coach(cb, C, O); if (window.KXTrace) KXTrace.lesson(`${d}:${x.no}`, `${S.name.split(' (')[0]}: ${P.topic}`);
       if (wantOpen && !st.quiz && window.KXQuiz) Promise.resolve(asking.get(C)).then(() => KXQuiz.openFor(st, save, { passage: taught() || passage, title: P.topic, level, count: 2 }));   // the written question is about what was taught, and gets ready while he learns
       return;
+    }
+    /** Strengthen: one idea after the other. What he chose last time and the right answer, a new explanation with a picture and a check question. */
+    function fixLesson() {
+      st.learn = st.learn || {}; if (!st.qs) { st.qs = fixQs(); st.notes = cards.map(c => c.title); keep(); }
+      const n9 = st.ideas.length, k = st.ideas.findIndex((_, i) => !(st.learn[i] || {}).ok); if (k < 0) { st.read = true; keep(); return dstep(d, x); }
+      const box = i => st.learn[i] || (st.learn[i] = { r: [] }), card = i => P.cards[st.ideas[i].c], shown = i => st.ideas[i].miss.map(y => { const m = y.o ? { q: y.o.q, options: [], correct: y.o.answer } : P.mcq.find(q => q.id === y.id); return m && { q: m.q, options: m.options, correct: m.correct || m.options[m.answer], why: m.explain || '', pick: y.pick, id: y.id }; }).filter(Boolean);
+      const opts = i => ({ zh, strict: true, always: true, keep, okText: i < n9 - 1 ? L9('I understand. Next idea', '我看懂了，下一点') : L9('I understand. Go to the exercise', '我看懂了，开始做题'), onOk: () => { scrollTo(0, 0); dstep(d, x); },
+        fallback: () => { const w = mk('div'); card(i).body.split(/\n\s*\n/).forEach(t => w.appendChild(mk('p', '', t))); if (card(i).example) w.appendChild(KXBook.example(card(i).example, S.zh ? { example: '例子' } : EX)); return w; },
+        req: () => ({ mode: 'repair', ...base, title: card(i).title, notes: cardText(card(i)), mistakes: shown(i).map(({ id, ...m }) => m), avoid: st.qs.map(q => rot[q] && rot[q].q).filter(Boolean) }) });
+      const n = mk('section', 'card note'), h = mk('h2', '', card(k).title); h.style.marginTop = '4px';
+      n.append(mk('div', 'muted small', L9(`Strengthen · idea ${k + 1} of ${n9}`, `巩固 · 第 ${k + 1} 点，共 ${n9} 点`)), h);
+      const asked = new Set(st.qs.map(q => (rot[q] || {}).id)), M = shown(k).filter(m => m.id ? !asked.has(m.id) : !(st.oldO && st.oldO.o.q === m.q))[0];      // a question that is asked again below is not shown with its answer
+      if (M) { const w = mk('div', 'fxm'), g = mk('div', 'fxg'), cell = (c, t, v) => { const e = mk('div', c); e.append(mk('b', '', t), mk('span', '', v)); g.append(e); }, f9 = M.id && fig({ id: M.id }); w.append(mk('b', 'fxh', L9('Last time', '上次的题目')), mk('p', '', M.q)); if (f9) w.append(f9); if (M.pick) cell('no', L9('Your answer', '你的答案'), M.pick); cell('yes', L9('Correct answer', '正确答案'), M.correct); w.append(g); n.append(w); }
+      const cb = mk('div'); n.append(cb); const det = mk('details', 'full'); det.append(mk('summary', '', L9('Full notes for this idea', '这一点的完整笔记')), opts(k).fallback()); n.append(det);
+      body.append(n); coach(cb, box(k), opts(k)); if (window.KXTrace) KXTrace.lesson(`${d}:${x.no}`, `${S.name.split(' (')[0]}: ${P.topic}`);
+      if (k + 1 < n9 && !box(k + 1).r.length) Promise.resolve(asking.get(box(k))).then(() => { if (!box(k + 1).r.length) teach(box(k + 1), opts(k + 1), ''); });      // the next idea gets ready while he works on this one
+      if (wantOpen && !st.quiz && !st.oldO && window.KXQuiz) KXQuiz.openFor(st, save, { passage: cards.map(cardText).join('\n\n'), title: P.topic, level, count: 2 });
     }
     const nb = notes(); nb.hidden = true;
     const tg = document.createElement('button'); tg.type = 'button'; tg.className = 'btn ghost small'; tg.textContent = L9('Show the notes', '看笔记');
@@ -314,7 +370,7 @@
     const hold = q => { const n = q.list.filter((_, i) => q.res[i] && !q.res[i].ok && !(H[hk(q.round, i, true)] || {}).ok).length; if (!n) return ''; if (zh) return `请先按每道错题下面的“讲解我的错误”（还有 ${n} 题）。${q.round > 1 ? '看懂后就能拿到最后 1 分，过几天会再练一次。' : '看懂后就可以重做。'}`; const w = `Press “Explain my mistake” under ${n === 1 ? 'the wrong answer' : `each of the ${n} wrong answers`}. `, m = n === 1 ? 'it' : 'them';
       return w + (q.round > 1 ? `The last point comes when you have understood ${m}. A question like this comes back in a few days.` : `The retry questions open when you have understood ${m}.`); };
     const keyOf = it => {
-      if (it.t === 'm') { const m = rot[it.k]; if (!m) return null; const o = it.k >= mine; return { t: 'm', id: m.id, topicId: o ? st.old.topicId : P.id, topic: o ? st.old.topic : P.topic, name: m.subtopic || P.topic }; }
+      if (it.t === 'm') { const m = rot[it.k]; if (!m) return null; const o = it.k >= mine; return { t: 'm', id: m.id, topicId: o ? st.old.topicId : P.id, topic: o ? st.old.topic : P.topic, name: m.subtopic || P.topic, pickText: n => m.options[n] }; }
       const o = (st.openQs || [])[it.k]; if (!o) return null; const { old, ...c } = o; return { t: 'o', id: 'o:' + c.q, topicId: old ? st.oldO.topicId : P.id, topic: old ? st.oldO.topic : P.topic, name: old ? st.oldO.topic : P.topic, o: c };
     };
     let row = null;
@@ -326,8 +382,8 @@
       b.onclick = () => (nx ? dstep(d, nx) : home());
       row.appendChild(b); qc.appendChild(row);
     };
-    const info = extra => ({ daily: d, dstep: x.no, subject: x.subject, topicId: P.id, topic: P.topic, part: x.part + 1, learn: learnSum(st), ...extra });
-    const name = `Step ${x.no}: ${S.name.split(' (')[0]} — ${P.topic} (part ${x.part + 1})`, star = n => { if (window.KXNav && KXNav.flyStar) KXNav.flyStar(n); };
+    const info = extra => ({ daily: d, dstep: x.no, subject: x.subject, topicId: P.id, topic: P.topic, part: x.part + 1, learn: learnSum(st), ...(x.fix ? { fix: cards.map(c => c.title) } : {}), ...extra });
+    const name = `Step ${x.no}: ${S.name.split(' (')[0]} — ${P.topic} (${x.fix ? 'strengthen' : `part ${x.part + 1}`})`, star = n => { if (window.KXNav && KXNav.flyStar) KXNav.flyStar(n); };
     const onFirst = q => {      // every question answered once: 3 points at once, the retry questions can wait
       const n = q.list.length, right = q.round > 1 ? q.firstRight : q.list.filter((_, i) => q.res[i].ok).length;
       if (q.round > 1 || right === n) return;
@@ -593,7 +649,10 @@
       if (changed) { save(); if (!guard && document.getElementById('dsteps')) home(); }
     } catch (e) { /* offline */ }
   }
-  home();
+  root.innerHTML = '<p class="muted">Loading…</p>';
+  (async () => {      // the list of weak points comes from the server first: today's set is built from it
+    const ok = await Promise.race([againGet(), new Promise(r => setTimeout(r, 7000, false))]); if (ok || St.again.at) { try { if (ok) await syncFromServer(); } catch (e) { /* offline */ } chooseFix(today()); }
+    home(); if (!ok) syncFromServer();
+  })();
   if (window.KXBg) KXBg.mount();
-  syncFromServer();
 })();

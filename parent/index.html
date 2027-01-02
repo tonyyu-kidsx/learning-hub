@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../common/pwa.js?v=20270102.165007"></script>
+<script src="../common/pwa.js?v=20270102.201550"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -354,13 +354,13 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20270102.165007"></script>
-<script src="../common/api.js?v=20270102.165007"></script>
+<script src="../common/config.js?v=20270102.201550"></script>
+<script src="../common/api.js?v=20270102.201550"></script>
 <script src="../common/mandala.js"></script>
 <script src="../common/appver.js"></script>
-<script src="../common/tx.js?v=20270102.165007"></script>
-<script src="../common/writing.js?v=20270102.165007"></script>
-<script src="../common/speed.js?v=20270102.165007"></script>
+<script src="../common/tx.js?v=20270102.201550"></script>
+<script src="../common/writing.js?v=20270102.201550"></script>
+<script src="../common/speed.js?v=20270102.201550"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -505,7 +505,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (r.app === 'social') return d.step === 'care' ? '⚠️ 他写了一句要重视的话，看“社交练习”卡片' : [`“${d.title}”`, `${d.score}/100`, `说了 ${d.turns} 句`].join(' · ');
     if (r.app === 'jwrite') return [d.title && `“${d.title}”`, `${d.score}/100`, d.first !== d.score ? `first version ${d.first}` : '', d.versions ? `${d.versions} versions` : '', d.talked ? `Mr Jack explained ${d.talked} changes` : ''].filter(Boolean).join(' · ');
     }
-    if (r.app === 'jg2') { const d = r.detail || {}, l = d.learn; return [d.summary, l && l.parts ? 'learned it first' : '', l && l.again ? `explained again ${l.again}×` : '', l && l.help ? `coach helped with ${l.help} ${l.help === 1 ? 'question' : 'questions'}` : '', l && l.hard && l.hard.length ? `found hard: ${l.hard.join(', ')}` : '', d.wrong ? `${d.wrong} wrong the first time` : '', d.retryTotal ? `retry ${d.retryRight}/${d.retryTotal} right` : '', d.still && d.still.length ? `still hard: ${d.still.join(', ')}${d.back ? ` (asked again from ${pretty(d.back)})` : ''}` : '', d.minutes ? `${d.minutes} min` : ''].filter(Boolean).join(' · '); }
+    if (r.app === 'jg2') { const d = r.detail || {}, l = d.learn; return [d.summary, d.fix ? `巩固弱点：${d.fix.join('、')}` : '', l && l.parts ? 'learned it first' : '', l && l.again ? `explained again ${l.again}×` : '', l && l.help ? `coach helped with ${l.help} ${l.help === 1 ? 'question' : 'questions'}` : '', l && l.hard && l.hard.length ? `found hard: ${l.hard.join(', ')}` : '', d.wrong ? `${d.wrong} wrong the first time` : '', d.retryTotal ? `retry ${d.retryRight}/${d.retryTotal} right` : '', d.still && d.still.length ? `still hard: ${d.still.join(', ')}${d.back ? ` (asked again from ${pretty(d.back)})` : ''}` : '', d.minutes ? `${d.minutes} min` : ''].filter(Boolean).join(' · '); }
     if (r.app === 'focus' && r.detail && r.detail.still && r.detail.still.length) return `${r.detail.summary || ''} · still hard: ${r.detail.still.join(' / ')}${r.detail.back ? ` (asked again from ${pretty(r.detail.back)})` : ''}`;
     if (r.app === 'joshcomp') {
       const d = r.detail || {};
@@ -1059,7 +1059,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     const R = Object.values(W.r || {}), a = R.reduce((t, r) => t + r[1], 0), ok = R.reduce((t, r) => t + r[0], 0); if (W.w !== mon) box.append(mk('p', '', '这是上一次的题。本周的题在他下次打开游戏时出。')); box.append(mk('p', '', `从 ${W.w.slice(8)}/${W.w.slice(5, 7)} 这一周：${W.q.length} 题，${W.t.length} 个主题。${a ? `答了 ${a} 次，第一次答对 ${ok} 次。` : '还没有答。'}`));
     const row = o => { const r = (W.r || {})[o.id], e = mk('p', 'er-t'); e.append(mk('b', '', `${SUB[o.s] || o.s}：${o.t}`), document.createTextNode(` · ${o.q} 题${o.n ? ` · SSP 里答对 ${o.c}/${o.n}` : ''}${r ? ` · 游戏里 ${r[0]}/${r[1]} 对` : ''}${o.h && o.h.length ? ` · 觉得难：${o.h.join('；')}` : ''}`)); return e; }, weak = W.t.filter(o => o.k), good = W.t.filter(o => !o.k);
     if (weak.length) { box.append(mk('p', '', '薄弱的主题（题目多）')); weak.forEach(o => box.append(row(o))); } if (good.length) { box.append(mk('p', '', '学得不错的主题（少量复习）')); good.forEach(o => box.append(row(o))); }
-    box.append(mk('p', 'er-t', '每周一换新。答错的第二天再出，薄弱的主题要答对两次才算会。Chloe 的问题、天空宝藏库、Workplace 的文章和 Sapphire 的短文，必答的题一共多 10%，多出来的都是这些 SSP 题。')); return box;
+    box.append(mk('p', 'er-t', '每周一换新。答错的第二天再出，薄弱的主题要答对两次才算会。Chloe 的问题、天空宝藏库、Workplace 的文章和 Sapphire 的短文，必答的题一共多 20%，多出来的都是这些 SSP 题，不含数学。')); return box;
   }
   /** The little questions inside the game: where they came from and what he knew. */
   function bitsBlock(D, W, jac, w) {
@@ -1802,7 +1802,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20270102.165007';
+  const PAGE_VER = '20270102.201550';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

@@ -25,10 +25,10 @@
     for (const [id, tid, k] of W.q) { const d = await topicOf(tid), q = d && d.mcq.find(x => x.id === id), r = q && g2(d, q, 'now'); if (fits(r) && r.x) bank.push(Object.assign(r, { tid, wk: 1, k })); }
   }
   const keepW = () => { clearTimeout(wt); wt = setTimeout(() => KX.quizProgressSave('blockplanet', 'week', W).catch(() => {}), 1300); };
-  /** One question of the week for a place where he has to answer (his friends, the Workplace, one more lock). kinds: only these subjects. */
-  L.one = (kinds, not) => { const d = day(), l = [...pool.filter(r => r.tid), ...bank.filter(r => r.wk)].filter(r => (!kinds || kinds.includes(r.s)) && !(not && not.has(r.q))), z = r => S.m[r.q], due = l.filter(r => !z(r) || !z(r).done && z(r).d <= d), bad = due.filter(r => z(r) && z(r).bad || r.f === 'mist'), hard = due.filter(r => r.k), a = bad.length && Math.random() < .5 ? bad : hard.length && Math.random() < .75 ? hard : due; return a.length ? a[Math.random() * a.length | 0] : null; };
-  /** Ten percent more questions where he has to answer: after every ten of them one more comes, from the set of the week. n = how many this place asks. */
-  L.more = n => { if (!JAC || !bank.some(r => r.wk)) return 0; S.x = Math.round(((S.x || 0) + n * .1) * 100) / 100; const y = S.x >= 1 ? 1 : 0; S.x = Math.round((S.x - y) * 100) / 100; save(); return y; };
+  /** One question of the week for a place where he has to answer (his friends, the Workplace, one more lock). kinds: only these subjects; without it every subject but Mathematics. */
+  L.one = (kinds, not) => { const d = day(), l = [...pool.filter(r => r.tid), ...bank.filter(r => r.wk)].filter(r => (kinds ? kinds.includes(r.s) : r.s !== 'math') && !(not && not.has(r.q))), z = r => S.m[r.q], due = l.filter(r => !z(r) || !z(r).done && z(r).d <= d), bad = due.filter(r => z(r) && z(r).bad || r.f === 'mist'), hard = due.filter(r => r.k), a = bad.length && Math.random() < .5 ? bad : hard.length && Math.random() < .75 ? hard : due; return a.length ? a[Math.random() * a.length | 0] : null; };
+  /** Twenty percent more questions where he has to answer: after every five of them one more comes, from his SSP topics, never Mathematics. n = how many this place asks. */
+  L.more = n => { if (!JAC || !L.one()) return 0; S.x = Math.round(((S.x || 0) + n * .2) * 100) / 100; const y = Math.min(2, Math.floor(S.x)); S.x = Math.round((S.x - y) * 100) / 100; save(); return y; };
   /** The SSP topics of the last days: the same plan as in jg2.js. Only when there is no set of the week. */
   function topics(d) {
     const I = window.G2_INDEX || [], T = k => I.filter(x => x.subject === k), no = Math.max(0, Math.round((new Date(d + 'T12:00:00') - new Date('2026-12-22T12:00:00')) / 864e5)); return ['eng', 'math', 'sci', 'hum', 'nfs'].flatMap(k => { const u = T(k).flatMap(x => [0, 1, 2].map(() => x.id)); return u.length ? [0, 1].map(n => u[(no * 2 + n) % u.length]) : []; });

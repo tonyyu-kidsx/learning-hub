@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270102.165007",
-    "released": "2027-01-02T16:50:07+08:00",
-    "notes": "Important tasks come first while points are still needed to unlock a game"
+    "version": "20270102.201550",
+    "released": "2027-01-02T20:15:50+08:00",
+    "notes": "SSP Studies: every set starts by strengthening the ideas that were difficult last time, with a clearer explanation and a picture. Block world: more SSP questions, without Mathematics."
   },
   "android": {
     "version": "1.0.4",
