@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270102.091621",
-    "released": "2027-01-02T09:16:21+08:00",
-    "notes": "Block game: five English words now give 5 minutes of play time"
+    "version": "20270102.092742",
+    "released": "2027-01-02T09:27:42+08:00",
+    "notes": "Pinyin and daily Chinese reading: clearer voice for words whose recording was not accurate"
   },
   "android": {
     "version": "1.0.4",

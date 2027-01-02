@@ -135,11 +135,12 @@ function todaySet() {
 /* ================= 小工具 ================= */
 const $ = (s, el = document) => el.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-/* 词语发音:真人录音 (Audio-CMN),没有真人录音的词按课本拼音合成 (content-tools/voice/pinyin_voice.py);没有网络时用原来的声音 */
+/* 词语发音:真人录音 (Audio-CMN),没有真人录音或录音不清楚的词用这台设备的普通话声音 (KXVoice.unclear) */
 const WORDS_AT = 'https://tonyyu-kidsx.github.io/learning-hub-horrible1/pinyin/'; let wordEl = null, wordSeq = 0;
 function say(w, slow) {
   KXVoice.stop(); const my = ++wordSeq, id = KXVoice.vid('zh', w.hanzi), e = wordEl = wordEl || new Audio(); let over = false;
-  const old = () => { if (over || my !== wordSeq) return; over = true; clearTimeout(late); e.pause(); KXVoice.speak(w.hanzi, { lang: 'zh-CN', rate: slow ? 0.5 : 1 }); };
+  const old = () => { if (over || my !== wordSeq) return; over = true; clearTimeout(late); e.pause(); KXVoice.device(w.hanzi, { lang: 'zh-CN', rate: slow ? 0.5 : 0.9 }); };
+  if (KXVoice.unclear(w.hanzi)) { e.onplaying = e.onerror = null; over = true; e.pause(); KXVoice.device(w.hanzi, { lang: 'zh-CN', rate: slow ? 0.5 : 0.9 }); return; }
   const late = setTimeout(old, 5000); e.onplaying = () => clearTimeout(late); e.onerror = old; e.src = `${WORDS_AT}${id.slice(0, 2)}/${id}.m4a`;
   e.preservesPitch = e.webkitPreservesPitch = true; e.defaultPlaybackRate = e.playbackRate = slow ? 0.65 : 1; const p = e.play(); if (p) p.catch(x => { if (x.name !== 'AbortError') old(); });
 }

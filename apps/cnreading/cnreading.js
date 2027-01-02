@@ -38,6 +38,7 @@
     KXVoice.stop(); const my = ++wordSeq, id = KXVoice.vid('zh', word), e = wordEl = wordEl || new Audio(); let over = false;
     document.querySelectorAll('.say.on').forEach(x => x.classList.remove('on')); if (b) b.classList.add('on'); const off = () => { if (b) b.classList.remove('on'); };
     const old = () => { if (over || my !== wordSeq) return; over = true; clearTimeout(late); e.pause(); off(); say(word); };
+    if (KXVoice.unclear(word)) { over = true; e.onplaying = e.onerror = null; e.onended = e.onpause = null; e.pause(); if (b) b.classList.add('on'); KXVoice.device(word, { lang: 'zh-CN', rate: 0.9, onEnd: off }); return; }
     const late = setTimeout(old, 5000); e.onplaying = () => clearTimeout(late); e.onended = off; e.onpause = off; e.onerror = old; e.src = `${WORDS_AT}${id.slice(0, 2)}/${id}.m4a`;
     const p = e.play(); if (p) p.catch(x => { if (x.name !== 'AbortError') old(); });
   }
