@@ -22,6 +22,7 @@
     if (document.exitPointerLock) try { document.exitPointerLock(); } catch (e) { /* none */ } const f = a.querySelector('.main'); if (f) f.focus({ preventScroll: true }); return box;
   }
   function hide() { if (box) box.remove(); box = null; kind = ''; }
+  const josh = () => !KX.TRY && ((KX.session() || {}).kid || {}).username === 'joshuagao', first = () => { const m = josh() && KX.must && KX.must(); return (m && KX.appById(m.now)) || null; };
   const home = () => { location.href = '../../index.html'; };
   /** 9:52 pm: play 20 more minutes (until 10:12 pm) or rest. */
   function offerView() {
@@ -42,9 +43,10 @@
         The server decides and sends `need`, the points still to earn (0 = can unlock). */
     short: (points, need) => need == null ? Math.max(0, KXLock.min() - points) : need,
     min: () => mine() ? 50 : 30,
-    need: (points, left) => mine() && left > 50 - points ? `Your points went below 50. To unlock again, earn 30 new points and have more than 75 in all. Still to earn: ${left}. Do a learning app!` : `You need at least ${KXLock.min()} points to unlock a game. Do a learning app and earn ${left} more!`,
+    need: (points, left) => mine() && left > 50 - points ? `Your points went below 50. To unlock again, earn 30 new points and have more than 75 in all. Still to earn: ${left}. ${first() ? 'Your important tasks come first, one after the other. Chess and other easy points do not count until they are done.' : 'Do a learning app!'}` : `You need at least ${KXLock.min()} points to unlock a game. Do a learning app and earn ${left} more!`,
     after: rest => rest < KXLock.min() ? ` Then you need to earn ${mine() ? Math.max(30, 76 - rest) : 30 - rest} points before you can unlock again.` : '',
-    async earn() { try { await on.stop(); } catch (e) { /* saved on this computer */ } home(); },
+    /** Earn points: the home page; Joshua goes straight to the important task whose turn it is (server: _must). */
+    async earn() { try { await on.stop(); } catch (e) { /* saved on this computer */ } let a = null; if (josh()) { try { await Promise.race([KX.status(), new Promise(r => setTimeout(r, 2500))]); } catch (e) { /* the last known order */ } a = first(); } if (a) location.href = '../../' + a.path; else home(); },
     /** A purchase was refused because of the lock: ask at once. */
     check: beat,
     /** Before points are used. From the fourth unlock of the day on: a reminder and fifteen seconds to think. True = go on. */

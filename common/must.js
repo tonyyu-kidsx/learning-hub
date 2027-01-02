@@ -3,6 +3,7 @@
  *  1. Below 50 points in all, the important tasks come first, one after the other. Only the task whose turn it is gives points (database: _must, kid_submit).
  *     The home page shows the order; another app says before it starts that it gives no points now. Points of the other tasks that are due today wait
  *     and come when the important ones are done; free apps and games give none. Nothing is locked, and nothing pops up in J&J Chess and Cube Coach.
+ *     Joshua (from 2 Jan 2027): also from 50 points on, as long as he still has to earn points before he can unlock a game (`need`).
  *     Joshua may put one of them off once a day and do another task of today first (KX.mustSkip).
  *  2. An important task starts with a card: how THIS app gives points (right answers, time, focus). Once a day for each app. */
 (function () {
@@ -66,16 +67,18 @@
     const from = m.now, L = can(m), o = box('Do another one first', `You can do this once a day. ${nm(from)} comes right after it, and it still has to be done today.`, [], [...L.map(id => [nm(id), () => skip(id, from), 'p']), [`No, I will do ${nm(from)} now`, () => 0, 'g']]);
     const g = mk('div', 'pk'), B = [...o.querySelectorAll('button.p')]; B[0].before(g); B.forEach(b => g.append(b)); B[0].focus();
   }
+  /** Why the order is on: fewer than 50 points, or (Joshua) points still to earn before the next game. */
+  const why = m => m.total >= 50 && m.need ? `You have ${m.total} points and need ${m.need} more to unlock a game.` : `You have ${m.total} points.`, rule = m => m.total >= 50 && m.need ? 'To earn them,' : 'Below 50,';
   let told = false;
   /** Another app than the one whose turn it is: say it before he starts. */
   function warn(m) {
     if (told || !app || window.KXFree || NONE.includes(app) || app === m.now || ask9 || document.getElementById('kx-turn') || document.querySelector('.kxm')) return false; told = true; const f = free(app), n = nm(m.now);
-    box(`First: ${n}`, `You have ${m.total} points. Below 50, the important tasks come first, one after the other.`, [['⭐', f ? 'No points here now' : 'The points here wait', f ? `You may use this app, but it gives no points until ${n}${left(m).length > 1 ? ' and the other important tasks are' : ' is'} done.` : 'You may do it now. Its points come today as soon as the important tasks are done.'], ['📋', 'The order today', m.list.map(x => (x.done ? '✓ ' : '') + nm(x.app)).join(' → ')]], [[`Go to ${n}`, () => go(m.now)], ...(can(m).includes(app) ? [[`Do this one first, then ${n} (once a day)`, () => skip(app, m.now), 'g']] : []), [f ? 'Stay here, no points' : 'Do this one, points wait', () => setTimeout(rules, 50), 'g']]); return true;
+    box(`First: ${n}`, `${why(m)} ${rule(m)} the important tasks come first, one after the other.`, [['⭐', f ? 'No points here now' : 'The points here wait', f ? `You may use this app, but it gives no points until ${n}${left(m).length > 1 ? ' and the other important tasks are' : ' is'} done.` : 'You may do it now. Its points come today as soon as the important tasks are done.'], ['📋', 'The order today', m.list.map(x => (x.done ? '✓ ' : '') + nm(x.app)).join(' → ')]], [[`Go to ${n}`, () => go(m.now)], ...(can(m).includes(app) ? [[`Do this one first, then ${n} (once a day)`, () => skip(app, m.now), 'g']] : []), [f ? 'Stay here, no points' : 'Do this one, points wait', () => setTimeout(rules, 50), 'g']]); return true;
   }
   const left = m => m.list.filter(x => !x.done);
   function home(m) {
     const at = document.getElementById('apps'); if (app || !at) return; const old = document.querySelector('.kxm-h'); if (old) old.remove(); if (!m) { document.querySelectorAll('.tile[data-kxm]').forEach(t => { const g = t.querySelector('.ktag'); if (g) g.textContent = t.dataset.kxm; delete t.dataset.kxm; }); return; }
-    const b = mk('section', 'kxm-h'), l = mk('ol'), n = nm(m.now); b.setAttribute('aria-label', 'Do these first'); b.append(mk('h3', '', `Do this now: ${n}`), mk('p', '', `You have ${m.total} points. Below 50, only the important tasks give points, one after the other. Other apps are open, but give no points now.${m.held ? ` ${m.held} points are waiting. You get them when these are done.` : ''}`));
+    const b = mk('section', 'kxm-h'), l = mk('ol'), n = nm(m.now); b.setAttribute('aria-label', 'Do these first'); b.append(mk('h3', '', `Do this now: ${n}`), mk('p', '', `${why(m)} ${rule(m)} do the important tasks first, one after the other. Only they give points now. Other apps are open, but give no points now.${m.held ? ` ${m.held} points are waiting. You get them when these are done.` : ''}`));
     m.list.forEach((x, i) => { const li = mk('li', x.done ? 'ok' : x.app === m.now ? 'now' : ''), k = mk('button', '', `${x.done ? '✓' : i + 1 + '.'} ${nm(x.app)}`); k.type = 'button'; k.append(mk('small', '', x.done ? 'Done' : x.app === m.now ? 'Start now ▶' : `After ${nm(m.list.filter(y => !y.done)[left(m).indexOf(x) - 1].app)}`)); k.onclick = () => go(x.app); li.append(k); l.append(li); });
     b.append(l);
     if (m.skip && m.skip.open) b.append(mk('p', 'sk', `You put ${nm(m.skip.app)} off. It comes right after ${nm(m.skip.pick)}.`));
@@ -83,7 +86,7 @@
     const p = document.querySelector('#homeView .kxpb'); (p || at).before(b); tags(m);
   }
   function tags(m) { document.querySelectorAll('#apps > .tile[data-app]').forEach(t => { const g = t.querySelector('.ktag'), id = t.dataset.app; if (!g || NONE.includes(id) || /DONE/.test(g.textContent) && id !== m.now) return; const x = id === m.now ? 'DO THIS NOW' : m.list.some(y => y.app === id) ? 'NEXT' : free(id) ? 'NO POINTS NOW' : 'POINTS WAIT'; if (g.textContent !== x) { if (t.dataset.kxm == null) t.dataset.kxm = g.textContent; g.textContent = x; } }); }
-  const chip = () => { const m = KX.must(); if (!m || app === m.now) return null; const b = mk('button', 'kxm-c', `First: ${nm(m.now)} ›`); b.type = 'button'; b.title = 'Below 50 points the important tasks come first. Other apps give no points now.'; b.onclick = () => go(m.now); return b; };
+  const chip = () => { const m = KX.must(); if (!m || app === m.now) return null; const b = mk('button', 'kxm-c', `First: ${nm(m.now)} ›`); b.type = 'button'; b.title = 'The important tasks come first. Other apps give no points now.'; b.onclick = () => go(m.now); return b; };
   let was = null, tm = 0;
   function look() {
     if (!KX.session() || KX.session().kid.username !== u || ask9) return; const m = KX.must(), k = JSON.stringify(m || 0) + KX.dayKey();

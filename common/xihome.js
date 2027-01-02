@@ -68,7 +68,7 @@
   const say = () => [...( done('cube') && done('cups') ? [BOTH] : done('cube') ? [CUPSLEFT] : done('cups') ? [CUBELEFT] : [HI[mem().n % 2], CUBE, CUPS, ASK]), ...((ses.kid.apps || []).includes('cube') && !coachToday() && !over('cube') ? [COACH[new Date().getDate() % 2]] : [])];
   /** At most 3 times a day, two hours apart, never on top of another card; quiet once Daddy has given both, or he has told her so. */
   async function look(force) {
-    if (busy || document.hidden || (window.KXOne && KXOne.resting) || !KX.session() || document.querySelector('#kx-xi,#kx-read')) return; busy = true;
+    if (busy || document.hidden || (window.KXOne && KXOne.resting) || !KX.session() || !force && KX.must() /* the important tasks first: cube and cups wait */ || document.querySelector('#kx-xi,#kx-read')) return; busy = true;
     if (!force && await gift().catch(() => false)) { busy = false; return; } const d = mem(); if (!force && (d.n >= 3 || Date.now() - d.at < 72e5)) { busy = false; return; }
     try {
       await given(); if (force || !(over('cube') && over('cups'))) {
