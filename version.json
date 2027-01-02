@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270102.102555",
-    "released": "2027-01-02T10:25:55+08:00",
-    "notes": "Earning points for a game: the important tasks come first"
+    "version": "20270102.111744",
+    "released": "2027-01-02T11:17:44+08:00",
+    "notes": "Block game add-ons: two new strangers of the night"
   },
   "android": {
     "version": "1.0.4",
