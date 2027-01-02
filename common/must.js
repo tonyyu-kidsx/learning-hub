@@ -3,7 +3,7 @@
  *  1. Below 50 points in all, the important tasks come first, one after the other. Only the task whose turn it is gives points (database: _must, kid_submit).
  *     The home page shows the order; another app says before it starts that it gives no points now. Points of the other tasks that are due today wait
  *     and come when the important ones are done; free apps and games give none. Nothing is locked, and nothing pops up in J&J Chess and Cube Coach.
- *     Joshua (from 2 Jan 2027): also from 50 points on, as long as he still has to earn points before he can unlock a game (`need`).
+ *     From 2 Jan 2027, both: also from 50 points on, as long as he still has to earn points before he can unlock a game (`need`).
  *     Joshua may put one of them off once a day and do another task of today first (KX.mustSkip).
  *  2. An important task starts with a card: how THIS app gives points (right answers, time, focus). Once a day for each app. */
 (function () {
@@ -67,7 +67,7 @@
     const from = m.now, L = can(m), o = box('Do another one first', `You can do this once a day. ${nm(from)} comes right after it, and it still has to be done today.`, [], [...L.map(id => [nm(id), () => skip(id, from), 'p']), [`No, I will do ${nm(from)} now`, () => 0, 'g']]);
     const g = mk('div', 'pk'), B = [...o.querySelectorAll('button.p')]; B[0].before(g); B.forEach(b => g.append(b)); B[0].focus();
   }
-  /** Why the order is on: fewer than 50 points, or (Joshua) points still to earn before the next game. */
+  /** Why the order is on: fewer than 50 points, or points still to earn before the next game. */
   const why = m => m.total >= 50 && m.need ? `You have ${m.total} points and need ${m.need} more to unlock a game.` : `You have ${m.total} points.`, rule = m => m.total >= 50 && m.need ? 'To earn them,' : 'Below 50,';
   let told = false;
   /** Another app than the one whose turn it is: say it before he starts. */
