@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270102.201842",
-    "released": "2027-01-02T20:18:42+08:00",
-    "notes": "J&J Chess: new, smaller points from 3 January 2027."
+    "version": "20270102.202812",
+    "released": "2027-01-02T20:28:12+08:00",
+    "notes": "Block game: all monsters drawn again with pixel skins, new moves, better fighting, and a Monster Book."
   },
   "android": {
     "version": "1.0.4",

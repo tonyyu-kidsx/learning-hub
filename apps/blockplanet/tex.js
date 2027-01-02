@@ -19,7 +19,7 @@
     blob(x, y, r, c) { for (let j = -r - 1; j <= r + 1; j++) for (let i = -r - 1; i <= r + 1; i++) if (i * i + j * j <= r * r + .6) this.p(x + i, y + j, c); return this; }
     cells(n, cols, gap) { const P = Array.from({ length: n }, () => [rnd() * 16, rnd() * 16, cols[rnd() * cols.length | 0]]); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { let a = 99, b = 99, c = null; for (const [u, v, k] of P) { let dx = Math.abs(x - u), dy = Math.abs(y - v); dx = Math.min(dx, 16 - dx); dy = Math.min(dy, 16 - dy) * 1.25; const d = Math.hypot(dx, dy); if (d < a) { b = a; a = d; c = k; } else if (d < b) b = d; } this.p(x, y, b - a < .95 ? gap : a < 1.4 ? mul(c, 1.12) : c); } return this; }
   }
-  const T = (name, fn) => { seed = hash(name); const q = new Px(); fn(q); layer[name] = list.length; list.push(q); return q; }, get = n => list[layer[n]];
+  const T = (name, fn) => { seed = hash(name); const q = new Px(); fn(q); layer[name] = list.length; list.push(q); return q; }, get = n => list[layer[n]]; J.newTex = T; J.getTex = get;
   /* --- ground --- */
   T('stone', q => { q.n(['#828282', '#7a7a7a', '#8c8c8a', '#707070']); for (let i = 0; i < 7; i++) { const x = rnd() * 14, y = rnd() * 16; q.l(x, y, x + 2 + rnd() * 3, y, i % 2 ? '#686868' : '#969694'); } });
   T('dirt', q => { q.n(['#86603f', '#795537', '#936b48', '#69482e']); for (let i = 0; i < 9; i++) q.p(rnd() * 16, rnd() * 16, i % 3 ? '#573a24' : '#a08d7c'); });
