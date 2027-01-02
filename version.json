@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270102.201550",
-    "released": "2027-01-02T20:15:50+08:00",
-    "notes": "SSP Studies: every set starts by strengthening the ideas that were difficult last time, with a clearer explanation and a picture. Block world: more SSP questions, without Mathematics."
+    "version": "20270102.201842",
+    "released": "2027-01-02T20:18:42+08:00",
+    "notes": "J&J Chess: new, smaller points from 3 January 2027."
   },
   "android": {
     "version": "1.0.4",

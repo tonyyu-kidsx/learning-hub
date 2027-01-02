@@ -1506,7 +1506,7 @@
       case 'dropkid': case 'gridteen': return 4;
       case 'journal': return JOURNAL_PTS[u || ((KX.session() || {}).kid || {}).username] || 10;
       case 'vcall': case 'beatleap': case 'blockplanet': case 'minecraft': return 0;
-      case 'chess': return 12;   // lesson 2, puzzles 2, game 2, wins up to 10 together, and 2 for the check-in; streak rewards come on top
+      case 'chess': return dayKey() >= '2027-01-03' ? 7 : 12;   // 60% since 3 Jan 2027: 6 for lesson, puzzles, games and wins together (10 before), and 1 for the check-in (2); streak rewards come on top
       case 'doudizhu': case 'patience': case 'sls': case 'gclass': case 'browser': return 0;
       case 'cube': return 15;   // points for getting better; the server checks each one (_cube_points)
       case 'typing': if ((u || ((KX.session() || {}).kid || {}).username) === 'joshuagao') return 10;   // his training on Tuesday and Friday
