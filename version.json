@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270102.202812",
-    "released": "2027-01-02T20:28:12+08:00",
-    "notes": "Block game: all monsters drawn again with pixel skins, new moves, better fighting, and a Monster Book."
+    "version": "20270102.214239",
+    "released": "2027-01-02T21:42:39+08:00",
+    "notes": "Block game: the Storm Titan is now a giant as tall as a building with four floors, with three heads and a beam of light"
   },
   "android": {
     "version": "1.0.4",
