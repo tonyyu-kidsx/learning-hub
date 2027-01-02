@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270102.111744",
-    "released": "2027-01-02T11:17:44+08:00",
-    "notes": "Block game add-ons: two new strangers of the night"
+    "version": "20270102.120239",
+    "released": "2027-01-02T12:02:39+08:00",
+    "notes": "Block game: the strangers of the night are easier to find"
   },
   "android": {
     "version": "1.0.4",
