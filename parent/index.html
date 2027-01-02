@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../common/pwa.js?v=20270102.120239"></script>
+<script src="../common/pwa.js?v=20270102.141206"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -354,13 +354,13 @@ main{padding:14px 20px 40px;gap:12px}
   </section>
 </main>
 
-<script src="../common/config.js?v=20270102.120239"></script>
-<script src="../common/api.js?v=20270102.120239"></script>
+<script src="../common/config.js?v=20270102.141206"></script>
+<script src="../common/api.js?v=20270102.141206"></script>
 <script src="../common/mandala.js"></script>
 <script src="../common/appver.js"></script>
-<script src="../common/tx.js?v=20270102.120239"></script>
-<script src="../common/writing.js?v=20270102.120239"></script>
-<script src="../common/speed.js?v=20270102.120239"></script>
+<script src="../common/tx.js?v=20270102.141206"></script>
+<script src="../common/writing.js?v=20270102.141206"></script>
+<script src="../common/speed.js?v=20270102.141206"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
   addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
@@ -1213,7 +1213,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   const webFold = () => localStorage.getItem('kx-parent-web') === 'open';
   async function loadWeb(u, d) { const k = u + d; try { webD[k] = await KX.parentWeb(u, d); webD[k].ts = Date.now(); } catch (e) { webD[k] = webD[k] || { err: 1 }; } document.querySelectorAll('.eweb').forEach(e => { const q = data && data.kids.find(x => x.username === e.dataset.kid); if (q && !e.contains(document.activeElement && document.activeElement.matches('input') ? document.activeElement : null)) e.replaceWith(webBlock(q, true)); }); }
   function webBlock(kid, fresh) {
-    const u = kid.username, d = day, D = webD[u + d], box = mk('section', 'fcs eread eweb'), hd = mk('div', 'fcs-h'), btn = (t, f, c) => { const b = mk('button', c || 'wb', t); b.type = 'button'; b.onclick = () => f(b); return b; }; const open9 = webFold(), tg = mk('button', 'wtg'), sum = mk('span', 'note', d === KX.dayKey() ? '今天' : `${+d.slice(8)}/${+d.slice(5, 7)}`); box.dataset.kid = u; box.lang = 'zh'; tg.type = 'button'; tg.setAttribute('aria-expanded', String(open9)); tg.append(mk('b', '', '🌐 Jacob Browser（雅格的浏览器）'), sum, mk('i', '', open9 ? '收起 ▴' : '展开 ▾')); tg.onclick = () => { localStorage.setItem('kx-parent-web', open9 ? '' : 'open'); const n = webBlock(kid, true); box.replaceWith(n); n.querySelector('.wtg').focus(); }; hd.append(tg); box.append(hd); box.classList.toggle('shut', !open9);
+    const u = kid.username, d = day, D = webD[u + d], box = mk('section', 'fcs eread eweb'), hd = mk('div', 'fcs-h'), btn = (t, f, c) => { const b = mk('button', c || 'wb', t); b.type = 'button'; b.onclick = () => f(b); return b; }; const open9 = webFold(), tg = mk('button', 'wtg'), sum = mk('span', 'note', d === KX.dayKey() ? '今天' : `${+d.slice(8)}/${+d.slice(5, 7)}`); box.dataset.kid = u; box.lang = 'zh'; tg.type = 'button'; tg.setAttribute('aria-expanded', String(open9)); tg.append(mk('b', '', '🌐 Jacob Browser（雅格的浏览器）'), sum, mk('i', '', open9 ? '收起 ▴' : '展开 ▾')); tg.onclick = () => { localStorage.setItem('kx-parent-web', open9 ? '' : 'open'); const n = webBlock(kid, true); box.replaceWith(n); n.querySelector('.wtg').focus(); }; hd.append(tg); box.append(hd); box.classList.toggle('shut', !open9); if (open9) box.append(mk('p', 'note', 'Mac app 1.6.26 起，这里不算进 Apple 的 Screen Time（网站时间和网站限制都不管它）。时间、关闭时段和网站由下面的设置来管。'));
     if (!fresh && (!D || Date.now() - (D.ts || 0) > 20000)) setTimeout(() => loadWeb(u, d), 0); if (!D || !D.blocked) { box.append(mk('p', 'note', D ? '没有读到，请检查网络。' : '正在读取…')); return box; }
     const set = async (b, site, on) => { b.disabled = true; try { await KX.parentWebBlock(u, site, on); await loadWeb(u, d); } catch (e) { b.disabled = false; alert('没有改成，请检查网址和网络。'); } }, shut = r => D.blocked.some(x => r === x || r.endsWith('.' + x));
     const t = insD && insD.day ? insD.day.filter(x => x.u === u && x.d === d).reduce((s, x) => s + ((x.S && x.S.browser && x.S.browser.t) || 0), 0) : 0, m = new Map(); D.rows.forEach(r => { const o = m.get(r.root) || { n: 0, b: 0, l: [] }; r.b ? o.b++ : o.n++; o.l.push(r); m.set(r.root, o); });
@@ -1802,7 +1802,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   $('#bYest').onclick = e => setDay(back(1), e.currentTarget);
   $('#day').onchange = e => { if (e.target.value) setDay(e.target.value, null); };
   /* This page and its scripts always belong to the same release (?v= is stamped by mac/release.sh). A newer release: open it, once. */
-  const PAGE_VER = '20270102.120239';
+  const PAGE_VER = '20270102.141206';
   async function newer() {
     if (!KX.LIVE || PAGE_VER === 'dev') return false;
     try { const j = await (await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' })).json(), v = j.web && j.web.version; if (!v || v <= PAGE_VER || sessionStorage.getItem('kx-parent-v') === v) return false; sessionStorage.setItem('kx-parent-v', v); location.replace(location.pathname + '?v=' + v); return true; } catch (e) { return false; }

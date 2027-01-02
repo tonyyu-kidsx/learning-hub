@@ -1,20 +1,20 @@
 {
   "app": "J&J Learning Space",
-  "version": "1.6.25",
-  "released": "2026-12-31T19:04:50+08:00",
-  "notes": "Speed Math: points when all five parts are finished; new Mandala Training; Chinese dictionary in the browser; check for the newest Mac app",
+  "version": "1.6.26",
+  "released": "2027-01-02T14:12:06+08:00",
+  "notes": "Mac app: J&J no longer counts as a Safari website in Screen Time.",
   "mac": {
-    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.25/JJ-Learning-Space.dmg",
+    "url": "https://github.com/tonyyu-kidsx/learning-hub/releases/download/v1.6.26/JJ-Learning-Space.dmg",
     "latest": "https://github.com/tonyyu-kidsx/learning-hub/releases/latest/download/JJ-Learning-Space.dmg",
-    "sha256": "aa33f9ea8521952ca3bf51460e38d022fcb13c2687023f852e8937aa76300d5a",
-    "size": 1233842,
-    "notes": "Speed Math: points when all five parts are finished; new Mandala Training; Chinese dictionary in the browser; check for the newest Mac app",
+    "sha256": "14c1daae74d32694c6292f31b8c06b4425452b0eb51d576428f8324e0d51436d",
+    "size": 1234901,
+    "notes": "Mac app: J&J no longer counts as a Safari website in Screen Time.",
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270102.120239",
-    "released": "2027-01-02T12:02:39+08:00",
-    "notes": "Block game: the strangers of the night are easier to find"
+    "version": "20270102.141206",
+    "released": "2027-01-02T14:12:06+08:00",
+    "notes": "Mac app: J&J no longer counts as a Safari website in Screen Time."
   },
   "android": {
     "version": "1.0.4",
