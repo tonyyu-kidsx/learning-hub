@@ -1,5 +1,5 @@
 'use strict';
-/* Words for "answer 5 words, get 10 minutes" (about Primary 3 to 4). Meanings are written for this app. */
+/* Words for "answer 5 words, get 5 minutes" (about Primary 3 to 4). Meanings are written for this app. */
 window.JM.WORDS = `ancient|very, very old
 borrow|use something and give it back later
 brave|ready to do something scary

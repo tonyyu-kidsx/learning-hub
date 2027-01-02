@@ -12,9 +12,9 @@
     "minimumSystemVersion": "13.0"
   },
   "web": {
-    "version": "20270101.223235",
-    "released": "2027-01-01T22:32:35+08:00",
-    "notes": "Joshua Minecraft: the Storm Titan now comes when it rains. Small fixes for the rescue scene."
+    "version": "20270102.091621",
+    "released": "2027-01-02T09:16:21+08:00",
+    "notes": "Block game: five English words now give 5 minutes of play time"
   },
   "android": {
     "version": "1.0.4",
